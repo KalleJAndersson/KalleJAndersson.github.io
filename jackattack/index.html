@@ -3993,7 +3993,7 @@
                     toward(target.x, target.y, dist(target, f) < 70 ? 230 : 150, 0);
                     if (Math.random() < dt * .35) {
                         f.fall = rand(1.2, 1.8);
-                        filipSay(pick(['OJ!', 'AJ AJ!', 'Vem la den där stenen här?!']));
+                        filipSay(pick(['OJ!', 'AJ AJ!', 'Vem la den där stenen här?!', 'Fan min ischias nu igen! 😩']));
                         puff(f.x, f.y, '#fff', 6, 120, 6, 'feather');
                     } else if (Math.random() < dt * .4) {
                         filipSay(pick(['Puttputtputt!', 'Kom hit nu, hönan!', 'Jack, hjälp mig!', 'Hon är för snabb!', 'Åt ANDRA hållet!', 'Hönan är smartare än jag!', 'Jag har en plan! ...nej.', 'Puttputt, hönsis!', 'Still och rolig, hønsis... still och rolig! 🇩🇰', 'En, to, tre... HOPP! ...missade.']));
@@ -4039,6 +4039,13 @@
                 if (riding && Math.hypot(bike.vx, bike.vy) > 300 && dist(bike, f) < 220) filipSay(pick(['Wroom wroom! 🏍️', 'Inte så fort, Jack!', 'Där for han!', 'Det blåste av kepsen!']), .05);
             }
 
+            // ...and now and then his back gives up on him
+            if (f.mode === 'wander' && !(f.ischias > 0) && f.say <= 0 && Math.random() < dt * .012) {
+                f.ischias = 4; f.tx = null; f.seek = 0;
+                filipSay('Fan min ischias nu igen! 😩', undefined, 3.2);
+                f.joke = { a: 'Aj aj aj... Jack, kan du hämta värmekudden?', t: 3.2 };
+            }
+            if (f.ischias > 0) { f.ischias -= dt; spd = 0; }
             // blocked by something? step around it
             if (spd > 40 && f.fall <= 0 && f.speed < 20) f.stuck = (f.stuck || 0) + dt;
             else f.stuck = Math.max(0, (f.stuck || 0) - dt);
@@ -4151,7 +4158,7 @@
 
         // speech bubble that follows Filip (drawn on top of everything, facing the camera)
         function drawFilipBubble() { drawBubble(filip, 'PAPPA FILIP', '#ff9f43'); }
-        function drawBubble(who, name, nameCol, lift) {
+        function drawBubble(who, name, nameCol, lift, leftward) {
             const b = who.bubble;
             if (!b) return;
             const c = ctx;
@@ -4175,7 +4182,7 @@
             const lh = fs * 1.2;
             const tw = Math.max(70, ...lines.map(l => c.measureText(l).width));
             const bw = tw + 24, bh = lines.length * lh + 30;
-            const bx = -bw / 2, by = -34 - bh - 14;
+            const bx = leftward ? -bw + 28 : -bw / 2, by = -34 - bh - 14;
             rrect(c, bx, by, bw, bh, 12);
             c.fillStyle = '#fff'; c.fill();
             c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
@@ -4190,7 +4197,7 @@
             c.fillStyle = nameCol; c.fillText(name, bx + 10, by + 5);
             c.font = '700 ' + fs + 'px "Fredoka", sans-serif';
             c.textAlign = 'center'; c.fillStyle = INK;
-            lines.forEach((l, i) => c.fillText(l, 0, by + 22 + i * lh));
+            lines.forEach((l, i) => c.fillText(l, bx + bw / 2, by + 22 + i * lh));
             c.restore();
             c.globalAlpha = 1;
         }
@@ -4610,6 +4617,233 @@
             drawBubble(farmor, 'FARMOR', '#d58be6');
             drawBubble(rickard, 'RICKARD', '#ff6b5b');
         }
+
+
+        // =====================================================================
+        //  Mats' cows on the åker, Mats himself, and his tractor on the road
+        // =====================================================================
+        const FIELD_TRI = Z.field;
+        const fieldC = { x: (FIELD_TRI[0].x + FIELD_TRI[1].x + FIELD_TRI[2].x) / 3, y: (FIELD_TRI[0].y + FIELD_TRI[1].y + FIELD_TRI[2].y) / 3 };
+        function fieldSpot() {
+            let a = Math.random(), b = Math.random();
+            if (a + b > 1) { a = 1 - a; b = 1 - b; }
+            const [p0, p1, p2] = FIELD_TRI;
+            const x = p0.x + a * (p1.x - p0.x) + b * (p2.x - p0.x), y = p0.y + a * (p1.y - p0.y) + b * (p2.y - p0.y);
+            // pull a little towards the middle so they stay off the road and the edge
+            return { x: fieldC.x + (x - fieldC.x) * .75, y: fieldC.y + (y - fieldC.y) * .75 };
+        }
+        const cows = ['Rosa', 'Stjärna', 'Majros'].map(name => Object.assign(fieldSpot(), { name, a: rand(0, 6.28), vx: 0, vy: 0, tx: null, ty: null, timer: rand(1, 4), moo: rand(4, 12), phase: 0, r: 26 }));
+        const ROAD_WEST = [P(512, 0), P(730, 560)];
+        const mats = { x: -9999, y: -9999, a: Math.PI, path: [], spd: 90, moving: false, phase: 0, bubble: null, say: 0, state: 'hidden', yellCD: 0, calmT: 0, yells: 0 };
+        let fieldT = 0;
+        const MATS_YELL = ['AKTA MINA KOR!! 🐄', 'Hörru Jack! Akta mina kor!', 'Inte på åkern med crossen!', 'Mina kor blir nervösa! De ger sur mjölk nu! 🥛', 'AKTA MINA KOR, sa jag!', 'Jag ringer din pappa!'];
+        const tractor2 = { x: -9999, y: -9999, a: 0, path: [], spd: 105, moving: false, phase: 0, on: false, wait: rand(45, 90), honk: 2, dirS: true, waved: false, smoke: 0 };
+        const TRACTOR_ROUTE = [[540, -90], [655, 300], [705, 430], [780, 590]];
+
+        function moo(vol) {
+            if (!ac || muted) return;
+            tone(150, 1, 'sawtooth', (vol || .07), 95); tone(155, 1, 'triangle', (vol || .07) * .8, 100);
+        }
+
+        function updateFarmLife(dt) {
+            // ---- cows graze on the åker ----
+            cows.forEach(cw => {
+                cw.timer -= dt;
+                if (cw.timer <= 0 || cw.tx === null) {
+                    cw.timer = rand(4, 9);
+                    if (Math.random() < .4) cw.tx = null; else { const sp = fieldSpot(); cw.tx = sp.x; cw.ty = sp.y; }
+                }
+                let wx = 0, wy = 0;
+                if (cw.tx !== null) {
+                    const d = Math.hypot(cw.tx - cw.x, cw.ty - cw.y);
+                    if (d > 10) { wx = (cw.tx - cw.x) / d * 22; wy = (cw.ty - cw.y) / d * 22; } else cw.tx = null;
+                }
+                cw.vx += (wx - cw.vx) * Math.min(1, dt * 2); cw.vy += (wy - cw.vy) * Math.min(1, dt * 2);
+                cw.x += cw.vx * dt; cw.y += cw.vy * dt;
+                if (!inPoly(cw.x, cw.y, FIELD_TRI)) { cw.x += (fieldC.x - cw.x) * .05; cw.y += (fieldC.y - cw.y) * .05; cw.tx = null; }
+                const sp = Math.hypot(cw.vx, cw.vy);
+                if (sp > 4) cw.a += wrapAngle(Math.atan2(cw.vy, cw.vx) - cw.a) * Math.min(1, dt * 3);
+                cw.phase += sp * dt * .2;
+                cw.moo -= dt;
+                if (cw.moo <= 0) {
+                    cw.moo = rand(9, 18);
+                    const d = dist(player(), cw);
+                    if (d < 900) { pop(cw.x, cw.y - 40, 'MUUU! 🐄', '#fff', 24); moo(.07 * (1 - d / 1000)); }
+                }
+                // the bike bumps into a cow (cows don't budge)
+                const dx = bike.x - cw.x, dy = bike.y - cw.y, d = Math.hypot(dx, dy) || 1, min = bike.r + cw.r;
+                if (riding && bike.z < 12 && d < min) {
+                    const nx = dx / d, ny = dy / d;
+                    bike.x += nx * (min - d); bike.y += ny * (min - d);
+                    const rel = -(bike.vx * nx + bike.vy * ny);
+                    if (rel > 90 && bike.crashCD <= 0) {
+                        crashes++; bike.crashCD = 1.2; bike.spin = .6;
+                        bike.vx += nx * rel * 1.5; bike.vy += ny * rel * 1.5;
+                        shake = 12; SFX.bonk(); moo(.12);
+                        pop(cw.x, cw.y - 50, 'MUUUUU!! 🐄💢', '#ff4d4d', 38);
+                        fieldT = Math.max(fieldT, 3.1);
+                        if (mats.state === 'yell') { mats.yellCD = 0; }
+                    }
+                }
+                if (!riding && !inVan) {
+                    const jx = jack.x - cw.x, jy = jack.y - cw.y, jd = Math.hypot(jx, jy) || 1, jm = jack.r + cw.r;
+                    if (jd < jm) { jack.x += jx / jd * (jm - jd); jack.y += jy / jd * (jm - jd); }
+                }
+            });
+
+            // ---- Mats comes running when Jack rides on his åker for more than 3 seconds ----
+            const onField = riding && surfaceAt(bike.x, bike.y) === 'field';
+            fieldT = onField ? fieldT + dt : 0;
+            const m = mats;
+            m.say = Math.max(0, m.say - dt);
+            if (m.bubble) { m.bubble.t += dt; if (m.bubble.t > m.bubble.dur) m.bubble = null; }
+            const edgeY = clamp(bike.y, 25 * S, 400 * S);
+            if (fieldT > 3 && (m.state === 'hidden' || m.state === 'calm' || m.state === 'leave')) {
+                if (m.state === 'hidden') { m.x = 760 * S; m.y = edgeY; m.yells = 0; }
+                m.state = 'yell'; m.yellCD = 0;
+            }
+            if (m.state === 'yell') {
+                // runs along the edge of the field to keep up with Jack
+                m.path = [{ x: 718 * S, y: edgeY }];
+                m.spd = 140;
+                walkPath(m, dt);
+                if (!m.moving) m.a += wrapAngle(Math.atan2(bike.y - m.y, bike.x - m.x) - m.a) * Math.min(1, dt * 6);
+                m.yellCD -= dt;
+                if (m.yellCD <= 0 && m.x < 735 * S) {
+                    m.yellCD = 3.2;
+                    npcSay(m, m.yells === 0 ? 'Akta mina kor!' : pick(MATS_YELL), 2.8);
+                    pop(m.x - 170, m.y - 120, 'AKTA MINA KOR!', '#ff4d4d', 34);
+                    tone(260, .25, 'sawtooth', .08, 200);
+                    m.yells++;
+                }
+                if (!onField && fieldT === 0) { m.state = 'calm'; m.calmT = 1.5; }
+            } else if (m.state === 'calm') {
+                m.calmT -= dt;
+                if (m.calmT <= 0) {
+                    npcSay(m, pick(['Tack! Och grattis på födelsedagen, Jack! 🎂', 'Så ska det se ut! Håll dig på gården nu!', 'Bra! Korna tackar. Muu!']), 3.4);
+                    m.state = 'leave'; m.calmT = 3.6;
+                }
+            } else if (m.state === 'leave') {
+                m.calmT -= dt;
+                if (m.calmT <= 0) { m.path = [{ x: 770 * S, y: m.y }]; m.spd = 80; if (!walkPath(m, dt)) { m.state = 'hidden'; m.x = -9999; } }
+            }
+
+            // ---- Filip warns Jack whenever he gets close to the road ----
+            const nearRoad = riding && (inPoly(bike.x, bike.y, Z.road) || segDist(bike.x, bike.y, ROAD_WEST[0].x, ROAD_WEST[0].y, ROAD_WEST[1].x, ROAD_WEST[1].y).d < 45 * S);
+            filip.roadCD = Math.max(0, (filip.roadCD || 0) - dt);
+            if (nearRoad && !filip.wasNearRoad && filip.roadCD <= 0) {
+                filip.roadCD = 14;
+                const line = 'Akta Mats kor om du ska köra på åkern! 🐄';
+                if (dist(filip, bike) < 650) { filip.say = 0; filip.joke = null; filipSay(line, undefined, 3.6); }
+                else pop(bike.x, bike.y - 70, 'PAPPA (långt bort): ' + line, '#ffd400', 24);
+            }
+            filip.wasNearRoad = nearRoad;
+
+            // ---- now and then Mats drives his tractor along the road, honking ----
+            const t = tractor2;
+            if (!t.on) {
+                t.wait -= dt;
+                if (t.wait <= 0) {
+                    t.on = true; t.waved = false;
+                    const route = t.dirS ? TRACTOR_ROUTE : TRACTOR_ROUTE.slice().reverse();
+                    t.dirS = !t.dirS;
+                    t.x = route[0][0] * S; t.y = route[0][1] * S;
+                    t.path = route.slice(1).map(p => P(p[0], p[1]));
+                    t.a = Math.atan2(t.path[0].y - t.y, t.path[0].x - t.x);
+                    t.honk = 1.5;
+                }
+                return;
+            }
+            if (!walkPath(t, dt)) { t.on = false; t.x = -9999; t.wait = rand(60, 120); return; }
+            t.smoke -= dt;
+            if (t.smoke <= 0) { t.smoke = .25; puff(t.x + Math.cos(t.a) * 10, t.y + Math.sin(t.a) * 10 - 20, 'rgba(90,90,90,.55)', 1, 25, 7); }
+            const dp = dist(player(), t);
+            t.honk -= dt;
+            if (t.honk <= 0 && dp < 1500) {
+                t.honk = rand(2.5, 4.5);
+                const v = .09 * clamp(1.2 - dp / 1500, .15, 1);
+                tone(196, .3, 'square', v); tone(196, .4, 'square', v, null, .38);
+                pop(t.x, t.y - 60, 'TUUT TUUT! 🚜', '#ffd400', 30);
+                animals.forEach(an => { if (Math.hypot(an.x - t.x, an.y - t.y) < 300) an.flee = 1.5; });
+            }
+            if (!t.waved && dp < 600) { t.waved = true; pop(t.x, t.y - 95, 'Mats: Hej Jack! Grattis! 👋', '#fff', 24); }
+            // solid: pushes the bike and Jack out of the way
+            const tr = 52;
+            if (riding) {
+                const dx = bike.x - t.x, dy = bike.y - t.y, d = Math.hypot(dx, dy) || 1, min = bike.r + tr;
+                if (d < min && bike.z < 20) {
+                    const nx = dx / d, ny = dy / d;
+                    bike.x += nx * (min - d); bike.y += ny * (min - d);
+                    if (bike.crashCD <= 0) {
+                        crashes++; bike.crashCD = 1.2; bike.spin = .6;
+                        bike.vx += nx * 320; bike.vy += ny * 320; shake = 14; SFX.bonk();
+                        pop(bike.x, bike.y - 50, 'AKTA TRAKTORN! 🚜', '#ff4d4d', 36);
+                    }
+                }
+            } else if (!inVan) {
+                const dx = jack.x - t.x, dy = jack.y - t.y, d = Math.hypot(dx, dy) || 1, min = jack.r + tr;
+                if (d < min) { jack.x += dx / d * (min - d); jack.y += dy / d * (min - d); }
+            }
+        }
+
+        function drawCows() {
+            const c = ctx;
+            cows.forEach(cw => {
+                c.save(); c.translate(cw.x, cw.y);
+                c.fillStyle = 'rgba(0,0,0,.2)'; ellipse(c, 5, 8, 36, 17); c.fill();
+                c.rotate(cw.a);
+                const stp = Math.hypot(cw.vx, cw.vy) > 4 ? Math.sin(cw.phase * 1.4) * 5 : 0;
+                [[14 + stp, -12], [14 - stp, 12], [-18 - stp, -12], [-18 + stp, 12]].forEach(([x, y]) => { ellipse(c, x, y, 5, 4); fillInk(c, '#333', 2); });
+                // tail
+                c.beginPath(); c.moveTo(-28, 0); c.quadraticCurveTo(-36, Math.sin(time * 2 + cw.phase) * 5, -40, 3);
+                c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+                ellipse(c, -4, 0, 28, 15); fillInk(c, '#fff', 3);
+                c.save(); ellipse(c, -4, 0, 28, 15); c.clip();
+                c.fillStyle = '#222';
+                [[-14, -6, 8], [2, 7, 7], [-2, -9, 5], [-22, 8, 6]].forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); });
+                c.restore();
+                // head with horns and a pink nose
+                ellipse(c, 28, 0, 10, 9); fillInk(c, '#fff', 3);
+                [[-1], [1]].forEach(([sd]) => { c.beginPath(); c.moveTo(24, sd * 7); c.lineTo(22, sd * 14); c.lineWidth = 3.5; c.strokeStyle = '#f2e6c8'; c.lineCap = 'round'; c.stroke(); });
+                ellipse(c, 36, 0, 5, 7); fillInk(c, '#ffb3c6', 2);
+                c.restore();
+            });
+        }
+        function drawMats() {
+            if (mats.state === 'hidden') return;
+            const yell = mats.state === 'yell' && !mats.moving;
+            const shake2 = Math.sin(time * 14) * 4;
+            drawPerson(mats, '#2e7d32', '#7a5a3a', {
+                arms: yell ? [[5, 13], [14, 4 + shake2]] : undefined,
+                head: cc => {
+                    // brown work cap
+                    cc.beginPath(); cc.arc(2, 0, 7.6, 0, Math.PI * 2); fillInk(cc, '#8a5a2b', 2.2);
+                    cc.beginPath(); cc.ellipse(9, 0, 4, 6.5, 0, -Math.PI / 2, Math.PI / 2); fillInk(cc, '#6b4420', 2);
+                },
+            });
+        }
+        function drawTractor2() {
+            const t = tractor2;
+            if (!t.on) return;
+            const c = ctx;
+            c.save(); c.translate(t.x, t.y);
+            c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(-36, -26, 80, 60);
+            c.rotate(t.a);
+            const wob = Math.sin(t.phase * 2) * 1.5;
+            // big rear wheels, small front wheels
+            [[-16, -28], [-16, 28]].forEach(([x, y]) => { rrect(c, x - 15, y - 9, 30, 18, 6); fillInk(c, '#222', 3); c.fillStyle = '#ffd400'; c.beginPath(); c.arc(x, y, 4, 0, Math.PI * 2); c.fill(); });
+            [[26, -20], [26, 20]].forEach(([x, y]) => { rrect(c, x - 9, y - 6, 18, 12, 4); fillInk(c, '#222', 2.5); });
+            // hood and cab
+            rrect(c, 2, -12, 36, 24, 6); fillInk(c, '#3aa63a', 3.5);
+            rrect(c, -30, -20, 32, 40, 6); fillInk(c, '#2f8f2f', 3.5);
+            rrect(c, -26, -16, 24, 32, 5); fillInk(c, '#cfeeff', 2.5);
+            // Mats at the wheel, waving
+            c.beginPath(); c.arc(-14, wob, 7, 0, Math.PI * 2); fillInk(c, '#8a5a2b', 2);
+            // exhaust pipe
+            c.beginPath(); c.arc(14, -8, 3.5, 0, Math.PI * 2); fillInk(c, '#555', 1.5);
+            c.restore();
+        }
+        function drawMatsBubble() { drawBubble(mats, 'MATS', '#7bd36f', 0, mats.x > 640 * S); }
 
         // ---------- the birthday finale ----------
         const elFinale = document.getElementById('finale');
@@ -5539,6 +5773,9 @@
             c.beginPath(); c.arc(sis.x * sx, sis.y * sy, 3, 0, Math.PI * 2); c.fill();
             c.fillStyle = '#f2c29b';
             c.beginPath(); c.arc(filip.x * sx, filip.y * sy, 3.4, 0, Math.PI * 2); c.fill();
+            cows.forEach(cw => { c.fillStyle = '#fff'; c.beginPath(); c.arc(cw.x * sx, cw.y * sy, 3, 0, Math.PI * 2); c.fill(); c.lineWidth = 1; c.strokeStyle = '#222'; c.stroke(); });
+            if (tractor2.on) { c.fillStyle = '#3aa63a'; c.fillRect(tractor2.x * sx - 3.5, tractor2.y * sy - 3.5, 7, 7); c.lineWidth = 1; c.strokeStyle = INK; c.strokeRect(tractor2.x * sx - 3.5, tractor2.y * sy - 3.5, 7, 7); }
+            if (mats.state !== 'hidden') { c.fillStyle = '#2e7d32'; c.beginPath(); c.arc(mats.x * sx, mats.y * sy, 3, 0, Math.PI * 2); c.fill(); }
             if (guests.phase !== 'waiting') {
                 c.save(); c.translate(guests.car.x * sx, guests.car.y * sy); c.rotate(guests.car.a);
                 c.fillStyle = '#8f969e'; c.fillRect(-GCAR_L * sx / 2, -GCAR_W * sy / 2, GCAR_L * sx, GCAR_W * sy);
@@ -5694,11 +5931,14 @@
             drawQuestItems();
             animals.forEach(an => { if (an.type !== 'horse') drawAnimal(an); });
             animals.forEach(an => { if (an.type === 'horse') drawAnimal(an); });
+            drawCows();
             drawOlle();
             drawEvelina();
             drawGuests();
+            drawMats();
             drawVan();
             drawGuestCar();
+            drawTractor2();
             drawBike();
             if (!riding && !inVan) drawJack();
             drawSis();
@@ -5710,6 +5950,7 @@
             drawTexts();
             drawFilipBubble();
             drawGuestBubbles();
+            drawMatsBubble();
             drawMinimap();
             updateHud();
         }
@@ -5739,6 +5980,7 @@
                 updateOlle(dt);
                 updateFilip(dt);
                 if (started) updateGuests(dt);
+                updateFarmLife(dt);
                 updateBall(dt);
                 if (started) updateQuests(dt);
             }
