@@ -219,6 +219,17 @@
             box-shadow: 0 6px 0 #3b2a1e;
         }
 
+        .jack-photo svg { width: 100%; height: 100%; display: block; }
+        .cast { display: flex; justify-content: center; gap: 10px; margin: 6px 0 10px; }
+        .cast figure { margin: 0; text-align: center; font-weight: 700; font-size: 13px; color: #6b5a4a; }
+        .cast .pic {
+            width: 74px; height: 74px; border-radius: 50%; border: 4px solid #3b2a1e; overflow: hidden;
+            background: #bfe6ff; box-shadow: 0 4px 0 #3b2a1e; margin-bottom: 4px;
+        }
+        .cast .pic svg { width: 100%; height: 100%; display: block; }
+        .dialog .face svg { width: 100%; height: 100%; display: block; }
+        .dialog .face { overflow: hidden; }
+
         .jack-photo img {
             width: 100%;
             height: 100%;
@@ -415,6 +426,7 @@
             <div class="jack-photo" id="jackPhoto">🏍️</div>
             <h1>JACK ATTACK</h1>
             <h2>Grattis Jack, 12 år! 🎂</h2>
+            <div class="cast" id="cast"></div>
             <p>Kör crossen runt hela gården – men se upp för hönsen, kycklingarna, hunden, den svarta katten och din galna syster Leah! 🐔🐶🐈‍⬛🤸‍♀️</p>
             <p>Mamma Evelina står på altanen och har uppdrag åt dig – hoppa av med <b>E</b> och gå fram och prata med henne! 💬</p>
             <p>Tanken räcker i 30 sekunder. Tanka vid verkstaden ⛽ – eller hoppa av med <b>E</b> och gå dit och hämta en bensindunk.</p>
@@ -2522,17 +2534,84 @@
         };
         const FILIP_SPOTS = [[470, 330], [560, 250], [300, 220], [420, 430], [600, 520], [250, 420], [520, 200], [380, 540]]
             .map(p => P(p[0], p[1]));
-        const filipSay = (text, chance) => {
-            if (filip.say > 0 || (chance !== undefined && Math.random() > chance)) return;
-            filip.say = 2.2;
-            pop(filip.x, filip.y - 44, 'Filip: ' + text, '#ffe0c4', 24);
-            tone(150, .15, 'square', .07, 110);
+        // Filip talks in a speech bubble that follows him around
+        const filipSay = (text, chance, dur) => {
+            if (filip.say > 0 || (chance !== undefined && Math.random() > chance)) return false;
+            filip.joke = null; // anything urgent interrupts a joke
+            filip.say = dur || Math.max(2.4, Math.min(5, 1 + text.length * .07));
+            filip.bubble = { text, t: 0, dur: filip.say };
+            tone(150, .12, 'square', .06, 110);
+            tone(190, .1, 'square', .05, 140, .12);
+            return true;
         };
+        // pappaskämt: [setup, punchline]
+        const DAD_JOKES = [
+            ['Vad sa nollan till åttan?', 'Snyggt bälte! 😎'],
+            ['Vad säger en pirat när han fyller år?', 'ÅÅÅRRR! 🏴‍☠️ Grattis Jack!'],
+            ['Säg att du är hungrig, Jack!', 'Hej Hungrig, jag är Pappa! 😂'],
+            ['Vad heter en hund utan ben?', 'Spelar ingen roll – den kommer ändå inte när man ropar!'],
+            ['Vad kallar man en ko utan ben?', 'Köttfärs! 🐄'],
+            ['Vad sa den stora skorstenen till den lilla?', 'Du är för ung för att röka!'],
+            ['Vad sa väggen till den andra väggen?', 'Vi ses i hörnet! 🧱'],
+            ['Har du hört skämtet om taket?', 'Glöm det, det går ändå över huvudet på dig!'],
+            ['Vad kallar man en hund som trollar?', 'En labra-KADABRA-dor! 🪄🐶'],
+            ['Varför gick hönan över vägen?', 'För att komma till andra sidan! Klassiker! 🐔'],
+            ['Varför gick kycklingen ut på gården?', 'Den var sugen på ett ägg-ventyr! 🐣'],
+            ['Vad heter Rysslands sämsta målvakt?', 'Ivan Släppinov! ⚽'],
+            ['Min näsa är inte stor...', '...resten av ansiktet är bara litet! 👃'],
+            ['Vet du varför jag har så stora näsborrar?', 'Fingrarna är så stora! 👃👆'],
+            ['Jag har en näsa för affärer...', '...och för allt annat också. Den tar halva gården! 👃'],
+            ['När jag var 12 år...', '...var jag OCKSÅ 12 år! Vilken slump! 🎂'],
+            ['Vad gör man om en elefant sätter sig på staketet?', 'Bygger ett nytt staket! 🐘'],
+            ['Vad är en häst som inte kan sova?', 'En gnägg-ig häst! 🐴 ...Okej, den var dålig.'],
+            ['Vet du vad Piff sa till Puff?', 'Ingenting – hästar pratar inte, Jack! 🐴'],
+            ['Varför äter jag alla hallon?', 'Någon måste ju kvalitetsgranska! 😋'],
+            ['Vad kallar man en snabb motocross-förare som är 12?', 'Jack! Han heter Jack. 🏍️'],
+            ['Vet du varför trampolinen är så glad?', 'Den har alltid sina uppgångar! 🤸‍♀️'],
+            ['Vad sa traktorn när den blev gammal?', 'Jag är inte gammal, jag är en VETERAN-traktor! 🚜'],
+            ['Jag tänkte berätta ett skämt om bensin...', '...men det tog slut! ⛽'],
+            ['Vad blir det om man korsar en höna med en klocka?', 'En gök-höna! KACKEL-KACKEL! ⏰🐔'],
+        ];
+        const FILIP_CHATTER = [
+            'Fint väder idag!', 'Grattis på födelsedagen, Jack! 🎉', 'Har nån sett min tröja?', 'ATJOO! 🤧',
+            'Har nån sett mina glasögon? ...Jaha, de sitter på mig.', 'Evelina! Var är kaffet? ☕',
+            'Jag luktar tårta på tre kilometers håll! 👃🎂', 'Olle! Inte äta grus!', 'Jack, gasa inte i rabatten!',
+            'Leah, akta dig nu!', 'Jag var också motocrossproffs... i mina drömmar.', 'Vem har ställt trampolinen här?',
+            'Jag är inte trött, jag vilar ögonen.', 'Den här kepsen är 20 år gammal. Klassiker!', 'Mmm, luktar det nybakat?',
+            'Kom ihåg: hjälmen på, Jack!', 'Hönsen tittar konstigt på mig igen...', 'Vem lånade min skruvmejsel?',
+        ];
+        let jokeBag = [];
+        const dialogOpen = () => !!dialog;
+        function filipJoke() {
+            const f = filip;
+            if (f.say > 0 || f.joke) return false;
+            if (!jokeBag.length) jokeBag = DAD_JOKES.slice().sort(() => Math.random() - .5);
+            const [q, a] = jokeBag.pop();
+            filipSay(q, undefined, 3.2);
+            f.joke = { a, t: 3.2 };
+            return true;
+        }
 
         function updateFilip(dt) {
             const f = filip;
             f.say = Math.max(0, f.say - dt);
             f.saveCD = Math.max(0, f.saveCD - dt);
+            if (f.bubble) { f.bubble.t += dt; if (f.bubble.t > f.bubble.dur) f.bubble = null; }
+            if (f.joke) {
+                f.joke.t -= dt;
+                if (f.joke.t <= 0 || f.say <= 0) {
+                    const a = f.joke.a;
+                    f.joke = null; f.say = 0;
+                    filipSay(a, undefined, Math.max(3.2, 1.2 + a.length * .06));
+                    f.laugh = 1.4;
+                    tone(260, .1, 'square', .06, 300, .05); tone(260, .1, 'square', .06, 300, .2); tone(260, .12, 'square', .06, 320, .35);
+                }
+            }
+            f.laugh = Math.max(0, (f.laugh || 0) - dt);
+            f.jokeCD = (f.jokeCD === undefined ? 8 : f.jokeCD) - dt;
+            // a joke now and then whenever Jack is close enough to hear it
+            const pl = player(), near = dist(pl, f) < 420;
+            if (near && f.jokeCD <= 0 && f.fall <= 0 && !dialogOpen() && filipJoke()) f.jokeCD = rand(14, 24);
             let wantX = 0, wantY = 0, spd = 0;
             const toward = (tx, ty, speed, stop) => {
                 const d = Math.hypot(tx - f.x, ty - f.y);
@@ -2555,7 +2634,8 @@
                 f.pick = Math.max(0, (f.pick || 0) - dt);
                 if (f.pick <= 0 && Math.random() < dt * .15) { f.pick = rand(1.5, 2.5); f.say = 0; filipSay('*petar näsan* 👃'); }
                 if (f.pick <= 0) toward(g.x - 4, ty, 85, 2);
-                if (Math.random() < dt * .15) filipSay(pick(['Kom igen då!', 'Inte förbi mig!', 'Jag är världens bästa målvakt!']));
+                if (Math.random() < dt * .25) filipSay(pick(['Kom igen då!', 'Inte förbi mig!', 'Jag är världens bästa målvakt!',
+                    'Näsan täcker halva målet!', 'Jag har tränat... i soffan.', 'Skjut då, Jack!', 'Jag ser bollen! ...tror jag.']));
             } else if (f.mode === 'hens') {
                 // tries to herd the escaped hens, but runs straight at them from the wrong side
                 const target = hens.filter(h => h.escaped).sort((a, b) => dist(a, f) - dist(b, f))[0];
@@ -2566,7 +2646,7 @@
                         filipSay(pick(['OJ!', 'AJ AJ!', 'Vem la den där stenen här?!']));
                         puff(f.x, f.y, '#fff', 6, 120, 6, 'feather');
                     } else if (Math.random() < dt * .4) {
-                        filipSay(pick(['Puttputtputt!', 'Kom hit nu, hönan!', 'Jack, hjälp mig!', 'Hon är för snabb!', 'Åt ANDRA hållet!']));
+                        filipSay(pick(['Puttputtputt!', 'Kom hit nu, hönan!', 'Jack, hjälp mig!', 'Hon är för snabb!', 'Åt ANDRA hållet!', 'Hönan är smartare än jag!', 'Jag har en plan! ...nej.', 'Puttputt, hönsis!']));
                     }
                 }
             } else if (f.mode === 'berries') {
@@ -2581,7 +2661,7 @@
                             f.eat = 0;
                             f.berry.taken = true;
                             f.berry = null;
-                            filipSay(pick(['MUMS! 😋', 'Ett för korgen... tre för mig!', 'Jag smakar bara!', 'Mmm, de här är perfekta!']));
+                            filipSay(pick(['MUMS! 😋', 'Ett för korgen... tre för mig!', 'Jag smakar bara!', 'Mmm, de här är perfekta!', 'Det här är kvalitetskontroll!', 'Säg inget till mamma!', 'Hallon-glad! 😋']));
                             puff(f.x, f.y, '#ff2d55', 5, 60, 4);
                             // a new raspberry ripens somewhere else, so Jack can still get his 10
                             const row = pick([Z.berryRows[0], Z.berryRows[4]]);
@@ -2596,8 +2676,17 @@
                     if (Math.random() < .3) f.tx = null;
                     else { const sp = pick(FILIP_SPOTS); f.tx = sp.x + rand(-40, 40); f.ty = sp.y + rand(-40, 40); }
                 }
-                if (f.tx !== null && toward(f.tx, f.ty, 65) < 10) f.tx = null;
-                if (Math.random() < dt * .04) filipSay(pick(['Fint väder idag!', 'Grattis, Jack!', 'Har nån sett min tröja?', 'Atjoo!']));
+                // ...or he strolls over to Jack because he has thought of a REALLY good one
+                if (f.seek > 0) {
+                    f.seek -= dt;
+                    if (toward(pl.x, pl.y, 120, 90) < 130 && f.jokeCD > 2) f.jokeCD = 0;
+                    if (f.say > 0 && f.joke) f.seek = 0;
+                } else if (f.tx !== null && toward(f.tx, f.ty, 65) < 10) f.tx = null;
+                if (!near && f.jokeCD <= 0 && dist(pl, f) < 1100 && !(f.seek > 0)) { f.seek = 7; f.jokeCD = 4; }
+                if (Math.random() < dt * .1) filipSay(pick(FILIP_CHATTER));
+                // comments on Leah's stunts and on Jack zooming by
+                if (sis.flipAng && dist(sis, f) < 300) filipSay(pick(['Snyggt, Leah! Det kunde jag också... förr.', 'Leah! Försiktigt!', 'Wow! 10 poäng av 10!']), .02);
+                if (riding && Math.hypot(bike.vx, bike.vy) > 300 && dist(bike, f) < 220) filipSay(pick(['Wroom wroom! 🏍️', 'Inte så fort, Jack!', 'Där for han!', 'Det blåste av kepsen!']), .05);
             }
 
             // blocked by something? step around it
@@ -2650,40 +2739,97 @@
             const c = ctx, f = filip;
             c.fillStyle = 'rgba(0,0,0,.22)'; ellipse(c, f.x + 3, f.y + 5, 17, 14); c.fill();
             c.save(); c.translate(f.x, f.y); c.scale(1.35, 1.35);
-            c.rotate(f.a + (f.fall > 0 ? Math.sin(time * 20) * .15 : 0));
-            const SKIN = '#f2c29b';
+            c.rotate(f.a + (f.fall > 0 ? Math.sin(time * 20) * .15 : 0) + (f.laugh > 0 ? Math.sin(time * 30) * .08 : 0));
+            const SKIN = '#f2c29b', COAT = '#3c4146';
             const step = f.fall > 0 ? 0 : Math.sin(f.phase) * 6;
             const keeper = f.mode === 'keeper';
-            // legs in shorts
-            [[step, -5], [-step, 5]].forEach(([x, y]) => { ellipse(c, x, y, 5.5, 4); fillInk(c, '#2f5fa8', 2.5); });
-            // bare arms (spread wide as a goalkeeper or when falling)
+            // jeans and brown boots
+            [[step, -5], [-step, 5]].forEach(([x, y]) => {
+                ellipse(c, x - 2, y, 6, 4); fillInk(c, '#7d9cc4', 2.5);
+                ellipse(c, x + 3, y, 3.5, 3.5); fillInk(c, '#7a4a28', 2);
+            });
+            // coat sleeves (spread wide as a goalkeeper or when falling)
             [[-1, -step], [1, step]].forEach(([sd, sw]) => {
                 const wide = keeper || f.fall > 0;
                 c.beginPath(); c.moveTo(0, sd * 9); c.lineTo(wide ? 6 : sw * .8 + 3, sd * (wide ? 20 : 15));
-                c.lineCap = 'round'; c.lineWidth = 8.5; c.strokeStyle = INK; c.stroke();
-                c.lineWidth = 5; c.strokeStyle = SKIN; c.stroke();
-                if (keeper) { c.beginPath(); c.arc(6, sd * 20, 4, 0, Math.PI * 2); fillInk(c, '#ffd400', 2); } // gloves
+                c.lineCap = 'round'; c.lineWidth = 9; c.strokeStyle = INK; c.stroke();
+                c.lineWidth = 5.5; c.strokeStyle = COAT; c.stroke();
+                c.beginPath(); c.arc(wide ? 6 : sw * .8 + 3, sd * (wide ? 20 : 15), 2.8, 0, Math.PI * 2);
+                if (keeper) { c.arc(6, sd * 20, 4, 0, Math.PI * 2); fillInk(c, '#ffd400', 2); } else { c.fillStyle = SKIN; c.fill(); }
             });
-            // shirtless body with a little chest hair
-            ellipse(c, -1, 0, 10, 12.5); fillInk(c, SKIN, 3);
-            c.strokeStyle = 'rgba(90,50,20,.5)'; c.lineWidth = 1.2;
-            [[-3, -3], [-1, 2], [-4, 3], [0, -1]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 2, y + 1.5); c.stroke(); });
-            // head with cap
+            // long open coat with the bare chest showing in the middle
+            ellipse(c, -2, 0, 11, 13); fillInk(c, COAT, 3);
+            c.beginPath(); c.moveTo(-10, 0); c.quadraticCurveTo(-2, -6, 8, -2); c.lineTo(8, 2); c.quadraticCurveTo(-2, 6, -10, 0);
+            fillInk(c, SKIN, 2);
+            c.strokeStyle = 'rgba(90,50,20,.55)'; c.lineWidth = 1.1;
+            [[-4, -1], [0, 0], [3, -1]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 1.5, y + 1.2); c.stroke(); });
+            // head with a tweed flat cap
             c.beginPath(); c.arc(2, 0, 7.5, 0, Math.PI * 2); fillInk(c, SKIN, 2.5);
-            c.beginPath(); c.arc(1, 0, 7.8, 0, Math.PI * 2); fillInk(c, '#1d3557', 2.5);
-            rrect(c, 6, -6.5, 7, 13, 4); fillInk(c, '#16294a', 2);
-            // the giant nose with massive nostrils, poking out past the cap
+            ellipse(c, 0, 0, 8.6, 8.4); fillInk(c, '#7d7464', 2.5);
+            c.strokeStyle = '#6a6253'; c.lineWidth = 1; c.setLineDash([1.5, 1.5]);
+            c.beginPath(); c.arc(0, 0, 5, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+            c.beginPath(); c.arc(-1, 0, 1.3, 0, Math.PI * 2); c.fillStyle = '#6a6253'; c.fill();
+            c.beginPath(); c.moveTo(6, -6.5); c.quadraticCurveTo(12, 0, 6, 6.5); c.closePath(); fillInk(c, '#6a6253', 2);
+            // glasses peeking out each side of the nose
+            c.strokeStyle = '#111'; c.lineWidth = 2;
+            [-1, 1].forEach(sd => { c.beginPath(); c.moveTo(9.5, sd * 4.5); c.lineTo(9.5, sd * 8.2); c.stroke(); });
+            // the giant nose with massive nostrils
             ellipse(c, 15, 0, 6.5, 7.5); fillInk(c, '#f4a98a', 2.5);
             c.fillStyle = '#4a1f14';
             ellipse(c, 17, -2.8, 2.2, 1.7); c.fill();
             ellipse(c, 17, 2.8, 2.2, 1.7); c.fill();
             ellipse(c, 13, -2.5, 1.6, 1.3); c.fillStyle = 'rgba(255,255,255,.5)'; c.fill();
             c.restore();
-            if (f.mode === 'berries' && f.eat > 0) {
+            if (f.mode === 'berries' && f.eat > 0 && !f.bubble) {
                 c.save(); c.translate(f.x, f.y - 30); c.rotate(-view.rot);
                 c.font = '18px sans-serif'; c.textAlign = 'center'; c.fillText('😋', 0, 0);
                 c.restore();
             }
+        }
+
+        // speech bubble that follows Filip (drawn on top of everything, facing the camera)
+        function drawFilipBubble() {
+            const b = filip.bubble;
+            if (!b) return;
+            const c = ctx;
+            const fadeIn = Math.min(1, b.t * 8), fadeOut = Math.min(1, (b.dur - b.t) * 4);
+            const a = Math.max(0, Math.min(fadeIn, fadeOut));
+            const fs = 17;
+            c.save();
+            c.translate(filip.x, filip.y);
+            c.rotate(-view.rot);
+            c.scale(.7 + .3 * fadeIn, .7 + .3 * fadeIn);
+            c.globalAlpha = a;
+            c.font = '700 ' + fs + 'px "Fredoka", sans-serif';
+            // word wrap
+            const words = b.text.split(' '), lines = [];
+            let line = '';
+            words.forEach(w => {
+                const tryL = line ? line + ' ' + w : w;
+                if (c.measureText(tryL).width > 230 && line) { lines.push(line); line = w; } else line = tryL;
+            });
+            lines.push(line);
+            const lh = fs * 1.2;
+            const tw = Math.max(70, ...lines.map(l => c.measureText(l).width));
+            const bw = tw + 24, bh = lines.length * lh + 30;
+            const bx = -bw / 2, by = -34 - bh - 14;
+            rrect(c, bx, by, bw, bh, 12);
+            c.fillStyle = '#fff'; c.fill();
+            c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+            // tail
+            c.beginPath(); c.moveTo(-8, by + bh - 1.5); c.lineTo(0, by + bh + 13); c.lineTo(8, by + bh - 1.5);
+            c.fillStyle = '#fff'; c.fill();
+            c.beginPath(); c.moveTo(-8, by + bh); c.lineTo(0, by + bh + 13); c.lineTo(8, by + bh); c.stroke();
+            // name tag
+            c.font = '13px "Luckiest Guy", sans-serif';
+            c.textAlign = 'left'; c.textBaseline = 'top';
+            c.lineWidth = 3; c.strokeStyle = INK; c.strokeText('PAPPA FILIP', bx + 10, by + 5);
+            c.fillStyle = '#ff9f43'; c.fillText('PAPPA FILIP', bx + 10, by + 5);
+            c.font = '700 ' + fs + 'px "Fredoka", sans-serif';
+            c.textAlign = 'center'; c.fillStyle = INK;
+            lines.forEach((l, i) => c.fillText(l, 0, by + 22 + i * lh));
+            c.restore();
+            c.globalAlpha = 1;
         }
 
         // ---------- the birthday finale ----------
@@ -3060,9 +3206,11 @@
                 [-1, 1].forEach(sd => {
                     c.beginPath(); c.moveTo(-4, sd * 10); c.lineTo(13, sd * 16);
                     c.lineWidth = 9; c.strokeStyle = INK; c.stroke();
-                    c.lineWidth = 5.5; c.strokeStyle = '#1e88ff'; c.stroke();
+                    c.lineWidth = 5.5; c.strokeStyle = '#5d6146'; c.stroke();
                 });
-                ellipse(c, -6, 0, 12, 12); fillInk(c, '#1e88ff', 3);
+                ellipse(c, -6, 0, 12, 12); fillInk(c, '#5d6146', 3);
+                c.fillStyle = '#7ee05a';
+                [[-12, -5], [-9, 5], [-3, -7], [-2, 7]].forEach(([x, y]) => c.fillRect(x - 1.5, y - 1.5, 3, 3));
                 c.save(); c.translate(-8, 0); c.rotate(Math.PI / 2);
                 c.fillStyle = '#fff'; c.font = '11px "Luckiest Guy", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
                 c.fillText('12', 0, 1);
@@ -3076,9 +3224,19 @@
             c.restore();
         }
 
+        // Jack's black cap seen from above, brim pointing forward
+        function drawCap(c, x, y) {
+            c.beginPath(); c.arc(x, y, 7.6, 0, Math.PI * 2); fillInk(c, '#f6cfb4', 2.5); // a bit of face/ears around it
+            c.beginPath(); c.moveTo(x + 5, y - 7); c.quadraticCurveTo(x + 15, y, x + 5, y + 7); c.closePath(); fillInk(c, '#111', 2.5);
+            c.beginPath(); c.arc(x - .5, y, 8, 0, Math.PI * 2); fillInk(c, '#1b1b1b', 2.5);
+            c.strokeStyle = '#3a3a3a'; c.lineWidth = 1;
+            [-1, 0, 1].forEach(k => { c.beginPath(); c.moveTo(x - .5, y); c.lineTo(x - .5 + Math.cos(k * 1.2 + Math.PI) * 7.5, y + Math.sin(k * 1.2 + Math.PI) * 7.5); c.stroke(); });
+            c.beginPath(); c.arc(x - .5, y, 1.6, 0, Math.PI * 2); c.fillStyle = '#111'; c.fill();
+        }
+
         function drawHelmet(c, x, y) {
-            c.beginPath(); c.arc(x, y, 9.5, 0, Math.PI * 2); fillInk(c, '#ffd400', 3);
-            c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.lineWidth = 3; c.strokeStyle = '#e8322b'; c.stroke();
+            c.beginPath(); c.arc(x, y, 9.5, 0, Math.PI * 2); fillInk(c, '#1b1b1b', 3);
+            c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.lineWidth = 3; c.strokeStyle = '#7ee05a'; c.stroke();
             c.beginPath(); c.arc(x, y, 9.5, -.9, .9); c.lineWidth = 4; c.strokeStyle = '#222'; c.stroke();
         }
 
@@ -3093,13 +3251,15 @@
             c.scale(sc, sc);
             c.rotate(jack.a);
             const step = jack.z > 0 ? 0 : Math.sin(jack.phase) * 7;
-            // legs (boots)
-            [[step, -5], [-step, 5]].forEach(([x, y]) => { ellipse(c, x, y, 6, 4); fillInk(c, '#333', 2.5); });
+            const HOODIE = '#5d6146';
+            // black trousers and shoes
+            [[step, -5], [-step, 5]].forEach(([x, y]) => { ellipse(c, x, y, 6, 4); fillInk(c, '#1f1f1f', 2.5); });
             // arms swing opposite the legs
             [[-1, -step], [1, step]].forEach(([sd, sw]) => {
                 c.beginPath(); c.moveTo(0, sd * 9); c.lineTo(sw * .8 + 2, sd * 14);
                 c.lineCap = 'round'; c.lineWidth = 8; c.strokeStyle = INK; c.stroke();
-                c.lineWidth = 4.5; c.strokeStyle = '#1e88ff'; c.stroke();
+                c.lineWidth = 4.5; c.strokeStyle = HOODIE; c.stroke();
+                c.fillStyle = '#7ee05a'; c.fillRect(sw * .4, sd * 11.5 - 1.5, 3, 3); // pixel print on the sleeve
             });
             if ((Q.berries.state === 'active' && Q.berries.carried > 0) || (Q.eggs.state === 'active' && Q.eggs.carried > 0)) {
                 c.beginPath(); c.arc(8, -15, 7, 0, Math.PI * 2); fillInk(c, '#c98a4a', 2.5);
@@ -3110,8 +3270,12 @@
             if (jack.carrying) {
                 rrect(c, 2 + step * .8, 12, 14, 12, 3); fillInk(c, '#e8322b', 2.5);
             }
-            ellipse(c, -1, 0, 9, 11); fillInk(c, '#1e88ff', 3);
-            drawHelmet(c, 2, 0);
+            // olive hoodie with a green pixel print, hood down the back
+            ellipse(c, -1, 0, 9, 11); fillInk(c, HOODIE, 3);
+            ellipse(c, -6, 0, 4, 6.5); fillInk(c, '#4e523a', 2);
+            c.fillStyle = '#7ee05a';
+            [[-1, -6], [2, -3], [-2, 3], [1, 6], [4, 1]].forEach(([x, y]) => c.fillRect(x - 1.5, y - 1.5, 3, 3));
+            drawCap(c, 2, 0);
             c.restore();
         }
 
@@ -3128,28 +3292,34 @@
             // flipping: squash along the heading axis like a somersault seen from above
             if (s.flipAng) c.scale(Math.cos(s.flipAng), 1);
             const step = s.z > s.floor + .5 ? 0 : Math.sin(s.phase * (s.speed > 100 ? 1.6 : 1)) * (s.speed > 10 ? 6 : 0);
-            [[step, -4], [-step, 4]].forEach(([x, y]) => { ellipse(c, x, y, 5, 3.5); fillInk(c, '#ff4fa0', 2.2); });
+            // light-blue jeans
+            [[step, -4], [-step, 4]].forEach(([x, y]) => { ellipse(c, x, y, 5, 3.5); fillInk(c, '#9cc3e8', 2.2); });
             const armsUp = s.z > s.floor + 5 || s.spin;
             [[-1, -step], [1, step]].forEach(([sd, sw]) => {
                 c.beginPath(); c.moveTo(0, sd * 7);
                 c.lineTo(armsUp ? 4 : sw * .8 + 2, sd * (armsUp ? 17 : 12));
                 c.lineCap = 'round'; c.lineWidth = 6.5; c.strokeStyle = INK; c.stroke();
-                c.lineWidth = 3.5; c.strokeStyle = '#ffd7b8'; c.stroke();
+                c.lineWidth = 3.5; c.strokeStyle = '#5a1f2e'; c.stroke();
             });
-            ellipse(c, -1, 0, 7.5, 9); fillInk(c, '#ff5fa2', 2.5);
-            // crazy blonde hair
+            // burgundy fleece
+            ellipse(c, -1, 0, 7.5, 9); fillInk(c, '#5a1f2e', 2.5);
+            // long straight blonde hair flowing out behind her (wilder the faster she goes)
+            const fly = Math.min(1, s.speed / 220) + (s.z > s.floor + 2 ? .6 : 0);
             c.beginPath();
-            for (let i = 0; i < 14; i++) {
-                const a = i / 14 * Math.PI * 2;
-                const len = 9 + (i % 2 ? 6 : 2) + Math.sin(time * 12 + i) * 1.5;
-                const r1 = 7;
-                c.lineTo(2 + Math.cos(a - .2) * r1, Math.sin(a - .2) * r1);
-                c.lineTo(2 + Math.cos(a) * len, Math.sin(a) * len);
-            }
+            c.moveTo(4, -6.5);
+            c.quadraticCurveTo(-4, -9 - fly * 3, -12 - fly * 8, -5 + Math.sin(time * 14) * 2 * fly);
+            c.quadraticCurveTo(-15 - fly * 10, 0, -12 - fly * 8, 5 + Math.sin(time * 14 + 1) * 2 * fly);
+            c.quadraticCurveTo(-4, 9 + fly * 3, 4, 6.5);
             c.closePath();
-            fillInk(c, '#ffe066', 2.5);
-            c.beginPath(); c.arc(2, 0, 7, 0, Math.PI * 2); c.fillStyle = '#ffd23f'; c.fill();
-            c.beginPath(); c.arc(5, -3, 2.5, 0, Math.PI * 2); c.fillStyle = '#ff7ab8'; c.fill(); // hair clip
+            fillInk(c, '#f1d27a', 2.5);
+            c.strokeStyle = 'rgba(190,150,60,.6)'; c.lineWidth = 1;
+            [-3, 0, 3].forEach(k => { c.beginPath(); c.moveTo(0, k); c.quadraticCurveTo(-6, k * 1.4, -11 - fly * 8, k * 1.2); c.stroke(); });
+            c.beginPath(); c.arc(2, 0, 6.8, 0, Math.PI * 2); fillInk(c, '#f6dc8a', 2.2);
+            c.strokeStyle = 'rgba(190,150,60,.7)'; c.lineWidth = 1;
+            c.beginPath(); c.moveTo(7.5, 0); c.lineTo(-4, 0); c.stroke(); // parting
+            // pink round glasses peeking out in front
+            c.strokeStyle = '#e05f9b'; c.lineWidth = 1.8;
+            [-1, 1].forEach(sd => { c.beginPath(); c.arc(8.6, sd * 2.6, 2.3, 0, Math.PI * 2); c.stroke(); });
             c.restore();
             if (s.dizzy > 0) {
                 for (let i = 0; i < 3; i++) {
@@ -3504,6 +3674,7 @@
             if (hasOffer()) drawMarker(evelina.x, evelina.y);
             drawArrow();
             drawTexts();
+            drawFilipBubble();
             drawMinimap();
             updateHud();
         }
@@ -3535,6 +3706,92 @@
             render(dt);
             requestAnimationFrame(frame);
         }
+
+
+        // ---------- front-view cartoon portraits (start screen + dialogue) ----------
+        const SVG_INK = 'stroke="#3b2a1e" stroke-width="3" stroke-linejoin="round"';
+        const svgWrap = (bg, body) =>
+            '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="' + bg + '"/>' + body + '</svg>';
+        const eyes = (y, gap, col) =>
+            [50 - gap, 50 + gap].map(x => '<ellipse cx="' + x + '" cy="' + y + '" rx="4.6" ry="5.4" fill="#fff" ' + SVG_INK + ' stroke-width="1.8"/>' +
+                '<circle cx="' + (x + .6) + '" cy="' + (y + .8) + '" r="2.7" fill="' + col + '"/><circle cx="' + (x + 1.4) + '" cy="' + (y - .4) + '" r=".9" fill="#fff"/>').join('');
+        const cheeks = (y, gap) => [50 - gap, 50 + gap].map(x => '<ellipse cx="' + x + '" cy="' + y + '" rx="6" ry="3.6" fill="#ff8a8a" opacity=".55"/>').join('');
+        const PORTRAITS = {
+            // Jack: black cap, short light-brown hair, rosy cheeks, olive hoodie with green pixel print
+            jack: svgWrap('#ffd400',
+                '<path d="M14 104 Q16 74 50 72 Q84 74 86 104Z" fill="#5d6146" ' + SVG_INK + '/>' +
+                '<path d="M38 74 Q50 84 62 74" fill="none" ' + SVG_INK + ' stroke-width="2"/>' +
+                '<g fill="#7ee05a" stroke="#2b6b1a" stroke-width="1.2"><rect x="30" y="86" width="7" height="7"/><rect x="37" y="82" width="7" height="7"/><rect x="44" y="88" width="7" height="7"/>' +
+                '<rect x="56" y="84" width="7" height="7"/><rect x="63" y="90" width="7" height="7"/><rect x="51" y="94" width="7" height="6"/></g>' +
+                '<g fill="#3b2a1e"><rect x="39" y="89" width="4" height="4"/><rect x="58" y="88" width="4" height="4"/></g>' +
+                '<ellipse cx="26" cy="52" rx="6" ry="8" fill="#f6cfb4" ' + SVG_INK + '/><ellipse cx="74" cy="52" rx="6" ry="8" fill="#f6cfb4" ' + SVG_INK + '/>' +
+                '<path d="M27 44 Q27 76 50 76 Q73 76 73 44 Q73 28 50 28 Q27 28 27 44Z" fill="#f8d7bf" ' + SVG_INK + '/>' +
+                '<path d="M29 40 Q31 32 38 35 Q44 31 50 35 Q57 31 63 35 Q69 32 71 40 L71 36 L29 36Z" fill="#a9774f"/>' +
+                '<path d="M25 37 Q25 12 50 12 Q75 12 75 37 Z" fill="#1b1b1b" ' + SVG_INK + '/>' +
+                '<path d="M22 38 Q50 30 78 38 Q76 44 50 41 Q24 44 22 38Z" fill="#111" ' + SVG_INK + ' stroke-width="2.4"/>' +
+                '<circle cx="50" cy="13" r="2.4" fill="#111"/><path d="M58 22 q6 2 8 7" stroke="#8a8fa8" stroke-width="1.6" fill="none"/>' +
+                eyes(51, 10, '#6b4a2b') + cheeks(61, 15) +
+                '<path d="M48 55 Q46 61 50 61" fill="none" stroke="#c98d6e" stroke-width="1.8"/>' +
+                '<ellipse cx="50" cy="67" rx="5" ry="3.6" fill="#7a2a2a" ' + SVG_INK + ' stroke-width="1.6"/>'),
+            // Leah: long straight blonde hair, pink round glasses, burgundy fleece
+            leah: svgWrap('#ff9ccb',
+                '<path d="M20 104 Q16 50 24 34 Q34 10 50 12 Q66 10 76 34 Q84 50 80 104Z" fill="#f1d27a" ' + SVG_INK + '/>' +
+                '<path d="M18 104 Q20 76 50 74 Q80 76 82 104Z" fill="#5a1f2e" ' + SVG_INK + '/>' +
+                '<path d="M50 76 L50 104" stroke="#c9c9c9" stroke-width="2.2"/><circle cx="50" cy="80" r="2" fill="#ddd"/>' +
+                '<path d="M30 46 Q30 74 50 74 Q70 74 70 46 Q70 26 50 26 Q30 26 30 46Z" fill="#f8d7bf" ' + SVG_INK + '/>' +
+                '<path d="M29 46 Q30 22 50 20 Q70 22 71 46 Q62 30 50 28 Q38 30 29 46Z" fill="#f6dc8a" ' + SVG_INK + ' stroke-width="2.2"/>' +
+                '<path d="M22 60 Q26 80 20 98 M78 60 Q74 80 80 98" stroke="#e2bd5c" stroke-width="2" fill="none"/>' +
+                eyes(50, 9.5, '#4a7a9a') +
+                '<circle cx="40.5" cy="50" r="8.2" fill="none" stroke="#e05f9b" stroke-width="2.8"/><circle cx="59.5" cy="50" r="8.2" fill="none" stroke="#e05f9b" stroke-width="2.8"/>' +
+                '<path d="M48.7 49 Q50 47.5 51.3 49" stroke="#e05f9b" stroke-width="2.4" fill="none"/>' +
+                cheeks(61, 13) +
+                '<path d="M42 64 Q50 71 58 64" fill="#fff" ' + SVG_INK + ' stroke-width="2"/>'),
+            // Filip: tweed flat cap, glasses, a GIANT nose with massive nostrils, open coat over a bare chest
+            filip: svgWrap('#9ad7ff',
+                '<path d="M8 104 Q10 74 50 72 Q90 74 92 104Z" fill="#3c4146" ' + SVG_INK + '/>' +
+                '<path d="M36 74 L50 104 L64 74 Q50 78 36 74Z" fill="#f2c29b" ' + SVG_INK + ' stroke-width="2"/>' +
+                '<path d="M45 86 l3 2 M52 90 l3 -2 M47 95 l3 1" stroke="#8a5a3a" stroke-width="1.4"/>' +
+                '<path d="M36 74 L46 92 L40 80Z M64 74 L54 92 L60 80Z" fill="#2d3135"/>' +
+                '<ellipse cx="27" cy="50" rx="5" ry="8" fill="#f2c29b" ' + SVG_INK + '/><ellipse cx="73" cy="50" rx="5" ry="8" fill="#f2c29b" ' + SVG_INK + '/>' +
+                '<path d="M29 42 Q29 76 50 77 Q71 76 71 42 Q71 26 50 26 Q29 26 29 42Z" fill="#f2c29b" ' + SVG_INK + '/>' +
+                '<path d="M35 66 Q50 80 65 66" fill="none" stroke="#c9a07c" stroke-width="1" stroke-dasharray="1 2"/>' +
+                '<path d="M22 34 Q24 14 52 14 Q80 15 80 30 Q81 36 70 36 L28 37 Q20 37 22 34Z" fill="#7d7464" ' + SVG_INK + '/>' +
+                '<path d="M30 22 L70 22 M28 28 L76 28" stroke="#6a6253" stroke-width="1.2" stroke-dasharray="2 2"/>' +
+                '<path d="M26 35 Q50 31 76 35 Q74 41 50 39 Q28 41 26 35Z" fill="#6a6253" ' + SVG_INK + ' stroke-width="2.4"/>' +
+                eyes(47, 10, '#4f6b7a') +
+                '<rect x="31.5" y="40.5" width="15" height="12" rx="2.5" fill="none" stroke="#1b1b1b" stroke-width="2.4"/>' +
+                '<rect x="53.5" y="40.5" width="15" height="12" rx="2.5" fill="none" stroke="#1b1b1b" stroke-width="2.4"/>' +
+                '<path d="M46.5 45 L53.5 45" stroke="#1b1b1b" stroke-width="2.2"/>' +
+                '<path d="M50 44 Q37 58 39 66 Q44 72 50 70 Q56 72 61 66 Q63 58 50 44Z" fill="#f4a98a" ' + SVG_INK + '/>' +
+                '<ellipse cx="44.5" cy="65" rx="3.6" ry="2.6" fill="#4a1f14"/><ellipse cx="55.5" cy="65" rx="3.6" ry="2.6" fill="#4a1f14"/>' +
+                '<ellipse cx="46" cy="55" rx="2.2" ry="3.2" fill="#fff" opacity=".5"/>' +
+                '<path d="M42 72 Q50 77 58 72" fill="none" ' + SVG_INK + ' stroke-width="2"/>'),
+            // Evelina: blonde mum
+            evelina: svgWrap('#ffe066',
+                '<path d="M20 104 Q16 54 26 34 Q36 12 50 13 Q64 12 74 34 Q84 54 80 104Z" fill="#f3d47e" ' + SVG_INK + '/>' +
+                '<path d="M18 104 Q20 76 50 74 Q80 76 82 104Z" fill="#2bb3a3" ' + SVG_INK + '/>' +
+                '<path d="M30 46 Q30 74 50 74 Q70 74 70 46 Q70 26 50 26 Q30 26 30 46Z" fill="#f8d7bf" ' + SVG_INK + '/>' +
+                '<path d="M29 46 Q32 20 52 21 Q70 22 71 46 Q60 34 46 30 Q38 36 29 46Z" fill="#f6dc8a" ' + SVG_INK + ' stroke-width="2.2"/>' +
+                eyes(50, 9.5, '#4a7a9a') + cheeks(60, 13) +
+                '<path d="M42 64 Q50 70 58 64" fill="none" ' + SVG_INK + ' stroke-width="2.2"/>'),
+            // Olle: 1 year old with a little tuft
+            olle: svgWrap('#c7f0a8',
+                '<path d="M20 104 Q22 80 50 78 Q78 80 80 104Z" fill="#7ec8ff" ' + SVG_INK + '/>' +
+                '<circle cx="50" cy="52" r="25" fill="#fbdcc6" ' + SVG_INK + '/>' +
+                '<path d="M48 28 Q44 18 52 16 Q50 22 56 24" fill="none" stroke="#e8c66a" stroke-width="3.5" stroke-linecap="round"/>' +
+                eyes(52, 9, '#4a7a9a') + cheeks(62, 14) +
+                '<ellipse cx="50" cy="68" rx="4" ry="3" fill="#c0504d"/>'),
+        };
+        (function buildCast() {
+            const el = document.getElementById('cast');
+            if (!el) return;
+            el.innerHTML = [['jack', 'Jack'], ['leah', 'Leah'], ['filip', 'Pappa Filip'], ['evelina', 'Mamma Evelina'], ['olle', 'Olle']]
+                .map(([k, n]) => '<figure><div class="pic">' + PORTRAITS[k] + '</div>' + n + '</figure>').join('');
+            const face = document.querySelector('#dialog .face');
+            if (face) face.innerHTML = PORTRAITS.evelina;
+            const jp = document.getElementById('jackPhoto');
+            if (jp && !jp.querySelector('img')) jp.innerHTML = PORTRAITS.jack;
+        })();
 
         // Jack's photo: drop a file called jack.png next to this page and it shows up on the start screen
         (function loadJack() {
