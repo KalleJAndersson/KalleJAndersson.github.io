@@ -777,6 +777,8 @@
             [P(140, 370), P(166, 370)], [P(190, 370), P(206, 370)], [P(206, 352), P(206, 370)],
         ];
         DECK_RAILS.forEach(([a, b]) => segObs(a, b, 8, { skip: ['cat', 'sis'], jump: 1, kind: 'fence' }));
+        // ...but the bike can never get up on the deck, not even by jumping
+        [dk, dkN].forEach(r => rectObs(r, { only: ['bike'] }));
         [st, stN, stE].forEach(r => rectObs(r, { only: ['bike', 'hen', 'chick', 'dog', 'horse', 'ball'] }));
         // little bushes either side of the entrance stairs
         const doorBushes = [C(371, 280, 7), C(371, 314, 7)];
@@ -948,12 +950,14 @@
         const staticCanvas = document.createElement('canvas');
         staticCanvas.width = Math.round(W - WX0);
         staticCanvas.height = Math.round(H - WY0);
+        // tyre tracks at half resolution (saves a lot of memory on phones)
+        const TRACK_RES = .5;
         const tracksCanvas = document.createElement('canvas');
-        tracksCanvas.width = Math.round(W - WX0);
-        tracksCanvas.height = Math.round(H - WY0);
+        tracksCanvas.width = Math.round((W - WX0) * TRACK_RES);
+        tracksCanvas.height = Math.round((H - WY0) * TRACK_RES);
         const tctx = tracksCanvas.getContext('2d');
-        tctx.translate(-WX0, -WY0);
-        tctx.lineCap = 'round';
+        const setupTracks = () => { tctx.setTransform(TRACK_RES, 0, 0, TRACK_RES, -WX0 * TRACK_RES, -WY0 * TRACK_RES); tctx.lineCap = 'round'; };
+        setupTracks();
 
         function polyPath(c, pts) {
             c.beginPath();
@@ -7824,7 +7828,7 @@
             ctx.translate(-cam.x + shx, -cam.y + shy);
 
             ctx.drawImage(staticCanvas, WX0, WY0);
-            ctx.drawImage(tracksCanvas, WX0, WY0);
+            ctx.drawImage(tracksCanvas, WX0, WY0, W - WX0, H - WY0);
             drawQuestGround();
             drawFlag();
             drawBall();
@@ -8116,11 +8120,38 @@
             ]),
             new Promise(r => setTimeout(r, 2500)),
         ]).catch(() => {});
-        fontsReady.then(() => {
+        // The map is painted once into a big canvas. Phones (and sometimes desktops) may throw that
+        // canvas away when the screen is locked, the app is switched or memory runs low – then only
+        // the green background would be left. Detect that and paint the map again.
+        function paintMap() {
+            staticCanvas.width = staticCanvas.width; // clears and resets the context
             buildStatic();
             miniBase.width = MM_W * 2;
             miniBase.height = MM_H * 2;
             miniBase.getContext('2d').drawImage(staticCanvas, 0, 0, MM_W * 2, MM_H * 2);
+        }
+        const ctxLost = cv => { const c = cv.getContext('2d'); return !!(c && c.isContextLost && c.isContextLost()); };
+        function mapBlank() {
+            try { return staticCanvas.getContext('2d').getImageData(60, 60, 1, 1).data[3] === 0; } catch (e) { return false; }
+        }
+        let mapPainted = false;
+        function repairCanvases(checkPixels) {
+            if (!mapPainted) return;
+            if (ctxLost(tracksCanvas)) return; // wait for 'contextrestored'
+            if (ctxLost(staticCanvas)) return;
+            if (checkPixels && mapBlank()) paintMap();
+        }
+        staticCanvas.addEventListener('contextrestored', () => { if (mapPainted) paintMap(); });
+        tracksCanvas.addEventListener('contextrestored', setupTracks);
+        canvas.addEventListener('contextrestored', () => { lastHud = ''; });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => repairCanvases(true), 300); });
+        window.addEventListener('pageshow', () => setTimeout(() => repairCanvases(true), 300));
+        window.addEventListener('focus', () => setTimeout(() => repairCanvases(true), 300));
+        setInterval(() => repairCanvases(false), 5000);
+
+        fontsReady.then(() => {
+            paintMap();
+            mapPainted = true;
             // test hook: index.html#walk starts on foot (handy for checking the tilted view)
             if (location.hash === '#walk') {
                 startGame();
