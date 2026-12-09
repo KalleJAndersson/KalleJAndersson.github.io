@@ -3890,6 +3890,7 @@
             if (riding && fuel > 0 && fuel < 8) out.push('Bensinen tar snart slut! Jag känner det i näsan... ⛽👃');
             if (dist(sis, filip) < 250) out.push('Leah! Lär mig göra en volt! ...nej förresten, ryggen.', 'Leah, du är ju snabbare än crossen!');
             if (Q.football.state === 'done') out.push('Ingen gör mål på mig! ...förutom du då, Jack.');
+            if (farmor.state === 'crazy' && dist(farmor, filip) < 500) out.push('MAMMA! Tänk på höften! 😱', 'Mamma, du är ju galnare än Leah!', 'Nu vet vi var Leah har fått det ifrån...', 'Mamma, kliv ner från trampolinen! ...Okej, ett hopp till.');
             if (Q.berries.state === 'done') out.push('Jag lovar att jag inte åt NÅGRA hallon. Nästan inga.');
             return out;
         }
@@ -4214,6 +4215,14 @@
             'ett wienerbröd 🥐', 'en bit rulltårta 🍰', 'en bit sockerkaka 🍰', 'en bit kladdkaka 🍫', 'en biskvi 🍪',
             'en mandelmussla 🐚', 'en kanelsnäcka 🐌', 'en napoleonbakelse 🍰', 'en jitterbugg 🍪', 'en giffel 🥐',
         ];
+        const SWEETS = [
+            'en polkagris 🍭', 'en kola 🍬', 'en chokladpralin 🍫', 'en påse lösgodis 🍬', 'en geléhallon 🍓', 'en saltlakritsbit 🖤',
+            'en marsipangris 🐷', 'en klubba 🍭', 'en skumbanan 🍌', 'en sockerbit 🧊', 'en bit chokladkaka 🍫', 'en karamell 🍬',
+        ];
+        const TREATS = COOKIES.concat(SWEETS);
+        const FARMOR_CHEERS = ['WIIIIII!', 'FARMOR FLYGER! 👵🚀', 'KOLLA JACK!', 'YOLO! 👵', 'Inte illa för en farmor, va?!', 'Ischias? Vad är det?!',
+            'HOPPSAN!', 'Jag var gymnast 1968!', 'Leah, kolla in den här!', 'BACKFLIP MED KAKBURK! 🍪', 'Höften håller! ...tror jag!', 'TJOHOO!'];
+        const FARMOR_SPOTS = [[420, 250], [560, 330], [300, 215], [250, 420], [460, 480], [380, 545], [340, 380], [135, 430], [600, 520]].map(p => P(p[0], p[1]));
         const FARMOR_TAKE = [
             'Så duktig du är! Ta en till! 👵', 'Du växer ju så det knakar!', 'Jag har bakat sju sorter – minst!',
             'Ät nu, du är ju bara skinn och ben!', 'Spara lite åt Filip... nej förresten, han har ätit nog!',
@@ -4268,7 +4277,7 @@
         const pts = arr => arr.map(p => P(p[0], p[1]));
         const guests = { phase: 'waiting', arriveAt: rand(240, 600), greeted: false, greetT: 0, car: { x: CAR_ROUTE[0].x, y: CAR_ROUTE[0].y, a: Math.PI / 2, path: [] }, smoke: 0 };
         const mkGuest = () => ({ x: -9999, y: -9999, a: 0, path: [], spd: 45, moving: false, phase: 0, bubble: null, say: 0, state: 'hidden' });
-        const farmor = Object.assign(mkGuest(), { offer: null, offerCD: 0, far: true, eaten: 0, chatCD: 20 });
+        const farmor = Object.assign(mkGuest(), { offer: null, offerCD: 0, far: true, eaten: 0, chatCD: 20, z: 0, vz: 0, vx: 0, vy: 0, r: 10, act: null, flipAng: 0, flipRate: 0, spin: 0, dizzy: 0, sitT: 5, stuck: 0, noclip: false, speed: 0 });
         const rickard = Object.assign(mkGuest(), { playT: 0, awayT: 0, chatWait: 0, conv: null, li: 0, lt: 0, lineCD: 10, petCD: 3, horse: null, note: 0, ni: 0, key: 0, usedBanter: [] });
         const carObs = { t: 'r', x: -9999, y: -9999, w: 0, h: 0 };
         const farmorObs = { t: 'c', x: -9999, y: -9999, r: 13, skip: ['evelina', 'olle'] };
@@ -4280,7 +4289,7 @@
             who.bubble = { text, t: 0, dur: who.say };
             tone(who === farmor ? 520 : 230, .09, 'triangle', .05, who === farmor ? 600 : 260);
         }
-        const nearFarmor = () => !riding && !inVan && farmor.state === 'sit' && guests.greeted && dist(jack, farmor) < 95;
+        const nearFarmor = () => !riding && !inVan && (farmor.state === 'sit' || farmor.state === 'crazy') && guests.greeted && dist(jack, farmor) < 95;
         const farmorFirst = () => nearFarmor() && (!nearEvelina() || dist(jack, farmor) < dist(jack, evelina));
 
         function walkPath(e, dt) {
@@ -4296,7 +4305,7 @@
         }
 
         function takeCookie() {
-            const item = farmor.offer ? farmor.offer.item : pick(COOKIES);
+            const item = farmor.offer ? farmor.offer.item : pick(TREATS);
             farmor.eaten++;
             farmor.offer = null; farmor.offerCD = 2;
             const emoji = item.split(' ').pop();
@@ -4362,6 +4371,125 @@
             if (r.horse) { r.horse = null; }
         }
 
+
+        // ---------- crazy Farmor: parkour, cartwheels and the trampoline – cookie tin in hand ----------
+        function farmorLaunch(f, vz, turns) {
+            f.vz = vz;
+            f.flipAng = 0;
+            f.flipRate = turns ? turns * Math.PI * 2 / (2 * vz / 1300) : 0;
+            if (Math.random() < .45 && f.say <= 0) pop(f.x, f.y - 50, pick(FARMOR_CHEERS), '#d58be6', 28);
+        }
+        function farmorNextAction(f) {
+            const r = Math.random(), pl = player();
+            if (r < .38) f.act = { type: 'goto', target: { x: trampoline.x, y: trampoline.y + trampoline.r + 22 }, then: 'tramp' };
+            else if (r < .58) f.act = { type: 'goto', target: pick(FARMOR_SPOTS) };
+            else if (r < .68) f.act = { type: 'flip', t: 0 };
+            else if (r < .78) f.act = { type: 'cartwheel', t: 0 };
+            else if (r < .94 && dist(pl, f) > 260) f.act = { type: 'goto', target: pl, chase: true };
+            else f.act = { type: 'goto', target: { x: deckTable.x, y: deckTable.y - 30 }, then: 'refill' };
+        }
+        function updateCrazyFarmor(f, dt) {
+            if (!f.act) farmorNextAction(f);
+            if (f.act !== f.lastAct) { f.lastAct = f.act; f.actAge = 0; }
+            f.actAge += dt;
+            if (f.actAge > 16 && f.dizzy <= 0) { f.act = null; f.noclip = false; f.spin = 0; farmorNextAction(f); }
+            const A = f.act;
+            let wx = 0, wy = 0, spd = 0;
+            f.vz -= 1300 * dt; f.z += f.vz * dt;
+            let landed = false;
+            if (f.z <= 0) {
+                if (f.vz < -50) landed = true;
+                if (f.vz < 0 && !f.noclip && jumpableAt(f.x, f.y, f.r)) { f.z = .5; f.vz = 330; } // landed in a bush: bounce on
+                else { f.z = 0; f.vz = 0; }
+            }
+            const air = f.z > .5;
+            if (air) f.flipAng += f.flipRate * dt; else f.flipAng = 0;
+            const toward = (tx, ty, speed) => {
+                const d = Math.hypot(tx - f.x, ty - f.y);
+                if (d > 1) { wx = (tx - f.x) / d; wy = (ty - f.y) / d; spd = Math.min(speed, d * 5); }
+                return d;
+            };
+            if (f.dizzy > 0) {
+                f.dizzy -= dt;
+                if (f.dizzy <= 0) f.act = null;
+            } else if (A) {
+                switch (A.type) {
+                    case 'goto': {
+                        const d = toward(A.target.x, A.target.y, A.chase ? 230 : 210);
+                        if (d < (A.chase ? 70 : 18)) {
+                            if (A.then === 'tramp') { f.act = { type: 'tramp', bounces: 5 + Math.floor(rand(0, 7)), stage: 'on' }; npcSay(f, pick(['TRAMPOLIN! 👵🤸', 'Ur vägen, nu hoppar farmor!', 'Den här är MIN tur!']), 2.4); }
+                            else if (A.then === 'refill') { f.act = { type: 'refill', t: 0 }; }
+                            else f.act = null;
+                        }
+                        break;
+                    }
+                    case 'flip':
+                        if (A.t === 0) farmorLaunch(f, rand(380, 450), 1);
+                        A.t += dt;
+                        if (A.t > .2 && !air) f.act = null;
+                        break;
+                    case 'cartwheel':
+                        A.t += dt;
+                        wx = Math.cos(f.a + Math.PI / 2); wy = Math.sin(f.a + Math.PI / 2); spd = 130;
+                        f.spin = A.t / 1.4 * Math.PI * 4;
+                        if (A.t > 1.4) { f.spin = 0; f.act = null; if (Math.random() < .6) pop(f.x, f.y - 50, 'FARMOR-HJULING! 👵', '#d58be6', 26); }
+                        break;
+                    case 'tramp':
+                        f.noclip = true;
+                        if (A.stage === 'on') {
+                            toward(trampoline.x, trampoline.y, 150);
+                            if (!air) {
+                                if (A.bounces > 0) { A.bounces--; farmorLaunch(f, rand(540, 680), Math.random() < .5 ? 2 : 1); SFX.boing(); }
+                                else { A.stage = 'off'; A.dir = rand(0, Math.PI * 2); farmorLaunch(f, 420, 1); }
+                            }
+                        } else {
+                            wx = Math.cos(A.dir); wy = Math.sin(A.dir); spd = 220;
+                            if (landed || (!air && Math.hypot(f.x - trampoline.x, f.y - trampoline.y) > trampoline.r + 20)) {
+                                f.noclip = false; f.act = null;
+                                if (Math.random() < .5) pop(f.x, f.y - 50, 'Puh! En gång till!', '#d58be6', 24);
+                            }
+                        }
+                        break;
+                    case 'refill':
+                        A.t += dt;
+                        if (A.t === dt) pop(f.x, f.y - 50, 'Påfyllning av kakburken! 🍪', '#d58be6', 24);
+                        if (A.t > 2.5) f.act = null;
+                        break;
+                }
+            }
+            // stuck behind something? jump it like Leah does
+            if (!air && spd > 60 && !f.noclip) {
+                if (jumpableAt(f.x + wx * 30, f.y + wy * 30, f.r) || f.stuck > .4) { farmorLaunch(f, 400, Math.random() < .4 ? 1 : 0); f.stuck = 0; }
+            }
+            if (f.stuck > .9 && A) { f.act = null; f.stuck = 0; }
+            // dodge an incoming bike with a flip
+            const bdx = f.x - bike.x, bdy = f.y - bike.y, bd = Math.hypot(bdx, bdy) || 1, bspd = Math.hypot(bike.vx, bike.vy);
+            if (riding && !air && !f.noclip && f.dizzy <= 0 && bd < 120 && bspd > 160 && (bike.vx * bdx + bike.vy * bdy) / bd > 120 && Math.random() < .7) {
+                f.act = { type: 'flip', t: .01 };
+                farmorLaunch(f, 460, 1);
+                pop(f.x, f.y - 50, 'HA! MISSADE, JACK!', '#d58be6', 28);
+            }
+            const k = Math.min(1, dt * (air ? 3 : 8));
+            f.vx += (wx * spd - f.vx) * k; f.vy += (wy * spd - f.vy) * k;
+            f.x += f.vx * dt; f.y += f.vy * dt;
+            if (!f.noclip && f.z < 5) collide(f, f.r, .2, 'sis');
+            f.speed = Math.hypot(f.vx, f.vy);
+            if (spd > 60 && !air && !f.noclip && f.speed < 30) f.stuck += dt; else f.stuck = Math.max(0, f.stuck - dt);
+            if (f.speed > 10 && (!A || A.type !== 'cartwheel')) f.a += wrapAngle(Math.atan2(f.vy, f.vx) - f.a) * Math.min(1, dt * 10);
+            f.moving = f.speed > 20 && !air;
+            f.phase += f.speed * dt * .15;
+            // run over by the bike
+            if (riding && f.z < 15 && bike.z < 12 && bd < bike.r + f.r + 4 && bspd > 90 && bike.crashCD <= 0) {
+                crashes++; bike.crashCD = 1.2; bike.spin = .7;
+                const nx = bdx / bd, ny = bdy / bd;
+                bike.vx -= nx * bspd * .8; bike.vy -= ny * bspd * .8;
+                f.vx += nx * 250; f.vy += ny * 250;
+                f.dizzy = 1.8; f.act = null; f.noclip = false; f.spin = 0;
+                shake = 14; SFX.bonk();
+                pop(f.x, f.y - 50, 'AJ! JACK, AKTA FARMOR!', '#ff4d4d', 34);
+            }
+        }
+
         function updateGuests(dt) {
             const g = guests;
             [farmor, rickard].forEach(e => {
@@ -4419,14 +4547,24 @@
             if (f.state === 'sit') {
                 f.moving = false;
                 f.a += wrapAngle(Math.atan2(pl.y - f.y, pl.x - f.x) - f.a) * Math.min(1, dt * 2) * (dist(pl, f) < 300 ? 1 : 0);
+                if (g.greeted && g.greetT <= 0) {
+                    f.sitT -= dt;
+                    if (f.sitT <= 0 && f.say <= 0) {
+                        f.state = 'crazy'; f.act = null;
+                        npcSay(f, 'Nu ska farmor visa er något! Ur vägen! 👵💨', 3);
+                    }
+                }
+            }
+            if (f.state === 'crazy') updateCrazyFarmor(f, dt);
+            if (f.state === 'sit' || f.state === 'crazy') {
                 f.offerCD = Math.max(0, f.offerCD - dt);
                 if (f.offer) { f.offer.t -= dt; if (f.offer.t <= 0) f.offer = null; }
                 const d = dist(pl, f);
                 if (d > 230) f.far = true;
-                if (g.greeted && f.far && d < 150 && f.offerCD <= 0 && f.say <= 0) {
+                if (g.greeted && f.far && d < 160 && f.offerCD <= 0 && f.say <= 0) {
                     f.far = false;
-                    let item = pick(COOKIES);
-                    if (f.offer && item === f.offer.item) item = pick(COOKIES);
+                    let item = pick(TREATS);
+                    if (f.offer && item === f.offer.item) item = pick(TREATS);
                     f.offer = { item, t: 12 };
                     rickard.bubble = null; rickard.say = 0;
                     npcSay(f, 'Vill du ha ' + item + '?' + (riding ? ' Kliv av crossen så får du! 🏍️' : ''), 3.6);
@@ -4513,7 +4651,7 @@
             } else if (r.state === 'toSofa') {
                 if (!walkPath(r, dt)) { r.state = 'play'; r.playT = rand(45, 80); r.lineCD = 6; }
             }
-            farmorObs.x = f.state === 'hidden' ? -9999 : f.x; farmorObs.y = f.y;
+            farmorObs.x = f.state === 'sit' ? f.x : -9999; farmorObs.y = f.y;
             rickardObs.x = r.state === 'hidden' || r.state === 'walkWait' ? -9999 : r.x; rickardObs.y = r.y;
         }
 
@@ -4527,9 +4665,10 @@
             c.restore();
         }
         function drawPerson(e, body, hair, opts) {
-            const c = ctx;
-            c.fillStyle = 'rgba(0,0,0,.22)'; ellipse(c, e.x + 3, e.y + 5, 15, 12); c.fill();
-            c.save(); c.translate(e.x, e.y); c.scale(1.25, 1.25); c.rotate(e.a);
+            const c = ctx, z = e.z || 0;
+            c.fillStyle = 'rgba(0,0,0,' + (.22 / (1 + z / 120)).toFixed(3) + ')'; ellipse(c, e.x + 3, e.y + 5, 15 / (1 + z / 300), 12 / (1 + z / 300)); c.fill();
+            c.save(); c.translate(e.x, e.y - z * .55); const zs = 1.25 * (1 + z / 260); c.scale(zs, zs); c.rotate(e.a + (e.spin || 0));
+            if (e.flipAng) c.scale(Math.abs(Math.cos(e.flipAng)) < .08 ? .08 * Math.sign(Math.cos(e.flipAng) || 1) : Math.cos(e.flipAng), 1);
             const sw = e.moving ? Math.sin(e.phase * 3) * 5 : 0;
             if (e.moving) [[sw, -4], [-sw, 4]].forEach(([x, y]) => { ellipse(c, x, y, 4, 2.6); fillInk(c, '#3b2a1e', 1.5); });
             const arms = opts.arms || [[5 + sw, 13], [5 - sw, 13]];
@@ -4553,7 +4692,7 @@
         function drawGuests() {
             const g = guests, c = ctx;
             // cookie plate on the table once Farmor has arrived
-            if (farmor.state === 'sit') {
+            if (farmor.state === 'sit' || farmor.state === 'crazy') {
                 c.save(); c.translate(deckTable.x + 6, deckTable.y + 10);
                 c.beginPath(); c.arc(0, 0, 11, 0, Math.PI * 2); fillInk(c, '#fff', 2);
                 [[-4, -3, '#c98d4e'], [4, -2, '#6b3b1f'], [0, 4, '#e8c07a'], [-5, 4, '#ff9fc7']].forEach(([x, y, col]) => { c.beginPath(); c.arc(x, y, 3.4, 0, Math.PI * 2); fillInk(c, col, 1.2); });
@@ -4567,8 +4706,8 @@
             }
             if (farmor.state !== 'hidden') {
                 drawPerson(farmor, '#b26fc4', '#eee', {
-                    arms: farmor.moving ? [[11, 9], [11, 9]] : undefined,
-                    front: farmor.state === 'walk' ? (cc => { cc.beginPath(); cc.arc(13, 0, 8, 0, Math.PI * 2); fillInk(cc, '#2c5fa8', 2.5); cc.beginPath(); cc.arc(13, 0, 4.5, 0, Math.PI * 2); cc.strokeStyle = '#ffd400'; cc.lineWidth = 1.5; cc.stroke(); }) : null,
+                    arms: farmor.state === 'crazy' && farmor.z > 1 ? [[4, 18], [12, 8]] : farmor.moving ? [[11, 9], [11, 9]] : undefined,
+                    front: farmor.state === 'walk' || farmor.state === 'crazy' ? (cc => { cc.beginPath(); cc.arc(13, 0, 8, 0, Math.PI * 2); fillInk(cc, '#2c5fa8', 2.5); cc.beginPath(); cc.arc(13, 0, 4.5, 0, Math.PI * 2); cc.strokeStyle = '#ffd400'; cc.lineWidth = 1.5; cc.stroke(); }) : null,
                     head: cc => {
                         // curly white hair with a bun at the back
                         cc.beginPath(); cc.arc(2, 0, 7.6, Math.PI * .4, Math.PI * 1.6); cc.closePath(); fillInk(cc, '#f1f1f1', 2);
@@ -4614,7 +4753,7 @@
             }
         }
         function drawGuestBubbles() {
-            drawBubble(farmor, 'FARMOR', '#d58be6');
+            drawBubble(farmor, 'FARMOR', '#d58be6', (farmor.z || 0) * .55);
             drawBubble(rickard, 'RICKARD', '#ff6b5b');
         }
 
