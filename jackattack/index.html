@@ -446,7 +446,7 @@
             <div class="cast" id="cast"></div>
             <p>Kör crossen runt hela gården – men se upp för hönsen, kycklingarna, hunden, den svarta katten och din galna syster Leah! 🐔🐶🐈‍⬛🤸‍♀️</p>
             <p>Mamma Evelina står på altanen och har 13 uppdrag åt dig – hoppa av med <b>E</b>, prata med henne och välj uppdrag med <b>sifferknapparna</b>! 💬</p>
-            <p>Tryck <b>Space</b> för att hoppa över staket och buskar – både till fots och på crossen! 🦘</p>
+            <p>Tryck <b>Space</b> för att hoppa över staket och buskar – både till fots och på crossen! 🦘 Och testa trähusbilen bredvid bilarna... 🚐</p>
             <p>Tanken räcker i 30 sekunder. Tanka vid verkstaden ⛽ – eller hoppa av med <b>E</b> och gå dit och hämta en bensindunk.</p>
             <div class="go">Tryck på en pil för att köra!</div>
         </div>
@@ -480,8 +480,13 @@
             shed:     R(458, 12, 505, 42),
             house:    R(205, 252, 362, 330),
             wing:     R(232, 318, 330, 362),
-            deck:     R(150, 282, 206, 370),
+            deck:     R(140, 222, 206, 370),               // west part, now reaching north past the house
+            deckN:    R(206, 222, 232, 252),               // ...and wrapping round the north side of the house
             stairs:   R(166, 370, 190, 384),
+            stairsN:  R(206, 208, 230, 222),               // stairs down to the gravel drive
+            stairsE:  R(362, 287, 378, 307),               // entrance stairs on the east side of the house
+            drive:    [[P(296, 164), P(254, 194), P(248, 244)], [P(254, 194), P(218, 203)]],
+            driveW:   30 * S,
             henhouse: R(150, 452, 275, 494),
             henyard:  R(160, 500, 268, 528),
             berries:  R(432, 352, 664, 460),
@@ -539,12 +544,16 @@
         circObs(wheelbarrow, { jump: 1, kind: 'thing' });
 
         // Deck railing (cats and the sister hop over it) and stairs (only blocks the bike)
-        const dk = Z.deck, st = Z.stairs;
-        [
-            [P(150, 282), P(206, 282)], [P(150, 282), P(150, 370)],
-            [P(150, 370), P(166, 370)], [P(190, 370), P(206, 370)], [P(206, 352), P(206, 370)],
-        ].forEach(([a, b]) => segObs(a, b, 8, { skip: ['cat', 'sis'], jump: 1, kind: 'fence' }));
-        rectObs(st, { only: ['bike', 'hen', 'chick', 'dog', 'horse', 'ball'] });
+        const dk = Z.deck, dkN = Z.deckN, st = Z.stairs, stN = Z.stairsN, stE = Z.stairsE;
+        const DECK_RAILS = [
+            [P(140, 222), P(206, 222)], [P(230, 222), P(232, 222)], [P(232, 222), P(232, 252)], [P(140, 222), P(140, 370)],
+            [P(140, 370), P(166, 370)], [P(190, 370), P(206, 370)], [P(206, 352), P(206, 370)],
+        ];
+        DECK_RAILS.forEach(([a, b]) => segObs(a, b, 8, { skip: ['cat', 'sis'], jump: 1, kind: 'fence' }));
+        [st, stN, stE].forEach(r => rectObs(r, { only: ['bike', 'hen', 'chick', 'dog', 'horse', 'ball'] }));
+        // little bushes either side of the entrance stairs
+        const doorBushes = [C(371, 280, 7), C(371, 314, 7)];
+        doorBushes.forEach(b => circObs({ x: b.x, y: b.y, r: b.r * .85 }, { jump: 1, kind: 'bush' }));
 
         // Goal: back and sides, open towards the west so the ball can go in
         const g = Z.goal;
@@ -573,7 +582,7 @@
         [[120, 30, 22], [168, 55, 18], [212, 26, 16], [226, 108, 13]].forEach(t => trees.push(C(t[0], t[1], t[2])));
         const appleTrees = [C(395, 205, 14), C(455, 272, 13), C(520, 305, 12), C(595, 212, 13)];
         appleTrees.forEach(t => { t.apple = true; trees.push(t); });
-        [[386, 296, 15], [425, 465, 10], [655, 490, 16], [680, 540, 14]].forEach(t => trees.push(C(t[0], t[1], t[2])));
+        [[425, 465, 10], [655, 490, 16], [680, 540, 14]].forEach(t => trees.push(C(t[0], t[1], t[2])));
         [[205, 660, 22], [250, 628, 16], [192, 742, 18], [268, 720, 15], [232, 795, 14]].forEach(t => trees.push(C(t[0], t[1], t[2])));
         trees.forEach(t => circObs({ x: t.x, y: t.y, r: t.r * .72 }));
 
@@ -632,7 +641,8 @@
         };
 
         function surfaceAt(x, y) {
-            if (inRect(x, y, Z.deck)) return 'deck';
+            if (inRect(x, y, Z.deck) || inRect(x, y, Z.deckN)) return 'deck';
+            if (Z.drive.some(l => polyDist(x, y, l) < Z.driveW / 2)) return 'gravel';
             const m = Z.mud;
             if (((x - m.x) / m.rx) ** 2 + ((y - m.y) / m.ry) ** 2 < 1) return 'mud';
             if (inRect(x, y, Z.berries)) {
@@ -1085,22 +1095,59 @@
                 }
             });
 
-            // ---------- Deck (altanen) with railing and stairs ----------
-            shadowRect(c, dk, 10);
-            rrect(c, dk.x, dk.y, dk.w, dk.h, 4);
+            // ---------- Gravel drive from the workshop down to the deck ----------
+            Z.drive.forEach(l => {
+                c.lineCap = 'round'; c.lineJoin = 'round';
+                c.beginPath(); l.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y));
+                c.lineWidth = Z.driveW + 8; c.strokeStyle = INK; c.stroke();
+            });
+            Z.drive.forEach(l => {
+                c.beginPath(); l.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y));
+                c.lineWidth = Z.driveW; c.strokeStyle = '#d9c9a6'; c.stroke();
+            });
+            Z.drive.forEach(l => {
+                for (let i = 0; i < l.length - 1; i++) {
+                    const a = l[i], b = l[i + 1], n = Math.hypot(b.x - a.x, b.y - a.y) / 6;
+                    for (let k = 0; k < n; k++) {
+                        const t = rng(), off = (rng() - .5) * Z.driveW * .85;
+                        const nx = -(b.y - a.y), ny = b.x - a.x, nl = Math.hypot(nx, ny) || 1;
+                        c.fillStyle = rng() < .5 ? 'rgba(120,100,70,.35)' : 'rgba(255,255,255,.4)';
+                        c.beginPath(); c.arc(a.x + (b.x - a.x) * t + nx / nl * off, a.y + (b.y - a.y) * t + ny / nl * off, 1.5 + rng() * 2, 0, Math.PI * 2); c.fill();
+                    }
+                }
+            });
+
+            // ---------- Deck (altanen): L-shaped round the house corner, railing and stairs ----------
+            const deckPoly = [P(140, 222), P(232, 222), P(232, 252), P(206, 252), P(206, 370), P(140, 370)];
+            c.save(); c.translate(10, 10); polyPath(c, deckPoly); c.fillStyle = 'rgba(0,0,0,.18)'; c.fill(); c.restore();
+            polyPath(c, deckPoly);
             fillInk(c, '#d29a5c', 5);
+            c.save(); polyPath(c, deckPoly); c.clip();
             c.strokeStyle = 'rgba(90,50,20,.45)';
             c.lineWidth = 2;
             for (let y = dk.y + 14; y < dk.y + dk.h; y += 14) {
-                c.beginPath(); c.moveTo(dk.x + 3, y); c.lineTo(dk.x + dk.w - 3, y); c.stroke();
+                c.beginPath(); c.moveTo(dk.x + 3, y); c.lineTo(dkN.x + dkN.w - 3, y); c.stroke();
             }
-            // stairs on the south side
-            const steps = 4;
-            for (let i = 0; i < steps; i++) {
-                const sy = st.y + i * st.h / steps;
-                rrect(c, st.x - i * 2, sy, st.w + i * 4, st.h / steps + 2, 2);
-                fillInk(c, i % 2 ? '#c98d52' : '#d9a368', 2.5);
+            c.restore();
+            const stairsDraw = (r, dir) => {
+                const steps = 4;
+                for (let i = 0; i < steps; i++) {
+                    if (dir === 'S') rrect(c, r.x - i * 2, r.y + i * r.h / steps, r.w + i * 4, r.h / steps + 2, 2);
+                    else if (dir === 'N') rrect(c, r.x - i * 2, r.y + r.h - (i + 1) * r.h / steps, r.w + i * 4, r.h / steps + 2, 2);
+                    else rrect(c, r.x + i * r.w / steps, r.y - i * 2, r.w / steps + 2, r.h + i * 4, 2);
+                    fillInk(c, i % 2 ? '#c98d52' : '#d9a368', 2.5);
+                }
+            };
+            stairsDraw(st, 'S');
+            stairsDraw(stN, 'N');
+            // entrance on the east side: door mat, stone steps and a bush either side
+            rrect(c, stE.x - 8, stE.y + 4, 10, stE.h - 8, 2); fillInk(c, '#2f6fb3', 2.5);
+            for (let i = 0; i < 3; i++) {
+                rrect(c, stE.x + 2 + i * stE.w / 3, stE.y - i * 3, stE.w / 3 + 1, stE.h + i * 6, 3);
+                fillInk(c, i % 2 ? '#b8b2a7' : '#cdc7bc', 2.5);
             }
+            rrect(c, stE.x + stE.w + 2, stE.y + 8, 16, stE.h - 16, 3); fillInk(c, '#8a5a3a', 2); // door mat
+            doorBushes.forEach(b => { blobShape(c, b.x, b.y, b.r, [[0, 0, 1], [-.55, -.35, .65], [.5, -.3, .6], [0, .5, .6]], '#3f9e33', 4); c.beginPath(); c.arc(b.x - b.r * .3, b.y - b.r * .35, b.r * .3, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.2)'; c.fill(); });
             // railing
             const rail = (a, b) => {
                 c.lineCap = 'round';
@@ -1108,11 +1155,7 @@
                 c.lineWidth = 10; c.strokeStyle = INK; c.stroke();
                 c.lineWidth = 6; c.strokeStyle = '#f4efe4'; c.stroke();
             };
-            rail(P(150, 282), P(206, 282));
-            rail(P(150, 282), P(150, 370));
-            rail(P(150, 370), P(166, 370));
-            rail(P(190, 370), P(206, 370));
-            rail(P(206, 352), P(206, 370));
+            DECK_RAILS.forEach(([a, b]) => rail(a, b));
             // garden furniture and the birthday cake
             [[-22, 0], [22, 0], [0, -22], [0, 22]].forEach(o => {
                 rrect(c, deckTable.x + o[0] - 8, deckTable.y + o[1] - 8, 16, 16, 4);
@@ -1294,7 +1337,17 @@
             spin: 0, spinA: 0, crashCD: 0, lastRear: null, wobble: 0, z: 0, vz: 0, over: null, cleared: new Set(),
         };
         const jack = { x: 0, y: 0, vx: 0, vy: 0, a: 0, z: 0, vz: 0, r: 11, phase: 0, carrying: false, speed: 0 };
-        let riding = true;
+        let riding = true, inVan = false;
+        // wooden camper van parked west of the cars, facing south
+        const VAN_L = 56 * S, VAN_W = 26 * S;
+        const van = { x: 268 * S, y: 103 * S, a: Math.PI / 2, v: 0, vx: 0, vy: 0, smoke: 0, chug: 0 };
+        const vanObs = { t: 's', x1: 0, y1: 0, x2: 0, y2: 0, w: VAN_W, skip: ['van'], kind: 'van' };
+        obstacles.push(vanObs);
+        function placeVanObs() {
+            const hx = Math.cos(van.a) * (VAN_L - VAN_W) / 2, hy = Math.sin(van.a) * (VAN_L - VAN_W) / 2;
+            vanObs.x1 = van.x - hx; vanObs.y1 = van.y - hy; vanObs.x2 = van.x + hx; vanObs.y2 = van.y + hy;
+        }
+        placeVanObs();
         let fuel = fuelMax, outOfGasShown = false, refuelTick = 0;
         let crashes = 0, goals = 0, started = false, time = 0, shake = 0;
         const particles = [];
@@ -1557,8 +1610,8 @@
                 if (confirm('Börja om från början? Alla uppdrag nollställs.')) resetProgress();
                 return;
             }
-            if (e.code === 'Space' && !e.repeat) riding ? bikeJump() : jackJump();
-            if (e.code === 'KeyH' && !e.repeat && riding) horn();
+            if (e.code === 'Space' && !e.repeat) inVan ? vanHorn() : riding ? bikeJump() : jackJump();
+            if (e.code === 'KeyH' && !e.repeat) { if (riding) horn(); else if (inVan) vanHorn(); }
             if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat) toggleRide();
             if (e.code === 'KeyM') muted = !muted;
             if (e.code === 'KeyR') resetGame();
@@ -1593,7 +1646,29 @@
             });
         }
 
+        const nearVan = () => !riding && !inVan && segDist(jack.x, jack.y, vanObs.x1, vanObs.y1, vanObs.x2, vanObs.y2).d < VAN_W / 2 + 45;
+        function enterVan() {
+            inVan = true;
+            jack.x = van.x; jack.y = van.y; jack.z = 0; jack.vz = 0; jack.vx = jack.vy = 0;
+            pop(van.x, van.y - 70, 'HUSBILEN! 🚐', '#ffd400', 36);
+            [0, .3, .6].forEach(d => { noise(.2, .15); tone(55, .2, 'sawtooth', .12, 45, d); });
+            puff(van.x, van.y, 'rgba(110,110,110,.7)', 14, 120, 22);
+        }
+        function exitVan() {
+            inVan = false;
+            const px = -Math.sin(van.a), py = Math.cos(van.a);
+            for (const sd of [1, -1]) {
+                const x = van.x + px * sd * (VAN_W / 2 + 26), y = van.y + py * sd * (VAN_W / 2 + 26);
+                if (!blockedAt(x, y, jack.r, 'walker')) { jack.x = x; jack.y = y; break; }
+                jack.x = x; jack.y = y;
+            }
+            jack.a = van.a; jack.vx = jack.vy = 0;
+            collide(jack, jack.r, 0, 'walker');
+            pop(jack.x, jack.y - 40, 'HOPP!', '#fff', 30);
+            SFX.hop();
+        }
         function toggleRide() {
+            if (inVan) { exitVan(); return; }
             if (riding) {
                 // jump off to the left side of the bike
                 riding = false;
@@ -1616,10 +1691,111 @@
                     pop(bike.x, bike.y - 50, 'FULLTANKAD! ⛽', '#8be05a', 40);
                     SFX.goal();
                 } else {
-                    pop(bike.x, bike.y - 40, 'BRUM BRUM!', '#ff7a1a', 32);
+                    pop(bike.x, bike.y - 40, 'BRUM BRUM!', '#e8322b', 32);
                 }
                 tone(80, .4, 'sawtooth', .12, 160);
+            } else if (nearVan()) {
+                enterVan();
             }
+        }
+
+        function vanHorn() {
+            tone(160, .5, 'sawtooth', .1, 140); tone(200, .5, 'sawtooth', .08, 175);
+            pop(van.x, van.y - 70, 'TUUUUT!', '#ffd400', 34);
+            animals.forEach(an => { if (Math.hypot(an.x - van.x, an.y - van.y) < 380) an.flee = 1.6; });
+        }
+
+        const VAN_MAX = 62, VAN_REV = -32;
+        function updateVan(dt) {
+            const drive = inVan && started;
+            const thr = drive ? (keys.up ? 1 : 0) - (keys.down ? 1 : 0) : 0;
+            // a very slow old thing: it creeps up to speed and creeps back down
+            if (thr > 0) van.v = Math.min(VAN_MAX, van.v + 26 * dt);
+            else if (thr < 0) van.v = Math.max(VAN_REV, van.v - (van.v > 0 ? 60 : 20) * dt);
+            else van.v *= Math.exp(-1.6 * dt);
+            if (Math.abs(van.v) < .5 && !thr) van.v = 0;
+            const steer = drive ? (keys.left ? -1 : 0) + (keys.right ? 1 : 0) : 0;
+            van.a += steer * .9 * dt * clamp(van.v / VAN_MAX, -1, 1);
+            van.vx = Math.cos(van.a) * van.v; van.vy = Math.sin(van.a) * van.v;
+            const ox = van.x, oy = van.y, oa = van.a;
+            van.x += van.vx * dt; van.y += van.vy * dt;
+            // collide the van as three circles along its length
+            let pushX = 0, pushY = 0;
+            for (const k of [-1, 0, 1]) {
+                const cx = van.x + Math.cos(van.a) * k * (VAN_L - VAN_W) / 2, cy = van.y + Math.sin(van.a) * k * (VAN_L - VAN_W) / 2;
+                const e = { x: cx + pushX, y: cy + pushY, vx: 0, vy: 0 };
+                collide(e, VAN_W / 2, 0, 'van');
+                pushX += e.x - (cx + pushX); pushY += e.y - (cy + pushY);
+            }
+            if (Math.hypot(pushX, pushY) > 3) {
+                // bumped into something: stop (and undo any turn that caused it)
+                van.x = ox; van.y = oy; van.a = oa; van.v = 0;
+                if (drive && Math.random() < dt * 3) { pop(van.x, van.y - 60, 'BONK!', '#fff', 26); tone(90, .15, 'square', .08, 60); }
+            } else { van.x += pushX; van.y += pushY; }
+            placeVanObs();
+            if (drive) { jack.x = van.x; jack.y = van.y; jack.a = van.a; }
+
+            // smoke billowing out from underneath (and a little from the chimney)
+            van.smoke -= dt;
+            if (drive && van.smoke <= 0) {
+                van.smoke = Math.abs(van.v) > 5 ? .03 : .09;
+                const along = rand(-.5, .5) * VAN_L, side = pick([-1, 1]) * (VAN_W / 2 + rand(-4, 6));
+                const ca = Math.cos(van.a), sa = Math.sin(van.a);
+                const out = Math.random() < .3 ? { x: -ca, y: -sa, along: -VAN_L / 2 - 6, side: rand(-.4, .4) * VAN_W } : { x: -sa * Math.sign(side), y: ca * Math.sign(side), along, side };
+                const px = van.x + ca * out.along - sa * out.side, py = van.y + sa * out.along + ca * out.side;
+                const v = rand(20, 55);
+                particles.push({
+                    x: px, y: py, vx: out.x * v + rand(-10, 10), vy: out.y * v + rand(-10, 10), life: rand(1.2, 2.2), max: 2.2,
+                    col: pick(['rgba(110,110,110,.55)', 'rgba(150,150,150,.5)', 'rgba(90,90,90,.5)']), size: rand(14, 26), kind: 'dust', rot: 0, vr: 0,
+                });
+            }
+            if (Math.random() < dt * (drive ? 3 : 1)) {
+                const cx = van.x - Math.cos(van.a) * 30 - Math.sin(van.a) * 14, cy = van.y - Math.sin(van.a) * 30 + Math.cos(van.a) * 14;
+                particles.push({ x: cx, y: cy, vx: rand(-8, 8), vy: rand(-30, -15), life: 1.6, max: 1.6, col: 'rgba(200,200,200,.5)', size: rand(8, 12), kind: 'dust', rot: 0, vr: 0 });
+            }
+            if (drive) {
+                van.chug -= dt;
+                if (van.chug <= 0) { van.chug = Math.abs(van.v) > 5 ? .22 : .4; tone(48 + Math.abs(van.v) * .2, .08, 'square', .05, 40); }
+            }
+        }
+
+        function drawVan() {
+            const c = ctx;
+            c.save();
+            c.translate(van.x, van.y);
+            c.fillStyle = 'rgba(0,0,0,.25)';
+            c.save(); c.translate(10, 12); c.rotate(van.a); rrect(c, -VAN_L / 2, -VAN_W / 2, VAN_L, VAN_W, 14); c.fill(); c.restore();
+            const shake2 = inVan ? Math.sin(time * 30) * .8 : 0;
+            c.rotate(van.a); c.translate(shake2, 0);
+            const L = VAN_L, Wd = VAN_W;
+            // wheels peeking out
+            [[-L * .3, -1], [-L * .3, 1], [L * .3, -1], [L * .3, 1]].forEach(([x, sd]) => { rrect(c, x - 14, sd * Wd / 2 - 7, 28, 14, 5); fillInk(c, '#222', 2.5); });
+            // plank body
+            rrect(c, -L / 2, -Wd / 2, L, Wd, 12); fillInk(c, '#b07a42', 4);
+            c.save(); rrect(c, -L / 2, -Wd / 2, L, Wd, 12); c.clip();
+            c.strokeStyle = 'rgba(80,45,15,.45)'; c.lineWidth = 2;
+            for (let y = -Wd / 2 + 9; y < Wd / 2; y += 9) { c.beginPath(); c.moveTo(-L / 2, y); c.lineTo(L / 2, y); c.stroke(); }
+            c.restore();
+            // cab at the front with a windscreen
+            rrect(c, L / 2 - 44, -Wd / 2 + 4, 40, Wd - 8, 8); fillInk(c, '#c48a4e', 3);
+            rrect(c, L / 2 - 16, -Wd / 2 + 10, 10, Wd - 20, 3); fillInk(c, '#bfe6ff', 2.5);
+            if (inVan) drawCap(c, L / 2 - 28, 0);
+            // gabled shingle roof over the "house" part
+            const rx0 = -L / 2 + 6, rx1 = L / 2 - 48;
+            c.beginPath(); c.rect(rx0, -Wd / 2 + 2, rx1 - rx0, Wd / 2 - 2); fillInk(c, '#8c5526', 3);
+            c.beginPath(); c.rect(rx0, 0, rx1 - rx0, Wd / 2 - 2); fillInk(c, '#6f4019', 3);
+            c.strokeStyle = 'rgba(40,20,5,.45)'; c.lineWidth = 1.5;
+            for (let x = rx0 + 12; x < rx1; x += 12) { c.beginPath(); c.moveTo(x, -Wd / 2 + 3); c.lineTo(x, Wd / 2 - 3); c.stroke(); }
+            for (const y of [-Wd / 4, Wd / 4]) { c.beginPath(); c.moveTo(rx0, y); c.lineTo(rx1, y); c.stroke(); }
+            c.beginPath(); c.moveTo(rx0, 0); c.lineTo(rx1, 0); c.lineWidth = 4; c.strokeStyle = INK; c.stroke();
+            // little chimney and a flower box
+            rrect(c, -30 - 7, 14 - 7, 14, 14, 3); fillInk(c, '#8b8b8b', 2.5);
+            c.beginPath(); c.arc(-30, 14, 3.5, 0, Math.PI * 2); c.fillStyle = '#222'; c.fill();
+            rrect(c, -L / 2 + 20, -Wd / 2 - 6, 40, 8, 3); fillInk(c, '#8a5a3a', 2);
+            ['#ff4d6d', '#ffd400', '#ff7ab8', '#fff'].forEach((col, i) => { c.beginPath(); c.arc(-L / 2 + 26 + i * 9, -Wd / 2 - 3, 3.2, 0, Math.PI * 2); fillInk(c, col, 1.2); });
+            // exhaust pipe at the back
+            rrect(c, -L / 2 - 8, Wd / 2 - 20, 10, 6, 2); fillInk(c, '#666', 2);
+            c.restore();
         }
 
         function jackJump() {
@@ -1688,6 +1864,7 @@
                     outOfGasShown = true;
                     pop(bike.x, bike.y - 50, 'SLUT PÅ BENSIN!', '#ff4d4d', 40);
                     SFX.sputter();
+                    filip.soppa = 16; filip.soppaSaid = false;
                 }
             }
             if (control && keys.down && !air) f -= (f > 10 ? BRAKE : REV) * dt;
@@ -2327,7 +2504,7 @@
             bounds: { x: Z.deck.x + 18, y: Z.deck.y + 18, w: Z.deck.w - 36, h: Z.deck.h - 36 },
         };
 
-        const player = () => riding ? bike : jack;
+        const player = () => inVan ? van : riding ? bike : jack;
         const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
         const fmtTime = t => t.toFixed(1) + ' s';
         const shuffle = arr => {
@@ -2344,7 +2521,7 @@
         const EGG_SPOTS = [[480, 245], [300, 222], [380, 625], [600, 470], [250, 425], [520, 335], [385, 552],
                            [600, 300], [460, 190], [300, 538], [560, 540], [420, 420]].map(p => P(p[0], p[1]));
         const HEN_SPOTS = [[560, 322], [480, 240], [600, 520], [300, 225], [440, 430]].map(p => P(p[0], p[1]));
-        const PART_SPOTS = [[690, 180, '🔧'], [650, 785, '⚙️'], [110, 620, '🔩'], [560, 545, '🛢️'], [230, 232, '⛓️']]
+        const PART_SPOTS = [[690, 180, '🔧'], [650, 785, '⚙️'], [110, 620, '🔩'], [560, 545, '🛢️'], [258, 226, '⛓️']]
             .map(p => ({ x: p[0] * S, y: p[1] * S, icon: p[2] }));
         const LAP_CPS = [[420, 110], [230, 165], [112, 265], [110, 400], [160, 535], [325, 592], [450, 700],
                          [620, 720], [630, 592], [690, 430], [640, 260], [545, 100], [420, 110]].map(p => P(p[0], p[1]));
@@ -2662,7 +2839,7 @@
         }
 
         function updateQuests(dt) {
-            const p = player(), onFoot = !riding, bikeSpeed = Math.hypot(bike.vx, bike.vy);
+            const p = player(), onFoot = !riding && !inVan, bikeSpeed = Math.hypot(bike.vx, bike.vy);
             let q;
 
             q = Q.berries;
@@ -2736,7 +2913,7 @@
                 }
                 if (q.holding) {
                     const h = q.holding;
-                    if (riding) { h.held = false; q.holding = null; }   // let go when jumping on the bike
+                    if (!onFoot) { h.held = false; q.holding = null; }   // let go when jumping on the bike
                     else { h.x = jack.x + Math.cos(jack.a) * 16; h.y = jack.y + Math.sin(jack.a) * 16; h.a = jack.a; h.vx = h.vy = 0; }
                 }
                 hens.forEach(h => {
@@ -2794,7 +2971,7 @@
                     pop(olle.x, olle.y - 20, 'Olle: JACK! HIHI!', '#fff', 22);
                     tone(1300, .12, 'sine', .07, 1700);
                 }
-                if (olle.carried && riding) { olle.carried = false; pop(olle.x, olle.y - 30, 'Olle: NEEEJ! 😭', '#fff', 26); }
+                if (olle.carried && !onFoot) { olle.carried = false; pop(olle.x, olle.y - 30, 'Olle: NEEEJ! 😭', '#fff', 26); }
                 if (olle.carried && onFoot && dist(jack, evelina) < 95) {
                     Object.assign(olle, { lost: false, carried: false, x: evelina.x - 10, y: evelina.y + 22, vx: 0, vy: 0, tx: null });
                     completeQuest('babysit', 'Evelina: Tack, Jack! Du är världens bästa storebror! ❤️');
@@ -2820,7 +2997,7 @@
                     }
                 } else if (q.stage === 'run') {
                     q.t += dt;
-                    if (riding) {
+                    if (!onFoot) {
                         q.stage = 'wait';
                         pop(sis.x, sis.y - 40, 'Leah: FUSK! Ingen cross! 😤', '#ff7ab8', 30);
                         SFX.sis();
@@ -2890,7 +3067,7 @@
                     }
                 } else if (q.stage === 'deliver') {
                     q.eatCD = Math.max(0, q.eatCD - dt);
-                    if (riding) {
+                    if (!onFoot) {
                         q.stage = 'plate';
                         pop(bike.x, bike.y - 40, 'Man kan inte köra med plättar! 🥞', '#fff', 26);
                     } else if (dist(jack, filip) < jack.r + filip.r + 10 && q.eatCD <= 0 && filip.fall <= 0) {
@@ -3032,7 +3209,7 @@
             if (de < md) { o.x += (o.x - evelina.x) / (de || 1) * (md - de); o.y += (o.y - evelina.y) / (de || 1) * (md - de); }
             if (Math.hypot(o.vx, o.vy) > 5) o.a += wrapAngle(Math.atan2(o.vy, o.vx) - o.a) * Math.min(1, dt * 5);
             o.phase += Math.hypot(o.vx, o.vy) * dt * .2;
-            if (!riding) {
+            if (!riding && !inVan) {
                 const dj = Math.hypot(o.x - jack.x, o.y - jack.y);
                 if (dj < 32) {
                     o.x += (o.x - jack.x) / (dj || 1) * (32 - dj); o.y += (o.y - jack.y) / (dj || 1) * (32 - dj);
@@ -3139,8 +3316,23 @@
                    : Q.pancakes.state === 'active' && Q.pancakes.stage === 'deliver' ? 'pancakes'
                    : Q.stuff.state === 'active' ? 'stuff' : 'wander';
 
+            if (f.soppa > 0 && fuel > 0) f.soppa = 0; // refuelled before he got there
             if (f.fall > 0) {
                 f.fall -= dt;
+            } else if (f.soppa > 0 && f.mode !== 'party') {
+                // "SOPPATORSK!" – he runs over to Jack to point out the obvious
+                f.soppa -= dt;
+                const pl = player();
+                const d = toward(pl.x, pl.y, f.soppaSaid ? 60 : 240, 85);
+                if (!f.soppaSaid && d < 130) {
+                    f.soppaSaid = true; f.soppa = 6;
+                    f.say = 0; f.joke = null;
+                    filipSay('SOPPATORSK!!! ⛽😱', undefined, 3);
+                    f.joke = { a: 'Spring till verkstan och hämta en bensindunk, Jack!', t: 3 };
+                    pop(f.x, f.y - 160, 'SOPPATORSK!', '#ff4d4d', 56);
+                    shake = Math.max(shake, 10);
+                    [0, .18, .36].forEach((dl, i) => tone(330 + i * 110, .22, 'square', .1, null, dl));
+                }
             } else if (f.mode === 'party') {
                 toward(232 * S, 398 * S, 120);
             } else if (f.mode === 'pancakes') {
@@ -3743,7 +3935,7 @@
             let t = objs[0], bd = Infinity;
             objs.forEach(o => { const d = dist(o, p); if (d < bd) { bd = d; t = o; } });
             if (bd < 40) return;
-            const a = Math.atan2(t.y - p.y, t.x - p.x), r = riding ? 64 : 50;
+            const a = Math.atan2(t.y - p.y, t.x - p.x), r = inVan ? 120 : riding ? 64 : 50;
             const c = ctx;
             c.save();
             c.translate(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r);
@@ -3838,9 +4030,10 @@
                 c.beginPath(); c.moveTo(-36 + off, -6); c.lineTo(-36 + off, 6); c.stroke();
                 c.beginPath(); c.moveTo(14 + off, -5); c.lineTo(14 + off, 5); c.stroke();
             }
-            rrect(c, -34, -5, 14, 10, 4); fillInk(c, '#ff7a1a', 2.5);
-            rrect(c, 18, -5, 16, 10, 4); fillInk(c, '#ff7a1a', 2.5);
-            rrect(c, -20, -10, 36, 20, 9); fillInk(c, '#ff7a1a', 3.5);
+            rrect(c, -34, -5, 14, 10, 4); fillInk(c, '#f4f4f4', 2.5);   // white fenders
+            rrect(c, 18, -5, 16, 10, 4); fillInk(c, '#f4f4f4', 2.5);
+            rrect(c, -20, -10, 36, 20, 9); fillInk(c, '#e8322b', 3.5);  // red tank and side panels
+            c.fillStyle = '#fff'; c.fillRect(-14, -10, 4, 20); c.fillRect(4, -10, 3, 20);       // white racing stripes
             rrect(c, -18, -6, 16, 12, 5); fillInk(c, '#262626', 2.5);
             c.lineCap = 'round';
             c.beginPath(); c.moveTo(14, -17); c.lineTo(14, 17); c.lineWidth = 7; c.strokeStyle = INK; c.stroke();
@@ -4205,7 +4398,11 @@
             c.fillStyle = '#f2c29b';
             c.beginPath(); c.arc(filip.x * sx, filip.y * sy, 3.4, 0, Math.PI * 2); c.fill();
             c.lineWidth = 1; c.strokeStyle = '#1d3557'; c.stroke();
-            if (!riding) {
+            c.save(); c.translate(van.x * sx, van.y * sy); c.rotate(van.a);
+            c.fillStyle = '#b07a42'; c.fillRect(-VAN_L * sx / 2, -VAN_W * sy / 2, VAN_L * sx, VAN_W * sy);
+            c.lineWidth = 1; c.strokeStyle = INK; c.strokeRect(-VAN_L * sx / 2, -VAN_W * sy / 2, VAN_L * sx, VAN_W * sy);
+            c.restore();
+            if (!riding && !inVan) {
                 c.fillStyle = '#1e88ff';
                 c.beginPath(); c.arc(jack.x * sx, jack.y * sy, 3.2, 0, Math.PI * 2); c.fill();
                 c.lineWidth = 1.2; c.strokeStyle = '#fff'; c.stroke();
@@ -4226,7 +4423,7 @@
             c.translate(bike.x * sx, bike.y * sy);
             c.rotate(bike.a);
             c.beginPath(); c.moveTo(7, 0); c.lineTo(-5, -5); c.lineTo(-5, 5); c.closePath();
-            c.fillStyle = riding ? '#ff7a1a' : '#ffc08a'; c.fill();
+            c.fillStyle = riding ? '#e8322b' : '#f4a3a0'; c.fill();
             c.lineWidth = 1.5; c.strokeStyle = INK; c.stroke();
             c.restore();
         }
@@ -4238,14 +4435,15 @@
         let lastHud = '', lastQuests = '';
         const elQuests = el('quests');
         function updateHud() {
-            const kmh = riding ? Math.round(Math.hypot(bike.vx, bike.vy) / 8) : 0;
+            const kmh = inVan ? Math.round(Math.abs(van.v) / 8) : riding ? Math.round(Math.hypot(bike.vx, bike.vy) / 8) : 0;
             const fuelPct = Math.round(fuel / fuelMax * 100);
             const nearBike = !riding && Math.hypot(jack.x - bike.x, jack.y - bike.y) < 75;
             let hint = '';
             const aq = activeQuest();
             const nearPickup = riding && aq && (aq === 'berries' || aq === 'eggs') && objectivesFor(aq).some(o => dist(o, bike) < 140);
             if (started && !dialog && !finaleOpen) {
-                if (nearEvelina()) hint = 'Tryck E för att prata med mamma Evelina 💬';
+                if (inVan) hint = 'Husbilen kryper fram... 🐌 Space = tuta · E = kliv ur';
+                else if (nearEvelina()) hint = 'Tryck E för att prata med mamma Evelina 💬';
                 else if (nearPickup) hint = 'Hoppa av med E för att plocka upp! 🧺';
                 else if (aq === 'jumps' && riding) hint = 'Kör fort mot ett hinder och tryck Space för att hoppa! 🏍️';
                 else if (aq === 'race' && Q.race.stage === 'wait') hint = riding ? 'Hoppa av med E – Leah vill springa, inte köra!' : 'Gå till startflaggan vid flaggstången 🏁';
@@ -4253,6 +4451,7 @@
                 else if (aq === 'stuff' && !riding && dist(jack, bigBush) < 160 && Q.stuff.items.some(it => it.bush && !it.taken)) hint = 'Ta sats och hoppa in i busken med Space! 👓';
                 else if (riding && fuel <= 0) hint = '⛽ Slut på bensin! Tryck E, hoppa av och hämta en bensindunk i verkstaden';
                 else if (riding && fuel < 6) hint = 'Snart slut på bensin – tanka vid verkstaden! ⛽';
+                else if (nearVan() && !nearBike) hint = 'Tryck E för att köra trähusbilen 🚐';
                 else if (nearBike) hint = jack.carrying ? 'Tryck E för att tanka och hoppa på ⛽' : 'Tryck E för att hoppa på crossen 🏍️';
                 else if (!riding && jack.carrying) hint = 'Bär bensindunken till crossen ⛽';
                 else if (!riding && fuel <= 0) hint = 'Gå till verkstaden och hämta en bensindunk ⛽';
@@ -4276,15 +4475,18 @@
 
         function render(dt) {
             // blend between the top-down bike view (0) and the tilted on-foot view (1)
-            view.blend += ((riding ? 0 : 1) - view.blend) * Math.min(1, dt * 3);
-            if (Math.abs(view.blend - (riding ? 0 : 1)) < .001) view.blend = riding ? 0 : 1;
+            const topDown = riding || inVan;
+            view.blend += ((topDown ? 0 : 1) - view.blend) * Math.min(1, dt * 3);
+            if (Math.abs(view.blend - (topDown ? 0 : 1)) < .001) view.blend = topDown ? 0 : 1;
             const b = view.blend;
             view.zoom = zoom * (1 + b * .8);
             view.rot = b * wrapAngle(-jack.a - Math.PI / 2);
 
             const vw = innerWidth / view.zoom, vh = innerHeight / view.zoom;
             let tx, ty;
-            if (riding) {
+            if (inVan) {
+                tx = van.x + Math.cos(van.a) * 60; ty = van.y + Math.sin(van.a) * 60;
+            } else if (riding) {
                 const lead = clamp(Math.hypot(bike.vx, bike.vy) / 520, 0, 1) * 140;
                 tx = bike.x + Math.cos(bike.a) * lead;
                 ty = bike.y + Math.sin(bike.a) * lead;
@@ -4324,8 +4526,9 @@
             animals.forEach(an => { if (an.type === 'horse') drawAnimal(an); });
             drawOlle();
             drawEvelina();
+            drawVan();
             drawBike();
-            if (!riding) drawJack();
+            if (!riding && !inVan) drawJack();
             drawSis();
             drawFilip();
             drawParticles();
@@ -4349,7 +4552,8 @@
                 time += dt;
                 if (started) playTime += dt;
                 updateBike(dt);
-                if (!riding) updateJack(dt);
+                if (!riding && !inVan) updateJack(dt);
+                updateVan(dt);
                 updateSis(dt);
                 animals.forEach(an => updateAnimal(an, dt));
                 updateOlle(dt);
