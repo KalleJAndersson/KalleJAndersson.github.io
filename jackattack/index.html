@@ -219,14 +219,18 @@
             justify-content: center;
             background: rgba(20, 40, 15, .55);
             backdrop-filter: blur(3px);
-            transition: opacity .4s;
+            transition: opacity .4s, visibility 0s;
             z-index: 5;
         }
 
+        /* hidden overlays are not rendered at all (no blur, no animations behind the game) */
         .start.hidden {
             opacity: 0;
             pointer-events: none;
+            visibility: hidden;
+            transition: opacity .4s, visibility 0s linear .4s;
         }
+        .start.hidden *, .finale.hidden .credits .roll { animation: none !important; }
 
         .start-card {
             text-align: center;
@@ -430,7 +434,7 @@
         .ach-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; max-width: 660px; margin: 6px auto; text-align: left; }
         .ach { display: flex; gap: 8px; align-items: center; background: #fff7e0; border: 2px solid #e5d6b8; border-radius: 10px; padding: 4px 8px; font-size: 12px; color: #6b5a4a; }
         .ach .ai { font-size: 22px; } .ach b { display: block; font-size: 14px; color: #3b2a1e; } .ach.locked { opacity: .5; filter: grayscale(1); }
-        #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 30; }
+        #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 30; display: none; }
         .credits { height: 150px; overflow: hidden; position: relative; margin: 8px auto; max-width: 440px;
             -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
         .credits .roll { position: absolute; left: 0; right: 0; text-align: center; animation: roll 30s linear infinite; }
@@ -4639,6 +4643,9 @@
         function flashScreen() {
             const fl = document.getElementById('flash');
             if (!fl) return;
+            fl.style.display = 'block';
+            clearTimeout(flashScreen.t);
+            flashScreen.t = setTimeout(() => { fl.style.display = 'none'; }, 600);
             fl.style.transition = 'none'; fl.style.opacity = '.9';
             void fl.offsetWidth;
             fl.style.transition = 'opacity .45s ease-out'; fl.style.opacity = '0';
@@ -7827,8 +7834,17 @@
             ctx.rotate(view.rot);
             ctx.translate(-cam.x + shx, -cam.y + shy);
 
-            ctx.drawImage(staticCanvas, WX0, WY0);
-            ctx.drawImage(tracksCanvas, WX0, WY0, W - WX0, H - WY0);
+            // only copy the part of the big map canvases that can be seen (a circle covers any rotation)
+            {
+                const rad = Math.hypot(canvas.width, canvas.height) / (2 * z) + 40;
+                const x0 = Math.max(WX0, Math.floor(cam.x - rad)), y0 = Math.max(WY0, Math.floor(cam.y - rad));
+                const x1 = Math.min(W, Math.ceil(cam.x + rad)), y1 = Math.min(H, Math.ceil(cam.y + rad));
+                if (x1 > x0 && y1 > y0) {
+                    const w = x1 - x0, h = y1 - y0;
+                    ctx.drawImage(staticCanvas, x0 - WX0, y0 - WY0, w, h, x0, y0, w, h);
+                    ctx.drawImage(tracksCanvas, (x0 - WX0) * TRACK_RES, (y0 - WY0) * TRACK_RES, w * TRACK_RES, h * TRACK_RES, x0, y0, w, h);
+                }
+            }
             drawQuestGround();
             drawFlag();
             drawBall();
