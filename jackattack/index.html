@@ -1699,6 +1699,50 @@
                 engFilter.connect(engGain); engGain.connect(ac.destination);
                 engOsc.start(); engOsc2.start();
             } catch (e) { ac = null; }
+            loadAnimalSounds();
+        }
+
+        // ---- real animal recordings (sounds/*.m4a), with the beeps as a fallback ----
+        const ANIMAL_FILES = { horse: ['hast1', 'hast2', 'hast3'], hen: ['hona1', 'hona2', 'hona3', 'hona4', 'hona5'], cat: ['katt1', 'katt2'], dog: ['hund'] };
+        const animalBufs = {}, animalEls = {}, animalLast = {};
+        let animalLoading = false;
+        function loadAnimalSounds() {
+            if (animalLoading) return;
+            animalLoading = true;
+            Object.keys(ANIMAL_FILES).forEach(type => ANIMAL_FILES[type].forEach(name => {
+                const url = 'sounds/' + name + '.m4a';
+                const fallback = () => { const a = new Audio(url); a.preload = 'auto'; (animalEls[type] = animalEls[type] || []).push(a); };
+                if (!ac || !window.fetch) { fallback(); return; }
+                fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+                    .then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej)))
+                    .then(buf => (animalBufs[type] = animalBufs[type] || []).push(buf))
+                    .catch(fallback);
+            }));
+        }
+        // plays a random recording; chicks are the hen sounds sped up. Returns false if none is loaded.
+        function animalSound(type, vol) {
+            if (muted) return true;
+            const t = type === 'chick' ? 'hen' : type;
+            const rate = (type === 'chick' ? 1.7 : 1) * rand(.94, 1.06);
+            const now = performance.now();
+            if (animalLast[type] && now - animalLast[type] < 350) return true; // no machine-gun clucking
+            const bufs = animalBufs[t], els = animalEls[t];
+            if (ac && bufs && bufs.length) {
+                const src = ac.createBufferSource(), g = ac.createGain();
+                src.buffer = pick(bufs); src.playbackRate.value = rate;
+                g.gain.value = vol || .9;
+                src.connect(g); g.connect(ac.destination); src.start();
+                animalLast[type] = now;
+                return true;
+            }
+            if (els && els.length) {
+                const a = pick(els).cloneNode();
+                a.volume = Math.min(1, vol || .9); a.playbackRate = rate;
+                const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+                animalLast[type] = now;
+                return true;
+            }
+            return false;
         }
         function tone(freq, dur, type, vol, slideTo, delay) {
             if (!ac || muted) return;
@@ -1722,12 +1766,12 @@
             s.connect(gn); gn.connect(ac.destination); s.start();
         }
         const SFX = {
-            hen: () => { tone(900, .08, 'square', .07, 1300); tone(1000, .1, 'square', .07, 700, .1); tone(1200, .12, 'square', .06, 800, .22); },
-            chick: () => { tone(2400, .06, 'sine', .08, 3000); tone(2600, .06, 'sine', .08, 3200, .09); },
-            dog: () => { tone(200, .1, 'square', .1, 140); tone(210, .1, 'square', .1, 150, .18); },
-            cat: () => tone(700, .4, 'sine', .12, 380),
+            hen: () => { if (!animalSound('hen')) { tone(900, .08, 'square', .07, 1300); tone(1000, .1, 'square', .07, 700, .1); tone(1200, .12, 'square', .06, 800, .22); } },
+            chick: () => { if (!animalSound('chick', .6)) { tone(2400, .06, 'sine', .08, 3000); tone(2600, .06, 'sine', .08, 3200, .09); } },
+            dog: () => { if (!animalSound('dog')) { tone(200, .1, 'square', .1, 140); tone(210, .1, 'square', .1, 150, .18); } },
+            cat: () => { if (!animalSound('cat')) tone(700, .4, 'sine', .12, 380); },
             purr: () => { for (let i = 0; i < 8; i++) tone(70, .05, 'sawtooth', .05, null, i * .06); },
-            horse: () => { for (let i = 0; i < 6; i++) tone(600 + (i % 2) * 200, .06, 'triangle', .08, null, i * .06); },
+            horse: () => { if (!animalSound('horse')) for (let i = 0; i < 6; i++) tone(600 + (i % 2) * 200, .06, 'triangle', .08, null, i * .06); },
             sis: () => tone(900, .3, 'triangle', .12, 1400),
             bonk: () => { noise(.15, .25); tone(120, .15, 'sine', .2, 60); },
             boing: () => tone(180, .35, 'sine', .2, 700),
@@ -2424,6 +2468,7 @@
             const bikeSpeed = riding ? Math.hypot(bike.vx, bike.vy) : 0;
             an.phase += dt * 8;
             an.say = Math.max(0, an.say - dt);
+            an.bump = Math.max(0, (an.bump || 0) - dt);
             an.flee = Math.max(0, an.flee - dt);
             if (an.held) { an.speed = 0; return; }
             if (an.munch > 0) { an.munch -= dt; an.vx *= .85; an.vy *= .85; an.x += an.vx * dt; an.y += an.vy * dt; an.speed = 0; return; }
@@ -2565,9 +2610,20 @@
             if (!riding) {
                 const jx = an.x - jack.x, jy = an.y - jack.y, jd = Math.hypot(jx, jy) || 1, jm = jack.r + an.r;
                 if (jd < jm) {
+                    // how hard Jack runs into it
+                    const rel = (jack.vx * jx + jack.vy * jy) / jd;
                     if (an.type === 'horse') { jack.x -= jx / jd * (jm - jd); jack.y -= jy / jd * (jm - jd); }
                     else { an.x += jx / jd * (jm - jd); an.y += jy / jd * (jm - jd); }
-                    if (an.say <= 0) {
+                    if (rel > 105 && an.bump <= 0) {
+                        an.bump = 1.2; an.say = 2.5;
+                        an.flee = 2;
+                        if (an.type === 'horse') { jack.vx -= jx / jd * 260; jack.vy -= jy / jd * 260; pop(jack.x, jack.y - 40, 'AJ! 😵', '#fff', 26); }
+                        else { an.vx += jx / jd * rel * 1.4; an.vy += jy / jd * rel * 1.4; }
+                        if (an.type === 'cat') an.state = 'walk';
+                        pop(an.x, an.y - 40, pick(CRASH_TEXT[an.type]), '#ff4d4d', 32);
+                        shake = Math.max(shake, 5);
+                        (SFX[an.type] || SFX.hen)();
+                    } else if (an.say <= 0) {
                         an.say = 2.5;
                         if (an.type === 'cat') { pop(an.x, an.y - 30, 'PURRR ♥', '#ff9fc7', 26); SFX.purr(); }
                         if (an.type === 'horse') { pop(an.x, an.y - 50, an.name + ': GNÄGG ♥', '#fff', 26); SFX.horse(); }
