@@ -386,7 +386,7 @@
         .rec-list td.v { font-family: 'Luckiest Guy', cursive; font-size: 22px; color: #ff7a1a; text-align: right; }
 
         /* ---------- Touch controls (iPhone / iPad) ---------- */
-        html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+        html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; }
         .touch, .rotate { display: none; }
         .touchmode .touch { display: block; }
         .touchmode .help { display: none; }
@@ -397,30 +397,71 @@
             z-index: 3;
         }
         .touch button.on { background: #ffd400; transform: translateY(3px); box-shadow: 0 1px 0 #3b2a1e; }
-        .touch .tl { left: calc(16px + env(safe-area-inset-left)); bottom: 18px; width: 76px; height: 76px; font-size: 30px; }
-        .touch .tr { left: calc(104px + env(safe-area-inset-left)); bottom: 18px; width: 76px; height: 76px; font-size: 30px; }
-        .touch .gas { right: calc(16px + env(safe-area-inset-right)); bottom: 18px; width: 92px; height: 92px; background: rgba(139, 224, 90, .9); }
-        .touch .brk { right: calc(118px + env(safe-area-inset-right)); bottom: 14px; width: 64px; height: 64px; font-size: 26px; }
-        .touch .jmp { right: calc(26px + env(safe-area-inset-right)); bottom: 124px; width: 72px; height: 72px; font-size: 17px; background: rgba(110, 198, 255, .9); }
-        .touch .act { right: calc(118px + env(safe-area-inset-right)); bottom: 94px; width: 64px; height: 64px; font-size: 26px; background: rgba(255, 212, 0, .9); }
-        .touch .tool { width: 44px; height: 44px; font-size: 20px; border-width: 3px; top: auto; bottom: 108px; font-family: sans-serif; }
-        .touch .tool.t1 { left: calc(16px + env(safe-area-inset-left)); }
-        .touch .tool.t2 { left: calc(66px + env(safe-area-inset-left)); }
-        .touch .tool.t3 { left: calc(116px + env(safe-area-inset-left)); }
-        .touch .tool.t4 { left: calc(166px + env(safe-area-inset-left)); }
-        .touch .tool.garage { display: none; left: 50%; transform: translateX(-50%); bottom: 18px; width: 64px; height: 64px; font-size: 30px; background: rgba(255, 159, 67, .95); }
+        .touch .brk { right: calc(26px + env(safe-area-inset-right)); bottom: 118px; width: 60px; height: 60px; font-size: 24px; }
+        .touch .jmp { right: calc(16px + env(safe-area-inset-right)); bottom: 16px; width: 90px; height: 90px; font-size: 20px; background: rgba(110, 198, 255, .92); }
+        .touch .act { right: calc(116px + env(safe-area-inset-right)); bottom: 22px; width: 74px; height: 74px; font-size: 26px; background: rgba(255, 212, 0, .92); }
+        .touch .act.ready { animation: glow .7s ease-in-out infinite alternate; }
+        @keyframes glow { from { box-shadow: 0 4px 0 #3b2a1e, 0 0 0 0 rgba(255, 212, 0, .9); } to { box-shadow: 0 4px 0 #3b2a1e, 0 0 0 12px rgba(255, 212, 0, 0); } }
+        .touch .tool { width: 42px; height: 42px; font-size: 19px; border-width: 3px; top: calc(6px + env(safe-area-inset-top)); font-family: sans-serif; box-shadow: 0 3px 0 #3b2a1e; }
+        .touch .tool.t1 { left: calc(50% - 96px); }
+        .touch .tool.t2 { left: calc(50% - 46px); }
+        .touch .tool.t3 { left: calc(50% + 4px); }
+        .touch .tool.t4 { left: calc(50% + 54px); }
+        .touch .tool.garage { display: none; top: auto; right: calc(120px + env(safe-area-inset-right)); bottom: 108px; width: 64px; height: 64px; font-size: 30px; background: rgba(255, 159, 67, .95); }
         .touch .tool.garage.show { display: grid; }
-        .touchmode .hint { bottom: 96px; font-size: 15px; white-space: normal; max-width: 52vw; text-align: center; }
-        .touchmode #minimap { top: 70px; bottom: auto; right: calc(10px + env(safe-area-inset-right)); transform: scale(.7); transform-origin: top right; }
-        .touchmode .quests { pointer-events: auto; width: 210px; font-size: 12px; top: 64px; }
+        .stick-zone { position: fixed; left: 0; top: 56px; bottom: 0; width: 48vw; z-index: 2; touch-action: none; }
+        .stick-base {
+            position: fixed; left: calc(100px + env(safe-area-inset-left)); top: calc(100% - 100px); width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; z-index: 2; pointer-events: none;
+            border: 4px solid rgba(59, 42, 30, .55); background: rgba(255, 250, 235, .22); opacity: .75; transition: opacity .2s;
+        }
+        .stick-base span { position: absolute; left: 0; right: 0; top: 100%; margin-top: 2px; text-align: center; font-family: 'Luckiest Guy', cursive; color: #fff; font-size: 15px; text-shadow: 0 2px 0 #3b2a1e; }
+        .stick-base.on { opacity: 1; transition: none; }
+        .stick-base.on span { display: none; }
+        .stick-knob {
+            position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
+            background: rgba(255, 212, 0, .95); border: 4px solid #3b2a1e; box-shadow: 0 3px 0 #3b2a1e;
+        }
+        .paused .touch { display: none !important; }
+        .touchmode { -webkit-user-select: none; position: fixed; inset: 0; overscroll-behavior: none; }
+        .touchmode .logo { display: none; }
+        .touchmode .hud { left: auto; top: calc(6px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); }
+        .touchmode .stats { gap: 6px; }
+        .touchmode .stats .stat:nth-child(3) { display: none; }
+        .touchmode:not(.fb) .stats .stat:nth-child(4) { display: none; }
+        .touchmode .hint { bottom: calc(10px + env(safe-area-inset-bottom)); font-size: 14px; white-space: normal; max-width: 40vw; text-align: center; padding: 4px 10px; border-width: 3px; box-shadow: 0 3px 0 #3b2a1e; }
+        .touchmode #minimap { top: 54px; bottom: auto; right: calc(8px + env(safe-area-inset-right)); transform: scale(.55); transform-origin: top right; }
+        .touchmode .quests { pointer-events: auto; width: 190px; font-size: 12px; top: calc(6px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); padding: 4px 10px; z-index: 3; max-height: calc(100vh - 20px); overflow-y: auto; }
         .touchmode .quests .q:not(.active):not(.next) { display: none; }
         .touchmode .quests.open .q { display: grid !important; }
         .touchmode .quests .qh::after { content: ' ▾'; font-size: 14px; }
         .touchmode .quests.open .qh::after { content: ' ▴'; }
-        .touchmode .quests .qh { font-size: 16px; }
-        .touchmode .dialog { bottom: 110px; font-size: 15px; grid-template-columns: 54px 1fr; width: min(640px, 70vw); padding: 10px 12px; }
-        .touchmode .dialog .face { width: 54px; height: 54px; }
-        .touchmode .dialog .opt { font-size: 13px; padding: 4px 6px; }
+        .touchmode .quests .qh { font-size: 15px; }
+        .touchmode .dialog {
+            bottom: calc(8px + env(safe-area-inset-bottom)); font-size: 15px; grid-template-columns: 56px 1fr; gap: 10px;
+            width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)); max-width: 820px;
+            max-height: calc(100vh - 16px); overflow-y: auto; padding: 10px 14px;
+        }
+        .touchmode .dialog .face { width: 56px; height: 56px; align-self: start; }
+        .touchmode .dialog .menu { gap: 8px; }
+        .touchmode .dialog .opt { font-size: 15px; padding: 9px 10px; min-height: 44px; }
+        .touchmode .dialog .opt:active { background: #ffd400; }
+        .touchmode .dialog .next { font-size: 13px; }
+        .phone { display: none; }
+        .touchmode .phone { display: block; }
+        .touchmode .desk { display: none; }
+        .touchmode .start p.tip { font-size: 12px; color: #6b5a4a; }
+        .touchmode .start-card { padding: 12px 18px 14px; max-height: calc(100vh - 16px); overflow-y: auto; transform: none; max-width: min(820px, 94vw); }
+        @media (orientation: landscape) {
+            .touchmode #start .start-card { display: grid; grid-template-columns: 250px 1fr; gap: 18px; align-items: center; }
+            .touchmode #start .sc-right { text-align: left; }
+            .touchmode #start .sc-right .go { display: block; text-align: center; }
+            .touchmode #start .cast { flex-wrap: wrap; justify-content: center; gap: 6px; }
+        }
+        .touchmode .jack-photo { width: 80px; height: 80px; margin: 0 auto 2px; font-size: 34px; border-width: 4px; }
+        .touchmode .start h1 { font-size: 34px; margin: 0; } .touchmode .start h2 { font-size: 17px; margin: 2px 0 4px; }
+        .touchmode .cast .pic { width: 40px; height: 40px; border-width: 3px; } .touchmode .cast figure { font-size: 9px; }
+        .touchmode .start p { font-size: 14px; margin: 4px 0; }
+        .touchmode .go { font-size: 20px; padding: 10px 22px; margin-top: 8px; }
         @media (max-height: 560px), (max-width: 760px) {
             .hud { top: 6px; left: 8px; right: 8px; }
             .pill { border-width: 3px; padding: 4px 10px; box-shadow: 0 3px 0 #3b2a1e; border-radius: 12px; }
@@ -505,9 +546,8 @@
     <canvas id="minimap"></canvas>
 
     <div class="touch" id="touch">
-        <button class="tl" data-key="ArrowLeft">◀</button>
-        <button class="tr" data-key="ArrowRight">▶</button>
-        <button class="gas" data-key="ArrowUp">GAS</button>
+        <div class="stick-zone" id="stickZone"></div>
+        <div class="stick-base" id="stickBase"><div class="stick-knob" id="stickKnob"></div><span>DRA</span></div>
         <button class="brk" data-key="ArrowDown">▼</button>
         <button class="jmp" data-tap="Space">HOPP</button>
         <button class="act" data-tap="KeyE">E</button>
@@ -530,16 +570,24 @@
 
     <div class="start" id="start">
         <div class="start-card">
+            <div class="sc-left">
             <div class="jack-photo" id="jackPhoto">🏍️</div>
             <h1>JACK ATTACK</h1>
             <h2>Grattis Jack, 12 år! 🎂</h2>
             <div class="cast" id="cast"></div>
-            <p>Kör crossen runt hela gården – men se upp för hönsen, kycklingarna, hunden, den svarta katten och din galna syster Leah! 🐔🐶🐈‍⬛🤸‍♀️</p>
-            <p>Mamma Evelina står på altanen och har 13 uppdrag åt dig – hoppa av med <b>E</b>, prata med henne och välj uppdrag med <b>sifferknapparna</b>! 💬</p>
-            <p>Tryck <b>Space</b> för att hoppa över staket och buskar – både till fots och på crossen! 🦘 Och testa trähusbilen bredvid bilarna... 🚐</p>
-            <p>Tanken räcker i 30 sekunder. Tanka vid verkstaden ⛽ – eller hoppa av med <b>E</b> och gå dit och hämta en bensindunk.</p>
-            <p>Varje klarat uppdrag ger en 🔩 – bygg ut crossen i <b>verkstaden</b>! Fastnar du? Fråga <b>Leah</b> (L) så hjälper hon dig. 🤸‍♀️</p>
+            </div>
+            <div class="sc-right">
+            <p class="desk">Kör crossen runt hela gården – men se upp för hönsen, kycklingarna, hunden, den svarta katten och din galna syster Leah! 🐔🐶🐈‍⬛🤸‍♀️</p>
+            <p class="desk">Mamma Evelina står på altanen och har 13 uppdrag åt dig – hoppa av med <b>E</b>, prata med henne och välj uppdrag med <b>sifferknapparna</b>! 💬</p>
+            <p class="desk">Tryck <b>Space</b> för att hoppa över staket och buskar – både till fots och på crossen! 🦘 Och testa trähusbilen bredvid bilarna... 🚐</p>
+            <p class="desk">Tanken räcker i 30 sekunder. Tanka vid verkstaden ⛽ – eller hoppa av med <b>E</b> och gå dit och hämta en bensindunk.</p>
+            <p class="desk">Varje klarat uppdrag ger en 🔩 – bygg ut crossen i <b>verkstaden</b>! Fastnar du? Fråga <b>Leah</b> (L) så hjälper hon dig. 🤸‍♀️</p>
+            <p class="phone">🕹️ <b>Dra med tummen</b> på vänster sida – crossen kör dit du drar!</p>
+            <p class="phone"><b>HOPP</b> hoppar över staket och buskar · <b>E</b> hoppar av/på och pratar · <b>▼</b> bromsar och backar</p>
+            <p class="phone">Mamma Evelina på altanen har 13 uppdrag. Varje klarat uppdrag ger en 🔩 till verkstaden 🔧. Fastnar du? Tryck 🤸‍♀️ så kommer Leah!</p>
+            <p class="phone tip" id="homeTip">Tips: Dela ⬆️ → <b>Lägg till på hemskärmen</b> så blir det helskärm 📲</p>
             <div class="go" id="startGo">Tryck på en pil för att köra!</div>
+            </div>
         </div>
     </div>
 
@@ -625,6 +673,9 @@
         circObs(flagpole);
         const deckTable = C(178, 318, 8);
         circObs(deckTable);
+        // the sofa along the west railing (Rickard's accordion seat)
+        const sofa = R(142, 300, 155, 336);
+        rectObs(sofa);
         const tires = [C(468, 62, 6), C(481, 64, 6), C(474, 72, 6)];
         tires.forEach(c => circObs(c, { bounce: .8, jump: 1, kind: 'thing' }));
         const barrel = C(284, 62, 6);
@@ -1265,6 +1316,13 @@
             c.beginPath();
             c.arc(dk.x + dk.w - 26, dk.y + dk.h * .62, 14, 0, Math.PI * 2);
             fillInk(c, '#333', 3); // grill
+            // sofa: back against the railing, two cushions, armrests
+            shadowRect(c, sofa, 6);
+            rrect(c, sofa.x, sofa.y, sofa.w, sofa.h, 8); fillInk(c, '#4f7cac', 3.5);
+            rrect(c, sofa.x + 2, sofa.y + 2, 12, sofa.h - 4, 6); fillInk(c, '#3d6491', 2.5);
+            [0, 1].forEach(i => { rrect(c, sofa.x + 15, sofa.y + 12 + i * (sofa.h - 24) / 2, sofa.w - 19, (sofa.h - 24) / 2 - 2, 6); fillInk(c, '#6b98c9', 2.5); });
+            [sofa.y + 2, sofa.y + sofa.h - 12].forEach(y => { rrect(c, sofa.x + 2, y, sofa.w - 4, 10, 5); fillInk(c, '#3d6491', 2.5); });
+            [[sofa.x + 22, sofa.y + 30, '#ffd400'], [sofa.x + 22, sofa.y + sofa.h - 30, '#ff7ab8']].forEach(([x, y, col]) => { rrect(c, x - 9, y - 9, 18, 18, 5); fillInk(c, col, 2); });
 
             // ---------- Buildings ----------
             shadowRect(c, withFacade(Z.workshop));
@@ -1444,6 +1502,13 @@
         const particles = [];
         const texts = [];
         const keys = {};
+        // on-screen joystick (phones): direction in screen space, mag 0..1
+        const stick = { on: false, dx: 0, dy: 0, mag: 0, id: null };
+        let touchMode = false;
+        const stickGas = () => stick.on && stick.mag > .3;
+        const stickActive = () => stick.on && stick.mag > .2;
+        // the joystick points where you want to go – turn towards it
+        const stickSteer = a => clamp(wrapAngle(Math.atan2(stick.dy, stick.dx) - view.rot - a) * 2.4, -1, 1);
 
         const ball = { x: 560 * S, y: 258 * S, vx: 0, vy: 0, r: 13, spin: 0 };
         const BALL_START = { x: ball.x, y: ball.y };
@@ -1775,6 +1840,8 @@
                 collide(jack, jack.r, 0, 'walker');
                 SFX.hop();
                 pop(jack.x, jack.y - 40, 'HOPP!', '#fff', 30);
+            } else if (farmorFirst()) {
+                takeCookie();
             } else if (nearEvelina()) {
                 talk();
             } else if (dist(jack, sis) < 70 && sis.z < 10 && !(Q.race.state === 'active' && Q.race.stage === 'run')) {
@@ -1805,13 +1872,13 @@
         const VAN_MAX = 62, VAN_REV = -32;
         function updateVan(dt) {
             const drive = inVan && started;
-            const thr = drive ? (keys.up ? 1 : 0) - (keys.down ? 1 : 0) : 0;
+            const thr = drive ? (keys.up || stickGas() ? 1 : 0) - (keys.down ? 1 : 0) : 0;
             // a very slow old thing: it creeps up to speed and creeps back down
             if (thr > 0) van.v = Math.min(VAN_MAX, van.v + 26 * dt);
             else if (thr < 0) van.v = Math.max(VAN_REV, van.v - (van.v > 0 ? 60 : 20) * dt);
             else van.v *= Math.exp(-1.6 * dt);
             if (Math.abs(van.v) < .5 && !thr) van.v = 0;
-            const steer = drive ? (keys.left ? -1 : 0) + (keys.right ? 1 : 0) : 0;
+            const steer = drive ? (stickActive() ? stickSteer(van.a) : (keys.left ? -1 : 0) + (keys.right ? 1 : 0)) : 0;
             van.a += steer * .9 * dt * clamp(van.v / VAN_MAX, -1, 1);
             van.vx = Math.cos(van.a) * van.v; van.vy = Math.sin(van.a) * van.v;
             const ox = van.x, oy = van.y, oa = van.a;
@@ -1954,7 +2021,7 @@
             const s = SURF[surfName];
             const control = riding && started && bike.spin <= 0;
 
-            const steer = control ? (keys.left ? -1 : 0) + (keys.right ? 1 : 0) : 0;
+            const steer = control ? (stickActive() ? stickSteer(bike.a) : (keys.left ? -1 : 0) + (keys.right ? 1 : 0)) : 0;
             let dirx = Math.cos(bike.a), diry = Math.sin(bike.a);
             let f = bike.vx * dirx + bike.vy * diry;
             const air = bike.z > 0;
@@ -1963,7 +2030,7 @@
             f = bike.vx * dirx + bike.vy * diry;
             let l = -bike.vx * diry + bike.vy * dirx;
 
-            const gas = control && keys.up && fuel > 0 && !air;
+            const gas = control && (keys.up || stickGas()) && fuel > 0 && !air;
             if (gas) {
                 f += ACC * dt;
                 fuel = Math.max(0, fuel - dt);
@@ -2068,7 +2135,11 @@
         function updateJack(dt) {
             const turn = (keys.left ? -1 : 0) + (keys.right ? 1 : 0);
             jack.a += turn * 2.8 * dt;
-            const fwd = (keys.up ? 1 : 0) - (keys.down ? .6 : 0);
+            let fwd = (keys.up ? 1 : 0) - (keys.down ? .6 : 0);
+            if (stick.on && stick.mag > .15) {
+                jack.a += wrapAngle(Math.atan2(stick.dy, stick.dx) - view.rot - jack.a) * Math.min(1, dt * 12);
+                fwd = Math.min(1, stick.mag * 1.25);
+            }
             const onTramp = Math.hypot(jack.x - trampoline.x, jack.y - trampoline.y) < trampoline.r;
             const sp = fwd * 175;
             const k = Math.min(1, dt * (jack.z > 0 ? 3 : 10));
@@ -2597,7 +2668,7 @@
         function updateAudio() {
             if (!ac) return;
             const sp = Math.hypot(bike.vx, bike.vy);
-            const throttle = keys.up && fuel > 0 && riding ? 1 : 0;
+            const throttle = (keys.up || stickGas()) && fuel > 0 && riding ? 1 : 0;
             const target = muted || !started || !riding || dialog || finaleOpen ? 0 : (fuel > 0 ? .035 : .015) + Math.min(sp / 520, 1) * .05 + throttle * .02;
             engGain.gain.setTargetAtTime(target, ac.currentTime, .08);
             const f = 42 + sp * .22 + throttle * 14 + Math.sin(time * 40) * 2;
@@ -2609,10 +2680,25 @@
         // =====================================================================
         //  Evelina (mamma), little Olle and the quests
         // =====================================================================
-        const evelina = { x: 186 * S, y: 342 * S, a: Math.PI / 2, shirt: '#2bb3a3' };
-        circObs({ x: evelina.x, y: evelina.y, r: 14 });
+        const evelina = { x: 186 * S, y: 342 * S, a: Math.PI / 2, shirt: '#2bb3a3', vx: 0, vy: 0, tx: null, ty: null, via: null, wait: 3, phase: 0, moving: false, stuck: 0, shh: 0 };
+        const evelinaObs = { t: 'c', x: evelina.x, y: evelina.y, r: 14, skip: ['evelina', 'olle'] };
+        obstacles.push(evelinaObs);
+        // the walkable altan: the long west part plus the strip along the north side of the house
+        const DECK_AREAS = [Z.deck, R(140, 222, 232, 252)];
+        const DECK_CORNER = P(194, 237);
+        const DECK_SPOTS = [[154, 236], [188, 236], [220, 236], [226, 244], [154, 268], [192, 266], [162, 288],
+                            [196, 300], [168, 346], [197, 338], [158, 358], [194, 360]].map(p => P(p[0], p[1]));
+        function keepOnDeck(o, pad) {
+            let bx = o.x, by = o.y, bd = Infinity;
+            for (const r of DECK_AREAS) {
+                const cx = clamp(o.x, r.x + pad, r.x + r.w - pad), cy = clamp(o.y, r.y + pad, r.y + r.h - pad);
+                const d = Math.hypot(cx - o.x, cy - o.y);
+                if (d < bd) { bd = d; bx = cx; by = cy; }
+            }
+            o.x = bx; o.y = by;
+        }
         const olle = {
-            x: 176 * S, y: 352 * S, vx: 0, vy: 0, a: 0, phase: 0, fall: 0, tx: null, ty: null, timer: 1, say: 0,
+            x: 176 * S, y: 352 * S, vx: 0, vy: 0, a: 0, phase: 0, fall: 0, tx: null, ty: null, timer: 1, say: 0, sleep: 0, napCD: 35, napA: 0,
             bounds: { x: Z.deck.x + 18, y: Z.deck.y + 18, w: Z.deck.w - 36, h: Z.deck.h - 36 },
         };
 
@@ -2774,7 +2860,8 @@
             const opts = dialog.i === dialog.lines.length - 1 ? dialog.options : null;
             elDlgMenu.innerHTML = opts ? opts.map((o, i) =>
                 '<div class="opt" data-i="' + (i + 1) + '"><span class="num">' + (i + 1) + '</span><span>' + o.label + '</span></div>').join('') : '';
-            elDlgNext.textContent = opts ? 'Tryck 1–' + opts.length + ' för att välja · E = stäng' : 'E / Space ▶';
+            elDlgNext.textContent = touchMode ? (opts ? 'Tryck på ett val ☝️' : 'Tryck för att fortsätta ▶')
+                : opts ? 'Tryck 1–' + opts.length + ' för att välja · E = stäng' : 'E / Space ▶';
         }
         elDlgMenu.addEventListener('click', e => {
             const o = e.target.closest('.opt');
@@ -2859,7 +2946,7 @@
                     q.holding = null;
                     break;
                 case 'babysit':
-                    Object.assign(olle, { lost: false, carried: false, x: evelina.x - 10, y: evelina.y + 22, vx: 0, vy: 0, tx: null });
+                    Object.assign(olle, { lost: false, carried: false, x: evelina.x - 10, y: evelina.y + 22, vx: 0, vy: 0, tx: null, sleep: 0, napCD: 30 }); keepOnDeck(olle, 16);
                     break;
                 case 'race':
                     sis.act = null;
@@ -2911,7 +2998,7 @@
                     break;
                 case 'babysit': {
                     const sp = pick(OLLE_SPOTS);
-                    Object.assign(olle, { lost: true, carried: false, x: sp.x, y: sp.y, vx: 0, vy: 0, tx: null, timer: 0, fall: 0 });
+                    Object.assign(olle, { lost: true, carried: false, x: sp.x, y: sp.y, vx: 0, vy: 0, tx: null, timer: 0, fall: 0, sleep: 0 });
                     break;
                 }
                 case 'race':
@@ -3294,7 +3381,7 @@
                 }
                 if (olle.carried && !onFoot) { olle.carried = false; pop(olle.x, olle.y - 30, 'Olle: NEEEJ! 😭', '#fff', 26); }
                 if (olle.carried && onFoot && dist(jack, evelina) < 95) {
-                    Object.assign(olle, { lost: false, carried: false, x: evelina.x - 10, y: evelina.y + 22, vx: 0, vy: 0, tx: null });
+                    Object.assign(olle, { lost: false, carried: false, x: evelina.x - 10, y: evelina.y + 22, vx: 0, vy: 0, tx: null, sleep: 0, napCD: 30 }); keepOnDeck(olle, 16);
                     completeQuest('babysit', 'Evelina: Tack, Jack! Du är världens bästa storebror! ❤️');
                 }
             }
@@ -3464,6 +3551,70 @@
             }
         }
 
+        // ---------- Evelina strolls around the altan ----------
+        function pickEvelinaTarget() {
+            const o = evelina;
+            let t;
+            if (olle.sleep > 0 && !olle.lost) {
+                // stay close to the sleeping baby
+                const a = rand(0, Math.PI * 2);
+                t = { x: olle.x + Math.cos(a) * 55, y: olle.y + Math.sin(a) * 55 };
+                keepOnDeck(t, 16);
+            } else {
+                const opts = DECK_SPOTS.filter(p => Math.hypot(p.x - o.x, p.y - o.y) > 60);
+                t = pick(opts);
+            }
+            o.tx = t.x; o.ty = t.y; o.via = null;
+            // round the corner of the L instead of walking into the house
+            const north = y => y < 252 * S;
+            const east = x => x > 205 * S;
+            if ((east(o.x) && !north(t.y)) || (east(t.x) && !north(o.y))) {
+                o.via = { x: t.x, y: t.y };
+                o.tx = DECK_CORNER.x; o.ty = DECK_CORNER.y;
+            }
+            o.stuck = 0;
+        }
+
+        function updateEvelina(dt) {
+            const o = evelina, p = player();
+            const near = dist(p, o) < (riding || inVan ? 210 : 160);
+            let wx = 0, wy = 0;
+            if (!near) {
+                o.wait -= dt;
+                if (o.tx === null && o.wait <= 0) pickEvelinaTarget();
+                if (o.tx !== null) {
+                    const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy);
+                    if (d < 10) {
+                        if (o.via) { o.tx = o.via.x; o.ty = o.via.y; o.via = null; }
+                        else { o.tx = null; o.wait = rand(3, 7); }
+                    } else {
+                        wx = dx / d * 50; wy = dy / d * 50;
+                    }
+                }
+            }
+            o.vx += (wx - o.vx) * Math.min(1, dt * 4);
+            o.vy += (wy - o.vy) * Math.min(1, dt * 4);
+            const ox = o.x, oy = o.y;
+            o.x += o.vx * dt; o.y += o.vy * dt;
+            collide(o, 12, 0, 'evelina');
+            keepOnDeck(o, 14);
+            const moved = Math.hypot(o.x - ox, o.y - oy) / Math.max(dt, .001);
+            if (o.tx !== null && !near) {
+                o.stuck = moved < 12 ? o.stuck + dt : 0;
+                if (o.stuck > 1.5) { o.tx = null; o.via = null; o.wait = .5; }
+            }
+            o.moving = moved > 10;
+            if (o.moving && !near) o.a += wrapAngle(Math.atan2(o.vy, o.vx) - o.a) * Math.min(1, dt * 6);
+            o.phase += moved * dt * .15;
+            evelinaObs.x = o.x; evelinaObs.y = o.y;
+            // shh, the baby is sleeping!
+            o.shh = Math.max(0, o.shh - dt);
+            if (olle.sleep > 0 && !olle.lost && o.shh <= 0 && riding && dist(bike, olle) < 320 && Math.hypot(bike.vx, bike.vy) > 60) {
+                o.shh = 9;
+                pop(o.x, o.y - 50, pick(['Evelina: Schhh! Olle sover! 🤫', 'Evelina: Inte så högt, Jack! 😴', 'Evelina: Tyst med crossen nu...']), '#fff', 22);
+            }
+        }
+
         // ---------- Olle, 1 year old, toddling around mamma ----------
         function updateOlle(dt) {
             const o = olle;
@@ -3497,6 +3648,29 @@
                 if (o.say <= 0 && Math.random() < dt * .25) { o.say = 4; pop(o.x, o.y - 30, 'Olle: ' + pick(['HÄST! 🐴', 'VOFF VOFF!', 'PIPPI! 🐔', 'HIHI!', 'MAMMA?']), '#fff', 22); }
                 return;
             }
+            // nap time on the altan
+            if (o.sleep > 0) {
+                o.sleep -= dt;
+                o.vx = o.vy = 0; o.fall = 0;
+                const loud = riding && dist(bike, o) < 130 && Math.hypot(bike.vx, bike.vy) > 140;
+                if (loud) {
+                    o.sleep = 0;
+                    pop(o.x, o.y - 30, 'Olle: BUAAAA! 😭', '#fff', 26);
+                    tone(500, .5, 'triangle', .08, 900);
+                } else if (o.sleep <= 0) {
+                    pop(o.x, o.y - 30, 'Olle: *gäsp* HIHI! ☀️', '#fff', 22);
+                }
+                if (o.sleep <= 0) { o.napCD = rand(45, 75); o.tx = null; }
+                if (!riding && !inVan && o.sleep > 0 && o.say <= 0 && dist(jack, o) < 60) { o.say = 5; pop(o.x, o.y - 30, 'Zzz... 😴', '#fff', 22); }
+                return;
+            }
+            o.napCD -= dt;
+            if (o.napCD <= 0 && o.fall <= 0 && !(Q.babysit.state === 'active')) {
+                o.sleep = rand(25, 40); o.napA = rand(-.4, .4);
+                o.vx = o.vy = 0;
+                pop(o.x, o.y - 30, 'Olle somnar... 😴', '#fff', 22);
+                return;
+            }
             if (o.fall > 0) {
                 o.fall -= dt;
                 o.vx *= .8; o.vy *= .8;
@@ -3506,15 +3680,20 @@
                 if (o.timer <= 0 || o.tx === null) {
                     o.timer = rand(2, 5);
                     const a = rand(0, Math.PI * 2), r = rand(20, 70);
-                    o.tx = clamp(evelina.x + Math.cos(a) * r, o.bounds.x, o.bounds.x + o.bounds.w);
-                    o.ty = clamp(evelina.y + Math.sin(a) * r, o.bounds.y, o.bounds.y + o.bounds.h);
+                    const t = { x: evelina.x + Math.cos(a) * r, y: evelina.y + Math.sin(a) * r };
+                    keepOnDeck(t, 18);
+                    o.tx = t.x; o.ty = t.y;
                 }
+                // mamma walks off – toddle after her (a bit faster)
+                const far = Math.hypot(evelina.x - o.x, evelina.y - o.y) > 110;
+                if (far && Math.hypot(o.tx - evelina.x, o.ty - evelina.y) > 70) { o.tx = evelina.x - 20; o.ty = evelina.y + 20; }
                 const d = Math.hypot(o.tx - o.x, o.ty - o.y);
                 const wobble = Math.sin(time * 7) * .9;
                 let wx = 0, wy = 0;
                 if (d > 6) {
                     const dir = Math.atan2(o.ty - o.y, o.tx - o.x) + wobble;
-                    wx = Math.cos(dir) * 28; wy = Math.sin(dir) * 28;
+                    const sp = far ? 42 : 28;
+                    wx = Math.cos(dir) * sp; wy = Math.sin(dir) * sp;
                 }
                 o.vx += (wx - o.vx) * Math.min(1, dt * 3);
                 o.vy += (wy - o.vy) * Math.min(1, dt * 3);
@@ -3528,8 +3707,7 @@
             o.x += o.vx * dt;
             o.y += o.vy * dt;
             collide(o, 8, 0, 'olle');
-            o.x = clamp(o.x, o.bounds.x, o.bounds.x + o.bounds.w);
-            o.y = clamp(o.y, o.bounds.y, o.bounds.y + o.bounds.h);
+            keepOnDeck(o, 16);
             const de = Math.hypot(o.x - evelina.x, o.y - evelina.y), md = 30;
             if (de < md) { o.x += (o.x - evelina.x) / (de || 1) * (md - de); o.y += (o.y - evelina.y) / (de || 1) * (md - de); }
             if (Math.hypot(o.vx, o.vy) > 5) o.a += wrapAngle(Math.atan2(o.vy, o.vx) - o.a) * Math.min(1, dt * 5);
@@ -3588,6 +3766,31 @@
             ['Vad sa traktorn när den blev gammal?', 'Jag är inte gammal, jag är en VETERAN-traktor! 🚜'],
             ['Jag tänkte berätta ett skämt om bensin...', '...men det tog slut! ⛽'],
             ['Vad blir det om man korsar en höna med en klocka?', 'En gök-höna! KACKEL-KACKEL! ⏰🐔'],
+            ['Varför tog Jack med sig en stege till skolan?', 'Han ska ju börja i HÖG-stadiet! 🪜'],
+            ['Hur många pappor behövs för att byta en glödlampa?', 'Ingen! Vi sitter i mörkret och säger att det är mysbelysning. 💡'],
+            ['Vad heter en dinosaurie som sover?', 'En Tyrannosaurus SNARK! 🦖💤'],
+            ['Vad kallar man en ko som spelar trumpet?', 'En MU-sikant! 🐄🎺'],
+            ['Varför vann inte Puff hopptävlingen?', 'Hon hade för låg HÄST-ighet! 🐴'],
+            ['Vad kallar man en ledsen kopp kaffe?', 'En de-PRESSO! ☕😢'],
+            ['Vad blir det om en ko hoppar på studsmattan?', 'Milkshake! 🐄🥤'],
+            ['Vad sa bonden när traktorn gick sönder?', 'Det här var TRAKTOR-iskt! 🚜'],
+            ['Hur vet man att en elefant har varit i kylskåpet?', 'Fotspår i smöret! 🐘🧈'],
+            ['Varför har elefanter röda ögon?', 'För att gömma sig i jordgubbslandet! Har du sett någon där? Nä! Där ser du! 🍓'],
+            ['Vad heter en björn utan tänder?', 'En gummibjörn! 🐻'],
+            ['Vilken bil säger "muuu"?', 'En Ko-rolla! 🐄🚗'],
+            ['Vad sa Volvon till trähusbilen?', 'Ta det lugnt! ...Jaha, det gör du ju redan. 🐌'],
+            ['Vad heter tjejen som står i fotbollsmålet?', 'Annette! ⚽🥅'],
+            ['Vad har en 12-åring och en tårta gemensamt?', 'Båda får massor av ljus idag! 🕯️🎂'],
+            ['Vad är skillnaden på Piff och mig?', 'Piff har en stor mule – jag har en ENORM näsa! 👃🐴'],
+            ['Vet du varför jag alltid har keps?', 'Så att näsan får lite skugga! 🧢👃'],
+            ['Vad kallar man en snögubbe på sommaren?', 'En vattenpöl! ☃️💧'],
+            ['Vad sa ägget i stekpannan?', 'Det börjar bli varmt här... jag KNÄCKS! 🍳'],
+            ['Hur får man en höna att skratta?', 'Man KYCKL-ar henne! 🐔🤭'],
+            ['Vad sa snigeln som red på sköldpaddan?', 'WIIIIIIIII! 🐌🐢'],
+            ['Vet du varför jag inte får laga mat längre?', 'Mamma sa att brandvarnaren INTE är en äggklocka! 🔥'],
+            ['Vad heter en bumerang som inte kommer tillbaka?', 'En pinne! 🪃'],
+            ['Hur mår en ko som är ledsen?', 'Hon är MU-lankolisk! 🐄😔'],
+            ['Vad kallar man en cross som står helt still?', 'Parkerad! ...Den var faktiskt inte rolig. Men jag skrattar ändå! 🏍️'],
         ];
         const FILIP_CHATTER = [
             'Fint väder idag!', 'Grattis på födelsedagen, Jack! 🎉', 'Har nån sett min tröja?', 'ATJOO! 🤧',
@@ -3596,7 +3799,44 @@
             'Leah, akta dig nu!', 'Jag var också motocrossproffs... i mina drömmar.', 'Vem har ställt trampolinen här?',
             'Jag är inte trött, jag vilar ögonen.', 'Den här kepsen är 20 år gammal. Klassiker!', 'Mmm, luktar det nybakat?',
             'Kom ihåg: hjälmen på, Jack!', 'Hönsen tittar konstigt på mig igen...', 'Vem lånade min skruvmejsel?',
+            'Jag kan lukta Nutella på hundra meters håll! 👃', 'Vem har ätit upp hallonen? ...Inte jag. Kanske jag.',
+            'När jag var liten hade vi ingen cross. Vi hade en skottkärra!', 'Mitt bästa målvaktstips: stå i vägen!',
+            'Det här är den bästa dagen sen... igår!', 'Kepsen åker aldrig av. Den har vuxit fast. 🧢',
+            'Hej hönsen! Ni ser fräscha ut idag! 🐔', 'Jag skulle bara... vad skulle jag nu?',
+            'Leah har ärvt sina moves från mig. Jag lovar!', 'En dag ska jag också hoppa på trampolinen. Inte idag.',
+            'Vet du vad som är bättre än en cross, Jack? Två crossar!', 'Grillar vi ikväll? Jag tar korv. Fem korvar. 🌭',
+            'Piff! Puff! Pappa är här! 🐴', 'Tolv år! Jag minns när du var lika liten som Olle!',
+            'Jag har sprungit hela dagen. Eller... gått lite.', 'Vem vill höra ett skämt? ...Alla? Bra!',
+            'Den svarta katten stirrar på mig. Den VET något. 🐈‍⬛', 'Hunden springer fortare än jag. Och hönsen. Och Olle.',
+            'Mmm, frisk lantluft! ...Och lite häst.', 'Jag borde verkligen laga det där staketet. Nästa år.',
+            'Kan någon klia mig på ryggen?', 'Mamma säger att jag skämtar för mycket. Det är inget skämt!',
+            'Vem behöver gym när man har höns att jaga? 💪', 'Jag har en känsla i näsan att det blir en bra dag! 👃',
+            'Har nån sett min andra sko? ...Jaha, den sitter på foten.',
         ];
+        // Filip slips into Danish now and then 🇩🇰
+        const FILIP_DANISH = [
+            'Still och rolig, still och rolig... 🇩🇰', 'Still och rolig, Jack! Still och rolig! 🇩🇰',
+            'En, to, tre, fire, FEM! 🇩🇰', 'Seks, syv, otte, ni, TI! 🇩🇰', 'En, to, tre... øh... FIRE! 🇩🇰',
+            'Halvtreds! Det betyder femtio. Ingen vet varför! 🇩🇰', 'Halvfjerds! Det är sjuttio på danska. Logiskt, va? 🤯',
+            'Halvfems! Nittio. Danskarna räknar som jag kör bil! 🇩🇰', 'Rødgrød med fløde! ...Jag kan inte säga det. 🍓',
+            'Hej hej! Hvordan går det? 🇩🇰', 'Det er jo hyggeligt! 🕯️', 'Skål, min ven! 🥤',
+            'Tolv år! Det er tolv på dansk også. Tolv! 🎂', 'En, to, tre – NU KÖR VI, Jack! 🏍️', 'Nej, nej, nej, Olle – still och rolig! 👶',
+        ];
+        // things Filip says depending on what is going on around the farm
+        function filipContext() {
+            const out = [];
+            if (dusk > .3) out.push('Oj, det börjar bli kväll! 🌅', 'Titta vilken solnedgång!', 'Jack, du har väl lampa på crossen? 🔦', 'Snart är det korv och marshmallows! 🔥');
+            if (olle.sleep > 0 && !olle.lost) out.push('Schhh... Olle sover. 🤫 ...ATJOO! Oj.', 'SOV GOTT, OLLE! ...oj, det var visst för högt.', 'Vi måste vara tysta nu, Olle sover! 😴');
+            if (inVan) out.push('Husbilen! Den gör 0–100 på... ungefär en vecka! 🐌', 'Kör försiktigt med husbilen, den är äldre än jag!', 'Ser du röken? Det är inte bilen, det är MYSET! 💨');
+            if (Object.values(garage.lv).reduce((a, b) => a + b, 0) > 0) out.push('Snygg cross! Vem har trimmat den? JAG! ...Nej, du. 🔧', 'Crossen låter som en riktig racer nu! 🏍️', 'Med de där uppgraderingarna kommer du till månen, Jack! 🚀');
+            if (questsDone() >= 7) out.push('Du har klarat massor av uppdrag! Jag har klarat... ett skämt.', 'Mamma är jättestolt över dig, Jack! Och jag med! ❤️');
+            if (!riding && !inVan) out.push('Ska du inte köra? Crossen längtar efter dig!', 'Gå?! Varför gå när man kan köra cross!');
+            if (riding && fuel > 0 && fuel < 8) out.push('Bensinen tar snart slut! Jag känner det i näsan... ⛽👃');
+            if (dist(sis, filip) < 250) out.push('Leah! Lär mig göra en volt! ...nej förresten, ryggen.', 'Leah, du är ju snabbare än crossen!');
+            if (Q.football.state === 'done') out.push('Ingen gör mål på mig! ...förutom du då, Jack.');
+            if (Q.berries.state === 'done') out.push('Jag lovar att jag inte åt NÅGRA hallon. Nästan inga.');
+            return out;
+        }
         let jokeBag = [];
         const dialogOpen = () => !!dialog;
         function filipJoke() {
@@ -3628,7 +3868,7 @@
             f.jokeCD = (f.jokeCD === undefined ? 8 : f.jokeCD) - dt;
             // a joke now and then whenever Jack is close enough to hear it
             const pl = player(), near = dist(pl, f) < 420;
-            if (near && f.jokeCD <= 0 && f.fall <= 0 && !dialogOpen() && filipJoke()) f.jokeCD = rand(14, 24);
+            if (near && f.jokeCD <= 0 && f.fall <= 0 && !dialogOpen() && rickard.state !== 'chat' && rickard.state !== 'toChat' && filipJoke()) f.jokeCD = rand(14, 24);
             let wantX = 0, wantY = 0, spd = 0;
             const toward = (tx, ty, speed, stop) => {
                 const d = Math.hypot(tx - f.x, ty - f.y);
@@ -3640,6 +3880,7 @@
                    : Q.berries.state === 'active' && Q.berries.carried < 10 && !Q.berries.easy ? 'berries'
                    : Q.pancakes.state === 'active' && Q.pancakes.stage === 'deliver' ? 'pancakes'
                    : Q.stuff.state === 'active' ? 'stuff' : 'wander';
+            if (f.mode === 'wander' && (rickard.state === 'toChat' || rickard.state === 'chat')) f.mode = 'chat';
 
             if (f.soppa > 0 && fuel > 0) f.soppa = 0; // refuelled before he got there
             if (f.fall > 0) {
@@ -3658,6 +3899,10 @@
                     shake = Math.max(shake, 10);
                     [0, .18, .36].forEach((dl, i) => tone(330 + i * 110, .22, 'square', .1, null, dl));
                 }
+            } else if (f.mode === 'chat') {
+                // off to talk tractors with Rickard
+                const d = toward(CHAT_F.x, CHAT_F.y, 115, 4);
+                if (d < 12) f.a += wrapAngle(Math.atan2(rickard.y - f.y, rickard.x - f.x) - f.a) * Math.min(1, dt * 6);
             } else if (f.mode === 'party') {
                 toward(232 * S, 398 * S, 120);
             } else if (f.mode === 'pancakes') {
@@ -3683,7 +3928,7 @@
                 f.pick = Math.max(0, (f.pick || 0) - dt);
                 if (f.pick <= 0 && Math.random() < dt * .15) { f.pick = rand(1.5, 2.5); f.say = 0; filipSay('*petar näsan* 👃'); }
                 if (f.pick <= 0) toward(g.x - 4, ty, Q.football.easy ? 50 : 85, 2);
-                if (Math.random() < dt * .25) filipSay(pick(['Kom igen då!', 'Inte förbi mig!', 'Jag är världens bästa målvakt!',
+                if (Math.random() < dt * .25) filipSay(pick(['Kom igen då!', 'Inte förbi mig!', 'Jag är världens bästa målvakt!', 'Still och rolig, still och rolig... 🇩🇰', 'En, to, tre, fire... SKJUT då!',
                     'Näsan täcker halva målet!', 'Jag har tränat... i soffan.', 'Skjut då, Jack!', 'Jag ser bollen! ...tror jag.']));
             } else if (f.mode === 'hens') {
                 // tries to herd the escaped hens, but runs straight at them from the wrong side
@@ -3695,7 +3940,7 @@
                         filipSay(pick(['OJ!', 'AJ AJ!', 'Vem la den där stenen här?!']));
                         puff(f.x, f.y, '#fff', 6, 120, 6, 'feather');
                     } else if (Math.random() < dt * .4) {
-                        filipSay(pick(['Puttputtputt!', 'Kom hit nu, hönan!', 'Jack, hjälp mig!', 'Hon är för snabb!', 'Åt ANDRA hållet!', 'Hönan är smartare än jag!', 'Jag har en plan! ...nej.', 'Puttputt, hönsis!']));
+                        filipSay(pick(['Puttputtputt!', 'Kom hit nu, hönan!', 'Jack, hjälp mig!', 'Hon är för snabb!', 'Åt ANDRA hållet!', 'Hönan är smartare än jag!', 'Jag har en plan! ...nej.', 'Puttputt, hönsis!', 'Still och rolig, hønsis... still och rolig! 🇩🇰', 'En, to, tre... HOPP! ...missade.']));
                     }
                 }
             } else if (f.mode === 'berries') {
@@ -3732,7 +3977,7 @@
                     if (f.say > 0 && f.joke) f.seek = 0;
                 } else if (f.tx !== null && toward(f.tx, f.ty, 65) < 10) f.tx = null;
                 if (!near && f.jokeCD <= 0 && dist(pl, f) < 1100 && !(f.seek > 0)) { f.seek = 7; f.jokeCD = 4; }
-                if (Math.random() < dt * .1) filipSay(pick(FILIP_CHATTER));
+                if (Math.random() < dt * .12) { const ctx2 = filipContext(); const r = Math.random(); filipSay(pick(r < .2 ? FILIP_DANISH : ctx2.length && r < .6 ? ctx2 : FILIP_CHATTER)); }
                 // comments on Leah's stunts and on Jack zooming by
                 if (sis.flipAng && dist(sis, f) < 300) filipSay(pick(['Snyggt, Leah! Det kunde jag också... förr.', 'Leah! Försiktigt!', 'Wow! 10 poäng av 10!']), .02);
                 if (riding && Math.hypot(bike.vx, bike.vy) > 300 && dist(bike, f) < 220) filipSay(pick(['Wroom wroom! 🏍️', 'Inte så fort, Jack!', 'Där for han!', 'Det blåste av kepsen!']), .05);
@@ -3849,15 +4094,16 @@
         }
 
         // speech bubble that follows Filip (drawn on top of everything, facing the camera)
-        function drawFilipBubble() {
-            const b = filip.bubble;
+        function drawFilipBubble() { drawBubble(filip, 'PAPPA FILIP', '#ff9f43'); }
+        function drawBubble(who, name, nameCol, lift) {
+            const b = who.bubble;
             if (!b) return;
             const c = ctx;
             const fadeIn = Math.min(1, b.t * 8), fadeOut = Math.min(1, (b.dur - b.t) * 4);
             const a = Math.max(0, Math.min(fadeIn, fadeOut));
             const fs = 17;
             c.save();
-            c.translate(filip.x, filip.y);
+            c.translate(who.x, who.y - (lift || 0));
             c.rotate(-view.rot);
             c.scale(.7 + .3 * fadeIn, .7 + .3 * fadeIn);
             c.globalAlpha = a;
@@ -3884,13 +4130,429 @@
             // name tag
             c.font = '13px "Luckiest Guy", sans-serif';
             c.textAlign = 'left'; c.textBaseline = 'top';
-            c.lineWidth = 3; c.strokeStyle = INK; c.strokeText('PAPPA FILIP', bx + 10, by + 5);
-            c.fillStyle = '#ff9f43'; c.fillText('PAPPA FILIP', bx + 10, by + 5);
+            c.lineWidth = 3; c.strokeStyle = INK; c.strokeText(name, bx + 10, by + 5);
+            c.fillStyle = nameCol; c.fillText(name, bx + 10, by + 5);
             c.font = '700 ' + fs + 'px "Fredoka", sans-serif';
             c.textAlign = 'center'; c.fillStyle = INK;
             lines.forEach((l, i) => c.fillText(l, 0, by + 22 + i * lh));
             c.restore();
             c.globalAlpha = 1;
+        }
+
+
+        // =====================================================================
+        //  Farmor and Rickard drop by – a grey car pulls up after 4–10 minutes
+        // =====================================================================
+        const COOKIES = [
+            'en kanelbulle 🍥', 'en kardemummabulle 🍥', 'en kolakaka 🍪', 'en hallongrotta 🍓', 'en maräng ☁️',
+            'en chokladmuffins 🧁', 'en chokladboll 🍫', 'en lussebulle 🌟', 'en pepparkaka 🍪', 'en dröm 💭',
+            'ett havreflarn 🍪', 'en mazarin 🥧', 'en semla 🥯', 'en bit prinsesstårta 👑', 'en dammsugare 💚',
+            'en finsk pinne 🥖', 'en schackruta ♟️', 'ett chokladsnitt 🍫', 'en kokostopp 🥥', 'ett vaniljhjärta 💛',
+            'ett wienerbröd 🥐', 'en bit rulltårta 🍰', 'en bit sockerkaka 🍰', 'en bit kladdkaka 🍫', 'en biskvi 🍪',
+            'en mandelmussla 🐚', 'en kanelsnäcka 🐌', 'en napoleonbakelse 🍰', 'en jitterbugg 🍪', 'en giffel 🥐',
+        ];
+        const FARMOR_TAKE = [
+            'Så duktig du är! Ta en till! 👵', 'Du växer ju så det knakar!', 'Jag har bakat sju sorter – minst!',
+            'Ät nu, du är ju bara skinn och ben!', 'Spara lite åt Filip... nej förresten, han har ätit nog!',
+            'Den receptet har jag fått av MIN farmor!', 'Smaskens! Det syns att du gillar den!', 'Ta en till – det är ju din födelsedag!',
+        ];
+        const FARMOR_CHATTER = [
+            'Har du vuxit igen, Jack?', 'Rickard, inte så högt!', 'I min ungdom hade vi inga crossar. Vi hade cyklar utan bromsar!',
+            'Evelina, vill du också ha en kaka?', 'Kaffe på det, va? ☕', 'Filip, du har väl inte ätit upp alla hallon igen?',
+            'Olle, kom till farmor! 👵', 'Vilket fint kalas det här är!', 'Tolv år! Snart är du lika lång som Rickard!',
+            'Jag har bakat sju sorter. Minst!', 'Leah, försiktigt med volterna! 🤸‍♀️', 'Kör försiktigt nu, Jack!',
+        ];
+        const RICKARD_PLAY = [
+            '🎵 Tralalala! 🪗', 'Den här låten heter "Jack på crossen"! 🪗', 'En polka till för födelsedagsbarnet!',
+            'Filip, sjung med! ...Nej förresten, sjung inte.', 'Dragspelet är äldre än traktorn!', 'Nu tar vi en vals! Ett-två-tre, ett-två-tre!',
+            'Farmor, vill du dansa? 💃', 'Tryck på knapparna och DRA – så enkelt är det!', 'Den här är ny! ...Från 1962.', 'Titta, hönsen dansar! 🐔🎶',
+        ];
+        const RICKARD_SHH = ['Oj! Olle sover. Bort med dragspelet! 🤫', 'Schhh... lillkillen sover. Dragspelet får vila också.', 'Olle sover – då smyger jag iväg en stund. 🤫'];
+        const RICKARD_PET = [
+            n => 'Duktig häst, ' + n + '! 🐴', () => 'Vill du ha en morot? Jag har ingen. Förlåt.', n => n + ', du är finare än en Volvo!',
+            () => 'Vilken fin man du har! ...Manen alltså.', () => 'Gnägg! ...Jag pratar häst nu.', () => 'Du luktar som en traktor. Det är en komplimang!',
+            n => 'Ska vi rida till affären, ' + n + '? Nej, du har ingen plånbok.',
+        ];
+        // Rickard (R) and Filip (F) talking nonsense – tractors, cars and terrible jokes
+        const BANTER = [
+            [['R', 'Filip, har du sett min nya traktor?'], ['F', 'Nej, är den fin?'], ['R', 'Den är röd. Och grön. Och lite rostig.'], ['F', 'Låter som min keps!'], ['R', 'Den går i 12 km/h i nedförsbacke!'], ['F', 'Snabbare än husbilen i alla fall! 🐌']],
+            [['F', 'Rickard, vad kallar man en traktor som sjunger?'], ['R', 'Ingen aning?'], ['F', 'En TRAKTOR-ubadur! 🎤'], ['R', 'Hahaha! ...Jag fattar inte.'], ['F', 'Inte jag heller! HAHA!']],
+            [['R', 'Volvo eller Saab, Filip?'], ['F', 'Volvo! Den håller i hundra år.'], ['R', 'Min Saab har också hållit i hundra år. Den har bara inte startat på tjugo.'], ['F', 'Det kallas att spara på motorn!']],
+            [['F', 'Har du tänkt på att hönor aldrig har bråttom?'], ['R', 'Det är för att de inte har någon klocka.'], ['F', 'Men tuppen då?'], ['R', 'Han ÄR klockan! KUCKELIKU!'], ['F', 'HAHAHA! 😂']],
+            [['R', 'Filip, din näsa har vuxit!'], ['F', 'Nej, det är du som har krympt!'], ['R', 'Det förklarar varför byxorna är för långa!'], ['F', 'Vi borde mäta oss mot traktorn!']],
+            [['R', 'Varför har bilar en ratt?'], ['F', 'För att styra?'], ['R', 'Nej! För att RÅTTA redan var upptaget! 🐭'], ['F', '...Det där var det sämsta jag hört. Berätta igen!']],
+            [['F', 'Ska vi köra traktorrace i morgon?'], ['R', 'Absolut! Vem vinner?'], ['F', 'Den som kommer sist!'], ['R', 'Då vinner jag! Jag kommer alltid sist!'], ['F', 'Nej, JAG kommer sist!'], ['R', 'Vi kommer båda sist. Delad seger! 🏆']],
+            [['R', 'Kan du låta som en Volvo från -74?'], ['F', 'BRRRM BRRM puttputt... PANG!'], ['R', 'Imponerande! Och en traktor?'], ['F', 'PUTT... PUTT... PUTT... *tystnad*'], ['R', 'Exakt så! Slut på diesel!']],
+            [['F', 'Vad sa bilen till bensinmacken?'], ['R', 'Vad då?'], ['F', 'Fyll på, jag är helt TOM i huvudet! ⛽'], ['R', 'Som du alltså!'], ['F', 'Precis som jag! HAHA!']],
+            [['R', 'Har du smakat farmors kakor?'], ['F', 'Bara fjorton stycken.'], ['R', 'Idag?'], ['F', 'Den här timmen. 🍪']],
+            [['F', 'Still och rolig, Rickard, still och rolig. 🇩🇰'], ['R', 'Varför pratar du danska?'], ['F', 'Jag vet inte. En, to, tre!'], ['R', 'Fire, fem! Nu kan jag också danska! 🇩🇰']],
+            [['R', 'Hästar är som traktorer, Filip.'], ['F', 'Hur då?'], ['R', 'Båda äter, båda drar och båda luktar lite!'], ['F', 'Precis som du efter en dragspelskonsert!'], ['R', 'Det är musiksvett! Det räknas inte!']],
+            [['F', 'Varför är traktorhjul så stora?'], ['R', 'Så att traktorn kan se över staketet!'], ['F', 'Nej, för att små hjul hade sett fåniga ut!'], ['R', 'Som din keps!'], ['F', 'Kepsen är KLASSISK! 🧢']],
+            [['R', 'Vad heter en bil som aldrig startar?'], ['F', 'En Saab?'], ['R', 'Nej! En STÅ-bil!'], ['F', 'Men du har ju en Saab!'], ['R', 'Ja, därför vet jag ju!']],
+            [['F', 'Vad sa traktorn till skördetröskan?'], ['R', 'Vad då?'], ['F', 'Du är för stor för din egen tröska! 🚜'], ['R', 'Hahaha! Den tar jag till Volvo-klubben!']],
+            [['R', 'Jag har uppfunnit en bil som går på kakor.'], ['F', 'Fungerar den?'], ['R', 'Nej, jag åt upp bränslet. 🍪'], ['F', 'Klassiskt misstag!']],
+        ];
+
+        const GCAR_L = 46 * S, GCAR_W = 24 * S;
+        const CAR_PARK = P(400, 128);
+        const CAR_ROUTE = [[548, -40], [562, 30], [538, 88], [470, 116], [400, 128]].map(p => P(p[0], p[1]));
+        const ARRIVE = [[350, 170], [296, 172], [254, 194], [218, 203], [218, 214], [218, 232], [194, 238]];
+        const FARMOR_SEAT = { x: deckTable.x, y: deckTable.y - 22 };
+        const RICKARD_SEAT = P(149, 318);
+        const SOFA_OUT = [[165, 318], [170, 350], [178, 366], [178, 382], [196, 392]];
+        const PET_SPOT = P(290, 556), PET_HORSE = P(290, 592);
+        const CHAT_R = P(222, 402), CHAT_F = P(241, 404);
+        const pts = arr => arr.map(p => P(p[0], p[1]));
+        const guests = { phase: 'waiting', arriveAt: rand(240, 600), greeted: false, greetT: 0, car: { x: CAR_ROUTE[0].x, y: CAR_ROUTE[0].y, a: Math.PI / 2, path: [] }, smoke: 0 };
+        const mkGuest = () => ({ x: -9999, y: -9999, a: 0, path: [], spd: 45, moving: false, phase: 0, bubble: null, say: 0, state: 'hidden' });
+        const farmor = Object.assign(mkGuest(), { offer: null, offerCD: 0, far: true, eaten: 0, chatCD: 20 });
+        const rickard = Object.assign(mkGuest(), { playT: 0, awayT: 0, chatWait: 0, conv: null, li: 0, lt: 0, lineCD: 10, petCD: 3, horse: null, note: 0, ni: 0, key: 0, usedBanter: [] });
+        const carObs = { t: 'r', x: -9999, y: -9999, w: 0, h: 0 };
+        const farmorObs = { t: 'c', x: -9999, y: -9999, r: 13, skip: ['evelina', 'olle'] };
+        const rickardObs = { t: 'c', x: -9999, y: -9999, r: 13, skip: ['evelina', 'olle'] };
+        obstacles.push(carObs, farmorObs, rickardObs);
+
+        function npcSay(who, text, dur) {
+            who.say = dur || Math.max(2.6, Math.min(5.5, 1.2 + text.length * .065));
+            who.bubble = { text, t: 0, dur: who.say };
+            tone(who === farmor ? 520 : 230, .09, 'triangle', .05, who === farmor ? 600 : 260);
+        }
+        const nearFarmor = () => !riding && !inVan && farmor.state === 'sit' && guests.greeted && dist(jack, farmor) < 95;
+        const farmorFirst = () => nearFarmor() && (!nearEvelina() || dist(jack, farmor) < dist(jack, evelina));
+
+        function walkPath(e, dt) {
+            e.moving = false;
+            while (e.path.length && Math.hypot(e.path[0].x - e.x, e.path[0].y - e.y) < 4) e.path.shift();
+            if (!e.path.length) return false;
+            const t = e.path[0], dx = t.x - e.x, dy = t.y - e.y, d = Math.hypot(dx, dy);
+            const st = Math.min(d, e.spd * dt);
+            e.x += dx / d * st; e.y += dy / d * st;
+            e.a += wrapAngle(Math.atan2(dy, dx) - e.a) * Math.min(1, dt * 8);
+            e.moving = true; e.phase += st * .15;
+            return true;
+        }
+
+        function takeCookie() {
+            const item = farmor.offer ? farmor.offer.item : pick(COOKIES);
+            farmor.eaten++;
+            farmor.offer = null; farmor.offerCD = 2;
+            const emoji = item.split(' ').pop();
+            pop(jack.x, jack.y - 50, 'MUMS! ' + emoji + ' (kaka nr ' + farmor.eaten + ')', '#ffd400', 28);
+            puff(jack.x, jack.y - 10, '#d9a066', 8, 80, 4);
+            tone(700, .08, 'triangle', .08, 900); tone(900, .1, 'triangle', .08, 1200, .1);
+            farmor.say = 0;
+            npcSay(farmor, farmor.eaten === 10 ? 'TIO kakor! Säg inget till mamma! 🤫' : farmor.eaten % 5 === 0 ? 'Nu har du ätit ' + farmor.eaten + ' kakor! Du växer så det knakar!' : pick(FARMOR_TAKE));
+        }
+
+        // ---- the accordion: a little original polka, louder the closer Jack is ----
+        const POLKA = [4, 7, 12, 7, 4, 7, 12, 16, 14, 12, 11, 9, 7, null, 7, null, 5, 9, 14, 9, 5, 9, 14, 17, 16, 14, 12, 11, 12, null, 12, null,
+                       16, 16, 14, 12, 14, 14, 12, 11, 12, 12, 11, 9, 7, null, 7, null, 9, 11, 12, 14, 16, 17, 19, 16, 14, 12, 11, 14, 12, null, null, null];
+        const POLKA_BASS = [0, 7, 2, 0, 5, 7, 7, 0];
+        function accNote(freq, dur, vol, delay) {
+            if (!ac || muted || vol < .002) return;
+            const t0 = ac.currentTime + (delay || 0);
+            const g = ac.createGain(), f = ac.createBiquadFilter();
+            f.type = 'lowpass'; f.frequency.value = 2200;
+            g.gain.setValueAtTime(0, t0);
+            g.gain.linearRampToValueAtTime(vol, t0 + .02);
+            g.gain.setValueAtTime(vol, t0 + dur * .75);
+            g.gain.linearRampToValueAtTime(0, t0 + dur);
+            [1, 1.006].forEach(m => {
+                const o = ac.createOscillator();
+                o.type = 'sawtooth'; o.frequency.value = freq * m;
+                o.connect(f); o.start(t0); o.stop(t0 + dur + .02);
+            });
+            f.connect(g); g.connect(ac.destination);
+        }
+        function playAccordion(dt) {
+            const r = rickard;
+            r.note -= dt;
+            if (r.note > 0) return;
+            const step = .17;
+            r.note += step;
+            const d = dist(player(), r);
+            const vol = .045 * clamp(1 - (d - 150) / 900, 0, 1);
+            const n = POLKA[r.ni % POLKA.length];
+            const base = 261.63 * Math.pow(2, r.key / 12);
+            if (n !== null) accNote(base * Math.pow(2, n / 12), step * (POLKA[(r.ni + 1) % POLKA.length] === null ? 1.9 : .95), vol);
+            // oom-pah: bass on the beat, chord on the off-beat
+            const bar = Math.floor(r.ni / 8) % POLKA_BASS.length, root = base / 2 * Math.pow(2, POLKA_BASS[bar] / 12);
+            if (r.ni % 4 === 0) accNote(root / 2, step * .9, vol * .8);
+            if (r.ni % 4 === 2) { accNote(root * Math.pow(2, 4 / 12), step * .8, vol * .45); accNote(root * Math.pow(2, 7 / 12), step * .8, vol * .45); }
+            r.ni++;
+            if (r.ni % POLKA.length === 0) r.key = pick([0, 0, 2, 5, 7, -3]);
+        }
+
+        function rickardLeave() {
+            const r = rickard;
+            // after a chat or some petting he heads back; while Olle sleeps he goes off for a while
+            const toChat = guests.greeted && Math.random() < .55 && filip.mode === 'wander';
+            r.path = pts(SOFA_OUT).concat(toChat ? [CHAT_R] : pts([[290, 420]]).concat([PET_SPOT]));
+            r.state = toChat ? 'toChat' : 'toHorses';
+            r.chatWait = 0; r.spd = 70;
+        }
+        function rickardBack(from) {
+            const r = rickard;
+            const back = SOFA_OUT.slice().reverse();
+            r.path = (from === 'horses' ? pts([[290, 420]]) : []).concat(pts(back)).concat([RICKARD_SEAT]);
+            r.state = 'toSofa'; r.spd = 70;
+            if (r.horse) { r.horse = null; }
+        }
+
+        function updateGuests(dt) {
+            const g = guests;
+            [farmor, rickard].forEach(e => {
+                e.say = Math.max(0, e.say - dt);
+                if (e.bubble) { e.bubble.t += dt; if (e.bubble.t > e.bubble.dur) e.bubble = null; }
+            });
+            if (g.phase === 'waiting') {
+                if (playTime >= g.arriveAt) {
+                    g.phase = 'driving';
+                    g.car.path = CAR_ROUTE.slice(1).map(p => ({ x: p.x, y: p.y }));
+                    Object.assign(g.car, { x: CAR_ROUTE[0].x, y: CAR_ROUTE[0].y, a: Math.PI / 2, spd: 260 });
+                }
+                return;
+            }
+            if (g.phase === 'driving') {
+                const c = g.car;
+                c.spd = c.path.length === 1 ? Math.max(60, Math.min(c.spd, Math.hypot(c.path[0].x - c.x, c.path[0].y - c.y) * 1.6)) : 260;
+                if (!walkPath(c, dt)) {
+                    g.phase = 'parked';
+                    c.a = Math.PI;
+                    Object.assign(carObs, { x: c.x - GCAR_L / 2, y: c.y - GCAR_W / 2, w: GCAR_L, h: GCAR_W });
+                    pop(c.x, c.y - 60, 'Farmor och Rickard är här! 🚗', '#fff', 30);
+                    tone(420, .18, 'square', .08); tone(420, .25, 'square', .08, null, .25);
+                    // out they get
+                    Object.assign(farmor, { x: c.x - 10, y: c.y + 46, state: 'walk', spd: 42, path: pts(ARRIVE).concat([P(180, 282), FARMOR_SEAT]) });
+                    Object.assign(rickard, { x: c.x + 14, y: c.y + 46, state: 'walkWait', spd: 42, awayT: 1.6, path: pts(ARRIVE.map(p => [p[0] + 3, p[1] + 3])).concat(pts([[165, 282], [165, 318]]), [RICKARD_SEAT]) });
+                } else {
+                    g.smoke -= dt;
+                    if (g.smoke <= 0) { g.smoke = .08; puff(c.x - Math.cos(c.a) * GCAR_L / 2, c.y - Math.sin(c.a) * GCAR_L / 2, 'rgba(160,160,160,.6)', 1, 20, 6); }
+                }
+                return;
+            }
+            const pl = player();
+            // ---- greeting: the very first thing they say to Jack ----
+            if (!g.greeted) {
+                if (g.greetT > 0) {
+                    g.greetT -= dt;
+                    if (g.greetT <= 0) {
+                        npcSay(rickard, 'Grattis på födelsedagen, Jack! Tolv år – det firar vi med dragspel! 🪗', 4.5);
+                        g.greeted = true;
+                        farmor.offerCD = 5;
+                    }
+                } else if (farmor.state !== 'hidden' && (dist(pl, farmor) < 320 || dist(pl, rickard) < 320)) {
+                    npcSay(farmor, 'Grattis på födelsedagen, Jack! 🎂🎉', 3.4);
+                    g.greetT = 3.2;
+                    pop(farmor.x, farmor.y - 90, '🎉', '#fff', 40);
+                }
+            }
+
+            // ---- Farmor: walks slowly to her chair and offers cookies ----
+            const f = farmor;
+            if (f.state === 'walk') {
+                if (!walkPath(f, dt)) { f.state = 'sit'; f.a = Math.PI / 2; }
+            }
+            if (f.state === 'sit') {
+                f.moving = false;
+                f.a += wrapAngle(Math.atan2(pl.y - f.y, pl.x - f.x) - f.a) * Math.min(1, dt * 2) * (dist(pl, f) < 300 ? 1 : 0);
+                f.offerCD = Math.max(0, f.offerCD - dt);
+                if (f.offer) { f.offer.t -= dt; if (f.offer.t <= 0) f.offer = null; }
+                const d = dist(pl, f);
+                if (d > 230) f.far = true;
+                if (g.greeted && f.far && d < 150 && f.offerCD <= 0 && f.say <= 0) {
+                    f.far = false;
+                    let item = pick(COOKIES);
+                    if (f.offer && item === f.offer.item) item = pick(COOKIES);
+                    f.offer = { item, t: 12 };
+                    rickard.bubble = null; rickard.say = 0;
+                    npcSay(f, 'Vill du ha ' + item + '?' + (riding ? ' Kliv av crossen så får du! 🏍️' : ''), 3.6);
+                }
+                f.chatCD -= dt;
+                if (g.greeted && f.chatCD <= 0 && f.say <= 0 && rickard.say <= 0 && d < 420) { f.chatCD = rand(14, 26); npcSay(f, pick(FARMOR_CHATTER)); }
+            }
+
+            // ---- Rickard ----
+            const r = rickard;
+            if (r.state === 'walkWait') { r.awayT -= dt; if (r.awayT <= 0) r.state = 'walkIn'; }
+            else if (r.state === 'walkIn') { if (!walkPath(r, dt)) { r.state = 'play'; r.playT = rand(45, 80); r.a = 0; } }
+            else if (r.state === 'play') {
+                r.a += wrapAngle(0 - r.a) * Math.min(1, dt * 4);
+                if (olle.sleep > 0 && !olle.lost) {
+                    if (g.greeted) npcSay(r, pick(RICKARD_SHH));
+                    r.playT = 0;
+                    rickardLeave();
+                } else {
+                    playAccordion(dt);
+                    r.playT -= dt;
+                    r.lineCD -= dt;
+                    if (g.greeted && r.lineCD <= 0 && r.say <= 0 && farmor.say <= 0 && dist(pl, r) < 500) { r.lineCD = rand(12, 22); npcSay(r, pick(RICKARD_PLAY)); }
+                    if (r.playT <= 0 && g.greeted) {
+                        npcSay(r, Math.random() < .5 ? 'Nu ska jag sträcka på benen lite!' : 'Paus för dragspelet! Jag går och snackar med Filip.');
+                        rickardLeave();
+                    }
+                }
+            } else if (r.state === 'toHorses') {
+                if (!walkPath(r, dt)) {
+                    r.state = 'pet'; r.awayT = rand(15, 25); r.petCD = 1.5;
+                    r.horse = horsesList.slice().sort((a, b) => dist(a, PET_SPOT) - dist(b, PET_SPOT))[0] || null;
+                    if (g.greeted) npcSay(r, 'Hej hästarna! Kom till farbror Rickard! 🐴');
+                }
+            } else if (r.state === 'pet') {
+                r.a += wrapAngle(Math.PI / 2 - r.a) * Math.min(1, dt * 4);
+                const h = r.horse;
+                if (h) { h.tx = PET_HORSE.x; h.ty = PET_HORSE.y; h.timer = 3; }
+                r.awayT -= dt; r.petCD -= dt;
+                if (h && dist(h, PET_HORSE) < 70 && r.petCD <= 0) {
+                    r.petCD = rand(4, 7);
+                    pop(h.x, h.y - 40, '♥', '#ff4d6d', 28);
+                    if (g.greeted && r.say <= 0) npcSay(r, pick(RICKARD_PET)(h.name || 'hästen'));
+                    else if (Math.random() < .5) { pop(h.x, h.y - 60, (h.name || 'Hästen') + ': GNÄGG ♥', '#fff', 22); SFX.horse(); }
+                }
+                if (r.awayT <= 0 && !(olle.sleep > 0 && !olle.lost)) {
+                    if (g.greeted) npcSay(r, Math.random() < .5 ? 'Nu är Olle vaken – dags för musik! 🪗' : 'Hej då hästarna! Tillbaka till dragspelet!');
+                    rickardBack('horses');
+                }
+            } else if (r.state === 'toChat') {
+                walkPath(r, dt);
+                r.chatWait += dt;
+                if (!r.path.length && dist(filip, CHAT_F) < 45 && filip.mode === 'chat') {
+                    r.state = 'chat';
+                    let opts = BANTER.map((b, i) => i).filter(i => r.usedBanter.indexOf(i) < 0);
+                    if (!opts.length) { r.usedBanter = []; opts = BANTER.map((b, i) => i); }
+                    const i = pick(opts); r.usedBanter.push(i);
+                    r.conv = BANTER[i]; r.li = 0; r.lt = .6;
+                } else if (r.chatWait > 40 || (filip.mode !== 'chat' && !r.path.length)) {
+                    if (g.greeted) npcSay(r, 'Filip är visst upptagen... Jag hälsar på hästarna istället! 🐴');
+                    r.path = pts([[290, 420]]).concat([PET_SPOT]); r.state = 'toHorses';
+                }
+                if (!r.path.length) r.a += wrapAngle(Math.atan2(filip.y - r.y, filip.x - r.x) - r.a) * Math.min(1, dt * 4);
+            } else if (r.state === 'chat') {
+                r.a += wrapAngle(Math.atan2(filip.y - r.y, filip.x - r.x) - r.a) * Math.min(1, dt * 4);
+                if (filip.mode !== 'chat') { r.conv = null; rickardBack('chat'); }
+                else {
+                    r.lt -= dt;
+                    if (r.lt <= 0) {
+                        if (r.li >= r.conv.length) {
+                            pop((r.x + filip.x) / 2, r.y - 70, 'HAHAHA! 😂', '#ffd400', 30);
+                            r.conv = null;
+                            if (olle.sleep > 0 && !olle.lost) { r.path = pts([[290, 420]]).concat([PET_SPOT]); r.state = 'toHorses'; }
+                            else rickardBack('chat');
+                        } else {
+                            const [who, text] = r.conv[r.li++];
+                            const dur = Math.max(2.6, Math.min(5.5, 1.2 + text.length * .065));
+                            if (who === 'F') { filip.say = 0; filip.joke = null; filipSay(text, undefined, dur); }
+                            else npcSay(r, text, dur);
+                            r.lt = dur + .25;
+                        }
+                    }
+                }
+            } else if (r.state === 'toSofa') {
+                if (!walkPath(r, dt)) { r.state = 'play'; r.playT = rand(45, 80); r.lineCD = 6; }
+            }
+            farmorObs.x = f.state === 'hidden' ? -9999 : f.x; farmorObs.y = f.y;
+            rickardObs.x = r.state === 'hidden' || r.state === 'walkWait' ? -9999 : r.x; rickardObs.y = r.y;
+        }
+
+        // ---------- drawing ----------
+        function drawGuestCar() {
+            const g = guests;
+            if (g.phase === 'waiting') return;
+            const c = ctx;
+            c.save(); c.translate(g.car.x, g.car.y); c.rotate(g.car.a);
+            drawVolvo(c, { x: -GCAR_L / 2, y: -GCAR_W / 2, w: GCAR_L, h: GCAR_W }, '#8f969e', '#5f666e');
+            c.restore();
+        }
+        function drawPerson(e, body, hair, opts) {
+            const c = ctx;
+            c.fillStyle = 'rgba(0,0,0,.22)'; ellipse(c, e.x + 3, e.y + 5, 15, 12); c.fill();
+            c.save(); c.translate(e.x, e.y); c.scale(1.25, 1.25); c.rotate(e.a);
+            const sw = e.moving ? Math.sin(e.phase * 3) * 5 : 0;
+            if (e.moving) [[sw, -4], [-sw, 4]].forEach(([x, y]) => { ellipse(c, x, y, 4, 2.6); fillInk(c, '#3b2a1e', 1.5); });
+            const arms = opts.arms || [[5 + sw, 13], [5 - sw, 13]];
+            [[-1, arms[0]], [1, arms[1]]].forEach(([sd, [ax, ay]]) => {
+                c.beginPath(); c.moveTo(0, sd * 8); c.lineTo(ax, sd * ay);
+                c.lineCap = 'round'; c.lineWidth = 7.5; c.strokeStyle = INK; c.stroke();
+                c.lineWidth = 4; c.strokeStyle = opts.skin || '#ffd7b8'; c.stroke();
+            });
+            ellipse(c, -1, 0, 9, 11.5); fillInk(c, body, 2.5);
+            if (opts.check) {
+                c.save(); ellipse(c, -1, 0, 9, 11.5); c.clip();
+                c.strokeStyle = 'rgba(40,20,20,.45)'; c.lineWidth = 2;
+                for (let i = -12; i <= 12; i += 5) { c.beginPath(); c.moveTo(i, -12); c.lineTo(i, 12); c.moveTo(-12, i); c.lineTo(12, i); c.stroke(); }
+                c.restore();
+            }
+            if (opts.front) opts.front(c);
+            c.beginPath(); c.arc(2, 0, 7, 0, Math.PI * 2); fillInk(c, opts.skin || '#ffd7b8', 2.5);
+            opts.head(c);
+            c.restore();
+        }
+        function drawGuests() {
+            const g = guests, c = ctx;
+            // cookie plate on the table once Farmor has arrived
+            if (farmor.state === 'sit') {
+                c.save(); c.translate(deckTable.x + 6, deckTable.y + 10);
+                c.beginPath(); c.arc(0, 0, 11, 0, Math.PI * 2); fillInk(c, '#fff', 2);
+                [[-4, -3, '#c98d4e'], [4, -2, '#6b3b1f'], [0, 4, '#e8c07a'], [-5, 4, '#ff9fc7']].forEach(([x, y, col]) => { c.beginPath(); c.arc(x, y, 3.4, 0, Math.PI * 2); fillInk(c, col, 1.2); });
+                c.restore();
+            }
+            // the accordion waits on the sofa while Rickard is away
+            const r = rickard;
+            if (r.state !== 'hidden' && r.state !== 'walkWait' && r.state !== 'walkIn' && r.state !== 'play') {
+                rrect(c, RICKARD_SEAT.x - 4, RICKARD_SEAT.y - 26, 22, 30, 4); fillInk(c, '#c0392b', 2.5);
+                c.fillStyle = '#fff'; for (let i = 0; i < 3; i++) c.fillRect(RICKARD_SEAT.x + 1 + i * 5, RICKARD_SEAT.y - 22, 2, 22);
+            }
+            if (farmor.state !== 'hidden') {
+                drawPerson(farmor, '#b26fc4', '#eee', {
+                    arms: farmor.moving ? [[11, 9], [11, 9]] : undefined,
+                    front: farmor.state === 'walk' ? (cc => { cc.beginPath(); cc.arc(13, 0, 8, 0, Math.PI * 2); fillInk(cc, '#2c5fa8', 2.5); cc.beginPath(); cc.arc(13, 0, 4.5, 0, Math.PI * 2); cc.strokeStyle = '#ffd400'; cc.lineWidth = 1.5; cc.stroke(); }) : null,
+                    head: cc => {
+                        // curly white hair with a bun at the back
+                        cc.beginPath(); cc.arc(2, 0, 7.6, Math.PI * .4, Math.PI * 1.6); cc.closePath(); fillInk(cc, '#f1f1f1', 2);
+                        cc.beginPath(); cc.arc(-6, 0, 4, 0, Math.PI * 2); fillInk(cc, '#e4e4e4', 2);
+                        [[0, -5], [0, 5], [-3, 0]].forEach(([x, y]) => { cc.beginPath(); cc.arc(x, y, 2, 0, Math.PI * 2); cc.fillStyle = '#fff'; cc.fill(); });
+                    },
+                });
+            }
+            if (r.state !== 'hidden' && r.state !== 'walkWait') {
+                const playing = r.state === 'play';
+                const squeeze = Math.sin(time * 5) * 4;
+                drawPerson(r, '#c8463c', '#bbb', {
+                    check: true,
+                    arms: playing ? [[10, 15 + squeeze], [10, 15 + squeeze]] : r.state === 'pet' ? [[5, 13], [16, 6 + Math.sin(time * 6) * 3]] : undefined,
+                    front: playing ? (cc => {
+                        const w = 13 + squeeze;
+                        rrect(cc, 8, -w - 6, 9, 6, 2); fillInk(cc, '#c0392b', 2);
+                        rrect(cc, 8, w, 9, 6, 2); fillInk(cc, '#c0392b', 2);
+                        rrect(cc, 9, -w, 7, w * 2, 1); fillInk(cc, '#fff', 1.5);
+                        cc.strokeStyle = INK; cc.lineWidth = 1;
+                        for (let y = -w + 3; y < w; y += 4) { cc.beginPath(); cc.moveTo(9, y); cc.lineTo(16, y); cc.stroke(); }
+                    }) : null,
+                    head: cc => {
+                        // bald top with a grey fringe and a grey beard poking out in front
+                        cc.beginPath(); cc.arc(2, 0, 7.4, Math.PI * .55, Math.PI * 1.45); cc.lineWidth = 3.5; cc.strokeStyle = '#a9a9a9'; cc.stroke();
+                        cc.beginPath(); cc.ellipse(8, 0, 3.5, 5.5, 0, 0, Math.PI * 2); fillInk(cc, '#b5b5b5', 1.8);
+                        cc.beginPath(); cc.arc(3, -2, 2, 0, Math.PI * 2); cc.fillStyle = 'rgba(255,255,255,.5)'; cc.fill();
+                    },
+                });
+                if (playing) {
+                    // little music notes
+                    c.save(); c.translate(r.x + 10, r.y - 16); c.rotate(-view.rot);
+                    c.font = '700 16px sans-serif'; c.textAlign = 'center';
+                    for (let k = 0; k < 2; k++) {
+                        const t = (time * .6 + k / 2) % 1;
+                        c.globalAlpha = 1 - t; c.fillStyle = k ? '#ffd400' : '#fff';
+                        c.strokeStyle = INK; c.lineWidth = 3;
+                        c.strokeText(k ? '♫' : '♪', 8 + t * 18 + Math.sin(t * 9) * 4, -t * 40);
+                        c.fillText(k ? '♫' : '♪', 8 + t * 18 + Math.sin(t * 9) * 4, -t * 40);
+                    }
+                    c.restore(); c.globalAlpha = 1;
+                }
+            }
+        }
+        function drawGuestBubbles() {
+            drawBubble(farmor, 'FARMOR', '#d58be6');
+            drawBubble(rickard, 'RICKARD', '#ff6b5b');
         }
 
         // ---------- the birthday finale ----------
@@ -4201,9 +4863,11 @@
             c.fillStyle = 'rgba(0,0,0,.22)'; ellipse(c, o.x + 3, o.y + 5, 15, 12); c.fill();
             c.save(); c.translate(o.x, o.y); c.scale(1.3, 1.3); c.rotate(o.a);
             const wave = near ? Math.sin(time * 9) * 6 : 0;
+            const swing = o.moving && !near ? Math.sin(o.phase * 3) * 5 : 0;
+            if (o.moving && !near) [[swing, -4], [-swing, 4]].forEach(([x, y]) => { ellipse(c, x, y, 4, 2.6); fillInk(c, '#3b2a1e', 1.5); });
             [[-1, 0], [1, wave]].forEach(([sd, w]) => {
                 const up = near && sd > 0;
-                c.beginPath(); c.moveTo(0, sd * 8); c.lineTo(up ? 12 : 5, sd * (up ? 16 + w : 13));
+                c.beginPath(); c.moveTo(0, sd * 8); c.lineTo(up ? 12 : 5 + swing * sd, sd * (up ? 16 + w : 13));
                 c.lineCap = 'round'; c.lineWidth = 7.5; c.strokeStyle = INK; c.stroke();
                 c.lineWidth = 4; c.strokeStyle = '#ffd7b8'; c.stroke();
             });
@@ -4219,6 +4883,33 @@
 
         function drawOlle() {
             const c = ctx, o = olle;
+            if (o.sleep > 0 && !o.lost) {
+                c.save(); c.translate(o.x, o.y); c.rotate(o.napA);
+                // blanket
+                c.beginPath(); c.moveTo(-22, -15); c.lineTo(24, -15); c.lineTo(24, 15); c.lineTo(-22, 15); c.closePath();
+                fillInk(c, '#ffb3d1', 2.5);
+                c.fillStyle = '#fff';
+                for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { c.beginPath(); c.arc(-16 + i * 12, -9 + j * 9, 1.8, 0, Math.PI * 2); c.fill(); }
+                // little pillow, baby in blue pyjamas, and a cover over him
+                ellipse(c, 15, 0, 7, 10); fillInk(c, '#fff', 2);
+                c.beginPath(); c.arc(13, 0, 6.5, 0, Math.PI * 2); fillInk(c, '#ffd7b8', 2.5);
+                c.beginPath(); c.arc(14, 0, 4, 0, Math.PI * 2); c.fillStyle = '#fff0a8'; c.fill();
+                ellipse(c, 0, 0, 10, 8); fillInk(c, '#8ec9ef', 2.5);
+                c.beginPath(); c.moveTo(-12, -9); c.lineTo(5, -9); c.lineTo(5, 9); c.lineTo(-12, 9); c.closePath(); fillInk(c, '#ffe066', 2);
+                c.restore();
+                // floating Zzz
+                c.save(); c.translate(o.x + 12, o.y - 12); c.rotate(-view.rot);
+                c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 3; c.textAlign = 'center';
+                for (let k = 0; k < 3; k++) {
+                    const t = (time * .5 + k / 3) % 1;
+                    c.globalAlpha = 1 - t;
+                    c.font = Math.round(12 + t * 12) + 'px "Luckiest Guy", sans-serif';
+                    c.strokeText('z', t * 16, -t * 34); c.fillText('z', t * 16, -t * 34);
+                }
+                c.globalAlpha = 1;
+                c.restore();
+                return;
+            }
             c.fillStyle = 'rgba(0,0,0,.2)'; ellipse(c, o.x + 2, o.y + 3, 9, 8); c.fill();
             c.save(); c.translate(o.x, o.y);
             c.rotate(o.a + (o.fall > 0 ? 0 : Math.sin(time * 7) * .25));
@@ -4324,15 +5015,16 @@
         let dpr = 1, zoom = 1;
         const cam = { x: START.x, y: START.y };
         const view = { blend: 0, rot: 0, zoom: 1, tiltCss: '' };
+        let resetStick = () => {};
         const MM_W = 170, MM_H = Math.round(170 * H / W);
         const miniBase = document.createElement('canvas');
         const CANVAS_SCALE = 1.6; // must match the 160vw/160vh in the CSS
 
         function resize() {
-            dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+            dpr = Math.min(window.devicePixelRatio || 1, touchMode ? 1.5 : 1.25);
             canvas.width = Math.round(innerWidth * CANVAS_SCALE * dpr);
             canvas.height = Math.round(innerHeight * CANVAS_SCALE * dpr);
-            zoom = clamp(Math.min(innerWidth / 1400, innerHeight / 900), .45, 1.2);
+            zoom = clamp(Math.min(innerWidth / 1400, innerHeight / 900), touchMode ? .52 : .45, 1.2);
             mm.width = MM_W * dpr; mm.height = MM_H * dpr;
             mm.style.width = MM_W + 'px'; mm.style.height = MM_H + 'px';
         }
@@ -4791,6 +5483,15 @@
             c.beginPath(); c.arc(sis.x * sx, sis.y * sy, 3, 0, Math.PI * 2); c.fill();
             c.fillStyle = '#f2c29b';
             c.beginPath(); c.arc(filip.x * sx, filip.y * sy, 3.4, 0, Math.PI * 2); c.fill();
+            if (guests.phase !== 'waiting') {
+                c.save(); c.translate(guests.car.x * sx, guests.car.y * sy); c.rotate(guests.car.a);
+                c.fillStyle = '#8f969e'; c.fillRect(-GCAR_L * sx / 2, -GCAR_W * sy / 2, GCAR_L * sx, GCAR_W * sy);
+                c.restore();
+                [[farmor, '#b26fc4'], [rickard, '#c8463c']].forEach(([e, col]) => {
+                    if (e.x < 0) return;
+                    c.fillStyle = col; c.beginPath(); c.arc(e.x * sx, e.y * sy, 3, 0, Math.PI * 2); c.fill();
+                });
+            }
             c.lineWidth = 1; c.strokeStyle = '#1d3557'; c.stroke();
             c.save(); c.translate(van.x * sx, van.y * sy); c.rotate(van.a);
             c.fillStyle = '#b07a42'; c.fillRect(-VAN_L * sx / 2, -VAN_W * sy / 2, VAN_L * sx, VAN_W * sy);
@@ -4826,7 +5527,8 @@
         const el = id => document.getElementById(id);
         const elSpeed = el('speed'), elCrashes = el('crashes'), elGoals = el('goals');
         const elFuelBar = el('fuelBar'), elFuelSec = el('fuelSec'), elFuelBox = el('fuelBox'), elHint = el('hint');
-        let lastHud = '', lastQuests = '', lastGarageBtn = null;
+        let lastHud = '', lastQuests = '', lastGarageBtn = null, lastActLabel = '', lastFb = null;
+        const elAct = document.querySelector('#touch .act');
         const elQuests = el('quests');
         function updateHud() {
             const kmh = inVan ? Math.round(Math.abs(van.v) / 8) : riding ? Math.round(Math.hypot(bike.vx, bike.vy) / 8) : 0;
@@ -4839,6 +5541,7 @@
                 if (inVan) hint = 'Husbilen kryper fram... 🐌 Space = tuta · E = kliv ur';
                 else if (nearGarage() && boltsLeft() > 0) hint = 'Tryck G (🔧) – du har ' + boltsLeft() + ' 🔩 att bygga ut crossen med!';
                 else if (nearGarage() && riding && fuel >= fuelMax) hint = 'Verkstaden: tryck G (🔧) för garaget';
+                else if (farmorFirst()) hint = 'Tryck E för att ta ' + (farmor.offer ? farmor.offer.item : 'en kaka') + ' av farmor';
                 else if (nearEvelina()) hint = 'Tryck E för att prata med mamma Evelina 💬';
                 else if (nearPickup) hint = 'Hoppa av med E för att plocka upp! 🧺';
                 else if (aq === 'jumps' && riding) hint = 'Kör fort mot ett hinder och tryck Space för att hoppa! 🏍️';
@@ -4851,8 +5554,21 @@
                 else if (nearBike) hint = jack.carrying ? 'Tryck E för att tanka och hoppa på ⛽' : 'Tryck E för att hoppa på crossen 🏍️';
                 else if (!riding && jack.carrying) hint = 'Bär bensindunken till crossen ⛽';
                 else if (!riding && fuel <= 0) hint = 'Gå till verkstaden och hämta en bensindunk ⛽';
+                else if (guests.phase === 'parked' && !guests.greeted && !aq) hint = 'Farmor och Rickard har kommit! Gå och säg hej 👵🪗';
                 else if (!aq && hasOffer()) hint = riding ? 'Mamma Evelina väntar på altanen – hoppa av och prata med henne 💬'
                                                          : 'Gå till mamma Evelina på altanen för nästa uppdrag 💬';
+            }
+            if (touchMode) {
+                hint = hint.replace(/G \(🔧\)/g, '🔧').replace(/Space/g, 'HOPP');
+                const lab = inVan ? 'UT' : riding ? 'AV' : farmorFirst() ? '🍪' : nearEvelina() ? '💬'
+                    : (dist(jack, sis) < 70 && sis.z < 10) ? '❓' : nearBike ? 'PÅ' : nearVan() ? '🚐' : 'E';
+                if (lab !== lastActLabel) {
+                    lastActLabel = lab;
+                    elAct.textContent = lab;
+                    elAct.classList.toggle('ready', ['💬', '❓', 'PÅ', '🚐', '🍪'].indexOf(lab) >= 0);
+                }
+                const fb = aq === 'football';
+                if (fb !== lastFb) { lastFb = fb; document.body.classList.toggle('fb', fb); }
             }
             const qhtml = questPanelHtml();
             if (qhtml !== lastQuests) { lastQuests = qhtml; elQuests.innerHTML = qhtml; }
@@ -4878,7 +5594,7 @@
             if (Math.abs(view.blend - (topDown ? 0 : 1)) < .001) view.blend = topDown ? 0 : 1;
             const b = view.blend;
             view.zoom = zoom * (1 + b * .8);
-            view.rot = b * wrapAngle(-jack.a - Math.PI / 2);
+            view.rot = touchMode ? 0 : b * wrapAngle(-jack.a - Math.PI / 2);
 
             const vw = innerWidth / view.zoom, vh = innerHeight / view.zoom;
             let tx, ty;
@@ -4924,7 +5640,9 @@
             animals.forEach(an => { if (an.type === 'horse') drawAnimal(an); });
             drawOlle();
             drawEvelina();
+            drawGuests();
             drawVan();
+            drawGuestCar();
             drawBike();
             if (!riding && !inVan) drawJack();
             drawSis();
@@ -4935,6 +5653,7 @@
             drawArrow();
             drawTexts();
             drawFilipBubble();
+            drawGuestBubbles();
             drawMinimap();
             updateHud();
         }
@@ -4942,11 +5661,16 @@
         // =====================================================================
         //  Main loop
         // =====================================================================
-        let last = performance.now();
+        let last = performance.now(), lastPausedCls = null;
         function frame(now) {
             const dt = Math.min(.05, (now - last) / 1000);
             last = now;
             const paused = !!dialog || finaleOpen || recordsOpen;
+            if (paused !== lastPausedCls) {
+                lastPausedCls = paused;
+                document.body.classList.toggle('paused', paused);
+                if (paused) resetStick();
+            }
             if (!paused) {
                 time += dt;
                 if (started) playTime += dt;
@@ -4955,8 +5679,10 @@
                 updateVan(dt);
                 updateSis(dt);
                 animals.forEach(an => updateAnimal(an, dt));
+                updateEvelina(dt);
                 updateOlle(dt);
                 updateFilip(dt);
+                if (started) updateGuests(dt);
                 updateBall(dt);
                 if (started) updateQuests(dt);
             }
@@ -5060,7 +5786,60 @@
             const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches);
             if (!isTouch) return;
             document.body.classList.add('touchmode');
-            document.getElementById('startGo').textContent = 'Tryck här för att köra!';
+            touchMode = true;
+            resize();
+            document.getElementById('startGo').textContent = 'Tryck här för att köra! 🏍️';
+            // already running full screen from the home screen? then skip the tip
+            if (navigator.standalone || matchMedia('(display-mode: standalone)').matches || !/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+                const tip = document.getElementById('homeTip'); if (tip) tip.remove();
+            }
+            // iOS only lets sound start from a finished touch
+            const unlock = () => { initAudio(); if (ac && ac.state === 'suspended') ac.resume(); };
+            document.addEventListener('touchend', unlock, { passive: true });
+            // ---- floating joystick on the left half ----
+            const zone = document.getElementById('stickZone'), base = document.getElementById('stickBase'), knob = document.getElementById('stickKnob');
+            const RAD = 52;
+            let cx = 0, cy = 0;
+            const rest = () => {
+                base.style.left = ''; base.style.top = '';
+                const r = base.getBoundingClientRect();
+                cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+            };
+            resetStick = () => {
+                stick.on = false; stick.dx = stick.dy = stick.mag = 0; stick.id = null;
+                knob.style.transform = '';
+                base.classList.remove('on');
+                rest();
+            };
+            rest();
+            window.addEventListener('resize', () => { if (!stick.on) rest(); });
+            const move = e => {
+                let dx = e.clientX - cx, dy = e.clientY - cy;
+                const d = Math.hypot(dx, dy);
+                if (d > RAD) {
+                    // drag the base along so the thumb never "falls off" the stick
+                    cx += dx / d * (d - RAD); cy += dy / d * (d - RAD);
+                    base.style.left = cx + 'px'; base.style.top = cy + 'px';
+                    dx = e.clientX - cx; dy = e.clientY - cy;
+                }
+                const m = Math.min(1, Math.hypot(dx, dy) / RAD);
+                stick.mag = m;
+                if (m > .05) { stick.dx = dx / RAD; stick.dy = dy / RAD; }
+                knob.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+            };
+            zone.addEventListener('pointerdown', e => {
+                if (stick.id !== null) return;
+                e.preventDefault();
+                unlock();
+                try { zone.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+                stick.id = e.pointerId; stick.on = true;
+                cx = e.clientX; cy = e.clientY;
+                base.style.left = cx + 'px'; base.style.top = cy + 'px';
+                base.classList.add('on');
+                move(e);
+            });
+            zone.addEventListener('pointermove', e => { if (e.pointerId === stick.id) { e.preventDefault(); move(e); } });
+            ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => zone.addEventListener(t, e => { if (e.pointerId === stick.id) resetStick(); }));
             const send = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
             document.querySelectorAll('#touch button').forEach(b => {
                 const hold = b.dataset.key, tap = b.dataset.tap;
