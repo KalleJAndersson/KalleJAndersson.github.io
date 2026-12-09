@@ -1,883 +1,528 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Färgfemman</title>
-    <link rel="stylesheet" href="ffstyle.css">
+    <title>Julbingo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: Arial, sans-serif;
+        :root {
+            --night-1: #0b1f33;
+            --night-2: #061220;
+            --red: #b3132b;
+            --red-dark: #7a0c1c;
+            --green: #13693c;
+            --green-dark: #0a4326;
+            --gold: #f2c14e;
+            --gold-dark: #c8962a;
+            --cream: #fff8ec;
         }
 
-        .outer {
-            display: grid;
-            grid-template-columns: 1fr 8fr 1fr;
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
             height: 100%;
-            padding: 1rem;
             overflow: hidden;
         }
 
-        .container {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 1.5rem;
-            padding: 20px;
-            height: 90vh;
+        body {
+            font-family: 'Fredoka', Arial, sans-serif;
+            color: var(--cream);
+            background:
+                radial-gradient(ellipse at 50% -10%, rgba(242, 193, 78, 0.18), transparent 55%),
+                radial-gradient(ellipse at 15% 110%, rgba(19, 105, 60, 0.45), transparent 55%),
+                radial-gradient(ellipse at 85% 110%, rgba(179, 19, 43, 0.35), transparent 55%),
+                linear-gradient(to bottom, var(--night-1), var(--night-2));
         }
 
-        .background {
-            background-image: url('images/bingo1200x628.jpg');
-            background-size: cover;
-            background-position: center;
-            height: 100vh;
+        #snow {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
         }
 
-        .card-g {
-            display: flex; /* Use flexbox */
-            flex-direction: column;
-            justify-content: center; /* Center items vertically */
-            align-items: center; /* Center items horizontally */
-            background: linear-gradient(to bottom right, rgb(99, 70, 204), rgb(161, 145, 204));
-            border-radius: 5px;
-            padding: 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: transform 0.3s; /* Add transition for smooth flip effect */
-            transform-style: preserve-3d;
-            perspective: 1000px;
-        }
-
-        .card-g:hover{
-            transform: scale(1.05);
-        }
-
-        .card-g img{
-            display: none;
-            max-width: 85%;
-            max-height: 85%;
-            position: absolute;
-
-        }
-
-        .card-g.flipped img {
-            display: block;
-            max-width: 85%;
-            max-height: 85%;
-            position: absolute;
-        }
-
-        .card-g.flipped {
-            background: linear-gradient(to bottom right, rgb(23, 172, 60), rgb(158, 206, 172));
-        }
-
-       .numbers {
-            font-weight: bold;
-            font-size: 50px;
-            color: white;
-        }
-
-        .card-g.flipped span {
-            display: none; /* Hide the number when the card is flipped */
-        }
-
-        .thetext {
-            text-align: center;
-        }
-
-        .aside {
-            display: grid; /* Use flexbox */
-            flex-direction: column; /* Stack items vertically */
-            justify-content: center; /* Center items vertically */
-            grid-template-rows: repeat(10, 1fr);
-            padding: 1rem 0.25rem 1rem 0.25rem;
-            border-top-left-radius: 0.5rem;
-            border-bottom-left-radius: 0.5rem;
-            overflow: hidden;
-        }
-
-        .p-image {
-            max-width: 100%; /* Ensure the container doesn't exceed the width of its parent */
-            max-height: 100%; /* Ensure the container doesn't exceed the height of its parent */
-            overflow: hidden;
-            padding: 10px;
-        }
-
-        #priceimage {
-            opacity: 0.7; /* Adjust the opacity value as needed (from 0 to 1) */
-            width: auto; /* Let the image adjust its width according to its aspect ratio */
-            height: auto; /* Let the image adjust its height according to its aspect ratio */
-            max-width: 100%; /* Ensure the image doesn't exceed the width of its parent */
-            max-height: 100%; /* Ensure the image doesn't exceed the height of its parent */
-            display: block; /* Make the image a block-level element */
-            margin: auto;
-        }
-
-        .popup-card {
+        /* ---------- Lights ---------- */
+        .lights {
             position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
+            right: 0;
+            height: 34px;
             display: flex;
-            justify-content: center;
-            align-items: center;
+            justify-content: space-around;
+            z-index: 3;
+            pointer-events: none;
         }
 
-        .popup-content {
-            display: none;
+        .lights::before {
+            content: "";
+            position: absolute;
+            top: -14px;
+            left: 0;
+            right: 0;
+            height: 28px;
+            border-bottom: 2px solid #1d3a26;
+            border-radius: 50%;
+        }
+
+        .bulb {
+            position: relative;
+            top: 10px;
+            width: 11px;
+            height: 18px;
+            border-radius: 50%;
+            animation: twinkle 1.6s ease-in-out infinite alternate;
+        }
+
+        .bulb::before {
+            content: "";
+            position: absolute;
+            top: -5px;
+            left: 2px;
+            width: 7px;
+            height: 6px;
+            border-radius: 2px;
+            background: #2b3b2e;
+        }
+
+        .bulb:nth-child(4n+1) { background: #ff4d5e; color: #ff4d5e; }
+        .bulb:nth-child(4n+2) { background: #ffd84d; color: #ffd84d; animation-delay: .4s; }
+        .bulb:nth-child(4n+3) { background: #4dff8a; color: #4dff8a; animation-delay: .8s; }
+        .bulb:nth-child(4n+4) { background: #4dc3ff; color: #4dc3ff; animation-delay: 1.2s; }
+
+        @keyframes twinkle {
+            from { opacity: .35; box-shadow: none; }
+            to   { opacity: 1;   box-shadow: 0 0 14px 4px currentColor; }
+        }
+
+        /* ---------- Layout ---------- */
+        .outer {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: minmax(90px, 1fr) 8fr minmax(90px, 1fr);
+            gap: 1rem;
+            height: 100vh;
+            padding: 2.6rem 1rem 1rem;
+        }
+
+        .main {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .title {
+            margin: 0 0 .6rem;
             text-align: center;
-            background: linear-gradient(to bottom right, rgb(5, 1, 19), rgb(6, 223, 60));
-            border-radius: 5px;
-            padding: 40px;
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: clamp(2.2rem, 5.5vh, 4rem);
+            line-height: 1;
+            color: var(--gold);
+            letter-spacing: 2px;
+            text-shadow:
+                0 0 18px rgba(242, 193, 78, .45),
+                0 3px 0 var(--red-dark);
+        }
+
+        .title .star {
+            display: inline-block;
+            font-size: .7em;
+            vertical-align: middle;
+            animation: spin 6s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .board {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: clamp(.6rem, 1.6vh, 1.3rem);
+            padding: clamp(.8rem, 2vh, 1.4rem);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .05);
+            border: 2px solid rgba(242, 193, 78, .35);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, .35), 0 10px 40px rgba(0, 0, 0, .4);
+        }
+
+        /* ---------- Cards (presents) ---------- */
+        .card {
+            perspective: 1000px;
+            cursor: pointer;
+            min-height: 0;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform .7s cubic-bezier(.4, .2, .2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card:hover .card-inner { transform: translateY(-4px) scale(1.04); }
+        .card.flipped .card-inner { transform: rotateY(180deg); }
+        .card.flipped:hover .card-inner { transform: rotateY(180deg) scale(1.04); }
+
+        .face {
+            position: absolute;
+            inset: 0;
+            border-radius: 10px;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, .45);
+        }
+
+        /* Front: wrapped gift */
+        .front {
+            --wrap: var(--red);
+            --wrap-dark: var(--red-dark);
+            background:
+                linear-gradient(to right, transparent calc(50% - 9px), var(--gold-dark) calc(50% - 9px), var(--gold) 50%, var(--gold-dark) calc(50% + 9px), transparent calc(50% + 9px)),
+                linear-gradient(to bottom, transparent calc(50% - 9px), var(--gold-dark) calc(50% - 9px), var(--gold) 50%, var(--gold-dark) calc(50% + 9px), transparent calc(50% + 9px)),
+                radial-gradient(circle at 20% 25%, rgba(255, 255, 255, .14) 0 3px, transparent 4px) 0 0 / 22px 22px,
+                linear-gradient(135deg, var(--wrap), var(--wrap-dark));
+            border: 1px solid rgba(255, 255, 255, .15);
+        }
+
+        .card:nth-child(odd) .front { --wrap: var(--green); --wrap-dark: var(--green-dark); }
+        .card:nth-child(12n+7) .front,
+        .card:nth-child(12n+9) .front,
+        .card:nth-child(12n+11) .front { --wrap: var(--red); --wrap-dark: var(--red-dark); }
+        .card:nth-child(12n+8) .front,
+        .card:nth-child(12n+10) .front,
+        .card:nth-child(12n+12) .front { --wrap: var(--green); --wrap-dark: var(--green-dark); }
+
+        .number {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            place-items: center;
+            width: clamp(46px, 8.5vh, 84px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fff, var(--cream) 60%, #ead9b8);
+            color: var(--red-dark);
+            font-weight: 700;
+            font-size: clamp(1.4rem, 4.2vh, 2.6rem);
+            border: 3px solid var(--gold);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, .4);
+        }
+
+        /* Back: the prize */
+        .back {
+            transform: rotateY(180deg);
+            background: radial-gradient(circle at 50% 40%, #fff, var(--cream) 55%, #f1e1c2);
+            border: 3px solid var(--gold);
+            padding: 8%;
+        }
+
+        .back img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .3));
+        }
+
+        .back .corner {
+            position: absolute;
+            top: 5px;
+            left: 8px;
+            font-size: .85rem;
+            color: var(--red);
+            font-weight: 700;
+        }
+
+        /* ---------- Side prize columns ---------- */
+        .aside {
+            position: relative;
+            overflow: hidden;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(242, 193, 78, .25);
+            -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+            mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+        }
+
+        .prize-track {
+            display: flex;
+            flex-direction: column;
+            animation: scroll-up 70s linear infinite;
+        }
+
+        .aside.reverse .prize-track { animation-direction: reverse; }
+
+        @keyframes scroll-up {
+            from { transform: translateY(0); }
+            to   { transform: translateY(-50%); }
+        }
+
+        .prize {
+            padding: 14px 12px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .prize img {
+            max-width: 100%;
+            max-height: 16vh;
+            object-fit: contain;
+            opacity: .85;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5));
+        }
+
+        /* ---------- Popup ---------- */
+        .popup {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(3, 10, 20, .75);
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .3s, visibility .3s;
             cursor: pointer;
         }
 
-        .popup-content img {
-            width: 60vh;
+        .popup.open { opacity: 1; visibility: visible; }
+
+        .popup-content {
+            position: relative;
+            text-align: center;
+            padding: 2.5rem 3rem 1.5rem;
+            border-radius: 20px;
+            background: radial-gradient(circle at 50% 35%, #fff, var(--cream) 55%, #f1e1c2);
+            border: 6px solid var(--gold);
+            box-shadow: 0 0 0 6px var(--red), 0 0 60px rgba(242, 193, 78, .5);
+            transform: scale(.7) rotate(-4deg);
+            transition: transform .45s cubic-bezier(.2, 1.6, .4, 1);
         }
 
+        .popup.open .popup-content { transform: scale(1) rotate(0); }
+
+        .popup-content img {
+            height: 60vh;
+            max-width: 70vw;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .35));
+        }
+
+        .popup-label {
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: .3rem 1.4rem;
+            border-radius: 999px;
+            background: var(--red);
+            border: 3px solid var(--gold);
+            color: var(--cream);
+            font-size: 1.5rem;
+            white-space: nowrap;
+        }
+
+        .popup-hint {
+            margin-top: .6rem;
+            color: var(--green);
+            font-size: 1rem;
+        }
+
+        /* ---------- Sparkle burst ---------- */
+        .sparkle {
+            position: fixed;
+            z-index: 9;
+            pointer-events: none;
+            font-size: 18px;
+            animation: burst .9s ease-out forwards;
+        }
+
+        @keyframes burst {
+            from { transform: translate(0, 0) scale(1); opacity: 1; }
+            to   { transform: translate(var(--dx), var(--dy)) scale(.3) rotate(180deg); opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .prize-track, .bulb, .title .star { animation: none; }
+        }
     </style>
 </head>
 
-
 <body>
-<div class="popup-card" id="popupSlot" >
-    <div class="popup-content" onclick="closePopup(this)" id="popupCard">
-        <img src="" id="popupImage">
+    <canvas id="snow"></canvas>
+    <div class="lights" id="lights"></div>
+
+    <div class="popup" id="popup" onclick="closePopup()">
+        <div class="popup-content">
+            <div class="popup-label" id="popupLabel"></div>
+            <img src="" alt="" id="popupImage">
+            <div class="popup-hint">Klicka för att stänga</div>
+        </div>
     </div>
-</div>
-<div class="background" >
+
     <div class="outer">
-        <aside class="aside">
-            <div class="carousel">
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/omega3.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/glogg.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/polletter.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/candle.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/alex.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/nedkopplad.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/casall.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/jager.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/omega3.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/glogg.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/polletter.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/candle.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/casall.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/nedkopplad.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/alex.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/jager.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/casall.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/omega3.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/glogg.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/polletter.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/candle.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/heybaberiba.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/alex.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/nedkopplad.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/casall.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/jager.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/omega3.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/glogg.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/polletter.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/candle.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/casall.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/nedkopplad.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/heybaberiba.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/alex.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/jager.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/omega3.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/glogg.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/polletter.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/candle.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/casall.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/heybaberiba.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/nedkopplad.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/alex.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/casall.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/jager.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/omega3.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/glogg.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/polletter.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/candle.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/alex.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/heybaberiba.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/nedkopplad.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/casall.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/jager.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/casall.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/omega3.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/glogg.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/polletter.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/candle.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/heybaberiba.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/casall.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/nedkopplad.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/alex.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/jager.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/casall.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/omega3.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/glogg.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/polletter.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/candle.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/heybaberiba.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/nedkopplad.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/alex.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/heybaberiba.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/jager.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/casall.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/omega3.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/glogg.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/polletter.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/candle.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/casall.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/heybaberiba.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/nedkopplad.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/casall.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/jager.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-            </div>
-        </aside>
-    <div class="container">
+        <aside class="aside" data-prizes="limesurprise,omega3,glogg,polletter,candle,alex,nedkopplad,casall,jager,kinder,heybaberiba"></aside>
 
-        <!-- Cards -->
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">1</span><img src="images/xmasbingo/bergman.png" alt="Image 1"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">2</span><img src="images/xmasbingo/nedkopplad.png" alt="Image 2"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">3</span><img src="images/xmasbingo/limesurprise.png" alt="Image 3"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">4</span><img src="images/xmasbingo/casall.png" alt="Image 4"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">5</span><img src="images/xmasbingo/chips.png" alt="Image 5"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">6</span><img src="images/xmasbingo/alex.png" alt="Image 6"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">7</span><img src="images/xmasbingo/kinder.png" alt="Image 7"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">8</span><img src="images/xmasbingo/candle.png" alt="Image 8"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">9</span><img src="images/xmasbingo/glogg.png" alt="Image 9"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">10</span><img src="images/xmasbingo/limesurprise.png" alt="Image 10"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">11</span><img src="images/xmasbingo/convini.png" alt="Image 11"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">12</span><img src="images/xmasbingo/heybaberiba.png" alt="Image 12"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">13</span><img src="images/xmasbingo/pepparkakor.png" alt="Image 13"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">14</span><img src="images/xmasbingo/omega3.png" alt="Image 14"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">15</span><img src="images/xmasbingo/crazycat.png" alt="Image 15"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">16</span><img src="images/xmasbingo/limesurprise.png" alt="Image 16"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">17</span><img src="images/xmasbingo/toblerone.png" alt="Image 17"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">18</span><img src="images/xmasbingo/polletter.png" alt="Image 18"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">19</span><img src="images/xmasbingo/button.png" alt="Image 19"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">20</span><img src="images/xmasbingo/marabou.png" alt="Image 20"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">21</span><img src="images/xmasbingo/limesurprise.png" alt="Image 21"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">22</span><img src="images/xmasbingo/jager.png" alt="Image 22"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">23</span><img src="images/xmasbingo/limesurprise.png" alt="Image 23"></div>
-        <div class="card-g" onclick="flipCard(this)"><span class="numbers">24</span><img src="images/xmasbingo/redwine.png" alt="Image 24"></div>
-    </div>
-        <aside class="aside">
-            <div class="carousel">
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/bergman.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/pepparkakor.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/toblerone.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/chips.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/redwine.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/button.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/crazycat.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/marabou.png" id="priceimage">
-                </div><div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/bergman.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/pepparkakor.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/chips.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/convini.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/toblerone.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/redwine.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/button.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/crazycat.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/marabou.png" id="priceimage">
-                </div><div class="p-image">
-                    <img src="images/xmasbingo/convini.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/bergman.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/pepparkakor.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/chips.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/convini.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/toblerone.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/redwine.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/button.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/crazycat.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/marabou.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/chips.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/bergman.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/pepparkakor.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/toblerone.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/convini.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/redwine.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/button.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/crazycat.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/marabou.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/chips.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/bergman.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/pepparkakor.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/toblerone.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/convini.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/redwine.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/button.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/crazycat.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/marabou.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/convini.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/bergman.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/pepparkakor.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/chips.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/toblerone.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/redwine.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/button.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/crazycat.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/marabou.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/convini.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/bergman.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/pepparkakor.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/toblerone.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/convini.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/redwine.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/button.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/crazycat.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/marabou.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/chips.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/bergman.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/pepparkakor.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/toblerone.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/convini.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/redwine.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/button.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/crazycat.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/marabou.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/chips.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/bergman.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/pepparkakor.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/kinder.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/convini.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/limesurprise.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/toblerone.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/convini.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/redwine.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/button.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/crazycat.png" id="priceimage">
-                </div>
-                <div class="p-image">
-                    <img src="images/xmasbingo/marabou.png" id="priceimage">
-                </div>
-            </div>
-        </aside>
-    </div>
+        <main class="main">
+            <h1 class="title"><span class="star">★</span> God Jul Bingo <span class="star">★</span></h1>
+            <div class="board" id="board"></div>
+        </main>
 
-    </div>
-
-
+        <aside class="aside reverse" data-prizes="limesurprise,bergman,pepparkakor,kinder,toblerone,chips,redwine,button,crazycat,marabou,convini"></aside>
     </div>
 
     <script>
+        var IMG = 'images/xmasbingo/';
 
-        var latestAction = 'closed'
+        // The prize behind each square, in order 1-24
+        var cardPrizes = [
+            'bergman', 'nedkopplad', 'limesurprise', 'casall', 'chips', 'alex',
+            'kinder', 'candle', 'glogg', 'limesurprise', 'convini', 'heybaberiba',
+            'pepparkakor', 'omega3', 'crazycat', 'limesurprise', 'toblerone', 'polletter',
+            'button', 'marabou', 'limesurprise', 'jager', 'limesurprise', 'redwine'
+        ];
 
-        function flipCard(card) {
-            if (card.classList.contains('flipped') && latestAction == 'closed') {
+        // ---------- Build board ----------
+        var board = document.getElementById('board');
+        cardPrizes.forEach(function (prize, i) {
+            var n = i + 1;
+            var card = document.createElement('div');
+            card.className = 'card';
+            card.dataset.number = n;
+            card.innerHTML =
+                '<div class="card-inner">' +
+                    '<div class="face front"><span class="number">' + n + '</span></div>' +
+                    '<div class="face back"><span class="corner">' + n + '</span>' +
+                        '<img src="' + IMG + prize + '.png" alt="Vinst ' + n + '"></div>' +
+                '</div>';
+            card.addEventListener('click', function (e) { flipCard(card, e); });
+            board.appendChild(card);
+        });
 
-                var popupCard = document.getElementById("popupCard");
-                var popupSlot = document.getElementById("popupSlot");
-                var popupImage = document.getElementById("popupImage");
+        // ---------- Side prize columns (list duplicated for a seamless loop) ----------
+        document.querySelectorAll('.aside').forEach(function (aside) {
+            var names = aside.dataset.prizes.split(',');
+            var items = names.concat(names).map(function (name) {
+                return '<div class="prize"><img src="' + IMG + name + '.png" alt=""></div>';
+            }).join('');
+            aside.innerHTML = '<div class="prize-track">' + items + '</div>';
+        });
 
-                // get image url from card
-                var cardHTML = card.innerHTML;
-                var tempDiv = document.createElement('div');
-                tempDiv.innerHTML = cardHTML;
-                var imgElement = tempDiv.querySelector('img');
-                var imageUrl = imgElement.getAttribute('src');
+        // ---------- Lights ----------
+        var lights = document.getElementById('lights');
+        for (var b = 0; b < Math.ceil(window.innerWidth / 45); b++) {
+            var bulb = document.createElement('span');
+            bulb.className = 'bulb';
+            lights.appendChild(bulb);
+        }
 
-                popupImage.src = imageUrl
-                popupCard.style.display = "block";
-                popupCard.style.background = this.getColor(card);
-                popupSlot.style.zIndex = 9999;
-                latestAction = 'closed'
-            } else if (latestAction == 'popup') {
+        // ---------- Game logic ----------
+        // Click a present to open it. Click an opened present to show the prize big.
+        // Right after closing the popup, the next click on a square toggles it
+        // (so a square opened by mistake can be closed again).
+        var latestAction = 'closed';
+
+        function flipCard(card, e) {
+            if (card.classList.contains('flipped') && latestAction === 'closed') {
+                showPopup(card);
+            } else {
+                var wasFlipped = card.classList.contains('flipped');
                 card.classList.toggle('flipped');
                 latestAction = 'closed';
-            } else {
-                card.classList.toggle('flipped');
+                if (!wasFlipped) sparkle(e.clientX, e.clientY);
             }
         }
 
-        function getColor(card){
-            switch (true) {
-                case card.classList.contains('card-b'):
-                    return "linear-gradient(to bottom right, rgb(11, 15, 15), rgb(88, 88, 94))";
-                case card.classList.contains('card-y'):
-                    return "linear-gradient(to bottom right, rgb(255, 218, 0), rgb(214, 206, 129))";
-                case card.classList.contains('card-g'):
-                    return "linear-gradient(to bottom right, rgb(23, 172, 60), rgb(158, 206, 172))";
-                case card.classList.contains('card-r'):
-                    return "linear-gradient(to bottom right, rgb(182, 24, 24), rgb(235, 124, 124))";
-                case card.classList.contains('card-s'):
-                    return "linear-gradient(to bottom right, rgb(10, 209, 209), rgb(226, 226, 233))";
-                case card.classList.contains('card-p'):
-                    return "linear-gradient(to bottom right, rgb(169, 39, 196), rgb(187, 187, 233))";
-                default:
-                    return "linear-gradient(to bottom right, rgb(99, 70, 204), rgb(161, 145, 204))";
-            }
+        function showPopup(card) {
+            document.getElementById('popupImage').src = card.querySelector('.back img').src;
+            document.getElementById('popupLabel').textContent = '🎁 Nummer ' + card.dataset.number;
+            document.getElementById('popup').classList.add('open');
         }
-
 
         function closePopup() {
-            var popupCard = document.getElementById("popupCard");
-            var popupSlot = document.getElementById("popupSlot");
-            popupCard.style.display = "none";
-            popupSlot.style.zIndex = 0;
-            latestAction = 'popup'
+            document.getElementById('popup').classList.remove('open');
+            latestAction = 'popup';
         }
 
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && document.getElementById('popup').classList.contains('open')) closePopup();
+        });
+
+        function sparkle(x, y) {
+            var symbols = ['✨', '❄', '⭐', '🎄', '✨'];
+            for (var i = 0; i < 12; i++) {
+                var s = document.createElement('span');
+                s.className = 'sparkle';
+                s.textContent = symbols[i % symbols.length];
+                var angle = (Math.PI * 2 * i) / 12;
+                var dist = 60 + Math.random() * 50;
+                s.style.left = (x - 9) + 'px';
+                s.style.top = (y - 9) + 'px';
+                s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+                s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+                document.body.appendChild(s);
+                setTimeout(function (el) { el.remove(); }, 950, s);
+            }
+        }
+
+        // ---------- Snow ----------
+        (function () {
+            var canvas = document.getElementById('snow');
+            var ctx = canvas.getContext('2d');
+            var flakes = [];
+            var w, h;
+
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            for (var i = 0; i < 140; i++) {
+                flakes.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 2.6 + 0.6,
+                    speed: Math.random() * 0.8 + 0.3,
+                    drift: Math.random() * 0.6 - 0.3,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            function tick() {
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.beginPath();
+                flakes.forEach(function (f) {
+                    f.phase += 0.01;
+                    f.y += f.speed;
+                    f.x += f.drift + Math.sin(f.phase) * 0.3;
+                    if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+                    if (f.x > w + 5) f.x = -5;
+                    if (f.x < -5) f.x = w + 5;
+                    ctx.moveTo(f.x, f.y);
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                });
+                ctx.fill();
+                requestAnimationFrame(tick);
+            }
+
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) tick();
+        })();
     </script>
 </body>
 
