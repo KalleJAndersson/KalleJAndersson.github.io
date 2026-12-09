@@ -757,7 +757,10 @@
         circObs(deckTable);
         // the sofa along the west railing (Rickard's accordion seat)
         const sofa = R(142, 300, 155, 336);
-        rectObs(sofa);
+        rectObs(sofa, { skip: ['walker'] });
+        // Jack can jump up on the sofa (and bounce on it)
+        rectObs(sofa, { only: ['walker'], jump: 1, kind: 'sofa' });
+        const SOFA_H = 16, sofaTop = { x: sofa.x - 11, y: sofa.y - 11, w: sofa.w + 22, h: sofa.h + 22 };
         const tires = [C(468, 62, 6), C(481, 64, 6), C(474, 72, 6)];
         tires.forEach(c => circObs(c, { bounce: .8, jump: 1, kind: 'thing' }));
         const barrel = C(284, 62, 6);
@@ -2193,7 +2196,7 @@
                     pop(bike.x, bike.y - 50, 'FULLTANKAD! ⛽', '#8be05a', 40);
                     SFX.goal();
                 } else {
-                    pop(bike.x, bike.y - 40, 'BRUM BRUM!', '#e8322b', 32);
+                    pop(bike.x, bike.y - 40, 'BRAM BRAM!', '#e8322b', 32);
                 }
                 tone(80, .4, 'sawtooth', .12, 160);
             } else if (nearVan()) {
@@ -2301,8 +2304,8 @@
         }
 
         function jackJump() {
-            if (jack.z <= 0) {
-                jack.vz = 380;
+            if (jack.z <= (jack.floor || 0) + .5) {
+                jack.vz = jack.floor ? 430 : 380; jack.wasUp = true;
                 SFX.hop();
             }
         }
@@ -2524,7 +2527,18 @@
             // jumping, and auto-bouncing on the trampoline
             jack.vz -= 1300 * dt;
             jack.z += jack.vz * dt;
-            if (jack.z <= 0) {
+            jack.floor = inRect(jack.x, jack.y, sofaTop) ? SOFA_H : 0;
+            if (jack.floor && jack.vz <= 0 && jack.z <= SOFA_H + 26 && jack.z > SOFA_H - 14) {
+                if (jack.z > SOFA_H + 1 || jack.wasUp) { jack.vx *= .35; jack.vy *= .35; } // landing: the cushions catch you
+                jack.wasUp = false;
+                if (jack.vz < -330) {
+                    // springy cushions
+                    jack.z = SOFA_H; jack.vz = -jack.vz * .45;
+                    SFX.boing();
+                    if (Math.random() < .5) pop(jack.x, jack.y - 40, pick(['SOFFHOPP! 🛋️', 'BOING!', 'Inga skor i soffan! 😅']), '#4f7cac', 26);
+                } else { jack.z = SOFA_H; jack.vz = 0; }
+            } else if (jack.z <= 0) {
+                jack.wasUp = false;
                 jack.z = 0;
                 const inObs = jumpableAt(jack.x, jack.y, jack.r);
                 if (inObs) {
@@ -5176,7 +5190,7 @@
                 if (o.carried) {
                     o.x = jack.x + Math.cos(jack.a) * 15; o.y = jack.y + Math.sin(jack.a) * 15; o.a = jack.a; o.fall = 0;
                     o.vx = o.vy = 0;
-                    if (o.say <= 0 && Math.random() < dt * .4) { o.say = 3; pop(o.x, o.y - 30, pick(['HIHI!', 'MER!', 'BRUM BRUM!', 'JACK! 😊']), '#fff', 22); }
+                    if (o.say <= 0 && Math.random() < dt * .4) { o.say = 3; pop(o.x, o.y - 30, pick(['HIHI!', 'MER!', 'BRAM BRAM!', 'JACK! 😊']), '#fff', 22); }
                     return;
                 }
                 // toddling around the farm on his own adventure
@@ -5822,7 +5836,7 @@
         const PET_SPOT = P(290, 556), PET_HORSE = P(290, 592);
         const CHAT_R = P(222, 402), CHAT_F = P(241, 404);
         const pts = arr => arr.map(p => P(p[0], p[1]));
-        const guests = { phase: 'waiting', arriveAt: rand(240, 600), greeted: false, greetT: 0, car: { x: CAR_ROUTE[0].x, y: CAR_ROUTE[0].y, a: Math.PI / 2, path: [] }, smoke: 0 };
+        const guests = { phase: 'waiting', arriveAt: rand(180, 360), greeted: false, greetT: 0, car: { x: CAR_ROUTE[0].x, y: CAR_ROUTE[0].y, a: Math.PI / 2, path: [] }, smoke: 0 };
         const mkGuest = () => ({ x: -9999, y: -9999, a: 0, path: [], spd: 45, moving: false, phase: 0, bubble: null, say: 0, state: 'hidden' });
         const farmor = Object.assign(mkGuest(), { offer: null, offerCD: 0, far: true, eaten: 0, chatCD: 20, z: 0, vz: 0, vx: 0, vy: 0, r: 10, act: null, flipAng: 0, flipRate: 0, spin: 0, dizzy: 0, sitT: 5, stuck: 0, noclip: false, speed: 0 });
         const rickard = Object.assign(mkGuest(), { playT: 0, awayT: 0, chatWait: 0, conv: null, li: 0, lt: 0, lineCD: 10, petCD: 3, horse: null, note: 0, ni: 0, key: 0, usedBanter: [] });
@@ -7284,7 +7298,7 @@
             c.translate(jack.x, jack.y);
             c.scale(sc, sc);
             c.rotate(jack.a);
-            const step = jack.z > 0 ? 0 : Math.sin(jack.phase) * 7;
+            const step = jack.z > (jack.floor || 0) ? 0 : Math.sin(jack.phase) * 7;
             const HOODIE = '#5d6146';
             // black trousers and shoes
             [[step, -5], [-step, 5]].forEach(([x, y]) => { ellipse(c, x, y, 6, 4); fillInk(c, '#1f1f1f', 2.5); });
@@ -7797,7 +7811,7 @@
             const shx = shake ? rand(-shake, shake) : 0, shy = shake ? rand(-shake, shake) : 0;
 
             // 3D tilt of the whole canvas when on foot
-            const tilt = (b * 27.5).toFixed(1); // half of the original 55° tilt
+            const tilt = (b * 35).toFixed(1);
             const css = b > .001 ? 'perspective(' + Math.round(innerHeight * 1.05) + 'px) rotateX(' + tilt + 'deg)' : '';
             if (css !== view.tiltCss) { canvas.style.transform = css; view.tiltCss = css; }
 
