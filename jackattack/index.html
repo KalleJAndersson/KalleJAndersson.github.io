@@ -315,6 +315,10 @@
         .quests .q.done .qt { text-decoration: line-through; }
         .quests .q.locked { opacity: .4; }
         .quests .q.locked .qs { display: none; }
+        .quests .q.todo { opacity: .8; }
+        .quests .q.todo .qs { display: none; }
+        .quests .q.todo .qi { grid-row: auto; }
+        .quests .q.locked .qi { grid-row: auto; }
 
         /* ---------- Dialogue with Evelina ---------- */
         .dialog {
@@ -334,6 +338,17 @@
         }
 
         .dialog.hidden { display: none; }
+        .dialog .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+        .dialog .menu:empty { display: none; }
+        .dialog .opt {
+            display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 10px;
+            background: #fff3b0; border: 2px solid #3b2a1e; font-size: 16px; cursor: pointer;
+        }
+        .dialog .opt:hover { background: #ffe066; }
+        .dialog .opt .num {
+            display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; flex: none;
+            background: #3b2a1e; color: #fff; font-family: 'Luckiest Guy', cursive; font-size: 15px;
+        }
 
         .dialog .face {
             width: 76px;
@@ -393,7 +408,8 @@
         <div>
             <div class="who">Mamma Evelina</div>
             <div id="dlgTxt"></div>
-            <div class="next">E / Space ▶</div>
+            <div class="menu" id="dlgMenu"></div>
+            <div class="next" id="dlgNext">E / Space ▶</div>
         </div>
     </div>
 
@@ -414,7 +430,8 @@
         <span class="key">↓</span> broms/back &nbsp;
         <span class="key">←</span><span class="key">→</span> styr &nbsp;
         <span class="key">E</span> hoppa av/på &nbsp;
-        <span class="key">Space</span> tuta/hoppa &nbsp;
+        <span class="key">Space</span> hoppa &nbsp;
+        <span class="key">H</span> tuta &nbsp;
         <span class="key">M</span> ljud &nbsp;
         <span class="key">R</span> börja om
     </div>
@@ -428,7 +445,8 @@
             <h2>Grattis Jack, 12 år! 🎂</h2>
             <div class="cast" id="cast"></div>
             <p>Kör crossen runt hela gården – men se upp för hönsen, kycklingarna, hunden, den svarta katten och din galna syster Leah! 🐔🐶🐈‍⬛🤸‍♀️</p>
-            <p>Mamma Evelina står på altanen och har uppdrag åt dig – hoppa av med <b>E</b> och gå fram och prata med henne! 💬</p>
+            <p>Mamma Evelina står på altanen och har 13 uppdrag åt dig – hoppa av med <b>E</b>, prata med henne och välj uppdrag med <b>sifferknapparna</b>! 💬</p>
+            <p>Tryck <b>Space</b> för att hoppa över staket och buskar – både till fots och på crossen! 🦘</p>
             <p>Tanken räcker i 30 sekunder. Tanka vid verkstaden ⛽ – eller hoppa av med <b>E</b> och gå dit och hämta en bensindunk.</p>
             <div class="go">Tryck på en pil för att köra!</div>
         </div>
@@ -499,32 +517,33 @@
         const shelter = R(292, 772, 382, 814);
         const trough = R(420, 585, 460, 596);
         const pump = R(434, 50, 446, 64);
-        [tractor, volvoBlue, volvoSilver, kennel, swing, shelter, trough, pump].forEach(r => rectObs(r));
+        [tractor, volvoBlue, volvoSilver, swing, shelter, pump].forEach(r => rectObs(r));
+        [kennel, trough].forEach(r => rectObs(r, { jump: 1, kind: 'thing' }));
 
         // Jack can climb onto the trampoline when he walks; the sister does tricks on it
         const trampoline = C(410, 520, 24);
         circObs(trampoline, { bounce: 1.15, kind: 'trampoline', skip: ['walker', 'sis'] });
         const bigBush = C(330, 445, 32);
-        circObs({ x: bigBush.x, y: bigBush.y, r: bigBush.r * .85 });
+        circObs({ x: bigBush.x, y: bigBush.y, r: bigBush.r * .85 }, { jump: 1, kind: 'bush' });
         const flagpole = C(395, 245, 2.5);
         circObs(flagpole);
         const deckTable = C(178, 318, 8);
         circObs(deckTable);
         const tires = [C(468, 62, 6), C(481, 64, 6), C(474, 72, 6)];
-        tires.forEach(c => circObs(c, { bounce: .8 }));
+        tires.forEach(c => circObs(c, { bounce: .8, jump: 1, kind: 'thing' }));
         const barrel = C(284, 62, 6);
-        circObs(barrel);
+        circObs(barrel, { jump: 1, kind: 'thing' });
         const hay = [C(398, 800, 9), C(417, 806, 9), C(407, 786, 9)];
-        hay.forEach(c => circObs(c));
+        hay.forEach(c => circObs(c, { jump: 1, kind: 'thing' }));
         const wheelbarrow = C(335, 522, 6);
-        circObs(wheelbarrow);
+        circObs(wheelbarrow, { jump: 1, kind: 'thing' });
 
         // Deck railing (cats and the sister hop over it) and stairs (only blocks the bike)
         const dk = Z.deck, st = Z.stairs;
         [
             [P(150, 282), P(206, 282)], [P(150, 282), P(150, 370)],
             [P(150, 370), P(166, 370)], [P(190, 370), P(206, 370)], [P(206, 352), P(206, 370)],
-        ].forEach(([a, b]) => segObs(a, b, 8, { skip: ['cat', 'sis'] }));
+        ].forEach(([a, b]) => segObs(a, b, 8, { skip: ['cat', 'sis'], jump: 1, kind: 'fence' }));
         rectObs(st, { only: ['bike', 'hen', 'chick', 'dog', 'horse', 'ball'] });
 
         // Goal: back and sides, open towards the west so the ball can go in
@@ -535,14 +554,14 @@
 
         // Hedges
         const hedges = [[P(370, 158), P(540, 130)], [P(370, 158), P(372, 232)]];
-        hedges.forEach(h => segObs(h[0], h[1], 8 * S));
+        hedges.forEach(h => segObs(h[0], h[1], 8 * S, { jump: 1, kind: 'bush' }));
 
         // Paddock fence with two gates on the north side
         const fence = [
             [P(165, 568), P(300, 568)], [P(350, 568), P(610, 568)], [P(650, 568), P(722, 568)],
             [P(722, 568), P(722, 828)], [P(722, 828), P(165, 828)], [P(165, 828), P(165, 568)],
         ];
-        fence.forEach(f => segObs(f[0], f[1], 8));
+        fence.forEach(f => segObs(f[0], f[1], 8, { jump: 1, kind: 'fence' }));
 
         // ---------- Trees ----------
         const trees = [];
@@ -1272,7 +1291,7 @@
         const START = { x: 380 * S, y: 100 * S, a: Math.PI };
         const bike = {
             x: START.x, y: START.y, vx: 0, vy: 0, a: START.a, r: 16,
-            spin: 0, spinA: 0, crashCD: 0, lastRear: null, wobble: 0,
+            spin: 0, spinA: 0, crashCD: 0, lastRear: null, wobble: 0, z: 0, vz: 0, over: null, cleared: new Set(),
         };
         const jack = { x: 0, y: 0, vx: 0, vy: 0, a: 0, z: 0, vz: 0, r: 11, phase: 0, carrying: false, speed: 0 };
         let riding = true;
@@ -1344,11 +1363,50 @@
         // =====================================================================
         //  Collision
         // =====================================================================
+        // overlap of a circle (x, y, r) with one obstacle: exit normal + penetration, or null
+        function obsOverlap(o, x, y, r) {
+            if (o.t === 'c') {
+                const dx = x - o.x, dy = y - o.y, d = Math.hypot(dx, dy), m = r + o.r;
+                if (d >= m) return null;
+                return d ? { nx: dx / d, ny: dy / d, pen: m - d } : { nx: 1, ny: 0, pen: m };
+            }
+            if (o.t === 'r') {
+                const cx = clamp(x, o.x, o.x + o.w), cy = clamp(y, o.y, o.y + o.h), dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
+                if (d >= r) return null;
+                if (!d) { const ox = x - (o.x + o.w / 2), oy = y - (o.y + o.h / 2), l = Math.hypot(ox, oy) || 1; return { nx: ox / l, ny: oy / l, pen: r }; }
+                return { nx: dx / d, ny: dy / d, pen: r - d };
+            }
+            const sd = segDist(x, y, o.x1, o.y1, o.x2, o.y2), m = r + o.w / 2;
+            if (sd.d >= m) return null;
+            if (!sd.d) return { nx: -(o.y2 - o.y1) / (Math.hypot(o.x2 - o.x1, o.y2 - o.y1) || 1), ny: (o.x2 - o.x1) / (Math.hypot(o.x2 - o.x1, o.y2 - o.y1) || 1), pen: m };
+            return { nx: (x - sd.cx) / sd.d, ny: (y - sd.cy) / sd.d, pen: m - sd.d };
+        }
+        // a jumpable obstacle (fence, hedge, bush, small things) under this circle?
+        function jumpableAt(x, y, r) {
+            for (const o of obstacles) {
+                if (!o.jump) continue;
+                const h = obsOverlap(o, x, y, r);
+                if (h) return Object.assign({ o }, h);
+            }
+            return null;
+        }
+        // anything at all blocking a mover here?
+        function blockedAt(x, y, r, who) {
+            for (const o of obstacles) {
+                if (o.only && o.only.indexOf(who) < 0) continue;
+                if (o.skip && o.skip.indexOf(who) >= 0) continue;
+                if (obsOverlap(o, x, y, r)) return o;
+            }
+            return null;
+        }
+
         function collide(e, r, rest, who) {
             let best = 0, bestObs = null;
             for (const o of obstacles) {
                 if (o.only && o.only.indexOf(who) < 0) continue;
                 if (o.skip && o.skip.indexOf(who) >= 0) continue;
+                // airborne movers sail over fences, hedges and bushes
+                if (o.jump && (e.z || 0) > .5) { if (obsOverlap(o, e.x, e.y, r)) e.over = o; continue; }
                 let nx, ny, pen;
                 if (o.t === 'c') {
                     const dx = e.x - o.x, dy = e.y - o.y, d = Math.hypot(dx, dy), min = r + o.r;
@@ -1488,12 +1546,19 @@
             if (!started) return;
             const confirmKey = (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') && !e.repeat;
             if (finaleOpen) { if (confirmKey) closeFinale(); return; }
-            if (dialog) { if (confirmKey) advanceDialog(); return; }
+            if (dialog) {
+                const dg = /^(Digit|Numpad)([0-9])$/.exec(e.code);
+                if (dg && !e.repeat) chooseOption(+dg[2]);
+                else if (e.code === 'Escape') closeDialog();
+                else if (confirmKey) advanceDialog();
+                return;
+            }
             if (e.code === 'KeyR' && e.shiftKey) {
                 if (confirm('Börja om från början? Alla uppdrag nollställs.')) resetProgress();
                 return;
             }
-            if (e.code === 'Space' && !e.repeat) riding ? horn() : jackJump();
+            if (e.code === 'Space' && !e.repeat) riding ? bikeJump() : jackJump();
+            if (e.code === 'KeyH' && !e.repeat && riding) horn();
             if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat) toggleRide();
             if (e.code === 'KeyM') muted = !muted;
             if (e.code === 'KeyR') resetGame();
@@ -1559,9 +1624,40 @@
 
         function jackJump() {
             if (jack.z <= 0) {
-                jack.vz = 330;
+                jack.vz = 380;
                 SFX.hop();
             }
+        }
+
+        function bikeJump() {
+            if (bike.z > 0 || bike.spin > 0) return;
+            const sp = Math.hypot(bike.vx, bike.vy);
+            bike.vz = 330 + Math.min(140, sp * .25);
+            bike.z = .5;
+            bike.cleared = new Set();
+            tone(90, .25, 'sawtooth', .1, 220);
+            SFX.hop();
+            if (sp > 250 && Math.random() < .5) pop(bike.x, bike.y - 50, pick(['HOPP!', 'WHEEE!', 'FLYGER!']), '#fff', 30);
+        }
+
+        function landBike() {
+            const sp = Math.hypot(bike.vx, bike.vy);
+            const hit = jumpableAt(bike.x, bike.y, bike.r);
+            if (hit) {
+                // landed on a fence or in a bush: bounce out of it
+                bike.z = .5; bike.vz = 230;
+                if (sp < 90) { bike.vx = hit.nx * 170; bike.vy = hit.ny * 170; }
+                pop(bike.x, bike.y - 40, hit.o.kind === 'bush' ? 'PRASSEL!' : 'STUDS!', '#8be05a', 28);
+                tone(140, .12, 'square', .08, 90);
+                return;
+            }
+            bike.z = 0; bike.vz = 0;
+            shake = Math.max(shake, 5);
+            puff(bike.x, bike.y, '#e9dcc0', 8, 140, 10);
+            tone(70, .18, 'sine', .14, 45);
+            const n = bike.cleared.size;
+            bike.cleared = new Set();
+            if (n > 0) onHurdles(n);
         }
 
         // =====================================================================
@@ -1578,12 +1674,13 @@
             const steer = control ? (keys.left ? -1 : 0) + (keys.right ? 1 : 0) : 0;
             let dirx = Math.cos(bike.a), diry = Math.sin(bike.a);
             let f = bike.vx * dirx + bike.vy * diry;
-            bike.a += steer * STEER * dt * clamp(f / 160, -1, 1);
+            const air = bike.z > 0;
+            bike.a += steer * STEER * dt * clamp(f / 160, -1, 1) * (air ? .4 : 1);
             dirx = Math.cos(bike.a); diry = Math.sin(bike.a);
             f = bike.vx * dirx + bike.vy * diry;
             let l = -bike.vx * diry + bike.vy * dirx;
 
-            const gas = control && keys.up && fuel > 0;
+            const gas = control && keys.up && fuel > 0 && !air;
             if (gas) {
                 f += ACC * dt;
                 fuel = Math.max(0, fuel - dt);
@@ -1593,10 +1690,13 @@
                     SFX.sputter();
                 }
             }
-            if (control && keys.down) f -= (f > 10 ? BRAKE : REV) * dt;
+            if (control && keys.down && !air) f -= (f > 10 ? BRAKE : REV) * dt;
             const coasting = !gas && !(control && keys.down);
-            f *= Math.exp(-s.drag * dt * (coasting ? 1.5 : 1));
-            l *= Math.exp(-s.grip * dt);
+            if (air) f *= Math.exp(-.15 * dt);
+            else {
+                f *= Math.exp(-s.drag * dt * (coasting ? 1.5 : 1));
+                l *= Math.exp(-s.grip * dt);
+            }
             f = clamp(f, MAXR, MAXF);
             if (coasting && Math.abs(f) < 4) f = 0;
 
@@ -1605,11 +1705,19 @@
             bike.x += bike.vx * dt;
             bike.y += bike.vy * dt;
 
+            bike.over = null;
             const res = collide(bike, bike.r, .35, 'bike');
+            if (air) {
+                if (bike.over) bike.cleared.add(bike.over);
+                bike.vz -= 1300 * dt;
+                bike.z += bike.vz * dt;
+                if (bike.z <= 0) landBike();
+            }
             if (res.hit > 0) {
                 if (res.obs && res.obs.kind === 'trampoline' && res.hit > 60) {
                     SFX.boing();
                     pop(bike.x, bike.y - 40, 'BOING!', '#1e88ff', 36);
+                    if (bike.z <= 0) { bike.z = .5; bike.vz = 420; bike.cleared = new Set(); }
                     shake = Math.max(shake, 6);
                 } else if (res.hit > 220) {
                     SFX.bonk();
@@ -1659,9 +1767,9 @@
                 tctx.lineTo(rearX, rearY);
                 tctx.stroke();
             }
-            bike.lastRear = { x: rearX, y: rearY };
+            bike.lastRear = bike.z > 0 ? null : { x: rearX, y: rearY };
 
-            if (s.dust && speed > 90 && Math.random() < s.dustRate * dt * 30 * Math.min(1, speed / 350)) {
+            if (s.dust && bike.z <= 0 && speed > 90 && Math.random() < s.dustRate * dt * 30 * Math.min(1, speed / 350)) {
                 particles.push({
                     x: rearX + rand(-6, 6), y: rearY + rand(-6, 6),
                     vx: -bike.vx * .15 + rand(-40, 40), vy: -bike.vy * .15 + rand(-40, 40),
@@ -1695,7 +1803,13 @@
             jack.z += jack.vz * dt;
             if (jack.z <= 0) {
                 jack.z = 0;
-                if (onTramp) {
+                const inObs = jumpableAt(jack.x, jack.y, jack.r);
+                if (inObs) {
+                    jack.z = .5; jack.vz = 260;
+                    if (jack.speed < 70) { jack.vx = inObs.nx * 170; jack.vy = inObs.ny * 170; }
+                    pop(jack.x, jack.y - 40, inObs.o.kind === 'bush' ? 'PRASSEL!' : 'HOPP!', '#8be05a', 26);
+                    tone(160, .1, 'square', .07, 110);
+                } else if (onTramp) {
                     jack.vz = 480;
                     SFX.boing();
                     if (Math.random() < .4) pop(jack.x, jack.y - 40, pick(['BOING!', 'WIII!', 'HOPPA!']), '#1e88ff', 30);
@@ -1735,8 +1849,61 @@
             else sis.act = { type: 'chase', t: 0, hen: pick(hens) };
         }
 
+        // during some quests Leah has a job: racing Jack, or waiting (hungry) for pancakes
+        function sisOverride() {
+            const r = Q.race;
+            if (r.state === 'active') {
+                if (r.stage === 'run') return { target: RACE_CPS[Math.min(r.lnext, RACE_CPS.length - 1)], speed: 138, race: true };
+                return { target: { x: RACE_CPS[0].x + 34, y: RACE_CPS[0].y - 18 }, speed: 220 };
+            }
+            if (Q.pancakes.state === 'active' && Q.pancakes.stage !== 'collect') return { target: LEAH_WAIT, speed: 220, hungry: true };
+            return null;
+        }
+        function updateSisOverride(dt, o) {
+            const s = sis;
+            Object.assign(s, { act: null, noclip: false, spin: 0, floor: 0 });
+            if (s.dizzy > 0) s.dizzy -= dt;
+            s.vz -= 1300 * dt; s.z += s.vz * dt;
+            if (s.z <= 0) {
+                if (s.vz < 0 && jumpableAt(s.x, s.y, s.r)) { s.z = .5; s.vz = 330; } // landed in a bush: bounce on
+                else { s.z = 0; s.vz = 0; }
+            }
+            const air = s.z > .5;
+            if (air) s.flipAng += s.flipRate * dt; else s.flipAng = 0;
+            const d = Math.hypot(o.target.x - s.x, o.target.y - s.y);
+            let wx = 0, wy = 0, spd = 0;
+            if (d > 8 && s.dizzy <= 0) { wx = (o.target.x - s.x) / d; wy = (o.target.y - s.y) / d; spd = Math.min(o.speed, d * 5); }
+            if (!air && spd > 50) {
+                // parkour: jump whatever is in the way
+                if (jumpableAt(s.x + wx * 30, s.y + wy * 30, s.r) || s.stuck > .35) { sisLaunch(400, Math.random() < .5 ? 1 : 0); s.stuck = 0; }
+                if (o.race && Math.hypot(s.x - trampoline.x, s.y - trampoline.y) < trampoline.r) { sisLaunch(560, 2); SFX.boing(); }
+            }
+            if (o.hungry && !air && d < 20 && Math.random() < dt * .7) {
+                sisLaunch(280, 0);
+                if (Math.random() < .3) pop(s.x, s.y - 40, pick(['Jag är SÅ hungrig!', 'PLÄTTAR!', 'Kommer du snart, Jack?!']), '#ff7ab8', 24);
+            }
+            const k = Math.min(1, dt * (air ? 3 : 8));
+            s.vx += (wx * spd - s.vx) * k; s.vy += (wy * spd - s.vy) * k;
+            s.x += s.vx * dt; s.y += s.vy * dt;
+            if (s.z < 5) collide(s, s.r, .2, 'sis');
+            s.speed = Math.hypot(s.vx, s.vy);
+            if (spd > 50 && !air && s.speed < 30) s.stuck = (s.stuck || 0) + dt; else s.stuck = 0;
+            if (s.speed > 10) s.a += wrapAngle(Math.atan2(s.vy, s.vx) - s.a) * Math.min(1, dt * 10);
+            s.phase += dt * 10;
+            if (o.race && dist(s, RACE_CPS[Math.min(Q.race.lnext, RACE_CPS.length - 1)]) < 40) {
+                Q.race.lnext++;
+                if (Q.race.lnext >= RACE_CPS.length) {
+                    Q.race.stage = 'wait';
+                    pop(s.x, s.y - 50, 'Leah: HAHA, jag vann! 😜 Kom till starten igen!', '#ff7ab8', 26);
+                    SFX.sis();
+                }
+            }
+        }
+
         function updateSis(dt) {
             const s = sis;
+            const ov = sisOverride();
+            if (ov) return updateSisOverride(dt, ov);
             s.phase += dt * 10;
             if (!s.act) sisNextAction();
             // failsafe: no action may last forever (e.g. walking into a wall)
@@ -1877,7 +2044,7 @@
             }
 
             // hit by the bike while on the ground
-            if (riding && s.z < 15 && bd < bike.r + s.r && bspd > 90 && bike.crashCD <= 0) {
+            if (riding && s.z < 15 && bike.z < 12 && bd < bike.r + s.r && bspd > 90 && bike.crashCD <= 0) {
                 crashes++;
                 bike.crashCD = 1.2;
                 bike.spin = .7;
@@ -2024,7 +2191,7 @@
 
             // bike contact
             const minD = bike.r + an.r;
-            if (dB < minD) {
+            if (dB < minD && !(riding && bike.z > 12)) {
                 const nx = dxB / dB, ny = dyB / dB;
                 const heavy = an.type === 'horse';
                 const overlap = minD - dB;
@@ -2079,7 +2246,8 @@
             ball.y += ball.vy * dt;
             ball.spin += Math.hypot(ball.vx, ball.vy) * dt / ball.r;
             collide(ball, ball.r, .75, 'ball');
-            const kickers = riding ? [[bike, bike.r]] : [[bike, bike.r], [jack, jack.r]];
+            const kickers = bike.z > 10 ? [] : [[bike, bike.r]];
+            if (!riding && jack.z < 12) kickers.push([jack, jack.r]);
             kickers.push([sis, sis.r], [filip, filip.r + 6]);
             kickers.forEach(([e, er]) => {
                 const dx = ball.x - e.x, dy = ball.y - e.y, d = Math.hypot(dx, dy) || 1, min = ball.r + er;
@@ -2183,6 +2351,32 @@
         const LAP_TARGET = 45;
         const BERRY_SPOTS = [];
         for (let i = 0; i < 5; i++) { BERRY_SPOTS.push(P(465 + i * 42, 370)); BERRY_SPOTS.push(P(480 + i * 40, 448)); }
+        // new quests
+        const OLLE_SPOTS = [[480, 540], [330, 615], [620, 545], [560, 250]].map(p => P(p[0], p[1]));
+        const RACE_CPS = [[430, 250], [350, 190], [430, 345], [290, 520], [410, 520], [520, 630], [600, 490]].map(p => P(p[0], p[1]));
+        const STUFF_SPOTS = [
+            { x: 520 * S, y: 700 * S, icon: '🧢', name: 'KEPSEN' },
+            { x: bigBush.x, y: bigBush.y, icon: '👓', name: 'GLASÖGONEN', bush: true },
+            { x: 267 * S, y: 52 * S, icon: '☕', name: 'KAFFEKOPPEN' },
+        ];
+        const FILIP_WAIT = P(470, 320);
+        const INGREDIENTS = [
+            { x: 212 * S, y: 514 * S, icon: '🥚', name: 'ÄGG' },
+            { x: 305 * S, y: 70 * S, icon: '🥛', name: 'MJÖLK' },
+            { x: 588 * S, y: 258 * S, icon: '🍫', name: 'NUTELLA' },
+        ];
+        const LEAH_WAIT = P(442, 502);
+        const JUMP_SPOTS = [[480, 568], [230, 568], [450, 144], [371, 196], [330, 445], [335, 522], [165, 700]].map(p => P(p[0], p[1]));
+        const JUMP_TARGET = 6;
+        const DUNG_HEAP = P(122, 700);
+        const DUNG_TARGET = 8;
+        function randomPile() {
+            for (let tries = 0; tries < 60; tries++) {
+                const x = padBounds.x + rand(20, padBounds.w - 20), y = padBounds.y + rand(20, padBounds.h - 20);
+                if (!blockedAt(x, y, 30, 'walker')) return { x, y, rot: rand(0, 6) };
+            }
+            return { x: 450 * S, y: 650 * S, rot: 0 };
+        }
 
         const Q = {
             berries:  { icon: '🍓', title: 'Plocka hallon' },
@@ -2192,17 +2386,23 @@
             parts:    { icon: '🔧', title: 'Reservdelarna' },
             lap:      { icon: '🏁', title: 'Crossvarvet' },
             football: { icon: '⚽', title: 'Fotbollsutmaningen' },
+            babysit:  { icon: '👶', title: 'Barnvakt Olle' },
+            race:     { icon: '🤸‍♀️', title: 'Följ Leah' },
+            stuff:    { icon: '🧢', title: 'Filips grejer' },
+            jumps:    { icon: '🏆', title: 'Hopptävling' },
+            pancakes: { icon: '🥞', title: 'Nutellaplättar' },
+            dung:     { icon: '💩', title: 'Mocka hagen' },
             finale:   { icon: '🎉', title: 'Födelsedagsfesten' },
         };
         const QUEST_IDS = Object.keys(Q);
         QUEST_IDS.forEach(id => { Q[id].state = 'todo'; });
 
+        const GREETING = ['Hej älskling, grattis på 12-årsdagen! 🎂', 'Jag har massor av uppdrag åt dig här på gården – och du väljer själv i vilken ordning du gör dem!'];
         const INTRO = {
-            berries: ['Hej älskling, grattis på 12-årsdagen! 🎂', 'Jag har några uppdrag åt dig här på gården. Kom tillbaka till mig när du klarat ett, så får du nästa.',
-                      'Först: tårtan behöver hallon! Gå till bärlandet, öster om huset bortom flaggstången, och plocka 10 hallon.',
+            berries: ['Tårtan behöver hallon! Gå till bärlandet, öster om huset bortom flaggstången, och plocka 10 hallon.',
                       'Man måste gå när man plockar bär – hoppa av crossen med E. Lägg sedan hallonen på bordet här på altanen!',
                       'Pappa Filip hjälper dig... om han inte äter upp alla bär själv. 🙄'],
-            eggs:    ['Nästa uppdrag: hönsen har värpt ägg lite överallt på gården.',
+            eggs:    ['Hönsen har värpt ägg lite överallt på gården.',
                       'Samla 6 ägg till fots och lämna dem i hönsgården framför hönshuset.', 'Och kör INTE över dem med crossen! 🍳'],
             horses:  ['Piff och Puff ser hungriga ut.', 'Gå ner till hagen – höbalarna ligger vid stallet längst ner till vänster i hagen.',
                       'Hämta hö och ge båda hästarna var sin portion.'],
@@ -2210,12 +2410,24 @@
                       'Jaga tillbaka dem till hönsgården framför hönshuset – kom bakifrån så springer de åt rätt håll!',
                       'Eller spring ikapp en höna, så kan du bära in den! 🐔',
                       'Pappa Filip försöker hjälpa till också... men ja, du får se. 😅'],
-            parts:   ['Du är så duktig, Jack!', 'Det ligger 5 reservdelar till din cross utspridda på gården – på åkern, i hagen och vid skogen.',
+            parts:   ['Det ligger 5 reservdelar till din cross utspridda på gården – på åkern, i hagen och vid skogen.',
                       'Hitta alla och lämna dem vid verkstaden, så får crossen en större tank och mer fart! 🔧'],
             lap:     ['Dags för ett riktigt crossvarv! 🏁', 'Starten är vid verkstaden. Kör genom alla flaggor i ordning.',
                       'Klarar du det på under ' + LAP_TARGET + ' sekunder? Jag har fyllt tanken åt dig!'],
             football:['Leah säger att du inte kan göra 3 mål på 60 sekunder... ⚽', 'Och pappa Filip står i mål! Visa dem! Bollen ligger vid fotbollsmålet borta vid vägen.',
                       'Klockan startar NU!'],
+            babysit: ['Hjälp! Var är Olle?! 😱', 'Han smet iväg medan jag pratade med dig – han kan vara var som helst på gården!',
+                      'Hitta honom och bär hem honom till mig här på altanen.', 'Du måste gå – man kan inte bära Olle på crossen! 👶'],
+            race:    ['Leah vill tävla mot dig i parkour! 🤸‍♀️', 'Banan går över häcken, jättebusken, skottkärran, trampolinen och två gånger över hagstaketet.',
+                      'Möt henne vid startflaggan vid flaggstången. Ingen cross – du måste springa!', 'Hoppa med Space över staket och buskar. Spring genom flaggorna i ordning och kom först i mål!'],
+            stuff:   ['Pappa Filip har tappat bort sina grejer igen... 🙄', 'Hans keps, hans glasögon och hans kaffekopp.',
+                      'Jag såg kepsen i hästhagen, och kaffekoppen står nog vid traktorn.', 'Glasögonen? Han letade efter en boll i jättebusken... Hoppa in i busken med Space! 👓'],
+            jumps:   ['Dags för en hopptävling på crossen! 🏍️💨', 'Tryck Space när du kör för att hoppa. Ju fortare du kör, desto längre hoppar du!',
+                      'Hoppa över ' + JUMP_TARGET + ' hinder – staket, häckar, jättebusken, skottkärran... Jag har fyllt tanken åt dig!'],
+            pancakes:['Vi gör Nutellaplättar! 🥞', 'Jag behöver ägg från hönshuset, mjölk från verkstaden och Nutellan – Leah gömde den i fotbollsmålet!',
+                      'Kom med allt till mig, så steker jag. Sen bär du plättarna till Leah vid trampolinen.', 'Och akta dig för pappa Filip... han ÄLSKAR plättar. 😅'],
+            dung:    ['Piff och Puff har bajsat i hela hagen... 💩', 'Mocka! Plocka upp ' + DUNG_TARGET + ' högar och töm dem på gödselstacken utanför hagen, väster om staketet.',
+                      'Du orkar bära 3 högar åt gången. Och skynda dig – hästarna gör nya hela tiden! 😂'],
             finale:  ['Jack, du har klarat ALLA uppdrag! Jag är så stolt över dig! ❤️', 'Filip, Leah, Olle – kom hit allihop!',
                       'GRATTIS PÅ 12-ÅRSDAGEN, JACK! 🎉'],
         };
@@ -2227,47 +2439,123 @@
             parts:    'Leta överallt – på åkern, i hagen och vid skogen. Lämna delarna vid verkstaden!',
             lap:      'Starten är vid verkstaden – kör genom flaggorna i ordning!',
             football: 'Skynda dig – tiden går! ⚽',
+            babysit:  'Hitta Olle och bär hem honom till mig på altanen! 👶',
+            race:     'Leah väntar vid startflaggan vid flaggstången. Spring banan och hoppa med Space!',
+            stuff:    'Kepsen i hagen, koppen vid traktorn och glasögonen i jättebusken. Ge dem till Filip!',
+            jumps:    'Kör fort och tryck Space för att hoppa över hinder! 🏆',
+            pancakes: 'Ägg vid hönshuset, mjölk vid verkstaden och Nutella i fotbollsmålet! 🥞',
+            dung:     'Mocka hagen och töm skyffeln på gödselstacken väster om hagen! 💩',
         };
         const DONE_LINES = ['Vilken hjälte du är, Jack! ❤️', 'Kör runt så mycket du vill – det är din dag!'];
 
         let tracked = null, bestLap = null, playTime = 0, dialog = null;
         let finaleT = 0, finaleOpen = false, fwTimer = 0;
 
-        const othersDone = () => QUEST_IDS.filter(id => id !== 'finale' && Q[id].state === 'done').length;
-        const nextQuest = () => QUEST_IDS.find(id => Q[id].state !== 'done') || null;
+        const REGULAR = () => QUEST_IDS.filter(id => id !== 'finale');
+        const todoQuests = () => REGULAR().filter(id => Q[id].state === 'todo');
+        const finaleReady = () => REGULAR().every(id => Q[id].state === 'done') && Q.finale.state === 'todo';
+        const anyActive = () => QUEST_IDS.some(id => Q[id].state === 'active');
         function hasOffer() {
-            const id = nextQuest();
-            return !!id && Q[id].state === 'todo';
+            return !anyActive() && (todoQuests().length > 0 || finaleReady());
         }
+        let greeted = false;
         const nearEvelina = () => !riding && dist(jack, evelina) < 80;
 
         // ---------- dialogue ----------
         const elDlg = document.getElementById('dialog');
         const elDlgTxt = document.getElementById('dlgTxt');
-        function openDialog(lines, cb) {
-            dialog = { lines, i: 0, cb };
+        const elDlgMenu = document.getElementById('dlgMenu');
+        const elDlgNext = document.getElementById('dlgNext');
+        // options: [{ label, fn }] shown with number keys on the last line
+        function openDialog(lines, cb, options) {
+            dialog = { lines, i: 0, cb, options: options || null };
             for (const k in keys) keys[k] = false;
             tone(660, .08, 'triangle', .1, 880);
-            elDlgTxt.textContent = lines[0];
+            showDialogLine();
             elDlg.classList.remove('hidden');
+        }
+        function showDialogLine() {
+            elDlgTxt.textContent = dialog.lines[dialog.i];
+            const opts = dialog.i === dialog.lines.length - 1 ? dialog.options : null;
+            elDlgMenu.innerHTML = opts ? opts.map((o, i) =>
+                '<div class="opt" data-i="' + (i + 1) + '"><span class="num">' + (i + 1) + '</span><span>' + o.label + '</span></div>').join('') : '';
+            elDlgNext.textContent = opts ? 'Tryck 1–' + opts.length + ' för att välja · E = stäng' : 'E / Space ▶';
+        }
+        elDlgMenu.addEventListener('click', e => {
+            const o = e.target.closest('.opt');
+            if (o) chooseOption(+o.dataset.i);
+        });
+        function closeDialog() {
+            dialog = null;
+            elDlg.classList.add('hidden');
+            elDlgMenu.innerHTML = '';
+        }
+        function chooseOption(n) {
+            if (!dialog || !dialog.options || dialog.i !== dialog.lines.length - 1) return;
+            const o = dialog.options[n - 1];
+            if (!o) return;
+            closeDialog();
+            tone(880, .08, 'triangle', .1, 1200);
+            if (o.fn) o.fn();
         }
         function advanceDialog() {
             dialog.i++;
             if (dialog.i < dialog.lines.length) {
-                elDlgTxt.textContent = dialog.lines[dialog.i];
+                showDialogLine();
                 tone(620, .06, 'triangle', .08, 760);
                 return;
             }
-            const cb = dialog.cb;
-            dialog = null;
-            elDlg.classList.add('hidden');
+            const cb = dialog.options ? null : dialog.cb; // with a menu, E just closes it
+            closeDialog();
             if (cb) cb();
         }
-        function talk() {
-            const id = nextQuest();
-            if (!id) return openDialog(DONE_LINES);
-            if (Q[id].state === 'active') return openDialog([WAIT[id]]);
-            openDialog(INTRO[id], () => startQuest(id));
+        function questMenu(page) {
+            const list = todoQuests();
+            const per = list.length > 9 ? 8 : 9, pages = Math.ceil(list.length / per);
+            page = page % pages;
+            const opts = list.slice(page * per, page * per + per).map(id => ({
+                label: Q[id].icon + ' ' + Q[id].title,
+                fn: () => openDialog(INTRO[id], () => startQuest(id)),
+            }));
+            if (pages > 1) opts.push({ label: '➡️ Fler uppdrag...', fn: () => questMenu(page + 1) });
+            return opts;
+        }
+        function talk(page) {
+            const act = QUEST_IDS.find(id => Q[id].state === 'active');
+            if (act) {
+                return openDialog([WAIT[act]], null, [
+                    { label: '👍 Jag fortsätter!', fn: null },
+                    { label: '🔁 Byt uppdrag', fn: () => { abortQuest(act); talk(); } },
+                ]);
+            }
+            if (finaleReady()) return openDialog(INTRO.finale, () => startQuest('finale'));
+            if (!todoQuests().length) return openDialog(DONE_LINES);
+            const lines = (!greeted && !REGULAR().some(id => Q[id].state === 'done')) ? GREETING.slice() : [];
+            greeted = true;
+            const left = todoQuests().length;
+            lines.push(left === 1 ? 'Ett uppdrag kvar – sen blir det fest! 🎉' : 'Vilket uppdrag vill du göra? Det finns ' + left + ' kvar. Välj med siffrorna! 🔢');
+            openDialog(lines, null, questMenu(page || 0));
+        }
+
+        function abortQuest(id) {
+            const q = Q[id];
+            q.state = 'todo';
+            if (tracked === id) tracked = null;
+            switch (id) {
+                case 'hens':
+                    hens.forEach(h => {
+                        if (h.escaped || h.held) { h.escaped = false; h.held = false; h.x = h.home.x + rand(-30, 30); h.y = h.home.y + rand(-20, 20); h.vx = h.vy = 0; }
+                    });
+                    q.holding = null;
+                    break;
+                case 'babysit':
+                    Object.assign(olle, { lost: false, carried: false, x: evelina.x - 10, y: evelina.y + 22, vx: 0, vy: 0, tx: null });
+                    break;
+                case 'race':
+                    sis.act = null;
+                    break;
+            }
+            pop(player().x, player().y - 50, 'Uppdraget pausat ' + q.icon, '#fff', 28);
         }
 
         // ---------- quest flow ----------
@@ -2309,10 +2597,44 @@
                     q.goals = 0; q.timeLeft = 60;
                     Object.assign(ball, { x: BALL_START.x, y: BALL_START.y, vx: 0, vy: 0 });
                     break;
+                case 'babysit': {
+                    const sp = pick(OLLE_SPOTS);
+                    Object.assign(olle, { lost: true, carried: false, x: sp.x, y: sp.y, vx: 0, vy: 0, tx: null, timer: 0, fall: 0 });
+                    break;
+                }
+                case 'race':
+                    q.stage = 'wait'; q.next = 1; q.lnext = 1; q.t = 0;
+                    break;
+                case 'stuff':
+                    q.items = STUFF_SPOTS.map(it => Object.assign({ taken: false, given: false }, it));
+                    q.given = 0;
+                    break;
+                case 'jumps':
+                    q.count = 0;
+                    fuel = fuelMax; outOfGasShown = false;
+                    break;
+                case 'pancakes':
+                    q.items = INGREDIENTS.map(it => Object.assign({ taken: false }, it));
+                    q.stage = 'collect'; q.t = 0; q.plates = 0; q.eatCD = 0;
+                    break;
+                case 'dung':
+                    q.piles = []; for (let i = 0; i < 6; i++) q.piles.push(randomPile());
+                    q.carried = 0; q.dumped = 0; q.nextPoop = 6;
+                    break;
                 case 'finale':
                     startFinale();
                     break;
             }
+        }
+
+        // Hopptävling: called when the bike lands after clearing n obstacles
+        function onHurdles(n) {
+            const q = Q.jumps;
+            if (q.state !== 'active') { if (n > 1) pop(bike.x, bike.y - 50, 'DUBBELHOPP!', '#ffd400', 32); return; }
+            q.count = Math.min(JUMP_TARGET, q.count + n);
+            pop(bike.x, bike.y - 50, (n > 1 ? 'DUBBELHOPP! ' : 'HINDER! ') + q.count + '/' + JUMP_TARGET, '#ffd400', 36);
+            tone(700, .12, 'triangle', .12, 1100);
+            if (q.count >= JUMP_TARGET) completeQuest('jumps', 'Evelina: Wow, vilka hopp! Du är en riktig crossförare! 🏆');
         }
 
         function completeQuest(id, line) {
@@ -2365,7 +2687,7 @@
                         q.items.splice(i, 1); q.carried++;
                         pop(e.x, e.y - 20, '+1 🥚', '#fff', 24);
                         tone(990, .08, 'triangle', .1, 1300);
-                    } else if (riding && bikeSpeed > 40 && dist(bike, e) < bike.r + 12) {
+                    } else if (riding && bike.z < 8 && bikeSpeed > 40 && dist(bike, e) < bike.r + 12) {
                         q.items.splice(i, 1);
                         puff(e.x, e.y, '#fff', 8, 120, 5);
                         puff(e.x, e.y, '#ffd400', 5, 90, 6);
@@ -2463,6 +2785,170 @@
                 }
             }
 
+            // ---------- Barnvakt Olle ----------
+            q = Q.babysit;
+            if (q.state === 'active') {
+                if (!olle.carried && onFoot && dist(jack, olle) < jack.r + 22) {
+                    olle.carried = true;
+                    pop(jack.x, jack.y - 40, 'HITTAD! 👶', '#ffd400', 32);
+                    pop(olle.x, olle.y - 20, 'Olle: JACK! HIHI!', '#fff', 22);
+                    tone(1300, .12, 'sine', .07, 1700);
+                }
+                if (olle.carried && riding) { olle.carried = false; pop(olle.x, olle.y - 30, 'Olle: NEEEJ! 😭', '#fff', 26); }
+                if (olle.carried && onFoot && dist(jack, evelina) < 95) {
+                    Object.assign(olle, { lost: false, carried: false, x: evelina.x - 10, y: evelina.y + 22, vx: 0, vy: 0, tx: null });
+                    completeQuest('babysit', 'Evelina: Tack, Jack! Du är världens bästa storebror! ❤️');
+                }
+            }
+
+            // ---------- Följ Leah (parkour race) ----------
+            q = Q.race;
+            if (q.state === 'active') {
+                if (q.stage === 'wait') {
+                    if (onFoot && dist(jack, RACE_CPS[0]) < 75 && dist(sis, RACE_CPS[0]) < 90) {
+                        q.stage = 'count'; q.t = 3.99; q.shown = 4;
+                        pop(sis.x, sis.y - 40, 'Leah: Redo?! 😜', '#ff7ab8', 28);
+                    }
+                } else if (q.stage === 'count') {
+                    q.t -= dt;
+                    const n = Math.ceil(q.t);
+                    if (n !== q.shown && n > 0) { q.shown = n; pop(jack.x, jack.y - 60, String(n), '#fff', 50); tone(440, .15, 'square', .1); }
+                    if (q.t <= 0) {
+                        q.stage = 'run'; q.next = 1; q.lnext = 1; q.t = 0;
+                        pop(jack.x, jack.y - 60, 'SPRING! 🏃', '#8be05a', 46);
+                        tone(880, .3, 'square', .12);
+                    }
+                } else if (q.stage === 'run') {
+                    q.t += dt;
+                    if (riding) {
+                        q.stage = 'wait';
+                        pop(sis.x, sis.y - 40, 'Leah: FUSK! Ingen cross! 😤', '#ff7ab8', 30);
+                        SFX.sis();
+                    } else if (dist(jack, RACE_CPS[q.next]) < 60) {
+                        q.next++;
+                        tone(660 + q.next * 40, .12, 'triangle', .12, 990);
+                        if (q.next >= RACE_CPS.length) {
+                            completeQuest('race', 'Leah: Va?! Du är ju snabbare än mig! 😲 Revansch sen!');
+                        }
+                    }
+                }
+            }
+
+            // ---------- Filips grejer ----------
+            q = Q.stuff;
+            if (q.state === 'active') {
+                q.items.forEach(it => {
+                    if (it.taken) return;
+                    const reach = it.bush ? 46 : (riding ? 36 : 30);
+                    if (dist(p, it) < reach) {
+                        it.taken = true;
+                        pop(it.x, it.y - 30, it.name + '! ' + it.icon, '#ffd400', 28);
+                        tone(700, .1, 'square', .08, 1000);
+                    }
+                });
+                const holding = q.items.filter(it => it.taken && !it.given);
+                if (holding.length && dist(p, filip) < 75) {
+                    holding.forEach(it => {
+                        it.given = true; q.given++;
+                        filip.say = 0; filip.joke = null;
+                        filipSay({ '🧢': 'Min keps! Nu känner jag mig som mig själv igen! 🧢', '👓': 'Mina glasögon! Oj... har min näsa alltid varit så stor?! 👓',
+                                   '☕': 'Mitt kaffe! Kallt... men gott! ☕' }[it.icon]);
+                    });
+                    SFX.goal();
+                    if (q.given >= q.items.length) completeQuest('stuff', 'Filip: Tack Jack! Nu ser jag allt igen! 😎');
+                }
+            }
+
+            // ---------- Nutellaplättar ----------
+            q = Q.pancakes;
+            if (q.state === 'active') {
+                if (q.stage === 'collect') {
+                    q.items.forEach(it => {
+                        if (!it.taken && dist(p, it) < (riding ? 36 : 30)) {
+                            it.taken = true;
+                            pop(it.x, it.y - 30, it.name + '! ' + it.icon, '#ffd400', 28);
+                            tone(760, .1, 'triangle', .1, 1100);
+                        }
+                    });
+                    if (q.items.every(it => it.taken) && onFoot && dist(jack, evelina) < 95) {
+                        q.stage = 'cook'; q.t = 4;
+                        pop(evelina.x, evelina.y - 50, 'Evelina steker plättar... 🍳', '#fff', 26);
+                    }
+                } else if (q.stage === 'cook') {
+                    q.t -= dt;
+                    if (Math.random() < dt * 4) puff(deckTable.x + rand(-8, 8), deckTable.y - 10, 'rgba(255,255,255,.8)', 1, 30, 7);
+                    if (q.t <= 0) {
+                        q.stage = 'plate'; q.plates = 5;
+                        pop(deckTable.x, deckTable.y - 40, 'Plättarna är klara! 🥞', '#ffd400', 30);
+                        SFX.goal();
+                    }
+                } else if (q.stage === 'plate') {
+                    if (onFoot && dist(jack, deckTable) < 70) {
+                        q.stage = 'deliver';
+                        pop(jack.x, jack.y - 40, 'Spring till Leah! 🥞', '#fff', 28);
+                        filip.say = 0; filipSay('PLÄTTAR?! Jack, vänta på mig! 😋');
+                    }
+                } else if (q.stage === 'deliver') {
+                    q.eatCD = Math.max(0, q.eatCD - dt);
+                    if (riding) {
+                        q.stage = 'plate';
+                        pop(bike.x, bike.y - 40, 'Man kan inte köra med plättar! 🥞', '#fff', 26);
+                    } else if (dist(jack, filip) < jack.r + filip.r + 10 && q.eatCD <= 0 && filip.fall <= 0) {
+                        q.plates--; q.eatCD = 2.4; filip.eatPause = 2.2;
+                        filip.say = 0;
+                        filipSay(pick(['MUMS! Bara en liten! 😋', 'Smakprov! 🥞', 'Mmm, Nutella! Den tar jag!', 'Pappa-skatt! 😁']));
+                        puff(jack.x, jack.y, '#8a5a3a', 6, 90, 5);
+                        if (q.plates <= 0) {
+                            q.stage = 'cook'; q.t = 4;
+                            pop(jack.x, jack.y - 50, 'Filip åt upp ALLT! 😱', '#ff4d4d', 32);
+                            pop(evelina.x, evelina.y - 50, 'Evelina: FILIP!! Okej, jag steker nya...', '#fff', 22);
+                        }
+                    } else if (dist(jack, sis) < jack.r + sis.r + 26 && q.plates > 0) {
+                        completeQuest('pancakes', 'Leah: NUTELLAPLÄTTAR!! Bästa brorsan! 😍');
+                        pop(sis.x, sis.y - 50, 'Leah: MUMS!! 🥞', '#ff7ab8', 30);
+                        SFX.sis();
+                    }
+                }
+            }
+
+            // ---------- Mocka hagen ----------
+            q = Q.dung;
+            if (q.state === 'active') {
+                // the horses keep making more
+                q.nextPoop -= dt;
+                if (q.nextPoop <= 0) {
+                    q.nextPoop = rand(8, 14);
+                    if (q.piles.length < 9) {
+                        const h = pick(horsesList);
+                        const x = h.x - Math.cos(h.a) * 40, y = h.y - Math.sin(h.a) * 40;
+                        const pile = blockedAt(x, y, 24, 'walker') || !inRect(x, y, padBounds) ? randomPile() : { x, y, rot: rand(0, 6) };
+                        q.piles.push(pile);
+                        pop(h.x, h.y - 50, h.name + ': ' + pick(['PLOPP! 💩', 'PRUTT! 💨', 'Oj då... 💩']), '#fff', 26);
+                        tone(120, .25, 'sawtooth', .07, 60);
+                    }
+                }
+                for (let i = q.piles.length - 1; i >= 0; i--) {
+                    const pl = q.piles[i];
+                    if (onFoot && q.carried < 3 && dist(jack, pl) < 32) {
+                        q.piles.splice(i, 1); q.carried++;
+                        pop(pl.x, pl.y - 30, 'SKYFFEL! 💩 ' + q.carried + '/3', '#c98a4a', 26);
+                        tone(200, .12, 'square', .07, 140);
+                        if (q.carried >= 3) pop(jack.x, jack.y - 60, 'Full! Töm på gödselstacken! ➡️', '#fff', 24);
+                    } else if (riding && bike.z <= 0 && dist(bike, pl) < bike.r + 14 && Math.hypot(bike.vx, bike.vy) > 120 && !pl.splat) {
+                        pl.splat = 1;
+                        pop(pl.x, pl.y - 30, 'SPLASCH! 💩🤢', '#c98a4a', 28);
+                        SFX.splash();
+                        puff(pl.x, pl.y, '#7a4a28', 8, 140, 6, 'drop');
+                    }
+                }
+                if (onFoot && q.carried > 0 && dist(jack, DUNG_HEAP) < 70) {
+                    q.dumped += q.carried; q.carried = 0;
+                    pop(DUNG_HEAP.x, DUNG_HEAP.y - 50, 'Mockat ' + Math.min(q.dumped, DUNG_TARGET) + '/' + DUNG_TARGET + ' 💩', '#fff', 30);
+                    tone(150, .2, 'square', .08, 90);
+                    if (q.dumped >= DUNG_TARGET) completeQuest('dung', 'Evelina: Bra jobbat! ...Men gå och duscha nu. 😷');
+                }
+            }
+
             q = Q.football;
             if (q.state === 'active') {
                 q.timeLeft -= dt;
@@ -2480,6 +2966,35 @@
         function updateOlle(dt) {
             const o = olle;
             o.say = Math.max(0, o.say - dt);
+            if (o.lost) {
+                // carried in Jack's arms
+                if (o.carried) {
+                    o.x = jack.x + Math.cos(jack.a) * 15; o.y = jack.y + Math.sin(jack.a) * 15; o.a = jack.a; o.fall = 0;
+                    o.vx = o.vy = 0;
+                    if (o.say <= 0 && Math.random() < dt * .4) { o.say = 3; pop(o.x, o.y - 30, pick(['HIHI!', 'MER!', 'BRUM BRUM!', 'JACK! 😊']), '#fff', 22); }
+                    return;
+                }
+                // toddling around the farm on his own adventure
+                o.timer -= dt;
+                if (o.timer <= 0 || o.tx === null) {
+                    o.timer = rand(2, 4);
+                    const a = rand(0, Math.PI * 2);
+                    o.tx = clamp(o.x + Math.cos(a) * 80, 150 * S, 650 * S); o.ty = clamp(o.y + Math.sin(a) * 80, 180 * S, 800 * S);
+                }
+                const d = Math.hypot(o.tx - o.x, o.ty - o.y), wob = Math.sin(time * 7) * .9;
+                let wx = 0, wy = 0;
+                if (d > 6 && o.fall <= 0) { const dir = Math.atan2(o.ty - o.y, o.tx - o.x) + wob; wx = Math.cos(dir) * 30; wy = Math.sin(dir) * 30; }
+                if (o.fall > 0) o.fall -= dt;
+                else if (d > 6 && Math.random() < dt * .2) { o.fall = rand(1, 1.6); pop(o.x, o.y - 30, 'PLUMS!', '#ffd400', 24); }
+                o.vx += (wx - o.vx) * Math.min(1, dt * 3);
+                o.vy += (wy - o.vy) * Math.min(1, dt * 3);
+                o.x += o.vx * dt; o.y += o.vy * dt;
+                collide(o, 8, 0, 'olle');
+                if (Math.hypot(o.vx, o.vy) > 5) o.a += wrapAngle(Math.atan2(o.vy, o.vx) - o.a) * Math.min(1, dt * 5);
+                o.phase += Math.hypot(o.vx, o.vy) * dt * .2;
+                if (o.say <= 0 && Math.random() < dt * .25) { o.say = 4; pop(o.x, o.y - 30, 'Olle: ' + pick(['HÄST! 🐴', 'VOFF VOFF!', 'PIPPI! 🐔', 'HIHI!', 'MAMMA?']), '#fff', 22); }
+                return;
+            }
             if (o.fall > 0) {
                 o.fall -= dt;
                 o.vx *= .8; o.vy *= .8;
@@ -2620,12 +3135,29 @@
             };
 
             f.mode = finaleT > 0 ? 'party' : Q.football.state === 'active' ? 'keeper' : Q.hens.state === 'active' ? 'hens'
-                   : Q.berries.state === 'active' && Q.berries.carried < 10 ? 'berries' : 'wander';
+                   : Q.berries.state === 'active' && Q.berries.carried < 10 ? 'berries'
+                   : Q.pancakes.state === 'active' && Q.pancakes.stage === 'deliver' ? 'pancakes'
+                   : Q.stuff.state === 'active' ? 'stuff' : 'wander';
 
             if (f.fall > 0) {
                 f.fall -= dt;
             } else if (f.mode === 'party') {
                 toward(232 * S, 398 * S, 120);
+            } else if (f.mode === 'pancakes') {
+                f.eatPause = Math.max(0, (f.eatPause || 0) - dt);
+                if (f.eatPause <= 0) toward(jack.x, jack.y, 122, 0);
+                if (Math.random() < dt * .4) filipSay(pick(['Bara EN plätt, Jack!', 'Jag är så hungrig! 😩', 'Kom tillbaka!', 'Delar är kul!']));
+            } else if (f.mode === 'stuff') {
+                // fumbling around without cap and glasses
+                f.timer -= dt;
+                if (f.timer <= 0 || f.tx === null) { f.timer = rand(2, 4); f.tx = FILIP_WAIT.x + rand(-60, 60); f.ty = FILIP_WAIT.y + rand(-40, 40); }
+                if (toward(f.tx, f.ty, 40) < 10) f.tx = null;
+                const it = Q.stuff.items.filter(x => !x.given).map(x => x.icon);
+                if (Math.random() < dt * .3) filipSay(pick([
+                    it.includes('👓') ? 'Jag ser ingenting utan glasögonen! Är det där en häst eller Leah?' : 'Nu ser jag lite bättre!',
+                    it.includes('🧢') ? 'Det blåser på huvudet utan kepsen... 🥶' : 'Kepsen sitter som den ska!',
+                    it.includes('☕') ? 'Var är mitt kaffe?! ☕' : 'Gott kaffe!',
+                    'Jack, har du hittat mina grejer?']));
             } else if (f.mode === 'keeper') {
                 // stands in the goal mouth and follows the ball – a little too slowly
                 const g = Z.goal;
@@ -2718,7 +3250,7 @@
             }
             // ... the bike less gently
             const bd = dist(bike, f), bspd = Math.hypot(bike.vx, bike.vy);
-            if (riding && bd < bike.r + f.r && bd > 0) {
+            if (riding && bike.z < 12 && bd < bike.r + f.r && bd > 0) {
                 const nx = (f.x - bike.x) / bd, ny = (f.y - bike.y) / bd;
                 f.x += nx * (bike.r + f.r - bd); f.y += ny * (bike.r + f.r - bd);
                 if (bspd > 90 && bike.crashCD <= 0) {
@@ -2763,16 +3295,23 @@
             fillInk(c, SKIN, 2);
             c.strokeStyle = 'rgba(90,50,20,.55)'; c.lineWidth = 1.1;
             [[-4, -1], [0, 0], [3, -1]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 1.5, y + 1.2); c.stroke(); });
-            // head with a tweed flat cap
+            // head with a tweed flat cap (unless he has lost it)
+            const lost = Q.stuff.state === 'active' ? Q.stuff.items.filter(x => !x.given).map(x => x.icon) : [];
             c.beginPath(); c.arc(2, 0, 7.5, 0, Math.PI * 2); fillInk(c, SKIN, 2.5);
-            ellipse(c, 0, 0, 8.6, 8.4); fillInk(c, '#7d7464', 2.5);
-            c.strokeStyle = '#6a6253'; c.lineWidth = 1; c.setLineDash([1.5, 1.5]);
-            c.beginPath(); c.arc(0, 0, 5, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
-            c.beginPath(); c.arc(-1, 0, 1.3, 0, Math.PI * 2); c.fillStyle = '#6a6253'; c.fill();
-            c.beginPath(); c.moveTo(6, -6.5); c.quadraticCurveTo(12, 0, 6, 6.5); c.closePath(); fillInk(c, '#6a6253', 2);
+            if (lost.includes('🧢')) {
+                c.beginPath(); c.arc(0, 0, 6.5, 0, Math.PI * 2); c.fillStyle = '#8a6a48'; c.fill(); // messy hair
+            } else {
+                ellipse(c, 0, 0, 8.6, 8.4); fillInk(c, '#7d7464', 2.5);
+                c.strokeStyle = '#6a6253'; c.lineWidth = 1; c.setLineDash([1.5, 1.5]);
+                c.beginPath(); c.arc(0, 0, 5, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+                c.beginPath(); c.arc(-1, 0, 1.3, 0, Math.PI * 2); c.fillStyle = '#6a6253'; c.fill();
+                c.beginPath(); c.moveTo(6, -6.5); c.quadraticCurveTo(12, 0, 6, 6.5); c.closePath(); fillInk(c, '#6a6253', 2);
+            }
             // glasses peeking out each side of the nose
-            c.strokeStyle = '#111'; c.lineWidth = 2;
-            [-1, 1].forEach(sd => { c.beginPath(); c.moveTo(9.5, sd * 4.5); c.lineTo(9.5, sd * 8.2); c.stroke(); });
+            if (!lost.includes('👓')) {
+                c.strokeStyle = '#111'; c.lineWidth = 2;
+                [-1, 1].forEach(sd => { c.beginPath(); c.moveTo(9.5, sd * 4.5); c.lineTo(9.5, sd * 8.2); c.stroke(); });
+            }
             // the giant nose with massive nostrils
             ellipse(c, 15, 0, 6.5, 7.5); fillInk(c, '#f4a98a', 2.5);
             c.fillStyle = '#4a1f14';
@@ -2780,6 +3319,11 @@
             ellipse(c, 17, 2.8, 2.2, 1.7); c.fill();
             ellipse(c, 13, -2.5, 1.6, 1.3); c.fillStyle = 'rgba(255,255,255,.5)'; c.fill();
             c.restore();
+            if (f.mode === 'stuff' && Q.stuff.items.some(x => !x.given && x.icon === '☕') && !f.bubble) {
+                c.save(); c.translate(f.x, f.y - 30); c.rotate(-view.rot);
+                c.font = '16px sans-serif'; c.textAlign = 'center'; c.fillText('❓', 0, 0);
+                c.restore();
+            }
             if (f.mode === 'berries' && f.eat > 0 && !f.bubble) {
                 c.save(); c.translate(f.x, f.y - 30); c.rotate(-view.rot);
                 c.font = '18px sans-serif'; c.textAlign = 'center'; c.fillText('😋', 0, 0);
@@ -2928,6 +3472,31 @@
                 case 'football':
                     out.push({ x: ball.x, y: ball.y, col: '#fff' });
                     break;
+                case 'babysit':
+                    out.push(olle.carried ? { x: evelina.x, y: evelina.y, col: '#ffd400' } : { x: olle.x, y: olle.y, col: '#8ec9ef' });
+                    break;
+                case 'race':
+                    out.push(q.stage === 'run' ? { x: RACE_CPS[q.next].x, y: RACE_CPS[q.next].y, col: '#ff7ab8' }
+                                              : { x: RACE_CPS[0].x, y: RACE_CPS[0].y, col: '#ff7ab8' });
+                    break;
+                case 'stuff':
+                    q.items.forEach(it => { if (!it.taken) out.push({ x: it.x, y: it.y, col: '#ff9f1a' }); });
+                    if (q.items.some(it => it.taken && !it.given)) out.push({ x: filip.x, y: filip.y, col: '#f2c29b' });
+                    break;
+                case 'jumps':
+                    JUMP_SPOTS.forEach(j => out.push({ x: j.x, y: j.y, col: '#8be05a' }));
+                    break;
+                case 'pancakes':
+                    if (q.stage === 'collect') {
+                        q.items.forEach(it => { if (!it.taken) out.push({ x: it.x, y: it.y, col: '#c98a4a' }); });
+                        if (!out.length) out.push({ x: evelina.x, y: evelina.y, col: '#ffd400' });
+                    } else if (q.stage === 'deliver') out.push({ x: sis.x, y: sis.y, col: '#ff7ab8' });
+                    else out.push({ x: deckTable.x, y: deckTable.y, col: '#ffd400' });
+                    break;
+                case 'dung':
+                    if (q.carried < 3) q.piles.forEach(pl => out.push({ x: pl.x, y: pl.y, col: '#8a5a3a' }));
+                    if (q.carried > 0) out.push({ x: DUNG_HEAP.x, y: DUNG_HEAP.y, col: '#ffd400' });
+                    break;
             }
             return out;
         }
@@ -2960,10 +3529,11 @@
             c.restore();
         }
 
-        function drawCheckpoint(cp, isNext, idx) {
+        function drawCheckpoint(cp, isNext, idx, total, rad) {
+            total = total || LAP_CPS.length; rad = rad || 75;
             const c = ctx;
             if (isNext) {
-                c.beginPath(); c.arc(cp.x, cp.y, 75, 0, Math.PI * 2);
+                c.beginPath(); c.arc(cp.x, cp.y, rad, 0, Math.PI * 2);
                 c.fillStyle = 'rgba(255,255,255,' + (.14 + .1 * Math.sin(time * 6)) + ')'; c.fill();
                 c.setLineDash([16, 10]); c.lineWidth = 5; c.strokeStyle = '#fff'; c.stroke(); c.setLineDash([]);
             }
@@ -2979,7 +3549,7 @@
             c.save(); c.translate(cp.x, cp.y + 22); c.rotate(-view.rot);
             c.font = '20px "Luckiest Guy", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
             c.lineWidth = 5; c.strokeStyle = INK; c.lineJoin = 'round';
-            const t = idx === 0 ? 'START' : idx === LAP_CPS.length - 1 ? 'MÅL' : String(idx);
+            const t = idx === 0 ? 'START' : idx === total - 1 ? 'MÅL' : String(idx);
             c.strokeText(t, 0, 0); c.fillStyle = '#fff'; c.fillText(t, 0, 0);
             c.restore();
             c.globalAlpha = 1;
@@ -3004,6 +3574,34 @@
                 else horsesList.forEach(h => { if (!h.fed) ring(h.x, h.y, 46); });
             }
             if (Q.berries.state === 'active' && Q.berries.carried >= 10) ring(deckTable.x, deckTable.y, 40);
+            if (Q.race.state === 'active') {
+                const r = Q.race, from = r.stage === 'run' ? r.next : 0;
+                for (let i = RACE_CPS.length - 1; i >= from; i--) drawCheckpoint(RACE_CPS[i], i === from, i, RACE_CPS.length, 60);
+            }
+            if (Q.jumps.state === 'active') JUMP_SPOTS.forEach((j, i) => {
+                c.beginPath(); c.arc(j.x, j.y, 46 + pulse * 6, 0, Math.PI * 2);
+                c.lineWidth = 5; c.strokeStyle = '#8be05a'; c.setLineDash([12, 9]); c.stroke(); c.setLineDash([]);
+                c.save(); c.translate(j.x, j.y - 60); c.rotate(-view.rot);
+                c.font = '18px "Luckiest Guy", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.lineWidth = 5; c.strokeStyle = INK; c.lineJoin = 'round'; c.strokeText('HOPP!', 0, 0); c.fillStyle = '#8be05a'; c.fillText('HOPP!', 0, 0);
+                c.restore();
+            });
+            if (Q.dung.state === 'active') {
+                // the dung heap outside the paddock
+                const hx = DUNG_HEAP.x, hy = DUNG_HEAP.y;
+                if (Q.dung.carried > 0) ring(hx, hy, 52);
+                c.fillStyle = 'rgba(0,0,0,.2)'; ellipse(c, hx + 6, hy + 8, 40, 26); c.fill();
+                ellipse(c, hx, hy, 38, 26); fillInk(c, '#6b4423', 3);
+                ellipse(c, hx - 4, hy - 4, 24, 15); c.fillStyle = '#7d5230'; c.fill();
+                ellipse(c, hx - 8, hy - 8, 10, 6); c.fillStyle = '#8f6238'; c.fill();
+                c.save(); c.translate(hx, hy - 44); c.rotate(-view.rot);
+                c.font = '16px "Luckiest Guy", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.lineWidth = 5; c.strokeStyle = INK; c.lineJoin = 'round'; c.strokeText('GÖDSEL', 0, 0); c.fillStyle = '#fff'; c.fillText('GÖDSEL', 0, 0);
+                c.restore();
+            }
+            if (Q.babysit.state === 'active' && !olle.carried) ring(olle.x, olle.y, 22);
+            if (Q.pancakes.state === 'active' && Q.pancakes.stage === 'deliver') ring(sis.x, sis.y, 24);
+            if (Q.stuff.state === 'active' && Q.stuff.items.some(it => it.taken && !it.given)) ring(filip.x, filip.y, 30);
             if (Q.lap.state === 'active') {
                 for (let i = LAP_CPS.length - 1; i >= Q.lap.next; i--) {
                     if (i === LAP_CPS.length - 1 && Q.lap.next === 0) continue; // finish sits on the start flag
@@ -3028,6 +3626,41 @@
                 ellipse(c, e.x, e.y, 11, 14); fillInk(c, i % 2 ? '#fff' : '#f3e0c4', 3);
                 ellipse(c, e.x - 3, e.y - 4, 3, 4.5); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill();
                 sparkle(e.x + 11, e.y - 13, i);
+            });
+            const iconItem = (it, i) => {
+                glow(it.x, it.y, 28, i);
+                c.beginPath(); c.arc(it.x, it.y + bob, 18, 0, Math.PI * 2); fillInk(c, '#fff', 3);
+                c.save(); c.translate(it.x, it.y + bob); c.rotate(-view.rot);
+                c.font = '22px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.fillText(it.icon, 0, 1);
+                c.restore();
+            };
+            if (Q.stuff.state === 'active') Q.stuff.items.forEach((it, i) => { if (!it.taken) iconItem(it, i); });
+            if (Q.pancakes.state === 'active') {
+                const q = Q.pancakes;
+                if (q.stage === 'collect') q.items.forEach((it, i) => { if (!it.taken) iconItem(it, i); });
+                if (q.stage === 'plate') {
+                    glow(deckTable.x, deckTable.y, 22, 0);
+                    for (let k = 0; k < q.plates; k++) { ellipse(c, deckTable.x, deckTable.y - k * 2.5, 12, 9); fillInk(c, k % 2 ? '#e9b96e' : '#f0c27a', 1.8); }
+                    ellipse(c, deckTable.x, deckTable.y - q.plates * 2.5 + 2, 7, 5); c.fillStyle = '#5a3218'; c.fill();
+                }
+                if (q.stage === 'cook') {
+                    c.save(); c.translate(evelina.x, evelina.y - 34); c.rotate(-view.rot);
+                    c.font = '20px sans-serif'; c.textAlign = 'center'; c.fillText('🍳', 0, Math.sin(time * 8) * 2);
+                    c.restore();
+                }
+            }
+            if (Q.dung.state === 'active') Q.dung.piles.forEach((pl, i) => {
+                c.fillStyle = 'rgba(0,0,0,.18)'; ellipse(c, pl.x + 3, pl.y + 4, 15, 11); c.fill();
+                ellipse(c, pl.x, pl.y, 14, 10); fillInk(c, '#6b4423', 2.5);
+                ellipse(c, pl.x - 1, pl.y - 3, 9, 6.5); fillInk(c, '#7d5230', 2);
+                ellipse(c, pl.x - 2, pl.y - 6, 4.5, 3.5); fillInk(c, '#8f6238', 1.8);
+                // buzzing flies
+                for (let k = 0; k < 2; k++) {
+                    const a = time * (5 + k) + i + k * 3;
+                    c.fillStyle = '#222'; c.beginPath(); c.arc(pl.x + Math.cos(a) * 14, pl.y - 10 + Math.sin(a * 1.3) * 7, 1.6, 0, Math.PI * 2); c.fill();
+                }
+                if (Q.dung.carried < 3) glow(pl.x, pl.y, 20, i);
             });
             if (Q.parts.state === 'active') Q.parts.items.forEach((it, i) => {
                 if (it.taken) return;
@@ -3133,6 +3766,15 @@
                 case 'parts': return q.carried < 5 ? 'Delar ' + q.carried + '/5' : 'Lämna vid verkstaden';
                 case 'lap': return q.running ? 'Flagga ' + q.next + '/' + (LAP_CPS.length - 1) + ' · ' + fmtTime(q.t) : 'Kör till startflaggan';
                 case 'football': return 'Mål ' + q.goals + '/3 · ' + Math.max(0, Math.ceil(q.timeLeft)) + ' s';
+                case 'babysit': return olle.carried ? 'Bär hem Olle till mamma' : 'Leta efter Olle';
+                case 'race': return q.stage === 'run' ? 'Flagga ' + (q.next - 1) + '/' + (RACE_CPS.length - 1) + ' · Leah ' + (q.lnext - 1)
+                                  : q.stage === 'count' ? 'Klara... färdiga...' : 'Gå till startflaggan';
+                case 'stuff': return 'Tillbaka hos Filip ' + q.given + '/3' + (q.items.some(it => it.taken && !it.given) ? ' · ge till Filip' : '');
+                case 'jumps': return 'Hinder ' + q.count + '/' + JUMP_TARGET + ' · Space = hopp';
+                case 'pancakes': return q.stage === 'collect' ? 'Ingredienser ' + q.items.filter(it => it.taken).length + '/3'
+                                      : q.stage === 'cook' ? 'Mamma steker...' : q.stage === 'plate' ? 'Hämta plättarna på altanbordet'
+                                      : 'Ge plättarna till Leah · 🥞 ' + q.plates;
+                case 'dung': return 'Mockat ' + q.dumped + '/' + DUNG_TARGET + ' · skyffel ' + q.carried + '/3';
             }
             return '';
         }
@@ -3142,10 +3784,10 @@
                 let status, cls;
                 if (q.state === 'done') { status = 'Klart!'; cls = 'done'; }
                 else if (q.state === 'active') { status = progressText(id); cls = 'active'; }
-                else if (id === nextQuest()) { status = 'Prata med mamma'; cls = 'next'; }
-                else { status = ''; cls = 'locked'; }
+                else if (id === 'finale') { status = ''; cls = finaleReady() ? 'next' : 'locked'; if (finaleReady()) status = 'Prata med mamma'; }
+                else { status = ''; cls = 'todo'; }
                 return '<div class="q ' + cls + '"><span class="qi">' + (q.state === 'done' ? '✅' : q.icon) + '</span><span class="qt">' +
-                    (cls === 'locked' ? '???' : q.title) + '</span><span class="qs">' + status + '</span></div>';
+                    (cls === 'locked' ? '??? (klara allt först)' : q.title) + '</span><span class="qs">' + status + '</span></div>';
             });
             const done = QUEST_IDS.filter(id => Q[id].state === 'done').length;
             return '<div class="qh">Uppdrag ' + done + '/' + QUEST_IDS.length + '</div>' + rows.join('');
@@ -3181,8 +3823,10 @@
             const wob = bike.wobble ? Math.sin(time * 40) * 1.5 : 0;
             c.save();
             c.translate(bike.x, bike.y + wob);
-            c.fillStyle = 'rgba(0,0,0,.25)';
-            c.save(); c.rotate(bike.a + bike.spinA); ellipse(c, 5, 7, 34, 14); c.fill(); c.restore();
+            const bz = bike.z, shs = 1 / (1 + bz / 150);
+            c.fillStyle = 'rgba(0,0,0,' + (.25 - Math.min(.12, bz / 500)) + ')';
+            c.save(); c.translate(bz * .35, bz * .35); c.rotate(bike.a + bike.spinA); ellipse(c, 5, 7, 34 * shs, 14 * shs); c.fill(); c.restore();
+            if (bz > 0) c.scale(1 + bz / 170, 1 + bz / 170);
             c.rotate(bike.a + bike.spinA);
             // wheels
             rrect(c, -36, -6, 22, 12, 6); fillInk(c, '#1d1d1d', 3);
@@ -3267,6 +3911,16 @@
                 [[-2, -2], [2, -1], [0, 2]].forEach(([x, y]) => { c.beginPath(); c.arc(8 + x, -15 + y, 2.2, 0, Math.PI * 2); c.fill(); });
             }
             if (Q.horses.state === 'active' && Q.horses.hay) { ellipse(c, 13, 0, 7, 12); fillInk(c, '#f0cf5a', 2.5); }
+            if (Q.pancakes.state === 'active' && Q.pancakes.stage === 'deliver') {
+                c.beginPath(); c.arc(14, 0, 9, 0, Math.PI * 2); fillInk(c, '#fff', 2);
+                for (let k = 0; k < Q.pancakes.plates; k++) { c.beginPath(); c.arc(14, -k * 1.2, 6.5, 0, Math.PI * 2); fillInk(c, '#f0c27a', 1.4); }
+                c.beginPath(); c.arc(14, -Q.pancakes.plates * 1.2, 3, 0, Math.PI * 2); c.fillStyle = '#5a3218'; c.fill();
+            }
+            if (Q.dung.state === 'active') {
+                c.beginPath(); c.moveTo(4, 6); c.lineTo(18, 10); c.lineWidth = 2.5; c.strokeStyle = '#8a5a3a'; c.stroke();
+                rrect(c, 16, 5, 9, 10, 2); fillInk(c, '#9aa3ab', 1.8);
+                if (Q.dung.carried) { ellipse(c, 20.5, 10, 3.5 + Q.dung.carried, 3.5); c.fillStyle = '#6b4423'; c.fill(); }
+            }
             if (jack.carrying) {
                 rrect(c, 2 + step * .8, 12, 14, 12, 3); fillInk(c, '#e8322b', 2.5);
             }
@@ -3593,6 +4247,10 @@
             if (started && !dialog && !finaleOpen) {
                 if (nearEvelina()) hint = 'Tryck E för att prata med mamma Evelina 💬';
                 else if (nearPickup) hint = 'Hoppa av med E för att plocka upp! 🧺';
+                else if (aq === 'jumps' && riding) hint = 'Kör fort mot ett hinder och tryck Space för att hoppa! 🏍️';
+                else if (aq === 'race' && Q.race.stage === 'wait') hint = riding ? 'Hoppa av med E – Leah vill springa, inte köra!' : 'Gå till startflaggan vid flaggstången 🏁';
+                else if (aq === 'race' && Q.race.stage === 'run') hint = 'Spring genom flaggorna – tryck Space för att hoppa! 🤸‍♀️';
+                else if (aq === 'stuff' && !riding && dist(jack, bigBush) < 160 && Q.stuff.items.some(it => it.bush && !it.taken)) hint = 'Ta sats och hoppa in i busken med Space! 👓';
                 else if (riding && fuel <= 0) hint = '⛽ Slut på bensin! Tryck E, hoppa av och hämta en bensindunk i verkstaden';
                 else if (riding && fuel < 6) hint = 'Snart slut på bensin – tanka vid verkstaden! ⛽';
                 else if (nearBike) hint = jack.carrying ? 'Tryck E för att tanka och hoppa på ⛽' : 'Tryck E för att hoppa på crossen 🏍️';
