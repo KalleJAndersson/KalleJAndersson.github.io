@@ -392,7 +392,7 @@
             <h1>GRATTIS JACK!</h1>
             <h2>12 år! Alla uppdrag klara! 🏆</h2>
             <p id="finaleStats"></p>
-            <p>Puss och kram från Evelina, Leah och Olle! ❤️</p>
+            <p>Puss och kram från Evelina, Filip, Leah och Olle! ❤️</p>
             <div class="go">Tryck E för att köra vidare</div>
             <a href="#" class="reset" id="resetAll">Börja om från början</a>
         </div>
@@ -1727,6 +1727,13 @@
             const s = sis;
             s.phase += dt * 10;
             if (!s.act) sisNextAction();
+            // failsafe: no action may last forever (e.g. walking into a wall)
+            if (s.act !== s.lastAct) { s.lastAct = s.act; s.actAge = 0; }
+            s.actAge += dt;
+            if (s.actAge > 14 && s.dizzy <= 0) {
+                Object.assign(s, { act: null, noclip: false, floor: 0, spin: 0 });
+                sisNextAction();
+            }
             const A = s.act;
             let wantX = 0, wantY = 0, spd = 0;
 
@@ -1752,7 +1759,7 @@
                 };
                 switch (A.type) {
                     case 'goto':
-                        if (toward(A.target.x, A.target.y, 240) < 14) {
+                        if (toward(A.target.x, A.target.y, 240) < 18) {
                             if (A.then === 'tramp') s.act = { type: 'tramp', bounces: 3 + Math.floor(rand(0, 4)), stage: 'on' };
                             else if (A.then === 'roof') s.act = { type: 'roof', stage: 'climb', t: 0 };
                             else s.act = null;
@@ -1813,6 +1820,29 @@
                 }
             }
 
+            // blocked by a building or fence? walk around it, or turn it into a parkour climb
+            if (spd > 60 && !airborne && !s.noclip && s.speed < 30) s.stuck = (s.stuck || 0) + dt;
+            else s.stuck = Math.max(0, (s.stuck || 0) - dt);
+            if (s.stuck > .5 && s.act) {
+                s.stuck = 0;
+                const hh = Z.henhouse;
+                const byHenhouse = s.x > hh.x - 45 && s.x < hh.x + hh.w + 45 && s.y > hh.y - 45 && s.y < hh.y + hh.h + FACADE + 45;
+                if (byHenhouse && (s.act.then === 'roof' || Math.random() < .5)) {
+                    s.act = { type: 'roof', stage: 'climb', t: 0 };
+                } else {
+                    s.detour = .9;
+                    s.detourSide = Math.random() < .5 ? 1 : -1;
+                    s.act.blocked = (s.act.blocked || 0) + 1;
+                    if (s.act.blocked > 3) s.act = null;
+                }
+            }
+            if (s.detour > 0) {
+                s.detour -= dt;
+                const t = wantX;
+                wantX = -wantY * s.detourSide; wantY = t * s.detourSide;
+                if (!spd) spd = 200;
+            }
+
             // dodge an incoming bike with a flip over it
             const bdx = s.x - bike.x, bdy = s.y - bike.y, bd = Math.hypot(bdx, bdy) || 1;
             const bspd = Math.hypot(bike.vx, bike.vy);
@@ -1856,6 +1886,7 @@
             an.phase += dt * 8;
             an.say = Math.max(0, an.say - dt);
             an.flee = Math.max(0, an.flee - dt);
+            if (an.held) { an.speed = 0; return; }
             if (an.munch > 0) { an.munch -= dt; an.vx *= .85; an.vy *= .85; an.x += an.vx * dt; an.y += an.vy * dt; an.speed = 0; return; }
 
             let wantX = 0, wantY = 0, spd = 0;
@@ -1867,6 +1898,8 @@
             if (an.type === 'hen' || an.type === 'chick') {
                 const ds = Math.hypot(an.x - sis.x, an.y - sis.y);
                 if (ds < 110 && sis.speed > 60) { an.flee = Math.max(an.flee, .6); fromX = sis.x; fromY = sis.y; }
+                const dfp = Math.hypot(an.x - filip.x, an.y - filip.y);
+                if (dfp < 120 && filip.speed > 40) { an.flee = Math.max(an.flee, .6); fromX = filip.x; fromY = filip.y; }
                 if (!riding) {
                     const dj = Math.hypot(an.x - jack.x, an.y - jack.y);
                     if (dj < (an.escaped ? 140 : 90) && jack.speed > (an.escaped ? 10 : 40)) { an.flee = Math.max(an.flee, .5); fromX = jack.x; fromY = jack.y; }
@@ -1913,7 +1946,7 @@
             if (spd === 0 && an.flee > 0 && an.type !== 'dog') {
                 const fx = an.x - fromX, fy = an.y - fromY, fd = Math.hypot(fx, fy) || 1;
                 wantX = fx / fd; wantY = fy / fd;
-                spd = an.run;
+                spd = an.escaped ? 125 : an.run; // runaway hens are tired, so Jack can catch up
                 if (an.type === 'cat') an.state = 'walk';
                 if ((an.type === 'hen' || an.type === 'chick') && Math.random() < dt * 3) {
                     puff(an.x, an.y, '#fff', 1, 40, 4, 'feather');
@@ -2035,7 +2068,7 @@
             ball.spin += Math.hypot(ball.vx, ball.vy) * dt / ball.r;
             collide(ball, ball.r, .75, 'ball');
             const kickers = riding ? [[bike, bike.r]] : [[bike, bike.r], [jack, jack.r]];
-            kickers.push([sis, sis.r]);
+            kickers.push([sis, sis.r], [filip, filip.r + 6]);
             kickers.forEach(([e, er]) => {
                 const dx = ball.x - e.x, dy = ball.y - e.y, d = Math.hypot(dx, dy) || 1, min = ball.r + er;
                 if (d < min) {
@@ -2043,6 +2076,12 @@
                     ball.x += nx * (min - d); ball.y += ny * (min - d);
                     const rel = (e.vx - ball.vx) * nx + (e.vy - ball.vy) * ny;
                     if (rel > 0) {
+                        if (e === filip && Q.football.state === 'active' && filip.saveCD <= 0 && rel > 80) {
+                            filip.saveCD = 1.5;
+                            pop(ball.x, ball.y - 40, 'RÄDDNING! 🧤', '#ffd400', 34);
+                            filip.say = 0;
+                            filipSay(pick(['Haha, inte förbi mig!', 'Den tog näsan!', 'Världens bästa målvakt!']));
+                        }
                         const power = e === jack ? 2.2 : 1.6;
                         ball.vx += nx * rel * power + e.vx * .2;
                         ball.vy += ny * rel * power + e.vy * .2;
@@ -2117,12 +2156,13 @@
             return a;
         };
 
-        const HEN_DROP = R(145, 494, 282, 548);
+        const HEN_DROP = R(145, 494, 282, 548);           // drawn hen yard target
+        const HEN_ZONE = R(128, 436, 294, 556);           // counts as "home" – the whole area round the henhouse
         const PARTS_DROP = Z.fuelZone;
         const HAY = { x: (hay[0].x + hay[1].x + hay[2].x) / 3, y: (hay[0].y + hay[1].y + hay[2].y) / 3 };
         const horsesList = animals.filter(a => a.type === 'horse');
-        const EGG_SPOTS = [[480, 245], [300, 222], [128, 300], [600, 470], [250, 425], [520, 335], [385, 552],
-                           [640, 330], [460, 190], [300, 538], [560, 540], [420, 420]].map(p => P(p[0], p[1]));
+        const EGG_SPOTS = [[480, 245], [300, 222], [380, 625], [600, 470], [250, 425], [520, 335], [385, 552],
+                           [600, 300], [460, 190], [300, 538], [560, 540], [420, 420]].map(p => P(p[0], p[1]));
         const HEN_SPOTS = [[560, 322], [480, 240], [600, 520], [300, 225], [440, 430]].map(p => P(p[0], p[1]));
         const PART_SPOTS = [[690, 180, '🔧'], [650, 785, '⚙️'], [110, 620, '🔩'], [560, 545, '🛢️'], [230, 232, '⛓️']]
             .map(p => ({ x: p[0] * S, y: p[1] * S, icon: p[2] }));
@@ -2148,20 +2188,23 @@
         const INTRO = {
             berries: ['Hej älskling, grattis på 12-årsdagen! 🎂', 'Jag har några uppdrag åt dig här på gården. Kom tillbaka till mig när du klarat ett, så får du nästa.',
                       'Först: tårtan behöver hallon! Gå till bärlandet, öster om huset bortom flaggstången, och plocka 10 hallon.',
-                      'Man måste gå när man plockar bär – hoppa av crossen med E. Lägg sedan hallonen på bordet här på altanen!'],
+                      'Man måste gå när man plockar bär – hoppa av crossen med E. Lägg sedan hallonen på bordet här på altanen!',
+                      'Pappa Filip hjälper dig... om han inte äter upp alla bär själv. 🙄'],
             eggs:    ['Nästa uppdrag: hönsen har värpt ägg lite överallt på gården.',
                       'Samla 6 ägg till fots och lämna dem i hönsgården framför hönshuset.', 'Och kör INTE över dem med crossen! 🍳'],
             horses:  ['Piff och Puff ser hungriga ut.', 'Gå ner till hagen – höbalarna ligger vid stallet längst ner till vänster i hagen.',
                       'Hämta hö och ge båda hästarna var sin portion.'],
             hens:    ['Åh nej... Leah har släppt ut hönsen igen! 🙈', 'Fem hönor springer runt på gården.',
-                      'Jaga tillbaka dem till hönsgården framför hönshuset – kom bakifrån så springer de åt rätt håll!'],
+                      'Jaga tillbaka dem till hönsgården framför hönshuset – kom bakifrån så springer de åt rätt håll!',
+                      'Eller spring ikapp en höna, så kan du bära in den! 🐔',
+                      'Pappa Filip försöker hjälpa till också... men ja, du får se. 😅'],
             parts:   ['Du är så duktig, Jack!', 'Det ligger 5 reservdelar till din cross utspridda på gården – på åkern, i hagen och vid skogen.',
                       'Hitta alla och lämna dem vid verkstaden, så får crossen en större tank och mer fart! 🔧'],
             lap:     ['Dags för ett riktigt crossvarv! 🏁', 'Starten är vid verkstaden. Kör genom alla flaggor i ordning.',
                       'Klarar du det på under ' + LAP_TARGET + ' sekunder? Jag har fyllt tanken åt dig!'],
-            football:['Leah säger att du inte kan göra 3 mål på 60 sekunder... ⚽', 'Visa henne! Bollen ligger vid fotbollsmålet borta vid vägen.',
+            football:['Leah säger att du inte kan göra 3 mål på 60 sekunder... ⚽', 'Och pappa Filip står i mål! Visa dem! Bollen ligger vid fotbollsmålet borta vid vägen.',
                       'Klockan startar NU!'],
-            finale:  ['Jack, du har klarat ALLA uppdrag! Jag är så stolt över dig! ❤️', 'Olle, Leah – kom hit allihop!',
+            finale:  ['Jack, du har klarat ALLA uppdrag! Jag är så stolt över dig! ❤️', 'Filip, Leah, Olle – kom hit allihop!',
                       'GRATTIS PÅ 12-ÅRSDAGEN, JACK! 🎉'],
         };
         const WAIT = {
@@ -2236,7 +2279,7 @@
                     horsesList.forEach(h => { h.fed = false; });
                     break;
                 case 'hens':
-                    q.count = 0;
+                    q.count = 0; q.holding = null;
                     shuffle(hens).slice(0, 5).forEach((h, i) => {
                         Object.assign(h, { escaped: true, x: HEN_SPOTS[i].x, y: HEN_SPOTS[i].y, vx: 0, vy: 0, tx: null, flee: 0 });
                         puff(h.x, h.y, '#fff', 6, 80, 5, 'feather');
@@ -2291,13 +2334,13 @@
             q = Q.berries;
             if (q.state === 'active') {
                 q.items.forEach(it => {
-                    if (!it.taken && onFoot && dist(jack, it) < 30) {
+                    if (!it.taken && q.carried < 10 && onFoot && dist(jack, it) < 30) {
                         it.taken = true; q.carried++;
                         pop(it.x, it.y - 20, '+1 🍓', '#ff4d6d', 24);
                         tone(880, .08, 'triangle', .1, 1200);
                     }
                 });
-                if (q.carried >= q.items.length && onFoot && dist(jack, deckTable) < 85) {
+                if (q.carried >= 10 && onFoot && dist(jack, deckTable) < 85) {
                     completeQuest('berries', 'Evelina: Mmm! Nu blir tårtan perfekt! 🎂');
                 }
             }
@@ -2320,7 +2363,7 @@
                         q.items.push({ x: free.x, y: free.y });
                     }
                 }
-                if (onFoot && q.carried > 0 && inRect(jack.x, jack.y, HEN_DROP)) {
+                if (onFoot && q.carried > 0 && inRect(jack.x, jack.y, HEN_ZONE)) {
                     q.delivered += q.carried; q.carried = 0;
                     pop(jack.x, jack.y - 40, 'Ägg: ' + q.delivered + '/6 🥚', '#fff', 30);
                     SFX.hen();
@@ -2348,8 +2391,23 @@
 
             q = Q.hens;
             if (q.state === 'active') {
+                // on foot, Jack can grab a runaway hen and carry it home
+                if (onFoot && !q.holding) {
+                    const h = hens.find(h => h.escaped && dist(h, jack) < jack.r + h.r + 8);
+                    if (h) {
+                        h.held = true; q.holding = h;
+                        pop(jack.x, jack.y - 40, 'FÅNGAD! 🐔', '#ffd400', 30);
+                        SFX.hen();
+                    }
+                }
+                if (q.holding) {
+                    const h = q.holding;
+                    if (riding) { h.held = false; q.holding = null; }   // let go when jumping on the bike
+                    else { h.x = jack.x + Math.cos(jack.a) * 16; h.y = jack.y + Math.sin(jack.a) * 16; h.a = jack.a; h.vx = h.vy = 0; }
+                }
                 hens.forEach(h => {
-                    if (h.escaped && inRect(h.x, h.y, HEN_DROP)) {
+                    if (h.escaped && inRect(h.x, h.y, HEN_ZONE)) {
+                        if (h.held) { h.held = false; q.holding = null; h.x = HEN_DROP.x + HEN_DROP.w / 2; h.y = HEN_DROP.y + HEN_DROP.h * .7; }
                         h.escaped = false; q.count++;
                         pop(h.x, h.y - 30, 'IN! 🐔 ' + q.count + '/5', '#8be05a', 28);
                         SFX.hen();
@@ -2456,6 +2514,178 @@
             }
         }
 
+
+        // ---------- Pappa Filip: shirtless, cap, giant nose – "helps" with some quests ----------
+        const filip = {
+            x: 470 * S, y: 330 * S, vx: 0, vy: 0, a: 0, r: 15, phase: 0, speed: 0,
+            mode: 'wander', tx: null, ty: null, timer: 0, say: 0, fall: 0, eat: 0, saveCD: 0,
+        };
+        const FILIP_SPOTS = [[470, 330], [560, 250], [300, 220], [420, 430], [600, 520], [250, 420], [520, 200], [380, 540]]
+            .map(p => P(p[0], p[1]));
+        const filipSay = (text, chance) => {
+            if (filip.say > 0 || (chance !== undefined && Math.random() > chance)) return;
+            filip.say = 2.2;
+            pop(filip.x, filip.y - 44, 'Filip: ' + text, '#ffe0c4', 24);
+            tone(150, .15, 'square', .07, 110);
+        };
+
+        function updateFilip(dt) {
+            const f = filip;
+            f.say = Math.max(0, f.say - dt);
+            f.saveCD = Math.max(0, f.saveCD - dt);
+            let wantX = 0, wantY = 0, spd = 0;
+            const toward = (tx, ty, speed, stop) => {
+                const d = Math.hypot(tx - f.x, ty - f.y);
+                if (d > (stop || 6)) { wantX = (tx - f.x) / d; wantY = (ty - f.y) / d; spd = Math.min(speed, d * 4); }
+                return d;
+            };
+
+            f.mode = finaleT > 0 ? 'party' : Q.football.state === 'active' ? 'keeper' : Q.hens.state === 'active' ? 'hens'
+                   : Q.berries.state === 'active' && Q.berries.carried < 10 ? 'berries' : 'wander';
+
+            if (f.fall > 0) {
+                f.fall -= dt;
+            } else if (f.mode === 'party') {
+                toward(232 * S, 398 * S, 120);
+            } else if (f.mode === 'keeper') {
+                // stands in the goal mouth and follows the ball – a little too slowly
+                const g = Z.goal;
+                const ty = clamp(ball.y, g.y + 18, g.y + g.h - 18);
+                // ...and now and then he gets distracted by his enormous nose
+                f.pick = Math.max(0, (f.pick || 0) - dt);
+                if (f.pick <= 0 && Math.random() < dt * .15) { f.pick = rand(1.5, 2.5); f.say = 0; filipSay('*petar näsan* 👃'); }
+                if (f.pick <= 0) toward(g.x - 4, ty, 85, 2);
+                if (Math.random() < dt * .15) filipSay(pick(['Kom igen då!', 'Inte förbi mig!', 'Jag är världens bästa målvakt!']));
+            } else if (f.mode === 'hens') {
+                // tries to herd the escaped hens, but runs straight at them from the wrong side
+                const target = hens.filter(h => h.escaped).sort((a, b) => dist(a, f) - dist(b, f))[0];
+                if (target) {
+                    toward(target.x, target.y, dist(target, f) < 70 ? 230 : 150, 0);
+                    if (Math.random() < dt * .35) {
+                        f.fall = rand(1.2, 1.8);
+                        filipSay(pick(['OJ!', 'AJ AJ!', 'Vem la den där stenen här?!']));
+                        puff(f.x, f.y, '#fff', 6, 120, 6, 'feather');
+                    } else if (Math.random() < dt * .4) {
+                        filipSay(pick(['Puttputtputt!', 'Kom hit nu, hönan!', 'Jack, hjälp mig!', 'Hon är för snabb!', 'Åt ANDRA hållet!']));
+                    }
+                }
+            } else if (f.mode === 'berries') {
+                // "helps" with the raspberries – by eating them
+                const q = Q.berries;
+                if (!f.berry || f.berry.taken) f.berry = pick(q.items.filter(b => !b.taken)) || null;
+                if (f.berry) {
+                    const d = toward(f.berry.x, f.berry.y - 26, 90, 4);
+                    if (d < 10) {
+                        f.eat += dt;
+                        if (f.eat > 2.5) {
+                            f.eat = 0;
+                            f.berry.taken = true;
+                            f.berry = null;
+                            filipSay(pick(['MUMS! 😋', 'Ett för korgen... tre för mig!', 'Jag smakar bara!', 'Mmm, de här är perfekta!']));
+                            puff(f.x, f.y, '#ff2d55', 5, 60, 4);
+                            // a new raspberry ripens somewhere else, so Jack can still get his 10
+                            const row = pick([Z.berryRows[0], Z.berryRows[4]]);
+                            q.items.push({ x: rand(Z.berryX[0], Z.berryX[1]), y: row, taken: false });
+                        }
+                    } else f.eat = 0;
+                }
+            } else {
+                f.timer -= dt;
+                if (f.timer <= 0 || f.tx === null) {
+                    f.timer = rand(3, 7);
+                    if (Math.random() < .3) f.tx = null;
+                    else { const sp = pick(FILIP_SPOTS); f.tx = sp.x + rand(-40, 40); f.ty = sp.y + rand(-40, 40); }
+                }
+                if (f.tx !== null && toward(f.tx, f.ty, 65) < 10) f.tx = null;
+                if (Math.random() < dt * .04) filipSay(pick(['Fint väder idag!', 'Grattis, Jack!', 'Har nån sett min tröja?', 'Atjoo!']));
+            }
+
+            // blocked by something? step around it
+            if (spd > 40 && f.fall <= 0 && f.speed < 20) f.stuck = (f.stuck || 0) + dt;
+            else f.stuck = Math.max(0, (f.stuck || 0) - dt);
+            if (f.stuck > .6) { f.stuck = 0; f.detour = 1; f.detourSide = Math.random() < .5 ? 1 : -1; f.tx = null; }
+            if (f.detour > 0) {
+                f.detour -= dt;
+                const t = wantX;
+                wantX = -wantY * f.detourSide; wantY = t * f.detourSide;
+                if (!spd) spd = 90;
+            }
+            const k = Math.min(1, dt * 6);
+            f.vx += (wantX * spd - f.vx) * k;
+            f.vy += (wantY * spd - f.vy) * k;
+            if (f.fall > 0) { f.vx *= .85; f.vy *= .85; }
+            f.x += f.vx * dt;
+            f.y += f.vy * dt;
+            collide(f, f.r, .2, 'filip');
+            f.speed = Math.hypot(f.vx, f.vy);
+            f.phase += f.speed * dt * .08;
+            if (f.mode === 'keeper' && f.speed < 30) f.a += wrapAngle(Math.PI - f.a) * Math.min(1, dt * 6); // face the field
+            else if (f.speed > 10) f.a += wrapAngle(Math.atan2(f.vy, f.vx) - f.a) * Math.min(1, dt * 8);
+
+            // Jack on foot bumps into him gently
+            if (!riding) {
+                const d = dist(jack, f), m = jack.r + f.r;
+                if (d < m && d > 0) { jack.x += (jack.x - f.x) / d * (m - d); jack.y += (jack.y - f.y) / d * (m - d); }
+            }
+            // ... the bike less gently
+            const bd = dist(bike, f), bspd = Math.hypot(bike.vx, bike.vy);
+            if (riding && bd < bike.r + f.r && bd > 0) {
+                const nx = (f.x - bike.x) / bd, ny = (f.y - bike.y) / bd;
+                f.x += nx * (bike.r + f.r - bd); f.y += ny * (bike.r + f.r - bd);
+                if (bspd > 90 && bike.crashCD <= 0) {
+                    crashes++;
+                    bike.crashCD = 1.2; bike.spin = .7;
+                    bike.vx -= nx * bspd * .9; bike.vy -= ny * bspd * .9;
+                    f.vx += nx * 200; f.vy += ny * 200; f.fall = 1.5;
+                    shake = 14;
+                    f.say = 0;
+                    filipSay(pick(['AAJ, MIN NÄSA!', 'JACK! Kör försiktigt!', 'Oooj...']));
+                    SFX.bonk();
+                    puff(f.x, f.y, '#ffd400', 6, 220, 6, 'star');
+                }
+            }
+        }
+
+        function drawFilip() {
+            const c = ctx, f = filip;
+            c.fillStyle = 'rgba(0,0,0,.22)'; ellipse(c, f.x + 3, f.y + 5, 17, 14); c.fill();
+            c.save(); c.translate(f.x, f.y); c.scale(1.35, 1.35);
+            c.rotate(f.a + (f.fall > 0 ? Math.sin(time * 20) * .15 : 0));
+            const SKIN = '#f2c29b';
+            const step = f.fall > 0 ? 0 : Math.sin(f.phase) * 6;
+            const keeper = f.mode === 'keeper';
+            // legs in shorts
+            [[step, -5], [-step, 5]].forEach(([x, y]) => { ellipse(c, x, y, 5.5, 4); fillInk(c, '#2f5fa8', 2.5); });
+            // bare arms (spread wide as a goalkeeper or when falling)
+            [[-1, -step], [1, step]].forEach(([sd, sw]) => {
+                const wide = keeper || f.fall > 0;
+                c.beginPath(); c.moveTo(0, sd * 9); c.lineTo(wide ? 6 : sw * .8 + 3, sd * (wide ? 20 : 15));
+                c.lineCap = 'round'; c.lineWidth = 8.5; c.strokeStyle = INK; c.stroke();
+                c.lineWidth = 5; c.strokeStyle = SKIN; c.stroke();
+                if (keeper) { c.beginPath(); c.arc(6, sd * 20, 4, 0, Math.PI * 2); fillInk(c, '#ffd400', 2); } // gloves
+            });
+            // shirtless body with a little chest hair
+            ellipse(c, -1, 0, 10, 12.5); fillInk(c, SKIN, 3);
+            c.strokeStyle = 'rgba(90,50,20,.5)'; c.lineWidth = 1.2;
+            [[-3, -3], [-1, 2], [-4, 3], [0, -1]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 2, y + 1.5); c.stroke(); });
+            // head with cap
+            c.beginPath(); c.arc(2, 0, 7.5, 0, Math.PI * 2); fillInk(c, SKIN, 2.5);
+            c.beginPath(); c.arc(1, 0, 7.8, 0, Math.PI * 2); fillInk(c, '#1d3557', 2.5);
+            rrect(c, 6, -6.5, 7, 13, 4); fillInk(c, '#16294a', 2);
+            // the giant nose with massive nostrils, poking out past the cap
+            ellipse(c, 15, 0, 6.5, 7.5); fillInk(c, '#f4a98a', 2.5);
+            c.fillStyle = '#4a1f14';
+            ellipse(c, 17, -2.8, 2.2, 1.7); c.fill();
+            ellipse(c, 17, 2.8, 2.2, 1.7); c.fill();
+            ellipse(c, 13, -2.5, 1.6, 1.3); c.fillStyle = 'rgba(255,255,255,.5)'; c.fill();
+            c.restore();
+            if (f.mode === 'berries' && f.eat > 0) {
+                c.save(); c.translate(f.x, f.y - 30); c.rotate(-view.rot);
+                c.font = '18px sans-serif'; c.textAlign = 'center'; c.fillText('😋', 0, 0);
+                c.restore();
+            }
+        }
+
         // ---------- the birthday finale ----------
         const elFinale = document.getElementById('finale');
         function startFinale() {
@@ -2528,8 +2758,8 @@
             if (q.state !== 'active') return out;
             switch (id) {
                 case 'berries':
-                    q.items.forEach(it => { if (!it.taken) out.push({ x: it.x, y: it.y, col: '#ff4d6d' }); });
-                    if (!out.length) out.push({ x: deckTable.x, y: deckTable.y, col: '#ffd400' });
+                    if (q.carried < 10) q.items.forEach(it => { if (!it.taken) out.push({ x: it.x, y: it.y, col: '#ff4d6d' }); });
+                    else out.push({ x: deckTable.x, y: deckTable.y, col: '#ffd400' });
                     break;
                 case 'eggs':
                     q.items.forEach(e => out.push({ x: e.x, y: e.y, col: '#fff' }));
@@ -2560,6 +2790,14 @@
         }
 
         // ---------- quest drawing ----------
+        // pulsing yellow halo so pickups stand out from the flowers
+        function glow(x, y, r, i) {
+            const c = ctx, s = .5 + Math.sin(time * 5 + i) * .5;
+            c.beginPath(); c.arc(x, y, r + s * 5, 0, Math.PI * 2);
+            c.fillStyle = 'rgba(255,212,0,' + (.18 + s * .12) + ')'; c.fill();
+            c.lineWidth = 3; c.strokeStyle = 'rgba(255,176,0,.9)'; c.stroke();
+        }
+
         function sparkle(x, y, i) {
             const s = (Math.sin(time * 5 + i * 1.7) + 1) / 2;
             if (s < .3) return;
@@ -2619,7 +2857,7 @@
                 if (!Q.horses.hay) ring(HAY.x, HAY.y, 52);
                 else horsesList.forEach(h => { if (!h.fed) ring(h.x, h.y, 46); });
             }
-            if (Q.berries.state === 'active' && Q.berries.carried >= Q.berries.items.length) ring(deckTable.x, deckTable.y, 40);
+            if (Q.berries.state === 'active' && Q.berries.carried >= 10) ring(deckTable.x, deckTable.y, 40);
             if (Q.lap.state === 'active') {
                 for (let i = LAP_CPS.length - 1; i >= Q.lap.next; i--) {
                     if (i === LAP_CPS.length - 1 && Q.lap.next === 0) continue; // finish sits on the start flag
@@ -2630,21 +2868,24 @@
 
         function drawQuestItems() {
             const c = ctx, bob = Math.sin(time * 4) * 2;
-            if (Q.berries.state === 'active') Q.berries.items.forEach((it, i) => {
+            if (Q.berries.state === 'active' && Q.berries.carried < 10) Q.berries.items.forEach((it, i) => {
                 if (it.taken) return;
+                glow(it.x, it.y, 20, i);
                 [[-5, -3], [5, -3], [0, 5]].forEach(([x, y]) => {
                     c.beginPath(); c.arc(it.x + x, it.y + y + bob, 6, 0, Math.PI * 2); fillInk(c, '#ff2d55', 2);
                 });
                 sparkle(it.x + 12, it.y - 12, i);
             });
             if (Q.eggs.state === 'active') Q.eggs.items.forEach((e, i) => {
-                c.fillStyle = 'rgba(0,0,0,.2)'; ellipse(c, e.x + 3, e.y + 4, 8, 6); c.fill();
-                ellipse(c, e.x, e.y, 8, 10); fillInk(c, i % 2 ? '#fff' : '#f3e0c4', 2.5);
-                ellipse(c, e.x - 2, e.y - 3, 2.5, 3.5); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill();
+                glow(e.x, e.y, 24, i);
+                c.fillStyle = 'rgba(0,0,0,.2)'; ellipse(c, e.x + 4, e.y + 5, 11, 8); c.fill();
+                ellipse(c, e.x, e.y, 11, 14); fillInk(c, i % 2 ? '#fff' : '#f3e0c4', 3);
+                ellipse(c, e.x - 3, e.y - 4, 3, 4.5); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill();
                 sparkle(e.x + 11, e.y - 13, i);
             });
-            if (Q.parts.state === 'active') Q.parts.items.forEach(it => {
+            if (Q.parts.state === 'active') Q.parts.items.forEach((it, i) => {
                 if (it.taken) return;
+                glow(it.x, it.y, 28, i);
                 c.beginPath(); c.arc(it.x, it.y + bob, 18, 0, Math.PI * 2); fillInk(c, '#fff', 3);
                 c.save(); c.translate(it.x, it.y + bob); c.rotate(-view.rot);
                 c.font = '22px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -2722,7 +2963,7 @@
             const p = player();
             let t = objs[0], bd = Infinity;
             objs.forEach(o => { const d = dist(o, p); if (d < bd) { bd = d; t = o; } });
-            if (bd < 110) return;
+            if (bd < 40) return;
             const a = Math.atan2(t.y - p.y, t.x - p.x), r = riding ? 64 : 50;
             const c = ctx;
             c.save();
@@ -2739,10 +2980,10 @@
         function progressText(id) {
             const q = Q[id];
             switch (id) {
-                case 'berries': return q.carried < q.items.length ? 'Hallon ' + q.carried + '/10' : 'Lägg dem på altanbordet';
+                case 'berries': return q.carried < 10 ? 'Hallon ' + q.carried + '/10' : 'Lägg dem på altanbordet';
                 case 'eggs': return 'Lämnade ' + q.delivered + '/6' + (q.carried ? ' · bär ' + q.carried : '');
                 case 'horses': return q.hay ? 'Ge höet till en häst' : 'Mätta ' + horsesList.filter(h => h.fed).length + '/2 · hämta hö';
-                case 'hens': return 'Inne ' + q.count + '/5';
+                case 'hens': return 'Inne ' + q.count + '/5' + (q.holding ? ' · bär en höna' : '');
                 case 'parts': return q.carried < 5 ? 'Delar ' + q.carried + '/5' : 'Lämna vid verkstaden';
                 case 'lap': return q.running ? 'Flagga ' + q.next + '/' + (LAP_CPS.length - 1) + ' · ' + fmtTime(q.t) : 'Kör till startflaggan';
                 case 'football': return 'Mål ' + q.goals + '/3 · ' + Math.max(0, Math.ceil(q.timeLeft)) + ' s';
@@ -3137,6 +3378,9 @@
             });
             c.fillStyle = '#ff5fa2';
             c.beginPath(); c.arc(sis.x * sx, sis.y * sy, 3, 0, Math.PI * 2); c.fill();
+            c.fillStyle = '#f2c29b';
+            c.beginPath(); c.arc(filip.x * sx, filip.y * sy, 3.4, 0, Math.PI * 2); c.fill();
+            c.lineWidth = 1; c.strokeStyle = '#1d3557'; c.stroke();
             if (!riding) {
                 c.fillStyle = '#1e88ff';
                 c.beginPath(); c.arc(jack.x * sx, jack.y * sy, 3.2, 0, Math.PI * 2); c.fill();
@@ -3144,7 +3388,7 @@
             }
             QUEST_IDS.forEach(id => objectivesFor(id).forEach(o => {
                 c.fillStyle = o.col;
-                c.beginPath(); c.arc(o.x * sx, o.y * sy, 2.8, 0, Math.PI * 2); c.fill();
+                c.beginPath(); c.arc(o.x * sx, o.y * sy, 3.6, 0, Math.PI * 2); c.fill();
                 c.lineWidth = 1; c.strokeStyle = INK; c.stroke();
             }));
             if (hasOffer()) {
@@ -3255,6 +3499,7 @@
             drawBike();
             if (!riding) drawJack();
             drawSis();
+            drawFilip();
             drawParticles();
             if (hasOffer()) drawMarker(evelina.x, evelina.y);
             drawArrow();
@@ -3279,6 +3524,7 @@
                 updateSis(dt);
                 animals.forEach(an => updateAnimal(an, dt));
                 updateOlle(dt);
+                updateFilip(dt);
                 updateBall(dt);
                 if (started) updateQuests(dt);
             }
