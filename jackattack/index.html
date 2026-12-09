@@ -372,6 +372,15 @@
         }
 
         .dialog.hidden { display: none; }
+        .dialog .x {
+            position: absolute; top: -14px; right: -14px; width: 40px; height: 40px; border-radius: 50%;
+            display: none; place-items: center; background: #ff6b6b; color: #fff; border: 3px solid #3b2a1e;
+            font: 900 20px sans-serif; cursor: pointer; z-index: 2; box-shadow: 0 3px 0 #3b2a1e;
+        }
+        .dialog.hasmenu .x { display: grid; }
+        .touchmode .dialog .x { top: 4px; right: 4px; width: 44px; height: 44px; }
+        .touchmode .dialog { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+        .touchmode .dialog .menu { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); padding-right: 40px; }
         .dialog .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
         .dialog .menu:empty { display: none; }
         .dialog .opt {
@@ -540,9 +549,10 @@
     <div class="pill quests" id="quests"></div>
 
     <div class="pill dialog hidden" id="dialog">
+        <div class="x" id="dlgX" title="Stäng">✕</div>
         <div class="face">👱‍♀️</div>
         <div>
-            <div class="who">Mamma Evelina</div>
+            <div class="who">Evelina</div>
             <div id="dlgTxt"></div>
             <div class="menu" id="dlgMenu"></div>
             <div class="next" id="dlgNext">E / Space ▶</div>
@@ -611,13 +621,13 @@
             </div>
             <div class="sc-right">
             <p class="desk">Kör crossen runt hela gården – men se upp för hönsen, kycklingarna, hunden, den svarta katten och din galna syster Leah! 🐔🐶🐈‍⬛🤸‍♀️</p>
-            <p class="desk">Mamma Evelina står på altanen och har 14 uppdrag åt dig – hoppa av med <b>E</b>, prata med henne och välj uppdrag med <b>sifferknapparna</b>! 💬</p>
+            <p class="desk">Evelina står på altanen och har 14 uppdrag åt dig – hoppa av med <b>E</b>, prata med henne och välj uppdrag med <b>sifferknapparna</b>! 💬</p>
             <p class="desk">Tryck <b>Space</b> för att hoppa över staket och buskar – både till fots och på crossen! 🦘 Och testa trähusbilen bredvid bilarna... 🚐</p>
             <p class="desk">Tanken räcker i 30 sekunder. Tanka vid verkstaden ⛽ – eller hoppa av med <b>E</b> och gå dit och hämta en bensindunk.</p>
             <p class="desk">Varje klarat uppdrag ger en 🔩 – bygg ut crossen i <b>verkstaden</b>! Fastnar du? Fråga <b>Leah</b> (L) så hjälper hon dig. 🤸‍♀️</p>
             <p class="phone">🕹️ <b>Dra med tummen</b> på vänster sida – crossen kör dit du drar!</p>
             <p class="phone"><b>HOPP</b> hoppar över staket och buskar · <b>E</b> hoppar av/på och pratar · <b>▼</b> bromsar och backar</p>
-            <p class="phone">Mamma Evelina på altanen har 14 uppdrag. Varje klarat uppdrag ger en 🔩 till verkstaden 🔧. Fastnar du? Tryck 🤸‍♀️ så kommer Leah!</p>
+            <p class="phone">Evelina på altanen har 14 uppdrag. Varje klarat uppdrag ger en 🔩 till verkstaden 🔧. Fastnar du? Tryck 🤸‍♀️ så kommer Leah!</p>
             <p class="phone tip" id="homeTip">Tips: Dela ⬆️ → <b>Lägg till på hemskärmen</b> så blir det helskärm 📲</p>
             <div class="go" id="startGo">Tryck på en pil för att köra!</div>
             </div>
@@ -637,12 +647,17 @@
         const R = (x1, y1, x2, y2) => ({ x: x1 * S, y: y1 * S, w: (x2 - x1) * S, h: (y2 - y1) * S });
         const P = (x, y) => ({ x: x * S, y: y * S });
         const C = (x, y, r) => ({ x: x * S, y: y * S, r: r * S });
+        // the farm sits at 0..W, 0..H; the sandpit lies north of it and the forest west of it
+        const WX0 = -230 * S, WY0 = -270 * S;
 
         const INK = '#3b2a1e';
         let fuelMax = 30; // seconds of full throttle (45 after the parts quest)
 
         const Z = {
-            road:     [P(512, 0), P(568, 0), P(730, 430), P(730, 560)],
+            road:     [P(512, -280), P(568, -280), P(568, 0), P(730, 430), P(730, 560), P(512, 0)],
+            fieldN:   [P(568, -280), P(740, -280), P(740, 0), P(568, 0)],
+            sandpit:  [P(40, -235), P(250, -250), P(460, -215), P(488, -110), P(450, -40), P(300, -25), P(120, -35), P(45, -110)],
+            path2:    [P(238, 58), P(236, 20), P(228, -10), P(215, -32)],
             field:    [P(568, 0), P(730, 0), P(730, 430)],
             gravel:   [P(245, 55), P(522, 55), P(545, 105), P(540, 125), P(365, 155), P(300, 168), P(245, 152)],
             path:     [P(285, 160), P(215, 168), P(150, 200), P(112, 255), P(100, 320), P(108, 390),
@@ -754,11 +769,58 @@
             if (y % 76 === 20) trees.push(C(64, y + 18, 15));
         }
         for (let x = 40; x < 720; x += 44) trees.push(C(x, 858 + (x % 3) * 5, 21));
-        [[120, 30, 22], [168, 55, 18], [212, 26, 16], [226, 108, 13]].forEach(t => trees.push(C(t[0], t[1], t[2])));
+        [[120, 30, 22], [168, 55, 18], [226, 108, 13]].forEach(t => trees.push(C(t[0], t[1], t[2])));
         const appleTrees = [C(395, 205, 14), C(455, 272, 13), C(520, 305, 12), C(595, 212, 13)];
         appleTrees.forEach(t => { t.apple = true; trees.push(t); });
         [[425, 465, 10], [655, 490, 16], [680, 540, 14]].forEach(t => trees.push(C(t[0], t[1], t[2])));
         [[205, 660, 22], [250, 628, 16], [192, 742, 18], [268, 720, 15], [232, 795, 14]].forEach(t => trees.push(C(t[0], t[1], t[2])));
+        // ---------- north: the sandpit; west: the forest ----------
+        const SAND_PILES = [[110, -175, 24, 'sand'], [205, -115, 28, 'dirt'], [300, -190, 26, 'sand'], [385, -105, 22, 'dirt'],
+            [150, -70, 19, 'sand'], [420, -175, 22, 'sand'], [285, -60, 20, 'dirt'], [225, -205, 18, 'dirt']].map(([x, y, r, k]) => Object.assign(C(x, y, r), { kind: k }));
+        SAND_PILES.forEach(pl => { circObs({ x: pl.x, y: pl.y, r: pl.r * .8 }, { jump: 1, kind: 'pile' }); pl.obs = obstacles[obstacles.length - 1]; });
+        const excavator = R(338, -228, 374, -196);
+        rectObs(excavator);
+        const ROCKS = [], FOREST_BUSHES = [], FOREST_ITEMS = [];
+        (function plantForest() {
+            const rng = mulberry32(77), rr = (a, b) => a + rng() * (b - a);
+            // the west tree line gets a few gaps so you can walk and ride into the forest
+            for (let i = trees.length - 1; i >= 0; i--) {
+                const ux = trees[i].x / S, uy = trees[i].y / S;
+                if (ux < 70 && ((uy > 130 && uy < 205) || (uy > 270 && uy < 350) || (uy > 470 && uy < 560) || (uy > 680 && uy < 740))) trees.splice(i, 1);
+            }
+            const clear = (x, y, pad) => trees.every(t => Math.hypot(t.x - x, t.y - y) > t.r + pad) &&
+                ROCKS.every(t => Math.hypot(t.x - x, t.y - y) > t.r + pad) && FOREST_BUSHES.every(t => Math.hypot(t.x - x, t.y - y) > t.r + pad);
+            const kinds = ['spruce', 'spruce', 'spruce', 'pine', 'birch'];
+            const plant = (x0, x1, y0, y1, n, gap) => {
+                for (let k = 0, made = 0; k < n * 15 && made < n; k++) {
+                    const kind = kinds[Math.floor(rng() * kinds.length)];
+                    const r = (kind === 'birch' ? rr(12, 16) : kind === 'pine' ? rr(15, 21) : rr(14, 20)) * S;
+                    const x = rr(x0, x1) * S, y = rr(y0, y1) * S;
+                    if (!clear(x, y, r + gap * S)) continue;
+                    trees.push({ x, y, r, kind }); made++;
+                }
+            };
+            plant(-222, -12, -262, 868, 74, 34);   // the forest
+            plant(-12, 30, -262, -10, 5, 30);      // north-west corner
+            plant(10, 500, -268, -256, 9, 18);     // along the north edge, behind the sandpit
+            plant(470, 505, -250, -10, 4, 18);     // between the sandpit and the road
+            for (let k = 0; k < 400 && ROCKS.length < 18; k++) {
+                const r = rr(5, 13) * S, x = rr(-215, -15) * S, y = rr(-255, 860) * S;
+                if (clear(x, y, r + 16 * S)) ROCKS.push({ x, y, r, seed: Math.floor(rng() * 1e6) });
+            }
+            for (let k = 0; k < 400 && FOREST_BUSHES.length < 16; k++) {
+                const r = rr(7, 10) * S, x = rr(-215, -15) * S, y = rr(-255, 860) * S;
+                if (clear(x, y, r + 16 * S)) FOREST_BUSHES.push({ x, y, r });
+            }
+            const TYPES = ['blueberry', 'blueberry', 'blueberry', 'lingon', 'lingon', 'chanterelle', 'chanterelle', 'porcini', 'flyagaric', 'flyagaric'];
+            for (let k = 0; k < 600 && FOREST_ITEMS.length < 34; k++) {
+                const x = rr(-215, -10) * S, y = rr(-255, 860) * S;
+                if (clear(x, y, 12 * S) && FOREST_ITEMS.every(o => Math.hypot(o.x - x, o.y - y) > 40 * S))
+                    FOREST_ITEMS.push({ x, y, type: TYPES[Math.floor(rng() * TYPES.length)], gone: 0, warn: 0, rot: rng() * 6 });
+            }
+        })();
+        ROCKS.forEach(r => circObs({ x: r.x, y: r.y, r: r.r * .85 }, r.r < 8 * S ? { jump: 1, kind: 'thing' } : {}));
+        FOREST_BUSHES.forEach(b => circObs({ x: b.x, y: b.y, r: b.r * .85 }, { jump: 1, kind: 'bush' }));
         trees.forEach(t => circObs({ x: t.x, y: t.y, r: t.r * .72 }));
 
         // =====================================================================
@@ -813,8 +875,11 @@
             deck:    { drag: 1.4, grip: 7,   track: null,               ta: 0,   dust: null },
             soil:    { drag: 2.0, grip: 5,   track: 'rgba(50,30,15,',   ta: .15, dust: '#7a5434', dustRate: 1 },
             bush:    { drag: 5.0, grip: 4,   track: null,               ta: 0,   dust: '#3d9b2f', dustRate: 1.2 },
+            sand:    { drag: 2.5, grip: 4.2, track: 'rgba(150,115,60,', ta: .16, dust: '#e9d29c', dustRate: 1.4 },
+            forest:  { drag: 1.9, grip: 5.5, track: 'rgba(60,45,25,',   ta: .1,  dust: '#6b5a3a', dustRate: .5 },
         };
 
+        const forestEdge = y => (8 + Math.sin(y / S * .07) * 5) * S;
         function surfaceAt(x, y) {
             if (inRect(x, y, Z.deck) || inRect(x, y, Z.deckN)) return 'deck';
             if (Z.drive.some(l => polyDist(x, y, l) < Z.driveW / 2)) return 'gravel';
@@ -830,7 +895,12 @@
             if (inRect(x, y, Z.henyard)) return 'path';
             if (inPoly(x, y, Z.gravel)) return 'gravel';
             if (inPoly(x, y, Z.road)) return 'road';
-            if (inPoly(x, y, Z.field)) return 'field';
+            if (inPoly(x, y, Z.field) || inPoly(x, y, Z.fieldN)) return 'field';
+            if (y < 0) {
+                if (inPoly(x, y, Z.sandpit)) return 'sand';
+                if (polyDist(x, y, Z.path2) < Z.pathW / 2) return 'path';
+            }
+            if (x < forestEdge(y)) return 'forest';
             if (inRect(x, y, Z.paddock)) return 'paddock';
             return 'grass';
         }
@@ -839,12 +909,13 @@
         //  Static map rendering (done once)
         // =====================================================================
         const staticCanvas = document.createElement('canvas');
-        staticCanvas.width = W;
-        staticCanvas.height = H;
+        staticCanvas.width = Math.round(W - WX0);
+        staticCanvas.height = Math.round(H - WY0);
         const tracksCanvas = document.createElement('canvas');
-        tracksCanvas.width = W;
-        tracksCanvas.height = H;
+        tracksCanvas.width = Math.round(W - WX0);
+        tracksCanvas.height = Math.round(H - WY0);
         const tctx = tracksCanvas.getContext('2d');
+        tctx.translate(-WX0, -WY0);
         tctx.lineCap = 'round';
 
         function polyPath(c, pts) {
@@ -991,13 +1062,30 @@
             });
         }
 
+        function drawSpruce(c, t) {
+            const r = t.r;
+            c.fillStyle = 'rgba(0,0,0,.24)';
+            c.beginPath(); c.ellipse(t.x + r * .35, t.y + r * .4, r, r * .9, 0, 0, Math.PI * 2); c.fill();
+            [[1, '#2c6a37'], [.72, '#367d40'], [.45, '#44924c']].forEach(([k, col], li) => {
+                c.beginPath();
+                const n = 10, rot = li * .3 + t.x * .01;
+                for (let i = 0; i <= n * 2; i++) {
+                    const a = rot + i / (n * 2) * Math.PI * 2, d = r * k * (i % 2 ? .74 : 1);
+                    i ? c.lineTo(t.x + Math.cos(a) * d, t.y + Math.sin(a) * d) : c.moveTo(t.x + Math.cos(a) * d, t.y + Math.sin(a) * d);
+                }
+                c.closePath(); c.fillStyle = col; c.fill();
+                if (!li) ink(c, 4);
+            });
+            c.beginPath(); c.arc(t.x, t.y, r * .12, 0, Math.PI * 2); c.fillStyle = '#5aa85a'; c.fill();
+        }
         function drawTree(c, t) {
+            if (t.kind === 'spruce') return drawSpruce(c, t);
             const r = t.r;
             c.fillStyle = 'rgba(0,0,0,.22)';
             c.beginPath();
             c.ellipse(t.x + r * .35, t.y + r * .4, r, r * .9, 0, 0, Math.PI * 2);
             c.fill();
-            const base = t.apple ? '#4fae3a' : '#3d9440';
+            const base = t.apple ? '#4fae3a' : t.kind === 'birch' ? '#86c95a' : t.kind === 'pine' ? '#3f8a3c' : '#3d9440';
             blobShape(c, t.x, t.y, r, [[0, 0, 1], [-.45, -.3, .62], [.45, -.25, .6], [.3, .4, .6], [-.4, .35, .58]], base, 4);
             c.beginPath();
             c.arc(t.x - r * .3, t.y - r * .35, r * .35, 0, Math.PI * 2);
@@ -1099,13 +1187,35 @@
 
         function buildStatic() {
             const c = staticCanvas.getContext('2d');
-            const rng = mulberry32(12);
+            c.setTransform(1, 0, 0, 1, -WX0, -WY0);
+            const rng = mulberry32(12), frng = mulberry32(99);
 
             // grass
             c.fillStyle = '#7ccf5a';
-            c.fillRect(0, 0, W, H);
+            c.fillRect(WX0, WY0, W - WX0, H - WY0);
             c.fillStyle = 'rgba(255,255,255,.05)';
-            for (let x = 0; x < W; x += 120) c.fillRect(x, 0, 60, H);
+            for (let x = WX0; x < W; x += 120) c.fillRect(x, WY0, 60, H - WY0);
+
+            // forest floor west of the farm: moss, needles and shade
+            c.save();
+            c.beginPath(); c.moveTo(WX0, WY0);
+            for (let y = WY0; y <= H; y += 20) c.lineTo(forestEdge(y), y);
+            c.lineTo(WX0, H); c.closePath();
+            c.fillStyle = '#5c9443'; c.fill();
+            c.clip();
+            for (let i = 0; i < 420; i++) {
+                c.beginPath();
+                c.ellipse(WX0 + frng() * (20 * S - WX0), WY0 + frng() * (H - WY0), 20 + frng() * 60, 12 + frng() * 34, frng() * 3, 0, Math.PI * 2);
+                c.fillStyle = frng() < .55 ? 'rgba(35,75,30,.22)' : 'rgba(160,200,95,.16)'; c.fill();
+            }
+            c.strokeStyle = 'rgba(110,75,40,.45)'; c.lineWidth = 1.5;
+            c.beginPath();
+            for (let i = 0; i < 1600; i++) {
+                const x = WX0 + frng() * (20 * S - WX0), y = WY0 + frng() * (H - WY0), a = frng() * 6;
+                c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 6, y + Math.sin(a) * 6);
+            }
+            c.stroke();
+            c.restore();
 
             // field east of the road
             polyPath(c, Z.field);
@@ -1124,6 +1234,14 @@
             }
             c.restore();
 
+            // more of the åker north of the farm
+            polyPath(c, Z.fieldN);
+            c.fillStyle = '#d9b77a'; c.fill();
+            c.save(); polyPath(c, Z.fieldN); c.clip();
+            c.strokeStyle = 'rgba(120,80,30,.35)'; c.lineWidth = 6;
+            for (let x = 580; x < 740; x += 9) { c.beginPath(); c.moveTo(x * S, WY0); c.lineTo(x * S, 0); c.stroke(); }
+            c.restore();
+
             // road
             polyPath(c, Z.road);
             fillInk(c, '#8d9096', 5);
@@ -1134,7 +1252,8 @@
             c.strokeStyle = '#f5f0e0';
             c.lineWidth = 6;
             c.beginPath();
-            c.moveTo(540 * S, 0);
+            c.moveTo(540 * S, WY0);
+            c.lineTo(540 * S, 0);
             c.lineTo(730 * S, 495 * S);
             c.stroke();
             c.setLineDash([]);
@@ -1176,9 +1295,9 @@
             // dirt path loop
             c.lineCap = 'round';
             c.lineJoin = 'round';
-            const pathStroke = (w, col) => {
+            const pathStroke = (w, col, pts) => {
                 c.beginPath();
-                Z.path.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y));
+                (pts || Z.path).forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y));
                 c.lineWidth = w;
                 c.strokeStyle = col;
                 c.stroke();
@@ -1186,6 +1305,45 @@
             pathStroke(Z.pathW + 8, INK);
             pathStroke(Z.pathW, '#c49a63');
             pathStroke(Z.pathW * .35, 'rgba(255,255,255,.12)');
+
+            // the sandpit up north, with a track leading up to it past the tractor
+            polyPath(c, Z.sandpit);
+            fillInk(c, '#e6cb8e', 5);
+            c.save(); polyPath(c, Z.sandpit); c.clip();
+            for (let i = 0; i < 60; i++) {
+                c.beginPath(); c.ellipse(rng() * 520 * S, -rng() * 260 * S, 30 + rng() * 80, 14 + rng() * 30, rng() * 3, 0, Math.PI * 2);
+                c.fillStyle = rng() < .5 ? 'rgba(190,150,90,.25)' : 'rgba(255,245,215,.25)'; c.fill();
+            }
+            for (let i = 0; i < 900; i++) { c.fillStyle = rng() < .5 ? 'rgba(140,105,60,.4)' : 'rgba(255,255,255,.4)'; c.fillRect(rng() * 520 * S, -rng() * 260 * S, 3, 3); }
+            c.restore();
+            pathStroke(Z.pathW + 8, INK, Z.path2);
+            pathStroke(Z.pathW, '#c49a63', Z.path2);
+            SAND_PILES.forEach(pl => {
+                const dirt = pl.kind === 'dirt';
+                c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(pl.x + pl.r * .25, pl.y + pl.r * .3, pl.r * 1.05, pl.r * .9, 0, 0, Math.PI * 2); c.fill();
+                c.beginPath(); c.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2); fillInk(c, dirt ? '#8a6440' : '#f0d9a0', 4);
+                c.beginPath(); c.arc(pl.x, pl.y, pl.r * .62, 0, Math.PI * 2); c.fillStyle = dirt ? '#9e7650' : '#f7e6ba'; c.fill();
+                c.beginPath(); c.arc(pl.x - pl.r * .2, pl.y - pl.r * .25, pl.r * .28, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.3)'; c.fill();
+                for (let k = 0; k < 10; k++) {
+                    const a = rng() * 6.28, d = rng() * pl.r * .85;
+                    c.fillStyle = dirt ? 'rgba(60,40,20,.6)' : 'rgba(170,130,70,.5)';
+                    c.beginPath(); c.arc(pl.x + Math.cos(a) * d, pl.y + Math.sin(a) * d, dirt ? 3 : 2, 0, Math.PI * 2); c.fill();
+                }
+            });
+            // a parked excavator
+            (function (r) {
+                c.save(); c.translate(r.x + r.w / 2, r.y + r.h / 2);
+                c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(-r.w / 2 + 8, -r.h / 2 + 8, r.w, r.h);
+                rrect(c, -r.w / 2, -r.h / 2, r.w, 14, 5); fillInk(c, '#333', 3);
+                rrect(c, -r.w / 2, r.h / 2 - 14, r.w, 14, 5); fillInk(c, '#333', 3);
+                rrect(c, -r.w / 2 + 10, -r.h / 2 + 10, r.w - 20, r.h - 20, 8); fillInk(c, '#f5b700', 4);
+                rrect(c, -r.w / 2 + 18, -r.h / 2 + 18, 36, 30, 5); fillInk(c, '#9fd3ff', 3);
+                c.beginPath(); c.moveTo(r.w / 2 - 20, 0); c.lineTo(r.w / 2 + 70, -10); c.lineWidth = 16; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke();
+                c.lineWidth = 10; c.strokeStyle = '#f5b700'; c.stroke();
+                rrect(c, r.w / 2 + 62, -30, 26, 40, 5); fillInk(c, '#666', 3);
+                c.restore();
+            })(excavator);
+            label(c, 'Sandtaget', 250 * S, -238 * S, 40, '#ffd400');
 
             // paddock ground
             const pd = Z.paddock;
@@ -1215,7 +1373,7 @@
 
             // grass tufts and flowers
             for (let i = 0; i < 1400; i++) {
-                const x = rng() * W, y = rng() * H;
+                const x = WX0 + rng() * (W - WX0), y = WY0 + rng() * (H - WY0);
                 const s = surfaceAt(x, y);
                 if (s !== 'grass' && s !== 'paddock') continue;
                 if (rng() < .1 && s === 'grass') {
@@ -1505,6 +1663,16 @@
             })({ x: dk.x, y: dk.y }, { x: dk.x, y: dk.y + dk.h });
 
             drawBigBush(c, bigBush);
+            ROCKS.forEach(r => {
+                const rg = mulberry32(r.seed);
+                c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(r.x + r.r * .3, r.y + r.r * .35, r.r, r.r * .85, 0, 0, Math.PI * 2); c.fill();
+                c.beginPath();
+                for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, d = r.r * (.8 + rg() * .3); k ? c.lineTo(r.x + Math.cos(a) * d, r.y + Math.sin(a) * d) : c.moveTo(r.x + d, r.y); }
+                c.closePath(); fillInk(c, '#9ba1a6', 3.5);
+                c.beginPath(); c.ellipse(r.x - r.r * .25, r.y - r.r * .3, r.r * .4, r.r * .28, -.4, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.3)'; c.fill();
+                if (rg() < .6) { c.beginPath(); c.arc(r.x + r.r * .3, r.y + r.r * .1, r.r * .3, 0, Math.PI * 2); c.fillStyle = 'rgba(110,160,70,.7)'; c.fill(); }
+            });
+            FOREST_BUSHES.forEach(b => { blobShape(c, b.x, b.y, b.r, [[0, 0, 1], [-.55, -.35, .65], [.5, -.3, .6], [0, .5, .6]], '#3c8f32', 4); c.beginPath(); c.arc(b.x - b.r * .3, b.y - b.r * .35, b.r * .3, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.18)'; c.fill(); });
             trees.forEach(t => drawTree(c, t));
 
             label(c, 'Verkstaden', Z.workshop.x + Z.workshop.w / 2, Z.workshop.y + Z.workshop.h / 2, 46, '#ffd400');
@@ -1683,8 +1851,8 @@
                     if (-vn > best) { best = -vn; bestObs = o; }
                 }
             }
-            if (e.x < r) { e.x = r; e.vx = Math.abs(e.vx) * rest; }
-            if (e.y < r) { e.y = r; e.vy = Math.abs(e.vy) * rest; }
+            if (e.x < WX0 + r) { e.x = WX0 + r; e.vx = Math.abs(e.vx) * rest; }
+            if (e.y < WY0 + r) { e.y = WY0 + r; e.vy = Math.abs(e.vy) * rest; }
             if (e.x > W - r) { e.x = W - r; e.vx = -Math.abs(e.vx) * rest; }
             if (e.y > H - r) { e.y = H - r; e.vy = -Math.abs(e.vy) * rest; }
             return { hit: best, obs: bestObs };
@@ -1920,7 +2088,7 @@
             document.getElementById('start').classList.add('hidden');
             pop(bike.x, bike.y - 50, 'KÖR, JACK! 🏍️', '#ffd400', 44);
             confetti(bike.x, bike.y, 60);
-            setTimeout(() => { if (hasOffer() && !activeQuest()) pop(player().x, player().y - 40, 'Mamma vill prata med dig! 💬', '#fff', 30); }, 1800);
+            setTimeout(() => { if (hasOffer() && !activeQuest()) pop(player().x, player().y - 40, 'Evelina vill prata med dig! 💬', '#fff', 30); }, 1800);
         }
 
         function resetGame() {
@@ -2174,7 +2342,7 @@
                     filip.soppa = 16; filip.soppaSaid = false;
                 }
             }
-            if (control && keys.down && !air) f -= (f > 10 ? BRAKE : REV) * dt;
+            if (control && keys.down && !air) f -= (f > 10 ? BRAKE : fuel > 0 ? REV : 0) * dt;
             const coasting = !gas && !(control && keys.down);
             if (air) f *= Math.exp(-.15 * dt);
             else {
@@ -2189,6 +2357,19 @@
             bike.x += bike.vx * dt;
             bike.y += bike.vy * dt;
 
+            // the piles in the sandpit work as ramps
+            bike.rampCD = Math.max(0, (bike.rampCD || 0) - dt);
+            if (!air && riding && f > 150 && bike.rampCD <= 0) {
+                const fx = bike.x + dirx * bike.r, fy = bike.y + diry * bike.r;
+                const pile = SAND_PILES.find(pl => Math.hypot(fx - pl.x, fy - pl.y) < pl.r * .95);
+                if (pile) {
+                    bike.z = .5; bike.vz = 250 + Math.min(270, f * .5) + jumpBoost * .6;
+                    bike.cleared = new Set([pile.obs]); bike.jumpFrom = { x: bike.x, y: bike.y }; bike.rampCD = .6;
+                    puff(pile.x, pile.y, pile.kind === 'dirt' ? '#8a6440' : '#ecd9a4', 10, 160, 8);
+                    tone(300, .15, 'triangle', .07, 600);
+                    if (Math.random() < .5) pop(bike.x, bike.y - 50, pick(['WIIIII!', 'HOPPLA!', 'SANDHOPP! 🏜️', 'LUFTFÄRD!']), '#ffd400', 28);
+                }
+            }
             bike.over = null;
             const res = collide(bike, bike.r, .35, 'bike');
             if (air) {
@@ -2918,7 +3099,7 @@
         const INTRO = {
             berries: ['Tårtan behöver hallon! Gå till bärlandet, öster om huset bortom flaggstången, och plocka 10 hallon.',
                       'Man måste gå när man plockar bär – hoppa av crossen med E. Lägg sedan hallonen på bordet här på altanen!',
-                      'Pappa Filip hjälper dig... om han inte äter upp alla bär själv. 🙄'],
+                      'Filip hjälper dig... om han inte äter upp alla bär själv. 🙄'],
             eggs:    ['Hönsen har värpt ägg lite överallt på gården.',
                       'Samla 6 ägg till fots och lämna dem i hönsgården framför hönshuset.', 'Och kör INTE över dem med crossen! 🍳'],
             horses:  ['Piff och Puff ser hungriga ut.', 'Gå ner till hagen – höbalarna ligger vid stallet längst ner till vänster i hagen.',
@@ -2926,23 +3107,23 @@
             hens:    ['Åh nej... Leah har släppt ut hönsen igen! 🙈', 'Fem hönor springer runt på gården.',
                       'Jaga tillbaka dem till hönsgården framför hönshuset – kom bakifrån så springer de åt rätt håll!',
                       'Eller spring ikapp en höna, så kan du bära in den! 🐔',
-                      'Pappa Filip försöker hjälpa till också... men ja, du får se. 😅'],
+                      'Filip försöker hjälpa till också... men ja, du får se. 😅'],
             parts:   ['Det ligger 5 reservdelar till din cross utspridda på gården – på åkern, i hagen och vid skogen.',
                       'Hitta alla och lämna dem vid verkstaden, så får crossen en större tank och mer fart! 🔧'],
             lap:     ['Dags för ett riktigt crossvarv! 🏁', 'Starten är vid verkstaden. Kör genom alla flaggor i ordning.',
                       'Klarar du det på under ' + LAP_TARGET + ' sekunder? Jag har fyllt tanken åt dig!'],
-            football:['Leah säger att du inte kan göra 3 mål på 90 sekunder... ⚽', 'Och pappa Filip står i mål! Visa dem! Bollen ligger vid fotbollsmålet borta vid vägen.',
+            football:['Leah säger att du inte kan göra 3 mål på 90 sekunder... ⚽', 'Och Filip står i mål! Visa dem! Bollen ligger vid fotbollsmålet borta vid vägen.',
                       'Klockan startar NU!'],
             babysit: ['Hjälp! Var är Olle?! 😱', 'Han smet iväg medan jag pratade med dig – han kan vara var som helst på gården!',
                       'Hitta honom och bär hem honom till mig här på altanen.', 'Du måste gå – man kan inte bära Olle på crossen! 👶'],
             race:    ['Leah vill tävla mot dig i parkour! 🤸‍♀️', 'Banan går över häcken, jättebusken, skottkärran, trampolinen och två gånger över hagstaketet.',
                       'Möt henne vid startflaggan vid flaggstången. Ingen cross – du måste springa!', 'Hoppa med Space över staket och buskar. Spring genom flaggorna i ordning och kom först i mål!'],
-            stuff:   ['Pappa Filip har tappat bort sina grejer igen... 🙄', 'Hans keps, hans glasögon och hans kaffekopp.',
+            stuff:   ['Filip har tappat bort sina grejer igen... 🙄', 'Hans keps, hans glasögon och hans kaffekopp.',
                       'Jag såg kepsen i hästhagen, och kaffekoppen står nog vid traktorn.', 'Glasögonen? Han letade efter en boll i jättebusken... Hoppa in i busken med Space! 👓'],
             jumps:   ['Dags för en hopptävling på crossen! 🏍️💨', 'Tryck Space när du kör för att hoppa. Ju fortare du kör, desto längre hoppar du!',
                       'Hoppa över ' + JUMP_TARGET + ' hinder – staket, häckar, jättebusken, skottkärran... Jag har fyllt tanken åt dig!'],
             pancakes:['Vi gör Nutellaplättar! 🥞', 'Jag behöver ägg från hönshuset, mjölk från verkstaden och Nutellan – Leah gömde den i fotbollsmålet!',
-                      'Kom med allt till mig, så steker jag. Sen bär du plättarna till Leah vid trampolinen.', 'Och akta dig för pappa Filip... han ÄLSKAR plättar. 😅'],
+                      'Kom med allt till mig, så steker jag. Sen bär du plättarna till Leah vid trampolinen.', 'Och akta dig för Filip... han ÄLSKAR plättar. 😅'],
             dung:    ['Piff och Puff har bajsat i hela hagen... 💩', 'Mocka! Plocka upp ' + DUNG_TARGET + ' högar och töm dem på gödselstacken utanför hagen, väster om staketet.',
                       'Du orkar bära 3 högar åt gången. Och skynda dig – hästarna gör nya hela tiden! 😂'],
             cake:    ['Tårtan är klar! 🎂 Den står i kylen i verkstaden.',
@@ -2991,7 +3172,7 @@
         const elDlgNext = document.getElementById('dlgNext');
         // options: [{ label, fn }] shown with number keys on the last line
         const elDlgFace = document.querySelector('#dialog .face'), elDlgWho = document.querySelector('#dialog .who');
-        const SPEAKERS = { evelina: ['Mamma Evelina', 'evelina', '#2bb3a3'], leah: ['Leah', 'leah', '#ff5fa2'], garage: ['Verkstaden 🔧 – mekaniker Filip', 'filip', '#ff7a1a'] };
+        const SPEAKERS = { evelina: ['Evelina', 'evelina', '#2bb3a3'], leah: ['Leah', 'leah', '#ff5fa2'], garage: ['Verkstaden 🔧 – mekaniker Filip', 'filip', '#ff7a1a'] };
         function openDialog(lines, cb, options, speaker) {
             dialog = { lines, i: 0, cb, options: options || null };
             const sp = SPEAKERS[speaker || 'evelina'];
@@ -3007,15 +3188,20 @@
             const opts = dialog.i === dialog.lines.length - 1 ? dialog.options : null;
             elDlgMenu.innerHTML = opts ? opts.map((o, i) =>
                 '<div class="opt" data-i="' + (i + 1) + '"><span class="num">' + (i + 1) + '</span><span>' + o.label + '</span></div>').join('') : '';
-            elDlgNext.textContent = touchMode ? (opts ? 'Tryck på ett val ☝️' : 'Tryck för att fortsätta ▶')
+            elDlg.classList.toggle('hasmenu', !!opts);
+            elDlgNext.textContent = touchMode ? (opts ? 'Tryck på ett val ☝️ · ✕ stänger' : 'Tryck för att fortsätta ▶')
                 : opts ? 'Tryck 1–' + opts.length + ' för att välja · E = stäng' : 'E / Space ▶';
         }
         elDlgMenu.addEventListener('click', e => {
             const o = e.target.closest('.opt');
             if (o) chooseOption(+o.dataset.i);
         });
+        document.getElementById('dlgX').addEventListener('click', e => {
+            e.stopPropagation();
+            if (dialog) { closeDialog(); tone(500, .06, 'triangle', .07, 400); }
+        });
         elDlg.addEventListener('click', e => {
-            if (!dialog || e.target.closest('.opt')) return;
+            if (!dialog || e.target.closest('.opt') || e.target.closest('.x')) return;
             const last = dialog.i === dialog.lines.length - 1;
             if (!(last && dialog.options)) advanceDialog();
         });
@@ -3363,7 +3549,7 @@
                 case 'babysit': return olle.carried ? ['Bra, du har honom! Gå tillbaka till mamma på altanen nu. 👶'] : ['Följ pilen – Olle är där den pekar!', 'Gå fram till honom (till fots!) så lyfter du upp honom, och bär hem honom till mamma.'];
                 case 'race': return ['Gå till startflaggan vid flaggstången så startar vi.', 'Tryck Space precis INNAN häcken, busken, skottkärran och staketen.', 'På trampolinen studsar du av dig själv. Och du får springa runt busken om du vill! 😜'];
                 case 'stuff': return ['Kepsen ligger i hagen och kaffekoppen vid traktorn bredvid verkstaden.', q.items.some(it => it.bush && !it.taken) ? 'Glasögonen ligger mitt i jättebusken – spring mot busken och tryck Space vid kanten så hoppar du in!' : 'Glasögonen har du ju koll på!', 'Ge allt till pappa när du hittat det.'];
-                case 'jumps': return ['Kör FORT rakt mot ett staket, en häck eller jättebusken och tryck Space strax innan.', 'De gröna ringarna med HOPP! visar bra ställen. Skottkärran är lätt!', 'Fjädringen i verkstaden gör att du hoppar längre! 🦘'];
+                case 'jumps': return ['Kör FORT rakt mot ett staket, en häck eller jättebusken och tryck Space strax innan.', 'De gröna ringarna med HOPP! visar bra ställen. Skottkärran är lätt!', 'Fjädringen i verkstaden gör att du hoppar längre! 🦘', 'Psst! I sandtaget norr om verkstaden finns massor av sand- och jordhögar – kör fort rakt på dem så flyger du! Perfekt för hopptävlingen! 🏜️'];
                 case 'pancakes': return q.stage === 'collect' ? ['Ägget ligger vid hönshuset, mjölken vid verkstaden och Nutellan i fotbollsmålet – jag gömde den. 😇', 'Ge allt till mamma på altanen!']
                     : q.stage === 'deliver' ? ['Spring till mig vid trampolinen! Akta dig för pappa – spring en omväg runt honom!'] : ['Hämta plättarna på altanbordet och spring hit till mig vid trampolinen!'];
                 case 'dung': return ['Plocka 3 högar i taget – sen är skyffeln full.', 'Gödselstacken ligger utanför hagen på västra sidan. Hoppa över staketet med Space eller gå runt genom grinden.', 'Du har mockat ' + q.dumped + ' av ' + (q.target || DUNG_TARGET) + '.'];
@@ -3393,7 +3579,7 @@
                 return openDialog([pick(['Hej Jack! 😜', 'Vad vill du?! Jag gör parkour! 🤸‍♀️', 'Behöver du hjälp, lillebror... nej storebror? 😂']),
                     hasOffer() ? 'Gå till mamma på altanen så får du ett uppdrag!' : 'Du har ju redan ett uppdrag!',
                     boltsLeft() > 0 ? 'Psst! Du har ' + boltsLeft() + ' 🔩 – kör till verkstaden och tryck G för att bygga ut crossen! 🔧'
-                                    : pick(['Testa att hoppa över häcken med crossen! Space!', 'Har du kört trähusbilen? Den går SÅ sakta! 🐌', 'Tryck T så ser du dina rekord! 🏆'])], null, null, 'leah');
+                                    : pick(['Har du varit i sandtaget norr om verkstaden? Kör fort på sandhögarna så flyger du! 🏜️', 'I skogen västerut ska det finnas älg... jag har aldrig sett den. 🫎', 'Testa att hoppa över häcken med crossen! Space!', 'Har du kört trähusbilen? Den går SÅ sakta! 🐌', 'Tryck T så ser du dina rekord! 🏆'])], null, null, 'leah');
             }
             const opts = [{ label: '👍 Tack Leah!', fn: null }];
             if (EASY[id] && !Q[id].easy) opts.push({ label: '😅 Kan du göra det lite lättare?', fn: () => makeEasy(id) });
@@ -4195,6 +4381,108 @@
             else if (b.olleT > 0 && !olle.lost && olle.sleep <= 0) drawBalloonAt(olle.x + 6, olle.y - 8, 34 + Math.sin(time * 2) * 3, b.col, Math.min(1, b.olleT));
         }
 
+        // =====================================================================
+        //  Forest life: berries and mushrooms to pick, and a shy moose
+        // =====================================================================
+        const FOREST_PICK = {
+            blueberry: 'Blåbär! 😋', lingon: 'Lingon! Surt men gott 😝', chanterelle: 'Kantarell! Farmor blir glad 🍄',
+            porcini: 'Karl-Johan! Kungen av svampar 👑🍄', flyagaric: 'Flugsvamp! Giftig – låt den stå! ☠️',
+        };
+        const moose = { on: false, t: 0, age: 0, x: 0, y: 0, a: 0, phase: 0, next: rand(45, 120), said: false };
+        function spawnMoose() {
+            const pl = player();
+            for (let k = 0; k < 24; k++) {
+                const ang = rand(0, Math.PI * 2), d = rand(280, 480);
+                const x = pl.x + Math.cos(ang) * d, y = pl.y + Math.sin(ang) * d;
+                if (x > -15 * S || x < WX0 + 80 || y < WY0 + 80 || y > H - 90 || blockedAt(x, y, 34, 'horse')) continue;
+                Object.assign(moose, { on: true, x, y, a: ang + Math.PI / 2 * (Math.random() < .5 ? 1 : -1), t: rand(4, 6), age: 0, said: false });
+                return true;
+            }
+            return false;
+        }
+        function updateForest(dt) {
+            const onFoot = !riding && !inVan;
+            FOREST_ITEMS.forEach(it => {
+                it.warn = Math.max(0, it.warn - dt);
+                if (it.gone > 0) { it.gone -= dt; return; }
+                if (!onFoot || jack.z > 10 || Math.hypot(jack.x - it.x, jack.y - it.y) > 28) return;
+                if (it.type === 'flyagaric') {
+                    if (it.warn <= 0) { it.warn = 8; pop(it.x, it.y - 30, FOREST_PICK.flyagaric, '#ff6b6b', 22); }
+                    return;
+                }
+                it.gone = 90;
+                pop(it.x, it.y - 30, FOREST_PICK[it.type], '#fff', 22);
+                tone(it.type === 'blueberry' || it.type === 'lingon' ? 1100 : 700, .08, 'triangle', .08, 1400);
+                puff(it.x, it.y, it.type === 'blueberry' ? '#3b5bdb' : it.type === 'lingon' ? '#e03131' : '#f5a623', 5, 70, 4);
+            });
+            const m = moose;
+            if (m.on) {
+                m.t -= dt; m.age += dt; m.phase += dt * 5;
+                m.x += Math.cos(m.a) * 38 * dt; m.y += Math.sin(m.a) * 38 * dt;
+                if (!m.said && m.age > .7) {
+                    m.said = true;
+                    const pl = player();
+                    pop(pl.x, pl.y - 70, pick(['WOW! En ÄLG! 🫎', 'Kolla där! En älg!! 🫎', 'Skogens konung! 🫎', 'Shhh... en älg! 🫎']), '#fff', 28);
+                    tone(95, .8, 'sawtooth', .045, 70); tone(80, .6, 'triangle', .05, 60, .25);
+                }
+                if (m.t <= 0) m.on = false;
+            } else if (started && !dialog) {
+                m.next -= dt;
+                if (m.next <= 0) {
+                    // only now and then, and only when Jack is in or near the forest
+                    if (player().x < 40 * S && Math.random() < .6 && spawnMoose()) m.next = rand(80, 180);
+                    else m.next = rand(10, 25);
+                }
+            }
+        }
+        function drawForestItems() {
+            const c = ctx;
+            FOREST_ITEMS.forEach(it => {
+                if (it.gone > 0) return;
+                if (Math.abs(it.x - cam.x) > 1400 || Math.abs(it.y - cam.y) > 1400) return;
+                c.save(); c.translate(it.x, it.y); c.rotate(it.rot);
+                if (it.type === 'blueberry' || it.type === 'lingon') {
+                    blobShape(c, 0, 0, 13, [[0, 0, 1], [-.6, -.3, .6], [.55, -.35, .6], [0, .55, .6]], it.type === 'blueberry' ? '#4f8f3a' : '#3f7f3a', 2.5);
+                    [[-5, -3], [4, -5], [6, 4], [-3, 5], [0, 0]].forEach(([x, y]) => {
+                        c.beginPath(); c.arc(x, y, 2.8, 0, Math.PI * 2); c.fillStyle = it.type === 'blueberry' ? '#2f3fa8' : '#d62828'; c.fill();
+                        c.beginPath(); c.arc(x - .8, y - .8, .9, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.6)'; c.fill();
+                    });
+                } else if (it.type === 'chanterelle') {
+                    [[-4, 0], [4, 2], [0, -4]].forEach(([x, y]) => { c.beginPath(); c.ellipse(x, y, 5, 4, 0, 0, Math.PI * 2); fillInk(c, '#f5a623', 1.8); c.beginPath(); c.arc(x, y, 1.6, 0, Math.PI * 2); c.fillStyle = '#c47a10'; c.fill(); });
+                } else if (it.type === 'porcini') {
+                    c.beginPath(); c.arc(0, 0, 8, 0, Math.PI * 2); fillInk(c, '#8b5a2b', 2.2);
+                    c.beginPath(); c.arc(-2, -2, 3, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.25)'; c.fill();
+                } else {
+                    c.beginPath(); c.arc(0, 0, 8.5, 0, Math.PI * 2); fillInk(c, '#e03131', 2.2);
+                    [[-3, -3], [3, -2], [0, 3], [-4, 3], [4, 4]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 1.4, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); });
+                }
+                c.restore();
+            });
+        }
+        function drawMoose() {
+            const m = moose;
+            if (!m.on) return;
+            const c = ctx, al = clamp(Math.min(m.age / .8, m.t / .8), 0, 1);
+            c.save(); c.globalAlpha = al;
+            c.fillStyle = 'rgba(0,0,0,.2)'; ellipse(c, m.x + 8, m.y + 10, 48, 26); c.fill();
+            c.translate(m.x, m.y); c.rotate(m.a); c.scale(1.8, 1.8);
+            const st = Math.sin(m.phase) * 5;
+            [[14 + st, -8], [14 - st, 8], [-15 - st, -8], [-15 + st, 8]].forEach(([x, y]) => { ellipse(c, x, y, 4, 3); fillInk(c, '#2a1a10', 1.5); });
+            ellipse(c, -3, 0, 22, 11); fillInk(c, '#5a3b22', 2.5);
+            ellipse(c, 8, 0, 10, 10); fillInk(c, '#4a2f1a', 2);
+            c.beginPath(); c.ellipse(24, 0, 9, 5.5, 0, 0, Math.PI * 2); fillInk(c, '#5f4026', 2);
+            c.beginPath(); c.ellipse(31, 0, 4.5, 4, 0, 0, Math.PI * 2); fillInk(c, '#6e4b2e', 1.5);
+            [-1, 1].forEach(sd => {
+                c.beginPath(); c.ellipse(18, sd * 6.5, 3, 1.6, sd * .6, 0, Math.PI * 2); fillInk(c, '#4a2f1a', 1.2);
+                // big palmate antlers
+                c.beginPath(); c.moveTo(21, sd * 3);
+                c.quadraticCurveTo(17, sd * 11, 12, sd * 17); c.lineTo(14, sd * 21); c.lineTo(17, sd * 17.5); c.lineTo(19, sd * 22);
+                c.lineTo(22, sd * 18); c.lineTo(25, sd * 21.5); c.lineTo(26, sd * 16); c.quadraticCurveTo(25, sd * 9, 23, sd * 3); c.closePath();
+                fillInk(c, '#eadfc4', 1.5);
+            });
+            c.restore();
+        }
+
         function updateOlle(dt) {
             const o = olle;
             o.say = Math.max(0, o.say - dt);
@@ -4302,7 +4590,7 @@
         }
 
 
-        // ---------- Pappa Filip: shirtless, cap, giant nose – "helps" with some quests ----------
+        // ---------- Filip: shirtless, cap, giant nose – "helps" with some quests ----------
         const filip = {
             x: 470 * S, y: 330 * S, vx: 0, vy: 0, a: 0, r: 15, phase: 0, speed: 0,
             mode: 'wander', tx: null, ty: null, timer: 0, say: 0, fall: 0, eat: 0, saveCD: 0,
@@ -4321,6 +4609,42 @@
         };
         // pappaskämt: [setup, punchline]
         const DAD_JOKES = [
+            ['Vad heter den snabbaste hönan?', 'Eggspress! 🐔💨'],
+            ['Vad kallar man en musikalisk katt?', 'Meow-zart! 🐈‍⬛🎻'],
+            ['Varför flöt mobilen när jag tappade den i sjön?', 'Den hade ju ett SIM-kort! 📱'],
+            ['Vet du varför citronen är gul?', 'Det vet inte citronen heller – därför är den så sur! 🍋'],
+            ['Vad gör man om man har massor av garn och det är kallt ute?', 'Sticker utomlands! 🧶'],
+            ['Vad heter Sveriges tröttaste man?', 'Gäsper! 🥱'],
+            ['Vad heter elektrikernas pensionärsklubb?', 'Gamla stötar! ⚡'],
+            ['Två tjuvar stal en årskalender...', '...de fick sex månader var! 📅'],
+            ['Vill du ha kvitto, Jack?', 'Nej tack, det kvittar! 🧾'],
+            ['Jag har ont i min vad!', 'Ont i vad? ...I VADEN ju! 🦵'],
+            ['Jobbar din pappa på Marabou?', 'JAPP! 🍫'],
+            ['Vad är det där för nåt?', 'En såg. – Jaha, jag såg det! 🪚'],
+            ['Varför kan man inte sätta astronauter i fängelse?', 'De har ju rymd-dräkt! 🚀'],
+            ['Vad sa ena björken till den andra? Do you löv me?', 'NÄVER! 🌳'],
+            ['Kan du spela gitarr, Jack?', 'Ja, det stämmer! 🎸'],
+            ['Elektrikern är sen...', '...kunderna väntar i SPÄNNING! ⚡'],
+            ['Varför har du staplat gamla TV-apparater runt huset?', 'Jag vill bo lite mer avskärmat! 📺'],
+            ['Vilket blåmärke på benet! Hur fick du det?', 'Jag slog vad! 🦵'],
+            ['Vem går omkring och arresterar isbjörnar?', 'Pol-isen! 🐻‍❄️🚓'],
+            ['Varför är fotbollsspelare bra barnvakter?', 'De vet hur man passar! ⚽👶'],
+            ['Elektrikern såg så trött ut idag. Var det de nya lamporna?', 'Ja, han LED! 💡'],
+            ['Varför flyger fåglarna söderut på vintern?', 'Det är för långt att gå! 🐦'],
+            ['Vad kallas den som skriker dumma saker?', 'En megafån! 📢'],
+            ['Vet du vilket som är det längsta ordet?', 'SMILA – det är en MIL mellan första och sista bokstaven! 😁'],
+            ['Har du sett den nya rökmaskinen?', 'Nej, den har jag inte sett röken av! 💨'],
+            ['Vilket djur går sämst i djungeln?', 'GO-rillan! 🦍'],
+            ['Bagare har det så bra tillsammans...', '...de har ett riktigt fint BRÖD-raskap! 🍞'],
+            ['Vad kallar man en hund som kan trolla?', 'En labrakadabrador! 🐕🪄'],
+            ['Vad säger Snövit till dvärgarna på morgonen?', 'Seven-up! 🥤'],
+            ['Vilket land är vackrast?', 'FIN-land! 🇫🇮'],
+            ['I vilket land ser man bäst?', 'SER-bien! 👀'],
+            ['Vilken hund är bäst på pengar?', 'TAXEN! 🐕💰'],
+            ['Hur vet man att man kör en spansk bil?', 'Växelspaken Emanuel! 🚗'],
+            ['Vilken ryss hade namnsdag i förrgår... nej, igår?', 'IGOR! 😂'],
+            ['Vad kallas Finlands sämsta boxare?', 'Ranta Runtiringen! 🥊'],
+            ['Det var en gång en ko som betade på en äng...', '...det var kon som var på ängen! 🐄'],
             ['Vad sa nollan till åttan?', 'Snyggt bälte! 😎'],
             ['Vad säger en pirat när han fyller år?', 'ÅÅÅRRR! 🏴‍☠️ Grattis Jack!'],
             ['Säg att du är hungrig, Jack!', 'Hej Hungrig, jag är Pappa! 😂'],
@@ -4373,6 +4697,7 @@
             ['Vad kallar man en cross som står helt still?', 'Parkerad! ...Den var faktiskt inte rolig. Men jag skrattar ändå! 🏍️'],
         ];
         const FILIP_CHATTER = [
+            'Jo, en pålkran förstår du...', 'Jag är inte höjdrädd, jag känner mig bara mer bekväm på marken.',
             'Fint väder idag!', 'Grattis på födelsedagen, Jack! 🎉', 'Har nån sett min tröja?', 'ATJOO! 🤧',
             'Har nån sett mina glasögon? ...Jaha, de sitter på mig.', 'Evelina! Var är kaffet? ☕',
             'Jag luktar tårta på tre kilometers håll! 👃🎂', 'Olle! Inte äta grus!', 'Jack, gasa inte i rabatten!',
@@ -4691,7 +5016,7 @@
         }
 
         // speech bubble that follows Filip (drawn on top of everything, facing the camera)
-        function drawFilipBubble() { drawBubble(filip, 'PAPPA FILIP', '#ff9f43'); }
+        function drawFilipBubble() { drawBubble(filip, 'FILIP', '#ff9f43'); }
         function drawBubble(who, name, nameCol, lift, leftward) {
             const b = who.bubble;
             if (!b) return;
@@ -4800,7 +5125,7 @@
 
         const GCAR_L = 46 * S, GCAR_W = 24 * S;
         const CAR_PARK = P(400, 128);
-        const CAR_ROUTE = [[548, -40], [562, 30], [538, 88], [470, 116], [400, 128]].map(p => P(p[0], p[1]));
+        const CAR_ROUTE = [[540, -300], [540, -10], [562, 30], [538, 88], [470, 116], [400, 128]].map(p => P(p[0], p[1]));
         const ARRIVE = [[350, 170], [296, 172], [254, 194], [218, 203], [218, 214], [218, 232], [194, 238]];
         const FARMOR_SEAT = { x: deckTable.x, y: deckTable.y - 22 };
         const RICKARD_SEAT = P(149, 318);
@@ -5398,7 +5723,7 @@
         let fieldT = 0;
         const MATS_YELL = ['AKTA MINA KOR!! 🐄', 'Hörru Jack! Akta mina kor!', 'Inte på åkern med crossen!', 'Mina kor blir nervösa! De ger sur mjölk nu! 🥛', 'AKTA MINA KOR, sa jag!', 'Jag ringer din pappa!'];
         const tractor2 = { x: -9999, y: -9999, a: 0, path: [], spd: 105, moving: false, phase: 0, on: false, wait: rand(45, 90), honk: 2, dirS: true, waved: false, smoke: 0 };
-        const TRACTOR_ROUTE = [[540, -90], [655, 300], [705, 430], [780, 590]];
+        const TRACTOR_ROUTE = [[540, -300], [540, 0], [655, 300], [705, 430], [780, 590]];
 
         function moo(vol) {
             if (!ac || muted) return;
@@ -5496,7 +5821,7 @@
                 filip.roadCD = 14;
                 const line = 'Akta Mats kor om du ska köra på åkern! 🐄';
                 if (dist(filip, bike) < 650) { filip.say = 0; filip.joke = null; filipSay(line, undefined, 3.6); }
-                else pop(bike.x, bike.y - 70, 'PAPPA (långt bort): ' + line, '#ffd400', 24);
+                else pop(bike.x, bike.y - 70, 'FILIP (långt bort): ' + line, '#ffd400', 24);
             }
             filip.wasNearRoad = nearRoad;
 
@@ -6074,7 +6399,7 @@
         const cam = { x: START.x, y: START.y };
         const view = { blend: 0, rot: 0, zoom: 1, tiltCss: '' };
         let resetStick = () => {};
-        const MM_W = 170, MM_H = Math.round(170 * H / W);
+        const MM_W = 170, MM_H = Math.round(170 * (H - WY0) / (W - WX0));
         const miniBase = document.createElement('canvas');
         const CANVAS_SCALE = 1.6; // must match the 160vw/160vh in the CSS
 
@@ -6527,7 +6852,8 @@
             const c = mmCtx;
             c.setTransform(dpr, 0, 0, dpr, 0, 0);
             c.drawImage(miniBase, 0, 0, MM_W, MM_H);
-            const sx = MM_W / W, sy = MM_H / H;
+            const sx = MM_W / (W - WX0), sy = MM_H / (H - WY0);
+            c.translate(-WX0 * sx, -WY0 * sy);
             if (view.blend < .5) {
                 const vw = innerWidth / view.zoom, vh = innerHeight / view.zoom;
                 c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.5;
@@ -6549,7 +6875,7 @@
                 c.fillStyle = '#8f969e'; c.fillRect(-GCAR_L * sx / 2, -GCAR_W * sy / 2, GCAR_L * sx, GCAR_W * sy);
                 c.restore();
                 [[farmor, '#e0452b'], [rickard, '#3f6fb5']].forEach(([e, col]) => {
-                    if (e.x < 0) return;
+                    if (e.x < -9000) return;
                     c.fillStyle = col; c.beginPath(); c.arc(e.x * sx, e.y * sy, 3, 0, Math.PI * 2); c.fill();
                 });
             }
@@ -6603,7 +6929,7 @@
                 else if (nearGarage() && boltsLeft() > 0) hint = 'Tryck G (🔧) – du har ' + boltsLeft() + ' 🔩 att bygga ut crossen med!';
                 else if (nearGarage() && riding && fuel >= fuelMax) hint = 'Verkstaden: tryck G (🔧) för garaget';
                 else if (farmorFirst()) hint = 'Tryck E för att ta ' + (farmor.offer ? farmor.offer.item : 'en kaka') + ' av farmor';
-                else if (nearEvelina()) hint = 'Tryck E för att prata med mamma Evelina 💬';
+                else if (nearEvelina()) hint = 'Tryck E för att prata med Evelina 💬';
                 else if (nearPickup) hint = 'Hoppa av med E för att plocka upp! 🧺';
                 else if (aq === 'jumps' && riding) hint = 'Kör fort mot ett hinder och tryck Space för att hoppa! 🏍️';
                 else if (aq === 'race' && Q.race.stage === 'wait') hint = riding ? 'Hoppa av med E – Leah vill springa, inte köra!' : 'Gå till startflaggan vid flaggstången 🏁';
@@ -6616,8 +6942,8 @@
                 else if (!riding && jack.carrying) hint = 'Bär bensindunken till crossen ⛽';
                 else if (!riding && fuel <= 0) hint = 'Gå till verkstaden och hämta en bensindunk ⛽';
                 else if (guests.phase === 'parked' && !guests.greeted && !aq) hint = 'Farmor och Rickard har kommit! Gå och säg hej 👵🪗';
-                else if (!aq && hasOffer()) hint = riding ? 'Mamma Evelina väntar på altanen – hoppa av och prata med henne 💬'
-                                                         : 'Gå till mamma Evelina på altanen för nästa uppdrag 💬';
+                else if (!aq && hasOffer()) hint = riding ? 'Evelina väntar på altanen – hoppa av och prata med henne 💬'
+                                                         : 'Gå till Evelina på altanen för nästa uppdrag 💬';
             }
             if (touchMode) {
                 hint = hint.replace(/G \(🔧\)/g, '🔧').replace(/Space/g, 'HOPP');
@@ -6676,13 +7002,13 @@
             cam.x += (tx - cam.x) * follow;
             cam.y += (ty - cam.y) * follow;
             if (b < .01) {
-                cam.x = clamp(cam.x, vw / 2, Math.max(vw / 2, W - vw / 2));
-                cam.y = clamp(cam.y, vh / 2, Math.max(vh / 2, H - vh / 2));
+                cam.x = clamp(cam.x, WX0 + vw / 2, Math.max(WX0 + vw / 2, W - vw / 2));
+                cam.y = clamp(cam.y, WY0 + vh / 2, Math.max(WY0 + vh / 2, H - vh / 2));
             }
             const shx = shake ? rand(-shake, shake) : 0, shy = shake ? rand(-shake, shake) : 0;
 
             // 3D tilt of the whole canvas when on foot
-            const tilt = (b * 55).toFixed(1);
+            const tilt = (b * 27.5).toFixed(1); // half of the original 55° tilt
             const css = b > .001 ? 'perspective(' + Math.round(innerHeight * 1.05) + 'px) rotateX(' + tilt + 'deg)' : '';
             if (css !== view.tiltCss) { canvas.style.transform = css; view.tiltCss = css; }
 
@@ -6694,17 +7020,19 @@
             ctx.rotate(view.rot);
             ctx.translate(-cam.x + shx, -cam.y + shy);
 
-            ctx.drawImage(staticCanvas, 0, 0);
-            ctx.drawImage(tracksCanvas, 0, 0);
+            ctx.drawImage(staticCanvas, WX0, WY0);
+            ctx.drawImage(tracksCanvas, WX0, WY0);
             drawQuestGround();
             drawFlag();
             drawBall();
             drawPuddles();
+            drawForestItems();
             drawQuestItems();
             drawCakeGround();
             animals.forEach(an => { if (an.type !== 'horse') drawAnimal(an); });
             animals.forEach(an => { if (an.type === 'horse') drawAnimal(an); });
             drawCows();
+            drawMoose();
             drawOlle();
             drawEvelina();
             drawUmbrella(evelina, '#2bb3a3');
@@ -6763,6 +7091,7 @@
                 updateWeather(dt);
                 updateBalloon(dt);
                 updateSugar(dt);
+                updateForest(dt);
                 updateBall(dt);
                 if (started) updateQuests(dt);
             }
@@ -6853,7 +7182,7 @@
         (function buildCast() {
             const el = document.getElementById('cast');
             if (!el) return;
-            el.innerHTML = [['jack', 'Jack'], ['leah', 'Leah'], ['filip', 'Pappa Filip'], ['evelina', 'Mamma Evelina'], ['olle', 'Olle']]
+            el.innerHTML = [['jack', 'Jack'], ['leah', 'Leah'], ['filip', 'Filip'], ['evelina', 'Evelina'], ['olle', 'Olle']]
                 .map(([k, n]) => '<figure><div class="pic">' + PORTRAITS[k] + '</div>' + n + '</figure>').join('');
             const face = document.querySelector('#dialog .face');
             if (face) face.innerHTML = PORTRAITS.evelina;
