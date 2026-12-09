@@ -1700,6 +1700,61 @@
                 engOsc.start(); engOsc2.start();
             } catch (e) { ac = null; }
             loadAnimalSounds();
+            loadFlagSound();
+        }
+
+        // ---- the flag song: plays when Jack stands by the flagpole for more than a second ----
+        const flagSnd = { buf: null, el: null, src: null, gain: null, playing: false, done: false, t: 0 };
+        function loadFlagSound() {
+            const url = 'sounds/flagga.m4a';
+            const fallback = () => { flagSnd.el = new Audio(url); flagSnd.el.preload = 'auto'; };
+            if (!ac || !window.fetch) { fallback(); return; }
+            fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+                .then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej)))
+                .then(buf => { flagSnd.buf = buf; })
+                .catch(fallback);
+        }
+        function startFlagSong() {
+            const f = flagSnd;
+            const ended = () => { if (f.playing) { f.playing = false; f.done = true; } };
+            if (ac && f.buf) {
+                f.src = ac.createBufferSource(); f.gain = ac.createGain();
+                f.src.buffer = f.buf; f.gain.gain.value = .9;
+                f.src.connect(f.gain); f.gain.connect(ac.destination);
+                f.src.onended = ended;
+                f.src.start();
+            } else if (f.el) {
+                f.el.currentTime = 0; f.el.volume = .9; f.el.onended = ended;
+                const pr = f.el.play(); if (pr && pr.catch) pr.catch(() => { f.playing = false; });
+            } else return false;
+            f.playing = true;
+            return true;
+        }
+        function stopFlagSong() {
+            const f = flagSnd;
+            if (!f.playing) return;
+            f.playing = false;
+            if (f.src && ac) {
+                const t = ac.currentTime, src = f.src;
+                f.gain.gain.setValueAtTime(f.gain.gain.value, t);
+                f.gain.gain.linearRampToValueAtTime(0, t + .8);
+                try { src.stop(t + .85); } catch (e) { /* already stopped */ }
+                f.src = null;
+            } else if (f.el) {
+                const el = f.el; let v = el.volume;
+                const iv = setInterval(() => { v -= .1; if (v <= 0) { el.pause(); clearInterval(iv); } else el.volume = v; }, 80);
+            }
+        }
+        function updateFlagSong(dt) {
+            const p = player();
+            const spd = inVan ? Math.abs(van.v) : riding ? Math.hypot(bike.vx, bike.vy) : jack.speed;
+            const near = started && dist(p, flagpole) < 120 && spd < 60 && Q.race.state !== 'active';
+            flagSnd.t = near ? flagSnd.t + dt : 0;
+            if (!near) flagSnd.done = false;
+            if (flagSnd.playing && (!near || muted)) stopFlagSong();
+            else if (!flagSnd.playing && !flagSnd.done && !muted && flagSnd.t > 1) {
+                if (startFlagSong()) pop(flagpole.x, flagpole.y - 90, '🎶 🇸🇪 🎶', '#fff', 36);
+            }
         }
 
         // ---- real animal recordings (sounds/*.m4a), with the beeps as a fallback ----
@@ -3538,7 +3593,7 @@
                     } else if (dist(jack, filip) < jack.r + filip.r + 10 && q.eatCD <= 0 && filip.fall <= 0) {
                         q.plates--; q.eatCD = 2.4; filip.eatPause = 2.2;
                         filip.say = 0;
-                        filipSay(pick(['MUMS! Bara en liten! 😋', 'Smakprov! 🥞', 'Mmm, Nutella! Den tar jag!', 'Pappa-skatt! 😁']));
+                        filipSay(pick(['MUMS! Bara en liten! 😋', 'Smakprov! 🥞', 'Mmm, Nutella! Den tar jag!', 'Pappa-skatt! 😁', 'Jag äter plättar som jag äter langos – med hela ansiktet! 🤤']));
                         puff(jack.x, jack.y, '#8a5a3a', 6, 90, 5);
                         if (q.plates <= 0) {
                             q.stage = 'cook'; q.t = 4;
@@ -3868,6 +3923,7 @@
             'Kan någon klia mig på ryggen?', 'Mamma säger att jag skämtar för mycket. Det är inget skämt!',
             'Vem behöver gym när man har höns att jaga? 💪', 'Jag har en känsla i näsan att det blir en bra dag! 👃',
             'Har nån sett min andra sko? ...Jaha, den sitter på foten.',
+            'Jag äter langos med hela ansiktet! 🤤', 'Jag äter langos med hela ansiktet!',
         ];
         // Filip slips into Danish now and then 🇩🇰
         const FILIP_DANISH = [
@@ -6120,6 +6176,7 @@
                 updateFilip(dt);
                 if (started) updateGuests(dt);
                 updateFarmLife(dt);
+                updateFlagSong(dt);
                 updateBall(dt);
                 if (started) updateQuests(dt);
             }
