@@ -764,6 +764,11 @@
         rectObs(sofa, { skip: ['walker'] });
         // Jack can jump up on the sofa (and bounce on it)
         rectObs(sofa, { only: ['walker'], jump: 1, kind: 'sofa' });
+        // the white table on the north side of the altan, with a white wooden sofa and two wooden chairs (fika!)
+        const FIKA_TABLE = R(158, 235, 184, 246), FIKA_SOFA = R(156, 224, 186, 230);
+        const FIKA_CHAIRS = [R(147, 237, 153, 245), R(189, 237, 195, 245)];
+        rectObs(FIKA_TABLE); rectObs(FIKA_SOFA);
+        FIKA_CHAIRS.forEach(r => rectObs(r, { skip: ['filip'], jump: 1, kind: 'thing' }));
         const SOFA_H = 16, sofaTop = { x: sofa.x - 11, y: sofa.y - 11, w: sofa.w + 22, h: sofa.h + 22 };
         const tires = [C(468, 62, 6), C(481, 64, 6), C(474, 72, 6)];
         tires.forEach(c => circObs(c, { bounce: .8, jump: 1, kind: 'thing' }));
@@ -1528,6 +1533,31 @@
             c.beginPath();
             c.arc(deckTable.x, deckTable.y, deckTable.r, 0, Math.PI * 2);
             fillInk(c, '#f6f1e6', 3);
+            // north side: white table, white wooden sofa along the railing and two wooden chairs
+            {
+                const ft = FIKA_TABLE, fs = FIKA_SOFA;
+                c.fillStyle = 'rgba(0,0,0,.16)';
+                c.fillRect(ft.x + 5, ft.y + 6, ft.w, ft.h); c.fillRect(fs.x + 4, fs.y + 5, fs.w, fs.h);
+                FIKA_CHAIRS.forEach(ch => c.fillRect(ch.x + 4, ch.y + 5, ch.w, ch.h));
+                // sofa: seat with slats, backrest against the railing and an armrest at each end
+                rrect(c, fs.x, fs.y, fs.w, fs.h, 3); fillInk(c, '#f7f4ec', 3);
+                c.strokeStyle = 'rgba(120,110,90,.35)'; c.lineWidth = 1.5;
+                for (let x = fs.x + 9; x < fs.x + fs.w - 6; x += 9) { c.beginPath(); c.moveTo(x, fs.y + 8); c.lineTo(x, fs.y + fs.h - 3); c.stroke(); }
+                rrect(c, fs.x - 2, fs.y - 3, fs.w + 4, 8, 3); fillInk(c, '#fff', 2.5);
+                rrect(c, fs.x - 4, fs.y - 2, 8, fs.h + 4, 3); fillInk(c, '#fff', 2.5);
+                rrect(c, fs.x + fs.w - 4, fs.y - 2, 8, fs.h + 4, 3); fillInk(c, '#fff', 2.5);
+                // wooden chairs, backs facing away from the table
+                FIKA_CHAIRS.forEach((ch, i) => {
+                    rrect(c, ch.x, ch.y, ch.w, ch.h, 3); fillInk(c, '#c08a52', 2.5);
+                    c.strokeStyle = 'rgba(90,50,20,.45)'; c.lineWidth = 1.2;
+                    for (let y = ch.y + 6; y < ch.y + ch.h - 3; y += 6) { c.beginPath(); c.moveTo(ch.x + 3, y); c.lineTo(ch.x + ch.w - 3, y); c.stroke(); }
+                    rrect(c, i ? ch.x + ch.w - 5 : ch.x - 1, ch.y - 2, 6, ch.h + 4, 2); fillInk(c, '#8f5f33', 2.5);
+                });
+                // the table itself, white planks
+                rrect(c, ft.x, ft.y, ft.w, ft.h, 4); fillInk(c, '#ffffff', 3);
+                c.strokeStyle = 'rgba(120,110,90,.28)'; c.lineWidth = 1.3;
+                for (let y = ft.y + 9; y < ft.y + ft.h - 4; y += 9) { c.beginPath(); c.moveTo(ft.x + 4, y); c.lineTo(ft.x + ft.w - 4, y); c.stroke(); }
+            }
             c.beginPath();
             c.arc(deckTable.x, deckTable.y, 12, 0, Math.PI * 2);
             fillInk(c, '#ff9fc7', 2.5);
@@ -3203,11 +3233,29 @@
             }
         }
 
+        // Leah's own little lines now and then: to Rickard, to Farmor, or just a silly rhyme
+        let leahTalkCD = 25;
+        function leahChatter(dt) {
+            leahTalkCD -= dt;
+            if (leahTalkCD > 0) return;
+            leahTalkCD = rand(22, 38);
+            const s = sis;
+            if (dist(player(), s) > 550) return;
+            const opts = [['Banan, melon, kiwi och citron! 🍌🍈🥝🍋', null]];
+            if (guests.greeted && rickard.state === 'play' && dist(s, rickard) < 380)
+                opts.push(['Kan du inte spela lite Sabaton, Rickard? 🤘', () => { rickard.say = 0; npcSay(rickard, pick(['Sabaton på dragspel? ...Okej, vi testar! 🤘🪗', 'Hårdrock på dragspel – det blir en världsnyhet! 🤘']), 3.4); }]);
+            if (guests.greeted && (farmor.state === 'sit' || farmor.state === 'fika') && dist(s, farmor) < 380)
+                opts.push(['Faaaaarmor, kan jag sova hos er inatt? 🥺', () => { farmor.say = 0; npcSay(farmor, pick(['Klart du får, gumman! Vi gör pannkakor till frukost! 🥞', 'Om mamma säger ja så! 👵❤️']), 3.4); }]);
+            const [text, reply] = pick(opts);
+            pop(s.x, s.y - 55, 'Leah: ' + text, '#ff7ab8', 22);
+            if (reply) setTimeout(reply, 2200);
+        }
         function updateSis(dt) {
             const s = sis;
             const ov = sisOverride();
             if (ov) return updateSisOverride(dt, ov);
             s.phase += dt * 10;
+            if (started) leahChatter(dt);
             if (!s.act) sisNextAction();
             // failsafe: no action may last forever (e.g. walking into a wall)
             if (s.act !== s.lastAct) { s.lastAct = s.act; s.actAge = 0; }
@@ -3649,8 +3697,8 @@
         obstacles.push(evelinaObs);
         // the walkable altan: the long west part plus the strip along the north side of the house
         const DECK_AREAS = [Z.deck, R(140, 222, 232, 252)];
-        const DECK_CORNER = P(194, 237);
-        const DECK_SPOTS = [[154, 236], [188, 236], [220, 236], [226, 244], [154, 268], [192, 266], [162, 288],
+        const DECK_CORNER = P(199, 250);
+        const DECK_SPOTS = [[146, 254], [200, 232], [220, 236], [226, 244], [154, 268], [192, 266], [162, 288],
                             [196, 300], [168, 346], [197, 338], [158, 358], [194, 360]].map(p => P(p[0], p[1]));
         function keepOnDeck(o, pad) {
             let bx = o.x, by = o.y, bd = Infinity;
@@ -4809,6 +4857,7 @@
 
         function updateEvelina(dt) {
             const o = evelina, p = player();
+            if (o.fk) { evelinaFika(o, dt); evelinaObs.x = o.x; evelinaObs.y = o.y; return; }
             const near = dist(p, o) < (riding || inVan ? 210 : 160);
             let wx = 0, wy = 0;
             if (!near) {
@@ -5909,12 +5958,12 @@
             const r = rickard;
             if (olle.sleep > 0 && !olle.lost) { r.say = 0; npcSay(r, 'Shh... Olle sover. Vi tar en låt sen! 🤫'); return; }
             if (weather.state === 'rain') { r.say = 0; npcSay(r, 'Inte i regnet, Jack – dragspelet blir blött! ☔'); return; }
-            openDialog(['Tjena födelsedagsbarnet! Vill du önska en låt? 🪗', 'Jag kan en polka, en vals, en schottis – och en låt jag har skrivit till dig!'], null, [
+            openDialog(['Tjena födelsedagsbarnet! Vill du önska en låt? 🪗', 'Jag kan en polka, en vals, en schottis, lite irländsk folkmusik – och en låt jag har skrivit till dig!'], null, [
                 { label: '🎵 Polka', fn: () => playRequest('polka') },
                 { label: '💃 Vals', fn: () => playRequest('vals') },
                 { label: '🕺 Schottis', fn: () => playRequest('schottis') },
                 { label: '🎂 Jacks födelsedagslåt', fn: () => playRequest('bday') },
-                ...(realAccReady() ? [{ label: '🪗 Rickards eget dragspel', fn: () => playRequest('real') }] : []),
+                ...(realAccReady() ? [{ label: '🍀 Irländsk folkmusik', fn: () => playRequest('real') }] : []),
                 { label: '👋 Nej tack', fn: null },
             ], 'rickard');
         }
@@ -5926,7 +5975,7 @@
             r.playT = Math.max(r.playT, 50);
             r.say = 0;
             npcSay(r, { polka: 'En polka för födelsedagsbarnet! Ett-två, ett-två! 🪗', vals: 'En vals! Farmor, ut på dansgolvet! 💃',
-                        schottis: 'Schottis! Hoppsan-sa! 🕺', real: 'Nu blir det riktigt dragspel – lyssna noga! 🪗🎶', bday: 'Den här har jag skrivit till dig, Jack! 🎂🪗' }[id], 3.6);
+                        schottis: 'Schottis! Hoppsan-sa! 🕺', real: 'Irländsk folkmusik! Nu blir det fart på fötterna! 🍀🪗', bday: 'Den här har jag skrivit till dig, Jack! 🎂🪗' }[id], 3.6);
             danceT = 38;
             const f = farmor;
             if (f.state === 'sit' || f.state === 'crazy') {
@@ -6363,7 +6412,7 @@
             f.jokeCD = (f.jokeCD === undefined ? 8 : f.jokeCD) - dt;
             // a joke now and then whenever Jack is close enough to hear it
             const pl = player(), near = dist(pl, f) < 420;
-            if (near && f.jokeCD <= 0 && f.fall <= 0 && !dialogOpen() && rickard.state !== 'chat' && rickard.state !== 'toChat' && filipJoke()) f.jokeCD = rand(14, 24);
+            if (near && f.jokeCD <= 0 && f.fall <= 0 && !dialogOpen() && rickard.state !== 'chat' && rickard.state !== 'toChat' && !(f.fk && fika.state !== 'idle') && filipJoke()) f.jokeCD = rand(14, 24);
             let wantX = 0, wantY = 0, spd = 0;
             const toward = (tx, ty, speed, stop) => {
                 const d = Math.hypot(tx - f.x, ty - f.y);
@@ -6376,6 +6425,8 @@
                    : Q.pancakes.state === 'active' && Q.pancakes.stage === 'deliver' ? 'pancakes'
                    : Q.stuff.state === 'active' ? 'stuff' : 'wander';
             if (f.mode === 'wander' && (rickard.state === 'toChat' || rickard.state === 'chat')) f.mode = 'chat';
+            if (f.fk && f.mode !== 'wander') f.fk = null; // a quest or the rain needs him elsewhere
+            if (f.mode === 'wander' && f.fk) f.mode = 'fika';
             if ((f.mode === 'wander' || f.mode === 'chat') && weather.state === 'rain') f.mode = 'rain';
             if ((f.mode === 'wander' || f.mode === 'chat') && danceT > 0 && farmor.act && farmor.act.type === 'dance') f.mode = 'dance';
 
@@ -6403,6 +6454,17 @@
                 const d = dist(f, SHELTER.filip);
                 if (d < 20) f.a += wrapAngle(Math.PI / 2 - f.a) * Math.min(1, dt * 4);
                 if (d < 30 && Math.random() < dt * .07) filipSay(pick(RAIN_FILIP));
+            } else if (f.mode === 'fika') {
+                const k = f.fk;
+                if (k.stage === 'sit') {
+                    f.x = k.seat.x; f.y = k.seat.y; f.vx = f.vy = 0;
+                    f.a += wrapAngle(k.seat.a - f.a) * Math.min(1, dt * 5);
+                } else {
+                    while (k.path.length && dist(f, k.path[0]) < 10) k.path.shift();
+                    if (k.path.length) toward(k.path[0].x, k.path[0].y, 110, 2);
+                    else if (k.stage === 'go') k.stage = 'sit';
+                    else f.fk = null;
+                }
             } else if (f.mode === 'chat') {
                 // off to talk tractors with Rickard
                 const d = toward(CHAT_F.x, CHAT_F.y, 115, 4);
@@ -6690,6 +6752,7 @@
             'Filip, sjung med! ...Nej förresten, sjung inte.', 'Dragspelet är äldre än traktorn!', 'Nu tar vi en vals! Ett-två-tre, ett-två-tre!',
             'Farmor, vill du dansa? 💃', 'Tryck på knapparna och DRA – så enkelt är det!', 'Den här är ny! ...Från 1962.', 'Titta, hönsen dansar! 🐔🎶',
             'Har du sett några älgar här Jack?', 'Tur man jobbar så man har råd till momsen.', 'Heckpacken, bästa julklappen.',
+            'Ska vi ta den om grodan? 🐸', 'Jag hittar han här snart...', 'Har du sett Billy Opel, Jack?',
         ];
         const RICKARD_SHH = ['Oj! Olle sover. Bort med dragspelet! 🤫', 'Schhh... lillkillen sover. Dragspelet får vila också.', 'Olle sover – då smyger jag iväg en stund. 🤫'];
         const RICKARD_PET = [
@@ -6724,7 +6787,7 @@
         const GCAR_L = 46 * S, GCAR_W = 24 * S;
         const CAR_PARK = P(400, 128);
         const CAR_ROUTE = [[540, -300], [540, -10], [562, 30], [538, 88], [470, 116], [400, 128]].map(p => P(p[0], p[1]));
-        const ARRIVE = [[350, 170], [296, 172], [254, 194], [218, 203], [218, 214], [218, 232], [194, 238]];
+        const ARRIVE = [[350, 170], [296, 172], [254, 194], [218, 203], [218, 214], [218, 232], [199, 250]];
         const FARMOR_SEAT = { x: deckTable.x, y: deckTable.y - 22 };
         const RICKARD_SEAT = P(149, 318);
         const SOFA_OUT = [[165, 318], [170, 350], [178, 366], [178, 382], [196, 392]];
@@ -6959,7 +7022,7 @@
         function rickardLeave() {
             const r = rickard;
             // after a chat or some petting he heads back; while Olle sleeps he goes off for a while
-            const toChat = guests.greeted && Math.random() < .55 && filip.mode === 'wander';
+            const toChat = guests.greeted && Math.random() < .8 && filip.mode === 'wander';
             r.path = pts(SOFA_OUT).concat(toChat ? [CHAT_R] : pts([[290, 420]]).concat([PET_SPOT]));
             r.state = toChat ? 'toChat' : 'toHorses';
             r.chatWait = 0; r.spd = 70;
@@ -7107,6 +7170,156 @@
             }
         }
 
+        // ---------- ☕ fika: now and then the grown-ups gather round the white table ----------
+        const fikaSeat = (x, y, a) => Object.assign(P(x, y), { a });
+        const FIKA_SEATS = { farmor: fikaSeat(178, 228.5, Math.PI / 2), rickard: fikaSeat(165, 228.5, Math.PI / 2), filip: fikaSeat(192, 241, Math.PI), evelina: fikaSeat(150, 241, 0) };
+        const FIKA_IN = P(199, 250);
+        const FIKA_CONVS = [
+            [['O', 'Kaffe, någon? Jag har bakat sju sorters kakor! ☕🍪'], ['F', 'Sju? Då tar jag en av varje!'], ['E', 'Filip... du åt ju frukost för en timme sen.'], ['F', 'Just det – en HEL timme sen!']],
+            [['R', 'Vilket väder! Perfekt för fika.'], ['O', 'Det är alltid fikaväder, Rickard.'], ['R', 'Där sa du något klokt, Farmor!']],
+            [['E', 'Jack har vuxit så mycket i år!'], ['O', 'Snart är han längre än Filip!'], ['F', 'Då får jag stå på tå på alla kort. 😅']],
+            [['F', 'Varför har Farmor alltid kakor med sig?'], ['O', 'För att du alltid är hungrig, Filip!'], ['R', 'HAHA! Den satt! 😂']],
+            [['R', 'Ska jag hämta dragspelet?'], ['E', 'Efter kaffet, Rickard!'], ['R', 'Då dricker jag fort! ☕💨']],
+            [['E', 'Mmm, vilka goda bullar, Farmor!'], ['O', 'Hemligheten är extra kardemumma.'], ['F', 'Och extra smör!'], ['O', 'Schh, Filip! Det är hemligt! 🤫']],
+            [['F', 'Hur många bultar tror ni Jack har nu?'], ['R', 'Tillräckligt för att bygga en raket!'], ['E', 'Säg inte så, då gör han det! 🚀']],
+            [['O', 'När jag var tolv cyklade jag fem mil till skolan.'], ['F', 'I uppförsbacke?'], ['O', 'Åt båda hållen! 👵💪']],
+            [['R', 'Skål för födelsedagsbarnet! ☕'], ['E', 'Skål för Jack! 🎉'], ['F', 'Skål! ...oj, nu spillde jag. 😬']],
+            [['F', 'Vad sa kakan till kaffet?'], ['O', 'Vad då?'], ['F', 'Jag doppar mig gärna i dig! 🍪☕'], ['R', 'Vad loj du är! 🙄']],
+            [['E', 'Vem vill ha påtår?'], ['R', 'Jag!'], ['F', 'Jag!'], ['O', 'Och tretår till mig, tack! ☕']],
+            [['R', 'Har du sett några älgar här, Filip?'], ['F', 'Bara en – i spegeln i morse.'], ['E', 'Filip! 😂']],
+        ];
+        const FIKA_SOLO = { O: ['Vad mysigt vi har det! ☕', 'Ta en kaka till, det är kalas!'], R: ['Gott kaffe! Nu orkar jag spela hela kvällen. 🪗'],
+                            F: ['Bästa stolen på hela gården!', 'En bulle till, sen ska jag jobba. ...kanske.'], E: ['Skönt att sitta ner en stund! ☕'] };
+        const fika = { state: 'idle', cd: 45, t: 0, who: [], conv: null, li: 0, lt: 0 };
+        const fikaOK = () => guests.greeted && finaleT <= 0 && !anyActive() && weather.state !== 'rain' && danceT <= 0 && hide.state === 'idle';
+        function fikaFree() {
+            const p = player(), out = [];
+            if (!(olle.sleep > 0 && !olle.lost) && !olle.carried && !dialog && dist(p, evelina) > 200) out.push(evelina);
+            if (farmor.state === 'sit' && !farmor.offer && farmor.say <= 0) out.push(farmor);
+            if (rickard.state === 'play' && !(rickard.requestT > 0) && rickard.say <= 0) out.push(rickard);
+            const f = filip;
+            if (f.mode === 'wander' && !(f.ischias > 0) && !f.joke && f.fall <= 0 && !(f.seek > 0) && f.say <= 0 && !(f.soppa > 0)) out.push(f);
+            return out;
+        }
+        function startFika(list) {
+            fika.state = 'gather'; fika.t = 0; fika.who = list; fika.conv = null;
+            list.forEach(e => {
+                const S0 = S;
+                if (e === farmor) {
+                    Object.assign(farmor, { state: 'fika', spd: 42, act: null, fk: { stage: 'go', seat: FIKA_SEATS.farmor } });
+                    farmor.path = pts([[196, 300], [199, 256]]).concat([FIKA_IN], pts([[188, 232]]), [FIKA_SEATS.farmor]);
+                } else if (e === rickard) {
+                    Object.assign(rickard, { state: 'fika', spd: 60, fk: { stage: 'go', seat: FIKA_SEATS.rickard } });
+                    rickard.path = pts([[165, 318], [165, 296], [196, 284], [199, 256]]).concat([FIKA_IN], pts([[188, 232]]), [FIKA_SEATS.rickard]);
+                } else if (e === evelina) {
+                    const o = evelina, path = [];
+                    if (o.x > 205 * S0) path.push(FIKA_IN);
+                    else if (o.y > 256 * S0) { const cx = o.x > 178 * S0 ? 196 : 163; path.push(P(cx, o.y / S0), P(cx, 256)); }
+                    path.push(P(150, 253), FIKA_SEATS.evelina);
+                    Object.assign(o, { tx: null, via: null, vx: 0, vy: 0, fk: { stage: 'go', seat: FIKA_SEATS.evelina, path } });
+                } else if (e === filip) {
+                    const north = filip.y < 300 * S0;
+                    const path = (north ? pts([[218, 196], [218, 226], [205, 246]]).concat([FIKA_IN]) : pts([[200, 400], [180, 388], [180, 364], [196, 340], [196, 256]])).concat([FIKA_SEATS.filip]);
+                    Object.assign(filip, { tx: null, seek: 0, fk: { stage: 'go', seat: FIKA_SEATS.filip, path, north } });
+                }
+            });
+            const p = player();
+            if (dist(p, FIKA_IN) < 900) pop(FIKA_IN.x - 90, FIKA_IN.y - 60, 'Fikadags! ☕🍪', '#fff', 30);
+        }
+        // mode: 'walk' – everybody strolls back; 'abort' – Filip and Evelina go straight back to what they were doing; 'snap' – the finale: everybody back in place at once
+        function endFika(mode) {
+            if (fika.state === 'idle') return;
+            fika.state = 'idle'; fika.conv = null; fika.cd = rand(80, 140);
+            fika.who.forEach(e => {
+                if (e === farmor) {
+                    farmor.fk = null;
+                    if (mode === 'snap') Object.assign(farmor, { x: FARMOR_SEAT.x, y: FARMOR_SEAT.y, state: 'sit', path: [], a: Math.PI / 2 });
+                    else { farmor.state = 'walk'; farmor.path = pts([[188, 232]]).concat([FIKA_IN], pts([[199, 256], [196, 300]]), [FARMOR_SEAT]); }
+                } else if (e === rickard) {
+                    rickard.fk = null;
+                    if (mode === 'snap') Object.assign(rickard, { x: RICKARD_SEAT.x, y: RICKARD_SEAT.y, state: 'play', path: [], a: 0, playT: rand(30, 55) });
+                    else { rickard.state = 'toSofa'; rickard.spd = 60; rickard.path = pts([[188, 232]]).concat([FIKA_IN], pts([[199, 256], [196, 284], [165, 296], [165, 318]]), [RICKARD_SEAT]); }
+                } else if (e === evelina) {
+                    if (mode === 'walk' && evelina.fk) { evelina.fk.stage = 'out'; evelina.fk.path = [P(150, 253)]; }
+                    else { evelina.fk = null; if (mode === 'snap') { evelina.x = 150 * S; evelina.y = 253 * S; } }
+                } else if (e === filip) {
+                    const k = filip.fk;
+                    if (mode === 'walk' && k) { k.stage = 'out'; k.path = (k.north ? [FIKA_IN].concat(pts([[205, 246], [218, 226], [218, 196]])) : pts([[196, 256], [196, 340], [180, 364], [180, 388], [200, 400]])); }
+                    else filip.fk = null;
+                }
+            });
+            fika.who = [];
+        }
+        // walks an Evelina-style mover (no path field of its own) along e.fk.path; false when there
+        function fikaWalk(e, dt, spd) {
+            const p = e.fk.path;
+            while (p.length && Math.hypot(p[0].x - e.x, p[0].y - e.y) < 4) p.shift();
+            if (!p.length) { e.moving = false; return false; }
+            const t = p[0], dx = t.x - e.x, dy = t.y - e.y, d = Math.hypot(dx, dy), st = Math.min(d, spd * dt);
+            e.x += dx / d * st; e.y += dy / d * st;
+            e.a += wrapAngle(Math.atan2(dy, dx) - e.a) * Math.min(1, dt * 8);
+            e.moving = true; e.phase += st * .15;
+            return true;
+        }
+        function evelinaFika(o, dt) {
+            const k = o.fk;
+            if (k.stage === 'sit') { o.x = k.seat.x; o.y = k.seat.y; o.vx = o.vy = 0; o.moving = false; o.a += wrapAngle(k.seat.a - o.a) * Math.min(1, dt * 5); return; }
+            if (!fikaWalk(o, dt, 55)) {
+                if (k.stage === 'go') k.stage = 'sit';
+                else { o.fk = null; o.tx = null; o.wait = rand(2, 4); }
+            }
+        }
+        function fikaSay(who, text) {
+            const dur = Math.max(2.6, Math.min(5.5, 1.2 + text.length * .065));
+            if (dist(player(), FIKA_IN) > 700) return dur;
+            if (who === 'F') { filip.say = 0; filip.joke = null; filipSay(text, undefined, dur); }
+            else if (who === 'R') { rickard.say = 0; npcSay(rickard, text, dur); }
+            else if (who === 'O') { farmor.say = 0; npcSay(farmor, text, dur); }
+            else pop(evelina.x, evelina.y - 50, 'Evelina: ' + text, '#fff', 22);
+            return dur;
+        }
+        function updateFika(dt) {
+            if (fika.state === 'idle') {
+                if (!fikaOK() || guests.phase !== 'parked') return;
+                fika.cd -= dt;
+                if (fika.cd > 0) return;
+                const list = fikaFree();
+                if (list.length >= 3) startFika(list); else fika.cd = rand(8, 15);
+                return;
+            }
+            if (!fikaOK()) { endFika('abort'); return; }
+            fika.t += dt;
+            // somebody got stuck on the way (Filip and his detours...)? then we start without them
+            if (fika.state === 'gather' && fika.t > 40) fika.who.filter(e => e.fk && e.fk.stage === 'go').forEach(e => {
+                if (e === filip || e === evelina) { e.fk = null; fika.who = fika.who.filter(x => x !== e); }
+            });
+            const seated = fika.who.filter(e => e.fk && e.fk.stage === 'sit');
+            if (fika.state === 'gather' && (seated.length === fika.who.length || fika.t > 45)) {
+                fika.state = 'on'; fika.t = 0; fika.lt = 1.5; fika.li = 0;
+                const have = { O: seated.includes(farmor), R: seated.includes(rickard), F: seated.includes(filip), E: seated.includes(evelina) };
+                const fits = FIKA_CONVS.filter(cv => cv.every(([w]) => have[w]));
+                fika.conv = fits.length ? pick(fits) : Object.keys(have).filter(w => have[w]).map(w => [w, pick(FIKA_SOLO[w])]);
+            }
+            if (fika.state === 'on') {
+                fika.lt -= dt;
+                if (fika.lt <= 0 && fika.conv && fika.li < fika.conv.length) { const [w, text] = fika.conv[fika.li++]; fika.lt = fikaSay(w, text) + .4; }
+                if (fika.t > 38 && fika.lt <= 0) endFika('walk');
+            }
+        }
+        function drawFika() {
+            if (fika.state !== 'on') return;
+            const c = ctx, ft = FIKA_TABLE;
+            // a plate of cinnamon buns in the middle and a coffee cup in front of everyone at the table
+            c.beginPath(); c.arc(ft.x + ft.w / 2, ft.y + ft.h / 2, 10, 0, Math.PI * 2); fillInk(c, '#fff', 2);
+            [[-4, -2], [4, -2], [0, 4]].forEach(([x, y]) => { c.beginPath(); c.arc(ft.x + ft.w / 2 + x, ft.y + ft.h / 2 + y, 3.6, 0, Math.PI * 2); fillInk(c, '#d9964a', 1.2); });
+            fika.who.forEach(e => {
+                if (!e.fk || e.fk.stage !== 'sit') return;
+                const s = e.fk.seat, x = clamp(s.x, ft.x + 9, ft.x + ft.w - 9), y = clamp(s.y, ft.y + 8, ft.y + ft.h - 8);
+                c.beginPath(); c.arc(x, y, 5, 0, Math.PI * 2); fillInk(c, '#fff', 1.6);
+                c.beginPath(); c.arc(x, y, 3, 0, Math.PI * 2); c.fillStyle = '#6b3b1f'; c.fill();
+            });
+        }
+
         function updateGuests(dt) {
             const g = guests;
             [farmor, rickard].forEach(e => {
@@ -7156,8 +7369,13 @@
                 }
             }
 
+            updateFika(dt);
             // ---- Farmor: walks slowly to her chair and offers cookies ----
             const f = farmor;
+            if (f.state === 'fika') {
+                if (f.fk.stage === 'sit') { f.moving = false; f.a += wrapAngle(f.fk.seat.a - f.a) * Math.min(1, dt * 5); }
+                else if (!walkPath(f, dt)) f.fk.stage = 'sit';
+            }
             if (f.state === 'walk') {
                 if (!walkPath(f, dt)) { f.state = 'sit'; f.a = Math.PI / 2; }
             }
@@ -7197,7 +7415,7 @@
             const r = rickard;
             if (realAcc.playing && (r.state !== 'play' || r.tune !== 'real' || weather.state === 'rain' || finaleT > 0 || olle.sleep > 0 && !olle.lost)) stopRealAcc();
             if (r.state === 'walkWait') { r.awayT -= dt; if (r.awayT <= 0) r.state = 'walkIn'; }
-            else if (r.state === 'walkIn') { if (!walkPath(r, dt)) { r.state = 'play'; r.playT = rand(45, 80); r.a = 0; } }
+            else if (r.state === 'walkIn') { if (!walkPath(r, dt)) { r.state = 'play'; r.playT = rand(30, 55); r.a = 0; } }
             else if (r.state === 'play') {
                 r.a += wrapAngle(0 - r.a) * Math.min(1, dt * 4);
                 if (olle.sleep > 0 && !olle.lost) {
@@ -7244,7 +7462,7 @@
                     let opts = BANTER.map((b, i) => i).filter(i => r.usedBanter.indexOf(i) < 0);
                     if (!opts.length) { r.usedBanter = []; opts = BANTER.map((b, i) => i); }
                     const i = pick(opts); r.usedBanter.push(i);
-                    r.conv = BANTER[i]; r.li = 0; r.lt = .6;
+                    r.conv = BANTER[i]; r.li = 0; r.lt = .6; r.encore = false;
                 } else if (r.chatWait > 40 || (filip.mode !== 'chat' && !r.path.length)) {
                     if (g.greeted) npcSay(r, 'Filip är visst upptagen... Jag hälsar på hästarna istället! 🐴');
                     r.path = pts([[290, 420]]).concat([PET_SPOT]); r.state = 'toHorses';
@@ -7259,7 +7477,15 @@
                         if (r.li >= r.conv.length) {
                             pop((r.x + filip.x) / 2, r.y - 70, 'HAHAHA! 😂', '#ffd400', 30);
                             r.conv = null;
-                            if (olle.sleep > 0 && !olle.lost) { r.path = pts([[290, 420]]).concat([PET_SPOT]); r.state = 'toHorses'; }
+                            // sometimes one story leads to another
+                            if (!r.encore && Math.random() < .4) {
+                                r.encore = true;
+                                let opts = BANTER.map((b, i) => i).filter(i => r.usedBanter.indexOf(i) < 0);
+                                if (!opts.length) { r.usedBanter = []; opts = BANTER.map((b, i) => i); }
+                                const i = pick(opts); r.usedBanter.push(i);
+                                r.conv = BANTER[i]; r.li = 0; r.lt = 1.4;
+                            }
+                            else if (olle.sleep > 0 && !olle.lost) { r.path = pts([[290, 420]]).concat([PET_SPOT]); r.state = 'toHorses'; }
                             else rickardBack('chat');
                         } else {
                             const [who, text] = r.conv[r.li++];
@@ -7270,8 +7496,11 @@
                         }
                     }
                 }
+            } else if (r.state === 'fika') {
+                if (r.fk.stage === 'sit') { r.moving = false; r.a += wrapAngle(r.fk.seat.a - r.a) * Math.min(1, dt * 5); }
+                else if (!walkPath(r, dt)) r.fk.stage = 'sit';
             } else if (r.state === 'toSofa') {
-                if (!walkPath(r, dt)) { r.state = 'play'; r.playT = rand(45, 80); r.lineCD = 6; }
+                if (!walkPath(r, dt)) { r.state = 'play'; r.playT = rand(30, 55); r.lineCD = 6; }
             }
             farmorObs.x = f.state === 'sit' ? f.x : -9999; farmorObs.y = f.y;
             rickardObs.x = r.state === 'hidden' || r.state === 'walkWait' ? -9999 : r.x; rickardObs.y = r.y;
@@ -7339,6 +7568,7 @@
                 [[-4, -3, '#c98d4e'], [4, -2, '#6b3b1f'], [0, 4, '#e8c07a'], [-5, 4, '#ff9fc7']].forEach(([x, y, col]) => { c.beginPath(); c.arc(x, y, 3.4, 0, Math.PI * 2); fillInk(c, col, 1.2); });
                 c.restore();
             }
+            drawFika();
             // the accordion waits on the sofa while Rickard is away
             const r = rickard;
             if (r.state !== 'hidden' && r.state !== 'walkWait' && r.state !== 'walkIn' && r.state !== 'play') {
@@ -7694,6 +7924,7 @@
             Object.assign(finaleSong, { i: 0, t: 2, el: 0 });
             Object.assign(finaleMus, { note: 0, ni: 0, key: 0, tune: 'bday' });
             danceT = 0;
+            endFika('snap');
             if (farmor.state === 'sit' || farmor.state === 'crazy') { farmor.state = 'crazy'; farmor.act = null; farmor.spin = 0; }
             Object.assign(sis, { x: 205 * S, y: 398 * S, vx: 0, vy: 0, z: 0, vz: 0, floor: 0, noclip: false, dizzy: 0, act: { type: 'flip', t: 0 } });
             const p = player();
