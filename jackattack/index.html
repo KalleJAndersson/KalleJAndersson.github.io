@@ -5862,10 +5862,18 @@
                     f.joke = null; f.say = 0;
                     filipSay(a, undefined, Math.max(3.2, 1.2 + a.length * .06));
                     f.laugh = 1.4;
+                    f.lojT = Math.max(3.2, 1.2 + a.length * .06) * .6;
                     tone(260, .1, 'square', .06, 300, .05); tone(260, .1, 'square', .06, 300, .2); tone(260, .12, 'square', .06, 320, .35);
                 }
             }
             f.laugh = Math.max(0, (f.laugh || 0) - dt);
+            if (f.lojT > 0) {
+                f.lojT -= dt;
+                if (f.lojT <= 0) {
+                    const r = rickard;
+                    if (guests.greeted && r.state !== 'hidden' && r.state !== 'walkWait' && r.say <= 0 && dist(r, f) < 600) npcSay(r, 'Vad loj du är! 🙄', 2.6);
+                }
+            }
             f.jokeCD = (f.jokeCD === undefined ? 8 : f.jokeCD) - dt;
             // a joke now and then whenever Jack is close enough to hear it
             const pl = player(), near = dist(pl, f) < 420;
@@ -6195,6 +6203,7 @@
             '🎵 Tralalala! 🪗', 'Den här låten heter "Jack på crossen"! 🪗', 'En polka till för födelsedagsbarnet!',
             'Filip, sjung med! ...Nej förresten, sjung inte.', 'Dragspelet är äldre än traktorn!', 'Nu tar vi en vals! Ett-två-tre, ett-två-tre!',
             'Farmor, vill du dansa? 💃', 'Tryck på knapparna och DRA – så enkelt är det!', 'Den här är ny! ...Från 1962.', 'Titta, hönsen dansar! 🐔🎶',
+            'Har du sett några älgar här Jack?', 'Tur man jobbar så man har råd till momsen.', 'Heckpacken, bästa julklappen.',
         ];
         const RICKARD_SHH = ['Oj! Olle sover. Bort med dragspelet! 🤫', 'Schhh... lillkillen sover. Dragspelet får vila också.', 'Olle sover – då smyger jag iväg en stund. 🤫'];
         const RICKARD_PET = [
@@ -6205,20 +6214,24 @@
         // Rickard (R) and Filip (F) talking nonsense – tractors, cars and terrible jokes
         const BANTER = [
             [['R', 'Filip, har du sett min nya traktor?'], ['F', 'Nej, är den fin?'], ['R', 'Den är röd. Och grön. Och lite rostig.'], ['F', 'Låter som min keps!'], ['R', 'Den går i 12 km/h i nedförsbacke!'], ['F', 'Snabbare än husbilen i alla fall! 🐌']],
-            [['F', 'Rickard, vad kallar man en traktor som sjunger?'], ['R', 'Ingen aning?'], ['F', 'En TRAKTOR-ubadur! 🎤'], ['R', 'Hahaha! ...Jag fattar inte.'], ['F', 'Inte jag heller! HAHA!']],
+            [['F', 'Rickard, vad kallar man en traktor som sjunger?'], ['R', 'Ingen aning?'], ['F', 'En TRAKTOR-ubadur! 🎤'], ['R', 'Vad loj du är!'], ['F', 'Inte jag heller! HAHA!']],
             [['R', 'Volvo eller Saab, Filip?'], ['F', 'Volvo! Den håller i hundra år.'], ['R', 'Min Saab har också hållit i hundra år. Den har bara inte startat på tjugo.'], ['F', 'Det kallas att spara på motorn!']],
             [['F', 'Har du tänkt på att hönor aldrig har bråttom?'], ['R', 'Det är för att de inte har någon klocka.'], ['F', 'Men tuppen då?'], ['R', 'Han ÄR klockan! KUCKELIKU!'], ['F', 'HAHAHA! 😂']],
             [['R', 'Filip, din näsa har vuxit!'], ['F', 'Nej, det är du som har krympt!'], ['R', 'Det förklarar varför byxorna är för långa!'], ['F', 'Vi borde mäta oss mot traktorn!']],
             [['R', 'Varför har bilar en ratt?'], ['F', 'För att styra?'], ['R', 'Nej! För att RÅTTA redan var upptaget! 🐭'], ['F', '...Det där var det sämsta jag hört. Berätta igen!']],
             [['F', 'Ska vi köra traktorrace i morgon?'], ['R', 'Absolut! Vem vinner?'], ['F', 'Den som kommer sist!'], ['R', 'Då vinner jag! Jag kommer alltid sist!'], ['F', 'Nej, JAG kommer sist!'], ['R', 'Vi kommer båda sist. Delad seger! 🏆']],
             [['R', 'Kan du låta som en Volvo från -74?'], ['F', 'BRRRM BRRM puttputt... PANG!'], ['R', 'Imponerande! Och en traktor?'], ['F', 'PUTT... PUTT... PUTT... *tystnad*'], ['R', 'Exakt så! Slut på diesel!']],
-            [['F', 'Vad sa bilen till bensinmacken?'], ['R', 'Vad då?'], ['F', 'Fyll på, jag är helt TOM i huvudet! ⛽'], ['R', 'Som du alltså!'], ['F', 'Precis som jag! HAHA!']],
+            [['F', 'Vad sa bilen till bensinmacken?'], ['R', 'Vad då?'], ['F', 'Fyll på, jag är helt TOM i huvudet! ⛽'], ['R', 'Vad loj du är!'], ['F', 'Tack! HAHA!']],
             [['R', 'Har du smakat farmors kakor?'], ['F', 'Bara fjorton stycken.'], ['R', 'Idag?'], ['F', 'Den här timmen. 🍪']],
             [['F', 'Still och rolig, Rickard, still och rolig. 🇩🇰'], ['R', 'Varför pratar du danska?'], ['F', 'Jag vet inte. En, to, tre!'], ['R', 'Fire, fem! Nu kan jag också danska! 🇩🇰']],
             [['R', 'Hästar är som traktorer, Filip.'], ['F', 'Hur då?'], ['R', 'Båda äter, båda drar och båda luktar lite!'], ['F', 'Precis som du efter en dragspelskonsert!'], ['R', 'Det är musiksvett! Det räknas inte!']],
-            [['F', 'Varför är traktorhjul så stora?'], ['R', 'Så att traktorn kan se över staketet!'], ['F', 'Nej, för att små hjul hade sett fåniga ut!'], ['R', 'Som din keps!'], ['F', 'Kepsen är KLASSISK! 🧢']],
+            [['F', 'Varför är traktorhjul så stora?'], ['R', 'Så att traktorn kan se över staketet!'], ['F', 'Nej, för att små hjul hade sett fåniga ut!'], ['R', 'Vad loj du är!' + ' Som din keps!'], ['F', 'Kepsen är KLASSISK! 🧢']],
             [['R', 'Vad heter en bil som aldrig startar?'], ['F', 'En Saab?'], ['R', 'Nej! En STÅ-bil!'], ['F', 'Men du har ju en Saab!'], ['R', 'Ja, därför vet jag ju!']],
-            [['F', 'Vad sa traktorn till skördetröskan?'], ['R', 'Vad då?'], ['F', 'Du är för stor för din egen tröska! 🚜'], ['R', 'Hahaha! Den tar jag till Volvo-klubben!']],
+            [['F', 'Vad sa traktorn till skördetröskan?'], ['R', 'Vad då?'], ['F', 'Du är för stor för din egen tröska! 🚜'], ['R', 'Vad loj du är!'], ['F', 'Den tar jag till Volvo-klubben!']],
+            [['R', 'Hur är läget?'], ['F', 'Jo man är väl irriterad när man stiger upp och förbannad när man går och lägger sig']],
+            [['R', 'Tur man jobbar så man har råd till momsen.']],
+            [['R', 'Nu gick solen i moln, rikta näsan åt ett annat håll Filip']],
+            [['R', 'Heckpacken, bästa julklappen.']],
             [['R', 'Jag har uppfunnit en bil som går på kakor.'], ['F', 'Fungerar den?'], ['R', 'Nej, jag åt upp bränslet. 🍪'], ['F', 'Klassiskt misstag!']],
         ];
 
