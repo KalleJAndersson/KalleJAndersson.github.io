@@ -2091,7 +2091,7 @@
         // =====================================================================
         const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' };
         // 🤫 secret codes: type JACK or TUT on the keyboard
-        let cheatBuf = '';
+        let cheatBuf = '', leahKeyAt = -1e9;
         function cheatJack() {
             const act = QUEST_IDS.find(id => Q[id].state === 'active');
             if (act && act !== 'cake') abortQuest(act);
@@ -2102,6 +2102,14 @@
             pop(p.x, p.y - 90, 'JACK-KODEN! 🎉', '#ffd400', 48);
             [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .16, 'square', .08, null, i * .09));
             setTimeout(() => { const pp = player(); pop(pp.x, pp.y - 40, 'Alla uppdrag klara – utom tårtan! 🎂 Prata med Evelina.', '#fff', 26); confetti(pp.x, pp.y, 80); }, 1000);
+        }
+        function cheatBult() {
+            garage.bonus = (garage.bonus || 0) + 10;
+            save();
+            const p = player();
+            pop(p.x, p.y - 90, 'BULT-KODEN! +10 🔩', '#ff9f43', 44);
+            for (let i = 0; i < 10; i++) setTimeout(() => { const pp = player(); pop(pp.x + rand(-80, 80), pp.y - rand(20, 70), '🔩', '#fff', 30); tone(900 + i * 80, .08, 'triangle', .07, 1300 + i * 80); }, i * 90);
+            setTimeout(() => { const pp = player(); pop(pp.x, pp.y - 40, 'Du har ' + boltsLeft() + ' 🔩 – tryck G vid verkstaden!', '#fff', 26); }, 1100);
         }
         function cheatTut() {
             const p = player();
@@ -2115,8 +2123,16 @@
         window.addEventListener('keydown', e => {
             if (started && !e.repeat && e.code.indexOf('Key') === 0) {
                 cheatBuf = (cheatBuf + e.code.slice(3)).slice(-6);
-                if (cheatBuf.endsWith('JACK')) { cheatBuf = ''; cheatJack(); }
-                else if (cheatBuf.endsWith('TUT')) { cheatBuf = ''; cheatTut(); }
+                const code = ['JACK', 'TUT', 'BULT'].find(c => cheatBuf.endsWith(c));
+                if (code) {
+                    // the code's last key must not also do its normal job (T = records)
+                    cheatBuf = '';
+                    if (recordsOpen) toggleRecords();
+                    // the L in BULT should not call Leah either
+                    if (code === 'BULT' && performance.now() - leahKeyAt < 4000) { helpCall = 0; if (dialog) closeDialog(); }
+                    if (code === 'JACK') cheatJack(); else if (code === 'TUT') cheatTut(); else cheatBult();
+                    return;
+                }
             }
             const k = KEYMAP[e.code];
             if (k || e.code === 'Space') e.preventDefault();
@@ -2146,7 +2162,7 @@
             if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat) toggleRide();
             if (e.code === 'KeyM') muted = !muted;
             if (e.code === 'KeyR') resetGame();
-            if (e.code === 'KeyL' && !e.repeat) callLeah();
+            if (e.code === 'KeyL' && !e.repeat) { leahKeyAt = performance.now(); callLeah(); }
             if (e.code === 'KeyG' && !e.repeat) { if (nearGarage()) openGarage(); else pop(player().x, player().y - 50, 'Garaget finns vid verkstaden! 🔧', '#fff', 26); }
             if (e.code === 'KeyT' && !e.repeat) toggleRecords();
             if (e.code === 'KeyF' && !e.repeat) { if (Q.photo.state === 'active') takePhoto(); }
