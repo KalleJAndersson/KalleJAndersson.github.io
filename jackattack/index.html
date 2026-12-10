@@ -1948,6 +1948,7 @@
             } catch (e) { ac = null; }
             loadAnimalSounds();
             loadFlagSound();
+            loadRealAcc();
         }
 
         // ---- the flag song: plays when Jack stands by the flagpole for more than a second ----
@@ -2005,7 +2006,7 @@
         }
 
         // ---- real animal recordings (sounds/*.m4a), with the beeps as a fallback ----
-        const ANIMAL_FILES = { horse: ['hast1', 'hast2', 'hast3'], hen: ['hona1', 'hona2', 'hona3', 'hona4', 'hona5'], cat: ['katt1', 'katt2'], dog: ['hund'], cow: ['ko1', 'ko2', 'ko3'] };
+        const ANIMAL_FILES = { horse: ['hast1', 'hast2', 'hast3'], hen: ['hona1', 'hona2', 'hona3', 'hona4', 'hona5'], cat: ['katt1', 'katt2'], dog: ['hund'], cow: ['ko1', 'ko2', 'ko3'], olle: ['olle1', 'olle2', 'olle3', 'olle4'] };
         const animalBufs = {}, animalEls = {}, animalLast = {};
         let animalLoading = false;
         function loadAnimalSounds() {
@@ -3932,7 +3933,7 @@
             if (hide.state === 'seek') {
                 hide.t += dt;
                 hide.giggle -= dt; hide.clue -= dt;
-                if (hide.giggle <= 0) { hide.giggle = rand(6, 10); if (dist(p, olle) < 450) { pop(olle.x, olle.y - 30, pick(['hihi... 🤭', 'fniss!', '*tyst*... HIHI!']), '#fff', 20); tone(1300, .08, 'sine', .05, 1600); } }
+                if (hide.giggle <= 0) { hide.giggle = rand(6, 10); const dO = dist(p, olle); if (dO < 450) { pop(olle.x, olle.y - 30, pick(['hihi... 🤭', 'fniss!', '*tyst*... HIHI!']), '#fff', 20); if (!animalSound('olle', .9 * clamp(1 - dO / 500, .15, 1))) tone(1300, .08, 'sine', .05, 1600); } }
                 if (hide.clue <= 0) { hide.clue = 30; pop(p.x, p.y - 70, 'Leah: Psst! Jag hör fniss ' + hide.spot.clue, '#ff7ab8', 24); SFX.sis(); }
                 if (dist(p, olle) < 75) {
                     const t = hide.t;
@@ -3942,7 +3943,7 @@
                     if (t < 120) garage.bonus = (garage.bonus || 0) + 1;
                     record('hide', t, 'low', fmtTime(t));
                     save();
-                    confetti(olle.x, olle.y, 60); SFX.goal();
+                    confetti(olle.x, olle.y, 60); SFX.goal(); animalSound('olle', 1);
                     pop(olle.x, olle.y - 40, 'HITTAD! 😂 ' + fmtTime(t), '#ffd400', 34);
                     setTimeout(() => pop(olle.x, olle.y - 30, 'Olle: IGEN! IGEN! 🙈', '#fff', 24), 900);
                     if (t < 120) setTimeout(() => { const pp = player(); pop(pp.x, pp.y - 110, 'Evelina: Snabbt hittat! +1 🔩', '#ff9f43', 26); }, 1600);
@@ -5913,16 +5914,19 @@
                 { label: '💃 Vals', fn: () => playRequest('vals') },
                 { label: '🕺 Schottis', fn: () => playRequest('schottis') },
                 { label: '🎂 Jacks födelsedagslåt', fn: () => playRequest('bday') },
+                ...(realAccReady() ? [{ label: '🪗 Rickards eget dragspel', fn: () => playRequest('real') }] : []),
                 { label: '👋 Nej tack', fn: null },
             ], 'rickard');
         }
         function playRequest(id) {
             const r = rickard;
+            if (r.tune === 'real' && id !== 'real') stopRealAcc();
             Object.assign(r, { tune: id, ni: 0, note: .3, key: 0, requestT: 40 });
+            if (id === 'real') { stopRealAcc(); realAcc.started = false; }
             r.playT = Math.max(r.playT, 50);
             r.say = 0;
             npcSay(r, { polka: 'En polka för födelsedagsbarnet! Ett-två, ett-två! 🪗', vals: 'En vals! Farmor, ut på dansgolvet! 💃',
-                        schottis: 'Schottis! Hoppsan-sa! 🕺', bday: 'Den här har jag skrivit till dig, Jack! 🎂🪗' }[id], 3.6);
+                        schottis: 'Schottis! Hoppsan-sa! 🕺', real: 'Nu blir det riktigt dragspel – lyssna noga! 🪗🎶', bday: 'Den här har jag skrivit till dig, Jack! 🎂🪗' }[id], 3.6);
             danceT = 38;
             const f = farmor;
             if (f.state === 'sit' || f.state === 'crazy') {
@@ -6882,13 +6886,74 @@
             const r = rickard;
             if (finaleT > 0) return; // the finale has its own music
             const d = dist(player(), r);
+            if (r.tune === 'real') {
+                if (playRealAcc(dt, d)) {
+                    if (r.requestT > 0) return; // play the request again
+                    r.tune = 'polka'; r.key = 0; r.ni = 0; r.note = .3;
+                }
+                return;
+            }
             const req = r.tune && r.tune !== 'polka' || r.requestT > 0;
             const vol = .045 * clamp(1 - (d - 150) / 900, 0, 1) * (req ? 1.35 : 1);
             if (playTune(r, dt, vol)) {
                 if (r.requestT > 0 && r.tune && r.tune !== 'polka') return; // play the request again
                 if (r.tune && r.tune !== 'polka') { r.tune = 'polka'; r.key = 0; r.ni = 0; return; }
                 r.key = pick([0, 0, 2, 5, 7, -3]);
+                if (realAccReady() && Math.random() < .35) { r.tune = 'real'; realAcc.started = false; }
             }
+        }
+
+        // Rickard's own recording (sounds/rickard_dragspel.m4a): one more tune in his library, volume follows the distance
+        const realAcc = { buf: null, el: null, src: null, gain: null, playing: false, started: false };
+        function loadRealAcc() {
+            const url = 'sounds/rickard_dragspel.m4a';
+            const fallback = () => { realAcc.el = new Audio(url); realAcc.el.preload = 'auto'; };
+            if (!ac || !window.fetch) { fallback(); return; }
+            fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+                .then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej)))
+                .then(buf => { realAcc.buf = buf; })
+                .catch(fallback);
+        }
+        const realAccReady = () => !!(ac && realAcc.buf || realAcc.el);
+        function startRealAcc(vol) {
+            const a = realAcc;
+            const ended = () => { a.playing = false; a.src = null; };
+            if (ac && a.buf) {
+                a.src = ac.createBufferSource(); a.gain = ac.createGain();
+                a.src.buffer = a.buf; a.gain.gain.value = vol;
+                a.src.connect(a.gain); a.gain.connect(ac.destination);
+                a.src.onended = ended; a.src.start();
+            } else if (a.el) {
+                a.el.currentTime = 0; a.el.volume = Math.min(1, vol); a.el.onended = ended;
+                const pr = a.el.play(); if (pr && pr.catch) pr.catch(ended);
+            } else return false;
+            a.playing = true;
+            return true;
+        }
+        function stopRealAcc() {
+            const a = realAcc;
+            if (!a.playing) return;
+            a.playing = false;
+            if (a.src && ac) {
+                const t = ac.currentTime, src = a.src;
+                src.onended = null;
+                a.gain.gain.setTargetAtTime(0, t, .15);
+                try { src.stop(t + .6); } catch (e) { /* already stopped */ }
+                a.src = null;
+            } else if (a.el) { a.el.onended = null; a.el.pause(); }
+        }
+        // called while Rickard plays the 'real' tune; returns true when the recording has ended
+        function playRealAcc(dt, d) {
+            const a = realAcc, vol = muted ? 0 : .6 * clamp(1 - (d - 150) / 900, 0, 1);
+            if (!a.playing) {
+                if (a.started) { a.started = false; return true; }
+                if (!startRealAcc(vol)) return true;
+                a.started = true;
+                return false;
+            }
+            if (a.src && ac) a.gain.gain.setTargetAtTime(vol, ac.currentTime, .1);
+            else if (a.el) a.el.volume = Math.min(1, vol);
+            return false;
         }
 
         function rickardLeave() {
@@ -7130,6 +7195,7 @@
 
             // ---- Rickard ----
             const r = rickard;
+            if (realAcc.playing && (r.state !== 'play' || r.tune !== 'real' || weather.state === 'rain' || finaleT > 0 || olle.sleep > 0 && !olle.lost)) stopRealAcc();
             if (r.state === 'walkWait') { r.awayT -= dt; if (r.awayT <= 0) r.state = 'walkIn'; }
             else if (r.state === 'walkIn') { if (!walkPath(r, dt)) { r.state = 'play'; r.playT = rand(45, 80); r.a = 0; } }
             else if (r.state === 'play') {
