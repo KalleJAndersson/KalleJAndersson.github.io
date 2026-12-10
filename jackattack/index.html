@@ -2327,6 +2327,17 @@
         function digHit() {
             const t = digTip(), sf = surfaceAt(t.x, t.y);
             if (!dig.load) {
+                // a dropped hay bale? lift it into the bucket
+                const bi = bales.findIndex(b => Math.hypot(b.x - t.x, b.y - t.y) < b.r + 50);
+                if (bi >= 0) {
+                    const b = bales[bi], k = obstacles.indexOf(b.obs);
+                    if (k >= 0) obstacles.splice(k, 1);
+                    bales.splice(bi, 1);
+                    dig.load = 'bale'; dig.baleRot = b.rot;
+                    puff(t.x, t.y, '#e8c65a', 8, 90, 6); tone(150, .2, 'triangle', .08, 220);
+                    pop(t.x, t.y - 40, (stats.bales ? 'HÖBAL I SKOPAN! 🌾' : 'HÖBAL I SKOPAN! 🌾 Kör den till hästarnas höstack!'), '#ffd400', 26);
+                    return;
+                }
                 const pile = SAND_PILES.find(pl => Math.hypot(pl.x - t.x, pl.y - t.y) < pl.r + 30);
                 if (pile || sf === 'sand' || sf === 'soil' || sf === 'mud') {
                     dig.load = pile ? pile.kind : sf === 'sand' ? 'sand' : 'dirt';
@@ -2343,6 +2354,12 @@
                     tone(140, .12, 'square', .07, 90); shake = Math.max(shake, 4);
                     pop(t.x, t.y - 40, 'KLONK! Här går det inte att gräva', '#fff', 22);
                 }
+                return;
+            }
+            if (dig.load === 'bale') {
+                dig.load = null;
+                if (dist(t, HAY) < 150) deliverBale(t);
+                else { dropBale(t.x, t.y); pop(t.x, t.y - 40, 'Ner med balen! 🌾', '#fff', 24); }
                 return;
             }
             // dump the load: leave a little mound on the ground (drawn once into the tracks layer)
@@ -2435,7 +2452,11 @@
             c.lineWidth = 10; c.strokeStyle = '#f5b700'; c.stroke();
             c.save(); c.translate(ax + 5, -10 + k * 6); c.rotate(-k * .5);
             rrect(c, -13, -20, 26, 40, 5); fillInk(c, '#666', 3);
-            if (dig.load) { rrect(c, -9, -16, 18, 32, 4); c.fillStyle = dig.load === 'sand' ? '#ecd398' : '#86613f'; c.fill(); }
+            if (dig.load === 'bale') {
+                c.rotate(dig.baleRot || 0);
+                c.beginPath(); c.arc(4, 0, 22, 0, Math.PI * 2); fillInk(c, '#e8c65a', 3);
+                c.beginPath(); c.arc(4, 0, 13, 0, Math.PI * 2); c.arc(4, 0, 5, 0, Math.PI * 2); c.strokeStyle = '#b8932f'; c.lineWidth = 2; c.stroke();
+            } else if (dig.load) { rrect(c, -9, -16, 18, 32, 4); c.fillStyle = dig.load === 'sand' ? '#ecd398' : '#86613f'; c.fill(); }
             c.restore();
             c.restore();
             if (!garage.digger && !riding && !inVan && dist(jack, dig) < 260) {
@@ -3799,7 +3820,7 @@
 
         // ---------- records ----------
         const records = { lap: null, race: null, jumps: null, football: null, air: null, sandrace: null, stunt: null };
-        const stats = { cookies: 0, moose: 0, crashed: {}, ach: [], shoes: [], leahWins: 0, matsHelp: 0, lapNoGas: 0, ill: 0, balloon: 0, cakeClean: 0, best10: 0, double: 0, dance: 0, scoops: 0 };
+        const stats = { cookies: 0, moose: 0, crashed: {}, ach: [], shoes: [], leahWins: 0, matsHelp: 0, lapNoGas: 0, ill: 0, balloon: 0, cakeClean: 0, best10: 0, double: 0, dance: 0, scoops: 0, bales: 0 };
         const RECORD_ROWS = [
             ['lap', '🏁 Crossvarvet', v => fmtTime(v)], ['race', '🤸‍♀️ Parkour mot Leah', v => fmtTime(v)],
             ['jumps', '🏆 Hopptävling (6 hinder)', v => fmtTime(v)], ['football', '⚽ Fotboll (3 mål)', v => fmtTime(v)],
@@ -5254,6 +5275,7 @@
             ['mats', '🐄', 'Bondens bästa vän', 'Hjälp Mats med en rymd ko', () => stats.matsHelp > 0],
             ['dance', '💃', 'Dansbanan', 'Få farmor att dansa', () => stats.dance > 0],
             ['volvo', '🚗', 'Volvoägare', 'Lås upp silver-Volvon', () => !!garage.volvo],
+            ['hay', '🌾', 'Höbonde', 'Kör 5 höbalar till hästarna med grävmaskinen', () => stats.bales >= 5],
             ['digger', '🚜', 'Grävmästare', 'Tippa 20 skopor med grävmaskinen', () => stats.scoops >= 20],
             ['hero', '🎉', 'Födelsedagshjälte', 'Klara alla uppdrag', () => Q.finale.state === 'done'],
         ];
@@ -5288,6 +5310,29 @@
             puff(x, y, '#e8c65a', 8, 120, 6);
             tone(120, .15, 'triangle', .07, 70);
         }
+        // bales delivered to the horses with the excavator end up next to the hay pile
+        const HAY_SPOTS = [[432, 798], [428, 780], [447, 812], [450, 790], [416, 770], [440, 766]].map(p => P(p[0], p[1]));
+        const hayExtra = [];
+        function syncHayExtra() {
+            while (hayExtra.length < Math.min(HAY_SPOTS.length, stats.bales || 0)) {
+                const sp = HAY_SPOTS[hayExtra.length], r = 11 * S;
+                circObs({ x: sp.x, y: sp.y, r: r * .8 }, { jump: 1, kind: 'thing' });
+                hayExtra.push({ x: sp.x, y: sp.y, r, t: 99, rot: hayExtra.length * 1.7 });
+            }
+        }
+        function deliverBale(t) {
+            stats.bales = (stats.bales || 0) + 1;
+            syncHayExtra();
+            puff(t.x, t.y, '#e8c65a', 14, 130, 7);
+            SFX.goal(); SFX.horse();
+            pop(HAY.x, HAY.y - 70, 'HÖ TILL HÄSTARNA! 🐴🌾 (' + stats.bales + ')', '#ffd400', 32);
+            horsesList.forEach(h => { if (dist(h, HAY) < 700) pop(h.x, h.y - 40, '♥', '#ff4d6d', 28); });
+            if (stats.bales % 3 === 0) {
+                garage.bonus = (garage.bonus || 0) + 1;
+                setTimeout(() => { const p = player(); pop(p.x, p.y - 120, 'Mats: Tack för hjälpen med balarna! +1 🔩', '#ff9f43', 28); tone(1200, .1, 'triangle', .1, 1600); }, 1200);
+            }
+            save();
+        }
         function updateBales(dt) {
             for (let i = bales.length - 1; i >= 0; i--) {
                 const b = bales[i];
@@ -5301,6 +5346,13 @@
         }
         function drawBales() {
             const c = ctx;
+            if (stats.bales && hayExtra.length < Math.min(HAY_SPOTS.length, stats.bales)) syncHayExtra();
+            // the delivered pile: same cheap look as the hay stack by the shelter
+            if (hayExtra.length && Math.abs(HAY.x - cam.x) < 1600 && Math.abs(HAY.y - cam.y) < 1600) hayExtra.forEach(h => {
+                c.beginPath(); c.arc(h.x, h.y, h.r, 0, Math.PI * 2); fillInk(c, '#f0cf5a', 4);
+                c.beginPath(); c.arc(h.x, h.y, h.r * .6, 0, Math.PI * 2); c.moveTo(h.x + h.r * .25, h.y); c.arc(h.x, h.y, h.r * .25, 0, Math.PI * 2);
+                c.strokeStyle = '#c9a43a'; c.lineWidth = 3; c.stroke();
+            });
             bales.forEach(b => {
                 c.save(); c.globalAlpha = clamp(b.t / 2, 0, 1);
                 c.translate(b.x, b.y);
@@ -7085,7 +7137,7 @@
                 const bx = t.x - Math.cos(t.a) * 70, by = t.y - Math.sin(t.a) * 70;
                 if (bales.length < 3 && by > -200 * S && by < 520 * S && !blockedAt(bx, by, 30, 'bike') && dist(player(), { x: bx, y: by }) > 90) {
                     dropBale(bx, by);
-                    if (dist(player(), t) < 900) pop(bx, by - 50, pick(['Hoppsan, en höbal! 🌾', 'Mats tappade en bal!', 'HÖBAL! Hoppa över den! 🏍️']), '#ffd400', 24);
+                    if (dist(player(), t) < 900) pop(bx, by - 50, garage.digger && Math.random() < .5 ? 'Höbal! Lyft den med grävmaskinen 🚜🌾' : pick(['Hoppsan, en höbal! 🌾', 'Mats tappade en bal!', 'HÖBAL! Hoppa över den! 🏍️']), '#ffd400', 24);
                 }
             }
             t.smoke -= dt;
@@ -7408,6 +7460,7 @@
                 else horsesList.forEach(h => { if (!h.fed) ring(h.x, h.y, 46); });
             }
             if (Q.berries.state === 'active' && Q.berries.carried >= 10) ring(deckTable.x, deckTable.y, 40);
+            if (inVan && veh === dig && dig.load === 'bale') ring(HAY.x, HAY.y, 70);
             if (Q.race.state === 'active') {
                 const r = Q.race, from = r.stage === 'run' ? r.next : 0;
                 for (let i = RACE_CPS.length - 1; i >= from; i--) drawCheckpoint(RACE_CPS[i], i === from, i, RACE_CPS.length, 60);
@@ -8205,7 +8258,7 @@
             const aq = activeQuest();
             const nearPickup = riding && aq && (aq === 'berries' || aq === 'eggs') && objectivesFor(aq).some(o => dist(o, bike) < 140);
             if (started && !dialog && !finaleOpen) {
-                if (inVan) hint = veh === dig ? 'Grävmaskinen! 🚜 Space = gräv/tippa · H = tuta · E = kliv ur' : veh === car ? 'Silver-Volvon! 🚗💨 Space = tuta' + (garage.vlv.siren ? ' · H = blåljus 🚨' : '') + ' · E = kliv ur' : 'Husbilen kryper fram... 🐌 Space = tuta · E = kliv ur';
+                if (inVan) hint = veh === dig ? (dig.load === 'bale' ? 'Kör höbalen till hästarnas höstack i hagen 🌾🐴 · Space = släpp' : 'Grävmaskinen! 🚜 Space = gräv/tippa/lyft höbalar · H = tuta · E = kliv ur') : veh === car ? 'Silver-Volvon! 🚗💨 Space = tuta' + (garage.vlv.siren ? ' · H = blåljus 🚨' : '') + ' · E = kliv ur' : 'Husbilen kryper fram... 🐌 Space = tuta · E = kliv ur';
                 else if (leahCh.state === 'run') hint = leahChHint();
                 else if (cowEsc.state === 'on') hint = '🐄 ' + cowEsc.cow.name + ' har rymt! Driv tillbaka henne till Mats åker – kom bakifrån! · ' + Math.max(0, Math.ceil(cowEsc.t)) + ' s';
                 else if (nearGarage() && boltsLeft() > 0) hint = 'Tryck G (🔧) – du har ' + boltsLeft() + ' 🔩 att bygga ut crossen med!';
