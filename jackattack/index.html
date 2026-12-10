@@ -2286,7 +2286,12 @@
 
         function vanHorn(v0) {
             const v = v0 || (inVan ? veh : van);
-            if (v === dig) { tone(110, .6, 'sawtooth', .12, 100); tone(138, .6, 'square', .06, 128); }
+            if (v === dig && garage.dlv.horn) {
+                // Happy Birthday on the horn
+                let at = 0;
+                [[392, .3], [392, .15], [440, .45], [392, .45], [523, .45], [494, .8]].forEach(([f, d]) => { tone(f, d * .9, 'square', .07, null, at); tone(f / 2, d * .9, 'sawtooth', .04, null, at); at += d; });
+                pop(v.x, v.y - 100, '🎵 GRATTIS JACK! 🎂', '#ff7ab8', 34);
+            } else if (v === dig) { tone(110, .6, 'sawtooth', .12, 100); tone(138, .6, 'square', .06, 128); }
             else if (v === car) { tone(392, .22, 'square', .07); tone(494, .22, 'square', .06); tone(392, .3, 'square', .07, null, .28); tone(494, .3, 'square', .06, null, .28); }
             else { tone(160, .5, 'sawtooth', .1, 140); tone(200, .5, 'sawtooth', .08, 175); }
             pop(v.x, v.y - 70, v === car ? 'TUT-TUUUT! 🚗' : v === dig ? 'TUUUUT! 🚜' : 'TUUUUT!', '#ffd400', 34);
@@ -2399,7 +2404,7 @@
             const fits = (x, y, r) => Math.hypot(x - dig.x, y - dig.y) > r * .8 + DIG_R + 6;
             let pl = myPiles.find(m => Math.hypot(m.x - t.x, m.y - t.y) < m.r);
             if (pl) {
-                const r = Math.min(26 * S, pl.r + 4 * S);
+                const r = Math.min(26 * S, pl.r + (garage.dlv.bucket ? 8 : 4) * S);
                 if (r === pl.r || !fits(pl.x, pl.y, r)) return null;
                 pl.r = r; pl.obs.r = r * .8; return pl;
             }
@@ -2494,7 +2499,7 @@
                     puff(t.x, t.y, dig.load === 'sand' ? '#f2d59a' : '#8a6040', 14, 140, 10);
                     noise(.35, .14); tone(60, .25, 'sawtooth', .08, 40); shake = Math.max(shake, 5);
                     dig.load = null;
-                    stats.scoops = (stats.scoops || 0) + 1;
+                    stats.scoops = (stats.scoops || 0) + (garage.dlv.bucket ? 2 : 1);
                     pop(t.x, t.y - 40, pl.r >= 26 * S ? 'MEGAHOPP! Hämta crossen! 🏍️💨' : pl.r > 12 * S ? 'Högen växer! ' + Math.round(pl.r / S) + ' 🏗️' : 'Nytt hopp byggt! 🏗️', '#ffd400', 28);
                     return;
                 }
@@ -2507,7 +2512,7 @@
             puff(t.x, t.y, sand ? '#f2d59a' : '#8a6040', 14, 140, 10);
             noise(.35, .14); tone(60, .25, 'sawtooth', .08, 40); shake = Math.max(shake, 5);
             dig.load = null;
-            stats.scoops = (stats.scoops || 0) + 1;
+            stats.scoops = (stats.scoops || 0) + (garage.dlv.bucket ? 2 : 1);
             pop(t.x, t.y - 40, 'TIPP! ' + stats.scoops + (stats.scoops === 1 ? ' skopa' : ' skopor') + ' 🚜', '#ffd400', 28);
             animals.forEach(an => { if (Math.hypot(an.x - t.x, an.y - t.y) < 260) an.flee = 1.6; });
             if (dist(sis, t) < 90) pop(sis.x, sis.y - 50, 'Leah: SAND I HÅRET?! JAAACK! 😤', '#fff', 24);
@@ -2521,14 +2526,15 @@
             }
             if (!drive && dig.v === 0) return; // parked
             const thr = drive && dig.anim <= 0 ? (keys.up || stickGas() ? 1 : 0) - (keys.down ? 1 : 0) : 0;
-            if (thr > 0) dig.v = Math.min(DIG_MAX, dig.v + 160 * dt);
+            const turbo = garage.dlv.turbo;
+            if (thr > 0) dig.v = Math.min(DIG_MAX + turbo * 70, dig.v + (160 + turbo * 90) * dt);
             else if (thr < 0) dig.v = Math.max(DIG_REV, dig.v - 220 * dt);
             else dig.v *= Math.exp(-5 * dt);
             if (Math.abs(dig.v) < 3 && !thr) dig.v = 0;
             // tracked: it turns on the spot
             const steer = drive ? (stickActive() ? stickSteer(dig.a) : (keys.left ? -1 : 0) + (keys.right ? 1 : 0)) : 0;
             const ox = dig.x, oy = dig.y, oa = dig.a;
-            dig.a += steer * 1.4 * dt;
+            dig.a += steer * (1.4 + garage.dlv.turbo * .35) * dt;
             dig.vx = Math.cos(dig.a) * dig.v; dig.vy = Math.sin(dig.a) * dig.v;
             dig.x += dig.vx * dt; dig.y += dig.vy * dt;
             dig.x = clamp(dig.x, WX0 + 60, W - 40); dig.y = clamp(dig.y, WY0 + 60, H - 60);
@@ -2580,14 +2586,20 @@
                 for (let x = -w / 2 + 4 + ((tr + 8) % 8); x < w / 2 - 2; x += 8) { c.moveTo(x, sd * (h / 2 - 7) - 5); c.lineTo(x, sd * (h / 2 - 7) + 5); }
                 c.stroke();
             });
-            rrect(c, -w / 2 + 10, -h / 2 + 10, w - 20, h - 20, 8); fillInk(c, '#f5b700', 4);
+            const gold = garage.dlv.gold, body = gold ? '#ffd84a' : '#f5b700';
+            rrect(c, -w / 2 + 10, -h / 2 + 10, w - 20, h - 20, 8); fillInk(c, body, 4);
+            if (gold) {
+                c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(-w / 2 + 60, -h / 2 + 16, 8, h - 32); c.fillRect(-w / 2 + 74, -h / 2 + 16, 3, h - 32);
+                if (Math.sin(time * 5) > .6) { c.fillStyle = '#fff'; c.fillRect(w / 2 - 30, -h / 2 + 16, 4, 4); c.fillRect(-w / 2 + 24, h / 2 - 26, 3, 3); }
+            }
             rrect(c, -w / 2 + 18, -h / 2 + 18, 36, 30, 5); fillInk(c, '#9fd3ff', 3);
             if (inVan && veh === dig) drawCap(c, -w / 2 + 36, -h / 2 + 33);
             // the arm reaches out while digging
             const ax = w / 2 + 70 + ext;
             c.beginPath(); c.moveTo(w / 2 - 20, 0); c.lineTo(ax, -10 + k * 6); c.lineWidth = 16; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke();
-            c.lineWidth = 10; c.strokeStyle = '#f5b700'; c.stroke();
+            c.lineWidth = 10; c.strokeStyle = body; c.stroke();
             c.save(); c.translate(ax + 5, -10 + k * 6); c.rotate(-k * .5);
+            if (garage.dlv.bucket) c.scale(1.35, 1.35);
             rrect(c, -13, -20, 26, 40, 5); fillInk(c, '#666', 3);
             if (dig.load === 'bale') {
                 c.rotate(dig.baleRot || 0);
@@ -2672,7 +2684,7 @@
         }
         function drawGifts() {
             const gf = garage.gifts, c = ctx;
-            if (gf.olle && Math.abs(toyCar.x - cam.x) < 1400 && Math.abs(toyCar.y - cam.y) < 1400) {
+            if (gf.olle && !(hide.state !== 'idle' && hide.state !== 'found') && Math.abs(toyCar.x - cam.x) < 1400 && Math.abs(toyCar.y - cam.y) < 1400) {
                 c.save(); c.translate(toyCar.x, toyCar.y); c.rotate(toyCar.a);
                 rrect(c, -8, -5, 16, 10, 3); fillInk(c, '#e8322b', 1.8);
                 rrect(c, -3, -4, 6, 8, 2); fillInk(c, '#bfe6ff', 1.2);
@@ -3099,6 +3111,7 @@
 
         // during some quests Leah has a job: racing Jack, or waiting (hungry) for pancakes
         function sisOverride() {
+            if (sis.ride) return { ride: true };
             if (helpCall > 0) return { target: player(), speed: 340, help: true };
             const lc = leahChOverride();
             if (lc) return lc;
@@ -3111,8 +3124,41 @@
             if (weather.state === 'rain') return { target: shelterTarget(sis, SHELTER.leah), speed: 260 };
             return null;
         }
+        const leahCanRide = () => riding && !sis.ride && Q.race.state !== 'active' && leahCh.state === 'idle' && Q.cake.state !== 'active' && finaleT <= 0;
+        function startLeahRide() {
+            if (!leahCanRide()) return;
+            Object.assign(sis, { ride: true, rideCrash: crashes, rideAir: false, rideSay: 3, act: null, noclip: false, flipAng: 0, dizzy: 0 });
+            pop(bike.x, bike.y - 60, 'Leah: JAAA! Kör fort, Jack! 🏍️😆', '#ff7ab8', 28);
+            SFX.sis(); tone(80, .4, 'sawtooth', .12, 160);
+        }
+        function endLeahRide(crash) {
+            const s = sis, px = -Math.sin(bike.a), py = Math.cos(bike.a);
+            s.ride = false;
+            Object.assign(s, { x: bike.x + px * 40, y: bike.y + py * 40, z: 0, vz: crash ? 260 : 200, vx: px * 60, vy: py * 60, act: null, flipAng: 0 });
+            collide(s, s.r, 0, 'sis');
+            if (crash) { s.dizzy = 1.6; pop(s.x, s.y - 50, 'Leah: AJ! JAAACK! 😤', '#ff7ab8', 28); }
+            else pop(s.x, s.y - 50, pick(['Leah: Tack för skjutsen! 😊', 'Leah: IGEN imorgon! 🏍️', 'Leah: Det var KUL! 🤩']), '#ff7ab8', 26);
+            SFX.sis();
+        }
+        function leahRideStep(dt) {
+            const s = sis;
+            if (!riding) return endLeahRide(false);
+            if (crashes > s.rideCrash) return endLeahRide(true);
+            s.x = bike.x - Math.cos(bike.a) * 20; s.y = bike.y - Math.sin(bike.a) * 20; s.z = (bike.z || 0) + 6;
+            s.a = bike.a; s.vx = bike.vx; s.vy = bike.vy; s.vz = 0; s.speed = 0; s.phase = 0; s.flipAng = 0;
+            s.rideSay -= dt;
+            const air = (bike.z || 0) > 8;
+            if (air && !s.rideAir) { s.rideAir = true; pop(s.x, s.y - 50, pick(['Leah: WIIIIII! 😆', 'Leah: JAAA! 🤩', 'Leah: HÖGRE! 🚀']), '#ff7ab8', 26); }
+            else if (!air && s.rideAir && (bike.z || 0) <= 0) {
+                s.rideAir = false;
+                stats.leahJumps = (stats.leahJumps || 0) + 1;
+                if (Math.random() < .5) pop(s.x, s.y - 50, pick(['Leah: IGEN! IGEN!', 'Leah: Det kittlade i magen! 🤭', 'Leah: Snyggt landat! 👌']), '#ff7ab8', 22);
+            }
+            if (s.rideSay <= 0) { s.rideSay = rand(9, 15); if (Math.hypot(bike.vx, bike.vy) > 250) pop(s.x, s.y - 50, pick(['Leah: SNABBARE! 💨', 'Leah: Hopp över nåt! 🤸‍♀️', 'Leah: Jag håller i mig! 😬']), '#ff7ab8', 22); }
+        }
         function updateSisOverride(dt, o) {
             const s = sis;
+            if (o.ride) return leahRideStep(dt);
             Object.assign(s, { act: null, noclip: false, spin: 0, floor: 0 });
             if (s.dizzy > 0) s.dizzy -= dt;
             s.vz -= 1300 * dt; s.z += s.vz * dt;
@@ -3836,6 +3882,80 @@
             closeDialog();
             if (cb) cb();
         }
+        // 🙈 hide and seek: Olle hides, Jack counts, Leah gives clues
+        const HIDE_SPOTS = [
+            [285, 790, 'vid hästarnas stall 🐴'], [140, 472, 'vid hönshuset 🐔'], [384, 325, 'bakom huset, vid trappan 🏠'],
+            [392, -10, 'bakom verkstaden – det luktar olja 🔧'], [440, 548, 'nära studsmattan 🤸'], [330, 487, 'bakom den stora busken 🌳'],
+            [620, 470, 'vid hallonbuskarna 🍓'], [618, 258, 'bakom fotbollsmålet ⚽'], [395, 232, 'under äppelträdet 🍎'], [128, 745, 'vid gödselstacken... 💩'],
+        ].map(([x, y, clue]) => ({ x: x * S, y: y * S, clue }));
+        const hide = { state: 'idle', t: 0, spot: null, last: null, giggle: 0, clue: 0, shown: '' };
+        const hideCover = document.createElement('div');
+        hideCover.style.cssText = 'position:fixed;inset:0;background:rgba(12,14,28,.92);color:#fff;display:none;align-items:center;justify-content:center;text-align:center;font-weight:bold;font-size:min(16vw,110px);z-index:40;pointer-events:none;font-family:inherit';
+        document.body.appendChild(hideCover);
+        const olleFree = () => !olle.lost && !olle.cakeTrip && olle.sleep <= 0 && Q.babysit.state !== 'active' && finaleT <= 0 && hide.state === 'idle';
+        function hideOption() {
+            return olleFree() ? [{ label: '🙈 Kurragömma med Olle', fn: () => openDialog(['Olle vill leka kurragömma med dig! 🙈', 'Blunda och räkna till fem – sen letar du. Leah viskar ledtrådar om du behöver!'], beginHide) }] : [];
+        }
+        function beginHide() {
+            const spots = HIDE_SPOTS.filter(sp => sp !== hide.last);
+            hide.spot = hide.last = pick(spots);
+            hide.state = 'count'; hide.t = 5; hide.giggle = 4; hide.clue = 6; hide.shown = '';
+            puff(olle.x, olle.y, '#fff', 8, 80, 6);
+            Object.assign(olle, { x: hide.spot.x, y: hide.spot.y, vx: 0, vy: 0, fall: 0, tx: null, say: 0 });
+            tone(660, .1, 'triangle', .07, 880);
+        }
+        function endHide() {
+            hide.state = 'idle'; hideCover.style.display = 'none';
+            puff(olle.x, olle.y, '#fff', 8, 80, 6);
+            Object.assign(olle, { x: evelina.x - 10, y: evelina.y + 22, vx: 0, vy: 0, tx: null }); keepOnDeck(olle, 16);
+        }
+        function updateHide(dt) {
+            if (hide.state === 'idle') return;
+            if (anyActive() || finaleT > 0) { endHide(); return; }
+            const p = player();
+            if (hide.state === 'count') {
+                hide.t -= dt;
+                const n = Math.min(5, Math.max(1, 6 - Math.ceil(hide.t)));
+                const show = hide.t > 0 ? '🙈<br>' + n + '...' : '';
+                if (show !== hide.shown) {
+                    hide.shown = show;
+                    hideCover.innerHTML = show; hideCover.style.display = show ? 'flex' : 'none';
+                    if (show) tone(440 + n * 60, .12, 'triangle', .07);
+                }
+                if (hide.t <= 0) {
+                    hide.state = 'seek'; hide.t = 0;
+                    pop(p.x, p.y - 60, 'Nu kommer jag! 👀', '#ffd400', 36);
+                    tone(880, .15, 'square', .07, 1200);
+                }
+                return;
+            }
+            if (hide.state === 'seek') {
+                hide.t += dt;
+                hide.giggle -= dt; hide.clue -= dt;
+                if (hide.giggle <= 0) { hide.giggle = rand(6, 10); if (dist(p, olle) < 450) { pop(olle.x, olle.y - 30, pick(['hihi... 🤭', 'fniss!', '*tyst*... HIHI!']), '#fff', 20); tone(1300, .08, 'sine', .05, 1600); } }
+                if (hide.clue <= 0) { hide.clue = 30; pop(p.x, p.y - 70, 'Leah: Psst! Jag hör fniss ' + hide.spot.clue, '#ff7ab8', 24); SFX.sis(); }
+                if (dist(p, olle) < 75) {
+                    const t = hide.t;
+                    hide.state = 'found'; hide.t = 3;
+                    stats.hideWins = (stats.hideWins || 0) + 1;
+                    if (t < 60) stats.hideFast = 1;
+                    if (t < 120) garage.bonus = (garage.bonus || 0) + 1;
+                    record('hide', t, 'low', fmtTime(t));
+                    save();
+                    confetti(olle.x, olle.y, 60); SFX.goal();
+                    pop(olle.x, olle.y - 40, 'HITTAD! 😂 ' + fmtTime(t), '#ffd400', 34);
+                    setTimeout(() => pop(olle.x, olle.y - 30, 'Olle: IGEN! IGEN! 🙈', '#fff', 24), 900);
+                    if (t < 120) setTimeout(() => { const pp = player(); pop(pp.x, pp.y - 110, 'Evelina: Snabbt hittat! +1 🔩', '#ff9f43', 26); }, 1600);
+                } else if (hide.t > 240) {
+                    hide.state = 'found'; hide.t = 3;
+                    pop(olle.x, olle.y - 40, 'Olle: HÄR ÄR JAG! Du hittade mig inte! 😜', '#fff', 26);
+                }
+                return;
+            }
+            // found: celebrate a moment, then Olle runs back to mamma
+            hide.t -= dt;
+            if (hide.t <= 0) endHide();
+        }
         function replayOption() {
             const rep = REPLAYABLE.filter(id => Q[id].state === 'done');
             if (!rep.length) return [];
@@ -3844,7 +3964,7 @@
                     .concat([{ label: '↩️ Tillbaka', fn: () => talk() }])) }];
         }
         function questMenu(page) {
-            const list = todoQuests(), extra = replayOption();
+            const list = todoQuests(), extra = replayOption().concat(hideOption());
             let per = 9 - extra.length;
             if (list.length > per) per--;
             const pages = Math.max(1, Math.ceil(list.length / per));
@@ -3866,7 +3986,7 @@
             }
             if (finaleReady()) return openDialog(INTRO.finale, () => startQuest('finale'));
             if (!todoQuests().length && Q.mushrooms.state === 'todo') return openDialog(['Farmor kommer snart på besök – och hon har ett sista uppdrag åt dig! 👵🍄', 'Kör runt så länge, jag ropar när hon är här!']);
-            if (!todoQuests().length) return openDialog(DONE_LINES, null, replayOption().concat([{ label: '👋 Hej då!', fn: null }]));
+            if (!todoQuests().length) return openDialog(DONE_LINES, null, replayOption().concat(hideOption(), [{ label: '👋 Hej då!', fn: null }]));
             const lines = (!greeted && !REGULAR().some(id => Q[id].state === 'done')) ? GREETING.slice() : [];
             greeted = true;
             const left = todoQuests().length;
@@ -4019,13 +4139,13 @@
         }
 
         // ---------- records ----------
-        const records = { lap: null, race: null, jumps: null, football: null, air: null, sandrace: null, stunt: null };
-        const stats = { cookies: 0, moose: 0, crashed: {}, ach: [], shoes: [], leahWins: 0, matsHelp: 0, lapNoGas: 0, ill: 0, balloon: 0, cakeClean: 0, best10: 0, double: 0, dance: 0, scoops: 0, bales: 0, treasure: 0, fetch: 0, matsWins: 0 };
+        const records = { lap: null, race: null, jumps: null, football: null, air: null, sandrace: null, stunt: null, hide: null };
+        const stats = { cookies: 0, moose: 0, crashed: {}, ach: [], shoes: [], leahWins: 0, matsHelp: 0, lapNoGas: 0, ill: 0, balloon: 0, cakeClean: 0, best10: 0, double: 0, dance: 0, scoops: 0, bales: 0, treasure: 0, fetch: 0, matsWins: 0, hideWins: 0, hideFast: 0, leahJumps: 0 };
         const RECORD_ROWS = [
             ['lap', '🏁 Crossvarvet', v => fmtTime(v)], ['race', '🤸‍♀️ Parkour mot Leah', v => fmtTime(v)],
             ['jumps', '🏆 Hopptävling (6 hinder)', v => fmtTime(v)], ['football', '⚽ Fotboll (3 mål)', v => fmtTime(v)],
             ['air', '🦘 Längsta crosshopp', v => v.toFixed(1) + ' m'],
-            ['sandrace', '🏜️ Grusgropen', v => fmtTime(v)], ['stunt', '🤘 Bästa stunt', v => v + ' p'],
+            ['sandrace', '🏜️ Grusgropen', v => fmtTime(v)], ['stunt', '🤘 Bästa stunt', v => v + ' p'], ['hide', '🙈 Kurragömma med Olle', v => fmtTime(v)],
         ];
         const RECORD_BONUS = ['lap', 'race', 'jumps', 'football', 'sandrace'];
         function record(key, val, better, label) {
@@ -4078,18 +4198,24 @@
             { name: 'Svart/guld', body: '#262626', trim: '#ffcc33', need: 11 },
             { name: 'Guld ✨', body: '#f2c230', trim: '#fff6c9', need: 0, gold: true },
         ];
-        const garage = { lv: { motor: 0, accel: 0, tank: 0, grip: 0, jump: 0 }, paint: 0, vlv: { motor: 0, exhaust: 0, box: 0, siren: 0 }, gifts: {} };
+        const garage = { lv: { motor: 0, accel: 0, tank: 0, grip: 0, jump: 0 }, paint: 0, vlv: { motor: 0, exhaust: 0, box: 0, siren: 0 }, dlv: { turbo: 0, bucket: 0, horn: 0, gold: 0 }, gifts: {} };
         let gripMul = 1, jumpBoost = 0;
         const GARAGE_ZONE = R(300, 44, 462, 94);
         const questsDone = () => REGULAR().filter(id => Q[id].state === 'done' || Q[id].replay).length;
         const boltsSpent = () => UPGRADES.reduce((n, u) => n + garage.lv[u.id], 0) + (garage.volvo ? 10 : 0) + (garage.digger ? 20 : 0)
-            + CAR_UPGRADES.reduce((n, u) => n + garage.vlv[u.id] * u.cost, 0) + GIFTS.reduce((n, g) => n + (garage.gifts[g.id] ? g.cost : 0), 0);
+            + CAR_UPGRADES.reduce((n, u) => n + garage.vlv[u.id] * u.cost, 0) + DIG_UPGRADES.reduce((n, u) => n + garage.dlv[u.id] * u.cost, 0) + GIFTS.reduce((n, g) => n + (garage.gifts[g.id] ? g.cost : 0), 0);
         // Volvo upgrades (2 🔩 per star) and presents for the family (5 🔩 each)
         const CAR_UPGRADES = [
             { id: 'motor', icon: '🔥', name: 'V8-motor', desc: 'högre toppfart', max: 3, cost: 2 },
             { id: 'exhaust', icon: '💨', name: 'Sportavgasrör', desc: 'snabbare acceleration och ett riktigt muller', max: 2, cost: 2 },
             { id: 'box', icon: '🧳', name: 'Takbox', desc: 'plats för hela familjens packning', max: 1, cost: 2 },
             { id: 'siren', icon: '🚨', name: 'Blåljus', desc: 'tryck H när du kör – alla flyttar på sig!', max: 1, cost: 2 },
+        ];
+        const DIG_UPGRADES = [
+            { id: 'turbo', icon: '⚡', name: 'Turbo', desc: 'grävmaskinen kör och svänger snabbare', max: 2, cost: 2 },
+            { id: 'bucket', icon: '🪣', name: 'Jätteskopa', desc: 'dubbla lass – hopphögarna växer dubbelt så fort', max: 1, cost: 2 },
+            { id: 'horn', icon: '🎂', name: 'Grattis-tuta', desc: 'H spelar en födelsedagssång', max: 1, cost: 2 },
+            { id: 'gold', icon: '✨', name: 'Guldlack', desc: 'en grävmaskin i blankt GULD', max: 1, cost: 2 },
         ];
         const GIFTS = [
             { id: 'olle', icon: '🚙', name: 'Leksaksbil till Olle', cost: 5, who: 'Olle', thanks: 'Olle: BIIIL!! BRAM BRAM! TACK JACK! ❤️' },
@@ -4116,7 +4242,7 @@
             opts.push({ label: '🎨 Färg: ' + PAINTS[garage.paint].name, fn: cyclePaint });
             if (!garage.volvo) opts.push(volvoMaxed() ? { label: '🚗 Lås upp silver-Volvon (10 🔩)', fn: buyVolvo }
                 : { label: '🔒 Silver-Volvon (maxa crossen först)', fn: () => openGarage('Silver-Volvon? Först måste crossen ha ALLA stjärnor. Sen kostar Volvon 10 🔩! 🚗') });
-            else opts.push({ label: garage.digger ? '🚗 Bygg ut Volvon (2 🔩 per ★)' : '🚗 Volvon & grävmaskinen 🚜', fn: () => openCarGarage() });
+            else opts.push({ label: '🚗 Volvon & grävmaskinen 🚜', fn: () => openCarGarage() });
             opts.push({ label: '🎁 Köp en present (5 🔩)', fn: () => openGifts() });
             opts.push({ label: '✅ Klar – ut och kör!', fn: null });
             const left = boltsLeft();
@@ -4142,8 +4268,28 @@
                 return { label: u.icon + ' ' + u.name + ' ' + '★'.repeat(lv) + '☆'.repeat(u.max - lv) + (lv >= u.max ? ' MAX' : ''), fn: () => buyCarUpgrade(u) };
             });
             if (!garage.digger) opts.push({ label: '🚜 Lås upp grävmaskinen (20 🔩)', fn: buyDigger });
+            else opts.push({ label: '🚜 Bygg ut grävmaskinen (2 🔩 per ★)', fn: () => openDigGarage() });
             opts.push({ label: '↩️ Tillbaka till crossen', fn: () => openGarage() });
             openDialog([msg || ('Volvon! 🚗 Varje stjärna kostar 2 🔩.' + (garage.digger ? '' : ' Grävmaskinen i grusgropen kostar 20 🔩.') + ' Du har ' + boltsLeft() + ' 🔩.')], null, opts, 'garage');
+        }
+        function openDigGarage(msg) {
+            const opts = DIG_UPGRADES.map(u => {
+                const lv = garage.dlv[u.id];
+                return { label: u.icon + ' ' + u.name + ' ' + '★'.repeat(lv) + '☆'.repeat(u.max - lv) + (lv >= u.max ? ' MAX' : ''), fn: () => buyDigUpgrade(u) };
+            });
+            opts.push({ label: '↩️ Tillbaka', fn: () => openCarGarage() });
+            openDialog([msg || 'Grävmaskinen! 🚜 Varje stjärna kostar 2 🔩. Du har ' + boltsLeft() + ' 🔩.'], null, opts, 'garage');
+        }
+        function buyDigUpgrade(u) {
+            if (garage.dlv[u.id] >= u.max) return openDigGarage(u.name + ' är redan på max! 💪');
+            if (boltsLeft() < u.cost) return openDigGarage('Det kostar ' + u.cost + ' 🔩 och du har ' + boltsLeft() + '. Leta skatter, kör höbalar och slå dina rekord!');
+            garage.dlv[u.id]++;
+            save();
+            const p = player();
+            pop(p.x, p.y - 80, u.icon + ' ' + u.name.toUpperCase() + '!', '#ffd400', 38);
+            confetti(p.x, p.y, 30);
+            [262, 392, 523, 659].forEach((f, i) => tone(f, .14, 'square', .08, null, i * .08));
+            openDigGarage(u.name + ': ' + u.desc + '! Du har ' + boltsLeft() + ' 🔩 kvar.');
         }
         function buyDigger() {
             const left = boltsLeft();
@@ -4214,6 +4360,7 @@
         let helpCall = 0;
         function callLeah() {
             if (dialog) return;
+            if (sis.ride) { pop(sis.x, sis.y - 50, 'Leah: Jag sitter ju här bakom dig! 😜', '#ff7ab8', 24); return; }
             if (Q.race.state === 'active' && Q.race.stage === 'run') { pop(sis.x, sis.y - 40, 'Leah: Inte nu, vi tävlar ju! 😜', '#ff7ab8', 26); return; }
             if (dist(sis, player()) < 120) return leahHelp();
             helpCall = 8;
@@ -4300,6 +4447,8 @@
             const id = QUEST_IDS.find(k => Q[k].state === 'active');
             SFX.sis();
             if (!id && sugar.units.length) return openDialog(sugarLines(), null, null, 'leah');
+            if (!id && leahCanRide()) return openDialog(['Hej Jack! 😜 Får jag åka med på crossen? Snälla snälla! 🏍️'], null,
+                [{ label: '🏍️ Hoppa upp, Leah!', fn: startLeahRide }, { label: '👋 Inte nu', fn: null }], 'leah');
             if (!id) {
                 return openDialog([pick(['Hej Jack! 😜', 'Vad vill du?! Jag gör parkour! 🤸‍♀️', 'Behöver du hjälp, lillebror... nej storebror? 😂']),
                     hasOffer() ? 'Gå till mamma på altanen så får du ett uppdrag!' : 'Du har ju redan ett uppdrag!',
@@ -5475,6 +5624,8 @@
             ['mats', '🐄', 'Bondens bästa vän', 'Hjälp Mats med en rymd ko', () => stats.matsHelp > 0],
             ['dance', '💃', 'Dansbanan', 'Få farmor att dansa', () => stats.dance > 0],
             ['volvo', '🚗', 'Volvoägare', 'Lås upp silver-Volvon', () => !!garage.volvo],
+            ['hide', '🙈', 'Kurragömmamästare', 'Hitta Olle på under en minut', () => (stats.hideFast || 0) > 0],
+            ['leahride', '🏍️', 'Bästa storebror', 'Hoppa 5 hopp med Leah på pakethållaren', () => (stats.leahJumps || 0) >= 5],
             ['treasure', '🏴‍☠️', 'Skattjägare', 'Hitta alla skatterna med grävmaskinen', () => (stats.treasure || 0) >= TREASURES.length],
             ['fetch', '🐶', 'Bästa husse', 'Kasta pinne till Juli 5 gånger', () => (stats.fetch || 0) >= 5],
             ['mats', '🏁', 'Snabbare än Mats', 'Vinn 3 race mot Mats traktor', () => (stats.matsWins || 0) >= 3],
@@ -5673,7 +5824,7 @@
         };
         const LEAH_FLAG = P(395, 262);
         function leahChOK() {
-            return started && !anyActive() && weather.state !== 'rain' && !inVan && finaleT <= 0 && helpCall <= 0 && cowEsc.state === 'none';
+            return started && !anyActive() && weather.state !== 'rain' && !inVan && finaleT <= 0 && helpCall <= 0 && cowEsc.state === 'none' && !sis.ride && hide.state === 'idle';
         }
         function leahChStart() {
             const ch = leahCh;
@@ -5832,6 +5983,7 @@
             const o = olle;
             o.say = Math.max(0, o.say - dt);
             if (o.cakeTrip) { cakeTripStep(o, dt); return; }
+            if (hide.state !== 'idle') { o.vx = o.vy = 0; o.fall = 0; o.sleep = 0; o.phase += dt * .5; return; } // hiding: keep still!
             if (o.lost) {
                 // carried in Jack's arms
                 if (o.carried) {
@@ -7534,7 +7686,7 @@
                 if (d.bestLap && !(d.records && d.records.lap)) records.lap = d.bestLap;
                 if (d.records) Object.assign(records, d.records);
                 if (d.stats) { Object.assign(stats, d.stats); stats.crashed = Object.assign({}, d.stats.crashed); stats.ach = (d.stats.ach || []).slice(); stats.shoes = (d.stats.shoes || []).slice(); }
-                if (d.garage) { Object.assign(garage.lv, d.garage.lv || {}); garage.paint = d.garage.paint || 0; garage.bonus = d.garage.bonus || 0; garage.volvo = !!d.garage.volvo; garage.digger = !!d.garage.digger; Object.assign(garage.vlv, d.garage.vlv || {}); garage.gifts = Object.assign({}, d.garage.gifts); }
+                if (d.garage) { Object.assign(garage.lv, d.garage.lv || {}); garage.paint = d.garage.paint || 0; garage.bonus = d.garage.bonus || 0; garage.volvo = !!d.garage.volvo; garage.digger = !!d.garage.digger; Object.assign(garage.vlv, d.garage.vlv || {}); Object.assign(garage.dlv, d.garage.dlv || {}); garage.gifts = Object.assign({}, d.garage.gifts); }
                 applyUpgrades();
                 fuel = fuelMax;
             } catch (e) { /* ignore broken saves */ }
@@ -7824,6 +7976,7 @@
         }
 
         function drawOlle() {
+            if (hide.state === 'count' || (hide.state === 'seek' && dist(player(), olle) > 230)) return; // well hidden
             const c = ctx, o = olle;
             if (o.sleep > 0 && !o.lost) {
                 c.save(); c.translate(o.x, o.y); c.rotate(o.napA);
@@ -8518,6 +8671,8 @@
                 else if (aq === 'stuff' && !riding && dist(jack, bigBush) < 160 && Q.stuff.items.some(it => it.bush && !it.taken)) hint = 'Ta sats och hoppa in i busken med Space! 👓';
                 else if (riding && fuel <= 0) hint = '⛽ Slut på bensin! Tryck E, hoppa av och hämta en bensindunk i verkstaden';
                 else if (riding && fuel < 6) hint = 'Snart slut på bensin – tanka vid verkstaden! ⛽';
+                else if (sis.ride && riding) hint = '🏍️ Leah åker med! Hoppa för att få henne att skrika WIII – men krascha inte!';
+                else if (hide.state === 'seek') hint = '🙈 Leta efter Olle! ' + fmtTime(hide.t) + ' · lyssna efter fniss';
                 else if (!riding && !inVan && fetchStick.state === 'held') hint = 'Tryck E för att kasta pinnen – Juli hämtar! 🐶';
                 else if (nearStick() && !nearBike) hint = 'Tryck E för att ta pinnen 🪵 – Juli vill leka!';
                 else if (nearDig() && !nearBike) hint = garage.digger ? 'Tryck E för att köra grävmaskinen 🚜' : '🔒 Grävmaskinen: ' + digLockText();
@@ -8693,6 +8848,7 @@
                 animals.forEach(an => updateAnimal(an, dt));
                 updateEvelina(dt);
                 updateOlle(dt);
+                updateHide(dt);
                 updateFilip(dt);
                 if (started) updateGuests(dt);
                 updateFarmLife(dt);
