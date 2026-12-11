@@ -836,6 +836,7 @@
         const excavator = R(338, -228, 374, -196); // where the (now drivable) excavator is parked
         // ---------- 🎣 a little forest lake, west of the farm ----------
         const POND = P(-75, 400), POND_RX = 70 * S, POND_RY = 44 * S;
+        const HUT = P(-160, 290), HUT_IN = P(-160, 318);
         const inPond = (x, y, pad) => ((x - POND.x) / (POND_RX + pad)) ** 2 + ((y - POND.y) / (POND_RY + pad)) ** 2 < 1;
         function drawPond(c) {
             const x = POND.x, y = POND.y, rx = POND_RX, ry = POND_RY;
@@ -873,9 +874,9 @@
                 const ux = trees[i].x / S, uy = trees[i].y / S;
                 if (ux < 70 && ((uy > 130 && uy < 205) || (uy > 270 && uy < 350) || (uy > 470 && uy < 560) || (uy > 680 && uy < 740))) trees.splice(i, 1);
             }
-            for (let i = trees.length - 1; i >= 0; i--) if (inPond(trees[i].x, trees[i].y, trees[i].r + 20 * S)) trees.splice(i, 1);
+            for (let i = trees.length - 1; i >= 0; i--) if (inPond(trees[i].x, trees[i].y, trees[i].r + 20 * S) || Math.hypot(trees[i].x - HUT.x, trees[i].y - HUT.y) < trees[i].r + 40 * S) trees.splice(i, 1);
             const clear = (x, y, pad) => trees.every(t => Math.hypot(t.x - x, t.y - y) > t.r + pad) &&
-                ROCKS.every(t => Math.hypot(t.x - x, t.y - y) > t.r + pad) && FOREST_BUSHES.every(t => Math.hypot(t.x - x, t.y - y) > t.r + pad) && !inPond(x, y, pad + 14 * S);
+                ROCKS.every(t => Math.hypot(t.x - x, t.y - y) > t.r + pad) && FOREST_BUSHES.every(t => Math.hypot(t.x - x, t.y - y) > t.r + pad) && !inPond(x, y, pad + 14 * S) && Math.hypot(x - HUT.x, y - HUT.y) > 34 * S + pad;
             const kinds = ['spruce', 'spruce', 'spruce', 'pine', 'birch'];
             const plant = (x0, x1, y0, y1, n, gap) => {
                 for (let k = 0, made = 0; k < n * 15 && made < n; k++) {
@@ -2232,9 +2233,16 @@
                 if (confirm('Börja om från början? Alla uppdrag nollställs.')) resetProgress();
                 return;
             }
+            if (milk.on) {
+                const mk = KEYMAP[e.code];
+                if (!e.repeat && (mk === 'left' || mk === 'right')) milkPress(mk);
+                else if (mk === 'up' || mk === 'down' || e.code === 'Escape') stopMilk('Du slutade mjölka 🥛');
+                else if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat) toggleRide();
+                return;
+            }
             if (e.code === 'Space' && !e.repeat && fishing.on) { fishCatch(); return; }
-            if (e.code === 'Space' && !e.repeat) inVan ? (veh === dig ? digScoop() : veh === trac ? togglePlow() : veh.type === 'horse' ? horseJump() : vanHorn()) : riding ? bikeJump() : jackJump();
-            if (e.code === 'KeyH' && !e.repeat) { if (riding) horn(); else if (inVan && veh === car && garage.vlv.siren) toggleSiren(); else if (inVan) vanHorn(); }
+            if (e.code === 'Space' && !e.repeat) inVan ? (veh === drone ? dropBalloon() : veh === dig ? digScoop() : veh === trac ? togglePlow() : veh.type === 'horse' ? horseJump() : vanHorn()) : riding ? bikeJump() : jackJump();
+            if (e.code === 'KeyH' && !e.repeat) { if (riding) horn(); else if (inVan && veh === car && garage.vlv.siren) toggleSiren(); else if (inVan && veh !== drone) vanHorn(); }
             if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat) toggleRide();
             if (e.code === 'KeyM') muted = !muted;
             if (e.code === 'KeyR') resetGame();
@@ -2285,6 +2293,11 @@
             veh = v || van;
             inVan = true;
             jack.x = veh.x; jack.y = veh.y; jack.z = 0; jack.vz = 0; jack.vx = jack.vy = 0;
+            if (veh === drone) {
+                pop(drone.x, drone.y - 60, pick(['Leah: Var RÄDD om den! 🛸😬', 'Leah: Krascha inte min drönare! 😤', 'Leah: Max en minut! ⏱️']), '#ff7ab8', 26);
+                tone(300, .3, 'sawtooth', .04, 700);
+                return;
+            }
             if (veh.type === 'horse') {
                 const an = veh;
                 Object.assign(an, { ridden: true, v: 0, z: 0, vz: 0, clop: 0, flee: 0, tx: null });
@@ -2314,6 +2327,7 @@
             puff(van.x, van.y, 'rgba(110,110,110,.7)', 14, 120, 22);
         }
         function exitVan() {
+            if (veh === drone) { inVan = false; drone.cd = 40; drone.z = 0; pop(jack.x, jack.y - 50, 'Drönaren flyger hem till Leah 🛸', '#fff', 22); return; }
             inVan = false;
             car.siren = false;
             const v = veh, vw = v === car ? CAR_W : v === dig ? DIG_W + 10 : v === trac ? 70 : v.type === 'horse' ? 46 : VAN_W;
@@ -2333,6 +2347,7 @@
         function toggleRide() {
             if (inVan) { exitVan(); return; }
             if (fishing.on) { stopFishing('Du vevade in linan 🎣'); return; }
+            if (milk.on) { stopMilk('Du slutade mjölka 🥛'); return; }
             if (!riding && fetchStick.state === 'held') { throwStick(); return; }
             if (riding) {
                 // jump off to the left side of the bike
@@ -2369,6 +2384,8 @@
                     pop(bike.x, bike.y - 40, 'BRAM BRAM!', '#e8322b', 32);
                 }
                 tone(80, .4, 'sawtooth', .12, 160);
+            } else if (nearCow()) {
+                startMilk(nearCow());
             } else if (nearPond()) {
                 startFishing();
             } else if (nearTrac()) {
@@ -3175,7 +3192,7 @@
                 c.fillStyle = '#222'; [[-5, -6], [5, -6], [-5, 6], [5, 6]].forEach(([x, y]) => c.fillRect(x - 2, y - 1, 4, 2));
                 c.restore();
             }
-            if (gf.leah && Math.abs(sis.x - cam.x) < 1400 && Math.abs(sis.y - cam.y) < 1400) {
+            if (gf.leah && !(inVan && veh === drone) && Math.abs(sis.x - cam.x) < 1400 && Math.abs(sis.y - cam.y) < 1400) {
                 const an = time * 2.2, dx = sis.x + Math.cos(an) * 30, dy = sis.y + Math.sin(an) * 22 - 34 - (sis.z || 0) * .6;
                 c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(dx + 10, dy + 40, 8, 5, 0, 0, Math.PI * 2); c.fill();
                 c.save(); c.translate(dx, dy);
@@ -3584,6 +3601,7 @@
         }
 
         function sisNextAction() {
+            if ((stats.hut || 0) >= 3 && Math.random() < .1) { sis.act = { type: 'goto', target: HUT_IN, then: null }; return; }
             const r = Math.random();
             if (r < .25) sis.act = { type: 'goto', target: pick(SIS_SPOTS), then: null };
             else if (r < .4) sis.act = { type: 'flip', t: 0 };
@@ -5014,7 +5032,8 @@
                     hasOffer() ? 'Gå till mamma på altanen så får du ett uppdrag!' : 'Du har ju redan ett uppdrag!',
                     boltsLeft() > 0 ? 'Psst! Du har ' + boltsLeft() + ' 🔩 – kör till verkstaden och tryck G för att bygga ut crossen! 🔧'
                                     : pick(['Har du varit i grusgropen norr om verkstaden? Kör fort på sandhögarna så flyger du! 🏜️', 'I skogen västerut ska det finnas älg... jag har aldrig sett den. 🫎', 'Testa att hoppa över häcken med crossen! Space!', 'Har du kört trähusbilen? Den går SÅ sakta! 🐌', 'Tryck T så ser du dina rekord och prestationer! 🏆🏅',
-                                                    'Det ligger 12 gyllene hästskor gömda i hela världen! Hittar du alla får du GULDLACK! 🧲', 'Styr med pilarna när du flyger så snurrar du! Space i luften = inga händer! 🤘', 'Gå fram till Rickard och tryck E – då kan du önska en låt! 🪗'])], null, null, 'leah');
+                                                    'Det ligger 12 gyllene hästskor gömda i hela världen! Hittar du alla får du GULDLACK! 🧲', 'Styr med pilarna när du flyger så snurrar du! Space i luften = inga händer! 🤘', 'Gå fram till Rickard och tryck E – då kan du önska en låt! 🪗'])], null,
+                    garage.gifts.leah ? [{ label: '🛸 Får jag låna drönaren?', fn: startDrone }, { label: '👋 Hej då', fn: null }] : null, 'leah');
             }
             const opts = [{ label: '👍 Tack Leah!', fn: null }];
             if (EASY[id] && !Q[id].easy) opts.push({ label: '😅 Kan du göra det lite lättare?', fn: () => makeEasy(id) });
@@ -5143,11 +5162,11 @@
 
             q = Q.lap;
             if (q.state === 'active') {
-                if (q.running) q.t += dt;
+                if (q.running) { q.t += dt; ghostSample(dt); }
                 const cp = LAP_CPS[q.next];
                 if (riding && dist(bike, cp) < 75) {
                     if (q.next === 0) {
-                        q.running = true; q.t = 0;
+                        q.running = true; q.t = 0; ghostRec = []; ghostAcc = 0;
                         pop(bike.x, bike.y - 50, 'KÖR! 🏁', '#fff', 40);
                     }
                     tone(660 + q.next * 30, .12, 'triangle', .12, 990);
@@ -5156,6 +5175,7 @@
                         const t = q.t;
                         if (!outOfGasShown) stats.lapNoGas++;
                         record('lap', t, 'low', fmtTime(t));
+                        ghostFinish(t);
                         completeQuest('lap', t < LAP_TARGET ? 'Evelina: ' + fmtTime(t) + '! Under ' + LAP_TARGET + ' sekunder! 🏆'
                                                             : 'Evelina: ' + fmtTime(t) + ' – snyggt kört! 🏁');
                     }
@@ -6202,6 +6222,11 @@
             ['fisher', '🎣', 'Fiskaren', 'Ge 3 fiskar till Farmor', () => (stats.fishGiven || 0) >= 3],
             ['famphoto', '📸', 'Familjefotograf', 'Ta ett familjefoto vid fikabordet', () => (stats.famPhotos || 0) >= 1],
             ['dressed', '🧢', 'Snyggast på gården', 'Köp kläder i verkstaden', () => Object.keys(garage.clothes || {}).length > 0 || !!garage.shades],
+            ['ghost', '👻', 'Spökjägare', 'Slå ditt eget spöke på crossvarvet', () => (stats.ghostWins || 0) >= 1],
+            ['splash', '💦', 'Bombfällare', 'Träffa Filip med en vattenballong från drönaren', () => (stats.splashFilip || 0) >= 1],
+            ['frogs', '🐸', 'Grodkungen', 'Fånga alla grodorna vid sjön', () => (stats.frogRounds || 0) >= 1],
+            ['hut', '🏕️', 'Kojbyggare', 'Bygg färdigt kojan i skogen', () => (stats.hut || 0) >= 3],
+            ['milk', '🥛', 'Mjölkbonde', 'Mjölka en full hink hos Mats kor', () => (stats.milk || 0) >= 1],
             ['hero', '🎉', 'Födelsedagshjälte', 'Klara alla uppdrag', () => Q.finale.state === 'done'],
         ];
         let achT = 1, achSaveT = 15;
@@ -6485,6 +6510,7 @@
                 { label: '🕺 Schottis', fn: () => playRequest('schottis') },
                 { label: '🎂 Jacks födelsedagslåt', fn: () => playRequest('bday') },
                 ...(realAccReady() ? [{ label: '🍀 Irländsk folkmusik', fn: () => playRequest('real') }] : []),
+                ...((stats.frogRounds || 0) > 0 ? [{ label: '🐸 Grodvisan', fn: () => playRequest('grodan') }] : []),
                 { label: '🎯 Gissa låten!', fn: () => startGuess() },
                 { label: '👋 Nej tack', fn: null },
             ], 'rickard');
@@ -6497,7 +6523,7 @@
             r.playT = Math.max(r.playT, 50);
             r.say = 0;
             npcSay(r, { polka: 'En polka för födelsedagsbarnet! Ett-två, ett-två! 🪗', vals: 'En vals! Farmor, ut på dansgolvet! 💃',
-                        schottis: 'Schottis! Hoppsan-sa! 🕺', real: 'Irländsk folkmusik! Nu blir det fart på fötterna! 🍀🪗', bday: 'Den här har jag skrivit till dig, Jack! 🎂🪗' }[id], 3.6);
+                        schottis: 'Schottis! Hoppsan-sa! 🕺', real: 'Irländsk folkmusik! Nu blir det fart på fötterna! 🍀🪗', bday: 'Den här har jag skrivit till dig, Jack! 🎂🪗', grodan: 'Den om grodan! Alla hoppar med nu! 🐸🪗' }[id], 3.6);
             danceT = 38;
             const f = farmor;
             if (f.state === 'sit' || f.state === 'crazy') {
@@ -7450,6 +7476,9 @@
             bday: { mel: [12, _, 7, _, 12, _, 16, _, _, _, 12, _, 14, _, 11, _, 7, _, 12, _, _, _, _, _, 9, _, 12, _, 16, _, 19, _, _, _, 16, _, 14, _, 12, _, 11, _, 12, _, _, _, _, _,
                           16, _, 16, _, 17, _, 19, _, _, _, 16, _, 17, _, 14, _, 11, _, 12, _, _, _, 7, _, 9, _, 11, _, 12, _, 14, _, 16, _, 14, _, 11, _, 12, _, _, _, _, _],
                     bass: [0, 0, 7, 0, 5, 0, 7, 0, 0, 5, 7, 0, 5, 7, 7, 0], bar: 6, step: .21 },
+            grodan: { mel: [0, _, 7, _, 12, _, 7, _, 0, _, 7, _, 12, _, _, _, 4, _, 9, _, 16, _, 9, _, 7, _, _, _, 19, _, _, _,
+                            5, _, 9, _, 12, _, 9, _, 7, _, 11, _, 14, _, 11, _, 12, _, 7, _, 4, _, 2, _, 0, _, 12, _, 0, _, _, _],
+                      bass: [0, 0, 9, 7, 5, 7, 7, 0], bar: 8, step: .16 },
         };
         // plays one step of a tune; st keeps { note, ni, key, tune }. Returns true when the tune loops.
         function playTune(st, dt, vol) {
@@ -8120,6 +8149,346 @@
                     setTimeout(() => pop(jack.x, jack.y - 80, 'Familjefotot sparat i albumet! 🖼️ (T)', '#ffd400', 26), 500);
                 }, 450);
             }, 1100);
+        }
+
+        // ---------- 👻 the ghost: your best crossvarv, ridden again beside you ----------
+        const GHOST_KEY = 'jackattack-ghost';
+        let ghost = null, ghostRec = [], ghostAcc = 0;
+        try { ghost = JSON.parse(localStorage.getItem(GHOST_KEY) || 'null'); } catch (e) { ghost = null; }
+        function ghostSample(dt) {
+            ghostAcc += dt;
+            if (ghostAcc < .1 || ghostRec.length > 18000) return;
+            ghostAcc -= .1;
+            ghostRec.push(Math.round(bike.x), Math.round(bike.y), Math.round(bike.a * 100) / 100);
+        }
+        function ghostFinish(t) {
+            if (ghost && ghost.t) {
+                const d = t - ghost.t;
+                if (d < 0) stats.ghostWins = (stats.ghostWins || 0) + 1;
+                setTimeout(() => pop(bike.x, bike.y - 110, d < 0 ? '👻 Du slog spöket med ' + (-d).toFixed(1) + ' s!' : '👻 Spöket var ' + d.toFixed(1) + ' s snabbare...', d < 0 ? '#8be05a' : '#cfd8ff', 28), 900);
+            }
+            if (!ghost || t < ghost.t) {
+                ghost = { t, p: ghostRec };
+                try { localStorage.setItem(GHOST_KEY, JSON.stringify(ghost)); } catch (e) { /* full or private */ }
+            }
+            ghostRec = [];
+        }
+        function drawGhost() {
+            const q = Q.lap;
+            if (!ghost || q.state !== 'active' || !q.running) return;
+            const p = ghost.p, n = p.length / 3, f = Math.min(n - 1, q.t / .1 - 1);
+            if (f < 0 || n < 2) return;
+            const i = Math.min(n - 2, Math.floor(f)), k = Math.min(1, f - i), j = i * 3;
+            const x = p[j] + (p[j + 3] - p[j]) * k, y = p[j + 1] + (p[j + 4] - p[j + 1]) * k, a = p[j + 2] + wrapAngle(p[j + 5] - p[j + 2]) * k;
+            if (Math.abs(x - cam.x) > 1500 || Math.abs(y - cam.y) > 1500) return;
+            const c = ctx;
+            c.save(); c.globalAlpha = .55; c.translate(x, y); c.rotate(a);
+            rrect(c, -36, -6, 22, 12, 6); fillInk(c, '#cfd8ff', 2.5);
+            rrect(c, 14, -5, 22, 10, 5); fillInk(c, '#cfd8ff', 2.5);
+            rrect(c, -20, -9, 40, 18, 7); fillInk(c, '#eef3ff', 2.5);
+            c.beginPath(); c.arc(-3, 0, 9, 0, Math.PI * 2); fillInk(c, '#fff', 2.5);
+            c.restore();
+            c.globalAlpha = .7; c.font = '22px sans-serif'; c.fillText('👻', x - 11, y - 26); c.globalAlpha = 1;
+        }
+
+        // ---------- 🛸 Leah's drone: Jack flies it, she watches nervously ----------
+        const drone = { type: 'drone', name: 'drönaren', x: 0, y: 0, a: 0, v: 0, vx: 0, vy: 0, z: 0, bat: 0, balls: 0, cd: 0, buzz: 0 };
+        const DRONE_BAT = 50, waterBalls = [];
+        let droneZ = 1;
+        function startDrone() {
+            if (riding || inVan) return;
+            if (drone.cd > 0) { pop(sis.x, sis.y - 50, 'Leah: Den laddar fortfarande! 🔌 ' + Math.ceil(drone.cd) + ' s till', '#ff7ab8', 24); return; }
+            const jx = jack.x, jy = jack.y;
+            Object.assign(drone, { x: jx + Math.cos(jack.a) * 40, y: jy + Math.sin(jack.a) * 40, a: jack.a, v: 0, vx: 0, vy: 0, z: 0, bat: DRONE_BAT, balls: 6 });
+            enterVan(drone);
+            jack.x = jx; jack.y = jy;
+        }
+        function dropBalloon() {
+            const d = drone;
+            if (d.balls <= 0) { pop(d.x, d.y - 40, 'Slut på vattenballonger! 💧', '#fff', 22); return; }
+            d.balls--;
+            waterBalls.push({ x: d.x, y: d.y, z: d.z, vz: 0, vx: d.vx * .3, vy: d.vy * .3 });
+            tone(600, .1, 'sine', .05, 300);
+        }
+        function splashHit(b) {
+            const T = [
+                [filip, () => { stats.splashFilip = (stats.splashFilip || 0) + 1; filip.say = 0; filipSay(pick(['AAAAH! JACK!! 💦😱', 'BLÖÖÖT! Vänta bara tills jag får tag på den där drönaren! 💦', 'Det var ju min bästa skjorta! 😤💦', 'Är det... REGN?! Från en drönare?! 🛸💦']), 1); }],
+                [evelina, () => pop(evelina.x, evelina.y - 50, pick(['Evelina: JACK! Inte på mamma! 😂💦', 'Evelina: Nu blev jag blöt i håret! 💦']), '#fff', 24)],
+                [farmor, () => { farmor.say = 0; npcSay(farmor, pick(['Hihi! Ett svalt dopp! IGEN! 👵💦', 'Vilken härlig dusch! 💦'])); }],
+                [rickard, () => { rickard.say = 0; npcSay(rickard, 'Mitt dragspel!! ...nej, det klarade sig. 😅💦'); }],
+                [sis, () => pop(sis.x, sis.y - 50, 'Leah: MIN DRÖNARE ATTACKERAR MIG?! 😤💦', '#ff7ab8', 24)],
+                [mats, () => pop(mats.x, mats.y - 60, 'Mats: Vad i hela friden?! 🐄💦', '#fff', 24)],
+            ];
+            for (const [e, fn] of T) if (e && dist(e, b) < 48) { stats.splashes = (stats.splashes || 0) + 1; fn(); return; }
+        }
+        function updateDrone(dt) {
+            if (waterBalls.length) for (let i = waterBalls.length - 1; i >= 0; i--) {
+                const b = waterBalls[i];
+                b.vz -= 600 * dt; b.z += b.vz * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+                if (b.z > 0) continue;
+                waterBalls.splice(i, 1);
+                puff(b.x, b.y, '#7fd1ff', 10, 140, 7); noise(.15, .1);
+                splashHit(b);
+            }
+            const flying = inVan && veh === drone;
+            if (!flying) { if (drone.cd > 0) drone.cd -= dt; return; }
+            const d = drone;
+            d.z += (55 - d.z) * Math.min(1, dt * 2);
+            const thr = started ? (keys.up || stickGas() ? 1 : 0) - (keys.down ? 1 : 0) : 0;
+            d.v += (thr * 340 - d.v) * Math.min(1, dt * 2.5);
+            const steer = started ? (stickActive() ? stickSteer(d.a) : (keys.left ? -1 : 0) + (keys.right ? 1 : 0)) : 0;
+            d.a += steer * 2.6 * dt;
+            d.vx = Math.cos(d.a) * d.v; d.vy = Math.sin(d.a) * d.v;
+            d.x = clamp(d.x + d.vx * dt, WX0 + 40, W - 40); d.y = clamp(d.y + d.vy * dt, WY0 + 40, H - 40);
+            d.bat -= dt;
+            d.buzz -= dt;
+            if (d.buzz <= 0) { d.buzz = .14; tone(170 + Math.abs(d.v) * .3, .12, 'sawtooth', .018, 185 + Math.abs(d.v) * .3); }
+            if (d.bat <= 0) { pop(jack.x, jack.y - 70, '🔋 Batteriet är slut!', '#fff', 24); exitVan(); }
+        }
+        function drawDrone() {
+            const c = ctx;
+            waterBalls.forEach(b => {
+                c.fillStyle = 'rgba(0,0,0,.2)'; ellipse(c, b.x + b.z * .35, b.y + b.z * .35, 6, 5); c.fill();
+                c.beginPath(); c.arc(b.x, b.y, 6 * (1 + b.z / 120), 0, Math.PI * 2); fillInk(c, '#4db8ff', 1.8);
+            });
+            if (!(inVan && veh === drone)) return;
+            const d = drone;
+            c.fillStyle = 'rgba(0,0,0,.18)'; ellipse(c, d.x + d.z * .5, d.y + d.z * .5, 22, 17); c.fill();
+            c.save(); c.translate(d.x, d.y); c.rotate(d.a); c.scale(2.8, 2.8);
+            c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(-7, -7); c.lineTo(7, 7); c.moveTo(7, -7); c.lineTo(-7, 7); c.stroke();
+            [[-7, -7], [7, -7], [-7, 7], [7, 7]].forEach(([x, y]) => { c.beginPath(); c.ellipse(x, y, 5, 1.6, time * 40, 0, Math.PI * 2); c.fillStyle = 'rgba(60,60,60,.6)'; c.fill(); });
+            c.beginPath(); c.arc(0, 0, 4.5, 0, Math.PI * 2); fillInk(c, '#ff5fa2', 1.5);
+            c.fillStyle = Math.sin(time * 8) > 0 ? '#ff3b3b' : '#7a1010'; c.fillRect(3, -1, 2, 2);
+            c.restore();
+        }
+
+        // ---------- 🐸 frogs on the shore of the lake: catch them all and Rickard plays the frog song ----------
+        const frogPos = (th, pad) => ({ x: POND.x + Math.cos(th) * (POND_RX + pad), y: POND.y + Math.sin(th) * (POND_RY + pad) });
+        const frogs = [];
+        for (let i = 0; i < 6; i++) { const th = i / 6 * Math.PI * 2 + .4, pad = rand(8, 22) * S, p = frogPos(th, pad); frogs.push({ th, pad, x: p.x, y: p.y, z: 0, a: rand(0, 6), t: rand(1, 4), hop: 0, fx: 0, fy: 0, tx: 0, ty: 0, caught: false, croak: rand(2, 9) }); }
+        const frogState = { caught: 0, back: 0 };
+        const frogsLeft = () => frogs.some(f => !f.caught);
+        function croak(v) { tone(190, .07, 'square', .05 * v, 130); tone(160, .09, 'square', .04 * v, 110, .1); }
+        function frogHop(f, dth) {
+            f.th += dth; f.pad = clamp(f.pad + rand(-8, 8) * S, 6 * S, 28 * S);
+            const p = frogPos(f.th, f.pad);
+            Object.assign(f, { fx: f.x, fy: f.y, tx: p.x, ty: p.y, hop: .001, a: Math.atan2(p.y - f.y, p.x - f.x) });
+        }
+        function updateFrogs(dt) {
+            if (frogState.back > 0 && (frogState.back -= dt) <= 0) frogs.forEach(f => { f.caught = false; f.hop = 0; const p = frogPos(f.th, f.pad); f.x = p.x; f.y = p.y; f.z = 0; });
+            if (Math.abs(player().x - POND.x) > 1700 || Math.abs(player().y - POND.y) > 1700) return;
+            const onFoot = !riding && !inVan;
+            for (const f of frogs) {
+                if (f.caught) continue;
+                if (f.hop > 0) {
+                    f.hop += dt / .45;
+                    const k = Math.min(1, f.hop);
+                    f.x = f.fx + (f.tx - f.fx) * k; f.y = f.fy + (f.ty - f.fy) * k; f.z = Math.sin(k * Math.PI) * 22;
+                    if (k >= 1) { f.hop = 0; f.z = 0; f.t = rand(1.5, 4.5); }
+                }
+                const dj = onFoot ? dist(jack, f) : 9999;
+                if (dj < 32 && f.z < 10) { catchFrog(f); continue; }
+                if (f.hop) continue;
+                f.t -= dt;
+                if (dj < 80 && Math.random() < dt * 4) {
+                    const aj = Math.atan2((jack.y - POND.y) / POND_RY, (jack.x - POND.x) / POND_RX);
+                    frogHop(f, (wrapAngle(f.th - aj) > 0 ? 1 : -1) * rand(.3, .55));
+                } else if (f.t <= 0) frogHop(f, rand(-.3, .3));
+                if ((f.croak -= dt) <= 0) { f.croak = rand(6, 14); const d = dist(player(), f); if (d < 700) croak(1 - d / 800); }
+            }
+        }
+        function catchFrog(f) {
+            f.caught = true; frogState.caught++;
+            croak(1);
+            pop(f.x, f.y - 30, '🐸 Fångad! (' + frogState.caught + '/' + frogs.length + ')', '#8be05a', 26);
+            if (frogsLeft()) return;
+            stats.frogRounds = (stats.frogRounds || 0) + 1;
+            garage.bonus = (garage.bonus || 0) + 1;
+            frogState.caught = 0; frogState.back = 90;
+            save();
+            confetti(jack.x, jack.y, 40);
+            setTimeout(() => pop(jack.x, jack.y - 90, 'ALLA GRODOR! 🐸👑 +1 🔩 – de hoppar tillbaka i sjön', '#ffd400', 30), 600);
+            const r = rickard;
+            if (r.state === 'play' && guests.greeted && finaleT <= 0 && weather.state !== 'rain' && !(olle.sleep > 0 && !olle.lost)) {
+                setTimeout(() => { if (rickard.state === 'play') playRequest('grodan'); }, 2200);
+            } else setTimeout(() => pop(jack.x, jack.y - 120, 'Gå till Rickard och önska Grodvisan! 🐸🪗', '#fff', 24), 2400);
+        }
+        function drawFrogs() {
+            if (Math.abs(POND.x - cam.x) > 1700 || Math.abs(POND.y - cam.y) > 1700) return;
+            const c = ctx;
+            for (const f of frogs) {
+                if (f.caught) continue;
+                c.fillStyle = 'rgba(0,0,0,.2)'; ellipse(c, f.x + 2, f.y + 3, 7, 5); c.fill();
+                c.save(); c.translate(f.x, f.y - f.z); c.rotate(f.a);
+                const sc = 1 + f.z / 40; c.scale(sc, sc);
+                c.strokeStyle = '#2f7a2a'; c.lineWidth = 3; c.lineCap = 'round';
+                [-1, 1].forEach(sd => { c.beginPath(); c.moveTo(-3, sd * 3); c.lineTo(-9, sd * 8); c.lineTo(-2, sd * 9); c.stroke(); });
+                ellipse(c, 0, 0, 8, 6.5); fillInk(c, '#4caf3a', 2);
+                [-1, 1].forEach(sd => { c.beginPath(); c.arc(4, sd * 3.5, 2.6, 0, Math.PI * 2); fillInk(c, '#fff', 1.2); c.beginPath(); c.arc(4.8, sd * 3.5, 1.2, 0, Math.PI * 2); c.fillStyle = INK; c.fill(); });
+                c.restore();
+            }
+        }
+
+        // ---------- 🏕️ build a hut in the forest: sticks, planks, then the tarp from the workshop ----------
+        const HUT_NEED = [6, 4, 1], HUT_WHAT = ['pinnar', 'plankor', 'presenningen'];
+        const HUT_ITEMS = [
+            [[-60, 180], [-120, 225], [-200, 245], [-205, 370], [-130, 480], [-60, 530]],
+            [[-100, 120], [-185, 160], [-45, 600], [-180, 520]],
+            [[380, 70]],
+        ].map((l, st) => l.map(([x, y]) => Object.assign(P(x, y), { kind: st, taken: false })));
+        const hut = { carry: 0, tick: 0, spot: false };
+        function hutHint() {
+            const st = stats.hut || 0;
+            if (st >= 3 || riding || inVan) return '';
+            const have = (stats.hutN || 0) + hut.carry, need = HUT_NEED[st];
+            if (hut.carry > 0 && (st === 2 || have >= need)) return '🏕️ Bär ' + (st === 2 ? 'presenningen' : 'allt') + ' till kojbygget i skogen (väster om sjöns norra del)';
+            if (dist(jack, HUT) < 260) return '🏕️ Kojbygge! Hämta ' + (st === 2 ? 'presenningen i verkstaden 🔧' : HUT_WHAT[st] + ' i skogen (' + have + '/' + need + ')');
+            return '';
+        }
+        function updateHut(dt) {
+            const st = stats.hut || 0;
+            if (st >= 3) {
+                if (!hut.spot) { hut.spot = true; HIDE_SPOTS.push({ x: HUT.x + 6 * S, y: HUT.y, clue: 'i kojan i skogen 🏕️' }); }
+                return;
+            }
+            if ((hut.tick -= dt) > 0) return;
+            hut.tick = .1;
+            if (riding || inVan) return;
+            for (const it of HUT_ITEMS[st]) {
+                if (it.taken || dist(jack, it) > 34) continue;
+                it.taken = true; hut.carry++;
+                pop(it.x, it.y - 30, (st === 2 ? 'Presenningen! Bär den till kojan 🏕️' : (st ? '🪵 Planka' : '🌿 Pinne') + ' (' + ((stats.hutN || 0) + hut.carry) + '/' + HUT_NEED[st] + ')'), '#fff', 22);
+                tone(520 + hut.carry * 40, .08, 'triangle', .07, 700);
+            }
+            if (hut.carry > 0 && dist(jack, HUT) < 80) {
+                stats.hutN = (stats.hutN || 0) + hut.carry; hut.carry = 0;
+                [0, .15, .3].forEach(d => { noise(.05, .12); tone(140, .05, 'square', .06, 90, d); });
+                if (stats.hutN >= HUT_NEED[st]) {
+                    stats.hut = st + 1; stats.hutN = 0;
+                    if (stats.hut < 3) HUT_ITEMS[stats.hut].forEach(it => { it.taken = false; });
+                    confetti(HUT.x, HUT.y, 40);
+                    pop(HUT.x, HUT.y - 80, ['', 'Stommen står! 🪵 Nu behövs 4 plankor', 'Väggarna är klara! Hämta presenningen i verkstaden 🔧', 'KOJAN ÄR KLAR! 🏕️🎉 +2 🔩'][stats.hut], '#ffd400', 30);
+                    if (stats.hut === 3) {
+                        garage.bonus = (garage.bonus || 0) + 2;
+                        setTimeout(() => pop(HUT.x, HUT.y - 120, 'Leah: KOJAN! Jag och Olle flyttar in! 🏕️😍', '#ff7ab8', 26), 1500);
+                    }
+                } else pop(HUT.x, HUT.y - 60, 'Kojbygget: ' + stats.hutN + '/' + HUT_NEED[st] + ' ' + HUT_WHAT[st], '#fff', 22);
+                save();
+            }
+        }
+        function drawHut() {
+            const c = ctx, st = stats.hut || 0;
+            if (st < 3) HUT_ITEMS[st].forEach(it => {
+                if (it.taken || Math.abs(it.x - cam.x) > 1400 || Math.abs(it.y - cam.y) > 1400) return;
+                c.beginPath(); c.arc(it.x, it.y, 15 + Math.sin(time * 4) * 2, 0, Math.PI * 2); c.fillStyle = 'rgba(255,230,120,.25)'; c.fill();
+                if (st === 0) { c.beginPath(); c.moveTo(it.x - 12, it.y + 4); c.lineTo(it.x + 12, it.y - 4); c.moveTo(it.x + 2, it.y - 1); c.lineTo(it.x + 7, it.y - 9); c.lineWidth = 3.5; c.strokeStyle = '#7a5230'; c.lineCap = 'round'; c.stroke(); }
+                else if (st === 1) { c.save(); c.translate(it.x, it.y); c.rotate(.4); rrect(c, -15, -4, 30, 8, 2); fillInk(c, '#c8945a', 2); c.restore(); }
+                else { rrect(c, it.x - 12, it.y - 8, 24, 16, 3); fillInk(c, '#3d8f5a', 2); c.beginPath(); c.moveTo(it.x - 12, it.y); c.lineTo(it.x + 12, it.y); c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 2; c.stroke(); }
+            });
+            if (Math.abs(HUT.x - cam.x) > 1500 || Math.abs(HUT.y - cam.y) > 1500) return;
+            const n = stats.hutN || 0, w = 15 * S, h = 11 * S;
+            c.save(); c.translate(HUT.x, HUT.y);
+            c.beginPath(); c.ellipse(0, 4, w + 24, h + 22, 0, 0, Math.PI * 2); c.fillStyle = 'rgba(120,90,50,.3)'; c.fill();
+            c.lineCap = 'round';
+            if (st === 0) for (let k = 0; k < n; k++) { c.beginPath(); c.moveTo(-20 + k * 4, -8 + (k % 2) * 8); c.lineTo(16 + k * 2, 6 - (k % 3) * 5); c.lineWidth = 4; c.strokeStyle = '#7a5230'; c.stroke(); }
+            if (st >= 1) {
+                c.strokeStyle = '#6b4423'; c.lineWidth = 5;
+                c.beginPath(); c.moveTo(-w, -h); c.lineTo(w, -h); c.lineTo(w, h); c.moveTo(-w, h); c.lineTo(-w, -h); c.moveTo(-w, 0); c.lineTo(w, 0); c.stroke();
+                [[-w, -h], [w, -h], [-w, h], [w, h]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 6, 0, Math.PI * 2); fillInk(c, '#8b5a2b', 2); });
+            }
+            const walls = st >= 2 ? 4 : st === 1 ? n : 0;
+            const SIDES = [[[-w, -h, w, -h]], [[-w, -h, -w, h]], [[w, -h, w, h]], [[-w, h, -w * .35, h], [w * .35, h, w, h]]];
+            for (let k = 0; k < walls; k++) SIDES[k].forEach(([x1, y1, x2, y2]) => {
+                c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineWidth = 10; c.strokeStyle = INK; c.stroke();
+                c.lineWidth = 7; c.strokeStyle = '#c8945a'; c.stroke();
+            });
+            if (st >= 3) {
+                rrect(c, -w - 7, -h - 7, 2 * w + 14, 2 * h + 14, 5); fillInk(c, '#3d8f5a', 3);
+                c.beginPath(); c.moveTo(-w - 7, 0); c.lineTo(w + 7, 0); c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.25)'; c.stroke();
+                c.fillStyle = '#2b1d12'; c.fillRect(-9, h + 5, 18, 5);
+                c.beginPath(); c.moveTo(w + 4, -h - 4); c.lineTo(w + 4, -h - 34); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+                c.beginPath(); c.moveTo(w + 4, -h - 34); c.lineTo(w + 22, -h - 28); c.lineTo(w + 4, -h - 22); c.closePath(); fillInk(c, '#ff7ab8', 1.5);
+            } else {
+                c.beginPath(); c.moveTo(w + 18, h + 4); c.lineTo(w + 18, h - 16); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+                rrect(c, w + 6, h - 30, 26, 16, 3); fillInk(c, '#d9b27a', 2);
+                c.font = '12px sans-serif'; c.fillText('🏕️', w + 11, h - 17);
+            }
+            c.restore();
+        }
+
+        // ---------- 🥛 milking Mats' cows: left, right, in time ----------
+        const MILK_NEED = 12;
+        const milk = { on: false, cow: null, t: 0, beat: .62, want: '', ok: false, hits: 0, miss: 0 };
+        const nearCow = () => (riding || inVan) ? null : cows.find(cw => !cw.escaped && dist(jack, cw) < cw.r + 38) || null;
+        const milkBox = document.createElement('div');
+        milkBox.style.cssText = 'position:fixed;left:50%;bottom:22%;transform:translateX(-50%);display:none;z-index:30;text-align:center;font-family:inherit;pointer-events:none';
+        const mkBtn = d => '<div class="mk" data-d="' + d + '" style="pointer-events:auto;width:84px;height:84px;border-radius:18px;border:4px solid #fff;background:rgba(20,40,60,.85);color:#fff;font-size:44px;line-height:76px;cursor:pointer;user-select:none">' + (d === 'left' ? '⬅️' : '➡️') + '</div>';
+        milkBox.innerHTML = '<div style="display:flex;gap:14px;align-items:center;justify-content:center">' + mkBtn('left')
+            + '<div style="width:150px"><div style="height:22px;border:3px solid #fff;border-radius:10px;background:rgba(20,40,60,.85);overflow:hidden"><div id="mkFill" style="height:100%;width:0;background:#fff"></div></div>'
+            + '<div id="mkTime" style="height:6px;margin-top:6px;background:#ffd400;border-radius:3px"></div><div style="color:#fff;font-weight:bold;font-size:13px;text-shadow:0 1px 2px #000;margin-top:4px">🥛 Mjölka i takt!</div></div>'
+            + mkBtn('right') + '</div>';
+        document.body.appendChild(milkBox);
+        const mkL = milkBox.querySelector('[data-d=left]'), mkR = milkBox.querySelector('[data-d=right]'), mkFill = milkBox.querySelector('#mkFill'), mkTime = milkBox.querySelector('#mkTime');
+        milkBox.querySelectorAll('.mk').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); milkPress(b.dataset.d); }));
+        function startMilk(cw) {
+            if (time - (cw.milked || -999) < 120) { pop(cw.x, cw.y - 40, cw.name + ' har ingen mjölk kvar just nu. 🐄 Prova en annan ko!', '#fff', 22); moo(.08); return; }
+            Object.assign(milk, { on: true, cow: cw, want: '', ok: false, hits: 0, miss: 0, beat: .62, t: .8 });
+            jack.vx = jack.vy = 0; jack.a = Math.atan2(cw.y - jack.y, cw.x - jack.x);
+            mkFill.style.width = '0';
+            milkBox.style.display = 'block';
+            pop(cw.x, cw.y - 50, 'Mjölka ' + cw.name + '! Tryck ⬅️ ➡️ när de lyser 🥛', '#fff', 24);
+        }
+        function stopMilk(msg) {
+            milk.on = false; milkBox.style.display = 'none';
+            if (msg) pop(jack.x, jack.y - 50, msg, '#fff', 22);
+        }
+        function milkShow() {
+            mkL.style.background = milk.want === 'left' ? (milk.ok ? '#ffd400' : '#3aa04a') : 'rgba(20,40,60,.85)';
+            mkR.style.background = milk.want === 'right' ? (milk.ok ? '#ffd400' : '#3aa04a') : 'rgba(20,40,60,.85)';
+        }
+        function milkNext() {
+            milk.want = !milk.want ? 'left' : Math.random() < .78 ? (milk.want === 'left' ? 'right' : 'left') : milk.want;
+            milk.ok = false; milk.t = milk.beat;
+            milkShow();
+        }
+        function milkMiss(txt) {
+            milk.miss++;
+            moo(.1);
+            pop(milk.cow.x, milk.cow.y - 40, txt + ' 🐄', '#fff', 22);
+            if (milk.miss >= 3) { stopMilk(); pop(milk.cow.x, milk.cow.y - 70, milk.cow.name + ' sparkade omkull hinken! 🐄💥', '#ff9f43', 26); noise(.2, .15); }
+        }
+        function milkPress(dir) {
+            if (!milk.on || !milk.want || milk.ok) return;
+            if (dir !== milk.want) return milkMiss('Fel spene!');
+            milk.ok = true; milk.hits++;
+            noise(.05, .05); tone(1500, .04, 'sine', .03, 900);
+            puff(milk.cow.x, milk.cow.y, '#fff', 2, 40, 4);
+            mkFill.style.width = (milk.hits / MILK_NEED * 100) + '%';
+            milkShow();
+            milk.beat = Math.max(.42, .62 - milk.hits * .015);
+            if (milk.hits >= MILK_NEED) milkDone();
+        }
+        function milkDone() {
+            const cw = milk.cow;
+            cw.milked = time;
+            stats.milk = (stats.milk || 0) + 1;
+            garage.bonus = (garage.bonus || 0) + 1;
+            save();
+            stopMilk();
+            confetti(jack.x, jack.y, 35); SFX.goal(); moo(.09);
+            pop(jack.x, jack.y - 70, 'FULL HINK! 🥛 +1 🔩', '#ffd400', 32);
+            setTimeout(() => pop(jack.x, jack.y - 110, pick(['Mats: Bra jobbat, Jack! Mjölken går till Farmors pannkakor! 🥞', 'Mats: Du är ju en riktig bonde! 🐄', 'Mats: ' + cw.name + ' gillar dig! Hon ger aldrig mjölk till mig så snällt. 😅']), '#fff', 24), 1200);
+        }
+        function updateMilk(dt) {
+            if (!milk.on) return;
+            const cw = milk.cow;
+            cw.vx = cw.vy = 0; cw.tx = null; cw.timer = 2;
+            if (riding || inVan || dist(jack, cw) > cw.r + 80) { stopMilk(); return; }
+            milk.t -= dt;
+            mkTime.style.width = Math.max(0, milk.t / milk.beat * 100) + '%';
+            if (milk.t > 0) return;
+            if (milk.want && !milk.ok) { milkMiss('För sent!'); if (!milk.on) return; }
+            milkNext();
         }
 
         function updateGuests(dt) {
@@ -9677,7 +10046,7 @@
                 const ax = Math.cos(bike.a), ay = Math.sin(bike.a);
                 for (let k = 1; k <= 4; k++) glowAt(bike.x + ax * k * 45, bike.y + ay * k * 45, 30 + k * 14, .22 * lights, '255,250,210');
             }
-            if (inVan && veh.type !== 'horse') glowAt(veh.x + Math.cos(veh.a) * 110, veh.y + Math.sin(veh.a) * 110, 90, .3 * lights, '255,240,190');
+            if (inVan && veh.type !== 'horse' && veh !== drone) glowAt(veh.x + Math.cos(veh.a) * 110, veh.y + Math.sin(veh.a) * 110, 90, .3 * lights, '255,240,190');
             glowAt(player().x, player().y, 90, .12 * lights, '255,240,210');
             c.restore();
         }
@@ -9788,6 +10157,7 @@
             const nearPickup = riding && aq && (aq === 'berries' || aq === 'eggs') && objectivesFor(aq).some(o => dist(o, bike) < 140);
             if (started && !dialog && !finaleOpen) {
                 if (tractor2.race) hint = '🏁 Race mot Mats traktor! Först till ' + tractor2.race.name + ' – följ vägen!';
+                else if (inVan && veh === drone) hint = '🛸 Drönaren! 🔋 ' + Math.max(0, Math.ceil(drone.bat)) + ' s · Space = släpp vattenballong (' + drone.balls + ' kvar) · E = landa';
                 else if (inVan && veh.type === 'horse') hint = rideHint();
                 else if (inVan && veh === trac) hint = trac.plow ? (inPoly(trac.x, trac.y, Z.fieldN) ? '🚜 Du plöjer! Plöjd jord blir gräs om en stund 🌱 · Space = lyft plogen · E = kliv ur' : '🚜 Plogen är nere – kör till åkern norr om gården, öster om vägen')
                     : hayGrownN > 0 ? '🌾 Gräset har vuxit! Kör över det med plogen UPPE så blir det höbalar · Space = sänk plogen'
@@ -9795,6 +10165,7 @@
                 else if (inVan) hint = veh === dig ? (dig.load === 'bale' ? 'Kör höbalen till hästarnas höstack i hagen 🌾🐴 · Space = släpp'
                     : nextTreasure() ? '🗺️ Skatt: ' + nextTreasure().clue + ' · ' + treasureHeat() + ' · Space = gräv'
                     : 'Grävmaskinen! 🚜 Space = gräv/tippa/lyft höbalar · H = tuta · E = kliv ur') : veh === car ? 'Silver-Volvon! 🚗💨 Space = tuta' + (garage.vlv.siren ? ' · H = blåljus 🚨' : '') + ' · E = kliv ur' : 'Husbilen kryper fram... 🐌 Space = tuta · E = kliv ur';
+                else if (milk.on) hint = '🥛 Tryck ⬅️ eller ➡️ när den lyser grönt – i takt! (' + milk.hits + '/' + MILK_NEED + ')';
                 else if (fishing.on) hint = fishing.stage === 'bite' ? '🎣 NAPP! Tryck Space när markören är i det gröna!' : '🎣 Vänta på napp... (gå iväg eller E = sluta fiska)';
                 else if (leahCh.state === 'run') hint = leahChHint();
                 else if (cowEsc.state === 'on') hint = '🐄 ' + cowEsc.cow.name + ' har rymt! Driv tillbaka henne till Mats åker – kom bakifrån! · ' + Math.max(0, Math.ceil(cowEsc.t)) + ' s';
@@ -9821,7 +10192,9 @@
                 else if (hide.state === 'seek') hint = '🙈 Leta efter Olle! ' + fmtTime(hide.t) + ' · lyssna efter fniss';
                 else if (!riding && !inVan && fetchStick.state === 'held') hint = 'Tryck E för att kasta pinnen – Juli hämtar! 🐶';
                 else if (nearStick() && !nearBike) hint = 'Tryck E för att ta pinnen 🪵 – Juli vill leka!';
-                else if (nearPond() && !nearBike) hint = '🎣 Tryck E för att fiska i skogssjön';
+                else if (nearCow() && !nearBike) hint = 'Tryck E för att mjölka ' + nearCow().name + ' 🥛🐄';
+                else if (nearPond() && !nearBike) hint = '🎣 Tryck E för att fiska i skogssjön' + (frogsLeft() ? ' · 🐸 fånga grodorna (' + frogState.caught + '/' + frogs.length + ')' : '');
+                else if (hutHint()) hint = hutHint();
                 else if (nearTrac() && !nearBike) hint = 'Tryck E för att köra traktorn 🚜 – plöj mönster på åkern!';
                 else if (nearHorse() && !nearBike) hint = 'Tryck E för att rida ' + nearHorse().name + ' 🐴';
                 else if (jack.parcel) hint = '📦 Ta paketet till mamma på altanen!';
@@ -9839,7 +10212,7 @@
             if (touchMode) {
                 hint = hint.replace(/G \(🔧\)/g, '🔧').replace(/Space/g, 'HOPP').replace(/F \(📸\)|Tryck F/g, m => m === 'Tryck F' ? 'Tryck 📸' : '📸');
                 const lab = inVan ? 'UT' : riding ? 'AV' : farmorFirst() ? '🍪' : rickardFirst() ? '🪗' : nearEvelina() ? '💬'
-                    : (dist(jack, sis) < 70 && sis.z < 10) ? '❓' : (fetchStick.state === 'held' || (nearStick() && !nearBike)) ? '🪵' : nearBike ? 'PÅ' : nearTrac() ? '🚜' : nearHorse() ? '🐴' : nearDig() ? '🚜' : nearCar() ? '🚗' : nearVan() ? '🚐' : fishing.on ? '🎣' : nearPond() ? '🎣' : 'E';
+                    : (dist(jack, sis) < 70 && sis.z < 10) ? '❓' : (fetchStick.state === 'held' || (nearStick() && !nearBike)) ? '🪵' : nearBike ? 'PÅ' : nearTrac() ? '🚜' : nearHorse() ? '🐴' : nearDig() ? '🚜' : nearCar() ? '🚗' : nearVan() ? '🚐' : fishing.on ? '🎣' : nearCow() ? '🥛' : nearPond() ? '🎣' : 'E';
                 if (lab !== lastActLabel) {
                     lastActLabel = lab;
                     elAct.textContent = lab;
@@ -9876,7 +10249,8 @@
             view.blend += ((topDown ? 0 : 1) - view.blend) * Math.min(1, dt * 3);
             if (Math.abs(view.blend - (topDown ? 0 : 1)) < .001) view.blend = topDown ? 0 : 1;
             const b = view.blend;
-            view.zoom = zoom * (1 + b * .8);
+            droneZ += ((inVan && veh === drone ? .62 : 1) - droneZ) * Math.min(1, dt * 2);
+            view.zoom = zoom * (1 + b * .8) * droneZ;
             view.rot = touchMode ? 0 : b * wrapAngle(-jack.a - Math.PI / 2);
 
             const vw = innerWidth / view.zoom, vh = innerHeight / view.zoom;
@@ -9929,6 +10303,8 @@
             drawFlag();
             drawBall();
             drawGoldEgg();
+            drawHut();
+            drawFrogs();
             drawPuddles();
             drawForestItems();
             drawShoes();
@@ -9956,12 +10332,14 @@
             drawPost();
             drawGuestCar();
             drawTractor2();
+            drawGhost();
             drawBike();
-            if (!riding && !inVan) { drawJack(); drawFishing(); }
+            if (!riding && (!inVan || veh === drone)) { drawJack(); drawFishing(); }
             drawParcel();
             drawCakeTop();
             drawSis();
             drawFilip();
+            drawDrone();
             drawBalloon();
             drawNight();
             drawRain();
@@ -9993,7 +10371,7 @@
                 time += dt;
                 if (started) playTime += dt;
                 updateBike(dt);
-                if (!riding && !inVan && !fishing.on) updateJack(dt);
+                if (!riding && !inVan && !fishing.on && !milk.on) updateJack(dt);
                 updateVan(dt);
                 updateCar(dt);
                 updateDig(dt);
@@ -10003,6 +10381,10 @@
                 updateGoldEgg(dt);
                 updateHay(dt);
                 updateFishing(dt);
+                updateDrone(dt);
+                updateFrogs(dt);
+                updateHut(dt);
+                updateMilk(dt);
                 updateGifts(dt);
                 updateStick(dt);
                 updateSis(dt);
