@@ -365,6 +365,40 @@
             white-space: nowrap;
         }
 
+        .popup-controls {
+            display: flex;
+            justify-content: center;
+            gap: .6rem;
+            margin-top: .5rem;
+        }
+
+        .popup-controls button {
+            font: inherit;
+            font-size: .8rem;
+            padding: .2rem .7rem;
+            border-radius: 999px;
+            border: 1px solid rgba(26, 107, 60, .35);
+            background: transparent;
+            color: rgba(26, 107, 60, .75);
+            cursor: pointer;
+            transition: background .2s, color .2s, border-color .2s;
+        }
+
+        .popup-controls button:hover {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: var(--red-dark);
+        }
+
+        .popup-controls button[hidden] { display: none; }
+
+        .popup-content img.reveal-step { animation: reveal-step .5s ease; }
+
+        @keyframes reveal-step {
+            0%   { transform: scale(.94); filter: brightness(1.8) blur(4px); }
+            100% { transform: scale(1);   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .35)); }
+        }
+
         .popup-hint {
             margin-top: .6rem;
             color: var(--green);
@@ -399,6 +433,10 @@
         <div class="popup-content">
             <div class="popup-label" id="popupLabel"></div>
             <img src="" alt="" id="popupImage">
+            <div class="popup-controls" onclick="event.stopPropagation()">
+                <button type="button" id="revealBtn" onclick="revealStep()" title="Avslöja mer (mellanslag)">Avslöja <span id="stageDots"></span></button>
+                <button type="button" onclick="closeBox()" title="Stäng lådan igen">Stäng lådan</button>
+            </div>
             <div class="popup-hint">Klicka för att stänga</div>
         </div>
     </div>
@@ -431,6 +469,12 @@
             FACES + '14.jpg', IMG + 'limesurprise.png', FACES + '15.jpg', IMG + 'limesurprise.png', FACES + '16.jpg', FACES + '17.jpg'
         ];
 
+        // Faces are revealed in 3 stages: 1 = heavily distorted, 2 = less distorted, 3 = the real photo.
+        // The distorted versions live in faces/fx/<nr>-1.jpg and faces/fx/<nr>-2.jpg.
+        function faceSrc(face, stage) {
+            return stage < 3 ? FACES + 'fx/' + face + '-' + stage + '.jpg' : FACES + face + '.jpg';
+        }
+
         // ---------- Build board ----------
         var board = document.getElementById('board');
         cardPrizes.forEach(function (prize, i) {
@@ -438,12 +482,19 @@
             var card = document.createElement('div');
             card.className = 'card';
             card.dataset.number = n;
+            var isFace = prize.indexOf(FACES) === 0;
+            if (isFace) {
+                card.dataset.face = prize.slice(FACES.length, -4);
+                card.dataset.stage = 1;
+                prize = faceSrc(card.dataset.face, 1);
+                [1, 2, 3].forEach(function (st) { new Image().src = faceSrc(card.dataset.face, st); });
+            }
             card.innerHTML =
                 '<div class="card-inner">' +
                     '<div class="face front"><span class="number">' + n + '</span></div>' +
                     '<div class="face back"><span class="corner">' + n + '</span>' +
                         '<img src="' + prize + '" alt="Vinst ' + n + '"' +
-                        (prize.indexOf(FACES) === 0 ? ' class="photo"' : '') + '></div>' +
+                        (isFace ? ' class="photo"' : '') + '></div>' +
                 '</div>';
             card.addEventListener('click', function (e) { flipCard(card, e); });
             board.appendChild(card);
@@ -483,10 +534,49 @@
             }
         }
 
+        var currentCard = null;
+
         function showPopup(card) {
+            currentCard = card;
             document.getElementById('popupImage').src = card.querySelector('.back img').src;
             document.getElementById('popupLabel').textContent = '🎁 Nummer ' + card.dataset.number;
+            updateRevealButton();
             document.getElementById('popup').classList.add('open');
+        }
+
+        function updateRevealButton() {
+            var btn = document.getElementById('revealBtn');
+            var stage = currentCard && currentCard.dataset.face ? +currentCard.dataset.stage : 3;
+            btn.hidden = stage >= 3;
+            document.getElementById('stageDots').textContent = '●●●'.slice(0, stage) + '○○○'.slice(stage);
+        }
+
+        // Move a face one stage closer to the real photo, on the card and in the popup
+        function revealStep() {
+            if (!currentCard || !currentCard.dataset.face) return;
+            var stage = Math.min(+currentCard.dataset.stage + 1, 3);
+            currentCard.dataset.stage = stage;
+            var src = faceSrc(currentCard.dataset.face, stage);
+            currentCard.querySelector('.back img').src = src;
+            var img = document.getElementById('popupImage');
+            img.src = src;
+            img.classList.remove('reveal-step');
+            void img.offsetWidth;
+            img.classList.add('reveal-step');
+            updateRevealButton();
+        }
+
+        // Close the present again (a face goes back to stage 1)
+        function closeBox() {
+            if (!currentCard) return;
+            var card = currentCard;
+            card.classList.remove('flipped');
+            if (card.dataset.face) {
+                card.dataset.stage = 1;
+                setTimeout(function () { card.querySelector('.back img').src = faceSrc(card.dataset.face, 1); }, 700);
+            }
+            closePopup();
+            latestAction = 'closed';
         }
 
         function closePopup() {
@@ -495,7 +585,9 @@
         }
 
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && document.getElementById('popup').classList.contains('open')) closePopup();
+            if (!document.getElementById('popup').classList.contains('open')) return;
+            if (e.key === 'Escape') closePopup();
+            if (e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); revealStep(); }
         });
 
         function sparkle(x, y) {
