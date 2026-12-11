@@ -747,7 +747,7 @@
         const shelter = R(292, 772, 382, 814);
         const trough = R(420, 585, 460, 596);
         const pump = R(434, 50, 446, 64);
-        [tractor, volvoBlue, swing, shelter, pump].forEach(r => rectObs(r));
+        [volvoBlue, swing, shelter, pump].forEach(r => rectObs(r));
         [kennel, trough].forEach(r => rectObs(r, { jump: 1, kind: 'thing' }));
 
         // Jack can climb onto the trampoline when he walks; the sister does tricks on it
@@ -787,8 +787,8 @@
         ];
         DECK_RAILS.forEach(([a, b]) => segObs(a, b, 8, { skip: ['cat', 'sis'], jump: 1, kind: 'fence' }));
         // ...but the bike can never get up on the deck, not even by jumping
-        [dk, dkN].forEach(r => rectObs(r, { only: ['bike', 'car', 'dig'] }));
-        [st, stN, stE].forEach(r => rectObs(r, { only: ['bike', 'car', 'dig', 'hen', 'chick', 'dog', 'horse', 'ball'] }));
+        [dk, dkN].forEach(r => rectObs(r, { only: ['bike', 'car', 'dig', 'trac'] }));
+        [st, stN, stE].forEach(r => rectObs(r, { only: ['bike', 'car', 'dig', 'trac', 'hen', 'chick', 'dog', 'horse', 'ball'] }));
         // little bushes either side of the entrance stairs
         const doorBushes = [C(371, 280, 7), C(371, 314, 7)];
         doorBushes.forEach(b => circObs({ x: b.x, y: b.y, r: b.r * .85 }, { jump: 1, kind: 'bush' }));
@@ -1620,16 +1620,7 @@
             shadowRect(c, kennel, 6);
             hipRoof(c, kennel, '#e8322b', '#c4261f', '#d12d25', '#a81f19');
 
-            // tractor next to the workshop, facing south
-            (function drawTractor(r) {
-                shadowRect(c, r, 8);
-                rrect(c, r.x - 6, r.y, 26, 36, 6); fillInk(c, '#222', 3);
-                rrect(c, r.x + r.w - 20, r.y, 26, 36, 6); fillInk(c, '#222', 3);
-                rrect(c, r.x + 12, r.y + r.h - 18, r.w - 24, 20, 5); fillInk(c, '#222', 3);
-                rrect(c, r.x + 18, r.y + 22, r.w - 36, r.h - 26, 8); fillInk(c, '#e8322b', 4);
-                rrect(c, r.x + 12, r.y + 4, r.w - 24, 34, 6); fillInk(c, '#c4261f', 4);
-                c.beginPath(); c.arc(r.x + r.w / 2, r.y + 20, 8, 0, Math.PI * 2); fillInk(c, '#222', 2.5);
-            })(tractor);
+            // (the red tractor next to the workshop is drawn live now – Jack can drive it)
 
             drawVolvo(c, volvoBlue, '#2860b8', '#1c4686');
 
@@ -1773,6 +1764,18 @@
         const dig = { x: excavator.x + excavator.w / 2, y: excavator.y + excavator.h / 2, a: 0, v: 0, vx: 0, vy: 0, anim: 0, load: null, chug: 0, bonk: 0, beep: 0, tx: 0, ty: 0 };
         const digObs = { t: 'c', x: dig.x, y: dig.y, r: DIG_R, skip: ['dig'], kind: 'dig' };
         obstacles.push(digObs);
+        // Jack's own red tractor by the workshop: drive it out to the north åker and plough patterns
+        const TRAC_R = 46, TRAC_MAX = 175, TRAC_REV = -70;
+        const trac = { x: tractor.x + tractor.w / 2, y: tractor.y + tractor.h / 2, a: Math.PI / 2, v: 0, vx: 0, vy: 0, phase: 0, plow: false, tx: 0, ty: 0, pbx: null, pby: null, chug: 0, bonk: 0, trip: 0, dust: 0 };
+        const tracObs = { t: 'c', x: trac.x, y: trac.y, r: TRAC_R - 6, skip: ['trac'], kind: 'trac' };
+        obstacles.push(tracObs);
+        // the mailbox by the road, and the post van that comes by once per game with a parcel for Jack
+        const MAILBOX = P(506, -8);
+        circObs({ x: MAILBOX.x, y: MAILBOX.y, r: 9 }, { jump: 1, kind: 'thing' });
+        const POST_ROUTE = [[540, -330], [534, -60], [528, -8], [538, 30], [563, 60], [617, 200], [704, 430], [730, 560], [748, 680]].map(p => P(p[0], p[1]));
+        const post = { state: 'wait', at: 150 + Math.random() * 150, x: -9999, y: -9999, a: Math.PI / 2, path: [], spd: 230, moving: false, phase: 0, stopT: 0, flag: false, from: null };
+        const postObs = { t: 'c', x: -9999, y: -9999, r: 34, skip: ['post'] };
+        obstacles.push(postObs);
         let veh = van; // the four-wheeler Jack sits in while inVan
         let fuel = fuelMax, outOfGasShown = false, refuelTick = 0;
         let crashes = 0, goals = 0, started = false, time = 0, shake = 0;
@@ -2188,7 +2191,7 @@
                 if (confirm('Börja om från början? Alla uppdrag nollställs.')) resetProgress();
                 return;
             }
-            if (e.code === 'Space' && !e.repeat) inVan ? (veh === dig ? digScoop() : vanHorn()) : riding ? bikeJump() : jackJump();
+            if (e.code === 'Space' && !e.repeat) inVan ? (veh === dig ? digScoop() : veh === trac ? togglePlow() : veh.type === 'horse' ? horseJump() : vanHorn()) : riding ? bikeJump() : jackJump();
             if (e.code === 'KeyH' && !e.repeat) { if (riding) horn(); else if (inVan && veh === car && garage.vlv.siren) toggleSiren(); else if (inVan) vanHorn(); }
             if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat) toggleRide();
             if (e.code === 'KeyM') muted = !muted;
@@ -2231,6 +2234,8 @@
         const nearVan = () => !riding && !inVan && segDist(jack.x, jack.y, vanObs.x1, vanObs.y1, vanObs.x2, vanObs.y2).d < VAN_W / 2 + 45;
         const nearCar = () => !riding && !inVan && segDist(jack.x, jack.y, carSegObs.x1, carSegObs.y1, carSegObs.x2, carSegObs.y2).d < CAR_W / 2 + 45;
         const nearDig = () => !riding && !inVan && dist(jack, dig) < DIG_R + 50;
+        const nearTrac = () => !riding && !inVan && dist(jack, trac) < TRAC_R + 45;
+        const nearHorse = () => (riding || inVan) ? null : animals.find(an => an.type === 'horse' && !an.cakeTrip && !an.held && dist(jack, an) < an.r + 40) || null;
         const digLockText = () => garage.volvo ? 'betala 20 🔩 i verkstaden (G) så är den din!' : 'lås upp silver-Volvon först, sen kostar grävmaskinen 20 🔩';
         const volvoMaxed = () => UPGRADES.every(u => garage.lv[u.id] >= u.max);
         const volvoLockText = () => volvoMaxed() ? 'betala 10 🔩 i verkstaden (G) så är den din!' : 'maxa crossen (alla stjärnor) i verkstaden, sen kostar den 10 🔩';
@@ -2238,6 +2243,19 @@
             veh = v || van;
             inVan = true;
             jack.x = veh.x; jack.y = veh.y; jack.z = 0; jack.vz = 0; jack.vx = jack.vy = 0;
+            if (veh.type === 'horse') {
+                const an = veh;
+                Object.assign(an, { ridden: true, v: 0, z: 0, vz: 0, clop: 0, flee: 0, tx: null });
+                pop(an.x, an.y - 70, 'Upp på ' + an.name + '! 🐴', '#ffd400', 34);
+                SFX.horse();
+                return;
+            }
+            if (veh === trac) {
+                pop(trac.x, trac.y - 80, 'TRAKTORN! 🚜', '#ff6b5b', 36);
+                [0, .2, .4].forEach(d => tone(50, .22, 'sawtooth', .12, 42, d));
+                puff(trac.x + 10, trac.y - 20, 'rgba(70,70,70,.7)', 8, 60, 12);
+                return;
+            }
             if (veh === dig) {
                 pop(dig.x, dig.y - 80, 'GRÄVMASKINEN! 🚜', '#ffd400', 36);
                 [0, .25, .5].forEach(d => tone(45, .25, 'sawtooth', .12, 38, d));
@@ -2256,7 +2274,9 @@
         function exitVan() {
             inVan = false;
             car.siren = false;
-            const v = veh, vw = v === car ? CAR_W : v === dig ? DIG_W + 10 : VAN_W;
+            const v = veh, vw = v === car ? CAR_W : v === dig ? DIG_W + 10 : v === trac ? 70 : v.type === 'horse' ? 46 : VAN_W;
+            if (v.type === 'horse') { v.ridden = false; v.z = 0; v.vz = 0; v.v = 0; v.speed = 0; v.timer = 2; if (ride.state === 'on') pop(v.x, v.y - 60, 'Ridbanan avbruten 🐴', '#fff', 24); ride.state = 'idle'; }
+            if (v === trac) tracArt();
             const px = -Math.sin(v.a), py = Math.cos(v.a);
             for (const sd of [1, -1]) {
                 const x = v.x + px * sd * (vw / 2 + 26), y = v.y + py * sd * (vw / 2 + 26);
@@ -2304,6 +2324,12 @@
                     pop(bike.x, bike.y - 40, 'BRAM BRAM!', '#e8322b', 32);
                 }
                 tone(80, .4, 'sawtooth', .12, 160);
+            } else if (nearTrac()) {
+                enterVan(trac);
+            } else if (nearHorse()) {
+                const an = nearHorse();
+                if (anyActive()) { pop(an.x, an.y - 60, an.name + ' vill inte nu – du har ett uppdrag! 🐴', '#fff', 24); SFX.horse(); }
+                else enterVan(an);
             } else if (nearDig()) {
                 if (garage.digger) enterVan(dig);
                 else { pop(dig.x, dig.y - 70, 'LÅST! 🔒', '#fff', 34); pop(jack.x, jack.y - 30, 'Grävmaskinen: ' + digLockText(), '#fff', 22); tone(200, .12, 'square', .06, 150); }
@@ -2317,6 +2343,13 @@
 
         function vanHorn(v0) {
             const v = v0 || (inVan ? veh : van);
+            if (v.type === 'horse') { SFX.horse(); pop(v.x, v.y - 70, 'IIIHAHAHA! 🐴', '#fff', 30); return; }
+            if (v === trac) {
+                tone(98, .35, 'sawtooth', .1, 92); tone(98, .45, 'sawtooth', .1, 90, .45);
+                pop(v.x, v.y - 70, 'TUUT-TUUUT! 🚜', '#ffd400', 34);
+                animals.forEach(an => { if (Math.hypot(an.x - v.x, an.y - v.y) < 380) an.flee = 1.6; });
+                return;
+            }
             if (v === dig && garage.dlv.horn) {
                 // Happy Birthday on the horn
                 let at = 0;
@@ -2602,6 +2635,294 @@
                 if (dig.v < -5) { dig.beep -= dt; if (dig.beep <= 0) { dig.beep = .5; tone(1050, .2, 'square', .035); } } else dig.beep = 0;
             }
         }
+        // ---------- 🚜 Jack's tractor and the plough ----------
+        function togglePlow() {
+            trac.plow = !trac.plow;
+            pop(trac.x, trac.y - 70, trac.plow ? 'PLOGEN NER ⬇️' : 'PLOGEN UPP ⬆️', '#fff', 28);
+            tone(trac.plow ? 140 : 220, .12, 'square', .07, trac.plow ? 90 : 300);
+        }
+        // praise for a proper pattern on the field when Jack climbs out
+        function tracArt() {
+            if (trac.trip < 1200) { trac.trip = 0; return; }
+            trac.trip = 0;
+            const p = player(), first = !stats.plowArt;
+            stats.plowArt = (stats.plowArt || 0) + 1;
+            if (first) garage.bonus = (garage.bonus || 0) + 1;
+            save();
+            setTimeout(() => {
+                pop(p.x, p.y - 90, pick(['Evelina: Vilket konstverk på åkern! Det syns ända från altanen! 🎨', 'Evelina: Wow, Jack! Det där ser ut som en riktig tavla! 🖼️', 'Evelina: Mats kommer att tro att det är UFO-spår! 🛸']), '#fff', 24);
+                if (first) setTimeout(() => pop(p.x, p.y - 130, 'Åkerkonstnär! +1 🔩', '#ff9f43', 30), 1400);
+                tone(880, .1, 'triangle', .08, 1200);
+            }, 600);
+        }
+        function updateTrac(dt) {
+            const drive = inVan && started && veh === trac;
+            if (!drive && trac.v === 0) return; // parked
+            const thr = drive ? (keys.up || stickGas() ? 1 : 0) - (keys.down ? 1 : 0) : 0;
+            if (thr > 0) trac.v = Math.min(TRAC_MAX, trac.v + (trac.v < 0 ? 400 : 140) * dt);
+            else if (thr < 0) trac.v = Math.max(TRAC_REV, trac.v - (trac.v > 0 ? 400 : 200) * dt);
+            else trac.v *= Math.exp(-3 * dt);
+            if (Math.abs(trac.v) < 3 && !thr) trac.v = 0;
+            const steer = drive ? (stickActive() ? stickSteer(trac.a) : (keys.left ? -1 : 0) + (keys.right ? 1 : 0)) : 0;
+            const ox = trac.x, oy = trac.y, oa = trac.a;
+            trac.a += steer * 1.5 * Math.min(1, Math.abs(trac.v) / 50) * (trac.v < 0 ? -1 : 1) * dt;
+            trac.vx = Math.cos(trac.a) * trac.v; trac.vy = Math.sin(trac.a) * trac.v;
+            trac.x += trac.vx * dt; trac.y += trac.vy * dt;
+            trac.x = clamp(trac.x, WX0 + 60, W + 30); trac.y = clamp(trac.y, WY0 + 60, H - 60);
+            const e = { x: trac.x, y: trac.y, vx: 0, vy: 0 };
+            collide(e, TRAC_R - 8, 0, 'trac');
+            trac.bonk = Math.max(0, trac.bonk - dt);
+            if (Math.hypot(e.x - trac.x, e.y - trac.y) > 3) {
+                trac.x = ox; trac.y = oy; trac.a = oa; trac.v = 0;
+                if (drive && trac.bonk <= 0) { trac.bonk = .5; tone(80, .15, 'square', .08, 55); }
+            } else { trac.x = e.x; trac.y = e.y; }
+            tracObs.x = trac.x; tracObs.y = trac.y;
+            trac.phase += Math.abs(trac.v) * dt * .05;
+            if (drive) { jack.x = trac.x; jack.y = trac.y; jack.a = trac.a; }
+            if (!riding) {
+                const dx = bike.x - trac.x, dy = bike.y - trac.y, d = Math.hypot(dx, dy) || 1, m = TRAC_R + bike.r;
+                if (d < m) { bike.x += dx / d * (m - d); bike.y += dy / d * (m - d); }
+            }
+            // the plough behind the tractor cuts furrows into the åker (drawn once into the track layer: free every frame after)
+            const bx = trac.x - Math.cos(trac.a) * 56, by = trac.y - Math.sin(trac.a) * 56;
+            const mv = Math.hypot(trac.x - trac.tx, trac.y - trac.ty);
+            if (mv > 12) {
+                const onField = inPoly(bx, by, Z.fieldN);
+                if (trac.plow && onField && trac.pbx !== null && mv < 60) {
+                    const px = -Math.sin(trac.a), py = Math.cos(trac.a);
+                    tctx.lineCap = 'round';
+                    tctx.strokeStyle = 'rgba(92,58,24,.6)'; tctx.lineWidth = 9;
+                    tctx.beginPath();
+                    [-1.5, -.5, .5, 1.5].forEach(k => { tctx.moveTo(trac.pbx + px * k * 13, trac.pby + py * k * 13); tctx.lineTo(bx + px * k * 13, by + py * k * 13); });
+                    tctx.stroke();
+                    tctx.strokeStyle = 'rgba(245,215,150,.28)'; tctx.lineWidth = 3;
+                    tctx.beginPath();
+                    [-1, 0, 1].forEach(k => { tctx.moveTo(trac.pbx + px * k * 13, trac.pby + py * k * 13); tctx.lineTo(bx + px * k * 13, by + py * k * 13); });
+                    tctx.stroke();
+                    trac.trip += mv; stats.plowM = (stats.plowM || 0) + mv / S;
+                    trac.dust -= mv;
+                    if (trac.dust <= 0) { trac.dust = 70; puff(bx, by, '#c9a46b', 2, 50, 8); }
+                }
+                trac.tx = trac.x; trac.ty = trac.y; trac.pbx = bx; trac.pby = by;
+            }
+            if (drive) {
+                trac.chug -= dt;
+                if (trac.chug <= 0) { trac.chug = .15; tone(55 + Math.abs(trac.v) * .14, .11, 'sawtooth', .045, 62); }
+            }
+        }
+        function drawTrac() {
+            if (Math.abs(trac.x - cam.x) > 1800 || Math.abs(trac.y - cam.y) > 1800) return;
+            const c = ctx, t = trac;
+            c.save(); c.translate(t.x, t.y);
+            c.fillStyle = 'rgba(0,0,0,.22)';
+            c.save(); c.translate(8, 8); c.rotate(t.a); c.fillRect(-64, -34, 108, 68); c.restore();
+            c.rotate(t.a);
+            // the plough on its hitch: lowered it digs in, raised it sits up tight
+            const pl = t.plow ? -62 : -54;
+            c.beginPath(); c.moveTo(-30, 0); c.lineTo(pl + 8, 0); c.lineWidth = 7; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke();
+            rrect(c, pl - 6, -32, 14, 64, 4); fillInk(c, t.plow ? '#5f646b' : '#8a9098', 3);
+            [-22, -7, 8, 23].forEach(y => { c.beginPath(); c.arc(pl - 4, y, 5.5, 0, Math.PI * 2); fillInk(c, '#c9ced4', 2); });
+            const wob = Math.sin(t.phase * 2) * 1.5;
+            [[-16, -28], [-16, 28]].forEach(([x, y]) => { rrect(c, x - 15, y - 9, 30, 18, 6); fillInk(c, '#222', 3); c.fillStyle = '#ffd400'; c.beginPath(); c.arc(x, y, 4, 0, Math.PI * 2); c.fill(); });
+            [[26, -20], [26, 20]].forEach(([x, y]) => { rrect(c, x - 9, y - 6, 18, 12, 4); fillInk(c, '#222', 2.5); });
+            rrect(c, 2, -12, 36, 24, 6); fillInk(c, '#e8322b', 3.5);
+            rrect(c, -30, -20, 32, 40, 6); fillInk(c, '#c4261f', 3.5);
+            rrect(c, -26, -16, 24, 32, 5); fillInk(c, '#cfeeff', 2.5);
+            if (inVan && veh === trac) drawCap(c, -14, wob);
+            c.beginPath(); c.arc(14, -8, 3.5, 0, Math.PI * 2); fillInk(c, '#555', 1.5);
+            c.restore();
+            if (inVan && veh === trac && Math.abs(t.v) > 20 && Math.random() < .25) puff(t.x + Math.cos(t.a) * 14 + Math.sin(t.a) * 8, t.y + Math.sin(t.a) * 14 - Math.cos(t.a) * 8, 'rgba(80,80,80,.55)', 1, 30, 6);
+        }
+
+        // ---------- 🐴 riding Piff or Puff round the ridbana in the paddock ----------
+        const RIDE_GATES = [[235, 625], [440, 628], [655, 640], [655, 785], [470, 780], [250, 760], [235, 625]].map(p => P(p[0], p[1]));
+        const ride = { state: 'idle', i: 0, t: 0 };
+        function horseJump() {
+            const an = veh;
+            if ((an.z || 0) > 0) return;
+            an.vz = 430; an.z = .1;
+            tone(300, .12, 'triangle', .07, 520);
+            if (Math.random() < .3) SFX.horse();
+        }
+        function updateRide(dt) {
+            if (!(inVan && veh.type === 'horse')) return;
+            const an = veh;
+            const thr = started ? (keys.up || stickGas() ? 1 : 0) - (keys.down ? 1 : 0) : 0;
+            if (thr > 0) an.v = Math.min(330, an.v + 240 * dt);
+            else if (thr < 0) an.v = Math.max(-60, an.v - 420 * dt);
+            else an.v *= Math.exp(-2.2 * dt);
+            if (Math.abs(an.v) < 3 && !thr) an.v = 0;
+            const steer = started ? (stickActive() ? stickSteer(an.a) : (keys.left ? -1 : 0) + (keys.right ? 1 : 0)) : 0;
+            an.a += steer * (2.4 - Math.min(1, Math.abs(an.v) / 330) * .9) * dt;
+            if (an.z > 0 || an.vz > 0) {
+                an.vz -= 1300 * dt; an.z += an.vz * dt;
+                if (an.z <= 0) { an.z = 0; an.vz = 0; puff(an.x, an.y, '#b9a26a', 6, 70, 8); tone(120, .1, 'triangle', .08, 80); }
+            }
+            an.vx = Math.cos(an.a) * an.v; an.vy = Math.sin(an.a) * an.v;
+            const ex = an.x + an.vx * dt, ey = an.y + an.vy * dt;
+            an.x = ex; an.y = ey;
+            const b = an.bounds;
+            an.x = clamp(an.x, b.x, b.x + b.w); an.y = clamp(an.y, b.y, b.y + b.h);
+            collide(an, an.r * .8, 0, 'horse');
+            if (Math.hypot(an.x - ex, an.y - ey) > 3) an.v *= .6;
+            an.speed = Math.abs(an.v);
+            an.phase += dt * (3 + an.speed * .035);
+            jack.x = an.x; jack.y = an.y; jack.a = an.a;
+            an.clop = (an.clop || 0) - dt;
+            if (an.speed > 40 && an.z <= 0 && an.clop <= 0) { an.clop = clamp(55 / an.speed, .13, .45); tone(rand(330, 420), .04, 'triangle', .05, 220); }
+            // the course: through the yellow rings in order, back to the start
+            const N = RIDE_GATES.length;
+            if (ride.state === 'done' && dist(an, RIDE_GATES[0]) > 160) ride.state = 'idle';
+            if (ride.state === 'idle') {
+                if (dist(an, RIDE_GATES[0]) < 70) {
+                    Object.assign(ride, { state: 'on', i: 1, t: 0 });
+                    pop(an.x, an.y - 80, 'RIDBANAN! Följ ringarna 🐴🏁', '#ffd400', 34);
+                    [523, 659, 784].forEach((fq, i) => tone(fq, .12, 'square', .07, null, i * .1));
+                }
+            } else if (ride.state === 'on') {
+                ride.t += dt;
+                if (dist(an, RIDE_GATES[ride.i]) < 72) {
+                    ride.i++;
+                    tone(880 + ride.i * 60, .1, 'triangle', .09, 1300);
+                    if (ride.i >= N) {
+                        ride.state = 'done';
+                        stats.rides = (stats.rides || 0) + 1;
+                        confetti(an.x, an.y, 70); SFX.goal();
+                        pop(an.x, an.y - 90, 'MÅL! 🐴 ' + fmtTime(ride.t), '#ffd400', 40);
+                        record('ride', ride.t, 'low', fmtTime(ride.t));
+                        save();
+                    }
+                }
+                if (ride.state === 'on' && ride.t > 150) { ride.state = 'idle'; pop(an.x, an.y - 60, 'För långsamt – rid in i startringen igen! 🐌', '#fff', 24); }
+            }
+        }
+        const rideHint = () => ride.state === 'on' ? '🐴 Ridbanan: ring ' + ride.i + '/' + (RIDE_GATES.length - 1) + ' · ' + fmtTime(ride.t) + ' · Space = hoppa över höbalarna!'
+            : 'Du rider ' + veh.name + '! 🐴 Rid in i den gula ringen för att starta ridbanan · Space = hoppa · E = hoppa av';
+
+        // ---------- 📦 the post van and the parcel ----------
+        const POST_FROM = {
+            mats: ['Från... Mats och korna! 🐄', 'Kortet: "Grattis på 12-årsdagen, Jack! Kör försiktigt förbi mina kor. Hälsningar Mats 🐄"'],
+            leah: ['Från... Leah?! 🤨', 'Kortet: "Grattis Jack! Jag postade den själv för att det var roligare. Puss /Leah 😜"'],
+            juli: ['Från... Juli?! 🐶', 'Kortet: "VOFF! Grattis! Kasta pinnen snart igen. /Juli 🐾" ...det där är visst pappas handstil. 😂'],
+        };
+        function updatePost(dt) {
+            const pt = post;
+            if (pt.state === 'wait') {
+                if (started && playTime > pt.at && finaleT <= 0) {
+                    Object.assign(pt, { state: 'in', x: POST_ROUTE[0].x, y: POST_ROUTE[0].y, a: Math.PI / 2, path: POST_ROUTE.slice(1, 3).map(p => ({ x: p.x, y: p.y })) });
+                }
+                return;
+            }
+            if (pt.state === 'in') {
+                if (!walkPath(pt, dt)) {
+                    pt.state = 'stop'; pt.stopT = 3; pt.flag = true; pt.from = pick(Object.keys(POST_FROM));
+                    tone(660, .12, 'square', .06); tone(660, .12, 'square', .06, null, .2);
+                    const p = player();
+                    pop(p.x, p.y - 110, '📯 Posten har kommit! Kolla brevlådan vid vägen 📦', '#ffd400', 28);
+                }
+            } else if (pt.state === 'stop') {
+                pt.stopT -= dt;
+                if (pt.stopT <= 0) { pt.state = 'out'; pt.path = POST_ROUTE.slice(3).map(p => ({ x: p.x, y: p.y })); }
+            } else if (pt.state === 'out') {
+                if (!walkPath(pt, dt)) { pt.state = 'gone'; pt.x = pt.y = -9999; }
+            }
+            postObs.x = pt.x; postObs.y = pt.y;
+            // the parcel: pick it up at the mailbox, give it to mamma
+            const p = player();
+            if (pt.flag && dist(p, MAILBOX) < 80) {
+                pt.flag = false; jack.parcel = true;
+                pop(MAILBOX.x, MAILBOX.y - 50, 'Ett paket till JACK! 📦 Ta det till mamma på altanen!', '#ffd400', 28);
+                tone(784, .1, 'triangle', .08); tone(1047, .14, 'triangle', .08, null, .1);
+            }
+            if (jack.parcel && !dialog && finaleT <= 0 && dist(p, evelina) < 150) {
+                jack.parcel = false;
+                openDialog(['Ett paket till dig, Jack! 📦 Får jag se...'].concat(POST_FROM[pt.from || 'mats'], ['Och i paketet ligger... tre glänsande bultar! 🔩🔩🔩 Bygg något häftigt i verkstaden!']), () => {
+                    garage.bonus = (garage.bonus || 0) + 3;
+                    stats.post = (stats.post || 0) + 1;
+                    save();
+                    confetti(evelina.x, evelina.y, 60); SFX.goal();
+                    const pp = player(); pop(pp.x, pp.y - 90, '+3 🔩', '#ff9f43', 36);
+                });
+            }
+        }
+        function drawPost() {
+            const c = ctx, pt = post;
+            // the mailbox (red flag up when there is something in it)
+            if (Math.abs(MAILBOX.x - cam.x) < 1500 && Math.abs(MAILBOX.y - cam.y) < 1500) {
+                const m = MAILBOX;
+                c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(m.x - 8, m.y - 4, 22, 14);
+                c.fillStyle = INK; c.fillRect(m.x - 2, m.y - 2, 5, 14);
+                rrect(c, m.x - 14, m.y - 20, 28, 18, 7); fillInk(c, '#2f6fb3', 2.5);
+                c.fillStyle = '#fff'; c.font = 'bold 10px sans-serif'; c.textAlign = 'center'; c.fillText('JACK', m.x, m.y - 7);
+                c.save(); c.translate(m.x + 14, m.y - 14); c.rotate(pt.flag ? -Math.PI / 2 : 0);
+                c.fillStyle = INK; c.fillRect(-1.5, -1.5, 14, 3); rrect(c, 8, -5, 9, 7, 2); fillInk(c, '#e8322b', 1.5);
+                c.restore();
+            }
+            if (pt.state === 'wait' || pt.state === 'gone') return;
+            if (Math.abs(pt.x - cam.x) > 1800 || Math.abs(pt.y - cam.y) > 1800) return;
+            c.save(); c.translate(pt.x, pt.y);
+            c.fillStyle = 'rgba(0,0,0,.22)'; c.save(); c.translate(8, 8); c.rotate(pt.a); c.fillRect(-46, -24, 92, 48); c.restore();
+            c.rotate(pt.a);
+            [[-26, -24], [-26, 24], [26, -24], [26, 24]].forEach(([x, y]) => { rrect(c, x - 9, y - 5, 18, 10, 3); fillInk(c, '#222', 2); });
+            rrect(c, -46, -22, 92, 44, 8); fillInk(c, '#ffd23f', 4);
+            rrect(c, 20, -20, 24, 40, 6); fillInk(c, '#f2c21c', 3);
+            rrect(c, 28, -17, 12, 34, 4); fillInk(c, '#cfeeff', 2.5);
+            c.fillStyle = '#2f6fb3'; c.fillRect(-40, -4, 54, 8);
+            c.rotate(-pt.a); c.font = '22px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('✉️', 0, 0); c.textBaseline = 'alphabetic';
+            c.restore();
+        }
+        function drawParcel() {
+            if (!jack.parcel) return;
+            const p = player(), c = ctx, bob = Math.sin(time * 4) * 2;
+            rrect(c, p.x - 11, p.y - 58 + bob, 22, 18, 3); fillInk(c, '#c98d52', 2.5);
+            c.fillStyle = '#e8322b'; c.fillRect(p.x - 2, p.y - 58 + bob, 4, 18); c.fillRect(p.x - 11, p.y - 51 + bob, 22, 4);
+        }
+
+        // ---------- 🎯 "gissa låten" with Rickard ----------
+        const GUESS_NAMES = { polka: '🎵 Polka', vals: '💃 Vals', schottis: '🕺 Schottis', bday: '🎂 Jacks födelsedagslåt', real: '🍀 Irländsk folkmusik' };
+        const guess = { t: 0, id: null, last: null, streak: 0 };
+        function startGuess() {
+            const r = rickard;
+            const ids = Object.keys(GUESS_NAMES).filter(id => (id !== 'real' || realAccReady()) && id !== guess.last);
+            guess.id = guess.last = pick(ids); guess.t = 6;
+            if (r.tune === 'real') stopRealAcc();
+            Object.assign(r, { tune: guess.id, ni: 0, note: .5, key: 0, requestT: 8 });
+            if (guess.id === 'real') realAcc.started = false;
+            r.playT = Math.max(r.playT, 30);
+            r.say = 0; npcSay(r, pick(['Lyssna noga nu... 🎵🤔', 'Vilken låt är det här? 🎶', 'Spetsa öronen, Jack! 👂']), 2.5);
+        }
+        function updateGuess(dt) {
+            if (guess.t <= 0) return;
+            if (rickard.state !== 'play' || dist(player(), rickard) > 450) { guess.t = 0; rickard.requestT = 0; return; }
+            guess.t -= dt;
+            if (guess.t <= 0) {
+                stopRealAcc();
+                const opts = shuffle(Object.keys(GUESS_NAMES).filter(id => id !== 'real' || realAccReady()));
+                openDialog(['Vilken låt var det, Jack? 🎵'], null, opts.map(id => ({ label: GUESS_NAMES[id], fn: () => answerGuess(id) })), 'rickard');
+            }
+        }
+        function answerGuess(id) {
+            const r = rickard, ok = id === guess.id;
+            stopRealAcc();
+            Object.assign(r, { tune: 'polka', ni: 0, note: .6, key: 0, requestT: 0 });
+            const again = [{ label: '🎯 En till!', fn: () => startGuess() }, { label: '👋 Räcker för nu', fn: null }];
+            if (ok) {
+                guess.streak++;
+                stats.guessBest = Math.max(stats.guessBest || 0, guess.streak);
+                const bonus = guess.streak % 3 === 0;
+                if (bonus) garage.bonus = (garage.bonus || 0) + 1;
+                record('guess', guess.streak, 'high', guess.streak + ' rätt i rad');
+                save();
+                [659, 784, 1047].forEach((fq, i) => tone(fq, .12, 'square', .08, null, i * .09));
+                confetti(r.x, r.y, 30);
+                openDialog(['RÄTT! Det var ' + GUESS_NAMES[guess.id] + '! 🎉', guess.streak + ' rätt i rad!' + (bonus ? ' Det är värt en 🔩! 🎁' : ' Tre i rad ger en 🔩!')], null, again, 'rickard');
+            } else {
+                guess.streak = 0;
+                tone(300, .25, 'sawtooth', .07, 150);
+                openDialog(['Nej då! Det var ' + GUESS_NAMES[guess.id] + '. 😄', 'Vi börjar om från noll – vill du försöka igen?'], null, again, 'rickard');
+            }
+        }
+
         function drawDig() {
             if (Math.abs(dig.x - cam.x) > 1800 || Math.abs(dig.y - cam.y) > 1800) return;
             const c = ctx, w = DIG_L, h = DIG_W;
@@ -3417,6 +3738,7 @@
             an.say = Math.max(0, an.say - dt);
             an.bump = Math.max(0, (an.bump || 0) - dt);
             an.flee = Math.max(0, an.flee - dt);
+            if (an.ridden) return;
             if (an.cakeTrip) { cakeTripStep(an, dt); return; }
             if (an.held) { an.speed = 0; return; }
             if (an.munch > 0) { an.munch -= dt; an.vx *= .85; an.vy *= .85; an.x += an.vx * dt; an.y += an.vy * dt; an.speed = 0; return; }
@@ -4189,14 +4511,15 @@
 
         // ---------- records ----------
         const records = { lap: null, race: null, jumps: null, football: null, air: null, sandrace: null, stunt: null, hide: null };
-        const stats = { cookies: 0, moose: 0, crashed: {}, ach: [], shoes: [], leahWins: 0, matsHelp: 0, lapNoGas: 0, ill: 0, balloon: 0, cakeClean: 0, best10: 0, double: 0, dance: 0, scoops: 0, bales: 0, treasure: 0, fetch: 0, matsWins: 0, hideWins: 0, hideFast: 0, leahJumps: 0 };
+        const stats = { cookies: 0, moose: 0, crashed: {}, ach: [], shoes: [], leahWins: 0, matsHelp: 0, lapNoGas: 0, ill: 0, balloon: 0, cakeClean: 0, best10: 0, double: 0, dance: 0, scoops: 0, bales: 0, treasure: 0, fetch: 0, matsWins: 0, hideWins: 0, hideFast: 0, leahJumps: 0, plowM: 0, plowArt: 0, rides: 0, guessBest: 0, post: 0 };
         const RECORD_ROWS = [
             ['lap', '🏁 Crossvarvet', v => fmtTime(v)], ['race', '🤸‍♀️ Parkour mot Leah', v => fmtTime(v)],
             ['jumps', '🏆 Hopptävling (6 hinder)', v => fmtTime(v)], ['football', '⚽ Fotboll (3 mål)', v => fmtTime(v)],
             ['air', '🦘 Längsta crosshopp', v => v.toFixed(1) + ' m'],
             ['sandrace', '🏜️ Grusgropen', v => fmtTime(v)], ['stunt', '🤘 Bästa stunt', v => v + ' p'], ['hide', '🙈 Kurragömma med Olle', v => fmtTime(v)],
+            ['ride', '🐴 Ridbanan', v => fmtTime(v)], ['guess', '🎯 Gissa låten', v => v + ' rätt i rad'],
         ];
-        const RECORD_BONUS = ['lap', 'race', 'jumps', 'football', 'sandrace'];
+        const RECORD_BONUS = ['lap', 'race', 'jumps', 'football', 'sandrace', 'ride'];
         function record(key, val, better, label) {
             const old = records[key];
             if (old != null && (better === 'low' ? val >= old : val <= old)) return false;
@@ -5676,6 +5999,10 @@
             ['volvo', '🚗', 'Volvoägare', 'Lås upp silver-Volvon', () => !!garage.volvo],
             ['hide', '🙈', 'Kurragömmamästare', 'Hitta Olle på under en minut', () => (stats.hideFast || 0) > 0],
             ['leahride', '🏍️', 'Bästa storebror', 'Hoppa 5 hopp med Leah på pakethållaren', () => (stats.leahJumps || 0) >= 5],
+            ['rider', '🐴', 'Ryttare', 'Rid hela ridbanan i hagen', () => (stats.rides || 0) > 0],
+            ['plow', '🚜', 'Åkerkonstnär', 'Plöj ett mönster på åkern med traktorn', () => (stats.plowArt || 0) > 0],
+            ['musicear', '🎯', 'Musiköra', 'Gissa 3 av Rickards låtar rätt i rad', () => (stats.guessBest || 0) >= 3],
+            ['post', '📦', 'Post till Jack', 'Hämta paketet i brevlådan och ge det till mamma', () => (stats.post || 0) > 0],
             ['treasure', '🏴‍☠️', 'Skattjägare', 'Hitta alla skatterna med grävmaskinen', () => (stats.treasure || 0) >= TREASURES.length],
             ['fetch', '🐶', 'Bästa husse', 'Kasta pinne till Juli 5 gånger', () => (stats.fetch || 0) >= 5],
             ['mats', '🏁', 'Snabbare än Mats', 'Vinn 3 race mot Mats traktor', () => (stats.matsWins || 0) >= 3],
@@ -5964,6 +6291,7 @@
                 { label: '🕺 Schottis', fn: () => playRequest('schottis') },
                 { label: '🎂 Jacks födelsedagslåt', fn: () => playRequest('bday') },
                 ...(realAccReady() ? [{ label: '🍀 Irländsk folkmusik', fn: () => playRequest('real') }] : []),
+                { label: '🎯 Gissa låten!', fn: () => startGuess() },
                 { label: '👋 Nej tack', fn: null },
             ], 'rickard');
         }
@@ -7413,6 +7741,7 @@
 
             // ---- Rickard ----
             const r = rickard;
+            if (guess.t > 0 && r.state !== 'play') { guess.t = 0; r.requestT = 0; } // he walked off mid-question
             if (realAcc.playing && (r.state !== 'play' || r.tune !== 'real' || weather.state === 'rain' || finaleT > 0 || olle.sleep > 0 && !olle.lost)) stopRealAcc();
             if (r.state === 'walkWait') { r.awayT -= dt; if (r.awayT <= 0) r.state = 'walkIn'; }
             else if (r.state === 'walkIn') { if (!walkPath(r, dt)) { r.state = 'play'; r.playT = rand(30, 55); r.a = 0; } }
@@ -7423,7 +7752,7 @@
                     r.playT = 0;
                     rickardLeave();
                 } else {
-                    if (weather.state !== 'rain') playAccordion(dt);
+                    if (weather.state !== 'rain') { playAccordion(dt); updateGuess(dt); }
                     else if (!r.rainSaid && r.say <= 0 && farmor.say <= 0) { r.rainSaid = true; npcSay(r, pick(['Dragspel och regn är ingen bra kombination! ☔', 'Jag sparar polkan tills solen kommer tillbaka! 🪗'])); }
                     r.playT -= dt;
                     r.lineCD -= dt;
@@ -8147,6 +8476,10 @@
             }
             if (Q.berries.state === 'active' && Q.berries.carried >= 10) ring(deckTable.x, deckTable.y, 40);
             if (inVan && veh === dig && dig.load === 'bale') ring(HAY.x, HAY.y, 70);
+            if (inVan && veh.type === 'horse') {
+                const g = ride.state === 'on' ? RIDE_GATES[ride.i] : ride.state === 'idle' ? RIDE_GATES[0] : null;
+                if (g) ring(g.x, g.y, 62);
+            }
             if (tractor2.race) ring(tractor2.race.target.x, tractor2.race.target.y, 80);
             if (Q.race.state === 'active') {
                 const r = Q.race, from = r.stage === 'run' ? r.next : 0;
@@ -8689,6 +9022,8 @@
             } else if (an.type === 'horse') {
                 c.fillStyle = 'rgba(0,0,0,.22)';
                 ellipse(c, 6, 9, 44, 18); c.fill();
+                const hz = an.z || 0;
+                if (hz > 0) { c.translate(0, -hz * .3); c.scale(1 + hz / 450, 1 + hz / 450); }
                 c.rotate(an.a);
                 const sw = Math.sin(time * 3) * 5;
                 c.beginPath(); c.moveTo(-34, 0); c.quadraticCurveTo(-44, sw, -52, sw * 1.5);
@@ -8715,6 +9050,12 @@
                 c.beginPath(); c.moveTo(32, 6); c.lineTo(28, 12); c.lineTo(36, 8); c.closePath(); fillInk(c, an.color, 2);
                 c.fillStyle = INK;
                 c.beginPath(); c.arc(41, -5, 1.8, 0, Math.PI * 2); c.arc(41, 5, 1.8, 0, Math.PI * 2); c.fill();
+                if (an.ridden) {
+                    // Jack in the saddle
+                    rrect(c, -16, -13, 18, 26, 5); fillInk(c, '#c0392b', 2);
+                    ellipse(c, -6, 0, 9, 13); fillInk(c, '#3a8f3a', 2.5);
+                    drawCap(c, -4, 0);
+                }
             }
             c.restore();
         }
@@ -8836,7 +9177,7 @@
                 const ax = Math.cos(bike.a), ay = Math.sin(bike.a);
                 for (let k = 1; k <= 4; k++) glowAt(bike.x + ax * k * 45, bike.y + ay * k * 45, 30 + k * 14, .22 * lights, '255,250,210');
             }
-            if (inVan) glowAt(veh.x + Math.cos(veh.a) * 110, veh.y + Math.sin(veh.a) * 110, 90, .3 * lights, '255,240,190');
+            if (inVan && veh.type !== 'horse') glowAt(veh.x + Math.cos(veh.a) * 110, veh.y + Math.sin(veh.a) * 110, 90, .3 * lights, '255,240,190');
             glowAt(player().x, player().y, 90, .12 * lights, '255,240,210');
             c.restore();
         }
@@ -8947,6 +9288,9 @@
             const nearPickup = riding && aq && (aq === 'berries' || aq === 'eggs') && objectivesFor(aq).some(o => dist(o, bike) < 140);
             if (started && !dialog && !finaleOpen) {
                 if (tractor2.race) hint = '🏁 Race mot Mats traktor! Först till ' + tractor2.race.name + ' – följ vägen!';
+                else if (inVan && veh.type === 'horse') hint = rideHint();
+                else if (inVan && veh === trac) hint = trac.plow ? (inPoly(trac.x, trac.y, Z.fieldN) ? '🚜 Du plöjer! Rita ett mönster på åkern – kliv ur (E) när du är klar · Space = lyft plogen' : '🚜 Plogen är nere – kör till åkern norr om gården, öster om vägen')
+                    : '🚜 Traktorn! Kör till åkern norr om gården (öster om vägen) · Space = sänk plogen · H = tuta · E = kliv ur';
                 else if (inVan) hint = veh === dig ? (dig.load === 'bale' ? 'Kör höbalen till hästarnas höstack i hagen 🌾🐴 · Space = släpp'
                     : nextTreasure() ? '🗺️ Skatt: ' + nextTreasure().clue + ' · ' + treasureHeat() + ' · Space = gräv'
                     : 'Grävmaskinen! 🚜 Space = gräv/tippa/lyft höbalar · H = tuta · E = kliv ur') : veh === car ? 'Silver-Volvon! 🚗💨 Space = tuta' + (garage.vlv.siren ? ' · H = blåljus 🚨' : '') + ' · E = kliv ur' : 'Husbilen kryper fram... 🐌 Space = tuta · E = kliv ur';
@@ -8972,6 +9316,9 @@
                 else if (hide.state === 'seek') hint = '🙈 Leta efter Olle! ' + fmtTime(hide.t) + ' · lyssna efter fniss';
                 else if (!riding && !inVan && fetchStick.state === 'held') hint = 'Tryck E för att kasta pinnen – Juli hämtar! 🐶';
                 else if (nearStick() && !nearBike) hint = 'Tryck E för att ta pinnen 🪵 – Juli vill leka!';
+                else if (nearTrac() && !nearBike) hint = 'Tryck E för att köra traktorn 🚜 – plöj mönster på åkern!';
+                else if (nearHorse() && !nearBike) hint = 'Tryck E för att rida ' + nearHorse().name + ' 🐴';
+                else if (jack.parcel) hint = '📦 Ta paketet till mamma på altanen!';
                 else if (nearDig() && !nearBike) hint = garage.digger ? 'Tryck E för att köra grävmaskinen 🚜' : '🔒 Grävmaskinen: ' + digLockText();
                 else if (nearCar() && !nearBike) hint = garage.volvo ? 'Tryck E för att köra silver-Volvon 🚗' : '🔒 Silver-Volvon: ' + volvoLockText();
                 else if (nearVan() && !nearBike) hint = 'Tryck E för att köra trähusbilen 🚐';
@@ -8985,7 +9332,7 @@
             if (touchMode) {
                 hint = hint.replace(/G \(🔧\)/g, '🔧').replace(/Space/g, 'HOPP').replace(/F \(📸\)|Tryck F/g, m => m === 'Tryck F' ? 'Tryck 📸' : '📸');
                 const lab = inVan ? 'UT' : riding ? 'AV' : farmorFirst() ? '🍪' : rickardFirst() ? '🪗' : nearEvelina() ? '💬'
-                    : (dist(jack, sis) < 70 && sis.z < 10) ? '❓' : (fetchStick.state === 'held' || (nearStick() && !nearBike)) ? '🪵' : nearBike ? 'PÅ' : nearDig() ? '🚜' : nearCar() ? '🚗' : nearVan() ? '🚐' : 'E';
+                    : (dist(jack, sis) < 70 && sis.z < 10) ? '❓' : (fetchStick.state === 'held' || (nearStick() && !nearBike)) ? '🪵' : nearBike ? 'PÅ' : nearTrac() ? '🚜' : nearHorse() ? '🐴' : nearDig() ? '🚜' : nearCar() ? '🚗' : nearVan() ? '🚐' : 'E';
                 if (lab !== lastActLabel) {
                     lastActLabel = lab;
                     elAct.textContent = lab;
@@ -9097,10 +9444,13 @@
             drawVan();
             drawCar();
             drawDig();
+            drawTrac();
+            drawPost();
             drawGuestCar();
             drawTractor2();
             drawBike();
             if (!riding && !inVan) drawJack();
+            drawParcel();
             drawCakeTop();
             drawSis();
             drawFilip();
@@ -9139,6 +9489,9 @@
                 updateVan(dt);
                 updateCar(dt);
                 updateDig(dt);
+                updateTrac(dt);
+                updateRide(dt);
+                updatePost(dt);
                 updateGifts(dt);
                 updateStick(dt);
                 updateSis(dt);
