@@ -481,6 +481,77 @@
             animation: lash-flash .35s ease-out forwards;
         }
 
+        /* ---------- Other cartoon gags (boxes 5, 12, 16, 21) ---------- */
+        .gag-actor {
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 30;
+            pointer-events: none;
+            filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .45));
+        }
+
+        .gag-actor svg { display: block; width: 100%; height: 100%; overflow: visible; }
+        .gag-actor .leg { transform-box: view-box; transform-origin: 80px 200px; }
+        .gag-actor.walking .leg-a { animation: wt-step .34s ease-in-out infinite alternate; }
+        .gag-actor.walking .leg-b { animation: wt-step .34s ease-in-out infinite alternate-reverse; }
+        .gag-actor.walking .wt-body { animation: wt-bob .17s ease-in-out infinite alternate; }
+        .gag-actor.running .leg-a,
+        .gag-actor.running .leg-b { animation-duration: .16s; }
+        .gag-actor.hopping .hop { animation: gag-hop .2s ease-in-out infinite alternate; }
+        .gag-actor .cheek { transform-box: fill-box; transform-origin: center; transition: transform .3s; }
+        .gag-actor.full .cheek { transform: scale(1.35); }
+        .gag-actor .vibrate { animation: gag-vibrate .05s linear infinite alternate; }
+
+        @keyframes gag-hop     { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+        @keyframes gag-vibrate { from { transform: translate(-1.5px, 1px); } to { transform: translate(1.5px, -1px); } }
+
+        .gag-bubble {
+            position: fixed;
+            z-index: 31;
+            pointer-events: none;
+            padding: .3rem .8rem;
+            border: 3px solid #1b1b1b;
+            border-radius: 16px;
+            background: #fff;
+            color: #1b1b1b;
+            font-size: 1.3rem;
+            font-weight: 700;
+            white-space: nowrap;
+            transform: translate(-50%, -100%) scale(0);
+            animation: gag-bubble .35s cubic-bezier(.2, 1.8, .4, 1) forwards;
+        }
+
+        .gag-bubble::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -13px;
+            transform: translateX(-50%);
+            border: 10px solid transparent;
+            border-top-color: #1b1b1b;
+            border-bottom: 0;
+        }
+
+        @keyframes gag-bubble { to { transform: translate(-50%, -100%) scale(1); } }
+
+        .gag-particle { position: fixed; z-index: 31; pointer-events: none; }
+
+        .gag-ball {
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #f4ff7a, #c8e020 60%, #9ab010);
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15);
+        }
+
+        .gag-shaved { border-radius: 50%; background: rgba(226, 226, 226, .9); filter: blur(3px); }
+
+        .gag-ballmark {
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(220, 40, 40, .55) 0 45%, rgba(220, 40, 40, .25) 60%, transparent 70%);
+            mix-blend-mode: multiply;
+            filter: blur(2px);
+        }
+
         @keyframes lash-flash { from { opacity: .85; } to { opacity: 0; } }
 
         .popup-content img.lash-shake { animation: lash-shake .55s ease; }
@@ -693,7 +764,8 @@
             void img.offsetWidth;
             img.classList.add('reveal-step');
             updateRevealButton();
-            if (stage === 3 && currentCard.dataset.number === '24') setTimeout(lashSequence, 450);
+            var gag = GAGS[currentCard.dataset.number];
+            if (stage === 3 && gag) setTimeout(gag, 650);
         }
 
         // Close the present again (a face goes back to stage 1)
@@ -746,7 +818,8 @@
             o.connect(og); og.connect(audioCtx.destination); o.start(t); o.stop(t + .16);
         }
 
-        function burstSvg() {
+        function burstSvg(text) {
+            text = text || 'KLATSCH!';
             var pts = [];
             for (var i = 0; i < 28; i++) {
                 var a = Math.PI * 2 * i / 28, r = i % 2 ? 46 : 70;
@@ -754,8 +827,8 @@
             }
             return '<svg viewBox="0 0 200 140" width="100%"><polygon points="' + pts.join(' ') +
                 '" fill="#ffd400" stroke="#c8102e" stroke-width="5" stroke-linejoin="round"/>' +
-                '<text x="100" y="82" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="30" font-weight="900" ' +
-                'fill="#c8102e" stroke="#7a0a18" stroke-width="1.5">KLATSCH!</text></svg>';
+                '<text x="100" y="82" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="' + Math.min(30, 230 / text.length) + '" font-weight="900" ' +
+                'fill="#c8102e" stroke="#7a0a18" stroke-width="1.5">' + text + '</text></svg>';
         }
 
         function lashSequence() {
@@ -837,6 +910,510 @@
                 '<span style="left:50%;top:100%">⭐</span><span style="left:0;top:50%">💫</span></div>');
             setTimeout(function () { stars.remove(); }, 3000);
         }
+
+        // ---------- Shared helpers for the cartoon gags ----------
+        function ensureAudio() {
+            try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); } catch (err) { audioCtx = null; }
+            return audioCtx;
+        }
+
+        function tone(type, f0, f1, dur, vol, delay) {
+            if (!audioCtx) return;
+            var t = audioCtx.currentTime + (delay || 0), o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(f0, t);
+            if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+            g.gain.setValueAtTime(vol, t);
+            g.gain.exponentialRampToValueAtTime(.001, t + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(t); o.stop(t + dur + .05);
+        }
+
+        function noiseHit(filterType, freq, dur, vol, delay) {
+            if (!audioCtx) return;
+            var t = audioCtx.currentTime + (delay || 0), src = noise(dur), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+            f.type = filterType; f.frequency.value = freq;
+            g.gain.setValueAtTime(vol, t);
+            g.gain.exponentialRampToValueAtTime(.001, t + dur);
+            src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+            src.start(t);
+        }
+
+        function buzz(dur) {
+            if (!audioCtx) return;
+            var t = audioCtx.currentTime, o = audioCtx.createOscillator(), lfo = audioCtx.createOscillator(),
+                lg = audioCtx.createGain(), g = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
+            o.type = 'sawtooth'; o.frequency.value = 120;
+            f.type = 'lowpass'; f.frequency.value = 1800;
+            lfo.frequency.value = 18; lg.gain.value = .05;
+            lfo.connect(lg); lg.connect(g.gain);
+            g.gain.setValueAtTime(.12, t);
+            g.gain.setValueAtTime(.12, t + dur - .1);
+            g.gain.linearRampToValueAtTime(0, t + dur);
+            o.connect(f); f.connect(g); g.connect(audioCtx.destination);
+            o.start(t); lfo.start(t); o.stop(t + dur); lfo.stop(t + dur);
+        }
+
+        function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+
+        function play(el, frames, ms, easing) {
+            return el.animate(frames, { duration: ms, easing: easing || 'linear', fill: 'forwards' }).finished;
+        }
+
+        function at(x, y, extra) { return 'translate(' + x + 'px,' + y + 'px)' + (extra ? ' ' + extra : ''); }
+
+        // Where the photo is drawn on screen (it is square, centred in the popup image box)
+        function faceGeom() {
+            var img = document.getElementById('popupImage'), rect = img.getBoundingClientRect();
+            var side = Math.min(rect.width, rect.height);
+            var px = rect.left + (rect.width - side) / 2, py = rect.top + (rect.height - side) / 2;
+            return { img: img, content: img.parentElement, side: side, px: px, py: py, faceX: px + side * .5, faceY: py + side * .5 };
+        }
+
+        function makeActor(svg, W, H) {
+            var el = document.createElement('div');
+            el.className = 'gag-actor';
+            el.style.width = W + 'px';
+            el.style.height = H + 'px';
+            el.innerHTML = svg;
+            document.body.appendChild(el);
+            return el;
+        }
+
+        // An effect placed on the photo (removed when the popup closes)
+        function addFx(g, cls, sx, sy, w, h, html) {
+            var cr = g.content.getBoundingClientRect(), el = document.createElement('div');
+            el.className = 'lash-fx ' + cls;
+            el.style.left = (sx - cr.left) + 'px';
+            el.style.top = (sy - cr.top) + 'px';
+            el.style.width = w + 'px';
+            if (h) el.style.height = h + 'px';
+            if (html) el.innerHTML = html;
+            g.content.appendChild(el);
+            return el;
+        }
+
+        function popBurst(g, text) {
+            g.content.querySelectorAll('.lash-burst').forEach(function (el) { el.remove(); });
+            return addFx(g, 'lash-burst', g.px + g.side * .5, g.py - g.side * .02, g.side * .5, 0, burstSvg(text));
+        }
+
+        function dizzyStars(g, cx, topY) {
+            var st = addFx(g, 'lash-stars', cx - g.side * .22, topY, g.side * .44, g.side * .44,
+                '<div><span style="left:50%;top:0">⭐</span><span style="left:100%;top:50%">💫</span>' +
+                '<span style="left:50%;top:100%">⭐</span><span style="left:0;top:50%">💫</span></div>');
+            setTimeout(function () { st.remove(); }, 3000);
+        }
+
+        function shake(g) {
+            g.img.classList.remove('reveal-step', 'lash-shake');
+            void g.img.offsetWidth;
+            g.img.classList.add('lash-shake');
+        }
+
+        function flashScreen() {
+            var f = document.createElement('div');
+            f.className = 'lash-flash';
+            document.body.appendChild(f);
+            setTimeout(function () { f.remove(); }, 400);
+        }
+
+        function bubble(text, sx, sy, ms) {
+            var b = document.createElement('div');
+            b.className = 'gag-bubble';
+            b.textContent = text;
+            b.style.left = sx + 'px';
+            b.style.top = sy + 'px';
+            document.body.appendChild(b);
+            setTimeout(function () { b.remove(); }, ms || 1500);
+        }
+
+        function particles(sx, sy, n, html, spread, fall) {
+            for (var i = 0; i < n; i++) {
+                var p = document.createElement('div');
+                p.className = 'gag-particle';
+                p.innerHTML = html;
+                p.style.left = sx + 'px';
+                p.style.top = sy + 'px';
+                document.body.appendChild(p);
+                var dx = (Math.random() - .5) * spread, dy = fall * (.6 + Math.random() * .6), r = (Math.random() - .5) * 720;
+                p.animate([
+                    { transform: 'translate(0,0)', opacity: 1 },
+                    { transform: at(dx * .4, -fall * .12, 'rotate(' + r / 2 + 'deg)'), opacity: 1, offset: .25 },
+                    { transform: at(dx, dy, 'rotate(' + r + 'deg)'), opacity: 0 }
+                ], { duration: 900 + Math.random() * 500, easing: 'ease-in', fill: 'forwards' })
+                    .finished.then(function () { this.remove(); }.bind(p));
+            }
+        }
+
+        // ---------- Box 21: a chipmunk in a Santa hat offers a Christmas nut ----------
+        var CHIP_SVG = `<svg viewBox="0 0 160 200"><g class="hop">
+            <path d="M104 160 Q168 150 156 92 Q150 46 118 54 Q146 78 132 112 Q122 140 98 146Z" fill="#8a5a2b" stroke="#5a3417" stroke-width="2"/>
+            <path d="M112 150 Q150 136 146 96" stroke="#d9b07a" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="62" cy="190" rx="14" ry="7" fill="#5a3417"/><ellipse cx="96" cy="190" rx="14" ry="7" fill="#5a3417"/>
+            <ellipse cx="80" cy="142" rx="34" ry="44" fill="#b0703a"/>
+            <ellipse cx="72" cy="150" rx="20" ry="30" fill="#f3d9b1"/>
+            <path d="M104 112 Q114 142 104 176" stroke="#5a3417" stroke-width="5" fill="none"/>
+            <circle cx="50" cy="40" r="10" fill="#b0703a"/><circle cx="50" cy="40" r="5" fill="#f2a7a0"/>
+            <circle cx="96" cy="42" r="10" fill="#b0703a"/><circle cx="96" cy="42" r="5" fill="#f2a7a0"/>
+            <circle cx="72" cy="72" r="34" fill="#b0703a"/>
+            <path d="M82 42 Q86 60 100 72" stroke="#5a3417" stroke-width="5" fill="none"/>
+            <ellipse class="cheek" cx="56" cy="88" rx="16" ry="12" fill="#f3d9b1"/>
+            <ellipse class="cheek" cx="84" cy="90" rx="14" ry="11" fill="#f3d9b1"/>
+            <ellipse cx="56" cy="64" rx="9" ry="11" fill="#fff"/><ellipse cx="78" cy="64" rx="9" ry="11" fill="#fff"/>
+            <circle cx="53" cy="66" r="4.5" fill="#1b1b1b"/><circle cx="75" cy="66" r="4.5" fill="#1b1b1b"/>
+            <circle cx="51.5" cy="64" r="1.5" fill="#fff"/><circle cx="73.5" cy="64" r="1.5" fill="#fff"/>
+            <ellipse cx="64" cy="82" rx="5.5" ry="4" fill="#5a2a14"/>
+            <path d="M58 90 Q66 97 74 90" stroke="#3a1a0a" stroke-width="2" fill="none"/>
+            <rect x="62" y="91" width="6" height="6" rx="1" fill="#fff" stroke="#3a1a0a" stroke-width=".8"/>
+            <path d="M44 46 Q72 32 102 46 L120 16 Q96 8 70 22Z" fill="#c8102e"/>
+            <path d="M42 47 Q72 32 104 46" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/>
+            <circle cx="121" cy="16" r="7" fill="#fff"/>
+            <g id="chipArms" style="transform-box:view-box;transform-origin:84px 122px">
+                <path d="M84 118 Q60 122 48 128" stroke="#b0703a" stroke-width="9" stroke-linecap="round" fill="none"/>
+                <path d="M86 128 Q62 134 50 136" stroke="#9a5f2e" stroke-width="9" stroke-linecap="round" fill="none"/>
+                <g id="chipNut" style="transform-box:fill-box;transform-origin:center">
+                    <ellipse cx="38" cy="133" rx="11" ry="13" fill="#c98a3a" stroke="#7a4a1a" stroke-width="2"/>
+                    <path d="M26 125 Q38 112 50 125 Q38 129 26 125Z" fill="#6b4220"/>
+                    <line x1="38" y1="117" x2="40" y2="110" stroke="#6b4220" stroke-width="2.5"/>
+                    <path d="M28 135 L48 135" stroke="#c8102e" stroke-width="3"/>
+                    <path d="M38 135 l-8 -6 v12z M38 135 l8 -6 v12z" fill="#c8102e"/>
+                </g>
+                <circle cx="48" cy="128" r="5" fill="#b0703a"/><circle cx="50" cy="137" r="5" fill="#9a5f2e"/>
+            </g>
+        </g></svg>`;
+
+        function chipGag() {
+            ensureAudio();
+            var g = faceGeom(), H = g.side * .5, s = H / 200, W = 160 * s;
+            var mouthX = g.faceX, mouthY = g.py + g.side * .68;
+            // When offered, the nut sits at about (3, 111) in the drawing: put that on the mouth
+            var stopX = mouthX - 3 * s, top = mouthY - 111 * s;
+            var a = makeActor(CHIP_SVG, W, H), arms = a.querySelector('#chipArms'), nut = a.querySelector('#chipNut');
+            var offer = 'translate(-35px,-22px) rotate(-8deg)';
+            a.style.top = top + 'px';
+            a.classList.add('hopping');
+            play(a, [{ transform: at(innerWidth + 20, 0) }, { transform: at(stopX, 0) }], 1400, 'ease-out')
+                .then(function () {
+                    a.classList.remove('hopping');
+                    bubble('God Jul! 🎄', stopX + 72 * s, top + 6 * s, 1500);
+                    [880, 1175, 1318, 1760].forEach(function (f, i) { tone('sine', f, 0, .2, .12, i * .12); });
+                    return play(arms, [{ transform: 'none' }, { transform: offer }], 500, 'ease-out');
+                })
+                .then(function () {
+                    return play(arms, [{ transform: offer }, { transform: 'translate(-45px,-26px) rotate(-12deg)' }, { transform: offer },
+                        { transform: 'translate(-45px,-26px) rotate(-12deg)' }, { transform: offer }], 900, 'ease-in-out');
+                })
+                .then(function () {
+                    bubble('Inte? 🥺', stopX + 72 * s, top + 6 * s, 1300);
+                    tone('sine', 600, 300, .5, .1);
+                    return wait(1200);
+                })
+                .then(function () { return play(arms, [{ transform: offer }, { transform: 'translate(-6px,-30px) rotate(-30deg)' }], 450, 'ease-in-out'); })
+                .then(function () {
+                    a.classList.add('full');
+                    [0, .3, .6].forEach(function (d) { noiseHit('lowpass', 900, .09, .6, d); });
+                    return play(nut, [{ transform: 'scale(1)' }, { transform: 'scale(.6)' }, { transform: 'scale(.3)' }, { transform: 'scale(0)' }], 900);
+                })
+                .then(function () {
+                    bubble('Mer till mig! 😋', stopX + 72 * s, top + 6 * s, 1300);
+                    return play(arms, [{ transform: 'translate(-6px,-30px) rotate(-30deg)' }, { transform: 'none' }], 400);
+                })
+                .then(function () { return wait(900); })
+                .then(function () {
+                    a.querySelector('svg').style.transform = 'scaleX(-1)';
+                    a.classList.add('hopping');
+                    return play(a, [{ transform: at(stopX, 0) }, { transform: at(innerWidth + 40, 0) }], 1300, 'ease-in');
+                })
+                .then(function () { a.remove(); });
+        }
+
+        // ---------- Box 16: a tiny barber abseils down with a huge trimmer ----------
+        var BARBER_TEETH = '';
+        for (var bt = 0; bt < 9; bt++) BARBER_TEETH += 'l-5 2 l5 2 ';
+        var BARBER_SVG = `<svg viewBox="0 0 200 220">
+            <line x1="120" y1="-3000" x2="120" y2="44" stroke="#d9c7a0" stroke-width="3"/>
+            <path d="M108 80 L120 46 L132 80" stroke="#ff7a00" stroke-width="3" fill="none"/>
+            <circle cx="120" cy="46" r="4" fill="none" stroke="#aaa" stroke-width="2"/>
+            <path d="M112 128 L106 170" stroke="#222" stroke-width="9" stroke-linecap="round"/>
+            <path d="M128 128 L136 168" stroke="#222" stroke-width="9" stroke-linecap="round"/>
+            <ellipse cx="103" cy="174" rx="9" ry="5" fill="#111"/><ellipse cx="139" cy="172" rx="9" ry="5" fill="#111"/>
+            <rect x="102" y="78" width="36" height="54" rx="8" fill="#fff" stroke="#ccc"/>
+            <path d="M104 118 L136 118 M108 80 L112 118 M132 80 L128 118" stroke="#ff7a00" stroke-width="3"/>
+            <path d="M114 82 l6 4 l6 -4 v8 l-6 -4 l-6 4z" fill="#c8102e"/>
+            <circle cx="120" cy="62" r="17" fill="#f1c8a8"/>
+            <path d="M103 60 Q104 42 122 43 Q138 44 137 58 Q128 50 112 54 Z" fill="#111"/>
+            <path d="M114 46 Q118 50 116 54" stroke="#fff" stroke-width="1" fill="none"/>
+            <circle cx="113" cy="61" r="2.4" fill="#111"/><circle cx="125" cy="61" r="2.4" fill="#111"/>
+            <path d="M109 56 l7 1 M122 57 l7 -1" stroke="#111" stroke-width="2"/>
+            <path d="M118 63 q-3 5 1 6" stroke="#c98a6a" fill="none" stroke-width="2"/>
+            <path d="M106 70 Q112 64 119 69 Q126 64 132 70 Q134 77 128 72 Q124 70 119 72 Q114 70 110 72 Q104 77 106 70Z" fill="#111"/>
+            <g id="trimmer">
+                <path d="M150 112 q14 6 8 18 q-8 10 4 18 q12 8 2 20" stroke="#333" stroke-width="3" fill="none"/>
+                <rect x="28" y="98" width="124" height="28" rx="12" fill="#2b2b2b"/>
+                <rect x="40" y="104" width="96" height="5" rx="2" fill="#c9ced6"/>
+                <circle cx="132" cy="118" r="3" fill="#7CFC00"/>
+                <rect id="blade" x="6" y="92" width="26" height="40" rx="4" fill="#d8dde4" stroke="#888" stroke-width="1.5"/>
+                <path d="M6 94 ${BARBER_TEETH}" stroke="#888" stroke-width="1.5" fill="#d8dde4"/>
+            </g>
+            <path d="M106 88 Q94 98 96 108" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/>
+            <path d="M134 88 Q144 98 140 106" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/>
+            <circle cx="96" cy="110" r="5" fill="#f1c8a8"/><circle cx="140" cy="108" r="5" fill="#f1c8a8"/>
+        </svg>`;
+
+        function barberGag() {
+            ensureAudio();
+            var g = faceGeom(), H = g.side * .55, s = H / 220, W = 200 * s;
+            var beardX = g.faceX - g.side * .1, beardY = g.py + g.side * .74;
+            var left = beardX - 2 * s, top = beardY - 112 * s, drop = -(top + H + 40);
+            var a = makeActor(BARBER_SVG, W, H), trimmer = a.querySelector('#trimmer'), blade = a.querySelector('#blade');
+            a.style.top = top + 'px';
+            tone('triangle', 900, 300, .9, .06);
+            play(a, [{ transform: at(left, drop) }, { transform: at(left, 14), offset: .8 }, { transform: at(left, 0) }], 1300, 'ease-out')
+                .then(function () {
+                    bubble('Dags för en trim! ✂️', left + 120 * s, top + 30 * s, 1400);
+                    return wait(1000);
+                })
+                .then(function () {
+                    trimmer.classList.add('vibrate');
+                    buzz(2.4);
+                    popBurst(g, 'BZZZZT!');
+                    shake(g);
+                    var sweep = g.side * .22;
+                    var timer = setInterval(function () {
+                        var r = blade.getBoundingClientRect(), x = r.left + 2, y = r.top + r.height / 2;
+                        particles(x, y, 3, '<i style="display:block;width:3px;height:9px;background:#151515;border-radius:2px"></i>', 80, g.side * .5);
+                        addFx(g, 'gag-shaved', x - g.side * .035, y - g.side * .05, g.side * .07, g.side * .1);
+                    }, 60);
+                    return play(a, [{ transform: at(left, 0) }, { transform: at(left + sweep, -4) }, { transform: at(left - sweep * .3, 3) },
+                        { transform: at(left + sweep * .8, 0) }, { transform: at(left, 0) }], 2200, 'ease-in-out')
+                        .then(function () { clearInterval(timer); trimmer.classList.remove('vibrate'); });
+                })
+                .then(function () {
+                    bubble('Snyggt! 💈', left + 120 * s, top + 30 * s, 1200);
+                    return wait(1100);
+                })
+                .then(function () {
+                    tone('triangle', 300, 1200, .5, .06);
+                    return play(a, [{ transform: at(left, 0) }, { transform: at(left, drop) }], 700, 'ease-in');
+                })
+                .then(function () { a.remove(); });
+        }
+
+        // ---------- Box 12: a little Santa worker on a forklift full of gingerbread ----------
+        function gingerbread(x, y, k) {
+            return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')">' +
+                '<circle cx="0" cy="-12" r="6.5" fill="#b5651d" stroke="#7a3f12"/>' +
+                '<path d="M-4 -7 L-12 -4 Q-14 0 -10 1 L-5 0 L-8 12 Q-7 15 -3 13 L0 6 L3 13 Q7 15 8 12 L5 0 L10 1 Q14 0 12 -4 L4 -7 Z" fill="#b5651d" stroke="#7a3f12"/>' +
+                '<circle cx="-2.2" cy="-13" r="1" fill="#fff"/><circle cx="2.2" cy="-13" r="1" fill="#fff"/>' +
+                '<path d="M-2.5 -10 Q0 -8 2.5 -10" stroke="#fff" stroke-width=".9" fill="none"/>' +
+                '<circle cx="0" cy="-2" r="1.3" fill="#fff"/><circle cx="0" cy="3" r="1.3" fill="#fff"/>' +
+                '<path d="M-11 -2 l2 1 M11 -2 l-2 1" stroke="#fff" stroke-width="1"/></g>';
+        }
+
+        var FORKLIFT_SVG = `<svg viewBox="0 0 260 200">
+            <circle cx="60" cy="180" r="18" fill="#1b1b1b"/><circle cx="60" cy="180" r="7" fill="#999"/>
+            <circle cx="160" cy="182" r="15" fill="#1b1b1b"/><circle cx="160" cy="182" r="6" fill="#999"/>
+            <path d="M24 124 Q10 124 10 146 L10 172 L30 172Z" fill="#7a0a18"/>
+            <path d="M24 172 L24 124 Q24 110 38 110 L150 110 L176 134 L176 172 Z" fill="#c8102e" stroke="#7a0a18" stroke-width="2"/>
+            <path d="M30 150 L170 150" stroke="#f2c14e" stroke-width="5"/>
+            <path d="M78 110 L78 84 Q78 78 86 80 L92 110Z" fill="#222"/>
+            <path d="M84 108 L88 76 Q98 70 108 76 L112 108Z" fill="#c8102e"/>
+            <path d="M88 76 Q98 70 108 76" stroke="#fff" stroke-width="4" fill="none"/>
+            <rect x="86" y="96" width="25" height="5" fill="#111"/>
+            <circle cx="100" cy="64" r="11" fill="#f6d2b8"/>
+            <path d="M89 66 Q100 90 112 66 Q100 72 89 66Z" fill="#fff"/>
+            <circle cx="108" cy="64" r="3" fill="#e46a6a"/><circle cx="104" cy="60" r="1.8" fill="#111"/>
+            <path d="M88 58 Q92 34 70 30 Q92 38 112 56Z" fill="#c8102e"/>
+            <path d="M87 58 Q100 50 113 57" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <circle cx="70" cy="30" r="5" fill="#fff"/>
+            <path d="M104 84 Q118 88 126 84" stroke="#c8102e" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <line x1="128" y1="84" x2="140" y2="110" stroke="#333" stroke-width="4"/>
+            <ellipse cx="128" cy="84" rx="3" ry="9" fill="#333"/>
+            <path d="M66 110 L72 44 L146 44 L150 110" stroke="#444" stroke-width="5" fill="none" stroke-linejoin="round"/>
+            <circle cx="108" cy="40" r="5" fill="#ffb000"/>
+            <rect x="178" y="40" width="7" height="140" fill="#666"/>
+            <g id="forks">
+                <rect x="185" y="20" width="6" height="160" fill="#8a8a8a"/>
+                <rect x="186" y="148" width="12" height="30" fill="#444"/>
+                <rect x="190" y="174" width="66" height="5" rx="2" fill="#555"/>
+                <rect x="194" y="164" width="60" height="10" fill="#b98a4a" stroke="#7a5a2c"/>
+                <path d="M200 164 v10 M214 164 v10 M234 164 v10 M248 164 v10" stroke="#7a5a2c"/>
+                ${gingerbread(204, 150, 1)}${gingerbread(224, 150, 1)}${gingerbread(244, 150, 1)}
+                ${gingerbread(214, 121, 1)}${gingerbread(234, 121, 1)}
+            </g>
+        </svg>`;
+
+        function feedCookie(g, a, s, lift, mouthX, mouthY, word) {
+            var r = a.getBoundingClientRect();
+            var sx = r.left + 234 * s, sy = r.top + (118 - lift) * s;
+            var cw = 44 * s, c = document.createElement('div');
+            c.className = 'gag-particle';
+            c.style.width = cw + 'px';
+            c.style.left = (sx - cw / 2) + 'px';
+            c.style.top = (sy - cw / 2) + 'px';
+            c.innerHTML = '<svg viewBox="-16 -20 32 36" style="display:block;width:100%;overflow:visible">' + gingerbread(0, 0, 1) + '</svg>';
+            document.body.appendChild(c);
+            var dx = mouthX - sx, dy = mouthY - sy;
+            tone('sine', 500, 1000, .25, .08);
+            return play(c, [{ transform: 'translate(0,0) rotate(0) scale(1)' },
+                { transform: at(dx * .5, dy - g.side * .15, 'rotate(200deg) scale(1.4)'), offset: .5 },
+                { transform: at(dx, dy, 'rotate(360deg) scale(.5)'), opacity: .2 }], 650, 'ease-in')
+                .then(function () {
+                    c.remove();
+                    noiseHit('lowpass', 700, .09, .6);
+                    noiseHit('lowpass', 500, .09, .6, .15);
+                    particles(mouthX, mouthY, 12, '<i style="display:block;width:6px;height:6px;background:#b5651d;border-radius:2px"></i>', 120, g.side * .35);
+                    popBurst(g, word);
+                    shake(g);
+                    return wait(700);
+                });
+        }
+
+        function forkliftGag() {
+            ensureAudio();
+            var g = faceGeom(), H = g.side * .5, s = H / 200, W = 260 * s;
+            var mouthX = g.faceX, mouthY = g.py + g.side * .63;
+            var top = g.py + g.side - H * .92, stopX = mouthX - g.side * .06 - 256 * s;
+            var lift = Math.max(0, Math.min(150, (top + 105 * s - (mouthY + g.side * .12)) / s));
+            var a = makeActor(FORKLIFT_SVG, W, H), forks = a.querySelector('#forks');
+            a.style.top = top + 'px';
+            tone('square', 55, 45, 1.6, .05);
+            play(a, [{ transform: at(-W - 40, 0) }, { transform: at(stopX, 0) }], 1600, 'ease-out')
+                .then(function () {
+                    bubble('Pepparkakor! 🍪', stopX + 100 * s, top + 26 * s, 1500);
+                    tone('sawtooth', 180, 360, .9, .04);
+                    return play(forks, [{ transform: 'translateY(0)' }, { transform: 'translateY(' + -lift + 'px)' }], 900, 'ease-in-out');
+                })
+                .then(function () {
+                    var words = ['MUMS!', 'NAM NAM!', 'EN TILL?!'];
+                    return words.reduce(function (p, w) {
+                        return p.then(function () { return feedCookie(g, a, s, lift, mouthX, mouthY, w); });
+                    }, Promise.resolve());
+                })
+                .then(function () {
+                    return play(forks, [{ transform: 'translateY(' + -lift + 'px)' }, { transform: 'translateY(0)' }], 600, 'ease-in-out');
+                })
+                .then(function () {
+                    [0, .35, .7, 1.05].forEach(function (d) { tone('square', 1050, 0, .18, .05, d); });
+                    return play(a, [{ transform: at(stopX, 0) }, { transform: at(-W - 40, 0) }], 1500, 'ease-in');
+                })
+                .then(function () { a.remove(); });
+        }
+
+        // ---------- Box 5: a 70s tennis legend serves an ace into the face ----------
+        var TENNIS_STRIPES = '';
+        for (var ts = 60; ts <= 104; ts += 6) TENNIS_STRIPES += '<line x1="' + ts + '" y1="111" x2="' + ts + '" y2="172" stroke="#1f3a8a" stroke-width="1.2"/>';
+        var TENNIS_STRINGS = '';
+        for (var tx = 86; tx <= 118; tx += 5) TENNIS_STRINGS += '<line x1="' + tx + '" y1="200" x2="' + tx + '" y2="264" stroke="#eee" stroke-width=".8"/>';
+        for (var ty = 208; ty <= 258; ty += 6) TENNIS_STRINGS += '<line x1="80" y1="' + ty + '" x2="124" y2="' + ty + '" stroke="#eee" stroke-width=".8"/>';
+        var TENNIS_LEG = `<rect x="73" y="196" width="13" height="62" rx="5" fill="#e8b98f"/>
+                <rect x="73" y="246" width="13" height="18" fill="#fff"/>
+                <rect x="73" y="250" width="13" height="2" fill="#1f4fd1"/><rect x="73" y="254" width="13" height="2" fill="#c8102e"/>
+                <path d="M70 262 h22 q13 0 13 9 v4 h-35z" fill="#fff" stroke="#bbb"/>`;
+        var TENNIS_SVG = `<svg viewBox="0 0 160 300">
+            <defs><clipPath id="gagRacketClip"><ellipse cx="101.5" cy="232" rx="18" ry="28"/></clipPath></defs>
+            <g class="leg leg-b">${TENNIS_LEG}</g>
+            <g class="leg leg-a">${TENNIS_LEG}</g>
+            <g class="wt-body">
+                <path d="M58 168 L104 168 L108 208 L84 208 L80 192 L76 208 L54 208Z" fill="#fff" stroke="#ddd"/>
+                <g id="tossArm" style="transform-box:view-box;transform-origin:62px 116px">
+                    <rect x="56" y="116" width="11" height="54" rx="5" fill="#e8b98f"/>
+                    <rect x="54" y="112" width="15" height="16" rx="5" fill="#fff"/>
+                </g>
+                <path d="M56 110 L106 110 L108 172 L54 172Z" fill="#fff"/>
+                ${TENNIS_STRIPES}
+                <path d="M70 108 L82 122 L94 108" fill="none" stroke="#c8102e" stroke-width="4"/>
+                <rect x="76" y="96" width="12" height="14" fill="#e8b98f"/>
+                <path d="M54 70 Q52 110 62 116 L104 116 Q112 100 108 70 Z" fill="#f0d27a"/>
+                <circle cx="82" cy="76" r="24" fill="#e8b98f"/>
+                <path d="M58 76 Q56 48 84 48 Q110 48 108 74 Q100 62 84 64 Q68 64 60 80Z" fill="#f0d27a"/>
+                <path d="M58 66 Q84 54 108 64" stroke="#fff" stroke-width="7" fill="none"/>
+                <path d="M58 64 Q84 52 108 62" stroke="#1f4fd1" stroke-width="2" fill="none"/>
+                <path d="M58 69 Q84 57 108 67" stroke="#c8102e" stroke-width="2" fill="none"/>
+                <circle cx="90" cy="77" r="2.2" fill="#1b1b1b"/><circle cx="101" cy="77" r="2.2" fill="#1b1b1b"/>
+                <path d="M86 72 L94 72 M98 72 L105 72" stroke="#a07a2a" stroke-width="2"/>
+                <path d="M72 88 Q88 106 106 88 Q104 99 88 103 Q74 101 72 88Z" fill="#d9b26a" opacity=".7"/>
+                <path d="M92 92 q5 2 9 -1" stroke="#7a3a2a" stroke-width="2" fill="none"/>
+                <g id="serveArm" style="transform-box:view-box;transform-origin:101px 116px;transform:rotate(15deg)">
+                    <rect x="98" y="176" width="7" height="26" rx="2" fill="#7a4a1a"/>
+                    <g clip-path="url(#gagRacketClip)">${TENNIS_STRINGS}</g>
+                    <ellipse cx="101.5" cy="232" rx="18" ry="28" fill="none" stroke="#a0662a" stroke-width="5"/>
+                    <rect x="95" y="112" width="15" height="16" rx="5" fill="#fff"/>
+                    <rect x="96" y="118" width="11" height="54" rx="5" fill="#e8b98f"/>
+                    <circle cx="101.5" cy="176" r="7" fill="#e8b98f"/>
+                </g>
+            </g>
+        </svg>`;
+
+        function tennisGag() {
+            ensureAudio();
+            var g = faceGeom(), H = Math.min(innerHeight * .6, g.side), s = H / 300, W = 160 * s;
+            var top = g.faceY - g.side * .1 - 118 * s, stopX = Math.max(10, g.px - W * .55);
+            var X = function (x) { return stopX + x * s; }, Y = function (y) { return top + y * s; };
+            var a = makeActor(TENNIS_SVG, W, H), serve = a.querySelector('#serveArm'), toss = a.querySelector('#tossArm');
+            var ball = document.createElement('div'), bs = 16 * s;
+            ball.className = 'gag-particle gag-ball';
+            ball.style.width = ball.style.height = bs + 'px';
+            a.style.top = top + 'px';
+            a.classList.add('walking', 'running');
+            play(a, [{ transform: at(-W - 40, 0) }, { transform: at(stopX, 0) }], 900, 'ease-out')
+                .then(function () {
+                    a.classList.remove('walking', 'running');
+                    bubble('Ace-dags! 🎾', X(82), Y(40), 1200);
+                    return play(toss, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(200deg)' }], 350, 'ease-out');
+                })
+                .then(function () {
+                    ball.style.left = (X(82) - bs / 2) + 'px';
+                    ball.style.top = (Y(60) - bs / 2) + 'px';
+                    document.body.appendChild(ball);
+                    play(serve, [{ transform: 'rotate(15deg)' }, { transform: 'rotate(110deg)' }], 500, 'ease-out');
+                    return play(ball, [{ transform: at(0, 0) }, { transform: at((141 - 82) * s, -90 * s), offset: .65, easing: 'ease-in' },
+                        { transform: at((141 - 82) * s, -53 * s) }], 750, 'ease-out');
+                })
+                .then(function () {
+                    play(toss, [{ transform: 'rotate(200deg)' }, { transform: 'rotate(0deg)' }], 400);
+                    return play(serve, [{ transform: 'rotate(110deg)' }, { transform: 'rotate(200deg)' }], 110, 'ease-in');
+                })
+                .then(function () {
+                    tone('sine', 700, 300, .08, .7);
+                    noiseHit('bandpass', 2000, .05, .6);
+                    play(serve, [{ transform: 'rotate(200deg)' }, { transform: 'rotate(330deg)' }], 250, 'ease-out');
+                    var x0 = (141 - 82) * s, y0 = -53 * s;
+                    var dx = g.faceX - X(141), dy = g.faceY - Y(7);
+                    return play(ball, [{ transform: at(x0, y0, 'scale(1)') }, { transform: at(x0 + dx, y0 + dy, 'scale(3.2)') }], 260, 'ease-in');
+                })
+                .then(function () {
+                    noiseHit('lowpass', 400, .15, .9);
+                    tone('sine', 120, 60, .2, .6);
+                    tone('sine', 330, 220, .9, .05, .15);
+                    tone('sine', 262, 180, .9, .05, .15);
+                    flashScreen();
+                    shake(g);
+                    popBurst(g, 'ACE!');
+                    addFx(g, 'gag-ballmark', g.faceX - g.side * .09, g.faceY - g.side * .09, g.side * .18, g.side * .18);
+                    dizzyStars(g, g.faceX, g.py + g.side * .02);
+                    var x1 = g.faceX - X(82), y1 = g.faceY - Y(60);
+                    play(ball, [{ transform: at(x1, y1, 'scale(3.2)') }, { transform: at(x1 - g.side * .3, y1 - g.side * .2, 'scale(2.4) rotate(270deg)'), offset: .3, easing: 'ease-in' },
+                        { transform: at(x1 - g.side * .45, innerHeight, 'scale(2) rotate(540deg)') }], 900, 'ease-out')
+                        .then(function () { ball.remove(); });
+                    return wait(700);
+                })
+                .then(function () {
+                    play(serve, [{ transform: 'rotate(330deg)' }, { transform: 'rotate(170deg)' }], 300, 'ease-out');
+                    bubble('15–0! 🏆', X(82), Y(40), 1100);
+                    return wait(1100);
+                })
+                .then(function () {
+                    play(serve, [{ transform: 'rotate(170deg)' }, { transform: 'rotate(15deg)' }], 300);
+                    a.classList.add('walking', 'running');
+                    return play(a, [{ transform: at(stopX, 0) }, { transform: at(innerWidth + 40, 0) }], 1100, 'ease-in');
+                })
+                .then(function () { a.remove(); });
+        }
+
+        // Which box gets which cartoon when its real face is revealed
+        var GAGS = { '24': lashSequence, '21': chipGag, '16': barberGag, '12': forkliftGag, '5': tennisGag };
 
         function clearLash() {
             document.querySelectorAll('.lash-fx').forEach(function (el) { el.remove(); });
