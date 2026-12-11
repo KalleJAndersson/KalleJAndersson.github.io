@@ -422,6 +422,77 @@
         @media (prefers-reduced-motion: reduce) {
             .prize-track, .bulb, .title .star { animation: none; }
         }
+
+        /* ---------- Box 24: the waitress with the belt ---------- */
+        #waitress {
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 30;
+            display: none;
+            pointer-events: none;
+            filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .45));
+        }
+
+        #waitress svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+        #waitress .leg { transform-box: view-box; transform-origin: 80px 208px; }
+        #waitress.walking .leg-a { animation: wt-step .34s ease-in-out infinite alternate; }
+        #waitress.walking .leg-b { animation: wt-step .34s ease-in-out infinite alternate-reverse; }
+        #waitress.walking .wt-body { animation: wt-bob .17s ease-in-out infinite alternate; }
+        #whipArm { transform-box: view-box; transform-origin: 101px 118px; transform: rotate(15deg); }
+
+        @keyframes wt-step { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+        @keyframes wt-bob  { from { transform: translateY(0); }    to { transform: translateY(-4px); } }
+
+        .lash-fx { position: absolute; pointer-events: none; z-index: 2; }
+
+        .lash-welt {
+            border-radius: 50%;
+            background: linear-gradient(90deg, rgba(200, 16, 46, 0), rgba(200, 16, 46, .8) 18%, rgba(140, 0, 20, .85) 50%, rgba(200, 16, 46, .8) 82%, rgba(200, 16, 46, 0));
+            mix-blend-mode: multiply;
+            filter: blur(2px);
+            transform-origin: left center;
+            transform: rotate(-16deg) scaleX(0);
+            animation: lash-welt .18s ease-out forwards;
+        }
+
+        @keyframes lash-welt { to { transform: rotate(-16deg) scaleX(1); } }
+
+        .lash-burst {
+            transform: scale(0) rotate(-12deg);
+            animation: lash-burst .55s cubic-bezier(.2, 1.8, .4, 1) forwards, lash-fade .5s ease-in 2.2s forwards;
+        }
+
+        @keyframes lash-burst { to { transform: scale(1) rotate(-12deg); } }
+        @keyframes lash-fade  { to { opacity: 0; } }
+
+        .lash-stars { transform: scaleY(.35); animation: lash-fade .5s ease-in 2.4s forwards; }
+        .lash-stars div { position: absolute; inset: 0; animation: lash-spin .9s linear infinite; }
+        .lash-stars span { position: absolute; font-size: 2.2rem; line-height: 1; transform: translate(-50%, -50%); }
+        @keyframes lash-spin { to { transform: rotate(360deg); } }
+
+        .lash-flash {
+            position: fixed;
+            inset: 0;
+            z-index: 29;
+            background: #fff;
+            pointer-events: none;
+            animation: lash-flash .35s ease-out forwards;
+        }
+
+        @keyframes lash-flash { from { opacity: .85; } to { opacity: 0; } }
+
+        .popup-content img.lash-shake { animation: lash-shake .55s ease; }
+
+        @keyframes lash-shake {
+            0%   { transform: none; }
+            12%  { transform: translate(34px, -8px) rotate(7deg); }
+            30%  { transform: translate(-16px, 4px) rotate(-4deg); }
+            50%  { transform: translate(9px, -2px) rotate(2deg); }
+            70%  { transform: translate(-4px, 1px) rotate(-1deg); }
+            100% { transform: none; }
+        }
     </style>
 </head>
 
@@ -442,6 +513,64 @@
     </div>
 
     <a class="credits" href="images/xmasbingo2026/photos/credits.html" target="_blank">Fotokrediter</a>
+
+    <!-- Box 24: cartoon waitress with a leather belt (shown by lashSequence) -->
+    <div id="waitress" aria-hidden="true">
+        <svg viewBox="0 0 160 300">
+            <path id="swoosh" d="M101 -59 A177 177 0 0 1 278 118" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-dasharray="40 14" opacity="0"/>
+            <g class="leg leg-b">
+                <rect x="73" y="205" width="14" height="70" rx="6" fill="#ddd5c4"/>
+                <path d="M71 270 h22 q13 0 13 9 v4 h-35z" fill="#2b1a10"/>
+            </g>
+            <g class="leg leg-a">
+                <rect x="73" y="205" width="14" height="70" rx="6" fill="#f3eee4"/>
+                <path d="M71 270 h22 q13 0 13 9 v4 h-35z" fill="#3a2414"/>
+            </g>
+            <g class="wt-body">
+                <g transform="rotate(28 60 120)">
+                    <rect x="55" y="118" width="11" height="48" rx="5" fill="#f6d2b8"/>
+                </g>
+                <g transform="translate(22 150)">
+                    <path d="M24 6 q12 0 12 12 q0 12 -12 12" fill="none" stroke="#e8e0cf" stroke-width="4"/>
+                    <rect x="0" y="2" width="26" height="34" rx="3" fill="#f2b632" stroke="#e8e0cf" stroke-width="2.5"/>
+                    <ellipse cx="13" cy="3" rx="15" ry="6" fill="#fffaf0"/>
+                    <circle cx="6" cy="-1" r="4" fill="#fffaf0"/><circle cx="19" cy="-2" r="5" fill="#fffaf0"/>
+                </g>
+                <path d="M54 158 L106 158 L132 232 Q80 248 28 232Z" fill="#c8102e"/>
+                <path d="M31 226 Q80 242 129 226" stroke="#f2c14e" stroke-width="4" fill="none"/>
+                <path d="M64 160 L100 160 L113 229 Q84 238 55 229Z" fill="#fffaf0"/>
+                <path d="M55 229 Q84 238 113 229" stroke="#d9c7a0" stroke-width="3" stroke-dasharray="3 3" fill="none"/>
+                <path d="M58 116 L104 116 L106 162 L54 162Z" fill="#1a6b3c"/>
+                <polyline points="74,124 87,130 74,136 87,142 74,148 87,154" stroke="#f2c14e" stroke-width="2" fill="none"/>
+                <path d="M60 117 Q81 136 102 117 L100 108 L62 108Z" fill="#fff"/>
+                <circle cx="60" cy="119" r="11" fill="#fff"/>
+                <rect x="75" y="96" width="14" height="16" fill="#f6d2b8"/>
+                <g fill="#f2c14e" stroke="#c99a2e" stroke-width="1.5">
+                    <ellipse cx="58" cy="94" rx="8" ry="10"/><ellipse cx="55" cy="110" rx="7" ry="9"/>
+                    <ellipse cx="53" cy="125" rx="6" ry="8"/><ellipse cx="52" cy="138" rx="5" ry="7"/>
+                </g>
+                <rect x="47" y="144" width="10" height="5" rx="2" fill="#c8102e"/>
+                <circle cx="83" cy="78" r="28" fill="#f6d2b8"/>
+                <path d="M55 80 Q53 46 84 45 Q114 46 111 74 Q100 59 81 61 Q66 63 61 86Z" fill="#f2c14e" stroke="#c99a2e" stroke-width="1.5"/>
+                <circle cx="63" cy="52" r="5" fill="#c8102e"/><circle cx="75" cy="45" r="5" fill="#fff"/><circle cx="89" cy="45" r="5" fill="#c8102e"/>
+                <circle cx="63" cy="52" r="1.8" fill="#f2c14e"/><circle cx="75" cy="45" r="1.8" fill="#f2c14e"/><circle cx="89" cy="45" r="1.8" fill="#f2c14e"/>
+                <ellipse cx="92" cy="77" rx="4.5" ry="5.5" fill="#fff"/><ellipse cx="104" cy="77" rx="4" ry="5.5" fill="#fff"/>
+                <circle cx="94" cy="78" r="2.6" fill="#1b1b1b"/><circle cx="106" cy="78" r="2.4" fill="#1b1b1b"/>
+                <path d="M86 68 L96 72 M100 72 L109 67" stroke="#8a5a1a" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M109 80 q4 4 0 7" stroke="#d9a58a" stroke-width="2" fill="none"/>
+                <circle cx="97" cy="90" r="5" fill="#ff8a9a" opacity=".5"/>
+                <path d="M92 94 Q101 102 110 92 Z" fill="#fff" stroke="#7a2a1a" stroke-width="2.2" stroke-linejoin="round"/>
+                <g id="whipArm">
+                    <path d="M101 186 C114 215 88 246 101 296" fill="none" stroke="#5a3417" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M101 190 C112 216 90 244 101 290" fill="none" stroke="#a0703a" stroke-width="1.5" stroke-dasharray="3 3"/>
+                    <rect x="94" y="181" width="15" height="10" rx="2" fill="none" stroke="#f2c14e" stroke-width="3"/>
+                    <circle cx="103" cy="119" r="11" fill="#fff"/>
+                    <rect x="96" y="120" width="11" height="54" rx="5" fill="#f6d2b8"/>
+                    <circle cx="101.5" cy="177" r="7.5" fill="#f6d2b8"/>
+                </g>
+            </g>
+        </svg>
+    </div>
 
     <div class="outer">
         <aside class="aside" data-prizes="champagne,diamond,watch-datejust,handbag,cash,glasses,necklace,pocketwatch,goldbars,ferrari,ring,caviar,watch-daytona,yacht"></aside>
@@ -564,6 +693,7 @@
             void img.offsetWidth;
             img.classList.add('reveal-step');
             updateRevealButton();
+            if (stage === 3 && currentCard.dataset.number === '24') setTimeout(lashSequence, 450);
         }
 
         // Close the present again (a face goes back to stage 1)
@@ -580,8 +710,137 @@
         }
 
         function closePopup() {
+            clearLash();
             document.getElementById('popup').classList.remove('open');
             latestAction = 'popup';
+        }
+
+        // ---------- Box 24: when the real face is revealed, a waitress lashes it with a belt ----------
+        var audioCtx = null;
+
+        function noise(seconds) {
+            var buf = audioCtx.createBuffer(1, audioCtx.sampleRate * seconds, audioCtx.sampleRate);
+            var d = buf.getChannelData(0);
+            for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+            var src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            return src;
+        }
+
+        function playWhoosh() {
+            var t = audioCtx.currentTime, src = noise(.25), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+            f.type = 'bandpass'; f.Q.value = 1.5;
+            f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(3000, t + .2);
+            g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .15); g.gain.exponentialRampToValueAtTime(.0001, t + .25);
+            src.connect(f); f.connect(g); g.connect(audioCtx.destination); src.start(t);
+        }
+
+        function playCrack() {
+            var t = audioCtx.currentTime, src = noise(.15), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+            f.type = 'highpass'; f.frequency.value = 1200;
+            g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(.001, t + .14);
+            src.connect(f); f.connect(g); g.connect(audioCtx.destination); src.start(t);
+            var o = audioCtx.createOscillator(), og = audioCtx.createGain();
+            o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(50, t + .12);
+            og.gain.setValueAtTime(.6, t); og.gain.exponentialRampToValueAtTime(.001, t + .15);
+            o.connect(og); og.connect(audioCtx.destination); o.start(t); o.stop(t + .16);
+        }
+
+        function burstSvg() {
+            var pts = [];
+            for (var i = 0; i < 28; i++) {
+                var a = Math.PI * 2 * i / 28, r = i % 2 ? 46 : 70;
+                pts.push((100 + r * 1.35 * Math.cos(a)).toFixed(1) + ',' + (70 + r * Math.sin(a)).toFixed(1));
+            }
+            return '<svg viewBox="0 0 200 140" width="100%"><polygon points="' + pts.join(' ') +
+                '" fill="#ffd400" stroke="#c8102e" stroke-width="5" stroke-linejoin="round"/>' +
+                '<text x="100" y="82" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="30" font-weight="900" ' +
+                'fill="#c8102e" stroke="#7a0a18" stroke-width="1.5">KLATSCH!</text></svg>';
+        }
+
+        function lashSequence() {
+            try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); } catch (err) { audioCtx = null; }
+
+            var img = document.getElementById('popupImage');
+            var content = img.parentElement;
+            var rect = img.getBoundingClientRect();
+            var side = Math.min(rect.width, rect.height);
+            var px = rect.left + (rect.width - side) / 2, py = rect.top + (rect.height - side) / 2;
+            var faceX = px + side * .5, faceY = py + side * .5;
+
+            // Size and place her so the belt tip sweeps across the face
+            var H = Math.min(window.innerHeight * .62, side * 1.05), W = H * 160 / 300;
+            var stopX = faceX + side * .12 - (278 / 300) * H;
+            var w = document.getElementById('waitress');
+            var arm = document.getElementById('whipArm');
+            var swoosh = document.getElementById('swoosh');
+            w.style.width = W + 'px';
+            w.style.height = H + 'px';
+            w.style.top = (faceY - H * 118 / 300) + 'px';
+            w.style.display = 'block';
+            w.classList.add('walking');
+
+            var opts = function (ms, easing) { return { duration: ms, easing: easing || 'linear', fill: 'forwards' }; };
+            w.animate([{ transform: 'translateX(' + (-W - 40) + 'px)' }, { transform: 'translateX(' + stopX + 'px)' }], opts(1500))
+                .finished.then(function () {
+                    w.classList.remove('walking');
+                    return arm.animate([{ transform: 'rotate(15deg)' }, { transform: 'rotate(165deg)' }], opts(380, 'ease-out')).finished;
+                })
+                .then(function () {
+                    if (audioCtx) playWhoosh();
+                    swoosh.animate([{ opacity: 0 }, { opacity: .55 }, { opacity: 0 }], { duration: 260 });
+                    return arm.animate([{ transform: 'rotate(165deg)' }, { transform: 'rotate(276deg)' }], opts(140, 'ease-in')).finished;
+                })
+                .then(function () {
+                    lashImpact(img, content, faceX, faceY, px, py, side);
+                    return new Promise(function (res) { setTimeout(res, 800); });
+                })
+                .then(function () {
+                    arm.animate([{ transform: 'rotate(276deg)' }, { transform: 'rotate(15deg)' }], opts(450, 'ease-in-out'));
+                    w.classList.add('walking');
+                    return w.animate([{ transform: 'translateX(' + stopX + 'px)' }, { transform: 'translateX(' + (window.innerWidth + 40) + 'px)' }], opts(1700)).finished;
+                })
+                .then(function () {
+                    w.classList.remove('walking');
+                    w.style.display = 'none';
+                    w.getAnimations().forEach(function (a) { a.cancel(); });
+                    arm.getAnimations().forEach(function (a) { a.cancel(); });
+                });
+        }
+
+        function lashImpact(img, content, faceX, faceY, px, py, side) {
+            if (audioCtx) playCrack();
+            var flash = document.createElement('div');
+            flash.className = 'lash-flash';
+            document.body.appendChild(flash);
+            setTimeout(function () { flash.remove(); }, 400);
+
+            img.classList.remove('reveal-step', 'lash-shake');
+            void img.offsetWidth;
+            img.classList.add('lash-shake');
+
+            var cr = content.getBoundingClientRect();
+            var fx = faceX - cr.left, fy = faceY - cr.top;
+            function add(cls, l, t, wd, ht, html) {
+                var el = document.createElement('div');
+                el.className = 'lash-fx ' + cls;
+                el.style.left = l + 'px'; el.style.top = t + 'px'; el.style.width = wd + 'px';
+                if (ht) el.style.height = ht + 'px';
+                if (html) el.innerHTML = html;
+                content.appendChild(el);
+                return el;
+            }
+            add('lash-welt', fx - side * .32, fy - side * .02, side * .64, side * .075);
+            add('lash-burst', px - cr.left + side * .52, py - cr.top - side * .02, side * .5, 0, burstSvg());
+            var stars = add('lash-stars', fx - side * .22, py - cr.top + side * .02, side * .44, side * .44,
+                '<div><span style="left:50%;top:0">⭐</span><span style="left:100%;top:50%">💫</span>' +
+                '<span style="left:50%;top:100%">⭐</span><span style="left:0;top:50%">💫</span></div>');
+            setTimeout(function () { stars.remove(); }, 3000);
+        }
+
+        function clearLash() {
+            document.querySelectorAll('.lash-fx').forEach(function (el) { el.remove(); });
+            document.getElementById('popupImage').classList.remove('lash-shake');
         }
 
         document.addEventListener('keydown', function (e) {
