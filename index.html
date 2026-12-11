@@ -390,28 +390,29 @@
     </div>
 
     <div class="outer">
-        <aside class="aside" data-prizes="limesurprise,omega3,glogg,polletter,candle,alex,nedkopplad,casall,jager,kinder,heybaberiba"></aside>
+        <aside class="aside" data-prizes="champagne,diamond,watch-gold,handbag,cash,glasses,ring,clutch,goldbars,watch-diver,moneybag"></aside>
 
         <main class="main">
             <h1 class="title"><span class="star">★</span> God Jul Bingo <span class="star">★</span></h1>
             <div class="board" id="board"></div>
         </main>
 
-        <aside class="aside reverse" data-prizes="limesurprise,bergman,pepparkakor,kinder,toblerone,chips,redwine,button,crazycat,marabou,convini"></aside>
+        <aside class="aside reverse" data-prizes="bike-rosso,shoe-carbon,goggles,bike-aero,trisuit,helmet,bike-celeste,gpswatch,shoe-volt,bike-maillot,sunglasses,medal,bike-blanc"></aside>
     </div>
 
     <script>
         var IMG = 'images/xmasbingo/';
 
         var FACES = 'images/xmasbingo2026/faces/';
+        var SIDE = 'images/xmasbingo2026/side/';
 
         // The picture behind each square, in order 1-24:
-        // 16 face photos (01-16) and 8 Lime surprises
+        // 17 face photos (01-17) and 7 Lime surprises
         var cardPrizes = [
             FACES + '01.jpg', FACES + '02.jpg', IMG + 'limesurprise.png', FACES + '03.jpg', FACES + '04.jpg', FACES + '05.jpg',
             IMG + 'limesurprise.png', FACES + '06.jpg', FACES + '07.jpg', IMG + 'limesurprise.png', FACES + '08.jpg', FACES + '09.jpg',
             FACES + '10.jpg', IMG + 'limesurprise.png', FACES + '11.jpg', FACES + '12.jpg', IMG + 'limesurprise.png', FACES + '13.jpg',
-            FACES + '14.jpg', IMG + 'limesurprise.png', FACES + '15.jpg', IMG + 'limesurprise.png', FACES + '16.jpg', IMG + 'limesurprise.png'
+            FACES + '14.jpg', IMG + 'limesurprise.png', FACES + '15.jpg', IMG + 'limesurprise.png', FACES + '16.jpg', FACES + '17.jpg'
         ];
 
         // ---------- Build board ----------
@@ -436,7 +437,7 @@
         document.querySelectorAll('.aside').forEach(function (aside) {
             var names = aside.dataset.prizes.split(',');
             var items = names.concat(names).map(function (name) {
-                return '<div class="prize"><img src="' + IMG + name + '.png" alt=""></div>';
+                return '<div class="prize"><img src="' + SIDE + name + '.svg" alt=""></div>';
             }).join('');
             aside.innerHTML = '<div class="prize-track">' + items + '</div>';
         });
