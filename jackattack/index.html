@@ -2302,7 +2302,7 @@
             if (e.code === 'KeyL' && !e.repeat) { leahKeyAt = performance.now(); callLeah(); }
             if (e.code === 'KeyG' && !e.repeat) { if (nearGarage()) openGarage(); else pop(player().x, player().y - 50, 'Garaget finns vid verkstaden! 🔧', '#fff', 26); }
             if (e.code === 'KeyT' && !e.repeat) toggleRecords();
-            if (e.code === 'KeyF' && !e.repeat) { if (Q.photo.state === 'active') takePhoto(); else if (famPhotoOK()) familyPhoto(); }
+            if (e.code === 'KeyF' && !e.repeat) { if (Q.photo.state === 'active') takePhoto(); else if (famPhotoOK()) familyPhoto(); else if (grpOK()) startGroupPhoto(); }
         });
         window.addEventListener('keyup', e => {
             const k = KEYMAP[e.code];
@@ -3781,6 +3781,7 @@
         }
         function updateSis(dt) {
             const s = sis;
+            if (s.inGrp) { s.phase += dt * 10; return; }
             const ov = sisOverride();
             if (ov) return updateSisOverride(dt, ov);
             s.phase += dt * 10;
@@ -3948,6 +3949,7 @@
             an.flee = Math.max(0, an.flee - dt);
             if (an.ridden) return;
             if (an.cakeTrip) { cakeTripStep(an, dt); return; }
+            if (an.inGrp) return;
             if (an.held) { an.speed = 0; return; }
             if (an.munch > 0) { an.munch -= dt; an.vx *= .85; an.vy *= .85; an.x += an.vx * dt; an.y += an.vy * dt; an.speed = 0; return; }
 
@@ -4759,7 +4761,7 @@
                 document.getElementById('recList').innerHTML = recordsTable();
                 document.getElementById('achList').innerHTML = achHtml();
                 document.getElementById('achN').textContent = stats.ach.length + '/' + ACH.length;
-                document.getElementById('album').innerHTML = album.length ? album.map(u => '<img src="' + u + '" alt="Familjefoto">').join('') : '<span class="none">Inga foton än – ta ett familjefoto (F) när alla fikar på altanen! ☕📸</span>';
+                document.getElementById('album').innerHTML = album.length ? album.map(u => '<img src="' + u + '" alt="Familjefoto">').join('') : '<span class="none">Inga foton än – tryck F så samlas hela familjen för ett foto! 📸</span>';
                 document.getElementById('shoeN').textContent = '🧲 Gyllene hästskor: ' + stats.shoes.length + '/' + SHOES.length + (stats.shoes.length < SHOES.length ? ' – de ligger gömda överallt, även i skogen och grusgropen!' : ' – guldlacken är din! ✨');
                 for (const k in keys) keys[k] = false;
             }
@@ -5448,6 +5450,7 @@
         function updateEvelina(dt) {
             const o = evelina, p = player();
             if (o.fk) { evelinaFika(o, dt); evelinaObs.x = o.x; evelinaObs.y = o.y; return; }
+            if (o.inGrp) { evelinaObs.x = o.x; evelinaObs.y = o.y; return; }
             const near = dist(p, o) < (riding || inVan ? 210 : 160);
             let wx = 0, wy = 0;
             if (!near) {
@@ -6279,7 +6282,8 @@
             ['harvest', '🌾', 'Skördemästare', 'Skörda 3 höbalar med traktorn', () => (stats.hayBales || 0) >= 3],
             ['leahhorse', '🏇', 'Snabbare än Leah', 'Slå Leah i kapplöpningen på ridbanan', () => (stats.leahHorseWins || 0) >= 1],
             ['fisher', '🎣', 'Fiskaren', 'Ge 3 fiskar till Farmor', () => (stats.fishGiven || 0) >= 3],
-            ['famphoto', '📸', 'Familjefotograf', 'Ta ett familjefoto vid fikabordet', () => (stats.famPhotos || 0) >= 1],
+            ['famphoto', '📸', 'Familjefotograf', 'Ta ett familjefoto (F)', () => (stats.famPhotos || 0) >= 1],
+            ['fullphoto', '👨‍👩‍👧‍👦', 'Hela gänget', 'Få med hela familjen, Juli och dig själv på samma foto', () => !!stats.fullPhoto],
             ['dressed', '🧢', 'Snyggast på gården', 'Köp kläder i verkstaden', () => Object.keys(garage.clothes || {}).length > 0 || !!garage.shades],
             ['ghost', '👻', 'Spökjägare', 'Slå ditt eget spöke på crossvarvet', () => (stats.ghostWins || 0) >= 1],
             ['jam', '🎶', 'Bandet är bildat', 'Lyssna när Filip och Rickard jammar', () => (stats.jams || 0) >= 1],
@@ -6649,6 +6653,7 @@
         function updateOlle(dt) {
             const o = olle;
             o.say = Math.max(0, o.say - dt);
+            if (o.inGrp) return;
             if (o.cakeTrip) { cakeTripStep(o, dt); return; }
             if (hide.state !== 'idle') { o.vx = o.vy = 0; o.fall = 0; o.sleep = 0; o.phase += dt * .5; return; } // hiding: keep still!
             if (o.lost) {
@@ -7006,6 +7011,7 @@
             f.say = Math.max(0, f.say - dt);
             f.saveCD = Math.max(0, f.saveCD - dt);
             if (f.bubble) { f.bubble.t += dt; if (f.bubble.t > f.bubble.dur) f.bubble = null; }
+            if (f.inGrp) { f.joke = null; f.speed = f.moving ? 140 : 0; return; }
             if (f.joke) {
                 f.joke.t -= dt;
                 if (f.joke.t <= 0 || f.say <= 0) {
@@ -8594,7 +8600,7 @@
                         oc.width = 300; oc.height = 200;
                         oc.getContext('2d').drawImage(canvas, (cw - w) / 2, (ch - h) / 2, w, h, 0, 0, 300, 200);
                         album.unshift(oc.toDataURL('image/jpeg', .75));
-                        album = album.slice(0, 6);
+                        album = album.slice(0, 8);
                         localStorage.setItem(ALBUM_KEY, JSON.stringify(album));
                     } catch (e) { /* storage full or private mode */ }
                     stats.famPhotos = (stats.famPhotos || 0) + 1;
@@ -8602,6 +8608,219 @@
                     setTimeout(() => pop(jack.x, jack.y - 80, 'Familjefotot sparat i albumet! 🖼️ (T)', '#ffd400', 26), 500);
                 }, 450);
             }, 1100);
+        }
+
+        // ---------- 📸 "Alla samlas!": Jack calls the whole family for a photo anywhere on the farm ----------
+        const grp = { state: 'idle', t: 0, who: [], G: null, C: null, lock: 0, withJack: false, cap: '', antic: false, end: -99, plan: 0, beep: 0 };
+        const GRP_CAM = 150; // the tripod stands this far south of the group
+        const GRP_SLOTS = { rickard: [-69, -24], farmor: [-23, -27], filip: [23, -25], evelina: [69, -22], sis: [-46, 20], jack: [0, 22], olle: [42, 24], dog: [80, 34] };
+        const GRP_SPD = { dog: 240, olle: 105, farmor: 150 };
+        const GRP_HELLO = {
+            filip: ['Vänta, jag måste fixa håret! 💇', 'Ta min bästa sida – båda är bra!', 'Familjefoto? Jag är född för det här! 😎'],
+            farmor: ['Sitter frisyren? 👵', 'Ett foto med alla barnbarnen! ❤️'], rickard: ['Jag kommer! Ska jag ta med dragspelet? 🪗', 'Le och säg dragspel!'],
+            sis: ['Jag vill stå längst fram!', 'Jag ska göra en grej på bilden! 😜'], evelina: ['Äntligen ett foto med ALLA! ❤️', 'Ett riktigt familjefoto! 📸'],
+        };
+        const grpHas = e => e.inGrp === true;
+        const grpDog = () => animals.find(a => a.type === 'dog');
+        const grpFree = () => !riding && !inVan && !fishing.on && !milk.on;
+        const grpOK = () => started && grp.state === 'idle' && time - grp.end > 12 && grpFree() && !dialog && !finaleOpen && finaleT <= 0 && !anyActive()
+            && weather.state !== 'rain' && fika.state === 'idle' && jam.state === 'idle' && duo.state === 'idle' && hide.state === 'idle'
+            && danceT <= 0 && leahCh.state === 'idle' && cowEsc.state === 'none' && !olle.carried;
+        function grpSpot() {
+            const cand = [[0, -150], [0, 150], [-170, 0], [170, 0], [0, 0], [0, -280], [0, 280], [-300, 0], [300, 0], [-210, 210], [210, 210], [-210, -210], [210, -210], [0, 420], [0, -420]];
+            for (const [ox, oy] of cand) {
+                const g = { x: jack.x + ox, y: jack.y + oy };
+                const ps = Object.values(GRP_SLOTS).map(([x, y]) => ({ x: g.x + x, y: g.y + y })).concat([{ x: g.x, y: g.y + GRP_CAM }]);
+                if (ps.every(p => surfaceAt(p.x, p.y) !== 'forest' && !blockedAt(p.x, p.y, 14, 'walker'))) return g;
+            }
+            return null;
+        }
+        function grpSay(key, text) {
+            if (key === 'filip') { filip.say = 0; filipSay(text); }
+            else if (key === 'farmor' || key === 'rickard') { const e = key === 'farmor' ? farmor : rickard; e.say = 0; npcSay(e, text, 3); }
+            else pop((key === 'sis' ? sis : evelina).x, (key === 'sis' ? sis : evelina).y - 50, (key === 'sis' ? 'Leah: ' : 'Evelina: ') + text, key === 'sis' ? '#ff7ab8' : '#fff', 22);
+        }
+        function startGroupPhoto() {
+            const G = grpSpot();
+            if (!G) { pop(jack.x, jack.y - 60, 'För trångt här – gå ut på gården! 📸', '#fff', 24); return; }
+            const list = [], dog = grpDog();
+            const add = (e, key, ok) => { if (ok) list.push({ e, key, home: { x: e.x, y: e.y, a: e.a }, st: e.state, slot: { x: G.x + GRP_SLOTS[key][0], y: G.y + GRP_SLOTS[key][1] }, path: null, done: false, face: Math.PI / 2 }); };
+            add(evelina, 'evelina', !evelina.fk);
+            add(filip, 'filip', !(filip.fall > 0));
+            add(sis, 'sis', !sis.ride && !sisOverride());
+            add(olle, 'olle', !olle.lost && !olle.cakeTrip && olle.sleep <= 0);
+            if (guests.greeted) {
+                add(farmor, 'farmor', farmor.state !== 'hidden' && farmor.state !== 'fika');
+                add(rickard, 'rickard', !['hidden', 'walkWait', 'fika'].includes(rickard.state));
+            }
+            if (dog) add(dog, 'dog', !dog.cakeTrip && !dog.held);
+            if (list.length < 2) { pop(jack.x, jack.y - 60, 'Alla är upptagna just nu... 📸', '#fff', 24); return; }
+            Object.assign(grp, { state: 'gather', t: 0, who: list, G, C: { x: G.x, y: G.y + GRP_CAM }, withJack: false, antic: false, cap: '', beep: 0 });
+            list.forEach(m => {
+                const e = m.e;
+                e.inGrp = true; e.moving = false;
+                for (const k of ['z', 'vz', 'spin', 'flipAng']) if (e[k]) e[k] = 0;
+                if (m.key === 'farmor' || m.key === 'rickard') e.state = 'photo';
+                if (m.key === 'farmor') { e.act = null; e.noclip = false; }
+                if (m.key === 'filip') { e.joke = null; harp.on = false; }
+                if (m.key === 'sis') { e.act = null; e.noclip = false; }
+                if (m.key === 'dog') e.fetch = null;
+            });
+            pop(jack.x, jack.y - 60, 'ALLA SAMLAS! Familjefoto! 📸', '#ffd400', 30);
+            [0, .18].forEach(d => tone(660, .1, 'square', .06, 880, d));
+            const talk = list.filter(m => GRP_HELLO[m.key]);
+            if (talk.length) { const m = pick(talk); setTimeout(() => { if (grp.state !== 'idle' && m.e.inGrp) grpSay(m.key, pick(GRP_HELLO[m.key])); }, 1300); }
+        }
+        // walks one member along its route, through anything (it's only a few seconds); true while on the way
+        function grpWalk(m, dt, spd) {
+            const e = m.e, p = m.path;
+            while (p.length && Math.hypot(p[0].x - e.x, p[0].y - e.y) < 5) p.shift();
+            if (!p.length) { e.moving = false; e.vx = e.vy = 0; e.speed = 0; return false; }
+            const far = Math.hypot(e.x - cam.x, e.y - cam.y) > 1100; // off screen: hurry up, nobody sees it
+            const t = p[0], dx = t.x - e.x, dy = t.y - e.y, d = Math.hypot(dx, dy), st = Math.min(d, spd * (far ? 3 : 1) * dt);
+            e.x += dx / d * st; e.y += dy / d * st;
+            e.vx = dx / d * spd; e.vy = dy / d * spd; e.speed = spd;
+            e.a += wrapAngle(Math.atan2(dy, dx) - e.a) * Math.min(1, dt * 8);
+            e.moving = true; e.phase += m.key === 'olle' ? st * .2 : m.key === 'dog' ? 0 : st * .15;
+            return true;
+        }
+        function grpRelease(m) {
+            const e = m.e;
+            e.inGrp = false; e.moving = false; e.vx = e.vy = 0; e.speed = 0;
+            for (const k of ['z', 'vz']) if (e[k]) e[k] = 0;
+            if (m.key === 'farmor') { e.state = m.st; e.act = null; e.noclip = false; if (m.st === 'sit') e.a = Math.PI / 2; }
+            else if (m.key === 'rickard') { e.state = m.st; if (m.st === 'play') e.a = 0; }
+            else if (m.key === 'evelina') { e.tx = null; e.via = null; e.wait = rand(1, 3); }
+            else if (m.key === 'filip') { e.tx = null; e.timer = 0; }
+            else if (m.key === 'sis') { e.act = null; e.noclip = false; }
+            else if (m.key === 'olle') { e.tx = null; keepOnDeck(e, 16); }
+        }
+        // the ones with a home spot (a chair, the sofa, the deck) walk back to it; the rest just carry on from here
+        const grpGoesHome = m => m.key === 'evelina' || m.key === 'olle' || m.key === 'rickard' || (m.key === 'farmor' && m.st !== 'crazy');
+        function endGroupPhoto() {
+            grp.state = 'back'; grp.t = 0; grp.end = time;
+            grp.who.forEach(m => { m.done = false; m.path = grpGoesHome(m) ? null : []; });
+            if (Math.abs(wrapAngle(jack.a - Math.PI / 2)) < .5) jack.a = -Math.PI / 2; // turn round to the family: no spinning camera
+        }
+        function grpAntic() {
+            const has = k => grp.who.find(m => m.key === k && m.done);
+            const opts = [];
+            if (has('sis')) opts.push(['Leah hoppade precis när det small! 😜', () => { sis.vz = 430; }]);
+            if (has('farmor')) opts.push(['Farmor gjorde ett skutt! 👵💨', () => { farmor.vz = 360; }]);
+            if (has('filip') && has('farmor')) opts.push(['Filip gjorde kaninöron på Farmor ✌️', () => pop(farmor.x - 4, farmor.y - 34, '✌️', '#fff', 26)]);
+            if (has('dog')) opts.push(['Juli sprang efter en fjäril 🦋', () => { const m = has('dog'); m.slot = { x: m.slot.x + 140, y: m.slot.y + 30 }; m.path = [m.slot]; m.done = false; m.face = 0; }]);
+            if (has('olle')) opts.push(['Olle började gråta mitt i alltihop 😭', () => pop(olle.x, olle.y - 30, '😭', '#fff', 26)]);
+            if (has('rickard')) opts.push(['Rickard tittade åt fel håll 🙈', () => { has('rickard').face = 0; }]);
+            if (has('filip')) opts.push(['Filip blundade, som vanligt 😴', () => pop(filip.x, filip.y - 36, '😴', '#fff', 26)]);
+            if (!opts.length || Math.random() < .22) { grp.cap = 'Alla tittade in i kameran! Perfekt! ✨'; return; }
+            const [cap, fn] = pick(opts);
+            grp.cap = cap; fn();
+        }
+        function grpShot() {
+            flashScreen();
+            noise(.05, .15); tone(1800, .03, 'square', .05); tone(900, .05, 'square', .05, null, .07);
+            const all = grp.who.length >= 7 && grp.withJack && grp.who.every(m => m.done || m.key === 'dog');
+            let cap = grp.withJack ? grp.cap : 'Jack hann inte med på bilden 😅';
+            if (all && !stats.fullPhoto) stats.fullPhoto = true;
+            try {
+                const z = view.zoom * dpr, cw = canvas.width, ch = canvas.height;
+                const sx = cw / 2 + (grp.G.x - cam.x) * z, sy = ch / 2 + (grp.G.y + 4 - cam.y) * z;
+                const w = Math.min(340 * z, cw * .96), h = w / 1.5;
+                const oc = document.createElement('canvas');
+                oc.width = 300; oc.height = 232;
+                const o = oc.getContext('2d');
+                o.fillStyle = '#fff'; o.fillRect(0, 0, 300, 232);
+                o.drawImage(canvas, sx - w / 2, sy - h / 2, w, h, 0, 0, 300, 200);
+                o.fillStyle = '#3b2a1e'; o.font = '600 13px "Comic Sans MS", "Segoe Print", sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle';
+                o.fillText(cap, 150, 216, 290);
+                album.unshift(oc.toDataURL('image/jpeg', .78));
+                album = album.slice(0, 8);
+                localStorage.setItem(ALBUM_KEY, JSON.stringify(album));
+            } catch (e) { /* storage full or private mode */ }
+            stats.famPhotos = (stats.famPhotos || 0) + 1;
+            save();
+            setTimeout(() => toast('📸 ' + cap + ' – sparat i albumet (T)', '#ffd400'), 700);
+        }
+        function updateGroupPhoto(dt) {
+            grp.lock = grp.state === 'count' || grp.state === 'shot' ? Math.min(1, grp.lock + dt * 2.5) : Math.max(0, grp.lock - dt * 2);
+            if (grp.state === 'idle') return;
+            grp.t += dt;
+            const G = grp.G;
+            if (grp.state !== 'back' && (!grpFree() || anyActive() || weather.state === 'rain' || finaleT > 0 || dist(jack, G) > 1000)) {
+                pop(jack.x, jack.y - 60, 'Fotot får vänta till en annan gång! 📸', '#fff', 24);
+                endGroupPhoto();
+            }
+            let planned = false; // plan at most one route per frame: navRoute isn't free
+            let away = 0;
+            grp.who.forEach(m => {
+                const e = m.e;
+                if (!e.inGrp) return;
+                if (grp.state === 'back') {
+                    if (!m.path) {
+                        if (planned) return;
+                        planned = true;
+                        m.path = m.key === 'olle' ? navRoute(e, OLLE_EXIT[1]).concat([OLLE_EXIT[0], m.home]) : navRoute(e, m.home).concat([m.home]);
+                    }
+                    if (!grpWalk(m, dt, m.key === 'olle' ? 80 : 95)) grpRelease(m);
+                    else away++;
+                    return;
+                }
+                if (!m.path) {
+                    if (planned) { away++; return; }
+                    planned = true;
+                    m.path = m.key === 'olle' ? OLLE_EXIT.slice(0, 2).concat(navRoute(OLLE_EXIT[1], m.slot), [m.slot]) : navRoute(e, m.slot).concat([m.slot]);
+                }
+                if (grpWalk(m, dt, GRP_SPD[m.key] || 140)) { away++; return; }
+                m.done = true;
+                e.a += wrapAngle(m.face - e.a) * Math.min(1, dt * 6);
+                if (e.vz || e.z > 0) { e.vz -= 1300 * dt; e.z = Math.max(0, (e.z || 0) + e.vz * dt); if (!e.z && e.vz < 0) e.vz = 0; }
+            });
+            const inRing = !grp.withJack && dist(jack, { x: G.x + GRP_SLOTS.jack[0], y: G.y + GRP_SLOTS.jack[1] }) < 20 && jack.z < 4;
+            if (grp.state === 'gather' && (!away || grp.t > 18)) { grp.state = 'ready'; grp.t = 0; }
+            if (grp.state === 'gather' || grp.state === 'ready') {
+                const late = grp.state === 'ready' && grp.t > 30;
+                if (inRing || late) {
+                    grp.state = 'count'; grp.t = 0; grp.withJack = !late; grp.beep = 0;
+                    if (grp.withJack) { jack.a = Math.PI / 2; jack.vx = jack.vy = 0; }
+                    else pop(evelina.x, evelina.y - 50, 'Evelina: Vi tar den utan dig då, Jack! 😄', '#fff', 22);
+                    if (filip.inGrp) { filip.say = 0; filipSay('Säg OSTKAKA! 🧀'); }
+                }
+            } else if (grp.state === 'count') {
+                if (grp.t >= grp.beep && grp.beep < 3) { grp.beep++; tone(grp.beep < 3 ? 880 : 1320, .08, 'square', .05); }
+                if (!grp.antic && grp.t > 2.45) { grp.antic = true; grpAntic(); }
+                if (grp.t >= 3) { grp.state = 'shot'; grp.t = 0; grpShot(); }
+            } else if (grp.state === 'shot') {
+                if (grp.t > 1.4) endGroupPhoto();
+            } else if (grp.state === 'back' && !away && grp.who.every(m => !m.e.inGrp)) { grp.state = 'idle'; grp.who = []; }
+        }
+        const grpHoldsJack = () => grp.state === 'count' && grp.withJack;
+        function grpHint() {
+            if (grp.state === 'gather') return '📸 Familjen samlas... ställ dig i den gula ringen framför kameran!';
+            if (grp.state === 'ready') return '📸 Alla väntar på dig – ställ dig i den gula ringen!';
+            if (grp.state === 'count') return '📸 Stå still och le! 😁';
+            return '';
+        }
+        function drawGroupPhoto() {
+            if (grp.state === 'idle' || grp.state === 'back') return;
+            const c = ctx, C = grp.C, G = grp.G;
+            // the yellow ring where Jack should stand
+            if (grp.state === 'gather' || grp.state === 'ready') {
+                const x = G.x + GRP_SLOTS.jack[0], y = G.y + GRP_SLOTS.jack[1], r = 17 + Math.sin(time * 6) * 2;
+                c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.lineWidth = 3; c.strokeStyle = '#ffd400'; c.setLineDash([6, 5]); c.stroke(); c.setLineDash([]);
+            }
+            // the tripod and the camera
+            c.lineWidth = 3; c.strokeStyle = INK; c.lineCap = 'round';
+            [[-10, 12], [10, 12], [0, -12]].forEach(([dx, dy]) => { c.beginPath(); c.moveTo(C.x, C.y); c.lineTo(C.x + dx, C.y + dy); c.stroke(); });
+            rrect(c, C.x - 11, C.y - 10, 22, 14, 3); fillInk(c, '#2a2a2a', 2);
+            c.beginPath(); c.arc(C.x, C.y - 10, 5, 0, Math.PI * 2); fillInk(c, '#5a6b7a', 2); // the lens, pointing at the family
+            if (grp.state === 'count' && (grp.t * 4 | 0) % 2 === 0) { c.beginPath(); c.arc(C.x + 7, C.y - 2, 2.4, 0, Math.PI * 2); c.fillStyle = '#ff3030'; c.fill(); }
+            if (grp.state === 'count') {
+                const n = Math.max(1, 3 - (grp.t | 0));
+                c.save(); c.translate(C.x, C.y + 34); c.rotate(-view.rot);
+                c.font = '900 34px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.lineWidth = 6; c.strokeStyle = INK; c.strokeText(n, 0, 0); c.fillStyle = '#ffd400'; c.fillText(n, 0, 0);
+                c.restore();
+            }
         }
 
         // ---------- 👻 the ghost: your best crossvarv, ridden again beside you ----------
@@ -10620,6 +10839,7 @@
                 else if (cowEsc.state === 'on') hint = '🐄 ' + cowEsc.cow.name + ' har rymt! Driv tillbaka henne till Mats åker – kom bakifrån! · ' + Math.max(0, Math.ceil(cowEsc.t)) + ' s';
                 else if (goldEgg.state === 'roll' && !inVan) hint = '🥚✨ Guldägget rullar runt vid gården! Fånga det innan katten gör det!';
                 else if (famPhotoOK()) hint = '📸 Alla fikar – tryck F för ett familjefoto!';
+                else if (grp.state !== 'idle' && grp.state !== 'back') hint = grpHint();
                 else if (nearGarage() && boltsLeft() > 0) hint = 'Tryck G (🔧) – du har ' + boltsLeft() + ' 🔩 att bygga ut crossen med!';
                 else if (nearGarage() && riding && fuel >= fuelMax) hint = 'Verkstaden: tryck G (🔧) för garaget';
                 else if (jack.fish && nearFarmor()) hint = 'Tryck E för att ge fisken till Farmor 🐟👵';
@@ -10675,7 +10895,7 @@
             if (qhtml !== lastQuests) { lastQuests = qhtml; elQuests.innerHTML = qhtml; }
             const showGarage = nearGarage();
             if (showGarage !== lastGarageBtn) { lastGarageBtn = showGarage; el('tGarage').classList.toggle('show', showGarage); }
-            const showPhoto = Q.photo.state === 'active' || famPhotoOK();
+            const showPhoto = Q.photo.state === 'active' || famPhotoOK() || grpOK();
             if (showPhoto !== lastPhotoBtn) { lastPhotoBtn = showPhoto; el('tPhoto').classList.toggle('show', showPhoto); }
             const key = [kmh, crashes, goals, fuelPct, hint].join('|');
             if (key === lastHud) return;
@@ -10716,6 +10936,7 @@
                 tx = jack.x + Math.cos(jack.a) * 70;
                 ty = jack.y + Math.sin(jack.a) * 70;
             }
+            if (grp.lock > 0) { view.rot *= 1 - grp.lock; tx += (grp.G.x - tx) * grp.lock; ty += (grp.G.y + 20 - ty) * grp.lock; }
             const follow = Math.min(1, dt * (riding ? 5 : 8));
             cam.x += (tx - cam.x) * follow;
             cam.y += (ty - cam.y) * follow;
@@ -10763,6 +10984,7 @@
             drawSandRace();
             drawQuestItems();
             drawCakeGround();
+            drawGroupPhoto();
             animals.forEach(an => { if (an.type !== 'horse') drawAnimal(an); });
             animals.forEach(an => { if (an.type === 'horse') drawAnimal(an); });
             drawCows();
@@ -10821,7 +11043,8 @@
                 time += dt;
                 if (started) playTime += dt;
                 updateBike(dt);
-                if (!riding && !inVan && !fishing.on && !milk.on) updateJack(dt);
+                if (!riding && !inVan && !fishing.on && !milk.on && !grpHoldsJack()) updateJack(dt);
+                if (grpHoldsJack()) { jack.vx = jack.vy = 0; jack.speed = 0; }
                 updateVan(dt);
                 updateCar(dt);
                 updateDig(dt);
@@ -10844,6 +11067,7 @@
                 updateHide(dt);
                 updateFilip(dt);
                 if (started) updateGuests(dt);
+                updateGroupPhoto(dt);
                 updateFarmLife(dt);
                 updateFlagSong(dt);
                 updateWeather(dt);
