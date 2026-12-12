@@ -917,6 +917,7 @@
         const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
         const rand = (a, b) => a + Math.random() * (b - a);
         const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+        const REST = -99; // a silent step in a tune (null holds the previous note)
         const wrapAngle = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
         function mulberry32(a) {
             return function () {
@@ -2417,6 +2418,8 @@
                 takeCookie();
             } else if (rickardFirst()) {
                 rickardRequest();
+            } else if (filipFirst()) {
+                filipRequest();
             } else if (nearEvelina()) {
                 talk();
             } else if (dist(jack, sis) < 70 && sis.z < 10 && !(Q.race.state === 'active' && Q.race.stage === 'run')) {
@@ -4406,7 +4409,7 @@
         const elDlgNext = document.getElementById('dlgNext');
         // options: [{ label, fn }] shown with number keys on the last line
         const elDlgFace = document.querySelector('#dialog .face'), elDlgWho = document.querySelector('#dialog .who');
-        const SPEAKERS = { evelina: ['Evelina', 'evelina', '#2bb3a3'], leah: ['Leah', 'leah', '#ff5fa2'], garage: ['Verkstaden 🔧 – mekaniker Filip', 'filip', '#ff7a1a'], rickard: ['Rickard 🪗', 'rickard', '#4f86d9'] };
+        const SPEAKERS = { evelina: ['Evelina', 'evelina', '#2bb3a3'], leah: ['Leah', 'leah', '#ff5fa2'], garage: ['Verkstaden 🔧 – mekaniker Filip', 'filip', '#ff7a1a'], rickard: ['Rickard 🪗', 'rickard', '#4f86d9'], filip: ['Filip 🎵', 'filip', '#ff7a1a'] };
         function openDialog(lines, cb, options, speaker) {
             dialog = { lines, i: 0, cb, options: options || null };
             const sp = SPEAKERS[speaker || 'evelina'];
@@ -4805,6 +4808,8 @@
             { id: 'olle', icon: '🚙', name: 'Leksaksbil till Olle', cost: 5, who: 'Olle', thanks: 'Olle: BIIIL!! BRAM BRAM! TACK JACK! ❤️' },
             { id: 'leah', icon: '🛸', name: 'Drönare till Leah', cost: 5, who: 'Leah', thanks: 'Leah: EN DRÖNARE?! Nu kan jag filma mina volter! 😍' },
             { id: 'evelina', icon: '💐', name: 'Blommor till Evelina', cost: 5, who: 'Evelina', thanks: 'Evelina: Åh Jack, vad fina! Du är världens bästa! 💐❤️' },
+            { id: 'sax', icon: '🎷', name: 'Saxofon till Rickard', cost: 6, who: 'Rickard', thanks: 'Rickard: EN SAXOFON?! Nu blir det jazz på gården! 🎷😎' },
+            { id: 'harp', icon: '🎵', name: 'Munspel till Filip', cost: 4, who: 'Filip', thanks: 'Filip: Ett munspel! Nu kan jag spela blues om min ischias! 🎵' },
         ];
         const CLOTHES = [
             { id: 'black', icon: '🧢', name: 'Svart keps', cost: 0, say: 'Klassiskt! 🖤' },
@@ -4954,11 +4959,13 @@
             garage.gifts[g.id] = true;
             save();
             closeDialog();
-            const e = g.id === 'olle' ? olle : g.id === 'leah' ? sis : evelina;
+            const e0 = { olle, leah: sis, evelina, sax: rickard, harp: filip }[g.id], e = e0.x > -9000 ? e0 : player();
             if (g.id === 'olle') Object.assign(toyCar, { x: olle.x + 20, y: olle.y + 10 });
             pop(e.x, e.y - 60, g.thanks, '#fff', 26);
             puff(e.x, e.y - 10, '#ff6f91', 8, 90, 6, 'heart');
             confetti(e.x, e.y, 50); SFX.goal();
+            if (g.id === 'sax' && rickard.state === 'play' && weather.state !== 'rain') playRequest('saxsmooth');
+            if (g.id === 'harp' && (filip.mode === 'wander' || filip.mode === 'dance')) filipPlay('harpwest');
             const p = player();
             pop(p.x, p.y - 90, '🎁 ' + g.name + '!', '#ffd400', 34);
         }
@@ -6275,6 +6282,8 @@
             ['famphoto', '📸', 'Familjefotograf', 'Ta ett familjefoto vid fikabordet', () => (stats.famPhotos || 0) >= 1],
             ['dressed', '🧢', 'Snyggast på gården', 'Köp kläder i verkstaden', () => Object.keys(garage.clothes || {}).length > 0 || !!garage.shades],
             ['ghost', '👻', 'Spökjägare', 'Slå ditt eget spöke på crossvarvet', () => (stats.ghostWins || 0) >= 1],
+            ['jam', '🎶', 'Bandet är bildat', 'Lyssna när Filip och Rickard jammar', () => (stats.jams || 0) >= 1],
+            ['jogbuddy', '🏃', 'Joggingkompis', 'Spring bredvid farmor på hennes joggingrunda', () => (stats.jogBuddy || 0) > 0],
             ['splash', '💦', 'Bombfällare', 'Träffa Filip med en vattenballong från drönaren', () => (stats.splashFilip || 0) >= 1],
             ['frogs', '🐸', 'Grodkungen', 'Fånga alla grodorna vid sjön', () => (stats.frogRounds || 0) >= 1],
             ['hut', '🏕️', 'Kojbyggare', 'Bygg färdigt kojan i skogen', () => (stats.hut || 0) >= 3],
@@ -6550,6 +6559,8 @@
         // ---------- 🪗 song requests and the dance floor ----------
         let danceT = 0;
         const DANCE = P(185, 418), FINALE_F = P(255, 402);
+        const filipFirst = () => !riding && !inVan && garage.gifts.harp && (filip.mode === 'wander' || filip.mode === 'harp') && filip.fall <= 0 && dist(jack, filip) < 85
+            && !farmorFirst() && !rickardFirst() && (!nearEvelina() || dist(jack, filip) < dist(jack, evelina));
         const rickardFirst = () => !riding && !inVan && rickard.state === 'play' && guests.greeted && finaleT <= 0 && dist(jack, rickard) < 90
             && !farmorFirst() && (!nearEvelina() || dist(jack, rickard) < dist(jack, evelina));
         function rickardRequest() {
@@ -6563,6 +6574,7 @@
                 { label: '🎂 Jacks födelsedagslåt', fn: () => playRequest('bday') },
                 ...(realAccReady() ? [{ label: '🍀 Irländsk folkmusik', fn: () => playRequest('real') }] : []),
                 ...((stats.frogRounds || 0) > 0 ? [{ label: '🐸 Grodvisan', fn: () => playRequest('grodan') }] : []),
+                ...(garage.gifts.sax || garage.gifts.harp ? [{ label: '🎷 Mer musik…', fn: () => moreMusic() }] : []),
                 { label: '🎯 Gissa låten!', fn: () => startGuess() },
                 { label: '👋 Nej tack', fn: null },
             ], 'rickard');
@@ -6571,11 +6583,13 @@
             const r = rickard;
             if (r.tune === 'real' && id !== 'real') stopRealAcc();
             Object.assign(r, { tune: id, ni: 0, note: .3, key: 0, requestT: 40 });
+            prepTune(id);
             if (id === 'real') { stopRealAcc(); realAcc.started = false; }
             r.playT = Math.max(r.playT, 50);
             r.say = 0;
             npcSay(r, { polka: 'En polka för födelsedagsbarnet! Ett-två, ett-två! 🪗', vals: 'En vals! Farmor, ut på dansgolvet! 💃',
-                        schottis: 'Schottis! Hoppsan-sa! 🕺', real: 'Irländsk folkmusik! Nu blir det fart på fötterna! 🍀🪗', bday: 'Den här har jag skrivit till dig, Jack! 🎂🪗', grodan: 'Den om grodan! Alla hoppar med nu! 🐸🪗' }[id], 3.6);
+                        schottis: 'Schottis! Hoppsan-sa! 🕺', real: 'Irländsk folkmusik! Nu blir det fart på fötterna! 🍀🪗', bday: 'Den här har jag skrivit till dig, Jack! 🎂🪗', grodan: 'Den om grodan! Alla hoppar med nu! 🐸🪗',
+                        saxblues: 'Saxofon-blues! Den blir ny varje gång – jag hittar på medan jag spelar! 🎷', saxsmooth: 'Lite smooth jazz för födelsedagsbarnet... 🎷😎', saxbday: 'Din låt – fast på saxofon! 🎂🎷' }[id], 3.6);
             danceT = 38;
             const f = farmor;
             if (f.state === 'sit' || f.state === 'crazy') {
@@ -6971,6 +6985,8 @@
             if (Q.football.state === 'done') out.push('Ingen gör mål på mig! ...förutom du då, Jack.');
             if (farmor.state === 'crazy' && dist(farmor, filip) < 500) out.push('MAMMA! Tänk på höften! 😱', 'Mamma, du är ju galnare än Leah!', 'Nu vet vi var Leah har fått det ifrån...', 'Mamma, kliv ner från trampolinen! ...Okej, ett hopp till.');
             if (Q.berries.state === 'done') out.push('Jag lovar att jag inte åt NÅGRA hallon. Nästan inga.');
+            if (farmor.act && farmor.act.type === 'jog' && dist(farmor, filip) < 700) out.push('Mamma joggar ett varv runt HELA gården?! Jag blir trött av att titta! 😅', 'Heja mamma! ...Jag hejar härifrån.', 'Hon springer fortare än jag kör traktor!');
+            if (garage.gifts.sax && rickard.state === 'play') out.push('Rickard och saxofonen... det låter som en älg som har förälskat sig! 🎷🫎');
             return out;
         }
         let jokeBag = [];
@@ -7012,7 +7028,7 @@
             f.jokeCD = (f.jokeCD === undefined ? 8 : f.jokeCD) - dt;
             // a joke now and then whenever Jack is close enough to hear it
             const pl = player(), near = dist(pl, f) < 420;
-            if (near && f.jokeCD <= 0 && f.fall <= 0 && !dialogOpen() && rickard.state !== 'chat' && rickard.state !== 'toChat' && !(f.fk && fika.state !== 'idle') && filipJoke()) f.jokeCD = rand(14, 24);
+            if (near && f.jokeCD <= 0 && f.fall <= 0 && !dialogOpen() && !harp.on && jam.state === 'idle' && duo.state === 'idle' && !rfx.conv && rickard.state !== 'chat' && rickard.state !== 'toChat' && !(f.fk && fika.state !== 'idle') && filipJoke()) f.jokeCD = rand(14, 24);
             let wantX = 0, wantY = 0, spd = 0;
             const toward = (tx, ty, speed, stop) => {
                 const d = Math.hypot(tx - f.x, ty - f.y);
@@ -7028,6 +7044,10 @@
             if (f.fk && f.mode !== 'wander') f.fk = null; // a quest or the rain needs him elsewhere
             if (f.mode === 'wander' && f.fk) f.mode = 'fika';
             if ((f.mode === 'wander' || f.mode === 'chat') && weather.state === 'rain') f.mode = 'rain';
+            if (f.mode === 'wander' && jam.state !== 'idle') f.mode = 'jam';
+            else if (f.mode === 'wander' && duo.state !== 'idle') f.mode = 'duo';
+            else if (f.mode === 'wander' && harp.on) f.mode = 'harp'; // (checked before the dance, so the music wins over Farmor's dance floor)
+            if (harp.on && f.mode !== 'harp') harp.on = false;
             if ((f.mode === 'wander' || f.mode === 'chat') && danceT > 0 && farmor.act && farmor.act.type === 'dance') f.mode = 'dance';
 
             if (f.soppa > 0 && fuel > 0) f.soppa = 0; // refuelled before he got there
@@ -7073,6 +7093,18 @@
                 const an = time * 1.6 + Math.PI;
                 toward(DANCE.x + Math.cos(an) * 30, DANCE.y + Math.sin(an) * 30, 170, 4);
                 if (Math.random() < dt * .15) filipSay(pick(FILIP_DANCE));
+            } else if (f.mode === 'harp') {
+                // 🎵 playing the harmonica for Jack
+                const vol = .042 * clamp(1 - (dist(pl, f) - 150) / 900, 0, 1);
+                f.a += wrapAngle(Math.atan2(pl.y - f.y, pl.x - f.x) - f.a) * Math.min(1, dt * 3);
+                harp.t += dt;
+                if (oleSleeps()) { harp.on = false; f.say = 0; filipSay('Oj, Olle sover! Schh... 🤫'); }
+                else if (playTune(harp.st, dt, vol)) harp.loops++;
+                if (harp.on && (harp.loops >= (harp.st.tune === 'harptrain' ? 2 : 1) || harp.t > 45)) { harp.on = false; harp.cd = rand(100, 160); f.say = 0; filipSay(pick(HARP_END)); }
+            } else if (f.mode === 'jam') {
+                if (toward(JAM_F.x, JAM_F.y, 125, 6) < 30) f.a += wrapAngle(Math.atan2(rickard.y - f.y, rickard.x - f.x) - f.a) * Math.min(1, dt * 5);
+            } else if (f.mode === 'duo') {
+                if (toward(farmor.x, farmor.y, 125, 60) < 100) f.a += wrapAngle(Math.atan2(farmor.y - f.y, farmor.x - f.x) - f.a) * Math.min(1, dt * 5);
             } else if (f.mode === 'party') {
                 toward(232 * S, 398 * S, 120);
             } else if (f.mode === 'pancakes') {
@@ -7147,6 +7179,10 @@
                     if (f.say > 0 && f.joke) f.seek = 0;
                 } else if (f.tx !== null && toward(f.tx, f.ty, 65) < 10) f.tx = null;
                 if (!near && f.jokeCD <= 0 && dist(pl, f) < 1100 && !(f.seek > 0)) { f.seek = 7; f.jokeCD = 4; }
+                if (garage.gifts.harp && near && f.say <= 0 && !f.joke && !oleSleeps() && jam.state === 'idle' && duo.state === 'idle' && !rfx.conv) {
+                    harp.cd -= dt;
+                    if (harp.cd <= 0) { harp.cd = rand(60, 100); if (Math.random() < .5) filipPlay(pick(['harpwest', 'harptrain', 'harpblues'])); }
+                }
                 if (Math.random() < dt * .12) { const ctx2 = filipContext(); const r = Math.random(); filipSay(pick(r < .2 ? FILIP_DANISH : ctx2.length && r < .6 ? ctx2 : FILIP_CHATTER)); }
                 // comments on Leah's stunts and on Jack zooming by
                 if (sis.flipAng && dist(sis, f) < 300) filipSay(pick(['Snyggt, Leah! Det kunde jag också... förr.', 'Leah! Försiktigt!', 'Wow! 10 poäng av 10!']), .02);
@@ -7257,7 +7293,10 @@
             ellipse(c, 17, -2.8, 2.2, 1.7); c.fill();
             ellipse(c, 17, 2.8, 2.2, 1.7); c.fill();
             ellipse(c, 13, -2.5, 1.6, 1.3); c.fillStyle = 'rgba(255,255,255,.5)'; c.fill();
+            const harping = f.mode === 'harp' || (f.mode === 'jam' && jam.state === 'on');
+            if (harping) { rrect(c, 19, -8, 4.5, 16, 1.5); fillInk(c, '#d5dde6', 1.8); c.fillStyle = INK; for (let y = -6; y < 7; y += 3) c.fillRect(20.6, y, 1.3, 1.4); }
             c.restore();
+            if (harping) drawMusicNotes(f.x + 6, f.y - 22);
             if (f.mode === 'stuff' && Q.stuff.items.some(x => !x.given && x.icon === '☕') && !f.bubble) {
                 c.save(); c.translate(f.x, f.y - 30); c.rotate(-view.rot);
                 c.font = '16px sans-serif'; c.textAlign = 'center'; c.fillText('❓', 0, 0);
@@ -7382,7 +7421,252 @@
             [['R', 'Nu gick solen i moln, rikta näsan åt ett annat håll Filip']],
             [['R', 'Heckpacken, bästa julklappen.']],
             [['R', 'Jag har uppfunnit en bil som går på kakor.'], ['F', 'Fungerar den?'], ['R', 'Nej, jag åt upp bränslet. 🍪'], ['F', 'Klassiskt misstag!']],
+            [['F', 'Rickard, jag har börjat träna.'], ['R', 'Va? Du?'], ['F', 'Ja, jag lyfter kaffekoppen tio gånger om dagen.'], ['R', 'Det märks! Vilka underarmar! 💪'], ['F', 'Högern är starkast. Det är den jag doppar bullen med.']],
+            [['R', 'Jag läste att man ska gå tiotusen steg om dagen.'], ['F', 'Tiotusen?!'], ['R', 'Ja. Jag är på fyrahundra.'], ['F', 'Jag är på tolv. Fast jag gick till kylskåpet två gånger.']],
+            [['R', 'Min Saab startade i morse!'], ['F', 'NEJ! På riktigt?!'], ['R', 'Nej. Men jag drömde att den gjorde det.'], ['F', 'Det är närmare än den har varit på tjugo år! 😂']],
+            [['F', 'Vet du vad min ischias och din Saab har gemensamt?'], ['R', 'Nej?'], ['F', 'Båda lägger av när man behöver dem som mest!'], ['R', 'HAHA! Och båda gnisslar i kurvorna!']],
+            [['R', 'Filip, om du fick välja: traktor eller cross?'], ['F', 'Traktor. Där kan man sitta ner och äta macka.'], ['R', 'Man kan sitta på en cross också.'], ['F', 'Inte med min ischias. Den vill ha en fåtölj med hjul.']],
+            [['F', 'Rickard, hur många dragspelslåtar kan du egentligen?'], ['R', 'Fyrahundrafemtio.'], ['F', 'Wow!'], ['R', 'Fast det är samma polka i olika tonarter. 🪗'], ['F', 'Smart! Det är så jag berättar skämt också.']],
+            [['R', 'Jag såg en älg i skogen i går.'], ['F', 'Var den stor?'], ['R', 'Större än min Saab.'], ['F', 'Det är inte svårt. Din Saab är ju mest rost.']],
+            [['F', 'Vad heter en ko som spelar dragspel?'], ['R', 'Det vill jag inte veta.'], ['F', 'En MU-sikant! 🐄🪗'], ['R', 'Vad loj du är. ...Den tar jag på nästa spelning.']],
+            [['F', 'Rickard, ska vi starta ett band?'], ['R', 'Absolut! Vad ska vi heta?'], ['F', '"Ischias och Dragspel"!'], ['R', 'Eller "Saaben som aldrig startade"!'], ['F', 'Första låten: "Soppatorsk-bluesen"! ⛽🎶']],
+            [['R', 'Hur är det med Mats kor?'], ['F', 'De rymmer jämt. Jack får jaga dem.'], ['R', 'Smarta kor. Jag skulle också rymma från Mats.'], ['F', 'Säg inte det till Mats! Han har en traktor! 🚜']],
+            [['F', 'Jag har en ny diet.'], ['R', 'Jaså?'], ['F', 'Jag äter bara saker som börjar på K.'], ['R', 'Som vad då?'], ['F', 'Kakor. Kanelbullar. Korv. KÖTTBULLAR! 🍪🌭'], ['R', 'Det låter som en vanlig onsdag för dig.']],
+            [['R', 'Visste du att hönor kan flyga?'], ['F', 'Ja, men bara till närmaste staket.'], ['R', 'Precis som du på cykel!'], ['F', 'Det var EN gång! Och staketet stod fel!']],
+            [['F', 'Rickard, jag kan räkna till tio på danska!'], ['R', 'Det har du sagt hundra gånger.'], ['F', 'Hundrede! Nu kan jag det också! 🇩🇰'], ['R', 'Vad loj du är!']],
+            [['R', 'Har du sett farmor idag?'], ['F', 'Hon sprang förbi för tio minuter sen.'], ['R', 'Vart då?'], ['F', 'Runt hela gården. Två gånger. Jag blev trött av att titta. 😅']],
         ];
+        // only once Jack has given away the saxophone or the harmonica
+        const BANTER_MUSIC = [
+            [['F', 'Rickard, lyssna på mitt nya munspelsriff!'], ['R', 'Kör!'], ['F', 'Uuuiiii-aaah-uuuh! 🎵'], ['R', 'Det lät som en ko med hicka.'], ['F', 'Det heter BLUES, Rickard!']],
+            [['R', 'Saxofonen är som ett dragspel.'], ['F', 'Hur då?'], ['R', 'Båda har knappar och båda gör grannarna galna! 🎷']],
+            [['F', 'Vi borde spela på Jacks nästa kalas!'], ['R', 'Dragspel, saxofon och munspel!'], ['F', 'Och farmor på trampolinen!'], ['R', 'Världens konstigaste konsert! 🎶']],
+            [['R', 'Hur länge har du spelat munspel nu?'], ['F', 'Sen i förrgår.'], ['R', 'Det hörs.'], ['F', 'Tack! ...Vänta, var det en komplimang?']],
+        ];
+        function nextBanter(r) {
+            const pool = garage.gifts.harp || garage.gifts.sax ? BANTER.concat(BANTER_MUSIC) : BANTER;
+            let opts = pool.map((b, i) => i).filter(i => r.usedBanter.indexOf(i) < 0);
+            if (!opts.length) { r.usedBanter = []; opts = pool.map((b, i) => i); }
+            const i = pick(opts); r.usedBanter.push(i);
+            return pool[i];
+        }
+        // short shouts between Rickard on the sofa and Filip strolling past
+        const RF_SHOUT = [
+            [['R', 'FILIP! Vill du önska en låt?'], ['F', 'Ja! Något utan dragspel!'], ['R', '...Vad loj du är. 🪗']],
+            [['F', 'Rickard! Spela något snabbt!'], ['R', 'Snabbare än din Volvo?'], ['F', 'Det är inte svårt. Kör!']],
+            [['R', 'Filip, kepsen sitter bak och fram!'], ['F', 'Det är MODE, Rickard!']],
+            [['F', 'Rickard, kan du spela "Ischias-polkan"?'], ['R', 'Den går långsamt och gnisslar. Precis som du! 🪗']],
+            [['R', 'Filip! Dansa lite!'], ['F', 'Ryggen säger nej.'], ['R', 'Din rygg har aldrig sagt ja! 😂']],
+            [['F', 'Har du stämt dragspelet, Rickard?'], ['R', 'Det är du som sjunger falskt, Filip!']],
+            [['R', 'Hörde du, Filip? En helt ny låt!'], ['F', 'Den lät som den förra.'], ['R', 'Den har en ton till!']],
+            [['F', 'Rickard! Har du sett min kaffekopp?'], ['R', 'Du håller i den, Filip.'], ['F', '...Den andra då!']],
+            [['R', 'Filip, hur går det med staketet?'], ['F', 'Det står kvar!'], ['R', 'Det lutar ju!'], ['F', 'Det heter karaktär.']],
+            [['F', 'Rickard, en polka till!'], ['R', 'Bara om du dansar!'], ['F', '...Jag vill ändå inte höra någon polka.']],
+        ];
+        // Farmor (O) calls her son Filip (F) over for a chat
+        const FARMOR_FILIP = [
+            [['O', 'Filip, har du ätit ordentligt idag?'], ['F', 'Mamma, jag är vuxen.'], ['O', 'Det var inte det jag frågade.'], ['F', '...Sju kakor och en korv.'], ['O', 'Det räknas som frukost. Bra! 👵']],
+            [['O', 'Filip, varför har du ingen jacka?'], ['F', 'Jag HAR ju en rock, mamma!'], ['O', 'Den är ju öppen! Du blir förkyld på bröstet!'], ['F', 'Det heter stil, mamma.'], ['O', 'Det heter lunginflammation! Knäpp den!']],
+            [['O', 'Hur är det med ryggen, gubben?'], ['F', 'Ischiasen hälsar.'], ['O', 'Gör som jag – trampolin varje morgon!'], ['F', 'Mamma, du är inte normal. 😅'], ['O', 'Nej, jag är PIGG! 👵💪']],
+            [['F', 'Mamma, kan du inte sitta still en stund?'], ['O', 'Jag har suttit still sedan 1974!'], ['F', 'Du hoppade på trampolinen i morse.'], ['O', 'Det räknas inte. Det var uppvärmning!']],
+            [['O', 'Filip, när du var tolv var du precis som Jack.'], ['F', 'Snygg och smart?'], ['O', 'Nej, du ramlade av cykeln varje dag.'], ['F', 'Det var cykelns fel!'], ['O', 'Det var tre olika cyklar, Filip.']],
+            [['O', 'Har du tackat Evelina för den fina festen?'], ['F', 'Ja, mamma.'], ['O', 'Ordentligt?'], ['F', 'Jag gav henne en kram och en kaka.'], ['O', 'Två kakor hade varit bättre. 🍪']],
+            [['F', 'Mamma, får jag en kaka till?'], ['O', 'Du har redan ätit tolv.'], ['F', 'Men det är Jacks födelsedag!'], ['O', 'Då får JACK en kaka. Du får en morot. 🥕'], ['F', 'Orättvist! 😩']],
+            [['O', 'Filip, du har något på näsan.'], ['F', 'Var då?'], ['O', 'Överallt. Den är så stor.'], ['F', 'MAMMA! Det är ju du som gav mig den!'], ['O', 'Hihi! Den har du efter farfar. 👃']],
+            [['O', 'Kommer du ihåg när du lärde dig cykla?'], ['F', 'Nej.'], ['O', 'Du cyklade rakt in i hönshuset.'], ['F', 'Det är därför hönsen inte gillar mig!'], ['O', 'Nej, det är för att du pratar danska med dem.']],
+            [['F', 'Mamma, har du tagit dina vitaminer?'], ['O', 'Jag tar kakor istället. De är runda, precis som piller.'], ['F', 'Så funkar det inte, mamma.'], ['O', 'Jag är pigg som en lärka, så nog funkar det! 🍪']],
+            [['O', 'Filip, ska vi springa ett varv runt gården?'], ['F', 'Jag har ont i knät.'], ['O', 'Vilket knä?'], ['F', '...Båda. Och ryggen. Och lite i näsan.'], ['O', 'Du har ont i latheten, gubben! 👵🏃']],
+            [['O', 'Vad fint du har det här på gården, Filip.'], ['F', 'Tack, mamma! ❤️'], ['O', 'Men staketet behöver målas.'], ['F', 'Nästa år.'], ['O', 'Det sa du förra året. Och året innan.']],
+        ];
+        const JOG_START = ['Dags för farmors joggingrunda! Ett varv runt HELA gården! 👵🏃‍♀️', 'Ur vägen – farmor ska springa sitt varv! 💨', 'Jogging! Jag har sprungit varje dag sedan 1965!'];
+        const JOG_LINES = ['Hepp hepp hepp! 🏃‍♀️', 'Andas in... andas ut...', 'Höger, vänster, höger, vänster!', 'Jag är snabbare än Rickards Saab! 😂', 'Hej korna! 🐄', 'Kakburken är min viktträning! 🍪💪', 'Kom igen, Jack, spring med!', 'Inte trött ett dugg!'];
+        const JOG_END = ['Ett helt varv! Nu har farmor förtjänat en kaka! 🍪', 'Puh! Lika pigg som 1968! 👵💪', 'Klart! Vem springer med mig nästa gång?'];
+        const HARP_INTRO = { harpwest: 'En westernlåt! Jiiihaaa! 🤠🎵', harptrain: 'Här kommer tåget! TUUT TUUT! 🚂🎵', harpblues: 'En blues om min ischias... 😩🎵', harpbday: 'Den här är till dig, Jack! 🎂🎵' };
+        const HARP_END = ['Tack, tack, ni är för snälla! 🙇', 'Jag borde bli proffs! ...eller?', 'Bästa presenten jag fått! Tack Jack! ❤️', 'Puh! Det kittlas i läpparna! 😂'];
+        const JAM_CALL = ['FILIP! Hämta munspelet – nu jammar vi! 🎶', 'Filip! Blues-dags! Ta fram munspelet! 🎵', 'Filip, kom hit! Vi kör en låt ihop!'];
+        const JAM_START = ['Ett, två, ett-två-tre-fyra! 🎵', 'En, to, tre, fire – KÖR! 🇩🇰🎵', 'Nu blir det blues, folk! 😎'];
+        const JAM_END_R = ['Vi borde turnera! 🎶', 'Det där var magiskt, Filip!', 'Bandet heter "Traktor & Munspel"! 🚜🎵'];
+        const JAM_END_F = ['Jag svettas som en Saab i uppförsbacke! 😅', 'Världsturné nästa sommar! 🌍', 'Min ischias dansade med! 🕺'];
+
+        // 🎵 Filip's harmonica, 🎶 Filip & Rickard jamming, Farmor's chats with Filip and the sofa shouts
+        const harp = { on: false, t: 0, loops: 0, cd: 60, st: { tune: 'harpwest', ni: 0, note: 0, key: 0 } };
+        const jam = { state: 'idle', t: 0, cd: 120, ni: 0, note: 0, rInst: 'acc', leadF: null, leadR: null, after: null };
+        const duo = { state: 'idle', cd: 100, t: 0, conv: null, li: 0, lt: 0, used: [] };
+        const rfx = { cd: 50, conv: null, li: 0, lt: 0, bag: [] };
+        const JAM_F = P(170, 336), JAM_STEP = .17, BOOGIE = [0, 4, 7, 9], RIFF = [0, REST, 3, 4, 7, REST, 9, 7];
+        const oleSleeps = () => olle.sleep > 0 && !olle.lost;
+        function filipPlay(id) {
+            if (oleSleeps()) { filip.say = 0; filipSay('Schh, Olle sover! Munspelet får vänta. 🤫'); return; }
+            prepTune(id);
+            Object.assign(harp, { on: true, t: 0, loops: 0, st: { tune: id, ni: 0, note: .6, key: 0 } });
+            filip.say = 0; filip.joke = null; filip.tx = null; filip.seek = 0;
+            filipSay(HARP_INTRO[id], undefined, 2.6);
+        }
+        function filipRequest() {
+            const opts = [{ label: '🤠 Westernlåten', fn: () => filipPlay('harpwest') }, { label: '🚂 Tåget', fn: () => filipPlay('harptrain') },
+                          { label: '😩 Ischias-bluesen (ny varje gång!)', fn: () => filipPlay('harpblues') }, { label: '🎂 Födelsedagslåten', fn: () => filipPlay('harpbday') }];
+            if (rickard.state === 'play') opts.push({ label: '🎶 Jamma med Rickard!', fn: () => startJam(true) });
+            opts.push({ label: '😂 Berätta ett skämt!', fn: () => { filip.say = 0; filipJoke(); } }, { label: '👋 Hej då', fn: null });
+            openDialog([pick(['Munspelet är redo, Jack! Vad vill du höra? 🎵', 'Pappa-konsert! Önska en låt! 🎵'])], null, opts, 'filip');
+        }
+        function moreMusic() {
+            const opts = [];
+            if (garage.gifts.sax) opts.push({ label: '🎷 Saxofon-blues (ny varje gång!)', fn: () => playRequest('saxblues') }, { label: '🎷 Smooth jazz', fn: () => playRequest('saxsmooth') },
+                                            { label: '🎷 Födelsedagslåten på sax', fn: () => playRequest('saxbday') });
+            if (garage.gifts.harp) opts.push({ label: '🎶 Jamma med Filip!', fn: () => startJam(true) });
+            opts.push({ label: '↩️ Tillbaka', fn: () => rickardRequest() });
+            openDialog([garage.gifts.sax ? 'Saxofonen är putsad och klar! 🎷😎' : 'Ska vi hämta Filip och hans munspel? 🎶'], null, opts, 'rickard');
+        }
+        const jamOK = () => garage.gifts.harp && guests.greeted && rickard.state === 'play' && weather.state !== 'rain' && finaleT <= 0 && !oleSleeps() && fika.state === 'idle';
+        function startJam(asked) {
+            if (!jamOK() || ['wander', 'harp', 'dance'].indexOf(filip.mode) < 0) {
+                if (asked) { rickard.say = 0; npcSay(rickard, 'Filip är upptagen just nu – vi jammar sen! 🎶'); }
+                return;
+            }
+            harp.on = false; guess.t = 0;
+            const r = rickard;
+            if (r.tune === 'real') stopRealAcc();
+            Object.assign(r, { tune: 'polka', requestT: 0, ni: 0, note: 1 });
+            r.playT = Math.max(r.playT, 80);
+            Object.assign(jam, { state: 'gather', t: 0, ni: 0, note: .2, rInst: garage.gifts.sax && Math.random() < .6 ? 'sax' : 'acc', leadF: genBlues(0), leadR: genBlues(0) });
+            r.say = 0; npcSay(r, pick(JAM_CALL), 3);
+            filip.tx = null; filip.seek = 0; filip.joke = null;
+        }
+        function endJam(ok) {
+            jam.state = 'idle'; jam.cd = rand(160, 260);
+            rickard.ni = 0; rickard.note = 1;
+            if (!ok) return;
+            rickard.say = 0; npcSay(rickard, pick(JAM_END_R), 3);
+            jam.after = { t: 3.2, text: pick(JAM_END_F) };
+            if (dist(player(), rickard) < 700) confetti(rickard.x, rickard.y, 20);
+        }
+        function jamLead(mel, i, voice, f0, vol) {
+            const n = mel[i];
+            if (n === null || n === REST) return;
+            let k = 1; while (k < 6 && mel[(i + k) % 96] === null) k++;
+            voice(f0 * Math.pow(2, n / 12), JAM_STEP * (k > 1 ? k - .1 : .95), vol);
+        }
+        function updateJam(dt) {
+            const j = jam;
+            if (j.after) { j.after.t -= dt; if (j.after.t <= 0) { filip.say = 0; filipSay(j.after.text, undefined, 3); j.after = null; } }
+            if (j.state === 'idle') {
+                j.cd -= dt;
+                if (j.cd <= 0) {
+                    j.cd = rand(40, 70);
+                    if (jamOK() && filip.mode === 'wander' && !harp.on && duo.state === 'idle' && rickard.requestT <= 0 && guess.t <= 0 && dist(player(), rickard) < 1000 && Math.random() < .5) startJam(false);
+                }
+                return;
+            }
+            j.t += dt;
+            if (!jamOK() || (j.t > .3 && filip.mode !== 'jam')) { endJam(false); return; }
+            rickard.playT = Math.max(rickard.playT, 20);
+            if (j.state === 'gather') {
+                if (dist(filip, JAM_F) < 40 || j.t > 20) {
+                    j.state = 'on'; j.note = .2; j.ni = 0;
+                    filip.say = 0; filipSay(pick(JAM_START), undefined, 2.6);
+                    danceT = Math.max(danceT, 50);
+                    stats.jams = (stats.jams || 0) + 1; save();
+                }
+                return;
+            }
+            j.note -= dt;
+            if (j.note > 0) return;
+            j.note += JAM_STEP;
+            const pl = player(), d = Math.min(dist(pl, rickard), dist(pl, filip)), vol = .05 * clamp(1 - (d - 150) / 900, 0, 1);
+            const ni = j.ni++, i = ni % 96, ch = Math.floor(ni / 96), bar = i >> 3, pos = i & 7, C4 = 261.63, root = C4 * Math.pow(2, BLUES_BASS[bar] / 12);
+            const rVoice = j.rInst === 'sax' ? saxNote : accNote;
+            if (ch >= 3) {
+                // the big final chord, then they bow
+                harpNote(C4, 1.8, vol * .8, 0, true); rVoice(C4 / 2, 1.8, vol * .7); rVoice(C4 / 2 * Math.pow(2, 4 / 12), 1.8, vol * .5); bassNote(C4 / 4, 1.9, vol * 1.4);
+                endJam(true);
+                return;
+            }
+            if (vol < .002) return;
+            if (pos % 2 === 0) bassNote(root / 4 * Math.pow(2, BOOGIE[pos >> 1] / 12), JAM_STEP * 1.8, vol * 1.3); // walking boogie bass
+            if (ch === 0) {
+                // chorus 1: Filip takes the lead, Rickard backs him up
+                jamLead(j.leadF, i, harpNote, C4, vol * .9);
+                if (j.rInst === 'acc') { if (pos === 2 || pos === 6) { accNote(root * Math.pow(2, 4 / 12), JAM_STEP * .7, vol * .35); accNote(root * Math.pow(2, 10 / 12), JAM_STEP * .7, vol * .35); } }
+                else if (pos === 0) saxNote(root / 2 * Math.pow(2, 7 / 12), JAM_STEP * 6, vol * .3);
+            } else if (ch === 1) {
+                // chorus 2: Rickard's solo, Filip chugs chords like a train
+                jamLead(j.leadR, i, rVoice, j.rInst === 'sax' ? C4 / 2 : C4, vol);
+                if (pos === 0 || pos === 3 || pos === 6) harpNote(root, JAM_STEP * .8, vol * .4, 0, true);
+            } else {
+                // chorus 3: the riff, together
+                const rn = RIFF[pos];
+                if (rn !== REST) { harpNote(root * 2 * Math.pow(2, rn / 12), JAM_STEP * .9, vol * .55); rVoice(root * Math.pow(2, rn / 12), JAM_STEP * .9, vol * .7); }
+            }
+        }
+        function endDuo() {
+            duo.state = 'idle'; duo.cd = rand(80, 140);
+            if (farmor.act && farmor.act.type === 'duo') farmor.act = null;
+        }
+        function updateDuo(dt) {
+            const f = farmor, fi = filip, d = duo;
+            if (d.state === 'idle') {
+                d.cd -= dt;
+                if (d.cd > 0) return;
+                d.cd = rand(20, 40);
+                if (!guests.greeted || f.state !== 'crazy' || f.dizzy > 0 || (f.z || 0) > 2 || (f.act && f.act.type !== 'goto') || fi.mode !== 'wander' || harp.on || jam.state !== 'idle'
+                    || fi.fall > 0 || fi.joke || fika.state !== 'idle' || weather.state === 'rain' || finaleT > 0 || dist(player(), f) > 900) return;
+                let opts = FARMOR_FILIP.map((c, i) => i).filter(i => d.used.indexOf(i) < 0);
+                if (!opts.length) { d.used = []; opts = FARMOR_FILIP.map((c, i) => i); }
+                const i = pick(opts); d.used.push(i);
+                Object.assign(d, { state: 'call', t: 0, conv: FARMOR_FILIP[i], li: 0, lt: .4 });
+                f.act = { type: 'duo' }; f.noclip = false; f.spin = 0;
+                f.say = 0; npcSay(f, pick(['FILIP! Kom hit en stund!', 'Filip, lilla gubben! Kom hit!', 'Fiiiilip! Mamma vill prata med dig!']), 2.6);
+                return;
+            }
+            d.t += dt;
+            if ((d.t > .3 && fi.mode !== 'duo') || f.state !== 'crazy' || !f.act || f.act.type !== 'duo' || weather.state === 'rain' || d.t > 60) { endDuo(); return; }
+            if (d.state === 'call') { if (dist(fi, f) < 90 || d.t > 22) { d.state = 'talk'; d.lt = .3; } return; }
+            d.lt -= dt;
+            if (d.lt > 0) return;
+            if (d.li >= d.conv.length) { endDuo(); return; }
+            const [w, text] = d.conv[d.li++], dur = clamp(1.2 + text.length * .065, 2.6, 5.5);
+            if (w === 'F') { fi.say = 0; fi.joke = null; filipSay(text, undefined, dur); } else { f.say = 0; npcSay(f, text, dur); }
+            d.lt = dur + .25;
+        }
+        function updateRF(dt) {
+            const r = rickard, fi = filip;
+            if (rfx.conv) {
+                rfx.lt -= dt;
+                if (rfx.lt > 0) return;
+                if (rfx.li >= rfx.conv.length) { rfx.conv = null; rfx.cd = rand(50, 90); return; }
+                const [w, text] = rfx.conv[rfx.li++], dur = clamp(1.2 + text.length * .065, 2.6, 5);
+                if (w === 'F') { fi.say = 0; fi.joke = null; filipSay(text, undefined, dur); } else { r.say = 0; npcSay(r, text, dur); }
+                rfx.lt = dur + .2;
+                return;
+            }
+            rfx.cd -= dt;
+            if (rfx.cd > 0) return;
+            rfx.cd = rand(15, 25);
+            if (!guests.greeted || r.state !== 'play' || fi.mode !== 'wander' || harp.on || jam.state !== 'idle' || duo.state !== 'idle' || r.say > 0 || fi.say > 0 || fi.joke
+                || farmor.say > 0 || dist(fi, r) > 520 || dist(player(), r) > 800) return;
+            if (!rfx.bag.length) rfx.bag = RF_SHOUT.slice().sort(() => Math.random() - .5);
+            rfx.conv = rfx.bag.pop(); rfx.li = 0; rfx.lt = 0;
+        }
+        function drawMusicNotes(x, y) {
+            const c = ctx;
+            c.save(); c.translate(x, y); c.rotate(-view.rot);
+            c.font = '700 16px sans-serif'; c.textAlign = 'center'; c.strokeStyle = INK; c.lineWidth = 3;
+            for (let k = 0; k < 2; k++) {
+                const t = (time * .6 + k / 2) % 1, nx = 8 + t * 18 + Math.sin(t * 9) * 4;
+                c.globalAlpha = 1 - t; c.fillStyle = k ? '#ffd400' : '#fff';
+                c.strokeText(k ? '♫' : '♪', nx, -t * 40); c.fillText(k ? '♫' : '♪', nx, -t * 40);
+            }
+            c.restore();
+        }
+        function drawSaxFront(cc) {
+            // a golden saxophone from the mouth down to the bell
+            cc.lineCap = 'round';
+            cc.beginPath(); cc.moveTo(8, 0); cc.quadraticCurveTo(14, -3, 15, 4); cc.lineTo(17, 9);
+            cc.strokeStyle = INK; cc.lineWidth = 6; cc.stroke();
+            cc.strokeStyle = '#e8b830'; cc.lineWidth = 3.5; cc.stroke();
+            cc.beginPath(); cc.arc(17.5, 10.5, 3.8, 0, Math.PI * 2); fillInk(cc, '#f5cf4a', 1.6);
+            cc.beginPath(); cc.arc(17.5, 10.5, 1.8, 0, Math.PI * 2); cc.fillStyle = '#b8861c'; cc.fill();
+        }
 
         const GCAR_L = 46 * S, GCAR_W = 24 * S;
         const CAR_PARK = P(400, 128);
@@ -7532,25 +7816,102 @@
                             5, _, 9, _, 12, _, 9, _, 7, _, 11, _, 14, _, 11, _, 12, _, 7, _, 4, _, 2, _, 0, _, 12, _, 0, _, _, _],
                       bass: [0, 0, 9, 7, 5, 7, 7, 0], bar: 8, step: .16 },
         };
+        // 🎷 saxophone and 🎵 harmonica: synthesised like the accordion, a handful of audio nodes per note
+        const BLUES_BASS = [0, 0, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7], BLUES_SC = [0, 3, 5, 6, 7, 10, 12, 15, 17, 18, 19, 22, 24];
+        // a fresh 12-bar blues improvisation (8 steps a bar), so the blues never sounds the same twice
+        function genBlues(off) {
+            const out = [];
+            let si = 6;
+            while (out.length < 96) {
+                const i = out.length, root = BLUES_BASS[i >> 3];
+                if (i % 16 >= 11 && Math.random() < .65) { out.push(REST); continue; } // breathe at the end of each phrase
+                si = clamp(si + pick([-2, -1, -1, 0, 1, 1, 2]), 1, BLUES_SC.length - 1);
+                let n = BLUES_SC[si];
+                if (i % 8 === 0 && Math.random() < .6) { n = root + pick([0, 7, 12]); if (n > 24) n -= 12; }
+                out.push(n + off);
+                const len = pick([1, 1, 2, 2, 3]);
+                for (let k = 1; k < len; k++) out.push(null);
+            }
+            return out.slice(0, 96);
+        }
+        function saxNote(freq, dur, vol, delay) {
+            if (!ac || muted || vol < .002) return;
+            const t0 = ac.currentTime + (delay || 0), t1 = t0 + dur;
+            const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(freq * .96, t0); o.frequency.exponentialRampToValueAtTime(freq, t0 + .06); // a little scoop up into the note
+            lfo.frequency.value = 4.8 + Math.random(); // vibrato that grows on long notes
+            lg.gain.setValueAtTime(0, t0); lg.gain.linearRampToValueAtTime(dur > .4 ? freq * .014 : 0, t0 + Math.min(dur * .7, .45));
+            lfo.connect(lg); lg.connect(o.frequency);
+            f.type = 'lowpass'; f.Q.value = 4;
+            f.frequency.setValueAtTime(700, t0); f.frequency.linearRampToValueAtTime(2400, t0 + .05); f.frequency.exponentialRampToValueAtTime(1100, t1);
+            g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .035); g.gain.linearRampToValueAtTime(vol * .8, t0 + dur * .7); g.gain.linearRampToValueAtTime(0, t1);
+            o.connect(f); f.connect(g); g.connect(ac.destination);
+            o.start(t0); lfo.start(t0); o.stop(t1 + .02); lfo.stop(t1 + .02);
+        }
+        function harpNote(freq, dur, vol, delay, chord) {
+            if (!ac || muted || vol < .002) return;
+            const t0 = ac.currentTime + (delay || 0), t1 = t0 + dur;
+            const f = ac.createBiquadFilter(), tr = ac.createGain(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+            f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = .7;
+            tr.gain.value = .8; lfo.frequency.value = 6.5; lg.gain.value = .22; lfo.connect(lg); lg.connect(tr.gain); // reedy tremolo
+            const bend = !chord && Math.random() < .25; // a bluesy bend now and then
+            (chord ? [1, 1.004, .667] : [1, 1.004]).forEach(m => {
+                const o = ac.createOscillator();
+                o.type = 'square';
+                if (bend) { o.frequency.setValueAtTime(freq * m * .94, t0); o.frequency.linearRampToValueAtTime(freq * m, t0 + .12); } else o.frequency.value = freq * m;
+                o.connect(f); o.start(t0); o.stop(t1 + .02);
+            });
+            g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .025); g.gain.linearRampToValueAtTime(vol * .75, t0 + dur * .75); g.gain.linearRampToValueAtTime(0, t1);
+            f.connect(tr); tr.connect(g); g.connect(ac.destination);
+            lfo.start(t0); lfo.stop(t1 + .02);
+        }
+        function bassNote(freq, dur, vol) {
+            if (!ac || muted || vol < .002) return;
+            const t0 = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+            o.type = 'triangle'; o.frequency.value = freq;
+            g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .015); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur);
+            o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + dur + .02);
+        }
+        TUNES.saxblues = { inst: 'sax', impro: true, off: 0, mel: genBlues(0), bass: BLUES_BASS, bar: 8, step: .17, shift: -12 };
+        TUNES.saxsmooth = { inst: 'sax', shift: -5, bar: 8, step: .24, bass: [0, 5, 0, 7, 5, 5, 7, 0],
+            mel: [7, _, _, 9, 10, _, 9, 7, 5, _, _, _, REST, _, 3, 5, 7, _, 10, _, 12, _, 10, 9, 7, _, _, _, _, _, REST, REST,
+                  12, _, _, 10, 9, _, 7, _, 5, _, 7, _, 3, _, _, _, 2, _, 3, 5, 7, _, 5, 3, 0, _, _, _, _, _, REST, REST] };
+        TUNES.saxbday = Object.assign({}, TUNES.bday, { inst: 'sax', shift: -12 });
+        TUNES.harpwest = { inst: 'harp', nobass: true, chord: true, bar: 8, step: .2, bass: [0],
+            mel: [0, _, 4, _, 7, _, _, _, 9, _, 7, _, 4, _, _, _, 5, _, 4, _, 2, _, 0, _, 2, _, _, _, REST, _, _, _,
+                  0, _, 4, _, 7, _, _, _, 12, _, 11, _, 9, _, 7, _, 5, _, 7, _, 4, _, 2, _, 0, _, _, _, _, _, REST, _] };
+        const TR_A = [0, REST, 0, 0, 0, REST, 0, 0], TR_B = [5, REST, 5, 5, 5, REST, 5, 5], TR_W = [19, _, _, 16, _, _, REST, REST];
+        TUNES.harptrain = { inst: 'harp', nobass: true, chord: true, bar: 8, step: .13, bass: [0], mel: [].concat(TR_A, TR_A, TR_A, TR_W, TR_B, TR_B, TR_A, TR_W) };
+        TUNES.harpblues = { inst: 'harp', impro: true, off: 0, nobass: true, mel: genBlues(0), bass: BLUES_BASS, bar: 8, step: .18 };
+        TUNES.harpbday = Object.assign({}, TUNES.bday, { inst: 'harp', nobass: true, chord: true });
+        function prepTune(id) { const T = TUNES[id]; if (T && T.impro) T.mel = genBlues(T.off || 0); }
         // plays one step of a tune; st keeps { note, ni, key, tune }. Returns true when the tune loops.
         function playTune(st, dt, vol) {
             st.note -= dt;
             if (st.note > 0) return false;
-            const T = TUNES[st.tune || 'polka'], step = T.step, mel = T.mel, L = mel.length, i = st.ni % L;
+            const T = TUNES[st.tune || 'polka'], step = T.step, mel = T.mel, L = mel.length, i = st.ni % L, inst = T.inst || 'acc';
             st.note += step;
-            const base = 261.63 * Math.pow(2, (st.key || 0) / 12), n = mel[i];
-            if (n !== null) { let k = 1; while (k < 6 && mel[(i + k) % L] === null) k++; accNote(base * Math.pow(2, n / 12), step * (k > 1 ? k - .1 : .95), vol); }
-            // oom-pah (polka/schottis) or oom-pah-pah (waltz)
+            const base = 261.63 * Math.pow(2, ((st.key || 0) + (T.shift || 0)) / 12), n = mel[i];
+            if (n !== null && n !== REST) {
+                let k = 1; while (k < 6 && mel[(i + k) % L] === null) k++;
+                const fq = base * Math.pow(2, n / 12), du = step * (k > 1 ? k - .1 : .95);
+                if (inst === 'sax') saxNote(fq, du, vol * 1.1); else if (inst === 'harp') harpNote(fq, du, vol * .9, 0, T.chord); else accNote(fq, du, vol);
+            }
             const pos = i % T.bar, bar = Math.floor(i / T.bar) % T.bass.length, root = base / 2 * Math.pow(2, T.bass[bar] / 12);
-            const chord = () => { accNote(root * Math.pow(2, 4 / 12), step * .8, vol * .45); accNote(root * Math.pow(2, 7 / 12), step * .8, vol * .45); };
-            if (T.bar === 6) { if (pos === 0) accNote(root / 2, step * 1.8, vol * .8); if (pos === 2 || pos === 4) chord(); }
-            else { if (pos % 4 === 0) accNote(root / 2, step * .9, vol * .8); if (pos % 4 === 2) chord(); }
+            if (inst !== 'acc') { if (!T.nobass && (T.bar === 6 ? pos === 0 : pos % 4 === 0)) bassNote(root / 2, step * 1.7, vol * 1.3); }
+            else {
+                // oom-pah (polka/schottis) or oom-pah-pah (waltz)
+                const chord = () => { accNote(root * Math.pow(2, 4 / 12), step * .8, vol * .45); accNote(root * Math.pow(2, 7 / 12), step * .8, vol * .45); };
+                if (T.bar === 6) { if (pos === 0) accNote(root / 2, step * 1.8, vol * .8); if (pos === 2 || pos === 4) chord(); }
+                else { if (pos % 4 === 0) accNote(root / 2, step * .9, vol * .8); if (pos % 4 === 2) chord(); }
+            }
             st.ni++;
             return st.ni % L === 0;
         }
         function playAccordion(dt) {
             const r = rickard;
-            if (finaleT > 0) return; // the finale has its own music
+            if (finaleT > 0 || jam.state !== 'idle') return; // the finale and the jam have their own music
             const d = dist(player(), r);
             if (r.tune === 'real') {
                 if (playRealAcc(dt, d)) {
@@ -7566,6 +7927,7 @@
                 if (r.tune && r.tune !== 'polka') { r.tune = 'polka'; r.key = 0; r.ni = 0; return; }
                 r.key = pick([0, 0, 2, 5, 7, -3]);
                 if (realAccReady() && Math.random() < .35) { r.tune = 'real'; realAcc.started = false; }
+                else if (garage.gifts.sax && Math.random() < .3) { r.tune = pick(['saxblues', 'saxsmooth']); prepTune(r.tune); r.key = 0; r.ni = 0; }
             }
         }
 
@@ -7650,6 +8012,16 @@
             if (weather.state === 'rain') { f.act = { type: 'goto', target: shelterTarget(f, SHELTER.farmor) }; return; }
             if (finaleT > 0) { f.act = dist(f, FINALE_F) > 30 ? { type: 'goto', target: FINALE_F } : { type: 'flip', t: 0 }; return; }
             if (danceT > 0) { f.act = { type: 'goto', target: DANCE, then: 'dance' }; return; }
+            if ((f.jogCD || 0) <= 0 && Math.random() < .12) {
+                // 🏃‍♀️ a jogging lap round the whole farm, along the motocross lap
+                f.jogCD = rand(150, 240);
+                let i0 = 0;
+                for (let i = 1; i < LAP_CPS.length - 1; i++) if (dist(LAP_CPS[i], f) < dist(LAP_CPS[i0], f)) i0 = i;
+                f.act = { type: 'jog', i: i0, n: 0, sayT: 7, ghost: 0, buddy: 0 };
+                f.say = 0; npcSay(f, pick(JOG_START), 3.2);
+                stats.farmorJog = (stats.farmorJog || 0) + 1;
+                return;
+            }
             const r = Math.random(), pl = player();
             if (r < .38) f.act = { type: 'goto', target: { x: trampoline.x, y: trampoline.y + trampoline.r + 22 }, then: 'tramp' };
             else if (r < .58) f.act = { type: 'goto', target: pick(FARMOR_SPOTS) };
@@ -7659,10 +8031,11 @@
             else f.act = { type: 'goto', target: { x: deckTable.x, y: deckTable.y - 30 }, then: 'refill' };
         }
         function updateCrazyFarmor(f, dt) {
+            f.jogCD = (f.jogCD === undefined ? 70 : f.jogCD) - dt;
             if (!f.act) farmorNextAction(f);
             if (f.act !== f.lastAct) { f.lastAct = f.act; f.actAge = 0; }
             f.actAge += dt;
-            if (f.actAge > 16 && f.dizzy <= 0 && !(f.act && f.act.type === 'dance')) { f.act = null; f.noclip = false; f.spin = 0; farmorNextAction(f); }
+            if (f.actAge > 16 && f.dizzy <= 0 && !(f.act && (f.act.type === 'dance' || f.act.type === 'jog' || f.act.type === 'duo'))) { f.act = null; f.noclip = false; f.spin = 0; farmorNextAction(f); }
             const A = f.act;
             let wx = 0, wy = 0, spd = 0;
             f.vz -= 1300 * dt; f.z += f.vz * dt;
@@ -7733,6 +8106,30 @@
                         if (danceT <= 0) { f.spin = 0; f.act = null; }
                         break;
                     }
+                    case 'jog': {
+                        if (weather.state === 'rain' || finaleT > 0 || danceT > 0 || f.actAge > 150) { f.act = null; f.noclip = false; break; }
+                        const L = LAP_CPS.length - 1, cp = LAP_CPS[A.i % L];
+                        if (toward(cp.x, cp.y, 185) < 60) {
+                            A.i = (A.i + 1) % L; A.n++;
+                            if (A.n >= L) { f.act = null; f.noclip = false; f.say = 0; npcSay(f, pick(JOG_END), 3.2); break; }
+                        }
+                        if (A.ghost > 0) { A.ghost -= dt; f.noclip = A.ghost > 0; } // squeezes past whatever she got stuck on
+                        A.sayT -= dt;
+                        if (A.sayT <= 0 && f.say <= 0) { A.sayT = rand(8, 13); if (dist(player(), f) < 700) npcSay(f, pick(JOG_LINES), 2.6); }
+                        if (!riding && !inVan && dist(jack, f) < 160) {
+                            A.buddy += dt;
+                            if (A.buddy > 12 && !stats.jogBuddy) {
+                                stats.jogBuddy = 1; garage.bonus = (garage.bonus || 0) + 1; save();
+                                f.say = 0; npcSay(f, 'Vilken joggingkompis du är, Jack! Här, en bult! 👵🏃 +1 🔩', 3.6); SFX.goal();
+                            }
+                        }
+                        break;
+                    }
+                    case 'duo':
+                        // standing still, chatting with Filip
+                        f.a += wrapAngle(Math.atan2(filip.y - f.y, filip.x - f.x) - f.a) * Math.min(1, dt * 4);
+                        if (duo.state === 'idle') f.act = null;
+                        break;
                     case 'refill':
                         A.t += dt;
                         if (A.t === dt) pop(f.x, f.y - 50, 'Påfyllning av kakburken! 🍪', '#ff7a4d', 24);
@@ -7744,7 +8141,7 @@
             if (!air && spd > 60 && !f.noclip && !(A && A.type === 'dance')) {
                 if (jumpableAt(f.x + wx * 30, f.y + wy * 30, f.r) || f.stuck > .4) { farmorLaunch(f, 400, Math.random() < .4 ? 1 : 0); f.stuck = 0; }
             }
-            if (f.stuck > .9 && A) { f.act = null; f.stuck = 0; }
+            if (f.stuck > .9 && A) { if (A.type === 'jog') A.ghost = 1.2; else f.act = null; f.stuck = 0; }
             // dodge an incoming bike with a flip
             const bdx = f.x - bike.x, bdy = f.y - bike.y, bd = Math.hypot(bdx, bdy) || 1, bspd = Math.hypot(bike.vx, bike.vy);
             if (riding && !air && !f.noclip && f.dizzy <= 0 && bd < 120 && bspd > 160 && (bike.vx * bdx + bike.vy * bdy) / bd > 120 && Math.random() < .7) {
@@ -7790,6 +8187,10 @@
             [['F', 'Vad sa kakan till kaffet?'], ['O', 'Vad då?'], ['F', 'Jag doppar mig gärna i dig! 🍪☕'], ['R', 'Vad loj du är! 🙄']],
             [['E', 'Vem vill ha påtår?'], ['R', 'Jag!'], ['F', 'Jag!'], ['O', 'Och tretår till mig, tack! ☕']],
             [['R', 'Har du sett några älgar här, Filip?'], ['F', 'Bara en – i spegeln i morse.'], ['E', 'Filip! 😂']],
+            [['O', 'Filip, du spiller på bordet.'], ['F', 'Det är inte spill, det är konst.'], ['O', 'Torka upp konsten, gubben!']],
+            [['F', 'Mamma, dina bullar är bäst i världen.'], ['O', 'Det vet jag. Du får ändå inte en till.'], ['F', 'Värt ett försök! 😅']],
+            [['O', 'Filip, sitt rakt i ryggen!'], ['F', 'Jag kan inte, ischiasen.'], ['O', 'Den har du haft sen du var sju!']],
+            [['R', 'Farmor, du sprang ju förbi mig tre gånger förut!'], ['O', 'Fyra. Du räknade fel.'], ['F', 'Mamma är snabbare än min Volvo.'], ['R', 'Det är alla, Filip. 😂']],
         ];
         const FIKA_SOLO = { O: ['Vad mysigt vi har det! ☕', 'Ta en kaka till, det är kalas!'], R: ['Gott kaffe! Nu orkar jag spela hela kvällen. 🪗'],
                             F: ['Bästa stolen på hela gården!', 'En bulle till, sen ska jag jobba. ...kanske.'], E: ['Skönt att sitta ner en stund! ☕'] };
@@ -8593,6 +8994,7 @@
             }
 
             updateFika(dt);
+            updateDuo(dt); updateJam(dt); updateRF(dt);
             // ---- Farmor: walks slowly to her chair and offers cookies ----
             const f = farmor;
             if (f.state === 'fika') {
@@ -8631,7 +9033,7 @@
                     npcSay(f, 'Vill du ha ' + item + '?' + (riding ? ' Kliv av crossen så får du! 🏍️' : ''), 3.6);
                 }
                 f.chatCD -= dt;
-                if (g.greeted && f.chatCD <= 0 && f.say <= 0 && rickard.say <= 0 && d < 420) { f.chatCD = rand(14, 26); npcSay(f, pick(FARMOR_CHATTER)); }
+                if (g.greeted && f.chatCD <= 0 && f.say <= 0 && rickard.say <= 0 && d < 420 && duo.state === 'idle') { f.chatCD = rand(14, 26); npcSay(f, pick(FARMOR_CHATTER)); }
             }
 
             // ---- Rickard ----
@@ -8683,10 +9085,7 @@
                 r.chatWait += dt;
                 if (!r.path.length && dist(filip, CHAT_F) < 45 && filip.mode === 'chat') {
                     r.state = 'chat';
-                    let opts = BANTER.map((b, i) => i).filter(i => r.usedBanter.indexOf(i) < 0);
-                    if (!opts.length) { r.usedBanter = []; opts = BANTER.map((b, i) => i); }
-                    const i = pick(opts); r.usedBanter.push(i);
-                    r.conv = BANTER[i]; r.li = 0; r.lt = .6; r.encore = false;
+                    r.conv = nextBanter(r); r.li = 0; r.lt = .6; r.encore = false;
                 } else if (r.chatWait > 40 || (filip.mode !== 'chat' && !r.path.length)) {
                     if (g.greeted) npcSay(r, 'Filip är visst upptagen... Jag hälsar på hästarna istället! 🐴');
                     r.path = pts([[290, 420]]).concat([PET_SPOT]); r.state = 'toHorses';
@@ -8704,10 +9103,7 @@
                             // sometimes one story leads to another
                             if (!r.encore && Math.random() < .4) {
                                 r.encore = true;
-                                let opts = BANTER.map((b, i) => i).filter(i => r.usedBanter.indexOf(i) < 0);
-                                if (!opts.length) { r.usedBanter = []; opts = BANTER.map((b, i) => i); }
-                                const i = pick(opts); r.usedBanter.push(i);
-                                r.conv = BANTER[i]; r.li = 0; r.lt = 1.4;
+                                r.conv = nextBanter(r); r.li = 0; r.lt = 1.4;
                             }
                             else if (olle.sleep > 0 && !olle.lost) { r.path = pts([[290, 420]]).concat([PET_SPOT]); r.state = 'toHorses'; }
                             else rickardBack('chat');
@@ -8816,17 +9212,19 @@
                             .forEach(([x, y, col]) => { cc.beginPath(); cc.arc(x, y, 1.35, 0, Math.PI * 2); cc.fillStyle = col; cc.fill(); });
                         cc.strokeStyle = '#ffcf3a'; cc.lineWidth = .9;
                         cc.beginPath(); cc.arc(2, 0, 6.3, Math.PI * .5, Math.PI * 1.5); cc.stroke();
+                        if (farmor.act && farmor.act.type === 'jog') { cc.strokeStyle = '#ff4fa3'; cc.lineWidth = 2.4; cc.beginPath(); cc.arc(2, 0, 7.4, -Math.PI * .45, Math.PI * .45); cc.stroke(); } // sweatband
                         drawGlasses(cc);
                     },
                 });
             }
             if (r.state !== 'hidden' && r.state !== 'walkWait') {
                 const playing = r.state === 'play' && weather.state !== 'rain';
+                const sax = playing && (jam.state === 'on' ? jam.rInst === 'sax' : (TUNES[r.tune] || {}).inst === 'sax');
                 const squeeze = Math.sin(time * 5) * 4;
                 drawPerson(r, '#424a57', '#bbb', {
                     feet: '#a8a8a8',
-                    arms: playing ? [[10, 15 + squeeze], [10, 15 + squeeze]] : r.state === 'pet' ? [[5, 13], [16, 6 + Math.sin(time * 6) * 3]] : undefined,
-                    front: playing ? (cc => {
+                    arms: sax ? [[14, 3], [16, 7]] : playing ? [[10, 15 + squeeze], [10, 15 + squeeze]] : r.state === 'pet' ? [[5, 13], [16, 6 + Math.sin(time * 6) * 3]] : undefined,
+                    front: sax ? drawSaxFront : playing ? (cc => {
                         const w = 13 + squeeze;
                         rrect(cc, 8, -w - 6, 9, 6, 2); fillInk(cc, '#c0392b', 2);
                         rrect(cc, 8, w, 9, 6, 2); fillInk(cc, '#c0392b', 2);
@@ -10227,6 +10625,7 @@
                 else if (jack.fish && nearFarmor()) hint = 'Tryck E för att ge fisken till Farmor 🐟👵';
                 else if (farmorFirst()) hint = 'Tryck E för att ta ' + (farmor.offer ? farmor.offer.item : 'en kaka') + ' av farmor';
                 else if (rickardFirst()) hint = 'Tryck E för att önska en låt av Rickard 🪗';
+                else if (filipFirst()) hint = 'Tryck E för att be Filip spela munspel 🎵';
                 else if (nearEvelina()) hint = 'Tryck E för att prata med Evelina 💬';
                 else if (nearPickup) hint = 'Hoppa av med E för att plocka upp! 🧺';
                 else if (aq === 'photo') hint = '📸 Tryck F för att fota · kvar: ' + photoLeft().join(', ');
@@ -10262,12 +10661,12 @@
             }
             if (touchMode) {
                 hint = hint.replace(/G \(🔧\)/g, '🔧').replace(/Space/g, 'HOPP').replace(/F \(📸\)|Tryck F/g, m => m === 'Tryck F' ? 'Tryck 📸' : '📸');
-                const lab = inVan ? 'UT' : riding ? 'AV' : farmorFirst() ? '🍪' : rickardFirst() ? '🪗' : nearEvelina() ? '💬'
+                const lab = inVan ? 'UT' : riding ? 'AV' : farmorFirst() ? '🍪' : rickardFirst() ? '🪗' : filipFirst() ? '🎵' : nearEvelina() ? '💬'
                     : (dist(jack, sis) < 70 && sis.z < 10) ? '❓' : (fetchStick.state === 'held' || (nearStick() && !nearBike)) ? '🪵' : nearBike ? 'PÅ' : nearTrac() ? '🚜' : nearHorse() ? '🐴' : nearDig() ? '🚜' : nearCar() ? '🚗' : nearVan() ? '🚐' : fishing.on ? '🎣' : nearCow() ? '🥛' : nearPond() ? '🎣' : 'E';
                 if (lab !== lastActLabel) {
                     lastActLabel = lab;
                     elAct.textContent = lab;
-                    elAct.classList.toggle('ready', ['💬', '❓', 'PÅ', '🚐', '🚗', '🍪', '🪗'].indexOf(lab) >= 0);
+                    elAct.classList.toggle('ready', ['💬', '❓', 'PÅ', '🚐', '🚗', '🍪', '🪗', '🎵'].indexOf(lab) >= 0);
                 }
                 const fb = aq === 'football';
                 if (fb !== lastFb) { lastFb = fb; document.body.classList.toggle('fb', fb); }
