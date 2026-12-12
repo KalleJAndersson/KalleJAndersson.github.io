@@ -435,7 +435,7 @@
         .ach { display: flex; gap: 8px; align-items: center; background: #fff7e0; border: 2px solid #e5d6b8; border-radius: 10px; padding: 4px 8px; font-size: 12px; color: #6b5a4a; }
         .ach .ai { font-size: 22px; }
         .album { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 6px auto 10px; max-width: 680px; }
-        .album img { width: 150px; border: 5px solid #fff; border-bottom-width: 14px; box-shadow: 0 2px 6px rgba(0,0,0,.35); transform: rotate(-2deg); }
+        .album img { width: 200px; border: 5px solid #fff; border-bottom-width: 14px; box-shadow: 0 2px 6px rgba(0,0,0,.35); transform: rotate(-2deg); }
         .album img:nth-child(even) { transform: rotate(2.5deg); }
         .album .none { font-size: 13px; color: #6b5a4a; }
         .ach b { display: block; font-size: 14px; color: #3b2a1e; } .ach.locked { opacity: .5; filter: grayscale(1); }
@@ -8655,7 +8655,8 @@
             }
             if (dog) add(dog, 'dog', !dog.cakeTrip && !dog.held);
             if (list.length < 2) { pop(jack.x, jack.y - 60, 'Alla är upptagna just nu... 📸', '#fff', 24); return; }
-            Object.assign(grp, { state: 'gather', t: 0, who: list, G, C: { x: G.x, y: G.y + GRP_CAM }, withJack: false, antic: false, cap: '', beep: 0 });
+            Object.assign(grp, { state: 'gather', t: 0, who: list, G, C: { x: G.x, y: G.y + GRP_CAM }, withJack: false, antic: false, cap: '', ak: '', beep: 0 });
+            grpFaces();
             list.forEach(m => {
                 const e = m.e;
                 e.inGrp = true; e.moving = false;
@@ -8705,16 +8706,199 @@
         function grpAntic() {
             const has = k => grp.who.find(m => m.key === k && m.done);
             const opts = [];
-            if (has('sis')) opts.push(['Leah hoppade precis när det small! 😜', () => { sis.vz = 430; }]);
-            if (has('farmor')) opts.push(['Farmor gjorde ett skutt! 👵💨', () => { farmor.vz = 360; }]);
-            if (has('filip') && has('farmor')) opts.push(['Filip gjorde kaninöron på Farmor ✌️', () => pop(farmor.x - 4, farmor.y - 34, '✌️', '#fff', 26)]);
-            if (has('dog')) opts.push(['Juli sprang efter en fjäril 🦋', () => { const m = has('dog'); m.slot = { x: m.slot.x + 140, y: m.slot.y + 30 }; m.path = [m.slot]; m.done = false; m.face = 0; }]);
-            if (has('olle')) opts.push(['Olle började gråta mitt i alltihop 😭', () => pop(olle.x, olle.y - 30, '😭', '#fff', 26)]);
-            if (has('rickard')) opts.push(['Rickard tittade åt fel håll 🙈', () => { has('rickard').face = 0; }]);
-            if (has('filip')) opts.push(['Filip blundade, som vanligt 😴', () => pop(filip.x, filip.y - 36, '😴', '#fff', 26)]);
-            if (!opts.length || Math.random() < .22) { grp.cap = 'Alla tittade in i kameran! Perfekt! ✨'; return; }
-            const [cap, fn] = pick(opts);
-            grp.cap = cap; fn();
+            if (has('sis')) opts.push(['sis', 'Leah hoppade precis när det small! 😜', () => { sis.vz = 430; }]);
+            if (has('farmor')) opts.push(['farmor', 'Farmor gjorde ett skutt! 👵💨', () => { farmor.vz = 360; }]);
+            if (has('filip') && has('farmor')) opts.push(['bunny', 'Filip gjorde kaninöron på Farmor ✌️', () => pop(farmor.x - 4, farmor.y - 34, '✌️', '#fff', 26)]);
+            if (has('dog')) opts.push(['dog', 'Juli sprang efter en fjäril 🦋', () => { const m = has('dog'); m.slot = { x: m.slot.x + 140, y: m.slot.y + 30 }; m.path = [m.slot]; m.done = false; m.face = 0; }]);
+            if (has('olle')) opts.push(['olle', 'Olle började gråta mitt i alltihop 😭', () => pop(olle.x, olle.y - 30, '😭', '#fff', 26)]);
+            if (has('rickard')) opts.push(['rickard', 'Rickard tittade åt fel håll 🙈', () => { has('rickard').face = 0; }]);
+            if (has('filip')) opts.push(['filip', 'Filip blundade, som vanligt 😴', () => pop(filip.x, filip.y - 36, '😴', '#fff', 26)]);
+            if (!opts.length || Math.random() < .22) { grp.ak = 'perfect'; grp.cap = 'Alla tittade in i kameran! Perfekt! ✨'; return; }
+            const [ak, cap, fn] = pick(opts);
+            grp.ak = ak; grp.cap = cap; fn();
+        }
+        // ---------- the photo itself, seen from the tripod: faces, not the tops of heads ----------
+        // the dialogue portraits are the heads; bodies, Farmor's face and Juli are drawn here
+        const farmorFace = () => svgWrap('none',
+            '<path d="M10 104 Q12 74 50 72 Q88 74 90 104Z" fill="#3a3a3e" ' + SVG_INK + '/>' +
+            '<path d="M24 52 Q20 16 50 14 Q80 16 76 52 Q78 70 70 80 L30 80 Q22 70 24 52Z" fill="#d8402a" ' + SVG_INK + '/>' +
+            '<path d="M31 46 Q31 75 50 75 Q69 75 69 46 Q69 30 50 30 Q31 30 31 46Z" fill="#f6d3bd" ' + SVG_INK + '/>' +
+            '<path d="M31 41 Q33 36 37 35 M69 41 Q67 36 63 35" stroke="#eee" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+            '<path d="M27 44 Q29 21 50 20 Q71 21 73 44 Q63 33 50 33 Q37 33 27 44Z" fill="#d8402a" ' + SVG_INK + ' stroke-width="2.2"/>' +
+            '<g><circle cx="38" cy="26" r="2" fill="#ffcf3a"/><circle cx="50" cy="24" r="2" fill="#3d7fd6"/><circle cx="62" cy="26" r="2" fill="#5fbf5a"/>' +
+            '<circle cx="31" cy="35" r="1.8" fill="#3d7fd6"/><circle cx="69" cy="35" r="1.8" fill="#ffcf3a"/><circle cx="44" cy="29" r="1.5" fill="#5fbf5a"/><circle cx="57" cy="29" r="1.5" fill="#ffcf3a"/>' +
+            '<circle cx="26" cy="60" r="1.8" fill="#ffcf3a"/><circle cx="74" cy="60" r="1.8" fill="#3d7fd6"/></g>' +
+            '<path d="M43 76 Q50 83 57 76 L60 88 Q50 83 40 88Z" fill="#c7351f" ' + SVG_INK + ' stroke-width="1.8"/>' +
+            eyes(50, 9, '#5a7a8a') + cheeks(60, 12) +
+            '<path d="M33 50 q-3 1 -4 3 M67 50 q3 1 4 3 M44 57 q-1 2 0 3" stroke="#c9a08a" stroke-width="1.3" fill="none"/>' +
+            '<path d="M42 63 Q50 70 58 63" fill="#fff" ' + SVG_INK + ' stroke-width="2"/>');
+        let grpFaceImg = null;
+        function grpFaces() {
+            if (grpFaceImg) return grpFaceImg;
+            grpFaceImg = {};
+            const src = Object.assign({}, PORTRAITS, { farmor: farmorFace() });
+            ['rickard', 'farmor', 'filip', 'evelina', 'leah', 'jack', 'olle'].forEach(k => {
+                const svg = src[k].replace(/<rect width="100" height="100" fill="[^"]*"\/>/, '').replace('<svg viewBox', '<svg width="200" height="200" viewBox')
+                    // as an image the SVG must be strict XML: drop the doubled stroke-width (the first one, from SVG_INK)
+                    .replace(/<[^>]+>/g, tag => { while ((tag.match(/ stroke-width="/g) || []).length > 1) tag = tag.replace(/ stroke-width="[^"]*"/, ''); return tag; });
+                const im = new Image();
+                im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+                grpFaceImg[k] = im;
+            });
+            return grpFaceImg;
+        }
+        // shirt, trousers, head size, skin
+        const GRP_LOOK = {
+            rickard: ['#424a57', '#2c3440', 112, '#e8b48f'], farmor: ['#3a3a3e', '#2a2a2e', 104, '#f6d3bd'], filip: ['#3c4146', '#2e3a4a', 114, '#f2c29b'],
+            evelina: ['#2bb3a3', '#34495e', 104, '#f8d7bf'], sis: ['#5a1f2e', '#34495e', 90, '#f8d7bf'], jack: ['#5d6146', '#2f3640', 94, '#f8d7bf'], olle: ['#7ec8ff', '#7ec8ff', 72, '#fbdcc6'],
+        };
+        const GRP_FACE = { sis: 'leah' };
+        function grpBody(o, key, x, feet, ak) {
+            const [shirt, pants, H, skin] = GRP_LOOK[key], top = feet - H * 2.35, L = x - H / 2;
+            const u = v => L + v * H / 100, w = v => top + v * H / 100;
+            o.lineJoin = 'round'; o.lineCap = 'round'; o.strokeStyle = INK;
+            const ink = (fill, lw) => { o.fillStyle = fill; o.fill(); o.lineWidth = lw || 3; o.stroke(); };
+            if (key === 'olle') {
+                // Olle sits on the grass with his legs straight out
+                [[-1], [1]].forEach(([sd]) => { o.beginPath(); o.ellipse(x + sd * H * .2, feet - 8, H * .14, H * .12, 0, 0, Math.PI * 2); ink(skin, 2.5); });
+                o.beginPath(); o.ellipse(x, feet - H * .42, H * .44, H * .4, 0, 0, Math.PI * 2); ink(shirt, 3);
+                drawFace(o, key, x - H / 2, feet - H * 1.45, H, ak);
+                if (ak === 'olle') {
+                    o.fillStyle = '#7cc8ff';
+                    [36, 66].forEach(v => { o.beginPath(); o.ellipse(x - H / 2 + v * H / 100, feet - H * 1.45 + 64 * H / 100, 2.6, 7, 0, 0, Math.PI * 2); o.fill(); });
+                    o.beginPath(); o.ellipse(x, feet - H * 1.45 + 69 * H / 100, 6, 7, 0, 0, Math.PI * 2); ink('#7a2a2a', 2);
+                }
+                return;
+            }
+            // legs (Farmor: a skirt and stockings)
+            if (key === 'farmor') {
+                [-1, 1].forEach(sd => { o.beginPath(); o.rect(x + sd * H * .13 - H * .07, w(200), H * .14, feet - w(200) - 4); ink('#c9a99a', 2.5); });
+                o.beginPath(); o.moveTo(u(22), w(150)); o.lineTo(u(78), w(150)); o.lineTo(u(88), w(205)); o.lineTo(u(12), w(205)); o.closePath(); ink('#5b2f4a', 3);
+            } else {
+                [-1, 1].forEach(sd => { rrect(o, x + sd * H * .12 - H * .1, w(155), H * .2, feet - w(155) - 2, H * .05); ink(pants, 3); });
+            }
+            [-1, 1].forEach(sd => { o.beginPath(); o.ellipse(x + sd * H * .15, feet - 3, H * .13, H * .065, 0, 0, Math.PI * 2); ink('#2a1d14', 2.5); });
+            // arms hanging down, then the torso
+            const up = (ak === 'sis' && key === 'sis') || (ak === 'farmor' && key === 'farmor');
+            [-1, 1].forEach(sd => {
+                o.save(); o.translate(x + sd * H * .36, w(96)); o.rotate(up ? -sd * 2.6 : sd * .12);
+                rrect(o, -H * .08, 0, H * .16, H * .62, H * .08); ink(shirt, 3);
+                o.beginPath(); o.arc(0, H * .66, H * .075, 0, Math.PI * 2); ink(skin, 2.5);
+                o.restore();
+            });
+            rrect(o, u(14), w(88), H * .72, H * .72, H * .1); ink(shirt, 3);
+            if (key === 'filip') { // the open coat: bare chest all the way down
+                o.beginPath(); o.moveTo(u(38), w(90)); o.lineTo(u(62), w(90)); o.lineTo(u(50), w(150)); o.closePath(); ink(skin, 2);
+            }
+            if (key === 'rickard') { o.strokeStyle = '#c0392b'; o.lineWidth = H * .05; [32, 68].forEach(v => { o.beginPath(); o.moveTo(u(v), w(90)); o.lineTo(u(v), w(158)); o.stroke(); }); o.strokeStyle = INK; }
+            if (key === 'jack') {
+                o.fillStyle = '#7ee05a';
+                [[34, 112], [41, 106], [56, 110], [63, 116], [48, 120]].forEach(([a, b]) => o.fillRect(u(a), w(b), H * .07, H * .07));
+            }
+            if (key === 'farmor' && ak === 'bunny') { // Filip's fingers behind her head
+                [-1, 1].forEach(sd => { o.save(); o.translate(u(50), w(30)); o.rotate(sd * .28); rrect(o, -H * .045, -H * .42, H * .09, H * .36, H * .045); ink('#f2c29b', 2.5); o.restore(); });
+            }
+            drawFace(o, key, L, top, H, ak);
+        }
+        function drawFace(o, key, L, top, H, ak) {
+            const im = grpFaces()[GRP_FACE[key] || key], u = v => L + v * H / 100, w = v => top + v * H / 100;
+            if (im && im.complete && im.naturalWidth) o.drawImage(im, L, top, H, H);
+            else { o.beginPath(); o.arc(u(50), w(50), H * .24, 0, Math.PI * 2); o.fillStyle = GRP_LOOK[key][3]; o.fill(); }
+            o.strokeStyle = INK;
+            if (key === 'filip' && ak === 'filip') { // eyes shut
+                [40, 60].forEach(v => {
+                    o.beginPath(); o.ellipse(u(v), w(47), H * .055, H * .062, 0, 0, Math.PI * 2); o.fillStyle = '#f2c29b'; o.fill();
+                    o.beginPath(); o.arc(u(v), w(46), H * .04, .2, Math.PI - .2); o.lineWidth = 2; o.stroke();
+                });
+                o.strokeStyle = '#1b1b1b'; o.lineWidth = H * .024;
+                [31.5, 53.5].forEach(v => { rrect(o, u(v), w(40.5), H * .15, H * .12, H * .025); o.stroke(); });
+            }
+            if (key === 'rickard' && ak === 'rickard') { // looking off to the side
+                [40, 60].forEach(v => {
+                    o.beginPath(); o.ellipse(u(v), w(46), H * .044, H * .052, 0, 0, Math.PI * 2); o.fillStyle = '#fff'; o.fill();
+                    o.beginPath(); o.arc(u(v + 2.6), w(46.5), H * .026, 0, Math.PI * 2); o.fillStyle = '#4a3a2a'; o.fill();
+                });
+            }
+        }
+        function grpDogFront(o, x, feet, an, half) {
+            const col = (an && an.color) || '#d9a35a', patch = (an && an.patch) || '#fff', ear = (an && an.ear) || '#8a5a2a';
+            o.lineJoin = 'round'; o.strokeStyle = INK;
+            const ink = (fill, lw) => { o.fillStyle = fill; o.fill(); o.lineWidth = lw || 3; o.stroke(); };
+            o.save(); o.translate(x, feet);
+            if (half) o.rotate(.25);
+            o.beginPath(); o.ellipse(0, -38, 30, 38, 0, 0, Math.PI * 2); ink(col);
+            o.beginPath(); o.ellipse(0, -30, 15, 24, 0, 0, Math.PI * 2); o.fillStyle = patch; o.fill();
+            [-1, 1].forEach(sd => { rrect(o, sd * 12 - 6, -30, 12, 30, 6); ink(col, 2.5); o.beginPath(); o.ellipse(sd * 12, -2, 9, 5, 0, 0, Math.PI * 2); ink(patch, 2); });
+            [-1, 1].forEach(sd => { o.beginPath(); o.ellipse(sd * 25, -92, 10, 20, sd * .35, 0, Math.PI * 2); ink(ear, 2.5); });
+            o.beginPath(); o.arc(0, -88, 26, 0, Math.PI * 2); ink(col);
+            o.beginPath(); o.ellipse(0, -76, 14, 11, 0, 0, Math.PI * 2); ink('#e9e2d6', 2.5);
+            o.beginPath(); o.ellipse(0, -81, 5.5, 4, 0, 0, Math.PI * 2); o.fillStyle = INK; o.fill();
+            [-1, 1].forEach(sd => { o.beginPath(); o.arc(sd * 10, -95, 3.6, 0, Math.PI * 2); o.fillStyle = INK; o.fill(); o.beginPath(); o.arc(sd * 10 + 1.2, -96.4, 1.2, 0, Math.PI * 2); o.fillStyle = '#fff'; o.fill(); });
+            o.beginPath(); o.ellipse(2, -66, 5, 7, 0, 0, Math.PI * 2); ink('#ff7a9a', 2);
+            o.restore();
+        }
+        // seeded randomness so the same spot gives the same background
+        function grpRand(seed) { let t = seed >>> 0; return () => { t = (t * 1664525 + 1013904223) >>> 0; return t / 4294967296; }; }
+        function grpRender(cap) {
+            const W = 600, H = 400, oc = document.createElement('canvas');
+            oc.width = W; oc.height = H + 64;
+            const o = oc.getContext('2d'), G = grp.G, rnd = grpRand(Math.round(G.x * 7 + G.y * 13));
+            // sky (it follows the evening, like the real one), clouds, the forest far away
+            const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
+            const t1 = clamp(dusk * 2, 0, 1), t2 = clamp(dusk * 2 - 1, 0, 1);
+            const sk = o.createLinearGradient(0, 0, 0, 230);
+            sk.addColorStop(0, t2 > 0 ? mix([255, 140, 90], [14, 18, 60], t2) : mix([110, 198, 255], [255, 140, 90], t1));
+            sk.addColorStop(1, t2 > 0 ? mix([255, 210, 140], [60, 50, 110], t2) : mix([191, 232, 255], [255, 210, 140], t1));
+            o.fillStyle = sk; o.fillRect(0, 0, W, 240);
+            o.fillStyle = 'rgba(255,255,255,' + (.85 - dusk * .5).toFixed(2) + ')';
+            for (let k = 0; k < 3; k++) { const cx = rnd() * W, cy = 30 + rnd() * 70; [[0, 0, 26], [24, 6, 20], [-24, 6, 18], [10, -12, 18]].forEach(([a, b, r]) => { o.beginPath(); o.arc(cx + a, cy + b, r, 0, Math.PI * 2); o.fill(); }); }
+            o.fillStyle = '#3f7d3a';
+            o.beginPath(); o.moveTo(0, 240);
+            for (let x = 0; x <= W; x += 20) o.lineTo(x, 196 + Math.sin(x * .03 + G.x * .01) * 8 + rnd() * 10);
+            o.lineTo(W, 240); o.closePath(); o.fill();
+            // the red house with white corners behind them
+            const hx = 60 + ((Math.abs(G.x) * .37) % 380);
+            o.lineJoin = 'round'; o.strokeStyle = INK; o.lineWidth = 3;
+            o.beginPath(); o.moveTo(hx - 8, 186); o.lineTo(hx + 75, 150); o.lineTo(hx + 158, 186); o.closePath(); o.fillStyle = '#3b3b40'; o.fill(); o.stroke();
+            o.beginPath(); o.rect(hx, 186, 150, 56); o.fillStyle = '#b8322a'; o.fill(); o.stroke();
+            o.fillStyle = '#fff'; o.fillRect(hx + 2, 187, 7, 54); o.fillRect(hx + 141, 187, 7, 54);
+            [[24, 198], [106, 198]].forEach(([a, b]) => { o.beginPath(); o.rect(hx + a, b, 22, 22); o.fillStyle = '#cfe9ff'; o.fill(); o.lineWidth = 3; o.strokeStyle = '#fff'; o.stroke(); });
+            o.strokeStyle = INK; o.lineWidth = 3;
+            // the lawn
+            const gr = o.createLinearGradient(0, 232, 0, H);
+            gr.addColorStop(0, '#6cc04a'); gr.addColorStop(1, '#4f9e35');
+            o.fillStyle = gr; o.fillRect(0, 232, W, H - 232);
+            o.strokeStyle = 'rgba(40,90,30,.6)'; o.lineWidth = 2;
+            for (let k = 0; k < 40; k++) { const x = rnd() * W, y = 245 + rnd() * 150; o.beginPath(); o.moveTo(x, y); o.lineTo(x - 3, y - 7); o.moveTo(x, y); o.lineTo(x + 3, y - 8); o.stroke(); }
+            for (let k = 0; k < 9; k++) { o.beginPath(); o.arc(rnd() * W, 250 + rnd() * 140, 3, 0, Math.PI * 2); o.fillStyle = ['#fff', '#ffd400', '#ff9fc7'][k % 3]; o.fill(); }
+            // the family, back row first, everyone where they really stand
+            const seen = grp.who.filter(m => m.key === 'dog' ? true : (m.done || Math.hypot(m.e.x - m.slot.x, m.e.y - m.slot.y) < 40));
+            const ppl = seen.filter(m => m.key !== 'dog').map(m => ({ key: m.key, dx: m.e.x - G.x, dy: GRP_SLOTS[m.key][1] }));
+            if (grp.withJack) ppl.push({ key: 'jack', dx: jack.x - G.x, dy: GRP_SLOTS.jack[1] });
+            ppl.sort((a, b) => a.dy - b.dy);
+            const jump = { sis: 46, farmor: 34 };
+            ppl.forEach(p => {
+                const x = clamp(300 + p.dx * 2.5, 50, W - 50);
+                let feet = p.dy < 0 ? 350 : 396;
+                if (grp.ak === p.key && jump[p.key]) feet -= jump[p.key];
+                grpBody(o, p.key, x, feet, grp.ak);
+            });
+            const dm = seen.find(m => m.key === 'dog');
+            if (dm) {
+                if (grp.ak === 'dog') { grpDogFront(o, W + 6, 412, dm.e, true); o.font = '30px sans-serif'; o.textAlign = 'center'; o.fillText('🦋', W - 58, 250); }
+                else grpDogFront(o, clamp(300 + (dm.e.x - G.x) * 2.5, 60, W - 50), 404, dm.e, false);
+            }
+            if (grp.ak === 'perfect') { o.font = '26px sans-serif'; o.textAlign = 'center'; [[70, 70], [530, 60], [300, 36]].forEach(([a, b]) => o.fillText('✨', a, b)); }
+            // a soft flash glow and the corner date stamp, then the white polaroid strip
+            const fl = o.createRadialGradient(300, 230, 60, 300, 230, 420);
+            fl.addColorStop(0, 'rgba(255,255,255,.12)'); fl.addColorStop(1, 'rgba(0,0,0,.22)');
+            o.fillStyle = fl; o.fillRect(0, 0, W, H);
+            o.font = '700 15px monospace'; o.textAlign = 'right'; o.fillStyle = '#ff8a2a';
+            o.fillText("'" + new Date().toLocaleDateString('sv-SE').slice(2).replace(/-/g, ' '), W - 12, H - 12);
+            o.fillStyle = '#fff'; o.fillRect(0, H, W, 64);
+            o.fillStyle = '#3b2a1e'; o.font = '600 24px "Comic Sans MS", "Segoe Print", sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle';
+            o.fillText(cap, W / 2, H + 33, W - 24);
+            return oc;
         }
         function grpShot() {
             flashScreen();
@@ -8723,17 +8907,7 @@
             let cap = grp.withJack ? grp.cap : 'Jack hann inte med på bilden 😅';
             if (all && !stats.fullPhoto) stats.fullPhoto = true;
             try {
-                const z = view.zoom * dpr, cw = canvas.width, ch = canvas.height;
-                const sx = cw / 2 + (grp.G.x - cam.x) * z, sy = ch / 2 + (grp.G.y + 4 - cam.y) * z;
-                const w = Math.min(340 * z, cw * .96), h = w / 1.5;
-                const oc = document.createElement('canvas');
-                oc.width = 300; oc.height = 232;
-                const o = oc.getContext('2d');
-                o.fillStyle = '#fff'; o.fillRect(0, 0, 300, 232);
-                o.drawImage(canvas, sx - w / 2, sy - h / 2, w, h, 0, 0, 300, 200);
-                o.fillStyle = '#3b2a1e'; o.font = '600 13px "Comic Sans MS", "Segoe Print", sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle';
-                o.fillText(cap, 150, 216, 290);
-                album.unshift(oc.toDataURL('image/jpeg', .78));
+                album.unshift(grpRender(cap).toDataURL('image/jpeg', .8));
                 album = album.slice(0, 8);
                 localStorage.setItem(ALBUM_KEY, JSON.stringify(album));
             } catch (e) { /* storage full or private mode */ }
