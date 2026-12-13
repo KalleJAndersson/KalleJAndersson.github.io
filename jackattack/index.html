@@ -722,6 +722,7 @@
             stairs:   R(166, 370, 190, 384),
             stairsN:  R(206, 208, 230, 222),               // stairs down to the gravel drive
             stairsE:  R(362, 287, 378, 307),               // entrance stairs on the east side of the house
+            giftshop: R(336, 342, 372, 357),               // the gift shop stall at the house's south-east corner
             drive:    [[P(296, 164), P(254, 194), P(248, 244)], [P(254, 194), P(218, 203)]],
             driveW:   30 * S,
             henhouse: R(150, 452, 275, 494),
@@ -749,6 +750,7 @@
         rectObs(withFacade(Z.shed));
         rectObs(withFacade(Z.house));
         rectObs(withFacade(Z.wing));
+        rectObs(withFacade(Z.giftshop));
         rectObs(withFacade(Z.henhouse));
 
         const tractor = R(252, 12, 282, 40);
@@ -1139,6 +1141,38 @@
                     }
                 }
             });
+        }
+
+        // the gift shop: a pink stall with a striped awning, gifts and hats on the counter (drawn once, static layer)
+        function drawGiftShop(c) {
+            const r = Z.giftshop, fx = r.x + 4, fy = r.y + r.h - 6, fw = r.w - 8, fh = FACADE + 6;
+            shadowRect(c, withFacade(r), 8);
+            rrect(c, fx, fy, fw, fh, 4); fillInk(c, '#ffd0e4');
+            rrect(c, fx + 7, fy + 7, fw - 14, fh - 12, 3); fillInk(c, '#5a3418', 3);
+            [[.16, '#2f6fd6', '#ffd400', 10], [.33, '#e8322b', '#fff', 13], [.67, '#2ecc71', '#ff5fa2', 11], [.85, '#ffd400', '#e8322b', 9]].forEach(([at, box, rib, sz]) => {
+                const bx = fx + at * fw - sz / 2, by = fy + fh - 9 - sz;
+                c.fillStyle = box; c.fillRect(bx, by, sz, sz); c.lineWidth = 1.5; c.strokeStyle = INK; c.strokeRect(bx, by, sz, sz);
+                c.fillStyle = rib; c.fillRect(bx + sz / 2 - 1.5, by, 3, sz); c.fillRect(bx, by + sz / 2 - 1.5, sz, 3);
+            });
+            // a party hat and a top hat on display in the middle
+            const mx = fx + fw / 2;
+            c.beginPath(); c.moveTo(mx - 12, fy + fh - 9); c.lineTo(mx - 6, fy + 9); c.lineTo(mx, fy + fh - 9); c.closePath(); fillInk(c, '#ff5fa2', 1.5);
+            c.beginPath(); c.arc(mx - 6, fy + 9, 2.5, 0, Math.PI * 2); c.fillStyle = '#ffd400'; c.fill();
+            c.fillStyle = '#1b1b1b'; c.fillRect(mx + 3, fy + 12, 10, 10); c.fillRect(mx + 0, fy + fh - 11, 16, 3);
+            c.fillStyle = '#c0392b'; c.fillRect(mx + 3, fy + 18, 10, 2.5);
+            rrect(c, fx + 4, fy + fh - 9, fw - 8, 6, 2); fillInk(c, '#c9945a', 2);
+            // striped awning roof with a scalloped front edge
+            const ax = r.x - 5, aw = r.w + 10, n = 9, sw = aw / n;
+            c.save(); rrect(c, ax, r.y - 3, aw, r.h + 3, 5); c.clip();
+            for (let i = 0; i < n; i++) { c.fillStyle = i % 2 ? '#fff' : '#ff5fa2'; c.fillRect(ax + i * sw, r.y - 3, sw + .5, r.h + 3); }
+            c.restore();
+            rrect(c, ax, r.y - 3, aw, r.h + 3, 5); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+            for (let i = 0; i < n; i++) { c.beginPath(); c.arc(ax + i * sw + sw / 2, r.y + r.h, sw / 2, 0, Math.PI); fillInk(c, i % 2 ? '#fff' : '#ff5fa2', 2); }
+            // a big gift box on the roof
+            const gx = r.x + r.w / 2, gy = r.y + r.h / 2 - 2;
+            rrect(c, gx - 11, gy - 8, 22, 16, 2); fillInk(c, '#ffd400', 2.5);
+            c.fillStyle = '#e8322b'; c.fillRect(gx - 2, gy - 8, 4, 16); c.fillRect(gx - 11, gy - 2, 22, 4);
+            [-1, 1].forEach(sd => { c.beginPath(); c.ellipse(gx + sd * 5, gy - 11, 5, 3.2, sd * .5, 0, Math.PI * 2); fillInk(c, '#e8322b', 2); });
         }
 
         function blobShape(c, x, y, r, blobs, base, outline) {
@@ -1656,6 +1690,8 @@
             fillInk(c, '#8a4a3a', 4);
             rrect(c, Z.house.x + Z.house.w * .62 + 6, Z.house.y + 28, 18, 18, 2);
             fillInk(c, '#2a1f1a', 2);
+
+            drawGiftShop(c);
 
             shadowRect(c, withFacade(Z.henhouse));
             facade(c, Z.henhouse, '#f4efe4', [.2, .8], [{ at: .5, w: 30, color: '#b5462f' }]);
@@ -2429,6 +2465,8 @@
                 talk();
             } else if (dist(jack, sis) < 70 && sis.z < 10 && !(Q.race.state === 'active' && Q.race.stage === 'run')) {
                 leahHelp();
+            } else if (nearShop()) {
+                openShop();
             } else if (nearStick() && dist(jack, fetchStick) < Math.hypot(jack.x - bike.x, jack.y - bike.y)) {
                 pickStick();
             } else if (Math.hypot(jack.x - bike.x, jack.y - bike.y) < 75) {
@@ -4416,7 +4454,7 @@
         const elDlgNext = document.getElementById('dlgNext');
         // options: [{ label, fn }] shown with number keys on the last line
         const elDlgFace = document.querySelector('#dialog .face'), elDlgWho = document.querySelector('#dialog .who');
-        const SPEAKERS = { evelina: ['Evelina', 'evelina', '#2bb3a3'], leah: ['Leah', 'leah', '#ff5fa2'], garage: ['Verkstaden 🔧 – mekaniker Filip', 'filip', '#ff7a1a'], rickard: ['Rickard 🪗', 'rickard', '#4f86d9'], filip: ['Filip 🎵', 'filip', '#ff7a1a'] };
+        const SPEAKERS = { evelina: ['Evelina', 'evelina', '#2bb3a3'], leah: ['Leah', 'leah', '#ff5fa2'], garage: ['Verkstaden 🔧 – mekaniker Filip', 'filip', '#ff7a1a'], shop: ['Presentbutiken 🎁', 'shop', '#ff5fa2'], rickard: ['Rickard 🪗', 'rickard', '#4f86d9'], filip: ['Filip 🎵', 'filip', '#ff7a1a'] };
         function openDialog(lines, cb, options, speaker) {
             dialog = { lines, i: 0, cb, options: options || null };
             elDlg.classList.remove('closet');
@@ -4835,10 +4873,20 @@
             { id: 'cowboy', icon: '🤠', name: 'Cowboyhatt', cost: 4, say: 'Filip: Jiiihaaa! Dags att fösa kor! 🤠' },
             { id: 'gold', icon: '✨', name: 'Guldkeps', cost: 4, say: 'Leah: Den BLÄNDAR mig! 😎✨' },
             { id: 'crown', icon: '👑', name: 'Krona', cost: 5, say: 'Leah: KUNG Jack?! Ska jag niga nu, eller? 😂👑' },
+            { id: 'party', icon: '🎉', name: 'Partyhatt', cost: 2, say: 'Evelina: Det är ju din födelsedag – klart du ska ha partyhatt! 🎉' },
+            { id: 'propeller', icon: '🚁', name: 'Propellerkeps', cost: 5, page: 'fun', say: 'Leah: Snurrar den?! Kan du flyga nu? 😂🚁' },
+            { id: 'tophat', icon: '🎩', name: 'Höghatt', cost: 5, page: 'fun', say: 'Rickard: Mycket elegant, herr Jack! 🎩🪗' },
+            { id: 'viking', icon: '⚔️', name: 'Vikingahjälm', cost: 6, page: 'fun', say: 'Filip: Jack den Väldige! Plundra kakburken! ⚔️😂' },
+            { id: 'wizard', icon: '🧙', name: 'Trollkarlshatt', cost: 6, page: 'fun', say: 'Leah: Trolla bort Olles blöjor, tack! 🧙‍♂️✨' },
+            { id: 'unicorn', icon: '🦄', name: 'Enhörningshorn', cost: 7, page: 'fun', say: 'Leah: EN ENHÖRNING!! Jag vill också ha! 🦄💖' },
+            { id: 'chicken', icon: '🐔', name: 'Hönshatt', cost: 8, page: 'fun', say: 'Farmor: Har du en höna på huvudet?! Värper den också? 🐔😂' },
+            { id: 'cake', icon: '🎂', name: 'Tårthatt', cost: 9, page: 'fun', say: 'Olle: TÅÅÅRTA! Mums! 🎂 (Olle försöker äta din hatt)' },
         ];
         const boltsLeft = () => Math.max(0, questsDone() + (garage.bonus || 0) - boltsSpent());
         const upgradeLevel = () => UPGRADES.reduce((n, u) => n + garage.lv[u.id], 0);
         function nearGarage() { const p = player(); return inRect(p.x, p.y, GARAGE_ZONE); }
+        const SHOP_ZONE = R(326, 334, 382, 386);
+        const nearShop = () => !riding && !inVan && inRect(jack.x, jack.y, SHOP_ZONE);
         function applyUpgrades() {
             const parts = Q.parts.state === 'done' || Q.parts.replay;
             MAXF = 520 + (parts ? 80 : 0) + garage.lv.motor * 45;
@@ -4857,7 +4905,6 @@
             if (!garage.volvo) opts.push(volvoMaxed() ? { label: '🚗 Lås upp silver-Volvon (10 🔩)', fn: buyVolvo }
                 : { label: '🔒 Silver-Volvon (maxa crossen först)', fn: () => openGarage('Silver-Volvon? Först måste crossen ha ALLA stjärnor. Sen kostar Volvon 10 🔩! 🚗') });
             else opts.push({ label: '🚗 Volvon & grävmaskinen 🚜', fn: () => openCarGarage() });
-            opts.push({ label: '🛍️ Presenter & kläder', fn: () => openShop() });
             opts.push({ label: '✅ Klar – ut och kör!', fn: null });
             const left = boltsLeft();
             openDialog([msg || ('Välkommen till verkstaden! Du har ' + left + ' 🔩. Varje uppgradering kostar 1 🔩 – du får en för varje klarat uppdrag.')], null, opts, 'garage');
@@ -4927,19 +4974,26 @@
             [392, 523, 659, 784].forEach((f, i) => tone(f, .14, 'square', .08, null, i * .08));
             openCarGarage(u.name + ': ' + u.desc + '! Du har ' + boltsLeft() + ' 🔩 kvar.');
         }
-        function openShop() {
-            openDialog(['Butiken i verkstaden! 🛍️ Du har ' + boltsLeft() + ' 🔩.'], null, [
-                { label: '🎁 Köp en present (5 🔩)', fn: () => openGifts() },
-                { label: '👕 Kläder till Jack', fn: () => openClothes() },
-                { label: '↩️ Tillbaka', fn: () => openGarage() },
-            ], 'garage');
+        function openShop(msg) {
+            openDialog([msg || 'Välkommen till Presentbutiken! 🎁 Presenter till familjen, roliga hattar och coola glasögon. Du har ' + boltsLeft() + ' 🔩.'], null, [
+                { label: '🎁 Presenter till familjen', fn: () => openGifts() },
+                { label: '🧢 Kepsar & hattar', fn: () => openClothes(null, 'caps') },
+                { label: '🎩 Roliga hattar', fn: () => openClothes(null, 'fun') },
+                { label: '🕶️ Glasögon', fn: () => openClothes(null, 'eyes') },
+                { label: '👋 Hej då!', fn: null },
+            ], 'shop');
         }
-        function openClothes(msg) {
-            const opts = CLOTHES.map(k => ({ label: k.icon + ' ' + k.name + (garage.wear === k.id ? ' ✅ på' : (!k.cost || garage.clothes[k.id]) ? ' (ta på)' : ' (' + k.cost + ' 🔩)'), fn: () => buyClothes(k), tryOn: { wear: k.id, name: k.name } }));
-            opts.push({ label: '😎 Solglasögon' + (garage.shades ? (garage.shadesOn ? ' ✅ på (ta av)' : ' (ta på)') : ' (2 🔩)'), fn: buyShades, tryOn: { eyes: garage.shadesOn ? null : 'sun', name: garage.shadesOn ? 'Utan glasögon' : 'Solglasögon' } });
-            opts.push({ label: '🕶️ Cykelglasögon' + (garage.sport ? (garage.sportOn ? ' ✅ på (ta av)' : ' (ta på)') : ' (' + SPORT_COST + ' 🔩)'), fn: buySport, tryOn: { eyes: garage.sportOn ? null : 'sport', name: garage.sportOn ? 'Utan glasögon' : 'Cykelglasögon' } });
+        // three shelves (max 9 choices each, so the number keys reach them all); the mirror shows Jack
+        let closetPage = 'caps';
+        const CLOSET_TITLE = { caps: 'Kepsar & hattar! 🧢', fun: 'Roliga hattar! 🎩🦄🐔', eyes: 'Glasögon! 😎 Cykelglasögonen är butikens dyraste grej.' };
+        function openClothes(msg, page) {
+            if (page) closetPage = page;
+            const opts = closetPage === 'eyes' ? [
+                { label: '😎 Solglasögon' + (garage.shades ? (garage.shadesOn ? ' ✅ på (ta av)' : ' (ta på)') : ' (2 🔩)'), fn: buyShades, tryOn: { eyes: garage.shadesOn ? null : 'sun', name: garage.shadesOn ? 'Utan glasögon' : 'Solglasögon' } },
+                { label: '🕶️ Cykelglasögon' + (garage.sport ? (garage.sportOn ? ' ✅ på (ta av)' : ' (ta på)') : ' (' + SPORT_COST + ' 🔩)'), fn: buySport, tryOn: { eyes: garage.sportOn ? null : 'sport', name: garage.sportOn ? 'Utan glasögon' : 'Cykelglasögon' } },
+            ] : CLOTHES.filter(k => (k.page || 'caps') === closetPage).map(k => ({ label: k.icon + ' ' + k.name + (garage.wear === k.id ? ' ✅ på' : (!k.cost || garage.clothes[k.id]) ? ' (ta på)' : ' (' + k.cost + ' 🔩)'), fn: () => buyClothes(k), tryOn: { wear: k.id, name: k.name } }));
             opts.push({ label: '↩️ Tillbaka', fn: () => openShop() });
-            openDialog([msg || 'Klädhyllan! 👕 Spegeln visar hur du ser ut' + (touchMode ? '' : ' – peka på något för att prova') + '. Du har ' + boltsLeft() + ' 🔩.'], null, opts, 'garage');
+            openDialog([msg || CLOSET_TITLE[closetPage] + ' Spegeln visar hur du ser ut' + (touchMode ? '' : ' – peka på något för att prova') + '. Du har ' + boltsLeft() + ' 🔩.'], null, opts, 'shop');
             elDlg.classList.add('closet');
             closetPreview();
         }
@@ -4957,16 +5011,16 @@
             o.fillStyle = 'rgba(255,255,255,.35)';
             o.beginPath(); o.moveTo(40, 0); o.lineTo(90, 0); o.lineTo(0, 120); o.lineTo(0, 53); o.fill();
             o.beginPath(); o.moveTo(300, 250); o.lineTo(300, 280); o.lineTo(230, 392); o.lineTo(210, 392); o.fill();
-            o.save(); o.scale(1.57, 1.57);
-            o.fillStyle = 'rgba(40,60,90,.22)'; o.beginPath(); o.ellipse(95.5, 245, 46, 7, 0, 0, Math.PI * 2); o.fill();
+            o.save(); o.translate(15, 14); o.scale(1.48, 1.48);
+            o.fillStyle = 'rgba(40,60,90,.22)'; o.beginPath(); o.ellipse(91, 246, 46, 7, 0, 0, Math.PI * 2); o.fill();
             jackTry = t || null;
-            grpBody(o, 'jack', 95.5, 244, null);
+            grpBody(o, 'jack', 91, 245, null);
             jackTry = null;
             o.restore();
             if (t) {
-                o.fillStyle = 'rgba(59,42,30,.82)'; rrect(o, 10, 10, 280, 46, 12); o.fill();
+                o.fillStyle = 'rgba(59,42,30,.82)'; rrect(o, 10, 334, 280, 46, 12); o.fill();
                 o.fillStyle = '#ffd400'; o.font = '26px "Luckiest Guy", sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle';
-                o.fillText('👀 ' + t.name, 150, 35);
+                o.fillText('👀 ' + t.name, 150, 359, 268);
             }
         }
         function buyClothes(k) {
@@ -4984,7 +5038,7 @@
         }
         function buySport() {
             if (!garage.sport) {
-                if (boltsLeft() < SPORT_COST) return openClothes('Cykelglasögonen är verkstadens dyraste grej – ' + SPORT_COST + ' 🔩! Du har ' + boltsLeft() + '. Spara, slå rekord och fånga guldägg! 🕶️💨');
+                if (boltsLeft() < SPORT_COST) return openClothes('Cykelglasögonen är butikens dyraste grej – ' + SPORT_COST + ' 🔩! Du har ' + boltsLeft() + '. Spara, slå rekord och fånga guldägg! 🕶️💨');
                 garage.sport = true; garage.sportOn = true; garage.shadesOn = false;
                 const p = player();
                 pop(p.x, p.y - 90, '🕶️ CYKELGLASÖGON! 💨', '#ffd400', 40);
@@ -5016,7 +5070,7 @@
         function openGifts(msg) {
             const opts = GIFTS.map(g => ({ label: g.icon + ' ' + g.name + (garage.gifts[g.id] ? ' ✅' : ' (' + g.cost + ' 🔩)'), fn: () => buyGift(g) }));
             opts.push({ label: '↩️ Tillbaka', fn: () => openShop() });
-            openDialog([msg || 'Vem vill du ge en present? 🎁 Du har ' + boltsLeft() + ' 🔩.'], null, opts, 'garage');
+            openDialog([msg || 'Vem vill du ge en present? 🎁 Du har ' + boltsLeft() + ' 🔩.'], null, opts, 'shop');
         }
         function buyGift(g) {
             if (garage.gifts[g.id]) return openGifts(g.who + ' har redan fått sin present – och älskar den! ❤️');
@@ -6347,7 +6401,8 @@
             ['fisher', '🎣', 'Fiskaren', 'Ge 3 fiskar till Farmor', () => (stats.fishGiven || 0) >= 3],
             ['famphoto', '📸', 'Familjefotograf', 'Ta ett familjefoto (F)', () => (stats.famPhotos || 0) >= 1],
             ['fullphoto', '👨‍👩‍👧‍👦', 'Hela gänget', 'Få med hela familjen, Juli och dig själv på samma foto', () => !!stats.fullPhoto],
-            ['dressed', '🧢', 'Snyggast på gården', 'Köp kläder i verkstaden', () => Object.keys(garage.clothes || {}).length > 0 || !!garage.shades || !!garage.sport],
+            ['dressed', '🧢', 'Snyggast på gården', 'Köp något i presentbutiken', () => Object.keys(garage.clothes || {}).length > 0 || !!garage.shades || !!garage.sport],
+            ['hats', '🎩', 'Hattmani', 'Köp alla hattar i presentbutiken', () => CLOTHES.every(k => !k.cost || garage.clothes[k.id])],
             ['ghost', '👻', 'Spökjägare', 'Slå ditt eget spöke på crossvarvet', () => (stats.ghostWins || 0) >= 1],
             ['jam', '🎶', 'Bandet är bildat', 'Lyssna när Filip och Rickard jammar', () => (stats.jams || 0) >= 1],
             ['jogbuddy', '🏃', 'Joggingkompis', 'Spring bredvid farmor på hennes joggingrunda', () => (stats.jogBuddy || 0) > 0],
@@ -8844,7 +8899,70 @@
                 o.beginPath(); o.moveTo(60, 48); o.lineTo(68, 48.3); o.stroke();
                 o.strokeStyle = INK;
             }
-            if (wear === 'cowboy') {
+            const star = (sx, sy, rr) => { o.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? rr * .45 : rr; o.lineTo(sx + Math.cos(a) * q, sy + Math.sin(a) * q); } o.closePath(); o.fillStyle = '#ffd400'; o.fill(); };
+            if (wear === 'party') {
+                o.save(); const cone = new Path2D('M34 34 L50 0 L66 34 Q50 38 34 34Z'); o.clip(cone);
+                o.fillStyle = '#ff5fa2'; o.fillRect(30, -2, 40, 40);
+                o.strokeStyle = '#ffd400'; o.lineWidth = 4.5;
+                [6, 16, 26, 36].forEach(v => { o.beginPath(); o.moveTo(28, v + 8); o.lineTo(72, v - 6); o.stroke(); });
+                o.restore(); o.strokeStyle = INK; o.lineWidth = 2.6; o.stroke(cone);
+                o.fillStyle = '#7ec8ff'; [[42, 22], [57, 12], [55, 28]].forEach(([dx, dy]) => { o.beginPath(); o.arc(dx, dy, 1.6, 0, Math.PI * 2); o.fill(); });
+                o.beginPath(); o.arc(50, 0, 5, 0, Math.PI * 2); o.fillStyle = '#ffd400'; o.fill(); o.lineWidth = 2; o.stroke();
+                o.beginPath(); o.moveTo(35, 34); o.quadraticCurveTo(27, 55, 34, 74); o.moveTo(65, 34); o.quadraticCurveTo(73, 55, 66, 74); o.lineWidth = 1; o.strokeStyle = 'rgba(60,40,30,.6)'; o.stroke(); o.strokeStyle = INK;
+            } else if (wear === 'propeller') {
+                path('M25 37 Q25 12 50 12 Q75 12 75 37Z', '#2f6fd6');
+                o.save(); o.clip(new Path2D('M25 37 Q25 12 50 12 Q75 12 75 37Z'));
+                o.fillStyle = '#e8322b'; o.fillRect(25, 12, 17, 26); o.fillStyle = '#ffd400'; o.fillRect(58, 12, 17, 26); o.restore();
+                o.lineWidth = 3; o.stroke(new Path2D('M25 37 Q25 12 50 12 Q75 12 75 37Z'));
+                path('M22 38 Q50 30 78 38 Q76 44 50 41 Q24 44 22 38Z', '#1c4686', 2.4);
+                o.fillStyle = '#555'; o.fillRect(48.5, 2, 3, 11);
+                path('M50 3 Q38 -2 27 2 Q38 7 50 4Z', '#e8322b', 2);
+                path('M50 3 Q62 -2 73 2 Q62 7 50 4Z', '#ffd400', 2);
+                o.beginPath(); o.arc(50, 3.4, 2.2, 0, Math.PI * 2); o.fillStyle = '#222'; o.fill();
+            } else if (wear === 'tophat') {
+                path('M31 33 L33 -2 Q50 -5 67 -2 L69 33Z', '#232323');
+                path('M32 25 Q50 28 68 25 L68.5 32 Q50 35 31.5 32Z', '#c0392b', 2);
+                path('M15 33 Q50 26 85 33 Q83 40 50 38 Q17 40 15 33Z', '#1b1b1b', 2.6);
+                o.beginPath(); o.moveTo(37, 2); o.lineTo(37, 22); o.lineWidth = 2; o.strokeStyle = 'rgba(255,255,255,.25)'; o.stroke(); o.strokeStyle = INK;
+            } else if (wear === 'viking') {
+                path('M29 30 Q14 28 8 6 Q20 17 31 20Z', '#f4ecd8', 2.4);
+                path('M71 30 Q86 28 92 6 Q80 17 69 20Z', '#f4ecd8', 2.4);
+                path('M25 39 Q25 13 50 13 Q75 13 75 39Z', '#a7b2ba');
+                path('M24 33 L76 33 L76 40 Q50 42 24 40Z', '#7a6a52', 2.4);
+                path('M47.5 14 L52.5 14 L52.5 33 L47.5 33Z', '#7a6a52', 2);
+                o.fillStyle = '#e8e0cc'; [30, 40, 60, 70].forEach(v => { o.beginPath(); o.arc(v, 36.5, 1.5, 0, Math.PI * 2); o.fill(); });
+            } else if (wear === 'wizard') {
+                path('M30 34 Q40 18 46 2 Q52 -10 68 -6 Q58 -2 56 8 Q62 22 70 34Z', '#4b38a8');
+                path('M10 36 Q50 26 90 36 Q86 44 50 41 Q14 44 10 36Z', '#3b2a8a', 2.6);
+                star(46, 22, 4); star(57, 10, 3); star(60, 27, 2.6); star(64, -5, 2.4);
+                o.fillStyle = '#ffd400'; o.beginPath(); o.arc(38, 30, 1.2, 0, Math.PI * 2); o.fill();
+            } else if (wear === 'unicorn') {
+                [[30, -1], [70, 1]].forEach(([ex, sd]) => path('M' + (ex - 6) + ' 28 L' + (ex + sd * 2) + ' 14 L' + (ex + 6) + ' 28Z', '#fff', 2));
+                o.beginPath(); o.moveTo(26, 40); o.quadraticCurveTo(50, 20, 74, 40); o.lineWidth = 6; o.strokeStyle = INK; o.stroke(); o.lineWidth = 3.6; o.strokeStyle = '#ff9ccb'; o.stroke(); o.strokeStyle = INK;
+                path('M43 30 L50 -6 L57 30Z', '#fff2a8', 2.2);
+                o.strokeStyle = '#ff9ccb'; o.lineWidth = 1.8;
+                [[45, 23, 56, 20], [46.5, 15, 54.5, 12.5], [48, 7, 53, 5]].forEach(([a, b, c2, d]) => { o.beginPath(); o.moveTo(a, b); o.lineTo(c2, d); o.stroke(); });
+                o.strokeStyle = INK;
+                [[34, 33, '#ff5fa2'], [66, 33, '#7ec8ff'], [40, 29, '#ffd400']].forEach(([fx, fy, col]) => { o.beginPath(); o.arc(fx, fy, 3, 0, Math.PI * 2); o.fillStyle = col; o.fill(); o.lineWidth = 1.2; o.stroke(); });
+            } else if (wear === 'chicken') {
+                path('M30 20 L16 10 L22 18 L14 18 L24 24 L18 28 L30 27Z', '#fff', 2);
+                path('M26 34 Q24 12 48 12 Q70 12 72 30 Q60 38 48 36 Q34 38 26 34Z', '#fff');
+                o.beginPath(); o.moveTo(36, 24); o.quadraticCurveTo(46, 30, 56, 22); o.lineWidth = 1.8; o.strokeStyle = '#c9c0b0'; o.stroke(); o.strokeStyle = INK;
+                path('M62 6 Q66 0 69 4 Q72 -1 75 4 Q79 2 78 8Z', '#e8322b', 1.8);
+                o.beginPath(); o.arc(70, 12, 8.5, 0, Math.PI * 2); o.fillStyle = '#fff'; o.fill(); o.lineWidth = 3; o.stroke();
+                path('M77 11 L85 13.5 L77 16Z', '#ff9f1a', 1.6);
+                path('M75 17 Q78 22 74 23 Q71 21 73 17Z', '#e8322b', 1.4);
+                o.beginPath(); o.arc(72, 10, 1.8, 0, Math.PI * 2); o.fillStyle = INK; o.fill();
+            } else if (wear === 'cake') {
+                rrect(o, 27, 18, 46, 18, 4); o.fillStyle = '#ffb3c7'; o.fill(); o.lineWidth = 3; o.stroke();
+                path('M27 21 Q27 15 50 15 Q73 15 73 21 Q73 26 68 25 Q66 30 62 25 Q58 29 54 25 Q50 30 46 25 Q42 29 38 25 Q34 30 32 25 Q27 26 27 21Z', '#fff7fa', 2);
+                o.fillStyle = '#e8322b'; [[34, 31], [50, 32], [64, 30]].forEach(([dx, dy]) => { o.beginPath(); o.arc(dx, dy, 2, 0, Math.PI * 2); o.fill(); });
+                [[38, '#2f6fd6'], [50, '#2ecc71'], [62, '#ffd400']].forEach(([cx, col]) => {
+                    rrect(o, cx - 2.2, 4, 4.4, 13, 1); o.fillStyle = col; o.fill(); o.lineWidth = 1.5; o.stroke();
+                    o.beginPath(); o.ellipse(cx, 0, 2.6, 4, 0, 0, Math.PI * 2); o.fillStyle = '#ffb21a'; o.fill();
+                    o.beginPath(); o.ellipse(cx, 1, 1.2, 2, 0, 0, Math.PI * 2); o.fillStyle = '#fff3a0'; o.fill();
+                });
+            } else if (wear === 'cowboy') {
                 path('M30 34 Q28 10 40 8 Q50 13 60 8 Q72 10 70 34Z', '#a8733a');
                 path('M30 27 Q50 31 70 27 L70 33 Q50 37 30 33Z', '#5a3418', 2);
                 path('M5 34 Q12 27 30 31 Q50 35 70 31 Q88 27 95 34 Q90 43 50 42 Q10 43 5 34Z', '#8b5a2b');
@@ -10633,6 +10751,51 @@
                 ellipse(c, x, y, 14, 12.5); fillInk(c, '#8b5a2b', 2.5);
                 c.beginPath(); c.arc(x - .5, y, 7.2, 0, Math.PI * 2); fillInk(c, '#a8733a', 2.5);
                 c.beginPath(); c.moveTo(x - 5.5, y); c.lineTo(x + 4.5, y); c.lineWidth = 2; c.strokeStyle = 'rgba(60,35,15,.7)'; c.stroke();
+            } else if (w === 'party') {
+                c.beginPath(); c.arc(x, y, 7.6, 0, Math.PI * 2); fillInk(c, '#ff5fa2', 2.5);
+                c.fillStyle = '#ffd400';
+                for (let i = 0; i < 6; i += 2) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, 7, i * Math.PI / 3, (i + 1) * Math.PI / 3); c.fill(); }
+                c.beginPath(); c.arc(x, y, 2.8, 0, Math.PI * 2); fillInk(c, '#fff', 1.5);
+            } else if (w === 'propeller') {
+                c.beginPath(); c.moveTo(x + 5, y - 7); c.quadraticCurveTo(x + 15, y, x + 5, y + 7); c.closePath(); fillInk(c, '#1c4686', 2.5);
+                c.beginPath(); c.arc(x - .5, y, 8, 0, Math.PI * 2); fillInk(c, '#2f6fd6', 2.5);
+                const pa = time * 22;
+                [0, Math.PI].forEach((o, i) => { c.save(); c.translate(x - .5, y); c.rotate(pa + o); c.beginPath(); c.ellipse(6, 0, 6.5, 2.2, 0, 0, Math.PI * 2); fillInk(c, i ? '#ffd400' : '#e8322b', 1.5); c.restore(); });
+                c.beginPath(); c.arc(x - .5, y, 1.8, 0, Math.PI * 2); c.fillStyle = '#222'; c.fill();
+            } else if (w === 'tophat') {
+                c.beginPath(); c.arc(x, y, 11.5, 0, Math.PI * 2); fillInk(c, '#1b1b1b', 2.5);
+                c.beginPath(); c.arc(x, y, 7, 0, Math.PI * 2); c.lineWidth = 2.5; c.strokeStyle = '#c0392b'; c.stroke();
+                c.beginPath(); c.arc(x, y, 5.8, 0, Math.PI * 2); fillInk(c, '#2b2b2b', 1.5);
+            } else if (w === 'viking') {
+                [-1, 1].forEach(sd => { c.beginPath(); c.moveTo(x - 1, y + sd * 6); c.quadraticCurveTo(x - 2, y + sd * 14, x + 6, y + sd * 15); c.quadraticCurveTo(x + 1, y + sd * 11, x + 3, y + sd * 5); c.closePath(); fillInk(c, '#f4ecd8', 2); });
+                c.beginPath(); c.arc(x - .5, y, 8, 0, Math.PI * 2); fillInk(c, '#9aa6ae', 2.5);
+                c.beginPath(); c.moveTo(x - 8, y); c.lineTo(x + 7.5, y); c.lineWidth = 2.5; c.strokeStyle = '#7a6a52'; c.stroke();
+                c.fillStyle = '#5b5f66'; [-5, 5].forEach(d => { c.beginPath(); c.arc(x + d * .2, y + d, 1, 0, Math.PI * 2); c.fill(); });
+            } else if (w === 'wizard') {
+                c.beginPath(); c.arc(x, y, 12, 0, Math.PI * 2); fillInk(c, '#3b2a8a', 2.5);
+                c.beginPath(); c.arc(x - 1, y, 7, 0, Math.PI * 2); fillInk(c, '#4b38a8', 2);
+                c.beginPath(); c.arc(x - 6, y + 2, 2.4, 0, Math.PI * 2); fillInk(c, '#4b38a8', 1.5);
+                c.fillStyle = '#ffd400'; [[4, -6], [-3, 7], [6, 5], [-8, -5]].forEach(([dx, dy]) => { c.beginPath(); c.arc(x + dx, y + dy, 1.3, 0, Math.PI * 2); c.fill(); });
+            } else if (w === 'unicorn') {
+                c.beginPath(); c.arc(x - .5, y, 7.8, 0, Math.PI * 2); fillInk(c, '#a9774f', 2.5);
+                c.beginPath(); c.arc(x, y, 7.2, -1.9, 1.9); c.lineWidth = 2.6; c.strokeStyle = '#ff9ccb'; c.stroke();
+                c.beginPath(); c.moveTo(x + 3, y - 3); c.lineTo(x + 14, y); c.lineTo(x + 3, y + 3); c.closePath(); fillInk(c, '#fff2a8', 1.6);
+                c.strokeStyle = '#ffb3d1'; c.lineWidth = 1; [6, 9].forEach(d => { c.beginPath(); c.moveTo(x + d, y - 2); c.lineTo(x + d + 1, y + 2); c.stroke(); });
+            } else if (w === 'chicken') {
+                c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x - 13, y - 4); c.lineTo(x - 11, y); c.lineTo(x - 13, y + 4); c.closePath(); fillInk(c, '#fff', 1.6);
+                ellipse(c, x - 1, y, 8.5, 7); fillInk(c, '#fff', 2.5);
+                c.beginPath(); c.arc(x + 7, y, 3.6, 0, Math.PI * 2); fillInk(c, '#fff', 2);
+                c.beginPath(); c.moveTo(x + 10, y - 1.4); c.lineTo(x + 13.5, y); c.lineTo(x + 10, y + 1.4); c.closePath(); c.fillStyle = '#ff9f1a'; c.fill();
+                c.beginPath(); c.arc(x + 6.5, y, 1.6, 0, Math.PI * 2); c.fillStyle = '#e8322b'; c.fill();
+                c.beginPath(); c.moveTo(x - 4, y - 4); c.quadraticCurveTo(x + 1, y - 5, x + 3, y - 2); c.lineWidth = 1.2; c.strokeStyle = '#c9c0b0'; c.stroke();
+            } else if (w === 'cake') {
+                c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); fillInk(c, '#ffb3c7', 2.5);
+                c.beginPath(); c.arc(x, y, 6.5, 0, Math.PI * 2); c.fillStyle = '#fff3f7'; c.fill();
+                const fl = Math.sin(time * 14) * .6;
+                [[0, -3.5], [3, 2], [-3, 2]].forEach(([dx, dy], i) => {
+                    c.beginPath(); c.arc(x + dx, y + dy, 1.5, 0, Math.PI * 2); c.fillStyle = ['#2f6fd6', '#2ecc71', '#ffd400'][i]; c.fill();
+                    c.beginPath(); c.arc(x + dx + 1.4, y + dy + fl * .5, 1.1, 0, Math.PI * 2); c.fillStyle = '#ff9f1a'; c.fill();
+                });
             } else if (w === 'crown') {
                 c.beginPath(); c.arc(x - .5, y, 7.8, 0, Math.PI * 2); fillInk(c, '#7a4a22', 2.5); // hair
                 c.beginPath();
@@ -10657,7 +10820,7 @@
             }
         }
 
-        const HELMET_COL = { red: '#ff4d4d', gold: '#ffd400', crown: '#ffd400', cowboy: '#c98a4a' };
+        const HELMET_COL = { red: '#ff4d4d', gold: '#ffd400', crown: '#ffd400', cowboy: '#c98a4a', party: '#ff5fa2', propeller: '#2f6fd6', tophat: '#c0392b', viking: '#9aa6ae', wizard: '#7b5cff', unicorn: '#ff9ccb', chicken: '#ffffff', cake: '#ffb3c7' };
         function drawHelmet(c, x, y) {
             c.beginPath(); c.arc(x, y, 9.5, 0, Math.PI * 2); fillInk(c, garage.wear === 'gold' ? '#c99a12' : '#1b1b1b', 3);
             c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.lineWidth = 3; c.strokeStyle = HELMET_COL[garage.wear] || '#7ee05a'; c.stroke();
@@ -11159,6 +11322,7 @@
                 else if (nearDig() && !nearBike) hint = garage.digger ? 'Tryck E för att köra grävmaskinen 🚜' : '🔒 Grävmaskinen: ' + digLockText();
                 else if (nearCar() && !nearBike) hint = garage.volvo ? 'Tryck E för att köra silver-Volvon 🚗' : '🔒 Silver-Volvon: ' + volvoLockText();
                 else if (nearVan() && !nearBike) hint = 'Tryck E för att köra trähusbilen 🚐';
+                else if (nearShop()) hint = 'Tryck E för Presentbutiken 🎁 – presenter, hattar och glasögon!';
                 else if (nearBike) hint = jack.carrying ? 'Tryck E för att tanka och hoppa på ⛽' : 'Tryck E för att hoppa på crossen 🏍️';
                 else if (!riding && jack.carrying) hint = 'Bär bensindunken till crossen ⛽';
                 else if (!riding && fuel <= 0) hint = 'Gå till verkstaden och hämta en bensindunk ⛽';
@@ -11169,11 +11333,11 @@
             if (touchMode) {
                 hint = hint.replace(/G \(🔧\)/g, '🔧').replace(/Space/g, 'HOPP').replace(/F \(📸\)|Tryck F/g, m => m === 'Tryck F' ? 'Tryck 📸' : '📸');
                 const lab = inVan ? 'UT' : riding ? 'AV' : farmorFirst() ? '🍪' : rickardFirst() ? '🪗' : filipFirst() ? '🎵' : nearEvelina() ? '💬'
-                    : (dist(jack, sis) < 70 && sis.z < 10) ? '❓' : (fetchStick.state === 'held' || (nearStick() && !nearBike)) ? '🪵' : nearBike ? 'PÅ' : nearTrac() ? '🚜' : nearHorse() ? '🐴' : nearDig() ? '🚜' : nearCar() ? '🚗' : nearVan() ? '🚐' : fishing.on ? '🎣' : nearCow() ? '🥛' : nearPond() ? '🎣' : 'E';
+                    : (dist(jack, sis) < 70 && sis.z < 10) ? '❓' : nearShop() ? '🎁' : (fetchStick.state === 'held' || (nearStick() && !nearBike)) ? '🪵' : nearBike ? 'PÅ' : nearTrac() ? '🚜' : nearHorse() ? '🐴' : nearDig() ? '🚜' : nearCar() ? '🚗' : nearVan() ? '🚐' : fishing.on ? '🎣' : nearCow() ? '🥛' : nearPond() ? '🎣' : 'E';
                 if (lab !== lastActLabel) {
                     lastActLabel = lab;
                     elAct.textContent = lab;
-                    elAct.classList.toggle('ready', ['💬', '❓', 'PÅ', '🚐', '🚗', '🍪', '🪗', '🎵'].indexOf(lab) >= 0);
+                    elAct.classList.toggle('ready', ['💬', '❓', 'PÅ', '🚐', '🚗', '🍪', '🪗', '🎵', '🎁'].indexOf(lab) >= 0);
                 }
                 const fb = aq === 'football';
                 if (fb !== lastFb) { lastFb = fb; document.body.classList.toggle('fb', fb); }
@@ -11399,6 +11563,13 @@
                 '<path d="M46.5 44 L53.5 44" stroke="#1b1b1b" stroke-width="2.2"/>' +
                 '<path d="M50 48 Q45 57 47 60 Q50 61.5 53 60" fill="none" ' + SVG_INK + ' stroke-width="2"/>' +
                 '<path d="M42 66 Q50 72 58 66 Q50 69 42 66Z" fill="#fff" ' + SVG_INK + ' stroke-width="2"/>'),
+            // the gift shop sign: a wrapped present
+            shop: svgWrap('#ffd0e4',
+                '<rect x="20" y="40" width="60" height="44" rx="4" fill="#ff5fa2" ' + SVG_INK + '/>' +
+                '<rect x="15" y="30" width="70" height="16" rx="4" fill="#ff7ab5" ' + SVG_INK + '/>' +
+                '<rect x="45" y="30" width="10" height="54" fill="#ffd400" ' + SVG_INK + ' stroke-width="2"/>' +
+                '<path d="M50 30 Q34 10 28 20 Q24 30 50 30 Q76 30 72 20 Q66 10 50 30Z" fill="#ffd400" ' + SVG_INK + ' stroke-width="2.4"/>' +
+                '<g fill="#fff"><circle cx="30" cy="62" r="2.5"/><circle cx="68" cy="56" r="2.5"/><circle cx="34" cy="76" r="2"/><circle cx="66" cy="74" r="2"/></g>'),
             // Jack: black cap, short light-brown hair, rosy cheeks, olive hoodie with green pixel print
             jack: svgWrap('#ffd400',
                 '<path d="M14 104 Q16 74 50 72 Q84 74 86 104Z" fill="#5d6146" ' + SVG_INK + '/>' +
