@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="sv">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gödselgården</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Fredoka:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --brown: #3b2a1e;
+            --cream: #fff7e6;
+            --red: #a8322d;
+            --green: #4f8a2b;
+            --gold: #f3c623;
+        }
+
+        html, body {
+            margin: 0;
+            min-height: 100%;
+            font-family: 'Fredoka', Arial, sans-serif;
+            color: var(--brown);
+            background: #cfe8b0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .wrap {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 10px 12px 20px;
+        }
+
+        /* ---------- Top bar ---------- */
+        .top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-family: 'Luckiest Guy', cursive;
+            font-size: 34px;
+            line-height: 1;
+            color: var(--red);
+            text-shadow: 2px 2px 0 var(--cream), 4px 4px 0 var(--brown);
+            letter-spacing: 1px;
+        }
+
+        .pill {
+            background: var(--cream);
+            border: 3px solid var(--brown);
+            border-radius: 14px;
+            padding: 4px 14px;
+            box-shadow: 0 4px 0 var(--brown);
+            font-weight: 700;
+        }
+
+        .season { font-size: 16px; }
+        .season small { font-weight: 500; opacity: .75; }
+
+        .tokens {
+            margin-left: auto;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ti {
+            width: 1.05em;
+            height: 1.05em;
+            vertical-align: -0.17em;
+            flex: none;
+        }
+
+        /* ---------- Progress ---------- */
+        .progress {
+            position: relative;
+            margin: 12px 0 10px;
+            height: 30px;
+            background: #e9dcc2;
+            border: 3px solid var(--brown);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 0 var(--brown);
+        }
+
+        .progress .bar {
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 0%;
+            background: repeating-linear-gradient(-45deg, #5a9a2f 0 14px, #6aab3a 14px 28px);
+            transition: width .3s;
+        }
+
+        .progress span {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            text-shadow: 0 0 4px var(--cream), 0 0 4px var(--cream);
+        }
+
+        /* ---------- Main layout ---------- */
+        main {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 14px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            main { grid-template-columns: 1fr; }
+            .logo { font-size: 26px; }
+        }
+
+        .stage {
+            position: relative;
+            border: 3px solid var(--brown);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 5px 0 var(--brown);
+            background: #7cbf4a;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            aspect-ratio: 960 / 600;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .buffs {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            pointer-events: none;
+        }
+
+        .buff {
+            background: rgba(255, 247, 230, .95);
+            border: 2px solid var(--brown);
+            border-radius: 10px;
+            padding: 2px 10px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .toast {
+            position: absolute;
+            left: 50%;
+            bottom: 14px;
+            transform: translateX(-50%);
+            background: var(--brown);
+            color: var(--cream);
+            border-radius: 12px;
+            padding: 6px 16px;
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .toast.show { opacity: 1; }
+
+        .hint {
+            margin-top: 10px;
+            font-size: 15px;
+            min-height: 22px;
+            opacity: .85;
+        }
+
+        /* ---------- Shop ---------- */
+        aside {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card {
+            background: var(--cream);
+            border: 3px solid var(--brown);
+            border-radius: 14px;
+            padding: 8px 12px 10px;
+            box-shadow: 0 4px 0 var(--brown);
+        }
+
+        .card h3 {
+            margin: 0;
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card h3 .lvl {
+            margin-left: auto;
+            font-size: 12px;
+            font-weight: 500;
+            background: #eadfc6;
+            border-radius: 8px;
+            padding: 1px 8px;
+        }
+
+        .card .cur { font-size: 13px; opacity: .8; margin: 2px 0 4px; }
+        .card .next { font-size: 14px; margin-bottom: 6px; }
+
+        .buy {
+            --p: 0;
+            width: 100%;
+            font: inherit;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--brown);
+            border: 3px solid var(--brown);
+            border-radius: 10px;
+            padding: 5px 8px;
+            cursor: pointer;
+            background: linear-gradient(90deg, #ffe27a calc(var(--p) * 100%), #ece4d2 0);
+            box-shadow: 0 3px 0 var(--brown);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .buy.ok {
+            background: #ffd23f;
+            animation: glow 1.2s ease-in-out infinite;
+        }
+
+        .buy:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--brown); }
+        .buy:disabled { cursor: default; opacity: .75; }
+        .buy.max { background: #cfe8b0; }
+
+        @keyframes glow {
+            50% { background: #ffe680; }
+        }
+
+        .perks { font-size: 13px; }
+        .perks div { display: flex; justify-content: space-between; }
+
+        .foot {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            opacity: .85;
+            align-items: center;
+        }
+
+        .foot button {
+            font: inherit;
+            margin-left: auto;
+            border: 2px solid var(--brown);
+            border-radius: 8px;
+            background: transparent;
+            cursor: pointer;
+            color: var(--brown);
+        }
+
+        /* ---------- Modal ---------- */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(40, 28, 18, .55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 10;
+        }
+
+        .modal.hidden { display: none; }
+
+        .box {
+            background: var(--cream);
+            border: 4px solid var(--brown);
+            border-radius: 20px;
+            box-shadow: 0 7px 0 var(--brown);
+            max-width: 560px;
+            width: 100%;
+            max-height: 92vh;
+            overflow: auto;
+            padding: 18px 22px;
+            text-align: center;
+        }
+
+        .box h2 {
+            font-family: 'Luckiest Guy', cursive;
+            font-weight: 400;
+            font-size: 32px;
+            margin: 4px 0 8px;
+            color: var(--red);
+        }
+
+        .box p { margin: 6px 0; line-height: 1.4; }
+        .box ul { text-align: left; line-height: 1.5; padding-left: 22px; }
+
+        .big {
+            font: inherit;
+            font-weight: 700;
+            font-size: 20px;
+            margin-top: 12px;
+            padding: 8px 22px;
+            border: 3px solid var(--brown);
+            border-radius: 12px;
+            background: #ffd23f;
+            box-shadow: 0 4px 0 var(--brown);
+            cursor: pointer;
+            color: var(--brown);
+        }
+
+        .perkgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 10px 0;
+            text-align: left;
+        }
+
+        @media (max-width: 520px) { .perkgrid { grid-template-columns: 1fr; } }
+
+        .perk {
+            border: 2px solid var(--brown);
+            border-radius: 12px;
+            padding: 6px 10px;
+            background: #fff;
+            font-size: 13px;
+        }
+
+        .perk b { font-size: 15px; }
+
+        .perk button {
+            font: inherit;
+            font-weight: 700;
+            margin-top: 4px;
+            width: 100%;
+            border: 2px solid var(--brown);
+            border-radius: 8px;
+            background: #ffd23f;
+            cursor: pointer;
+            color: var(--brown);
+        }
+
+        .perk button:disabled { background: #ece4d2; cursor: default; }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header class="top">
+            <div class="logo">Gödselgården</div>
+            <div class="pill season" id="seasonLabel"></div>
+            <div class="pill tokens" id="tokBox"><span id="tok">0</span><span id="tokIcon"></span></div>
+        </header>
+
+        <div class="progress"><div class="bar" id="bar"></div><span id="barText"></span></div>
+
+        <main>
+            <section>
+                <div class="stage">
+                    <canvas id="c" width="960" height="600"></canvas>
+                    <div class="buffs" id="buffs"></div>
+                    <div class="toast" id="toast"></div>
+                </div>
+                <div class="hint" id="hint"></div>
+                <div class="foot">
+                    <span id="stats"></span>
+                    <button data-act="reset">Börja om</button>
+                </div>
+            </section>
+            <aside id="shop"></aside>
+        </main>
+    </div>
+
+    <div class="modal hidden" id="modal"><div class="box" id="modalBox"></div></div>
+
+    <script>
+    'use strict';
+
+    /* =====================================================================
+       KONFIGURATION — balanserad för ca 2 timmars aktivt spelande
+       ===================================================================== */
+    const W = 960, H = 600;
+    const PILE = { x: 118, y: 335 };
+    const SAVE_KEY = 'rfast-godselgarden-v1';
+    const BASE_SPEED = 32;     // px/s med spade och tofflor
+    const BASE_LOAD = 0.8;     // enheter/s vid skottning
+    const DUMP_TIME = 0.6;     // sekunder att tömma lasset
+    const OFFLINE_EFF = 0.5;   // gänget jobbar i halvfart när du är borta
+    const OFFLINE_MAX = 8 * 3600;
+
+    const SEASONS = [
+        { name: 'Lillgården', cols: 3, rows: 2, need: 35 },
+        { name: 'Ängsgården', cols: 4, rows: 2, need: 75 },
+        { name: 'Storgården', cols: 5, rows: 2, need: 220 },
+        { name: 'Herrgården', cols: 4, rows: 3, need: 900 },
+        { name: 'Kungsgården', cols: 5, rows: 3, need: 4000 },
+    ];
+    const STARS_FOR = [3, 4, 5, 6, 0];
+
+    const TOOLS = [
+        { name: 'Spade', cap: 1, spd: 1, cost: 0, desc: 'Din gamla trogna spade.' },
+        { name: 'Stor spade', cap: 2, spd: 1, cost: 8, desc: 'Dubbelt så mycket per vända.' },
+        { name: 'Gödselgrep', cap: 3, spd: 1, cost: 30, desc: 'Fem pinnar av ren effektivitet.' },
+        { name: 'Skottkärra', cap: 6, spd: 0.9, cost: 60, desc: 'Rymmer massor, men går lite trögt.' },
+        { name: 'Hästkärra', cap: 14, spd: 1.6, cost: 420, desc: 'Brunte drar lasset åt dig.' },
+        { name: 'Traktor med vagn', cap: 30, spd: 2.2, cost: 1500, desc: 'Nu börjar det likna något!' },
+        { name: 'Gödselspridare', cap: 60, spd: 2.6, cost: 3800, desc: 'Det ultimata gödselvapnet.' },
+    ];
+    const SPEEDS = [
+        { name: 'Gamla tofflor', m: 1, },
+        { name: 'Träskor', m: 1.3, desc: 'Klapper klapp, lite fortare.' },
+        { name: 'Gummistövlar', m: 1.65, desc: 'Halkar inte i leran längre.' },
+        { name: 'Löparskor', m: 2, desc: 'Lätta och snabba.' },
+        { name: 'Grusväg', m: 2.4, desc: 'En riktig väg ut till åkrarna.' },
+        { name: 'Asfaltväg', m: 2.9, desc: 'Slät som en spegel.' },
+        { name: 'Breda däck', m: 3.5, desc: 'Bättre grepp i gyttjan.' },
+        { name: 'Turbo', m: 4.2, desc: 'Fssssch!' },
+        { name: 'Nitro', m: 5, desc: 'Lite olagligt på landsvägen.' },
+        { name: 'Raketbränsle', m: 6, desc: 'Grannarna undrar vad som pågår.' },
+    ];
+    const LOADS = [
+        { name: 'Bara händerna', m: 1, },
+        { name: 'Arbetshandskar', m: 1.5, desc: 'Inga blåsor, mer fart.' },
+        { name: 'Skottarteknik', m: 2.2, desc: 'Lyft med benen, inte ryggen!' },
+        { name: 'Gymkort', m: 3.2, desc: 'Biceps som balar.' },
+        { name: 'Frontlastare', m: 5, desc: 'En hel skopa i taget.' },
+        { name: 'Hydraulik', m: 7.5, desc: 'Pssst, klonk, klart.' },
+        { name: 'Grävskopa', m: 11, desc: 'Gräver som en grävling på steroider.' },
+        { name: 'Gödselpump', m: 16, desc: 'Sörjan flyger in i vagnen.' },
+        { name: 'Lastrobot', m: 23, desc: 'Den klagar aldrig på lukten.' },
+        { name: 'Gödselkanon', m: 32, desc: 'Bom. Lastat.' },
+    ];
+    const HELPERS = [
+        { name: 'Dräng Nisse', shirt: '#2f6fb5' },
+        { name: 'Piga Greta', shirt: '#c23b6e' },
+        { name: 'Dräng Olle', shirt: '#e0a21b' },
+        { name: 'Piga Sigrid', shirt: '#6a3fb5' },
+        { name: 'Granne Bertil', shirt: '#2a8a6a' },
+        { name: 'Robot RX-9', shirt: '#8d99a6', robot: true },
+    ];
+    const speedCost = l => Math.round(4 * Math.pow(2.25, l));
+    const loadCost = l => Math.round(5 * Math.pow(2.35, l));
+    const helpCost = n => Math.round(60 * Math.pow(3, n));
+
+    const PERKS = [
+        { id: 'ben', name: 'Vana ben', desc: '+20 % fart per nivå', max: 5 },
+        { id: 'armar', name: 'Starka armar', desc: '+25 % lastning per nivå', max: 5 },
+        { id: 'rygg', name: 'Stark rygg', desc: '+20 % mer per vända (minst +1)', max: 5 },
+        { id: 'kapital', name: 'Sparpengar', desc: 'Börja varje säsong med extra tokens', max: 5 },
+        { id: 'drang', name: 'Trogen dräng', desc: 'Börja säsongen med en medhjälpare', max: 2 },
+        { id: 'tur', name: 'Fyrklöverfötter', desc: 'Fler och bättre fynd på gården', max: 5 },
+    ];
+    const perkCost = lvl => lvl + 1;
+
+    const COLLECTABLES = {
+        guld: { name: 'Gyllene spade', w: 30 },
+        klover: { name: 'Fyrklöver', emoji: '🍀', w: 20, buff: 'klover', text: 'Dubbel fart i 30 s!' },
+        mask: { name: 'Daggmask', emoji: '🪱', w: 20, buff: 'mask', text: 'Trippel lastning i 30 s!' },
+        hona: { name: 'Vilsen höna', emoji: '🐔', w: 15 },
+        stovel: { name: 'Gyllene stövel', emoji: '👢', w: 15, buff: 'stovel', text: 'Dubbla tokens i 30 s!' },
+    };
+    const BUFF_LABEL = { klover: '🍀 Dubbel fart', mask: '🪱 Trippel lastning', stovel: '👢 Dubbla tokens' };
+
+    const TIPS = [
+        'Tips: klicka på gödselstacken medan bonden skottar så går det fortare!',
+        'Tips: klicka på en åker för att prioritera den. Klicka igen för att ta bort.',
+        'Tips: håll utkik efter fynd på gården och klicka på dem!',
+        'Tips: medhjälpare jobbar även när du är borta, fast i lugnare takt.',
+        'Tips: åkrarna närmast stacken går fortast att gödsla.',
+    ];
+
+    /* =====================================================================
+       STATE
+       ===================================================================== */
+    const DEF = () => ({
+        v: 1, season: 0, tokens: 0, tool: 0, spd: 0, load: 0, help: 0,
+        got: [], prio: -1, buffs: {}, stars: 0,
+        perks: { ben: 0, armar: 0, rygg: 0, kapital: 0, drang: 0, tur: 0 },
+        won: false, finished: false, seasonTime: 0, playTime: 0,
+        clicks: 0, found: 0, earned: 0, seasonTimes: [], lastSave: Date.now(), intro: false,
+    });
+
+    let S = null;
+    try {
+        const d = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (d && d.v === 1) {
+            S = Object.assign(DEF(), d);
+            S.perks = Object.assign(DEF().perks, d.perks || {});
+        }
+    } catch (e) { /* trasig sparfil, börja om */ }
+    if (!S) S = DEF();
+
+    function save() {
+        S.lastSave = Date.now();
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { }
+    }
+
+    /* =====================================================================
+       HJÄLPFUNKTIONER
+       ===================================================================== */
+    const $ = id => document.getElementById(id);
+    const fmt = n => Math.floor(n).toLocaleString('sv-SE');
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    function fmtTime(sec) {
+        sec = Math.floor(sec);
+        const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+        if (h) return `${h} h ${String(m).padStart(2, '0')} min`;
+        if (m) return `${m} min ${String(s).padStart(2, '0')} s`;
+        return `${s} s`;
+    }
+
+    function rng(seed) {
+        return function () {
+            seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+            let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+            t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+            return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+    }
+
+    function lerpColor(a, b, t) {
+        const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+        const r = Math.round((pa >> 16) + ((pb >> 16) - (pa >> 16)) * t);
+        const g = Math.round((pa >> 8 & 255) + ((pb >> 8 & 255) - (pa >> 8 & 255)) * t);
+        const bl = Math.round((pa & 255) + ((pb & 255) - (pa & 255)) * t);
+        return `rgb(${r},${g},${bl})`;
+    }
+
+    const TOKEN_SVG = '<svg class="ti" viewBox="0 0 24 24" aria-label="tokens"><circle cx="12" cy="12" r="11" fill="#f3c623" stroke="#9a6b00" stroke-width="2"/><rect x="11" y="4" width="2" height="8" fill="#5b3a1a"/><rect x="9" y="4" width="6" height="2" rx="1" fill="#5b3a1a"/><path d="M8 11.5h8v3.5a4 4 0 0 1-8 0z" fill="#5b3a1a"/></svg>';
+
+    /* =====================================================================
+       HÄRLEDDA VÄRDEN
+       ===================================================================== */
+    const buffOn = k => (S.buffs[k] || 0) > 0;
+    function capacity() {
+        const t = TOOLS[S.tool].cap;
+        return Math.max(t + S.perks.rygg, Math.round(t * (1 + 0.2 * S.perks.rygg)));
+    }
+    function speed(noBuff) {
+        return BASE_SPEED * TOOLS[S.tool].spd * SPEEDS[S.spd].m * (1 + 0.2 * S.perks.ben) * (!noBuff && buffOn('klover') ? 2 : 1);
+    }
+    function loadRate(noBuff) {
+        return BASE_LOAD * LOADS[S.load].m * (1 + 0.25 * S.perks.armar) * (!noBuff && buffOn('mask') ? 3 : 1);
+    }
+    const tokMult = () => buffOn('stovel') ? 2 : 1;
+    const seasonTotal = s => SEASONS[s].cols * SEASONS[s].rows * SEASONS[s].need;
+    const startTokens = s => Math.round(S.perks.kapital * 0.04 * seasonTotal(s));
+
+    function nextCost(k) {
+        if (k === 'tool') return S.tool + 1 < TOOLS.length ? TOOLS[S.tool + 1].cost : null;
+        if (k === 'spd') return S.spd + 1 < SPEEDS.length ? speedCost(S.spd) : null;
+        if (k === 'load') return S.load + 1 < LOADS.length ? loadCost(S.load) : null;
+        if (k === 'help') return S.help < HELPERS.length ? helpCost(S.help) : null;
+        return null;
+    }
+
+    /* =====================================================================
+       VÄRLDEN: åkrar, arbetare, fynd
+       ===================================================================== */
+    let fields = [], fieldOrder = [], workers = [], items = [], floats = [], parts = [];
+    let itemTimer = 12, bgCanvas = null, clock = 0;
+
+    function buildFields() {
+        const { cols, rows, need } = SEASONS[S.season];
+        const x0 = 265, x1 = 945, y0 = 22, y1 = 588, gap = 16;
+        const fw = (x1 - x0 - gap * (cols - 1)) / cols;
+        const fh = (y1 - y0 - gap * (rows - 1)) / rows;
+        fields = [];
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+            const i = fields.length;
+            const x = x0 + c * (fw + gap), y = y0 + r * (fh + gap);
+            const R = rng(S.season * 1000 + i * 17 + 3);
+            const sprouts = [];
+            for (let yy = y + 14; yy < y + fh - 22; yy += 13)
+                for (let xx = x + 10; xx < x + fw - 10; xx += 11 + R() * 6)
+                    sprouts.push({ x: xx + R() * 4, y: yy + R() * 3, k: R() });
+            sprouts.sort((a, b) => a.k - b.k);
+            fields.push({
+                x, y, w: fw, h: fh, cx: x + fw / 2, cy: y + fh / 2, need,
+                got: Math.min(need, S.got[i] || 0), res: 0, sprouts,
+                d: Math.hypot(x + fw / 2 - PILE.x, y + fh / 2 - PILE.y),
+            });
+        }
+        fieldOrder = fields.map((f, i) => i).sort((a, b) => fields[a].d - fields[b].d);
+    }
+
+    function pilePoint(i) {
+        const a = -1.1 + (i % 7) * 0.37;
+        return { x: PILE.x + Math.cos(a) * 88, y: PILE.y + Math.sin(a) * 58 };
+    }
+
+    function makeWorker(i) {
+        const p = pilePoint(i);
+        return {
+            i, x: p.x + rand(-6, 6), y: p.y + rand(-6, 6), state: 'toPile', amt: 0, carry: 0, prog: 0,
+            target: -1, tx: 0, ty: 0, dumpT: 0, dir: 1, phase: Math.random() * 6, moving: false,
+            shirt: i === 0 ? '#c0392b' : HELPERS[i - 1].shirt, robot: i > 0 && HELPERS[i - 1].robot,
+        };
+    }
+
+    function buildWorkers() {
+        workers = [];
+        for (let i = 0; i <= S.help; i++) workers.push(makeWorker(i));
+    }
+
+    function pickField() {
+        const free = i => fields[i].need - fields[i].got - fields[i].res;
+        if (S.prio >= 0 && S.prio < fields.length && free(S.prio) > 0) return S.prio;
+        for (const i of fieldOrder) if (free(i) > 0) return i;
+        return -1;
+    }
+
+    function moveTo(w, x, y, dt) {
+        const dx = x - w.x, dy = y - w.y, d = Math.hypot(dx, dy);
+        const step = speed() * dt;
+        if (Math.abs(dx) > 1) w.dir = dx > 0 ? 1 : -1;
+        w.moving = true;
+        w.phase += dt * (8 + Math.min(10, speed() / 30));
+        if (step >= d) { w.x = x; w.y = y; return true; }
+        w.x += dx / d * step; w.y += dy / d * step;
+        return false;
+    }
+
+    function updateWorker(w, dt) {
+        w.moving = false;
+        if (w.state === 'toPile') {
+            const p = pilePoint(w.i);
+            if (moveTo(w, p.x, p.y, dt)) { w.state = 'load'; w.amt = 0; w.dir = -1; }
+        } else if (w.state === 'load') {
+            if (w.amt === 0) {
+                const f = pickField();
+                if (f < 0) return;
+                const F = fields[f];
+                w.amt = Math.min(capacity(), F.need - F.got - F.res);
+                F.res += w.amt;
+                w.target = f; w.prog = 0;
+                w.tx = F.x + 22 + Math.random() * (F.w - 44);
+                w.ty = F.y + 26 + Math.random() * (F.h - 48);
+            }
+            w.prog += loadRate() * dt;
+            if (Math.random() < dt * 4) spawnDirt(PILE.x + rand(-20, 20), PILE.y - rand(0, 20), 2);
+            if (w.prog >= w.amt) { w.carry = w.amt; w.prog = w.amt; w.state = 'toField'; }
+        } else if (w.state === 'toField') {
+            if (moveTo(w, w.tx, w.ty, dt)) { w.state = 'dump'; w.dumpT = DUMP_TIME; }
+        } else if (w.state === 'dump') {
+            w.dumpT -= dt;
+            if (Math.random() < dt * 25) spawnDirt(w.x - w.dir * 14, w.y + 4, 3);
+            if (w.dumpT <= 0) deliver(w);
+        }
+    }
+
+    function deliver(w) {
+        const F = fields[w.target];
+        F.got = Math.min(F.need, F.got + w.carry);
+        F.res = Math.max(0, F.res - w.amt);
+        S.got[w.target] = F.got;
+        const t = w.carry * tokMult();
+        S.tokens += t; S.earned += t;
+        floatText(w.x, w.y - 30, '+' + fmt(t), true);
+        if (F.got >= F.need) {
+            floatText(F.cx, F.cy, 'Åkern är klar!', false, '#fff7e6');
+            for (let i = 0; i < 25; i++) spawnSpark(F.cx + rand(-F.w / 3, F.w / 3), F.cy + rand(-F.h / 3, F.h / 3));
+            if (S.prio === w.target) S.prio = -1;
+        }
+        w.carry = 0; w.amt = 0; w.prog = 0; w.target = -1; w.state = 'toPile';
+        if (fields.every(f => f.got >= f.need)) seasonWon();
+    }
+
+    function pileLeft() {
+        let left = seasonTotal(S.season);
+        for (const f of fields) left -= f.got;
+        for (const w of workers) left -= (w.state === 'load' ? Math.min(w.prog, w.amt) : w.carry);
+        return Math.max(0, left);
+    }
+
+    /* ---------- fynd ---------- */
+    function spawnItem() {
+        const keys = Object.keys(COLLECTABLES);
+        let r = Math.random() * keys.reduce((a, k) => a + COLLECTABLES[k].w, 0), type = keys[0];
+        for (const k of keys) { r -= COLLECTABLES[k].w; if (r <= 0) { type = k; break; } }
+        let x, y, tries = 0;
+        do { x = rand(40, W - 40); y = rand(40, H - 40); tries++; }
+        while (tries < 30 && (Math.hypot(x - PILE.x, y - PILE.y) < 90 || (x < 210 && y < 150)));
+        items.push({ type, x, y, life: 20, born: clock, vx: rand(-25, 25), vy: rand(-25, 25) });
+    }
+
+    function collect(it) {
+        items.splice(items.indexOf(it), 1);
+        S.found++;
+        const C = COLLECTABLES[it.type];
+        const luck = 1 + 0.25 * S.perks.tur;
+        const base = (6 + seasonTotal(S.season) * 0.025) * luck;
+        if (it.type === 'guld' || it.type === 'hona') {
+            const t = Math.round(it.type === 'guld' ? base : base * 0.6) * tokMult();
+            S.tokens += t; S.earned += t;
+            floatText(it.x, it.y - 10, '+' + fmt(t), true);
+            toast(`${C.name}! +${fmt(t)} tokens`);
+        } else {
+            S.buffs[C.buff] = (S.buffs[C.buff] || 0) + 30;
+            floatText(it.x, it.y - 10, C.text, false, '#fff7e6');
+            toast(`${C.name}! ${C.text}`);
+        }
+        for (let i = 0; i < 14; i++) spawnSpark(it.x, it.y);
+        updateShop();
+    }
+
+    function updateItems(dt) {
+        itemTimer -= dt;
+        if (itemTimer <= 0 && !S.won) {
+            if (items.length < 3) spawnItem();
+            itemTimer = rand(22, 40) / (1 + 0.2 * S.perks.tur);
+        }
+        for (let i = items.length - 1; i >= 0; i--) {
+            const it = items[i];
+            it.life -= dt;
+            if (it.life <= 0) { items.splice(i, 1); continue; }
+            if (it.type === 'hona') {
+                if (Math.random() < dt * 0.8) { it.vx = rand(-40, 40); it.vy = rand(-40, 40); }
+                it.x = clamp(it.x + it.vx * dt, 30, W - 30);
+                it.y = clamp(it.y + it.vy * dt, 30, H - 30);
+            }
+            for (const w of workers) {
+                if (Math.hypot(w.x - it.x, w.y - it.y) < 22) { collect(it); break; }
+            }
+        }
+    }
+
+    /* ---------- effekter ---------- */
+    function floatText(x, y, text, token, color) {
+        floats.push({ x, y, text, token, color: color || '#fff7e6', life: 1.4 });
+    }
+    function spawnDirt(x, y, n) {
+        for (let i = 0; i < n; i++) parts.push({ x, y, vx: rand(-40, 40), vy: rand(-90, -30), g: 260, life: rand(.4, .8), c: Math.random() < .5 ? '#5a3b1f' : '#7a5230', s: rand(2, 4) });
+    }
+    function spawnSpark(x, y) {
+        parts.push({ x, y, vx: rand(-120, 120), vy: rand(-160, -20), g: 200, life: rand(.6, 1.2), c: ['#f3c623', '#ffffff', '#8bd34a', '#ff8a3d'][Math.floor(Math.random() * 4)], s: rand(2, 5) });
+    }
+    function confetti() {
+        for (let i = 0; i < 160; i++) parts.push({ x: rand(0, W), y: rand(-60, 0), vx: rand(-40, 40), vy: rand(40, 160), g: 40, life: rand(2, 4), c: ['#f3c623', '#c0392b', '#2f6fb5', '#5a9a2f', '#ffffff'][i % 5], s: rand(3, 6) });
+    }
+
+    let toastTimer = 0;
+    function toast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    /* =====================================================================
+       RITNING
+       ===================================================================== */
+    const cv = $('c'), ctx = cv.getContext('2d');
+    let scale = 1, dpr = 1;
+
+    function resize() {
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        const w = cv.clientWidth || W;
+        scale = w / W;
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(w * H / W * dpr);
+    }
+    window.addEventListener('resize', resize);
+
+    function rr(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+    }
+    function circle(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); }
+
+    function buildBackground() {
+        bgCanvas = document.createElement('canvas');
+        bgCanvas.width = W; bgCanvas.height = H;
+        const c = bgCanvas.getContext('2d');
+        const R = rng(42 + S.season);
+        c.fillStyle = '#7cbf4a'; c.fillRect(0, 0, W, H);
+        for (let i = 0; i < 1400; i++) {
+            c.fillStyle = R() < .5 ? 'rgba(60,120,30,.35)' : 'rgba(170,220,110,.35)';
+            c.fillRect(R() * W, R() * H, 2, 3 + R() * 3);
+        }
+        // gårdsplan
+        c.fillStyle = '#c8b07a';
+        c.beginPath(); c.ellipse(PILE.x + 10, PILE.y + 10, 115, 95, 0, 0, Math.PI * 2); c.fill();
+        // väg till åkrarna
+        c.fillStyle = 'rgba(200,176,122,.8)';
+        c.fillRect(200, PILE.y - 12, 70, 34);
+        // bondgård (falurött hus)
+        drawHouse(c, 22, 28);
+        // lada
+        drawBarn(c, 14, 470);
+        // träd
+        [[225, 40], [240, 560], [30, 200], [200, 440]].forEach(([x, y]) => drawTree(c, x, y));
+        // staket runt gården
+        c.strokeStyle = '#8a6a44'; c.lineWidth = 2;
+        for (let y = 175; y < 455; y += 22) { c.beginPath(); c.moveTo(8, y); c.lineTo(8, y + 14); c.stroke(); }
+        c.beginPath(); c.moveTo(8, 180); c.lineTo(8, 450); c.stroke();
+    }
+
+    function drawHouse(c, x, y) {
+        c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(x + 6, y + 96, 150, 10);
+        c.fillStyle = '#a8322d'; c.fillRect(x, y + 34, 150, 66);
+        c.fillStyle = '#3b2a1e';
+        c.beginPath(); c.moveTo(x - 10, y + 36); c.lineTo(x + 75, y - 6); c.lineTo(x + 160, y + 36); c.closePath(); c.fill();
+        c.fillStyle = '#fff';
+        c.fillRect(x, y + 34, 6, 66); c.fillRect(x + 144, y + 34, 6, 66);
+        [[x + 18, y + 50], [x + 104, y + 50]].forEach(([wx, wy]) => {
+            c.fillStyle = '#fff'; c.fillRect(wx - 3, wy - 3, 34, 28);
+            c.fillStyle = '#7ab8e0'; c.fillRect(wx, wy, 28, 22);
+            c.fillStyle = '#fff'; c.fillRect(wx + 13, wy, 2, 22); c.fillRect(wx, wy + 10, 28, 2);
+        });
+        c.fillStyle = '#5b3a1a'; c.fillRect(x + 64, y + 62, 22, 38);
+    }
+
+    function drawBarn(c, x, y) {
+        c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(x + 6, y + 108, 170, 10);
+        c.fillStyle = '#8f2a24'; c.fillRect(x, y + 30, 170, 80);
+        c.fillStyle = '#5b2a1e';
+        c.beginPath(); c.moveTo(x - 8, y + 32); c.lineTo(x + 40, y); c.lineTo(x + 130, y); c.lineTo(x + 178, y + 32); c.closePath(); c.fill();
+        c.strokeStyle = '#fff'; c.lineWidth = 4;
+        c.strokeRect(x + 60, y + 50, 50, 60);
+        c.beginPath(); c.moveTo(x + 60, y + 50); c.lineTo(x + 110, y + 110); c.moveTo(x + 110, y + 50); c.lineTo(x + 60, y + 110); c.stroke();
+    }
+
+    function drawTree(c, x, y) {
+        c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x + 4, y + 22, 22, 7, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#6b4423'; c.fillRect(x - 4, y, 8, 22);
+        c.fillStyle = '#3f7d2a'; circle(c, x, y - 6, 22); c.fill();
+        c.fillStyle = '#4f9a33'; circle(c, x - 7, y - 12, 13); c.fill();
+    }
+
+    function drawToken(c, x, y, r) {
+        c.save(); c.translate(x, y);
+        c.fillStyle = '#f3c623'; c.strokeStyle = '#9a6b00'; c.lineWidth = r * 0.18;
+        circle(c, 0, 0, r); c.fill(); c.stroke();
+        c.fillStyle = '#5b3a1a';
+        const u = r / 12;
+        c.fillRect(-1 * u, -8 * u, 2 * u, 8 * u);
+        c.fillRect(-3 * u, -8 * u, 6 * u, 2 * u);
+        c.beginPath(); c.moveTo(-4 * u, -0.5 * u); c.lineTo(4 * u, -0.5 * u); c.lineTo(4 * u, 3 * u);
+        c.arc(0, 3 * u, 4 * u, 0, Math.PI); c.closePath(); c.fill();
+        c.restore();
+    }
+
+    function drawField(f, i) {
+        const fr = f.got / f.need, done = fr >= 1;
+        ctx.fillStyle = 'rgba(0,0,0,.15)';
+        rr(ctx, f.x + 4, f.y + 5, f.w, f.h, 10); ctx.fill();
+        ctx.fillStyle = lerpColor('#c9a26b', '#4a2e17', fr);
+        rr(ctx, f.x, f.y, f.w, f.h, 10); ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 2;
+        for (let yy = f.y + 14; yy < f.y + f.h - 8; yy += 13) {
+            ctx.beginPath(); ctx.moveTo(f.x + 8, yy + 4); ctx.lineTo(f.x + f.w - 8, yy + 4); ctx.stroke();
+        }
+        const n = Math.floor(f.sprouts.length * fr);
+        for (let k = 0; k < n; k++) {
+            const s = f.sprouts[k];
+            if (done) {
+                const sw = Math.sin(clock * 2 + s.x * 0.05) * 2;
+                ctx.strokeStyle = '#8bc34a'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(s.x, s.y + 4); ctx.lineTo(s.x + sw, s.y - 6); ctx.stroke();
+                ctx.fillStyle = '#e7c64a'; ctx.beginPath(); ctx.ellipse(s.x + sw, s.y - 8, 2, 4, 0, 0, Math.PI * 2); ctx.fill();
+            } else {
+                ctx.fillStyle = '#6fbf3a';
+                ctx.beginPath(); ctx.ellipse(s.x - 2, s.y, 2.5, 1.5, -0.6, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(s.x + 2, s.y, 2.5, 1.5, 0.6, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+        ctx.lineWidth = 3; ctx.strokeStyle = done ? '#e7c64a' : '#6b4a2b';
+        rr(ctx, f.x, f.y, f.w, f.h, 10); ctx.stroke();
+        if (S.prio === i) {
+            ctx.save();
+            ctx.setLineDash([10, 7]); ctx.lineDashOffset = -clock * 30;
+            ctx.strokeStyle = '#ffe14d'; ctx.lineWidth = 4;
+            rr(ctx, f.x - 4, f.y - 4, f.w + 8, f.h + 8, 13); ctx.stroke();
+            ctx.restore();
+            drawLabel('⭐ Prioriterad', f.cx, f.y + 14, '#ffe14d');
+        }
+        drawLabel(done ? '✔ Klar' : `${fmt(f.got)} / ${fmt(f.need)}`, f.cx, f.y + f.h - 13, done ? '#e7f5c8' : '#fff7e6');
+    }
+
+    function drawLabel(text, x, y, bg) {
+        ctx.font = '700 13px Fredoka, Arial';
+        const w = ctx.measureText(text).width + 14;
+        ctx.fillStyle = bg; rr(ctx, x - w / 2, y - 10, w, 20, 9); ctx.fill();
+        ctx.strokeStyle = '#3b2a1e'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#3b2a1e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 1);
+    }
+
+    function drawPile() {
+        const total = seasonTotal(S.season), left = pileLeft();
+        const r = left > 0 ? 16 + 44 * Math.sqrt(left / total) : 0;
+        const x = PILE.x, y = PILE.y;
+        ctx.fillStyle = 'rgba(70,45,20,.35)';
+        ctx.beginPath(); ctx.ellipse(x, y + 8, 62, 22, 0, 0, Math.PI * 2); ctx.fill();
+        if (r > 0) {
+            const shades = ['#4a2e17', '#5e3b1e', '#734a26', '#87592e'];
+            for (let k = 0; k < 4; k++) {
+                const rk = r * (1 - k * 0.22);
+                ctx.fillStyle = shades[k];
+                ctx.beginPath(); ctx.ellipse(x - k * 2, y - k * r * 0.22, rk * 1.25, rk * 0.75, 0, Math.PI, 0); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(x - k * 2, y - k * r * 0.22, rk * 1.25, rk * 0.2, 0, 0, Math.PI); ctx.fill();
+            }
+            // straw bits
+            ctx.strokeStyle = '#d9b75a'; ctx.lineWidth = 1.5;
+            for (let k = 0; k < 8; k++) {
+                const a = k * 0.8, px = x + Math.cos(a * 3) * r * 0.8, py = y - Math.abs(Math.sin(a * 2)) * r * 0.5;
+                ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + 5, py - 2); ctx.stroke();
+            }
+            // ånga
+            ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3;
+            for (let k = 0; k < 2; k++) {
+                const t = (clock * 0.6 + k * 0.5) % 1;
+                ctx.beginPath();
+                ctx.moveTo(x - 10 + k * 18, y - r * 0.8 - t * 30);
+                ctx.quadraticCurveTo(x - 4 + k * 18 + Math.sin(clock * 3 + k) * 6, y - r * 0.8 - t * 30 - 10, x - 10 + k * 18, y - r * 0.8 - t * 30 - 20);
+                ctx.stroke();
+            }
+            // flugor
+            ctx.fillStyle = '#111';
+            for (let k = 0; k < 4; k++) {
+                const a = clock * (3 + k) + k * 1.7;
+                circle(ctx, x + Math.cos(a) * r * 0.9, y - r * 0.7 + Math.sin(a * 1.3) * 10, 1.6); ctx.fill();
+            }
+        }
+        drawLabel(`Gödselstack: ${fmt(left)} kvar`, x, y + 44, '#fff7e6');
+        const player = workers[0];
+        if (S.season === 0 && S.help === 0 && player && player.state === 'load' && player.amt > 0 && S.clicks < 25) {
+            const p = 1 + Math.sin(clock * 6) * 0.08;
+            ctx.save(); ctx.translate(x - 20, y - 88); ctx.scale(p, p);
+            drawLabel('Klicka här!', 0, 0, '#ffe14d');
+            ctx.restore();
+        }
+    }
+
+    function drawPerson(w, bob, sitting) {
+        const lp = w.moving ? Math.sin(w.phase) * 4 : 0;
+        ctx.lineCap = 'round';
+        if (!sitting) {
+            ctx.strokeStyle = '#3b2a1e'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(-3, 6); ctx.lineTo(-3 + lp, 16); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(3, 6); ctx.lineTo(3 - lp, 16); ctx.stroke();
+        }
+        if (w.robot) {
+            ctx.fillStyle = '#8d99a6'; rr(ctx, -7, -10 + bob, 14, 17, 3); ctx.fill();
+            ctx.fillStyle = '#b8c2cc'; rr(ctx, -6, -24 + bob, 12, 11, 2); ctx.fill();
+            ctx.fillStyle = Math.sin(clock * 6) > 0 ? '#3cf' : '#08a'; ctx.fillRect(-3, -21 + bob, 7, 3);
+            ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(0, -24 + bob); ctx.lineTo(0, -30 + bob); ctx.stroke();
+            ctx.fillStyle = '#e33'; circle(ctx, 0, -31 + bob, 2); ctx.fill();
+            return;
+        }
+        ctx.fillStyle = w.shirt; rr(ctx, -7, -10 + bob, 14, 17, 5); ctx.fill();
+        ctx.fillStyle = '#2b4f86'; ctx.fillRect(-6, 0 + bob, 12, 7); // overall
+        ctx.fillStyle = '#f1c27d'; circle(ctx, 0, -16 + bob, 6); ctx.fill();
+        if (w.i === 0) {
+            ctx.fillStyle = '#e8c25a';
+            ctx.beginPath(); ctx.ellipse(0, -20 + bob, 11, 3, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillRect(-5, -27 + bob, 10, 7);
+            ctx.fillStyle = '#c0392b'; ctx.fillRect(-5, -22 + bob, 10, 2);
+        } else {
+            ctx.fillStyle = w.shirt;
+            ctx.beginPath(); ctx.arc(0, -19 + bob, 6, Math.PI, 0); ctx.fill();
+            ctx.fillRect(2, -20 + bob, 8, 2);
+        }
+    }
+
+    function drawLoad(x, y, rx, ry) {
+        ctx.fillStyle = '#5a3b1f';
+        ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#7a5230';
+        ctx.beginPath(); ctx.ellipse(x - rx * 0.3, y - ry * 0.3, rx * 0.4, ry * 0.4, 0, Math.PI, 0); ctx.fill();
+    }
+
+    function drawWorker(w) {
+        const tool = S.tool;
+        const full = w.carry > 0 || (w.state === 'load' && w.prog > 0);
+        const fillFrac = w.state === 'load' && w.amt > 0 ? Math.min(1, w.prog / w.amt) : (w.carry > 0 ? 1 : 0);
+        const bob = w.moving ? Math.abs(Math.sin(w.phase)) * -2 : 0;
+        ctx.save();
+        ctx.translate(w.x, w.y);
+        ctx.fillStyle = 'rgba(0,0,0,.2)';
+        ctx.beginPath(); ctx.ellipse(0, 17, tool >= 5 ? 40 : tool === 4 ? 34 : 14, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.scale(w.dir, 1);
+
+        if (tool <= 2) {
+            drawPerson(w, bob, false);
+            // spade/grep framför
+            ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 3;
+            const lift = w.state === 'load' ? Math.sin(clock * 10) * 4 : 0;
+            ctx.beginPath(); ctx.moveTo(2, -6 + bob); ctx.lineTo(18, 2 + bob + lift); ctx.stroke();
+            ctx.fillStyle = '#9aa4ad';
+            const bw = 5 + tool * 2;
+            if (tool === 2) {
+                ctx.strokeStyle = '#9aa4ad'; ctx.lineWidth = 1.5;
+                for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(18, 2 + bob + lift + k * 1.6); ctx.lineTo(27, 2 + bob + lift + k * 2.4); ctx.stroke(); }
+            } else {
+                rr(ctx, 17, -2 + bob + lift, bw + 4, bw, 2); ctx.fill();
+            }
+            if (full) drawLoad(22 + tool, 0 + bob + lift, 4 + tool * 2.2, (3 + tool * 1.6) * Math.max(.4, fillFrac));
+        } else if (tool === 3) {
+            drawPerson(w, bob, false);
+            ctx.strokeStyle = '#6b4423'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(4, -2 + bob); ctx.lineTo(16, 2); ctx.stroke();
+            ctx.fillStyle = '#2f7d3a';
+            ctx.beginPath(); ctx.moveTo(12, -4); ctx.lineTo(38, -8); ctx.lineTo(34, 8); ctx.lineTo(16, 8); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#222'; circle(ctx, 30, 12, 5); ctx.fill();
+            ctx.fillStyle = '#999'; circle(ctx, 30, 12, 2); ctx.fill();
+            if (full) drawLoad(25, -5, 12, 8 * Math.max(.4, fillFrac));
+        } else if (tool === 4) {
+            // häst
+            const lp = w.moving ? Math.sin(w.phase) * 5 : 0;
+            ctx.strokeStyle = '#5b3a1a'; ctx.lineWidth = 3.5;
+            [[28, lp], [34, -lp], [46, -lp], [52, lp]].forEach(([lx, o]) => { ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx + o, 15); ctx.stroke(); });
+            ctx.fillStyle = '#8b5a2b';
+            ctx.beginPath(); ctx.ellipse(40, -2, 17, 8, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(52, -6); ctx.lineTo(60, -20); ctx.lineTo(66, -16); ctx.lineTo(58, -2); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(66, -17, 6, 3.5, 0.4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#3b2a1e'; ctx.fillRect(54, -22, 4, 10);
+            ctx.strokeStyle = '#3b2a1e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(24, -4); ctx.quadraticCurveTo(18, -12 + Math.sin(clock * 5) * 3, 22, 0); ctx.stroke();
+            ctx.strokeStyle = '#6b4423'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(26, -2); ctx.stroke();
+            // kärra
+            ctx.fillStyle = '#a07040'; ctx.fillRect(-26, -6, 38, 14);
+            ctx.strokeStyle = '#6b4423'; ctx.strokeRect(-26, -6, 38, 14);
+            if (full) drawLoad(-8, -6, 17, 10 * Math.max(.4, fillFrac));
+            ctx.fillStyle = '#3b2a1e'; circle(ctx, -8, 11, 7); ctx.fill();
+            ctx.fillStyle = '#a07040'; circle(ctx, -8, 11, 2.5); ctx.fill();
+            ctx.save(); ctx.translate(6, -10); ctx.scale(.85, .85); drawPerson(w, 0, true); ctx.restore();
+        } else {
+            const green = tool === 6;
+            // vagn / spridare bakom
+            ctx.fillStyle = green ? '#e0b028' : '#7a7f86';
+            ctx.fillRect(-58, -8, 38, 16);
+            ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.strokeRect(-58, -8, 38, 16);
+            if (full) drawLoad(-39, -8, 18, 11 * Math.max(.4, fillFrac));
+            if (green) {
+                ctx.fillStyle = '#555';
+                for (let k = 0; k < 2; k++) {
+                    ctx.save(); ctx.translate(-62, -2 + k * 8); ctx.rotate(clock * (w.state === 'dump' ? 20 : 3));
+                    ctx.fillRect(-4, -1, 8, 2); ctx.fillRect(-1, -4, 2, 8); ctx.restore();
+                }
+            }
+            ctx.fillStyle = '#222'; circle(ctx, -39, 12, 6); ctx.fill();
+            ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-20, 4); ctx.lineTo(-12, 4); ctx.stroke();
+            // traktor
+            const body = green ? '#2e8b3a' : '#c0392b';
+            ctx.fillStyle = body; rr(ctx, -12, -6, 36, 15, 3); ctx.fill();
+            ctx.fillStyle = body; ctx.fillRect(-10, -26, 18, 20);
+            ctx.fillStyle = '#bfe3f5'; ctx.fillRect(-7, -23, 12, 9);
+            ctx.save(); ctx.translate(-1, -6); ctx.scale(.6, .6); drawPerson(w, 0, true); ctx.restore();
+            ctx.fillStyle = '#444'; ctx.fillRect(14, -16, 3, 10);
+            if (w.moving && Math.random() < .3) parts.push({ x: w.x + w.dir * 15, y: w.y - 18, vx: rand(-10, 10), vy: -30, g: -10, life: .6, c: 'rgba(90,90,90,.5)', s: 4 });
+            ctx.fillStyle = '#1b1b1b'; circle(ctx, -3, 8, 11); ctx.fill();
+            ctx.fillStyle = green ? '#f3c623' : '#e6e6e6'; circle(ctx, -3, 8, 4); ctx.fill();
+            ctx.fillStyle = '#1b1b1b'; circle(ctx, 18, 11, 6); ctx.fill();
+            ctx.fillStyle = green ? '#f3c623' : '#e6e6e6'; circle(ctx, 18, 11, 2.5); ctx.fill();
+        }
+        ctx.restore();
+        if (w.i > 0 && scale > 0.6) {
+            ctx.font = '600 10px Fredoka, Arial'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(59,42,30,.8)';
+            ctx.fillText(HELPERS[w.i - 1].name, w.x, w.y + 30);
+        }
+    }
+
+    function drawItem(it) {
+        const fade = it.life < 4 ? (Math.sin(clock * 12) > 0 ? 1 : .35) : 1;
+        const bob = Math.sin(clock * 4 + it.born) * 3;
+        ctx.save(); ctx.globalAlpha = fade;
+        ctx.fillStyle = 'rgba(255,240,150,.45)';
+        circle(ctx, it.x, it.y + bob, 20 + Math.sin(clock * 5) * 3); ctx.fill();
+        if (it.type === 'guld') drawToken(ctx, it.x, it.y + bob, 14);
+        else {
+            ctx.font = '26px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.save(); ctx.translate(it.x, it.y + bob);
+            if (it.type === 'hona' && it.vx > 0) ctx.scale(-1, 1);
+            ctx.fillText(COLLECTABLES[it.type].emoji, 0, 0);
+            ctx.restore();
+        }
+        ctx.restore();
+    }
+
+    function render() {
+        ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+        if (bgCanvas) ctx.drawImage(bgCanvas, 0, 0);
+        fields.forEach(drawField);
+        drawPile();
+        items.forEach(drawItem);
+        [...workers].sort((a, b) => a.y - b.y).forEach(drawWorker);
+        for (const p of parts) {
+            ctx.fillStyle = p.c; ctx.globalAlpha = Math.min(1, p.life * 2);
+            ctx.fillRect(p.x, p.y, p.s, p.s);
+        }
+        ctx.globalAlpha = 1;
+        for (const f of floats) {
+            ctx.globalAlpha = Math.min(1, f.life);
+            ctx.font = '700 18px Fredoka, Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.lineWidth = 4; ctx.strokeStyle = '#3b2a1e';
+            const tw = ctx.measureText(f.text).width;
+            const x = f.token ? f.x - 10 : f.x;
+            ctx.strokeText(f.text, x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, x, f.y);
+            if (f.token) drawToken(ctx, x + tw / 2 + 12, f.y, 9);
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    /* =====================================================================
+       INPUT
+       ===================================================================== */
+    cv.addEventListener('pointerdown', e => {
+        const r = cv.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+        for (const it of items) if (Math.hypot(it.x - x, it.y - y) < 30) { collect(it); return; }
+        if (Math.hypot(x - PILE.x, (y - PILE.y) * 1.3) < 75) { shovelClick(); return; }
+        const fi = fields.findIndex(f => x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h);
+        if (fi >= 0 && !S.won) {
+            if (fields[fi].got >= fields[fi].need) { toast('Den åkern är redan klar!'); return; }
+            S.prio = S.prio === fi ? -1 : fi;
+            toast(S.prio >= 0 ? 'Åkern prioriteras!' : 'Prioritering borttagen');
+        }
+    });
+
+    function shovelClick() {
+        if (S.won) return;
+        const loaders = workers.filter(w => w.state === 'load' && w.amt > 0 && w.prog < w.amt);
+        const w = loaders.find(l => l.i === 0) || loaders[0];
+        S.clicks++;
+        spawnDirt(PILE.x + rand(-25, 25), PILE.y - rand(5, 25), 6);
+        if (!w) return;
+        w.prog += Math.max(0.5, loadRate() * 0.35);
+        floatText(PILE.x + rand(-20, 20), PILE.y - 50, 'Skyffel!', false, '#ffe14d');
+    }
+
+    document.addEventListener('click', e => {
+        const b = e.target.closest('[data-buy],[data-perk],[data-act]');
+        if (!b) return;
+        if (b.dataset.buy) buy(b.dataset.buy);
+        else if (b.dataset.perk) buyPerk(b.dataset.perk);
+        else act(b.dataset.act);
+    });
+
+    function buy(k) {
+        const c = nextCost(k);
+        if (c == null || S.tokens < c || S.won) return;
+        S.tokens -= c;
+        let msg = '';
+        if (k === 'tool') { S.tool++; msg = `Ny utrustning: ${TOOLS[S.tool].name}!`; }
+        if (k === 'spd') { S.spd++; msg = `Snabbare: ${SPEEDS[S.spd].name}!`; }
+        if (k === 'load') { S.load++; msg = `Bättre lastning: ${LOADS[S.load].name}!`; }
+        if (k === 'help') { S.help++; workers.push(makeWorker(S.help)); msg = `${HELPERS[S.help - 1].name} har anställts!`; }
+        toast(msg);
+        for (let i = 0; i < 20; i++) spawnSpark(PILE.x, PILE.y - 30);
+        renderShop(); save();
+    }
+
+    function buyPerk(id) {
+        const P = PERKS.find(p => p.id === id), lvl = S.perks[id];
+        if (lvl >= P.max || S.stars < perkCost(lvl)) return;
+        S.stars -= perkCost(lvl); S.perks[id]++;
+        save(); showWinModal(); renderShop();
+    }
+
+    function act(a) {
+        if (a === 'start') { S.intro = true; save(); hideModal(); }
+        else if (a === 'next') { startSeason(S.season + 1); hideModal(); }
+        else if (a === 'close') hideModal();
+        else if (a === 'restart') { localStorage.removeItem(SAVE_KEY); S = DEF(); S.intro = true; startSeason(0, true); hideModal(); }
+        else if (a === 'reset') {
+            if (confirm('Vill du verkligen börja om från början? Allt sparat försvinner.')) act('restart');
+        }
+    }
+
+    /* =====================================================================
+       SÄSONGER & VINST
+       ===================================================================== */
+    function startSeason(n, fresh) {
+        S.season = n;
+        S.tool = 0; S.spd = 0; S.load = 0;
+        S.help = S.perks.drang;
+        S.tokens = startTokens(n);
+        S.got = []; S.prio = -1; S.buffs = {};
+        S.won = false; S.seasonTime = 0;
+        items = []; floats = []; parts = []; itemTimer = 12;
+        buildFields(); buildWorkers(); buildBackground(); renderShop();
+        if (!fresh) toast(`Välkommen till ${SEASONS[n].name}!`);
+        save();
+    }
+
+    function seasonWon() {
+        if (S.won) return;
+        S.won = true;
+        S.seasonTimes[S.season] = S.seasonTime;
+        S.stars += STARS_FOR[S.season];
+        if (S.season === SEASONS.length - 1) S.finished = true;
+        confetti();
+        renderShop(); save();
+        setTimeout(showWinModal, 1400);
+    }
+
+    function perkHTML() {
+        return `<div class="perkgrid">${PERKS.map(p => {
+            const lvl = S.perks[p.id], c = perkCost(lvl), max = lvl >= p.max;
+            return `<div class="perk"><b>${p.name}</b> · nivå ${lvl}/${p.max}<br>${p.desc}
+                <button data-perk="${p.id}" ${max || S.stars < c ? 'disabled' : ''}>${max ? 'MAX' : `Köp för ${c} ⭐`}</button></div>`;
+        }).join('')}</div>`;
+    }
+
+    function showWinModal() {
+        if (!S.won) return;
+        const sz = SEASONS[S.season];
+        if (S.finished) {
+            const total = S.seasonTimes.reduce((a, b) => a + (b || 0), 0);
+            showModal(`<h2>👑 Rikets Gödselkung!</h2>
+                <p>Alla fem gårdar är gödslade. Grödorna kommer att växa som aldrig förr!</p>
+                <p><b>Total säsongstid:</b> ${fmtTime(total)}<br>
+                <b>Tokens intjänade:</b> ${fmt(S.earned)}<br>
+                <b>Klick på stacken:</b> ${fmt(S.clicks)} · <b>Fynd:</b> ${fmt(S.found)}</p>
+                <p>${S.seasonTimes.map((t, i) => `${SEASONS[i].name}: ${fmtTime(t || 0)}`).join('<br>')}</p>
+                <button class="big" data-act="restart">Spela igen från början</button>`);
+            return;
+        }
+        const next = SEASONS[S.season + 1];
+        showModal(`<h2>🎉 ${sz.name} är gödslad!</h2>
+            <p>Alla ${sz.cols * sz.rows} åkrar har fått gödsel på ${fmtTime(S.seasonTimes[S.season] || S.seasonTime)}.</p>
+            <p>Du fick <b>${STARS_FOR[S.season]} ⭐ kompoststjärnor</b>. Du har nu <b>${S.stars} ⭐</b> att spendera på permanenta förmåner:</p>
+            ${perkHTML()}
+            <p><small>Nästa säsong nollställs redskap, uppgraderingar och tokens. Förmånerna finns kvar för alltid.</small></p>
+            <button class="big" data-act="next">Starta säsong ${S.season + 2}: ${next.name} →</button>`);
+    }
+
+    function showModal(html) { $('modalBox').innerHTML = html; $('modal').classList.remove('hidden'); }
+    function hideModal() { $('modal').classList.add('hidden'); }
+
+    /* =====================================================================
+       OFFLINE-FRAMSTEG
+       ===================================================================== */
+    function applyOffline(sec) {
+        if (S.won || sec < 20) return null;
+        sec = Math.min(sec, OFFLINE_MAX);
+        let budget = sec * OFFLINE_EFF * (1 + S.help);
+        const v = speed(true), lr = loadRate(true), cap = capacity();
+        let delivered = 0;
+        outer: for (const i of fieldOrder) {
+            const f = fields[i];
+            while (f.got + f.res < f.need) {
+                const amt = Math.min(cap, f.need - f.got - f.res);
+                const trip = 2 * f.d / v + amt / lr + DUMP_TIME;
+                if (budget < trip) break outer;
+                budget -= trip; f.got += amt; delivered += amt;
+                S.got[i] = f.got;
+            }
+        }
+        if (!delivered) return null;
+        S.tokens += delivered; S.earned += delivered;
+        return { sec, delivered };
+    }
+
+    function welcomeBack(sec) {
+        const r = applyOffline(sec);
+        if (!r) return;
+        renderShop();
+        const msg = `Medan du var borta i ${fmtTime(r.sec)} skottade gänget ${fmt(r.delivered)} gödsel och tjänade ${fmt(r.delivered)} tokens.`;
+        if (fields.every(f => f.got >= f.need)) { seasonWon(); return; }
+        if (!$('modal').classList.contains('hidden')) { toast(msg); return; }
+        showModal(`<h2>Välkommen tillbaka!</h2><p>${msg}</p><button class="big" data-act="close">Fortsätt skotta</button>`);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) save();
+        else {
+            const gap = (Date.now() - S.lastSave) / 1000;
+            welcomeBack(gap);
+            lastFrame = performance.now();
+        }
+    });
+    window.addEventListener('beforeunload', save);
+
+    /* =====================================================================
+       UI: butik och HUD
+       ===================================================================== */
+    function renderShop() {
+        const tool = TOOLS[S.tool], nt = TOOLS[S.tool + 1];
+        const ns = SPEEDS[S.spd + 1], nl = LOADS[S.load + 1], nh = HELPERS[S.help];
+        const cards = [
+            {
+                k: 'tool', icon: TOKEN_SVG, title: 'Redskap', lvl: S.tool + 1, max: TOOLS.length,
+                cur: `${tool.name} · ${capacity()} per vända`,
+                next: nt && `<b>${nt.name}</b>: ${nt.desc} (${nt.cap} per vända)`,
+            },
+            {
+                k: 'spd', icon: '👟', title: 'Fart', lvl: S.spd + 1, max: SPEEDS.length,
+                cur: `${SPEEDS[S.spd].name} · ${(speed(true) / BASE_SPEED).toFixed(1).replace('.', ',')}× grundfart`,
+                next: ns && `<b>${ns.name}</b>: ${ns.desc} (×${ns.m} fart)`,
+            },
+            {
+                k: 'load', icon: '💪', title: 'Lastning', lvl: S.load + 1, max: LOADS.length,
+                cur: `${LOADS[S.load].name} · ${loadRate(true).toFixed(1)} per sekund`,
+                next: nl && `<b>${nl.name}</b>: ${nl.desc} (×${nl.m} lastning)`,
+            },
+            {
+                k: 'help', icon: '🧑‍🌾', title: 'Medhjälpare', lvl: S.help, max: HELPERS.length,
+                cur: S.help ? `${S.help} anställd${S.help > 1 ? 'a' : ''}, använder dina redskap` : 'Ingen anställd ännu',
+                next: nh && `<b>${nh.name}</b> ${nh.robot ? 'jobbar dygnet runt utan fika.' : 'kör samma vända som du, helt själv.'}`,
+            },
+        ];
+        let html = cards.map(c => {
+            const cost = nextCost(c.k);
+            return `<div class="card">
+                <h3><span>${c.icon}</span>${c.title}<span class="lvl">Nivå ${c.lvl}/${c.max}</span></h3>
+                <div class="cur">Nu: ${c.cur}</div>
+                ${c.next ? `<div class="next">Nästa: ${c.next}</div>` : '<div class="next">Allt är uppgraderat!</div>'}
+                ${cost == null ? '<button class="buy max" disabled>MAX</button>'
+                    : `<button class="buy" data-buy="${c.k}" data-cost="${cost}">Köp ${fmt(cost)} ${TOKEN_SVG}</button>`}
+            </div>`;
+        }).join('');
+        const anyPerk = PERKS.some(p => S.perks[p.id] > 0);
+        html += `<div class="card"><h3>⭐ Kompoststjärnor<span class="lvl">${S.stars} ⭐ att spendera</span></h3>
+            <div class="perks">${anyPerk ? PERKS.filter(p => S.perks[p.id]).map(p => `<div><span>${p.name}</span><span>nivå ${S.perks[p.id]}</span></div>`).join('')
+                : 'Vinn en säsong för att få stjärnor till permanenta förmåner.'}</div></div>`;
+        $('shop').innerHTML = html;
+        updateShop();
+    }
+
+    function updateShop() {
+        document.querySelectorAll('[data-buy]').forEach(b => {
+            const c = +b.dataset.cost;
+            const ok = S.tokens >= c && !S.won;
+            b.disabled = !ok;
+            b.classList.toggle('ok', ok);
+            b.style.setProperty('--p', clamp(S.tokens / c, 0, 1).toFixed(3));
+        });
+    }
+
+    let lastHud = '', lastBuffs = '', tipIdx = 0, tipTimer = 0, statTimer = 0;
+    function updateHud(dt) {
+        const total = seasonTotal(S.season);
+        const got = fields.reduce((a, f) => a + f.got, 0);
+        const pct = got / total * 100;
+        const key = `${Math.floor(S.tokens)}|${got}|${S.season}`;
+        if (key !== lastHud) {
+            lastHud = key;
+            $('tok').textContent = fmt(S.tokens);
+            $('bar').style.width = pct.toFixed(2) + '%';
+            $('barText').textContent = `${pct.toFixed(1).replace('.', ',')} % av åkrarna gödslade (${fmt(got)} / ${fmt(total)})`;
+            $('seasonLabel').innerHTML = `Säsong ${S.season + 1}/${SEASONS.length} · ${SEASONS[S.season].name} <small>· ${fields.length} åkrar</small>`;
+            updateShop();
+        }
+        const bh = Object.keys(BUFF_LABEL).filter(buffOn)
+            .map(k => `<div class="buff">${BUFF_LABEL[k]} ${Math.ceil(S.buffs[k])} s</div>`).join('');
+        if (bh !== lastBuffs) { lastBuffs = bh; $('buffs').innerHTML = bh; }
+        tipTimer -= dt;
+        if (tipTimer <= 0) {
+            tipTimer = 14;
+            $('hint').textContent = S.won ? 'Alla åkrar är gödslade!' : TIPS[tipIdx++ % TIPS.length];
+        }
+        statTimer -= dt;
+        if (statTimer <= 0) {
+            statTimer = 1;
+            $('stats').textContent = `Säsongstid ${fmtTime(S.seasonTime)} · Total speltid ${fmtTime(S.playTime)} · Fynd ${S.found}`;
+        }
+    }
+
+    /* =====================================================================
+       HUVUDLOOP
+       ===================================================================== */
+    let lastFrame = performance.now(), saveTimer = 0;
+    function frame(now) {
+        const dt = Math.min(0.1, (now - lastFrame) / 1000);
+        lastFrame = now;
+        clock += dt;
+        S.playTime += dt;
+        if (!S.won) {
+            S.seasonTime += dt;
+            for (const k in S.buffs) S.buffs[k] = Math.max(0, S.buffs[k] - dt);
+            for (const w of workers) updateWorker(w, dt);
+        }
+        updateItems(dt);
+        for (let i = parts.length - 1; i >= 0; i--) {
+            const p = parts[i];
+            p.life -= dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+            if (p.life <= 0) parts.splice(i, 1);
+        }
+        for (let i = floats.length - 1; i >= 0; i--) {
+            floats[i].life -= dt; floats[i].y -= 30 * dt;
+            if (floats[i].life <= 0) floats.splice(i, 1);
+        }
+        saveTimer += dt;
+        if (saveTimer > 5) { saveTimer = 0; save(); }
+        updateHud(dt);
+        render();
+        requestAnimationFrame(frame);
+    }
+
+    /* =====================================================================
+       START
+       ===================================================================== */
+    $('tokIcon').innerHTML = TOKEN_SVG;
+    resize();
+    buildFields(); buildWorkers(); buildBackground(); renderShop();
+    if (!S.intro) {
+        showModal(`<h2>Välkommen till Gödselgården!</h2>
+            <p>Gödselstacken är full och åkrarna är törstiga. Gödslet räcker <b>precis</b> till alla åkrar, så inget får gå till spillo.</p>
+            <ul>
+                <li>Bonden skottar och bär gödsel till åkrarna helt själv. <b>Klicka på stacken</b> för att skotta fortare.</li>
+                <li>Varje leverans ger <b>tokens</b> ${TOKEN_SVG} som du köper bättre redskap, fart, lastning och medhjälpare för.</li>
+                <li>Klicka på <b>fynd</b> som dyker upp på gården för bonusar.</li>
+                <li>Klicka på en <b>åker</b> för att prioritera den.</li>
+                <li>Gödsla alla åkrar för att vinna säsongen. Klara alla <b>fem gårdar</b> för att bli Rikets Gödselkung!</li>
+            </ul>
+            <p>Spelet sparas automatiskt, och dina medhjälpare jobbar vidare när du är borta.</p>
+            <button class="big" data-act="start">Börja skotta!</button>`);
+    } else if (S.won) {
+        showWinModal();
+    } else {
+        welcomeBack((Date.now() - S.lastSave) / 1000);
+    }
+    requestAnimationFrame(t => { lastFrame = t; frame(t); });
+    </script>
+</body>
+
+</html>
