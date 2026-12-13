@@ -503,6 +503,11 @@
             max-height: calc(100vh - 16px); overflow-y: auto; padding: 10px 14px;
         }
         .touchmode .dialog .face { width: 56px; height: 56px; align-self: start; }
+        .dialog.closet { grid-template-columns: 150px 1fr; }
+        .dialog.closet .face { width: 150px; height: 196px; border-radius: 14px; align-self: start; background: #cfe9ff; }
+        .dialog.closet .face canvas { width: 100%; height: 100%; display: block; }
+        .touchmode .dialog.closet { grid-template-columns: 100px 1fr; }
+        .touchmode .dialog.closet .face { width: 100px; height: 131px; }
         .touchmode .dialog .menu { gap: 8px; }
         .touchmode .dialog .opt { font-size: 15px; padding: 9px 10px; min-height: 44px; }
         .touchmode .dialog .opt:active { background: #ffd400; }
@@ -4414,6 +4419,7 @@
         const SPEAKERS = { evelina: ['Evelina', 'evelina', '#2bb3a3'], leah: ['Leah', 'leah', '#ff5fa2'], garage: ['Verkstaden 🔧 – mekaniker Filip', 'filip', '#ff7a1a'], rickard: ['Rickard 🪗', 'rickard', '#4f86d9'], filip: ['Filip 🎵', 'filip', '#ff7a1a'] };
         function openDialog(lines, cb, options, speaker) {
             dialog = { lines, i: 0, cb, options: options || null };
+            elDlg.classList.remove('closet');
             const sp = SPEAKERS[speaker || 'evelina'];
             elDlgWho.textContent = sp[0]; elDlgWho.style.color = sp[2];
             elDlgFace.innerHTML = PORTRAITS[sp[1]];
@@ -4431,6 +4437,13 @@
             elDlgNext.textContent = touchMode ? (opts ? 'Tryck på ett val ☝️ · ✕ stänger' : 'Tryck för att fortsätta ▶')
                 : opts ? 'Tryck 1–' + opts.length + ' för att välja · E = stäng' : 'E / Space ▶';
         }
+        // the closet mirror: hovering a hat or glasses tries it on
+        elDlgMenu.addEventListener('mouseover', e => {
+            if (!dialog || !dialog.options || !elDlg.classList.contains('closet')) return;
+            const o = e.target.closest('.opt'), opt = o && dialog.options[+o.dataset.i - 1];
+            closetPreview(opt && opt.tryOn);
+        });
+        elDlgMenu.addEventListener('mouseleave', () => { if (dialog && elDlg.classList.contains('closet')) closetPreview(); });
         elDlgMenu.addEventListener('click', e => {
             const o = e.target.closest('.opt');
             if (o) chooseOption(+o.dataset.i);
@@ -4447,6 +4460,7 @@
         function closeDialog() {
             dialog = null;
             elDlg.classList.add('hidden');
+            elDlg.classList.remove('closet');
             elDlgMenu.innerHTML = '';
         }
         function chooseOption(n) {
@@ -4786,13 +4800,15 @@
             { name: 'Svart/guld', body: '#262626', trim: '#ffcc33', need: 11 },
             { name: 'Guld ✨', body: '#f2c230', trim: '#fff6c9', need: 0, gold: true },
         ];
-        const garage = { lv: { motor: 0, accel: 0, tank: 0, grip: 0, jump: 0 }, paint: 0, vlv: { motor: 0, exhaust: 0, box: 0, siren: 0 }, dlv: { turbo: 0, bucket: 0, horn: 0, gold: 0 }, gifts: {}, clothes: {}, wear: 'black', shades: false, shadesOn: false };
+        const garage = { lv: { motor: 0, accel: 0, tank: 0, grip: 0, jump: 0 }, paint: 0, vlv: { motor: 0, exhaust: 0, box: 0, siren: 0 }, dlv: { turbo: 0, bucket: 0, horn: 0, gold: 0 }, gifts: {}, clothes: {}, wear: 'black', shades: false, shadesOn: false, sport: false, sportOn: false };
+        const eyeWear = () => garage.sportOn ? 'sport' : garage.shadesOn ? 'sun' : null;
+        const SPORT_COST = 50;
         let gripMul = 1, jumpBoost = 0;
         const GARAGE_ZONE = R(300, 44, 462, 94);
         const questsDone = () => REGULAR().filter(id => Q[id].state === 'done' || Q[id].replay).length;
         const boltsSpent = () => UPGRADES.reduce((n, u) => n + garage.lv[u.id], 0) + (garage.volvo ? 10 : 0) + (garage.digger ? 20 : 0)
             + CAR_UPGRADES.reduce((n, u) => n + garage.vlv[u.id] * u.cost, 0) + DIG_UPGRADES.reduce((n, u) => n + garage.dlv[u.id] * u.cost, 0) + GIFTS.reduce((n, g) => n + (garage.gifts[g.id] ? g.cost : 0), 0)
-            + CLOTHES.reduce((n, k) => n + (garage.clothes[k.id] ? k.cost : 0), 0) + (garage.shades ? 2 : 0);
+            + CLOTHES.reduce((n, k) => n + (garage.clothes[k.id] ? k.cost : 0), 0) + (garage.shades ? 2 : 0) + (garage.sport ? SPORT_COST : 0);
         // Volvo upgrades (2 🔩 per star) and presents for the family (5 🔩 each)
         const CAR_UPGRADES = [
             { id: 'motor', icon: '🔥', name: 'V8-motor', desc: 'högre toppfart', max: 3, cost: 2 },
@@ -4919,10 +4935,39 @@
             ], 'garage');
         }
         function openClothes(msg) {
-            const opts = CLOTHES.map(k => ({ label: k.icon + ' ' + k.name + (garage.wear === k.id ? ' ✅ på' : (!k.cost || garage.clothes[k.id]) ? ' (ta på)' : ' (' + k.cost + ' 🔩)'), fn: () => buyClothes(k) }));
-            opts.push({ label: '😎 Solglasögon' + (garage.shades ? (garage.shadesOn ? ' ✅ på (ta av)' : ' (ta på)') : ' (2 🔩)'), fn: buyShades });
+            const opts = CLOTHES.map(k => ({ label: k.icon + ' ' + k.name + (garage.wear === k.id ? ' ✅ på' : (!k.cost || garage.clothes[k.id]) ? ' (ta på)' : ' (' + k.cost + ' 🔩)'), fn: () => buyClothes(k), tryOn: { wear: k.id, name: k.name } }));
+            opts.push({ label: '😎 Solglasögon' + (garage.shades ? (garage.shadesOn ? ' ✅ på (ta av)' : ' (ta på)') : ' (2 🔩)'), fn: buyShades, tryOn: { eyes: garage.shadesOn ? null : 'sun', name: garage.shadesOn ? 'Utan glasögon' : 'Solglasögon' } });
+            opts.push({ label: '🕶️ Cykelglasögon' + (garage.sport ? (garage.sportOn ? ' ✅ på (ta av)' : ' (ta på)') : ' (' + SPORT_COST + ' 🔩)'), fn: buySport, tryOn: { eyes: garage.sportOn ? null : 'sport', name: garage.sportOn ? 'Utan glasögon' : 'Cykelglasögon' } });
             opts.push({ label: '↩️ Tillbaka', fn: () => openShop() });
-            openDialog([msg || 'Klädhyllan! 👕 Köp något snyggt och ta på dig det. Du har ' + boltsLeft() + ' 🔩.'], null, opts, 'garage');
+            openDialog([msg || 'Klädhyllan! 👕 Spegeln visar hur du ser ut' + (touchMode ? '' : ' – peka på något för att prova') + '. Du har ' + boltsLeft() + ' 🔩.'], null, opts, 'garage');
+            elDlg.classList.add('closet');
+            closetPreview();
+        }
+        // front view of Jack in the garage mirror; `t` = something he is trying on
+        let jackTry = null;
+        function closetPreview(t) {
+            if (!elDlg.classList.contains('closet')) return;
+            let cv = elDlgFace.querySelector('canvas');
+            if (!cv) { elDlgFace.innerHTML = ''; cv = document.createElement('canvas'); cv.width = 300; cv.height = 392; elDlgFace.appendChild(cv); }
+            const o = cv.getContext('2d'), im = grpFaces().jackbare;
+            if (!im.complete) im.addEventListener('load', () => closetPreview(t), { once: true });
+            const g = o.createLinearGradient(0, 0, 300, 392);
+            g.addColorStop(0, '#e6f4ff'); g.addColorStop(1, '#9fcbef');
+            o.fillStyle = g; o.fillRect(0, 0, 300, 392);
+            o.fillStyle = 'rgba(255,255,255,.35)';
+            o.beginPath(); o.moveTo(40, 0); o.lineTo(90, 0); o.lineTo(0, 120); o.lineTo(0, 53); o.fill();
+            o.beginPath(); o.moveTo(300, 250); o.lineTo(300, 280); o.lineTo(230, 392); o.lineTo(210, 392); o.fill();
+            o.save(); o.scale(1.57, 1.57);
+            o.fillStyle = 'rgba(40,60,90,.22)'; o.beginPath(); o.ellipse(95.5, 245, 46, 7, 0, 0, Math.PI * 2); o.fill();
+            jackTry = t || null;
+            grpBody(o, 'jack', 95.5, 244, null);
+            jackTry = null;
+            o.restore();
+            if (t) {
+                o.fillStyle = 'rgba(59,42,30,.82)'; rrect(o, 10, 10, 280, 46, 12); o.fill();
+                o.fillStyle = '#ffd400'; o.font = '26px "Luckiest Guy", sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle';
+                o.fillText('👀 ' + t.name, 150, 35);
+            }
         }
         function buyClothes(k) {
             if (garage.wear === k.id) return openClothes('Du har redan ' + k.name.toLowerCase() + ' på dig! 😄');
@@ -4937,16 +4982,34 @@
             else tone(700, .08, 'triangle', .08, 900);
             openClothes(k.say + (owned ? '' : ' Du har ' + boltsLeft() + ' 🔩 kvar.'));
         }
+        function buySport() {
+            if (!garage.sport) {
+                if (boltsLeft() < SPORT_COST) return openClothes('Cykelglasögonen är verkstadens dyraste grej – ' + SPORT_COST + ' 🔩! Du har ' + boltsLeft() + '. Spara, slå rekord och fånga guldägg! 🕶️💨');
+                garage.sport = true; garage.sportOn = true; garage.shadesOn = false;
+                const p = player();
+                pop(p.x, p.y - 90, '🕶️ CYKELGLASÖGON! 💨', '#ffd400', 40);
+                confetti(p.x, p.y, 80);
+                [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .14, 'square', .07, null, i * .08));
+                noise(.25, .12);
+                save();
+                return openClothes('Filip: Wooow! Du ser ut att vinna Tour de France! 🚴💨 Du har ' + boltsLeft() + ' 🔩 kvar.');
+            }
+            garage.sportOn = !garage.sportOn;
+            if (garage.sportOn) garage.shadesOn = false;
+            save();
+            openClothes(garage.sportOn ? 'Cykelglasögonen på – nu går det FORT! 🕶️💨' : 'Cykelglasögonen av. 👀');
+        }
         function buyShades() {
             if (!garage.shades) {
                 if (boltsLeft() < 2) return openClothes('Solglasögonen kostar 2 🔩 och du har ' + boltsLeft() + '. 😎');
-                garage.shades = true; garage.shadesOn = true;
+                garage.shades = true; garage.shadesOn = true; garage.sportOn = false;
                 const p = player();
                 confetti(p.x, p.y, 25); [659, 880].forEach((f, i) => tone(f, .12, 'square', .07, null, i * .1));
                 save();
                 return openClothes('Coolaste killen på gården! 😎 Du har ' + boltsLeft() + ' 🔩 kvar.');
             }
             garage.shadesOn = !garage.shadesOn;
+            if (garage.shadesOn) garage.sportOn = false;
             save();
             openClothes(garage.shadesOn ? 'Solglasögonen på! 😎' : 'Solglasögonen av. 👀');
         }
@@ -6284,7 +6347,7 @@
             ['fisher', '🎣', 'Fiskaren', 'Ge 3 fiskar till Farmor', () => (stats.fishGiven || 0) >= 3],
             ['famphoto', '📸', 'Familjefotograf', 'Ta ett familjefoto (F)', () => (stats.famPhotos || 0) >= 1],
             ['fullphoto', '👨‍👩‍👧‍👦', 'Hela gänget', 'Få med hela familjen, Juli och dig själv på samma foto', () => !!stats.fullPhoto],
-            ['dressed', '🧢', 'Snyggast på gården', 'Köp kläder i verkstaden', () => Object.keys(garage.clothes || {}).length > 0 || !!garage.shades],
+            ['dressed', '🧢', 'Snyggast på gården', 'Köp kläder i verkstaden', () => Object.keys(garage.clothes || {}).length > 0 || !!garage.shades || !!garage.sport],
             ['ghost', '👻', 'Spökjägare', 'Slå ditt eget spöke på crossvarvet', () => (stats.ghostWins || 0) >= 1],
             ['jam', '🎶', 'Bandet är bildat', 'Lyssna när Filip och Rickard jammar', () => (stats.jams || 0) >= 1],
             ['jogbuddy', '🏃', 'Joggingkompis', 'Spring bredvid farmor på hennes joggingrunda', () => (stats.jogBuddy || 0) > 0],
@@ -8736,8 +8799,12 @@
         function grpFaces() {
             if (grpFaceImg) return grpFaceImg;
             grpFaceImg = {};
-            const src = Object.assign({}, PORTRAITS, { farmor: farmorFace() });
-            ['rickard', 'farmor', 'filip', 'evelina', 'leah', 'jack', 'olle'].forEach(k => {
+            // Jack without the painted-on cap: hair instead, the hat is drawn on top (jackGear)
+            const bare = PORTRAITS.jack.replace(/<path d="M25 37[^>]*\/>/, '<path d="M26 47 Q22 23 50 23 Q78 23 74 47 Q72 36 63 35 Q50 32 37 35 Q28 36 26 47Z" fill="#a9774f" ' + SVG_INK + '/>' +
+                '<path d="M36 28 Q42 25 48 27 M54 26 Q61 25 66 29" stroke="#7a5236" stroke-width="1.6" fill="none"/>')
+                .replace(/<path d="M22 38[^>]*\/>/, '').replace('<circle cx="50" cy="13" r="2.4" fill="#111"/>', '').replace(/<path d="M58 22 q6 2 8 7"[^>]*\/>/, '');
+            const src = Object.assign({}, PORTRAITS, { farmor: farmorFace(), jackbare: bare });
+            ['rickard', 'farmor', 'filip', 'evelina', 'leah', 'jackbare', 'olle'].forEach(k => {
                 const svg = src[k].replace(/<rect width="100" height="100" fill="[^"]*"\/>/, '').replace('<svg viewBox', '<svg width="200" height="200" viewBox')
                     // as an image the SVG must be strict XML: drop the doubled stroke-width (the first one, from SVG_INK)
                     .replace(/<[^>]+>/g, tag => { while ((tag.match(/ stroke-width="/g) || []).length > 1) tag = tag.replace(/ stroke-width="[^"]*"/, ''); return tag; });
@@ -8752,7 +8819,49 @@
             rickard: ['#424a57', '#2c3440', 112, '#e8b48f'], farmor: ['#3a3a3e', '#2a2a2e', 104, '#f6d3bd'], filip: ['#3c4146', '#2e3a4a', 114, '#f2c29b'],
             evelina: ['#2bb3a3', '#34495e', 104, '#f8d7bf'], sis: ['#5a1f2e', '#34495e', 90, '#f8d7bf'], jack: ['#5d6146', '#2f3640', 94, '#f8d7bf'], olle: ['#7ec8ff', '#7ec8ff', 72, '#fbdcc6'],
         };
-        const GRP_FACE = { sis: 'leah' };
+        const GRP_FACE = { sis: 'leah', jack: 'jackbare' };
+        // Jack's hat and glasses from the garage, front view, in portrait units (0–100)
+        function jackGear(o, L, top, H) {
+            const wear = jackTry && jackTry.wear || garage.wear, eyesOn = jackTry && 'eyes' in jackTry ? jackTry.eyes : eyeWear();
+            o.save(); o.translate(L, top); o.scale(H / 100, H / 100);
+            o.lineJoin = 'round'; o.lineCap = 'round'; o.strokeStyle = INK;
+            const path = (d, fill, lw) => { const p = new Path2D(d); o.fillStyle = fill; o.fill(p); o.lineWidth = lw || 3; o.stroke(p); };
+            if (eyesOn === 'sun') {
+                [31, 52].forEach(x => { rrect(o, x, 44, 17, 13, 5); o.fillStyle = '#141414'; o.fill(); o.lineWidth = 2; o.stroke(); });
+                o.beginPath(); o.moveTo(48, 48); o.lineTo(52, 48); o.lineWidth = 2; o.stroke();
+                o.strokeStyle = 'rgba(255,255,255,.55)'; o.lineWidth = 1.6;
+                [34, 55].forEach(x => { o.beginPath(); o.moveTo(x, 47); o.lineTo(x + 4, 46); o.stroke(); });
+                o.strokeStyle = INK;
+            } else if (eyesOn === 'sport') {
+                // one jet-black wraparound visor with a swept, fast shape
+                o.beginPath(); o.moveTo(22, 46); o.lineTo(26, 46.5); o.lineWidth = 2.6; o.stroke();
+                o.beginPath(); o.moveTo(78, 46); o.lineTo(74, 46.5); o.stroke();
+                path('M23 46 Q27 41 36 41.5 L64 41.5 Q73 41 77 46 L75 52 Q71 58 61 57.5 Q54 56 50 52 Q46 56 39 57.5 Q29 58 25 52Z', '#050505', 2.2);
+                o.fillStyle = 'rgba(255,255,255,.22)';
+                o.fill(new Path2D('M28 46 Q31 43.5 38 43.5 L46 43.5 L33 50 Q29 50 28 46Z'));
+                o.strokeStyle = 'rgba(255,255,255,.5)'; o.lineWidth = 1.3;
+                o.beginPath(); o.moveTo(56, 45); o.lineTo(70, 45.5); o.stroke();
+                o.beginPath(); o.moveTo(60, 48); o.lineTo(68, 48.3); o.stroke();
+                o.strokeStyle = INK;
+            }
+            if (wear === 'cowboy') {
+                path('M30 34 Q28 10 40 8 Q50 13 60 8 Q72 10 70 34Z', '#a8733a');
+                path('M30 27 Q50 31 70 27 L70 33 Q50 37 30 33Z', '#5a3418', 2);
+                path('M5 34 Q12 27 30 31 Q50 35 70 31 Q88 27 95 34 Q90 43 50 42 Q10 43 5 34Z', '#8b5a2b');
+            } else if (wear === 'crown') {
+                path('M30 35 L27 11 L38 21 L44 5 L50 19 L56 5 L62 21 L73 11 L70 35Z', '#ffd400', 2.4);
+                path('M29 28 L71 28 L70 36 L30 36Z', '#f2b705', 2.2);
+                [[39, '#3d7fd6', 2.2], [50, '#e8173f', 2.8], [61, '#2ecc71', 2.2]].forEach(([x, col, r]) => { o.beginPath(); o.arc(x, 32, r, 0, Math.PI * 2); o.fillStyle = col; o.fill(); });
+                [[27, 11], [44, 5], [56, 5], [73, 11]].forEach(([x, y]) => { o.beginPath(); o.arc(x, y, 2.6, 0, Math.PI * 2); o.fillStyle = '#ffe680'; o.fill(); o.lineWidth = 1.6; o.stroke(); });
+            } else {
+                const k = CAP_COL[wear] || CAP_COL.black;
+                path('M25 37 Q25 12 50 12 Q75 12 75 37Z', k[0]);
+                path('M22 38 Q50 30 78 38 Q76 44 50 41 Q24 44 22 38Z', k[1], 2.4);
+                o.beginPath(); o.arc(50, 13, 2.4, 0, Math.PI * 2); o.fillStyle = k[1]; o.fill();
+                o.beginPath(); o.moveTo(58, 22); o.quadraticCurveTo(64, 24, 66, 29); o.lineWidth = 1.6; o.strokeStyle = k[2]; o.stroke();
+            }
+            o.restore();
+        }
         function grpBody(o, key, x, feet, ak) {
             const [shirt, pants, H, skin] = GRP_LOOK[key], top = feet - H * 2.35, L = x - H / 2;
             const u = v => L + v * H / 100, w = v => top + v * H / 100;
@@ -8813,6 +8922,7 @@
                 o.strokeStyle = '#1b1b1b'; o.lineWidth = H * .024;
                 [31.5, 53.5].forEach(v => { rrect(o, u(v), w(40.5), H * .15, H * .12, H * .025); o.stroke(); });
             }
+            if (key === 'jack') jackGear(o, L, top, H);
             if (key === 'rickard' && ak === 'rickard') { // looking off to the side
                 [40, 60].forEach(v => {
                     o.beginPath(); o.ellipse(u(v), w(46), H * .044, H * .052, 0, 0, Math.PI * 2); o.fillStyle = '#fff'; o.fill();
@@ -9998,7 +10108,7 @@
                 if (d.bestLap && !(d.records && d.records.lap)) records.lap = d.bestLap;
                 if (d.records) Object.assign(records, d.records);
                 if (d.stats) { Object.assign(stats, d.stats); stats.crashed = Object.assign({}, d.stats.crashed); stats.ach = (d.stats.ach || []).slice(); stats.shoes = (d.stats.shoes || []).slice(); }
-                if (d.garage) { Object.assign(garage.lv, d.garage.lv || {}); garage.paint = d.garage.paint || 0; garage.bonus = d.garage.bonus || 0; garage.volvo = !!d.garage.volvo; garage.digger = !!d.garage.digger; Object.assign(garage.vlv, d.garage.vlv || {}); Object.assign(garage.dlv, d.garage.dlv || {}); garage.gifts = Object.assign({}, d.garage.gifts); garage.clothes = Object.assign({}, d.garage.clothes); garage.wear = d.garage.wear || 'black'; garage.shades = !!d.garage.shades; garage.shadesOn = garage.shades && d.garage.shadesOn !== false; }
+                if (d.garage) { Object.assign(garage.lv, d.garage.lv || {}); garage.paint = d.garage.paint || 0; garage.bonus = d.garage.bonus || 0; garage.volvo = !!d.garage.volvo; garage.digger = !!d.garage.digger; Object.assign(garage.vlv, d.garage.vlv || {}); Object.assign(garage.dlv, d.garage.dlv || {}); garage.gifts = Object.assign({}, d.garage.gifts); garage.clothes = Object.assign({}, d.garage.clothes); garage.wear = d.garage.wear || 'black'; garage.shades = !!d.garage.shades; garage.shadesOn = garage.shades && d.garage.shadesOn !== false; garage.sport = !!d.garage.sport; garage.sportOn = garage.sport && !!d.garage.sportOn; if (garage.sportOn) garage.shadesOn = false; }
                 applyUpgrades();
                 fuel = fuelMax;
             } catch (e) { /* ignore broken saves */ }
@@ -10537,7 +10647,10 @@
                 [-1, 0, 1].forEach(q => { c.beginPath(); c.moveTo(x - .5, y); c.lineTo(x - .5 + Math.cos(q * 1.2 + Math.PI) * 7.5, y + Math.sin(q * 1.2 + Math.PI) * 7.5); c.stroke(); });
                 c.beginPath(); c.arc(x - .5, y, 1.6, 0, Math.PI * 2); c.fillStyle = k[1]; c.fill();
             }
-            if (garage.shadesOn) {
+            if (garage.sportOn) {
+                c.beginPath(); c.arc(x, y, 7.4, -1.15, 1.15); c.lineWidth = 3.4; c.strokeStyle = '#050505'; c.stroke();
+                c.beginPath(); c.arc(x, y, 7.9, -.7, -.2); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.45)'; c.stroke();
+            } else if (garage.shadesOn) {
                 c.fillStyle = '#111';
                 [-1, 1].forEach(sd => { ellipse(c, x + 6.5, y + sd * 4.6, 2.4, 2.8); c.fill(); });
                 c.beginPath(); c.moveTo(x + 6.5, y - 2); c.lineTo(x + 6.5, y + 2); c.lineWidth = 1.2; c.strokeStyle = '#111'; c.stroke();
