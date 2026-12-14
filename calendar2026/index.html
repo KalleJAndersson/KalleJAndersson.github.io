@@ -758,6 +758,18 @@
             cursor: pointer;
         }
         .wheel-chips button:hover { background: var(--gold); color: var(--red-dark); }
+        .wheel-chips button.face-chip { padding: 0; border: 3px solid var(--gold); border-radius: 50%; overflow: hidden; width: 2.9rem; height: 2.9rem; }
+        .wheel-chips button.face-chip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .wheel-chips button.face-chip:hover { transform: scale(1.15); }
+        .ww-face {
+            width: 52%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 10px solid var(--gold);
+            box-shadow: 0 0 0 6px #fff6e0, 0 10px 30px rgba(0, 0, 0, .5);
+            margin-bottom: 1rem;
+        }
         .wheel-small { display: flex; gap: .4rem; flex-wrap: wrap; }
         .wheel-small button, .wheel-editor button {
             font: inherit;
@@ -804,6 +816,7 @@
             text-shadow: 0 4px 0 #5a0a14;
         }
         .ww-name::before { content: '🎅 '; }
+        .ww-title { font-family: 'Mountains of Christmas', cursive; font-size: 3.2rem; font-weight: 700; color: var(--gold); text-shadow: 0 3px 0 #5a0a14; }
         .ww-sub { font-size: 1.8rem; }
         .wheel-close {
             position: absolute;
@@ -902,7 +915,7 @@
 
     <div id="spotlight" aria-hidden="true"></div>
 
-    <button type="button" class="wheel-open" onclick="openWheel()" title="Namnhjulet (H)">🎡</button>
+    <button type="button" class="wheel-open" onclick="openWheel()" title="Ansiktshjulet (H)">🎡</button>
 
     <div class="wheel-modal" id="wheelModal" hidden onclick="if (event.target === this) closeWheel()">
         <div class="wheel-box">
@@ -917,14 +930,9 @@
                 <button type="button" id="spinBtn" onclick="spinWheel()">Snurra! 🎄</button>
                 <div id="wheelCount"></div>
                 <div class="wheel-chips" id="wheelChips"></div>
-                <div class="wheel-hint">Klicka på ett namn för att välja personen direkt (t.ex. vid Joker-kortet).</div>
+                <div class="wheel-hint">Klicka på ett ansikte för att välja personen direkt.</div>
                 <div class="wheel-small">
-                    <button type="button" onclick="toggleNameEditor()">✏️ Namn</button>
                     <button type="button" onclick="resetDrawn()">↺ Lägg tillbaka alla</button>
-                </div>
-                <div class="wheel-editor" id="wheelEditor" hidden>
-                    <textarea id="wheelNames" placeholder="Ett namn per rad"></textarea>
-                    <button type="button" onclick="saveNames()">Spara namn</button>
                 </div>
             </div>
         </div>
@@ -1033,7 +1041,7 @@
             '3':  ['🔄', 'Byt paket med valfri person!'],
             '7':  ['🎤', 'Sjung första versen av en julsång för att få ditt paket'],
             '14': ['🔄', 'Byt paket med valfri person!'],
-            '17': ['👉', 'Välj vem som drar nästa låda'],
+            '17': ['🔄', 'Byt paket med valfri person!'],
             '22': ['🦹', 'Stjäl ett redan öppnat paket']
         };
 
@@ -2053,21 +2061,28 @@
             requestAnimationFrame(frame);
         }
 
-        // ---------- Name wheel: who picks the next box (everyone is drawn only once) ----------
-        var WHEEL_KEY = 'xmasbingo2026-wheel';
+        // ---------- Face wheel: who picks the next box (everyone is drawn only once) ----------
+        var WHEEL_KEY = 'xmasbingo2026-facewheel';
         var WHEEL_COLORS = ['#c8102e', '#1a6b3c', '#f2c14e', '#0f5132', '#a50d22', '#d9a32a'];
-        var wheel = { names: [], drawn: [], angle: 0, spinning: false };
-        try {
-            var savedWheel = JSON.parse(localStorage.getItem(WHEEL_KEY));
-            if (savedWheel) { wheel.names = savedWheel.names || []; wheel.drawn = savedWheel.drawn || []; }
-        } catch (err) { /* no saved names */ }
+        var wheel = { faces: [], drawn: [], angle: 0, spinning: false, imgs: {} };
+        cardPrizes.forEach(function (p) {
+            if (p.indexOf(FACES) === 0) wheel.faces.push(p.slice(FACES.length, -4));
+        });
+        wheel.faces.sort();
+        wheel.faces.forEach(function (f) {
+            var im = new Image();
+            im.onload = function () { if (wheelIsOpen() && !wheel.spinning) drawWheel(); };
+            im.src = faceSrc(f, 3);
+            wheel.imgs[f] = im;
+        });
+        try { wheel.drawn = JSON.parse(localStorage.getItem(WHEEL_KEY)) || []; } catch (err) { wheel.drawn = []; }
 
         function saveWheel() {
-            try { localStorage.setItem(WHEEL_KEY, JSON.stringify({ names: wheel.names, drawn: wheel.drawn })); } catch (err) { /* storage blocked */ }
+            try { localStorage.setItem(WHEEL_KEY, JSON.stringify(wheel.drawn)); } catch (err) { /* storage blocked */ }
         }
 
-        function remainingNames() {
-            return wheel.names.filter(function (n) { return wheel.drawn.indexOf(n) < 0; });
+        function remainingFaces() {
+            return wheel.faces.filter(function (f) { return wheel.drawn.indexOf(f) < 0; });
         }
 
         function wheelIsOpen() { return !document.getElementById('wheelModal').hidden; }
@@ -2075,7 +2090,6 @@
         function openWheel() {
             document.getElementById('wheelModal').hidden = false;
             document.getElementById('wheelWinner').hidden = true;
-            if (!wheel.names.length) toggleNameEditor(true);
             renderWheel();
         }
 
@@ -2084,24 +2098,8 @@
             document.getElementById('wheelModal').hidden = true;
         }
 
-        function toggleNameEditor(forceOpen) {
-            var ed = document.getElementById('wheelEditor');
-            ed.hidden = forceOpen === true ? false : !ed.hidden;
-            if (!ed.hidden) document.getElementById('wheelNames').value = wheel.names.join('\n');
-        }
-
-        function saveNames() {
-            var list = document.getElementById('wheelNames').value.split('\n')
-                .map(function (s) { return s.trim(); }).filter(Boolean);
-            wheel.names = list.filter(function (n, i) { return list.indexOf(n) === i; });
-            wheel.drawn = wheel.drawn.filter(function (n) { return wheel.names.indexOf(n) >= 0; });
-            saveWheel();
-            document.getElementById('wheelEditor').hidden = true;
-            renderWheel();
-        }
-
         function resetDrawn() {
-            if (!confirm('Lägga tillbaka alla namn i hjulet?')) return;
+            if (!confirm('Lägga tillbaka alla ansikten i hjulet?')) return;
             wheel.drawn = [];
             saveWheel();
             renderWheel();
@@ -2109,57 +2107,66 @@
 
         function drawWheel() {
             var c = document.getElementById('wheelCanvas'), ctx = c.getContext('2d'), R = c.width / 2;
-            var list = remainingNames(), n = list.length;
+            var list = remainingFaces(), n = list.length;
             ctx.clearRect(0, 0, c.width, c.height);
             ctx.save();
             ctx.translate(R, R);
             if (!n) {
                 ctx.beginPath(); ctx.arc(0, 0, R - 12, 0, Math.PI * 2); ctx.fillStyle = '#1a6b3c'; ctx.fill();
                 ctx.fillStyle = '#fff6e0'; ctx.font = '700 48px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText(wheel.names.length ? 'Alla har dragits! 🎉' : 'Lägg till namn ✏️', 0, 0);
+                ctx.fillText('Alla har dragits! 🎉', 0, 0);
                 ctx.restore();
                 return;
             }
             var a = Math.PI * 2 / n;
+            // Face size: as big as the slice allows at the outer part of the wheel
+            var fr = Math.min(130, n === 1 ? 150 : (R - 30) * Math.sin(a / 2) / (1 + Math.sin(a / 2)));
+            var dist = n === 1 ? 0 : R - 26 - fr;
             for (var i = 0; i < n; i++) {
                 var s = wheel.angle + i * a, ci = i % WHEEL_COLORS.length;
                 if (n > 1 && i === n - 1 && ci === 0) ci = 2;  // never two equal colours side by side
                 ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R - 12, s, s + a); ctx.closePath();
                 ctx.fillStyle = WHEEL_COLORS[ci]; ctx.fill();
                 ctx.strokeStyle = '#fff6e0'; ctx.lineWidth = 3; ctx.stroke();
+                var mid = s + a / 2, x = Math.cos(mid) * dist, y = Math.sin(mid) * dist, im = wheel.imgs[list[i]];
                 ctx.save();
-                ctx.rotate(s + a / 2);
-                ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-                ctx.fillStyle = (ci === 2 || ci === 5) ? '#5a0a14' : '#fff6e0';
-                ctx.font = '700 ' + Math.max(18, Math.min(44, a * R * .55)) + 'px Fredoka, sans-serif';
-                ctx.fillText(list[i].length > 16 ? list[i].slice(0, 15) + '…' : list[i], R - 40, 0);
+                ctx.beginPath(); ctx.arc(x, y, fr, 0, Math.PI * 2); ctx.closePath();
+                ctx.fillStyle = '#fff6e0'; ctx.fill();
+                ctx.clip();
+                if (im && im.complete && im.naturalWidth) ctx.drawImage(im, x - fr, y - fr, fr * 2, fr * 2);
                 ctx.restore();
+                ctx.beginPath(); ctx.arc(x, y, fr, 0, Math.PI * 2);
+                ctx.lineWidth = 4; ctx.strokeStyle = '#fff6e0'; ctx.stroke();
             }
             ctx.beginPath(); ctx.arc(0, 0, R - 8, 0, Math.PI * 2); ctx.lineWidth = 14; ctx.strokeStyle = '#f2c14e'; ctx.stroke();
-            ctx.beginPath(); ctx.arc(0, 0, 46, 0, Math.PI * 2); ctx.fillStyle = '#fff6e0'; ctx.fill();
-            ctx.lineWidth = 6; ctx.strokeStyle = '#f2c14e'; ctx.stroke();
-            ctx.font = '44px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🎅', 0, 3);
+            if (n > 1) {
+                ctx.beginPath(); ctx.arc(0, 0, 46, 0, Math.PI * 2); ctx.fillStyle = '#fff6e0'; ctx.fill();
+                ctx.lineWidth = 6; ctx.strokeStyle = '#f2c14e'; ctx.stroke();
+                ctx.font = '44px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🎅', 0, 3);
+            }
             ctx.restore();
         }
 
         function renderWheel() {
             drawWheel();
-            var list = remainingNames();
-            document.getElementById('wheelCount').textContent = wheel.names.length ? list.length + ' kvar i hjulet' : '';
+            var list = remainingFaces();
+            document.getElementById('wheelCount').textContent = list.length + ' kvar i hjulet';
             document.getElementById('spinBtn').disabled = !list.length || wheel.spinning;
             var chips = document.getElementById('wheelChips');
             chips.innerHTML = '';
-            list.forEach(function (name) {
+            list.forEach(function (f) {
                 var b = document.createElement('button');
                 b.type = 'button';
-                b.textContent = name;
-                b.onclick = function () { if (!wheel.spinning) chooseName(name); };
+                b.className = 'face-chip';
+                b.title = 'Välj direkt';
+                b.innerHTML = '<img src="' + faceSrc(f, 3) + '" alt="">';
+                b.onclick = function () { if (!wheel.spinning) chooseFace(f); };
                 chips.appendChild(b);
             });
         }
 
         function spinWheel() {
-            var list = remainingNames(), n = list.length;
+            var list = remainingFaces(), n = list.length;
             if (wheel.spinning || !n) return;
             ensureAudio();
             document.getElementById('wheelWinner').hidden = true;
@@ -2180,17 +2187,16 @@
                 if (slice !== lastSlice) { lastSlice = slice; tone('square', 1400, 0, .025, .05); }
                 if (p < 1) return requestAnimationFrame(frame);
                 wheel.spinning = false;
-                chooseName(list[idx]);
+                chooseFace(list[idx]);
             }
             requestAnimationFrame(frame);
         }
 
-        function chooseName(name) {
-            if (wheel.drawn.indexOf(name) < 0) wheel.drawn.push(name);
+        function chooseFace(f) {
+            if (wheel.drawn.indexOf(f) < 0) wheel.drawn.push(f);
             saveWheel();
             var w = document.getElementById('wheelWinner');
-            w.innerHTML = '<div class="ww-name"></div><div class="ww-sub">Din tur att välja en låda! 🎁</div>';
-            w.querySelector('.ww-name').textContent = name;
+            w.innerHTML = '<img class="ww-face" src="' + faceSrc(f, 3) + '" alt=""><div class="ww-title">🎅 Din tur!</div><div class="ww-sub">Välj en låda! 🎁</div>';
             w.hidden = false;
             w.classList.remove('pop');
             void w.offsetWidth;
@@ -2198,13 +2204,14 @@
             ensureAudio();
             fanfare();
             confettiCannons();
+            renderWheel();
             document.getElementById('spinBtn').disabled = true;
             setTimeout(function () {
                 document.getElementById('wheelModal').hidden = true;
                 w.hidden = true;
                 renderWheel();
                 spotlight();
-            }, 3200);
+            }, 3600);
         }
 
         // ---------- Finale: all boxes open -> collage of every face with fireworks ----------
