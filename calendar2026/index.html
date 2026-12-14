@@ -887,6 +887,58 @@
             0%, 100% { text-shadow: 0 4px 0 #5a0a14, 0 0 30px rgba(242, 193, 78, .6); }
             50%      { text-shadow: 0 4px 0 #5a0a14, 0 0 60px rgba(242, 193, 78, 1); }
         }
+
+        /* ---------- Biker, mafioso and mini santa gags ---------- */
+        .gag-actor .bwheel { transform-box: fill-box; transform-origin: center; }
+        .gag-actor.riding .bwheel { animation: gag-spin .3s linear infinite; }
+        .gag-actor.riding.running .bwheel { animation-duration: .12s; }
+        @keyframes gag-spin { to { transform: rotate(360deg); } }
+        .gag-actor .sleg { transform-box: view-box; transform-origin: 50px 98px; }
+        .gag-actor.walking .sleg-a { animation: wt-step .26s ease-in-out infinite alternate; }
+        .gag-actor.walking .sleg-b { animation: wt-step .26s ease-in-out infinite alternate-reverse; }
+        .gag-actor.running .sleg-a, .gag-actor.running .sleg-b { animation-duration: .13s; }
+        .gag-cig { transform-origin: left center; }
+        .gag-cig svg { display: block; }
+        .gag-smoke { position: absolute; right: 0; top: 0; width: 1px; height: 1px; }
+        .gag-smoke span {
+            position: absolute;
+            left: -7px;
+            top: -7px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(235, 235, 235, .75);
+            filter: blur(3px);
+            animation: gag-smoke 2.4s linear infinite;
+        }
+        .gag-smoke span:nth-child(2) { animation-delay: .8s; }
+        .gag-smoke span:nth-child(3) { animation-delay: 1.6s; }
+        @keyframes gag-smoke {
+            0%   { transform: translate(0, 0) scale(.5); opacity: .9; }
+            100% { transform: translate(22px, -90px) scale(2.6); opacity: 0; }
+        }
+        .gag-shades svg { display: block; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .4)); }
+        .gag-rednose {
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #ffb0b0, #e00000 45%, #8a0000);
+            box-shadow: 0 0 14px rgba(255, 0, 0, .7);
+        }
+        .gag-antlers, .gag-hat { transform-origin: bottom center; }
+        .gag-hat svg { display: block; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .35)); }
+        .gag-splat svg { display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); }
+        .gag-kiss { text-align: center; }
+        .gag-soot {
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(20, 20, 20, .75) 0 35%, rgba(20, 20, 20, .35) 55%, transparent 70%);
+            filter: blur(4px);
+            mix-blend-mode: multiply;
+        }
+        .gag-tramp {
+            border-radius: 50% / 40%;
+            background: #1b1b1b;
+            border: 4px solid #1e88e5;
+            box-sizing: border-box;
+        }
     </style>
 </head>
 
@@ -1927,8 +1979,491 @@
                 .then(function () { a.remove(); });
         }
 
-        // Which box gets which cartoon when its real face is revealed
-        var GAGS = { '24': lashSequence, '21': chipGag, '16': barberGag, '12': forkliftGag, '5': tennisGag, '6': stordalenGag };
+        // ---------- Where the eyes, nose, mouth and top of the head are on each photo (fractions of the photo) ----------
+        var LANDMARKS = {
+            '01': [.48, .58, .68, .80, .22], '02': [.51, .43, .52, .61, .05], '03': [.45, .43, .52, .58, .13],
+            '06': [.47, .38, .50, .62, .03], '07': [.50, .41, .50, .59, .10], '08': [.52, .40, .49, .57, .12],
+            '10': [.50, .42, .50, .60, .05], '11': [.53, .63, .70, .82, .25], '13': [.50, .43, .50, .57, .15],
+            '14': [.50, .42, .50, .60, .05], '16': [.50, .50, .60, .75, .05], '18': [.42, .31, .46, .63, 0],
+            '19': [.47, .40, .48, .57, .12]
+        };
+
+        function landmarks(g) {
+            var m = LANDMARKS[currentCard && currentCard.dataset.face] || [.5, .42, .5, .6, .08];
+            return { x: g.px + g.side * m[0], eye: g.py + g.side * m[1], nose: g.py + g.side * m[2],
+                mouth: g.py + g.side * m[3], top: g.py + g.side * m[4] };
+        }
+
+        function centerOf(el) {
+            var r = el.getBoundingClientRect();
+            return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        }
+
+        // Throw a small element from one point to another in an arc
+        function lob(html, from, to, ms, height) {
+            var p = document.createElement('div');
+            p.className = 'gag-particle';
+            p.innerHTML = html;
+            p.style.left = from.x + 'px';
+            p.style.top = from.y + 'px';
+            document.body.appendChild(p);
+            var dx = to.x - from.x, dy = to.y - from.y, h = height || 80;
+            return p.animate([
+                { transform: 'translate(-50%,-50%)' },
+                { transform: 'translate(-50%,-50%) ' + at(dx * .5, dy * .5 - h, 'rotate(200deg)') },
+                { transform: 'translate(-50%,-50%) ' + at(dx, dy, 'rotate(400deg)') }
+            ], { duration: ms, easing: 'linear', fill: 'forwards' }).finished.then(function () { p.remove(); });
+        }
+
+        // ---------- Box 20: a road cyclist rides in and squirts dextro water into the mouth ----------
+        var SPOKES = '';
+        for (var sp = 0; sp < 6; sp++) {
+            var sa = sp * Math.PI / 6, sx1 = (30 * Math.cos(sa)).toFixed(1), sy1 = (30 * Math.sin(sa)).toFixed(1);
+            SPOKES += '<line x1="' + (-sx1) + '" y1="' + (-sy1) + '" x2="' + sx1 + '" y2="' + sy1 + '"/>';
+        }
+        function bikeWheel(cx) {
+            return '<g transform="translate(' + cx + ' 140)"><g class="bwheel">' +
+                '<circle r="34" fill="none" stroke="#1b1b1b" stroke-width="6"/>' +
+                '<circle r="30" fill="none" stroke="#9aa3ad" stroke-width="2"/>' +
+                '<g stroke="#c9ced6" stroke-width="1.3">' + SPOKES + '</g>' +
+                '<circle r="4" fill="#555"/></g></g>';
+        }
+        var BIKER_SVG = `<svg viewBox="0 0 240 180">
+            ${bikeWheel(55)}${bikeWheel(185)}
+            <circle cx="110" cy="140" r="10" fill="none" stroke="#777" stroke-width="3"/>
+            <path d="M55 140 L110 140 L98 78 Z" fill="none" stroke="#c8102e" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M98 78 L168 76 L110 140" fill="none" stroke="#c8102e" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M168 76 L185 140" stroke="#222" stroke-width="5"/>
+            <path d="M98 78 L96 68" stroke="#222" stroke-width="4"/>
+            <path d="M82 66 h26 q3 5 -5 6 h-19z" fill="#111"/>
+            <path d="M168 76 L172 64 L188 64 q11 2 7 15 q-3 7 -9 4" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+            <g class="leg leg-b" style="transform-origin:98px 64px">
+                <path d="M98 64 L130 94 L116 146" fill="none" stroke="#14141c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M126 98 L116 146" stroke="#e3b48f" stroke-width="8" stroke-linecap="round"/>
+                <path d="M106 146 h20 q4 6 -4 7 h-18z" fill="#f2f2f2"/>
+            </g>
+            <g class="wt-body">
+                <path d="M88 70 Q100 38 150 34 L162 50 Q122 56 106 78Z" fill="#1a6b3c"/>
+                <path d="M96 56 Q120 40 154 40" stroke="#f2c14e" stroke-width="4" fill="none"/>
+                <path d="M152 42 L176 64" stroke="#1a6b3c" stroke-width="9" stroke-linecap="round"/>
+                <path d="M166 54 L178 66" stroke="#e3b48f" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="168" cy="34" r="13" fill="#e3b48f"/>
+                <path d="M152 32 Q158 14 180 18 Q192 24 186 32 Z" fill="#c8102e"/>
+                <path d="M160 22 l8 -2 M168 20 l8 0 M176 21 l7 3" stroke="#fff" stroke-width="2"/>
+                <rect x="168" y="30" width="16" height="6" rx="3" fill="#111"/>
+                <path d="M172 44 q6 4 11 -1" stroke="#7a2a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <g id="bikeArm" style="transform-box:view-box;transform-origin:146px 42px">
+                    <path d="M146 42 L164 66" stroke="#1a6b3c" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M158 58 L168 72" stroke="#e3b48f" stroke-width="7" stroke-linecap="round"/>
+                    <g transform="rotate(-20 170 72)">
+                        <rect x="163" y="56" width="14" height="30" rx="4" fill="#ff7a00" stroke="#b34f00" stroke-width="1.5"/>
+                        <rect x="163" y="63" width="14" height="12" fill="#fff"/>
+                        <text x="170" y="72" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="5.5" font-weight="900" fill="#1e5aa8">DEXTRO</text>
+                        <rect x="166" y="50" width="8" height="7" rx="1" fill="#1e88e5"/>
+                        <rect x="168.5" y="45" width="3" height="6" fill="#1e88e5"/>
+                        <circle id="bottleTip" cx="170" cy="44" r="1"/>
+                    </g>
+                    <circle cx="170" cy="72" r="5" fill="#e3b48f"/>
+                </g>
+            </g>
+            <g class="leg leg-a" style="transform-origin:98px 64px">
+                <path d="M98 64 L134 92 L122 148" fill="none" stroke="#1c1c26" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M130 96 L122 148" stroke="#ecc29e" stroke-width="8" stroke-linecap="round"/>
+                <path d="M112 148 h20 q4 6 -4 7 h-18z" fill="#fff"/>
+            </g>
+        </svg>`;
+
+        function bikerGag() {
+            ensureAudio();
+            var g = faceGeom(), L = landmarks(g), H = g.side * .66, s = H / 180, W = 240 * s;
+            var top = g.py + g.side - 176 * s, stopX = L.x - g.side * .24 - 170 * s;
+            var a = makeActor(BIKER_SVG, W, H), arm = a.querySelector('#bikeArm');
+            a.style.top = top + 'px';
+            a.classList.add('walking', 'riding');
+            tone('sine', 2100, 0, .45, .15); tone('sine', 2100, 0, .45, .15, .2);   // bike bell
+            noiseHit('bandpass', 700, 1.3, .12);
+            play(a, [{ transform: at(-W - 40, 0) }, { transform: at(stopX, 0) }], 1500, 'ease-out')
+                .then(function () {
+                    a.classList.remove('walking', 'riding');
+                    bubble('Dextro-vatten? 💧', stopX + 170 * s, top - 4 * s, 1500);
+                    return play(arm, [{ transform: 'none' }, { transform: 'rotate(-62deg)' }], 450, 'ease-out');
+                })
+                .then(function () { return wait(500); })
+                .then(function () {
+                    // Squirt: a stream of drops from the bottle into the mouth
+                    var tip = centerOf(a.querySelector('#bottleTip')), mouth = { x: L.x, y: L.mouth };
+                    for (var i = 0; i < 26; i++) {
+                        setTimeout(function () {
+                            lob('<i style="display:block;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#7fd3ff 60%,#2a8bd8)"></i>',
+                                tip, { x: mouth.x + (Math.random() - .5) * 10, y: mouth.y }, 420, g.side * .12);
+                        }, i * 55);
+                    }
+                    noiseHit('highpass', 2500, 1.5, .1);
+                    [0, .3, .6, .9, 1.2].forEach(function (d) { tone('sine', 320, 170, .14, .3, d + .4); });
+                    return wait(1900);
+                })
+                .then(function () {
+                    popBurst(g, '+300 WATT!');
+                    shake(g);
+                    tone('sawtooth', 180, 1400, .35, .07);
+                    particles(L.x, L.mouth, 14, '<span style="font-size:30px">⚡</span>', g.side * 1.1, -g.side * .5);
+                    bubble('Nu kör vi! 🚴', stopX + 170 * s, top - 4 * s, 1300);
+                    return play(arm, [{ transform: 'rotate(-62deg)' }, { transform: 'none' }], 350);
+                })
+                .then(function () { return wait(900); })
+                .then(function () {
+                    a.classList.add('walking', 'running', 'riding');
+                    noiseHit('bandpass', 900, 1, .18);
+                    return play(a, [{ transform: at(stopX, 0) }, { transform: at(innerWidth + 60, 0) }], 1100, 'ease-in');
+                })
+                .then(function () { a.remove(); });
+        }
+
+        // ---------- Box 18: a mafioso offers a cigarette, then puts sunglasses on the face ----------
+        var MAFIA_SVG = `<svg viewBox="0 0 160 300">
+            <g class="leg leg-b">
+                <rect x="73" y="200" width="15" height="72" rx="5" fill="#1a1a22"/>
+                <path d="M88 268 v12 h-34 q-6 -2 -1 -6 q9 -6 16 -6z" fill="#0b0b0b"/>
+            </g>
+            <g class="leg leg-a">
+                <rect x="73" y="200" width="15" height="72" rx="5" fill="#26262f"/>
+                <path d="M88 268 v12 h-34 q-6 -2 -1 -6 q9 -6 16 -6z" fill="#151515"/>
+                <path d="M62 272 q6 -3 12 -2" stroke="#555" stroke-width="1.5" fill="none"/>
+            </g>
+            <g class="wt-body">
+                <path d="M108 116 Q120 150 112 180" stroke="#22222e" stroke-width="15" stroke-linecap="round" fill="none"/>
+                <circle cx="111" cy="185" r="7.5" fill="#e8c09a"/>
+                <path d="M48 112 Q80 98 112 112 L120 210 Q80 220 40 210 Z" fill="#22222e"/>
+                <g stroke="#3e3e54" stroke-width="1">
+                    <path d="M52 112 L46 208 M60 108 L56 212 M68 106 L66 214 M92 106 L94 214 M100 108 L104 212 M108 112 L114 208"/>
+                </g>
+                <path d="M70 108 L80 152 L90 108Z" fill="#111"/>
+                <path d="M77 112 L83 112 L85 142 L80 150 L75 142Z" fill="#f4f4f4"/>
+                <path d="M68 106 L80 156 L58 132Z" fill="#1a1a24"/>
+                <path d="M92 106 L80 156 L102 132Z" fill="#1a1a24"/>
+                <path d="M96 130 l11 -3 l-2 7z" fill="#c8102e"/>
+                <path d="M66 110 Q80 122 94 110" stroke="#f2c14e" stroke-width="2" fill="none"/>
+                <rect x="72" y="92" width="16" height="16" fill="#d9ae86"/>
+                <ellipse cx="80" cy="78" rx="24" ry="27" fill="#e8c09a"/>
+                <path d="M57 86 Q60 106 80 106 Q100 106 103 86 Q96 98 80 98 Q64 98 57 86Z" fill="#5a4a3a" opacity=".45"/>
+                <path d="M56 72 Q54 60 62 56 L60 76Z M104 72 Q106 60 98 56 L100 76Z" fill="#1b1b1b"/>
+                <ellipse cx="80" cy="56" rx="42" ry="8" fill="#1b1b1b"/>
+                <path d="M56 56 Q55 26 80 25 Q105 26 104 56Z" fill="#2a2a2a"/>
+                <path d="M70 30 Q80 38 90 30" stroke="#1b1b1b" stroke-width="3" fill="none"/>
+                <rect x="56" y="45" width="48" height="8" fill="#111"/>
+                <path d="M54 54 Q80 60 106 54" stroke="#3a3a3a" stroke-width="2" fill="none"/>
+                <path d="M58 66 L74 64 M86 64 L102 66" stroke="#3a2a1a" stroke-width="3" stroke-linecap="round"/>
+                <rect x="56" y="68" width="20" height="11" rx="4" fill="#0b0b0b"/>
+                <rect x="82" y="68" width="20" height="11" rx="4" fill="#0b0b0b"/>
+                <path d="M76 72 L82 72" stroke="#0b0b0b" stroke-width="3"/>
+                <path d="M60 71 l6 0 M86 71 l6 0" stroke="#fff" stroke-width="1.5" opacity=".6"/>
+                <path d="M70 80 q-8 10 2 12" stroke="#b8866a" stroke-width="2" fill="none"/>
+                <path d="M66 98 q9 3 16 -3" stroke="#6a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <g id="mafArm" style="transform-box:view-box;transform-origin:54px 116px">
+                    <path d="M54 116 Q44 150 50 180" stroke="#22222e" stroke-width="15" stroke-linecap="round" fill="none"/>
+                    <rect x="42" y="174" width="16" height="6" rx="2" fill="#f4f4f4"/>
+                    <rect x="26" y="183" width="24" height="4.5" fill="#fafafa" stroke="#ccc" stroke-width=".6"/>
+                    <rect x="44" y="183" width="6" height="4.5" fill="#d99a4e"/>
+                    <circle cx="26" cy="185" r="2.6" fill="#ff5a1f"/>
+                    <circle cx="50" cy="185" r="7.5" fill="#e8c09a"/>
+                    <circle cx="46" cy="190" r="2.2" fill="none" stroke="#f2c14e" stroke-width="1.6"/>
+                </g>
+            </g>
+        </svg>`;
+
+        var CIGARETTE = '<svg viewBox="0 0 80 14" width="100%"><rect x="0" y="3" width="20" height="8" fill="#d99a4e"/>' +
+            '<rect x="20" y="3" width="54" height="8" fill="#fafafa" stroke="#ccc" stroke-width=".6"/>' +
+            '<rect x="72" y="3" width="5" height="8" fill="#ff5a1f"/><rect x="76" y="3" width="2" height="8" fill="#555"/></svg>' +
+            '<div class="gag-smoke"><span></span><span></span><span></span></div>';
+        var SHADES = '<svg viewBox="0 0 120 40" width="100%"><path d="M4 6 H116 V10 H4Z" fill="#111"/>' +
+            '<path d="M6 8 H54 Q56 34 32 34 Q8 34 6 8Z M66 8 H114 Q112 34 88 34 Q64 34 66 8Z" fill="#0b0b0b"/>' +
+            '<path d="M14 14 L26 14 M74 14 L86 14" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/></svg>';
+
+        function mafiaGag() {
+            ensureAudio();
+            var g = faceGeom(), L = landmarks(g), H = Math.min(innerHeight * .62, g.side * .95), s = H / 300, W = 160 * s;
+            var top = g.py + g.side - 280 * s, stopX = L.x + g.side * .3 - 20 * s;
+            var a = makeActor(MAFIA_SVG, W, H), arm = a.querySelector('#mafArm');
+            a.style.top = top + 'px';
+            a.classList.add('walking');
+            // A slow, sneaky minor-key tune (original)
+            [[220, 0], [262, .45], [330, .9], [311, 1.35], [294, 1.8], [262, 2.25], [247, 2.7], [220, 3.15]].forEach(function (n) {
+                tone('triangle', n[0], 0, .42, .14, n[1]);
+                tone('sine', n[0] / 2, 0, .4, .1, n[1]);
+            });
+            play(a, [{ transform: at(innerWidth + 40, 0) }, { transform: at(stopX, 0) }], 2600, 'ease-out')
+                .then(function () {
+                    a.classList.remove('walking');
+                    bubble('Psst… en cigg? 🚬', stopX + 80 * s, top + 20 * s, 1600);
+                    return play(arm, [{ transform: 'none' }, { transform: 'rotate(78deg)' }], 600, 'ease-out');
+                })
+                .then(function () { return wait(1500); })
+                .then(function () {
+                    // He puts the cigarette in the mouth
+                    var w = g.side * .22, cig = addFx(g, 'gag-cig', L.x + g.side * .02, L.mouth - w * 14 / 80 / 2, w, 0, CIGARETTE);
+                    noiseHit('highpass', 1800, .25, .12);
+                    tone('sine', 400, 900, .12, .08);
+                    play(cig, [{ transform: 'scale(0)', transformOrigin: 'left center' }, { transform: 'scale(1)', transformOrigin: 'left center' }], 300, 'ease-out');
+                    return play(arm, [{ transform: 'rotate(78deg)' }, { transform: 'none' }], 450);
+                })
+                .then(function () {
+                    bubble('Ett erbjudande du inte kan tacka nej till 🤌', stopX + 80 * s, top + 20 * s, 2200);
+                    return wait(1600);
+                })
+                .then(function () {
+                    // ...and drops a pair of sunglasses on the face
+                    var w = g.side * .42, sh = addFx(g, 'gag-shades', L.x - w / 2, L.eye - w * 20 / 120, w, 0, SHADES);
+                    tone('triangle', 784, 0, .25, .12); tone('triangle', 1047, 0, .4, .12, .15);
+                    return play(sh, [{ transform: 'translateY(' + (-g.side * .6) + 'px)' },
+                        { transform: 'translateY(6px)', offset: .8 }, { transform: 'translateY(0)' }], 650, 'ease-in');
+                })
+                .then(function () {
+                    bubble('Capisce? 😎', stopX + 80 * s, top + 20 * s, 1400);
+                    return wait(1500);
+                })
+                .then(function () {
+                    a.querySelector('svg').style.transform = 'scaleX(-1)';
+                    a.classList.add('walking');
+                    return play(a, [{ transform: at(stopX, 0) }, { transform: at(innerWidth + 40, 0) }], 1800, 'ease-in');
+                })
+                .then(function () { a.remove(); });
+        }
+
+        // ---------- All other faces: random mini santas doing crazy things ----------
+        function santaInner(prop) {
+            return '<g class="hop">' +
+                '<g class="sleg sleg-b"><rect x="52" y="96" width="12" height="30" rx="5" fill="#a50d22"/><path d="M50 122 h17 q10 0 10 8 v4 h-27z" fill="#111"/></g>' +
+                '<g class="sleg sleg-a"><rect x="36" y="96" width="12" height="30" rx="5" fill="#c8102e"/><path d="M34 122 h17 q10 0 10 8 v4 h-27z" fill="#222"/></g>' +
+                '<path d="M30 70 Q16 84 20 98" stroke="#c8102e" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="20" cy="100" r="6.5" fill="#1a6b3c"/>' +
+                '<ellipse cx="50" cy="84" rx="27" ry="27" fill="#c8102e"/>' +
+                '<path d="M25 104 Q50 116 75 104" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+                '<rect x="23" y="86" width="54" height="8" fill="#1b1b1b"/><rect x="43" y="84" width="14" height="12" rx="2" fill="none" stroke="#f2c14e" stroke-width="3"/>' +
+                '<circle cx="50" cy="40" r="17" fill="#f6d2b8"/>' +
+                '<path d="M31 40 Q28 76 50 79 Q72 76 69 40 Q62 54 50 52 Q38 54 31 40Z" fill="#fff" stroke="#e2e2e2"/>' +
+                '<path d="M39 52 Q45 45 50 50 Q55 45 61 52 Q55 56 50 53 Q45 56 39 52Z" fill="#fff" stroke="#d0d0d0"/>' +
+                '<circle cx="50" cy="45" r="4.2" fill="#ff7b7b"/>' +
+                '<circle cx="43.5" cy="37" r="2.3" fill="#1b1b1b"/><circle cx="56.5" cy="37" r="2.3" fill="#1b1b1b"/>' +
+                '<circle cx="39" cy="44" r="3" fill="#ff9aa8" opacity=".6"/><circle cx="61" cy="44" r="3" fill="#ff9aa8" opacity=".6"/>' +
+                '<path d="M33 28 C34 4 66 -2 84 18 L77 24 C70 14 62 16 67 28 Z" fill="#c8102e"/>' +
+                '<rect x="30" y="23" width="40" height="9" rx="4.5" fill="#fff"/><circle cx="83" cy="20" r="6" fill="#fff"/>' +
+                '<g class="sarm" style="transform-box:view-box;transform-origin:70px 70px">' +
+                    '<path d="M70 70 Q84 82 80 98" stroke="#c8102e" stroke-width="10" stroke-linecap="round" fill="none"/>' +
+                    (prop || '') +
+                    '<circle class="shand" cx="80" cy="100" r="6.5" fill="#1a6b3c"/>' +
+                '</g></g>';
+        }
+
+        function santaActor(g, prop, extra) {
+            var H = g.side * .3, s = H / 140, W = 100 * s;
+            var a = makeActor('<svg viewBox="0 0 100 140">' + (extra || '') + santaInner(prop) + '</svg>', W, H);
+            a.style.top = '0px';
+            a.s = s; a.W = W; a.H = H;
+            return a;
+        }
+
+        function santaLeave(a, x, y, toRight) {
+            a.querySelector('svg').style.transform = toRight ? '' : 'scaleX(-1)';
+            a.classList.add('walking', 'running');
+            return play(a, [{ transform: at(x, y) }, { transform: at(toRight ? innerWidth + 40 : -a.W - 40, y) }], 1100, 'ease-in')
+                .then(function () { a.remove(); });
+        }
+
+        var ANTLERS = '<svg viewBox="0 0 200 80" width="100%"><g fill="none" stroke="#7a4a1f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M70 78 Q60 40 30 22 M52 46 Q34 44 18 50 M42 32 Q40 14 48 4"/>' +
+            '<path d="M130 78 Q140 40 170 22 M148 46 Q166 44 182 50 M158 32 Q160 14 152 4"/></g></svg>';
+        var TOMTELUVA = '<svg viewBox="0 0 200 140" width="100%"><path d="M28 118 C40 50 110 6 172 40 L160 60 C122 40 96 70 170 118 Z" fill="#c8102e" stroke="#8a0a1e" stroke-width="3"/>' +
+            '<rect x="14" y="106" width="172" height="28" rx="14" fill="#fff" stroke="#ddd" stroke-width="2"/><circle cx="170" cy="44" r="17" fill="#fff" stroke="#ddd" stroke-width="2"/></svg>';
+        var SPLAT = '<svg viewBox="0 0 60 60" width="100%"><path d="M30 8 C38 2 42 14 48 12 C58 10 54 24 52 28 C60 34 52 44 44 42 C42 54 30 52 26 46 C16 54 8 44 12 36 C2 30 8 18 18 20 C16 10 24 8 30 8Z" fill="#fff" stroke="#cfe0f2" stroke-width="2"/>' +
+            '<circle cx="24" cy="25" r="5" fill="#eef6ff"/><circle cx="52" cy="50" r="3" fill="#fff"/><circle cx="8" cy="12" r="2.5" fill="#fff"/></svg>';
+        var SNOWBALL = '<i style="display:block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#e4eefa 60%,#b9cde4)"></i>';
+
+        // 1. Rudolf: jumps up and paints a red nose, antlers pop out
+        function santaRudolf(g, L) {
+            var a = santaActor(g), s = a.s, y0 = g.py + g.side - a.H, x0 = g.px + g.side * .12;
+            var nx = L.x - 50 * s - g.side * .1, ny = L.nose - 100 * s;
+            a.classList.add('walking', 'running');
+            return play(a, [{ transform: at(-a.W - 40, y0) }, { transform: at(x0, y0) }], 1000, 'ease-out')
+                .then(function () {
+                    a.classList.remove('walking', 'running');
+                    tone('sine', 150, 600, .35, .2);
+                    return play(a, [{ transform: at(x0, y0) }, { transform: at((x0 + nx) / 2, ny - g.side * .2) }, { transform: at(nx, ny) }], 600, 'ease-out');
+                })
+                .then(function () { return play(a.querySelector('.sarm'), [{ transform: 'none' }, { transform: 'rotate(-110deg)' }, { transform: 'rotate(-80deg)' }, { transform: 'rotate(-110deg)' }], 500); })
+                .then(function () {
+                    var d = g.side * .1, nose = addFx(g, 'gag-rednose', L.x - d / 2, L.nose - d / 2, d, d);
+                    play(nose, [{ transform: 'scale(0)' }, { transform: 'scale(1.3)', offset: .7 }, { transform: 'scale(1)' }], 350, 'ease-out');
+                    tone('square', 330, 280, .16, .1); tone('square', 330, 280, .2, .1, .22);
+                    var w = g.side * .5, ant = addFx(g, 'gag-antlers', L.x - w / 2, L.top - w * .3, w, 0, ANTLERS);
+                    play(ant, [{ transform: 'translateY(40%) scaleY(0)' }, { transform: 'none' }], 450, 'ease-out');
+                    bubble('Rudolf! 🦌', nx + 50 * s, ny - 4 * s, 1500);
+                    return wait(700);
+                })
+                .then(function () { return play(a, [{ transform: at(nx, ny) }, { transform: at(nx + g.side * .2, ny - g.side * .1) }, { transform: at(g.px + g.side * .7, y0) }], 600, 'ease-in'); })
+                .then(function () { return wait(500); })
+                .then(function () { return santaLeave(a, g.px + g.side * .7, y0, true); });
+        }
+
+        // 2. Snowball fight: three snowballs splat on the face
+        function santaSnowball(g, L) {
+            var a = santaActor(g), s = a.s, y0 = g.py + g.side - a.H, x0 = g.px + g.side * .78;
+            var arm = a.querySelector('.sarm');
+            a.querySelector('svg').style.transform = 'scaleX(-1)';
+            a.classList.add('walking');
+            var targets = [{ x: L.x, y: (L.top + L.eye) / 2 }, { x: L.x - g.side * .13, y: L.nose }, { x: L.x + g.side * .11, y: L.eye }];
+            var p = play(a, [{ transform: at(innerWidth + 40, y0) }, { transform: at(x0, y0) }], 1100, 'ease-out')
+                .then(function () { a.classList.remove('walking'); bubble('Snöbollskrig! ⛄', x0 + 50 * s, y0, 1200); });
+            targets.forEach(function (t, i) {
+                p = p.then(function () { return play(arm, [{ transform: 'none' }, { transform: 'rotate(-200deg)' }], 250, 'ease-in'); })
+                    .then(function () {
+                        play(arm, [{ transform: 'rotate(-200deg)' }, { transform: 'rotate(-40deg)' }, { transform: 'none' }], 300, 'ease-out');
+                        noiseHit('bandpass', 900, .15, .15);
+                        return lob(SNOWBALL, centerOf(a.querySelector('.shand')), t, 420, g.side * .15);
+                    })
+                    .then(function () {
+                        var w = g.side * (.13 + i * .02), sp = addFx(g, 'gag-splat', t.x - w / 2, t.y - w / 2, w, w, SPLAT);
+                        sp.style.transform = 'rotate(' + (i * 70) + 'deg)';
+                        noiseHit('lowpass', 700, .2, .6);
+                        particles(t.x, t.y, 8, SNOWBALL.replace(/16px/g, '7px'), 120, 90);
+                        if (i === 2) { popBurst(g, 'SPLAT!'); shake(g); }
+                        return wait(150);
+                    });
+            });
+            return p.then(function () {
+                bubble('Ho ho ho! 😂', x0 + 50 * s, y0, 1200);
+                [523, 659, 784].forEach(function (f, i) { tone('triangle', f, 0, .18, .12, i * .15); });
+                return wait(1100);
+            }).then(function () { return santaLeave(a, x0, y0, true); });
+        }
+
+        // 3. Bungee: drops down on a rope and kisses the cheek
+        function santaBungee(g, L) {
+            var rope = '<line x1="50" y1="-4000" x2="50" y2="24" stroke="#d9c7a0" stroke-width="2.5"/>';
+            var a = santaActor(g, null, rope), s = a.s;
+            var cx = L.x + g.side * .14, x = cx - 22 * s, y = L.nose - 42 * s, yTop = -a.H - 60;
+            a.querySelector('svg').style.transform = 'scaleX(-1)';
+            tone('sine', 900, 200, .7, .1);
+            return play(a, [{ transform: at(x, yTop) }, { transform: at(x, y + g.side * .12), offset: .6 }, { transform: at(x, y - g.side * .06), offset: .8 }, { transform: at(x, y) }], 1300, 'ease-in')
+                .then(function () { return play(a, [{ transform: at(x, y) }, { transform: at(x - 14 * s, y, 'rotate(-14deg)') }], 250); })
+                .then(function () {
+                    var d = g.side * .12, kiss = addFx(g, 'gag-kiss', cx - d * .7, L.nose - d * .2, d, d, '<span style="font-size:' + d + 'px;line-height:1">💋</span>');
+                    kiss.style.transform = 'rotate(-18deg)';
+                    noiseHit('highpass', 2600, .08, .35); tone('sine', 900, 1900, .15, .1, .05);
+                    particles(cx, L.nose, 8, '<span style="font-size:22px">❤️</span>', 160, -g.side * .3);
+                    bubble('Smack! 😘', x + 50 * s, y, 1300);
+                    return play(a, [{ transform: at(x - 14 * s, y, 'rotate(-14deg)') }, { transform: at(x, y) }], 250);
+                })
+                .then(function () { return wait(900); })
+                .then(function () {
+                    tone('sine', 300, 1200, .6, .1);
+                    return play(a, [{ transform: at(x, y) }, { transform: at(x, y + 20) }, { transform: at(x, yTop) }], 800, 'ease-in');
+                })
+                .then(function () { a.remove(); });
+        }
+
+        // 4. Conga line of five mini santas across the bottom of the photo
+        function santaConga(g) {
+            var y = g.py + g.side - g.side * .3 * .95, dur = 4200, gap = 330, list = [];
+            [523, 587, 659, 523, 659, 784, 659, 587, 523, 587, 659, 523, 392, 523].forEach(function (f, i) {
+                tone('triangle', f, 0, .2, .11, i * .27);
+                if (i % 2 === 0) noiseHit('bandpass', 180, .08, .25, i * .27);
+            });
+            for (var i = 0; i < 5; i++) {
+                (function (i) {
+                    var a = santaActor(g);
+                    a.classList.add('walking', 'hopping');
+                    a.style.transform = at(-a.W - 40, y);
+                    list.push(a);
+                    play(a.querySelector('.sarm'), [{ transform: 'rotate(-150deg)' }, { transform: 'rotate(-190deg)' }, { transform: 'rotate(-150deg)' }], 500)
+                        .then(function () { a.querySelector('.sarm').animate([{ transform: 'rotate(-150deg)' }, { transform: 'rotate(-200deg)' }], { duration: 260, iterations: Infinity, direction: 'alternate' }); });
+                    setTimeout(function () {
+                        a.animate([{ transform: at(-a.W - 40, y) }, { transform: at(innerWidth + 40, y) }], { duration: dur, easing: 'linear', fill: 'forwards' });
+                    }, i * gap);
+                    setTimeout(function () { bubble(i === 4 ? 'HO HO HO! 🎉' : 'Ho!', g.faceX, y, 700); }, i * gap + dur * .45);
+                })(i);
+            }
+            return wait(dur + 5 * gap).then(function () { list.forEach(function (a) { a.remove(); }); });
+        }
+
+        // 5. Rocket: loops around the head and crashes into the forehead
+        function santaRocket(g, L) {
+            var H = g.side * .26, s = H / 100, W = 160 * s;
+            var a = makeActor('<svg viewBox="0 0 160 100">' +
+                '<g class="vibrate"><path d="M22 44 L-14 38 L4 50 L-14 62 L22 56Z" fill="#ff9f1c"/><path d="M22 47 L0 44 L10 50 L0 56 L22 53Z" fill="#ffe14d"/></g>' +
+                '<path d="M20 40 L112 40 Q146 50 112 60 L20 60Z" fill="#dfe3ea" stroke="#7a8494" stroke-width="2"/>' +
+                '<path d="M112 40 Q146 50 112 60Z" fill="#c8102e"/><circle cx="92" cy="50" r="6" fill="#5ad1ff" stroke="#7a8494" stroke-width="2"/>' +
+                '<path d="M24 40 L10 26 L40 40Z M24 60 L10 74 L40 60Z" fill="#c8102e"/>' +
+                '<svg x="36" y="-34" width="54" height="76" viewBox="0 0 100 140">' + santaInner() + '</svg></svg>', W, H);
+            a.style.top = '0px';
+            var cx = L.x, cy = L.eye, R = g.side * .42, frames = [];
+            function pos(x, y, ang) { return { transform: at(x - W / 2, y - H / 2, 'rotate(' + ang + 'deg)') }; }
+            frames.push(pos(-W, cy - R, 0));
+            for (var k = 0; k <= 16; k++) {
+                var th = -Math.PI / 2 + k / 16 * Math.PI * 2;
+                frames.push(pos(cx + R * Math.cos(th), cy + R * Math.sin(th), th * 180 / Math.PI + 90));
+            }
+            var fx = L.x, fy = (L.top + L.eye) / 2, ang = Math.atan2(fy - (cy - R), fx - cx) * 180 / Math.PI;
+            frames.push(pos(fx - g.side * .05, fy, ang));
+            noiseHit('bandpass', 500, 2.4, .18);
+            tone('sawtooth', 220, 440, 2.2, .03);
+            return play(a, frames, 2400, 'ease-in')
+                .then(function () {
+                    popBurst(g, 'KABOOM!');
+                    flashScreen(); shake(g);
+                    noiseHit('lowpass', 300, .9, .9); tone('sine', 120, 40, .6, .5);
+                    var w = g.side * .3, soot = addFx(g, 'gag-soot', fx - w / 2, fy - w / 2, w, w);
+                    play(soot, [{ opacity: 0 }, { opacity: 1 }], 200);
+                    dizzyStars(g, L.x, L.top - g.side * .05);
+                    var last = frames[frames.length - 1].transform;
+                    return play(a, [{ transform: last }, { transform: at(fx, innerHeight + H, 'rotate(900deg)') }], 1300, 'ease-in');
+                })
+                .then(function () { a.remove(); });
+        }
+
+        // 6. Christmas hat: jumps on a trampoline and plants a huge tomteluva on the head
+        function santaHat(g, L) {
+            var a = santaActor(g), s = a.s, y0 = g.py + g.side - a.H, x0 = L.x - 50 * s;
+            var tramp = addFx(g, 'gag-tramp', x0 + 10 * s, g.py + g.side - 14 * s, 80 * s, 14 * s);
+            a.classList.add('walking', 'running');
+            return play(a, [{ transform: at(-a.W - 40, y0) }, { transform: at(x0, y0) }], 1000, 'ease-out')
+                .then(function () {
+                    a.classList.remove('walking', 'running');
+                    var p = Promise.resolve();
+                    [.12, .25].forEach(function (hgt) {
+                        p = p.then(function () {
+                            tone('sine', 150, 500, .3, .2);
+                            return play(a, [{ transform: at(x0, y0) }, { transform: at(x0, y0 - g.side * hgt), easing: 'ease-in' }, { transform: at(x0, y0) }], 550, 'ease-out');
+                        });
+                    });
+                    return p;
+                })
+                .then(function () {
+                    tone('sine', 150, 900, .45, .22);
+                    var apex = Math.max(L.top - a.H * .6, g.py - a.H * .5);
+                    return play(a, [{ transform: at(x0, y0) }, { transform: at(x0, apex, 'rotate(360deg)') }], 650, 'ease-out');
+                })
+                .then(function () {
+                    var w = g.side * .56, h = w * .7, hat = addFx(g, 'gag-hat', L.x - w / 2, L.top + (L.eye - L.top) * .42 - h * 121 / 140, w, h, TOMTELUVA);
+                    play(hat, [{ transform: 'translateY(-30%) scale(.4)' }, { transform: 'translateY(4%) scale(1.05)', offset: .7 }, { transform: 'none' }], 400, 'ease-out');
+                    [784, 988, 1175].forEach(function (f, i) { tone('triangle', f, 0, .2, .12, i * .1); });
+                    bubble('Perfekt! 🎅', L.x, L.top - 10, 1400);
+                    return play(a, [{ transform: at(x0, Math.max(L.top - a.H * .6, g.py - a.H * .5)) }, { transform: at(x0, y0) }], 500, 'ease-in');
+                })
+                .then(function () { tramp.remove(); return wait(600); })
+                .then(function () { return santaLeave(a, x0, y0, false); });
+        }
+
+        var SANTA_ANTICS = [santaRudolf, santaSnowball, santaBungee, santaConga, santaRocket, santaHat], santaBag = [];
+
+        function miniSantaGag(which) {
+            ensureAudio();
+            if (!santaBag.length) santaBag = SANTA_ANTICS.slice().sort(function () { return Math.random() - .5; });
+            var f = typeof which === 'number' ? SANTA_ANTICS[which] : santaBag.pop();
+            var g = faceGeom();
+            return f(g, landmarks(g));
+        }
+
+        // Which box gets which cartoon when its real face is revealed (all other faces get random mini santas)
+        var GAGS = { '24': lashSequence, '21': chipGag, '16': barberGag, '12': forkliftGag, '5': tennisGag, '6': stordalenGag, '20': bikerGag, '18': mafiaGag };
 
         function clearLash() {
             document.querySelectorAll('.lash-fx').forEach(function (el) { el.remove(); });
@@ -1977,8 +2512,8 @@
                 if (card !== currentCard || !document.getElementById('popup').classList.contains('open')) return;
                 fanfare();
                 confettiCannons();
-                var gag = GAGS[card.dataset.number];
-                if (gag) setTimeout(gag, 1200);
+                var gag = GAGS[card.dataset.number] || miniSantaGag;
+                setTimeout(function () { gag(); }, 1200);
             }, 1950);
         }
 

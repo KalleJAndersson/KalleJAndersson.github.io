@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "meta": {
+    "couple": "Ted & Evelina",
+    "date": "2027-05-22",
+    "hosts": "Kalle & Emmie",
+    "dayStart": "08:00",
+    "warnPartnersAdjacent": true,
+    "warnSameGenderAdjacent": true
+  },
+  "guests": [
+    { "id": "g-ted", "name": "Ted", "birthYear": "", "gender": "M", "side": "brudgum", "relation": "Brudgum", "fact": "", "speech": true, "phone": "", "diet": "", "partnerId": "g-evelina", "presentation": "" },
+    { "id": "g-evelina", "name": "Evelina", "birthYear": "", "gender": "K", "side": "brud", "relation": "Brud", "fact": "", "speech": true, "phone": "", "diet": "", "partnerId": "g-ted", "presentation": "" },
+    { "id": "g-kalle", "name": "Kalle Andersson", "birthYear": "", "gender": "M", "side": "båda", "relation": "Toastmaster", "fact": "", "speech": false, "phone": "", "diet": "", "partnerId": "", "presentation": "" },
+    { "id": "g-emmie", "name": "Emmie", "birthYear": "", "gender": "K", "side": "båda", "relation": "Toastmadame", "fact": "", "speech": false, "phone": "", "diet": "", "partnerId": "", "presentation": "" }
+  ],
+  "tables": [
+    { "id": "t1", "name": "Bord 1", "seats": [null, null, null, null, null, null, null, null] },
+    { "id": "t2", "name": "Bord 2", "seats": [null, null, null, null, null, null, null, null] },
+    { "id": "t3", "name": "Bord 3", "seats": [null, null, null, null, null, null, null, null] },
+    { "id": "t4", "name": "Bord 4", "seats": [null, null, null, null, null, null, null, null] },
+    { "id": "t5", "name": "Bord 5", "seats": [null, null, null, null, null, null, null, null] },
+    { "id": "t6", "name": "Bord 6", "seats": [null, null, null, null, null, null, null, null] },
+    { "id": "t7", "name": "Bord 7", "seats": [null, null, null, null, null, null, null, null] },
+    { "id": "t8", "name": "Bord 8", "seats": [null, null, null, null, null, null, null, null] }
+  ],
+  "schedule": [
+    { "id": "s01", "title": "Frukost & genomgång av dagen", "duration": 60, "type": "forberedelse", "fixed": "", "place": "", "responsible": "Kalle & Emmie", "speakerId": "", "note": "" },
+    { "id": "s02", "title": "Förbered festlokalen: bordskort, placeringstavla, dekor", "duration": 120, "type": "forberedelse", "fixed": "", "place": "Festlokalen", "responsible": "Kalle & Emmie", "speakerId": "", "note": "" },
+    { "id": "s03", "title": "Avstämning med lokal och kök", "duration": 30, "type": "forberedelse", "fixed": "", "place": "Festlokalen", "responsible": "Kalle", "speakerId": "", "note": "" },
+    { "id": "s04", "title": "Lunch & ombyte", "duration": 90, "type": "ovrigt", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s05", "title": "Ljudcheck och genomgång med talarna", "duration": 60, "type": "forberedelse", "fixed": "", "place": "Festlokalen", "responsible": "Emmie", "speakerId": "", "note": "" },
+    { "id": "s06", "title": "Transport till kyrkan", "duration": 30, "type": "transport", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s07", "title": "Gästerna anländer till kyrkan", "duration": 30, "type": "vigsel", "fixed": "", "place": "Kyrkan", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s08", "title": "Vigsel", "duration": 45, "type": "vigsel", "fixed": "15:00", "place": "Kyrkan", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s09", "title": "Gratulationer och ris utanför kyrkan", "duration": 30, "type": "vigsel", "fixed": "", "place": "Kyrkan", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s10", "title": "Transport till festlokalen", "duration": 30, "type": "transport", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s11", "title": "Mingel och bubbel, brudparet fotograferas", "duration": 75, "type": "mingel", "fixed": "", "place": "Festlokalen", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s12", "title": "Till bords, toastmasterna hälsar välkommen", "duration": 15, "type": "middag", "fixed": "18:00", "place": "", "responsible": "Kalle & Emmie", "speakerId": "", "note": "" },
+    { "id": "s13", "title": "Förrätt", "duration": 30, "type": "middag", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s14", "title": "Tal", "duration": 6, "type": "tal", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s15", "title": "Tal", "duration": 6, "type": "tal", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s16", "title": "Varmrätt", "duration": 45, "type": "middag", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s17", "title": "Tal", "duration": 6, "type": "tal", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s18", "title": "Tal", "duration": 6, "type": "tal", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s19", "title": "Tal", "duration": 6, "type": "tal", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s20", "title": "Underhållning", "duration": 15, "type": "underhallning", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s21", "title": "Dessert", "duration": 30, "type": "middag", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s22", "title": "Brudparets tal", "duration": 8, "type": "tal", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s23", "title": "Paus, bensträckare", "duration": 20, "type": "ovrigt", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s24", "title": "Bröllopstårta & kaffe", "duration": 30, "type": "middag", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s25", "title": "Brudvals", "duration": 10, "type": "dans", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s26", "title": "Dans och bar", "duration": 150, "type": "dans", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s27", "title": "Nattamat", "duration": 30, "type": "middag", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s28", "title": "Dans", "duration": 120, "type": "dans", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" },
+    { "id": "s29", "title": "Sista dansen, kvällen avslutas", "duration": 7, "type": "dans", "fixed": "", "place": "", "responsible": "", "speakerId": "", "note": "" }
+  ]
+}
