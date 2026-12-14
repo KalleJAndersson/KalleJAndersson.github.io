@@ -552,6 +552,38 @@
             filter: blur(2px);
         }
 
+        .gag-pole { transform-origin: bottom center; }
+        .gag-pole .pole-stick {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 8px;
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #aaa, #fff, #999);
+        }
+        .gag-pole .pole-ball {
+            position: absolute;
+            left: -5px;
+            top: -16px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fff3b0, #f2c14e 60%, #b8862b);
+        }
+        .gag-pole .pole-flag {
+            position: absolute;
+            left: 8px;
+            transform-origin: left center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, .35);
+            animation: gag-flag-wave .8s ease-in-out infinite alternate;
+        }
+        @keyframes gag-flag-wave {
+            from { transform: perspective(300px) rotateY(-12deg) skewY(-3deg); }
+            to   { transform: perspective(300px) rotateY(12deg) skewY(3deg); }
+        }
+        .gag-cheekflag { opacity: .8; border-radius: 3px; overflow: hidden; mix-blend-mode: multiply; }
+
         @keyframes lash-flash { from { opacity: .85; } to { opacity: 0; } }
 
         .popup-content img.lash-shake { animation: lash-shake .55s ease; }
@@ -661,12 +693,12 @@
         var SIDE = '../images/xmasbingo2026/photos/';
 
         // The picture behind each square, in order 1-24:
-        // 17 face photos (01-17) and 7 Lime surprises
+        // 19 face photos (01-19) and 5 Lime surprises
         var cardPrizes = [
             FACES + '01.jpg', FACES + '02.jpg', IMG + 'limesurprise.png', FACES + '03.jpg', FACES + '04.jpg', FACES + '05.jpg',
-            IMG + 'limesurprise.png', FACES + '06.jpg', FACES + '07.jpg', IMG + 'limesurprise.png', FACES + '08.jpg', FACES + '09.jpg',
+            IMG + 'limesurprise.png', FACES + '06.jpg', FACES + '07.jpg', FACES + '18.jpg', FACES + '08.jpg', FACES + '09.jpg',
             FACES + '10.jpg', IMG + 'limesurprise.png', FACES + '11.jpg', FACES + '12.jpg', IMG + 'limesurprise.png', FACES + '13.jpg',
-            FACES + '14.jpg', IMG + 'limesurprise.png', FACES + '15.jpg', IMG + 'limesurprise.png', FACES + '16.jpg', FACES + '17.jpg'
+            FACES + '14.jpg', FACES + '19.jpg', FACES + '15.jpg', IMG + 'limesurprise.png', FACES + '16.jpg', FACES + '17.jpg'
         ];
 
         // Faces are revealed in 3 stages: 1 = heavily distorted, 2 = less distorted, 3 = the real photo.
@@ -1422,8 +1454,147 @@
                 .then(function () { a.remove(); });
         }
 
+        // ---------- Box 6: a rich Norwegian hotel king hoists the Norwegian flag ----------
+        var NO_FLAG = '<svg viewBox="0 0 22 16" preserveAspectRatio="none" style="display:block;width:100%;height:100%">' +
+            '<rect width="22" height="16" fill="#ba0c2f"/><rect x="6" width="4" height="16" fill="#fff"/><rect y="6" width="22" height="4" fill="#fff"/>' +
+            '<rect x="7" width="2" height="16" fill="#00205b"/><rect y="7" width="22" height="2" fill="#00205b"/></svg>';
+
+        var STORD_CURLS = '';
+        for (var sc = 0; sc < 16; sc++) {
+            var sa = Math.PI * (.95 + sc / 15 * 1.25);
+            STORD_CURLS += '<circle cx="' + (80 + 30 * Math.cos(sa)).toFixed(1) + '" cy="' + (78 + 32 * Math.sin(sa)).toFixed(1) +
+                '" r="' + (sc % 2 ? 10 : 12) + '" fill="#e8b84a" stroke="#b8862b" stroke-width="1.5"/>';
+        }
+        var STORD_LEG = `<rect x="73" y="196" width="13" height="66" rx="5" fill="#d9a92e"/>
+                <path d="M68 260 h24 q14 0 14 10 v5 h-38z" fill="#fff" stroke="#c8102e" stroke-width="2"/>`;
+        var STORD_SVG = `<svg viewBox="0 0 160 300">
+            <defs><linearGradient id="gagGoldSuit" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff0a0"/><stop offset=".45" stop-color="#e8b83a"/><stop offset="1" stop-color="#b8862b"/>
+            </linearGradient></defs>
+            <g class="leg leg-b"><g transform="translate(-7 0)">${STORD_LEG}</g></g>
+            <g class="leg leg-a"><g transform="translate(7 0)">${STORD_LEG}</g></g>
+            <g class="wt-body">
+                <g transform="rotate(-35 62 116)">
+                    <rect x="56" y="116" width="11" height="52" rx="5" fill="url(#gagGoldSuit)"/>
+                    <circle cx="61.5" cy="170" r="7" fill="#eab48c"/>
+                    <rect x="48" y="166" width="28" height="15" rx="2" fill="#7cc08a" stroke="#1d5c34"/>
+                    <rect x="58" y="166" width="7" height="15" fill="#f2c14e"/>
+                </g>
+                <path d="M54 110 L108 110 L112 202 L50 202Z" fill="url(#gagGoldSuit)" stroke="#8a6420" stroke-width="1.5"/>
+                <path d="M68 110 L80 156 L92 110" fill="#c99a2e"/>
+                <path d="M73 110 L80 136 L87 110Z" fill="#ff6fae"/>
+                <path d="M72 114 Q80 130 88 114" stroke="#fff3b0" stroke-width="2" fill="none" stroke-dasharray="2 2"/>
+                <circle cx="64" cy="140" r="1.5" fill="#fff"/><circle cx="96" cy="160" r="1.5" fill="#fff"/><circle cx="70" cy="180" r="1.5" fill="#fff"/>
+                <rect x="75" y="96" width="12" height="16" fill="#eab48c"/>
+                ${STORD_CURLS}
+                <circle cx="82" cy="78" r="24" fill="#eab48c"/>
+                <circle cx="70" cy="56" r="10" fill="#e8b84a" stroke="#b8862b" stroke-width="1.5"/>
+                <circle cx="84" cy="52" r="11" fill="#e8b84a" stroke="#b8862b" stroke-width="1.5"/>
+                <circle cx="98" cy="57" r="10" fill="#e8b84a" stroke="#b8862b" stroke-width="1.5"/>
+                <circle cx="62" cy="66" r="8" fill="#e8b84a" stroke="#b8862b" stroke-width="1.5"/>
+                <path d="M86 73 q4 -5 8 0 M98 73 q4 -5 8 0" stroke="#3a2010" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                <path d="M85 66 l9 -2 M98 64 l8 2" stroke="#b8862b" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M104 77 q5 5 0 8" stroke="#c98a6a" stroke-width="2" fill="none"/>
+                <circle cx="92" cy="86" r="4.5" fill="#ff8a8a" opacity=".45"/>
+                <path d="M84 88 Q98 104 112 86 Z" fill="#fff" stroke="#7a2a1a" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M86 90 L110 89" stroke="#ddd" stroke-width="1"/>
+                <g id="pullArm" style="transform-box:view-box;transform-origin:101px 116px;transform:rotate(15deg)">
+                    <rect x="95" y="112" width="15" height="20" rx="6" fill="url(#gagGoldSuit)"/>
+                    <rect x="96" y="118" width="11" height="50" rx="5" fill="url(#gagGoldSuit)"/>
+                    <circle cx="101.5" cy="172" r="7" fill="#eab48c"/>
+                    <circle cx="104" cy="168" r="2.2" fill="none" stroke="#f2c14e" stroke-width="1.6"/>
+                </g>
+            </g>
+        </svg>`;
+
+        function rain(g, n, makeHtml, ms) {
+            for (var i = 0; i < n; i++) {
+                var p = document.createElement('div');
+                p.className = 'gag-particle';
+                p.innerHTML = makeHtml(i);
+                var x = g.px + Math.random() * g.side;
+                p.style.left = x + 'px';
+                p.style.top = (g.py - 60 - Math.random() * 120) + 'px';
+                document.body.appendChild(p);
+                var sway = (Math.random() - .5) * 120, r = (Math.random() - .5) * 900;
+                p.animate([
+                    { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+                    { transform: at(sway, g.side * .6, 'rotate(' + r / 2 + 'deg)'), opacity: 1, offset: .6 },
+                    { transform: at(-sway * .5, g.side + 200, 'rotate(' + r + 'deg)'), opacity: 0 }
+                ], { duration: ms * (.7 + Math.random() * .6), delay: Math.random() * 600, easing: 'ease-in', fill: 'forwards' })
+                    .finished.then(function () { this.remove(); }.bind(p));
+            }
+        }
+
+        function stordalenGag() {
+            ensureAudio();
+            var g = faceGeom(), H = Math.min(innerHeight * .6, g.side), s = H / 300, W = 160 * s;
+            var poleX = g.px + g.side * .06;
+            var stopX = poleX - 106 * s, top = g.py + g.side - 280 * s;
+            var a = makeActor(STORD_SVG, W, H), arm = a.querySelector('#pullArm');
+            a.style.top = top + 'px';
+            a.classList.add('walking');
+
+            // The flagpole stands on the photo (and stays there until the popup closes)
+            var poleH = g.side * 1.02, flagW = g.side * .3, flagH = flagW * 16 / 22;
+            var pole = addFx(g, 'gag-pole', poleX, g.py + g.side - poleH, 8, poleH,
+                '<div class="pole-stick"></div><div class="pole-ball"></div>' +
+                '<div class="pole-flag" style="width:' + flagW + 'px;height:' + flagH + 'px;top:' + (poleH - flagH) + 'px">' + NO_FLAG + '</div>');
+            pole.style.visibility = 'hidden';
+            var flag = pole.querySelector('.pole-flag');
+
+            play(a, [{ transform: at(-W - 40, 0) }, { transform: at(stopX, 0) }], 1500, 'ease-out')
+                .then(function () {
+                    a.classList.remove('walking');
+                    bubble('Hei hei! 🇳🇴', stopX + 82 * s, top + 40 * s, 1300);
+                    pole.style.visibility = 'visible';
+                    tone('sine', 140, 60, .25, .6);
+                    noiseHit('lowpass', 300, .12, .6);
+                    return play(pole, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1.04)', offset: .8 }, { transform: 'scaleY(1)' }], 450, 'ease-out');
+                })
+                .then(function () { return play(arm, [{ transform: 'rotate(15deg)' }, { transform: 'rotate(180deg)' }], 350, 'ease-out'); })
+                .then(function () {
+                    // Brass fanfare while he pulls the flag up
+                    [[392, 0], [523, .25], [659, .5], [784, .75], [659, 1.1], [784, 1.35], [1047, 1.7]].forEach(function (n) {
+                        tone('triangle', n[0], 0, .32, .16, n[1]);
+                        tone('square', n[0] / 2, 0, .3, .03, n[1]);
+                    });
+                    arm.animate([{ transform: 'rotate(180deg)' }, { transform: 'rotate(150deg)' }, { transform: 'rotate(180deg)' }],
+                        { duration: 400, iterations: 6, easing: 'ease-in-out' });
+                    return play(flag, [{ top: (poleH - flagH) + 'px' }, { top: '4px' }], 2400, 'ease-in-out');
+                })
+                .then(function () {
+                    popBurst(g, 'HEIA NORGE!');
+                    shake(g);
+                    tone('triangle', 1047, 0, .6, .18);
+                    tone('triangle', 784, 0, .6, .12);
+                    var colors = ['#ba0c2f', '#fff', '#00205b'];
+                    rain(g, 26, function (i) {
+                        return '<i style="display:block;width:10px;height:7px;background:' + colors[i % 3] + ';border-radius:1px"></i>';
+                    }, 2200);
+                    rain(g, 14, function () {
+                        return '<i style="display:block;width:34px;height:17px;background:linear-gradient(135deg,#d9c6a0,#b89c6a);' +
+                            'border:1px solid #6b5530;border-radius:2px;font:700 9px/15px sans-serif;color:#4a3a1a;text-align:center;font-style:normal">1000 kr</i>';
+                    }, 2600);
+                    noiseHit('highpass', 3000, .6, .08);
+                    var paint = addFx(g, 'gag-cheekflag', g.faceX + g.side * .14, g.faceY + g.side * .08, g.side * .11, g.side * .08, NO_FLAG);
+                    paint.style.transform = 'rotate(-10deg)';
+                    return play(arm, [{ transform: 'rotate(180deg)' }, { transform: 'rotate(15deg)' }], 300);
+                })
+                .then(function () {
+                    bubble('Ja, vi elsker! 🇳🇴', stopX + 82 * s, top + 40 * s, 1600);
+                    return wait(1500);
+                })
+                .then(function () {
+                    a.querySelector('svg').style.transform = 'scaleX(-1)';
+                    a.classList.add('walking');
+                    return play(a, [{ transform: at(stopX, 0) }, { transform: at(-W - 40, 0) }], 1400, 'ease-in');
+                })
+                .then(function () { a.remove(); });
+        }
+
         // Which box gets which cartoon when its real face is revealed
-        var GAGS = { '24': lashSequence, '21': chipGag, '16': barberGag, '12': forkliftGag, '5': tennisGag };
+        var GAGS = { '24': lashSequence, '21': chipGag, '16': barberGag, '12': forkliftGag, '5': tennisGag, '6': stordalenGag };
 
         function clearLash() {
             document.querySelectorAll('.lash-fx').forEach(function (el) { el.remove(); });
