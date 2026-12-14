@@ -927,6 +927,13 @@
         .gag-hat svg { display: block; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .35)); }
         .gag-splat svg { display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); }
         .gag-kiss { text-align: center; }
+        .gag-flame { transform-box: fill-box; transform-origin: center bottom; animation: gag-flicker .14s ease-in-out infinite alternate; }
+        @keyframes gag-flicker { from { transform: scale(1, 1) rotate(-3deg); } to { transform: scale(.85, 1.15) rotate(3deg); } }
+        .gag-crown svg { display: block; filter: drop-shadow(0 0 10px rgba(255, 200, 80, .8)); }
+        .gag-warm {
+            background: radial-gradient(circle at 50% 15%, rgba(255, 190, 80, .3), rgba(255, 160, 60, .08) 50%, transparent 75%);
+            mix-blend-mode: screen;
+        }
         .gag-soot {
             border-radius: 50%;
             background: radial-gradient(circle, rgba(20, 20, 20, .75) 0 35%, rgba(20, 20, 20, .35) 55%, transparent 70%);
@@ -1074,11 +1081,11 @@
         var SIDE = '../images/xmasbingo2026/photos/';
 
         // The picture behind each square, in order 1-24:
-        // 19 face photos (01-19) and 5 Lime surprises
+        // 20 face photos (01-20) and 4 Lime surprises (joker cards)
         var cardPrizes = [
             FACES + '01.jpg', FACES + '02.jpg', IMG + 'limesurprise.png', FACES + '03.jpg', FACES + '04.jpg', FACES + '05.jpg',
             IMG + 'limesurprise.png', FACES + '06.jpg', FACES + '07.jpg', FACES + '18.jpg', FACES + '08.jpg', FACES + '09.jpg',
-            FACES + '10.jpg', IMG + 'limesurprise.png', FACES + '11.jpg', FACES + '12.jpg', IMG + 'limesurprise.png', FACES + '13.jpg',
+            FACES + '10.jpg', IMG + 'limesurprise.png', FACES + '11.jpg', FACES + '12.jpg', FACES + '20.jpg', FACES + '13.jpg',
             FACES + '14.jpg', FACES + '19.jpg', FACES + '15.jpg', IMG + 'limesurprise.png', FACES + '16.jpg', FACES + '17.jpg'
         ];
 
@@ -1093,7 +1100,6 @@
             '3':  ['🔄', 'Byt paket med valfri person!'],
             '7':  ['🎤', 'Sjung första versen av en julsång för att få ditt paket'],
             '14': ['🔄', 'Byt paket med valfri person!'],
-            '17': ['🔄', 'Byt paket med valfri person!'],
             '22': ['🦹', 'Stjäl ett redan öppnat paket']
         };
 
@@ -1985,7 +1991,7 @@
             '06': [.47, .38, .50, .62, .03], '07': [.50, .41, .50, .59, .10], '08': [.52, .40, .49, .57, .12],
             '10': [.50, .42, .50, .60, .05], '11': [.53, .63, .70, .82, .25], '13': [.50, .43, .50, .57, .15],
             '14': [.50, .42, .50, .60, .05], '16': [.50, .50, .60, .75, .05], '18': [.42, .31, .46, .63, 0],
-            '19': [.47, .40, .48, .57, .12]
+            '19': [.47, .40, .48, .57, .12], '20': [.48, .45, .55, .66, .04]
         };
 
         function landmarks(g) {
@@ -2462,8 +2468,126 @@
             return f(g, landmarks(g));
         }
 
+        // ---------- Box 17: Lucia glides in singing, crowns the face with candles and hands out a lussekatt ----------
+        var FLAME = function (x, y, sc) {
+            return '<g transform="translate(' + x + ' ' + y + ') scale(' + (sc || 1) + ')">' +
+                '<circle cx="0" cy="-8" r="13" fill="#ffd35a" opacity=".35"/>' +
+                '<path class="gag-flame" d="M0 -18 C6 -10 6 -4 0 0 C-6 -4 -6 -10 0 -18Z" fill="#ffb000"/>' +
+                '<path class="gag-flame" d="M0 -12 C3 -7 3 -3 0 -1 C-3 -3 -3 -7 0 -12Z" fill="#fff3a0"/></g>';
+        };
+        var LUCIA_CROWN = (function () {
+            var s = '<svg viewBox="0 -20 200 130" width="100%" style="overflow:visible">';
+            [30, 62, 94, 126, 158].forEach(function (x, i) {
+                var h = i === 2 ? 70 : (i % 2 ? 62 : 54);
+                s += '<rect x="' + (x + 2) + '" y="' + (92 - h) + '" width="12" height="' + h + '" rx="2" fill="#fffdf4" stroke="#e8dcc0" stroke-width="1.5"/>' +
+                    '<line x1="' + (x + 8) + '" y1="' + (92 - h) + '" x2="' + (x + 8) + '" y2="' + (86 - h) + '" stroke="#333" stroke-width="1.5"/>' +
+                    FLAME(x + 8, 86 - h, 1.1);
+            });
+            s += '<ellipse cx="100" cy="94" rx="96" ry="14" fill="#1a6b3c"/>';
+            for (var k = 0; k < 16; k++) {
+                var lx = 10 + k * 12, ly = 94 + (k % 2 ? -6 : 5);
+                s += '<ellipse cx="' + lx + '" cy="' + ly + '" rx="9" ry="4.5" fill="' + (k % 2 ? '#2f8a4f' : '#145a30') + '" transform="rotate(' + (k % 2 ? -25 : 25) + ' ' + lx + ' ' + ly + ')"/>';
+                if (k % 3 === 1) s += '<circle cx="' + (lx + 4) + '" cy="' + (ly + 2) + '" r="3.6" fill="#d0102e"/>';
+            }
+            return s + '</svg>';
+        })();
+        var LUSSEKATT = '<svg viewBox="0 0 60 40" width="54"><path d="M30 20 C30 6 50 4 52 16 C54 26 42 30 38 22 C34 16 44 12 46 18" fill="none" stroke="#e8961a" stroke-width="10" stroke-linecap="round"/>' +
+            '<path d="M30 20 C30 34 10 36 8 24 C6 14 18 10 22 18 C26 24 16 28 14 22" fill="none" stroke="#e8961a" stroke-width="10" stroke-linecap="round"/>' +
+            '<path d="M30 20 C30 6 50 4 52 16 M30 20 C30 34 10 36 8 24" fill="none" stroke="#f7c04a" stroke-width="3" stroke-linecap="round"/>' +
+            '<circle cx="44" cy="17" r="3.2" fill="#3a1a0a"/><circle cx="16" cy="23" r="3.2" fill="#3a1a0a"/></svg>';
+
+        var LUCIA_SVG = `<svg viewBox="0 0 160 300">
+            <g class="wt-body">
+                <path d="M54 76 Q48 40 80 38 Q112 40 106 76 L114 140 Q100 128 96 104 L64 104 Q60 128 46 140Z" fill="#f2d27a"/>
+                <path d="M50 110 Q80 98 110 110 L130 286 Q80 298 30 286 Z" fill="#fffdf6" stroke="#e6dfcc" stroke-width="2"/>
+                <path d="M70 160 L62 286 M90 160 L98 286 M80 165 L80 290" stroke="#ece5d2" stroke-width="2" fill="none"/>
+                <path d="M53 148 Q80 158 107 148 L108 162 Q80 172 52 162Z" fill="#c8102e"/>
+                <path d="M96 160 L106 206 L94 203 L89 163Z" fill="#a50d22"/>
+                <path d="M60 112 Q48 150 52 168" stroke="#fffdf6" stroke-width="14" stroke-linecap="round" fill="none"/>
+                <rect x="73" y="92" width="14" height="16" fill="#f0cdb2"/>
+                <circle cx="80" cy="76" r="24" fill="#f6d9c0"/>
+                <path d="M57 72 Q58 50 80 50 Q102 50 103 72 Q96 58 80 60 Q64 58 57 72Z" fill="#f2d27a"/>
+                <path d="M66 78 q5 4 10 0 M84 78 q5 4 10 0" stroke="#5a3a1a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                <circle cx="66" cy="88" r="4.5" fill="#ff9aa8" opacity=".55"/><circle cx="94" cy="88" r="4.5" fill="#ff9aa8" opacity=".55"/>
+                <ellipse class="lucia-mouth" cx="80" cy="92" rx="4" ry="5" fill="#8a2a1a"/>
+                <g transform="translate(46 17) scale(.34)">${'%CROWN%'}</g>
+                <g id="luciaArm" style="transform-box:view-box;transform-origin:100px 116px">
+                    <path d="M100 116 Q114 146 118 158" stroke="#fffdf6" stroke-width="14" stroke-linecap="round" fill="none"/>
+                    <rect x="114" y="126" width="9" height="34" rx="2" fill="#fffdf4" stroke="#e8dcc0" stroke-width="1.2"/>
+                    ${FLAME(118.5, 124, .8)}
+                    <circle class="lhand" cx="118" cy="160" r="6.5" fill="#f6d9c0"/>
+                </g>
+            </g>
+        </svg>`.replace('%CROWN%', LUCIA_CROWN.replace('width="100%"', 'width="200" height="130"'));
+
+        function luciaGag() {
+            ensureAudio();
+            var g = faceGeom(), L = landmarks(g), H = Math.min(innerHeight * .62, g.side * .95), s = H / 300, W = 160 * s;
+            var top = g.py + g.side - 290 * s, stopX = L.x - g.side * .3 - 120 * s;
+            var a = makeActor(LUCIA_SVG, W, H), arm = a.querySelector('#luciaArm');
+            a.style.top = top + 'px';
+            a.classList.add('walking');
+            // Soft, slow waltz with bells (original tune)
+            [[392, 0], [392, .5], [523, 1], [494, 1.75], [440, 2.25], [392, 2.75], [440, 3.5], [494, 4], [523, 4.5], [587, 5.25], [523, 5.75]].forEach(function (n) {
+                tone('sine', n[0], 0, .6, .12, n[1]);
+                tone('triangle', n[0] * 2, 0, .35, .03, n[1]);
+            });
+            // A warm candle glow over the photo
+            var glow = addFx(g, 'gag-warm', g.px, g.py, g.side, g.side);
+            play(glow, [{ opacity: 0 }, { opacity: 1 }], 2000);
+            play(a, [{ transform: at(-W - 40, 0) }, { transform: at(stopX, 0) }], 2800, 'ease-out')
+                .then(function () {
+                    a.classList.remove('walking');
+                    bubble('Natten går tunga fjät… 🕯️', stopX + 80 * s, top + 40 * s, 1800);
+                    return wait(1200);
+                })
+                .then(function () { return play(arm, [{ transform: 'none' }, { transform: 'rotate(-75deg)' }], 500, 'ease-out'); })
+                .then(function () {
+                    // The candle crown floats over to the head
+                    var w = g.side * .58, h = w * 130 / 200, cx = L.x, by = L.top + (L.eye - L.top) * .3;
+                    var crown = addFx(g, 'gag-crown', cx - w / 2, by - h * 114 / 130, w, h, LUCIA_CROWN);
+                    var hand = centerOf(a.querySelector('.lhand')), dx = hand.x - cx, dy = hand.y - by;
+                    [1568, 1319, 1175, 1568, 2093].forEach(function (f, i) { tone('sine', f, 0, .9, .06, i * .14); });
+                    return play(crown, [
+                        { transform: at(dx, dy, 'scale(.2)'), opacity: 0 },
+                        { transform: at(dx * .5, dy * .5 - g.side * .25, 'scale(.7) rotate(-10deg)'), opacity: 1 },
+                        { transform: 'none' }
+                    ], 1100, 'ease-in-out');
+                })
+                .then(function () {
+                    particles(L.x, L.top + g.side * .05, 14, '<span style="font-size:24px">✨</span>', g.side * .9, -g.side * .35);
+                    return play(arm, [{ transform: 'rotate(-75deg)' }, { transform: 'none' }], 400);
+                })
+                .then(function () {
+                    bubble('Här, en lussekatt! 🥯', stopX + 80 * s, top + 40 * s, 1500);
+                    return wait(700);
+                })
+                .then(function () { return play(arm, [{ transform: 'none' }, { transform: 'rotate(-55deg)' }], 300, 'ease-out'); })
+                .then(function () {
+                    noiseHit('bandpass', 900, .15, .15);
+                    play(arm, [{ transform: 'rotate(-55deg)' }, { transform: 'none' }], 300);
+                    return lob(LUSSEKATT, centerOf(a.querySelector('.lhand')), { x: L.x, y: L.mouth }, 650, g.side * .2);
+                })
+                .then(function () {
+                    [0, .2, .4].forEach(function (d) { noiseHit('lowpass', 900, .09, .55, d); });
+                    particles(L.x, L.mouth, 10, '<i style="display:block;width:6px;height:6px;border-radius:50%;background:#e8961a"></i>', 120, 100);
+                    popBurst(g, 'MUMS!');
+                    return wait(1000);
+                })
+                .then(function () {
+                    bubble('God Lucia! ✨', stopX + 80 * s, top + 40 * s, 1400);
+                    return wait(1400);
+                })
+                .then(function () {
+                    a.querySelector('svg').style.transform = 'scaleX(-1)';
+                    a.classList.add('walking');
+                    return play(a, [{ transform: at(stopX, 0) }, { transform: at(-W - 40, 0) }], 2200, 'ease-in');
+                })
+                .then(function () { a.remove(); });
+        }
+
         // Which box gets which cartoon when its real face is revealed (all other faces get random mini santas)
-        var GAGS = { '24': lashSequence, '21': chipGag, '16': barberGag, '12': forkliftGag, '5': tennisGag, '6': stordalenGag, '20': bikerGag, '18': mafiaGag };
+        var GAGS = { '24': lashSequence, '21': chipGag, '16': barberGag, '12': forkliftGag, '5': tennisGag, '6': stordalenGag, '20': bikerGag, '18': mafiaGag, '17': luciaGag };
 
         function clearLash() {
             document.querySelectorAll('.lash-fx').forEach(function (el) { el.remove(); });
