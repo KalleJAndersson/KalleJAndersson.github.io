@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Mazejogger</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="view" width="960" height="640"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div id="topbar">
+        <div class="stat"><span class="k">Level</span><span id="hLevel">1</span></div>
+        <div class="stat wide"><span class="k">Theme</span><span id="hTheme">Hedge Garden</span></div>
+        <div id="memo">
+          <div id="memoFill"></div>
+          <div id="memoText">Memory bonus</div>
+        </div>
+        <div class="stat"><span class="k">Score</span><span id="hScore">0</span></div>
+        <div class="stat"><span class="k">Lives</span><span id="hLives">♥♥♥</span></div>
+        <button id="muteBtn" class="icon" title="Sound (M)">♪</button>
+      </div>
+
+      <!-- phase 1a: looking at the maze -->
+      <div id="viewBar" class="bar hidden">
+        <div id="legend"></div>
+        <div class="hint" id="viewHint">Memorize the way out. The sooner you hide the maze, the more points.</div>
+        <button id="hideBtn" class="big">Got it! <small>(Enter)</small></button>
+      </div>
+
+      <!-- phase 1b: planning from memory -->
+      <div id="planBar" class="bar hidden">
+        <div id="planChips"></div>
+        <div id="moveBtns"></div>
+        <div class="row">
+          <button id="undoBtn" title="Backspace">Undo</button>
+          <button id="clearBtn">Clear</button>
+          <button id="peekBtn" title="P">Peek again</button>
+          <span class="spacer"></span>
+          <button id="runBtn" class="big go" title="Enter">Run! <small>(Enter)</small></button>
+        </div>
+      </div>
+
+      <!-- phase 2: the run -->
+      <div id="runBar" class="bar slim hidden">
+        <div id="runChips"></div>
+      </div>
+      <div id="flash"></div>
+    </div>
+
+    <!-- title -->
+    <div id="title" class="screen">
+      <h1>MAZE<span>JOGGER</span></h1>
+      <p class="tag">Look. Remember. Run. Don't take a wrong turn.</p>
+      <div class="col">
+        <button id="startBtn" class="big">Start running</button>
+        <button id="levelsBtn">Choose level</button>
+        <button id="howBtn">How to play</button>
+      </div>
+      <div id="levelGrid" class="hidden"></div>
+      <p class="small" id="bestLine"></p>
+    </div>
+
+    <!-- how to play -->
+    <div id="how" class="screen hidden">
+      <h2>How to play</h2>
+      <ol>
+        <li><b>Look.</b> You see the maze from above. Your runner starts at the bottom, facing up.</li>
+        <li><b>Remember.</b> Hide the maze as soon as you know the way out. The faster, the bigger your memory bonus.</li>
+        <li><b>Plan.</b> From memory, enter one move for every <b>junction</b> on the way out, in order.
+          Left and right are from the <b>runner's</b> point of view. Corners with only one way on turn by themselves.</li>
+        <li><b>Run.</b> Your runner follows the plan in first person. One wrong move and something is waiting for you.</li>
+      </ol>
+      <p>Later levels add obstacles. Each one on the way needs its own move in the plan:</p>
+      <div id="howObs"></div>
+      <p class="small">Keys: ← → ↑ turns, Space jump, ↓ duck, C climb, W wait, Backspace undo, Enter go, P peek, M mute.</p>
+      <button id="howBack" class="big">Back</button>
+    </div>
+
+    <!-- level intro / results / game over share this card -->
+    <div id="card" class="screen hidden">
+      <div id="cardBody"></div>
+      <div class="col" id="cardBtns"></div>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

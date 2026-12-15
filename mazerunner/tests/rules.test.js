@@ -1,0 +1,79 @@
+/* Run: node mazerunner/tests/rules.test.js  (no dependencies) */
+'use strict';
+var assert = require('assert');
+var MJ = require('../js/rules.js');
+var passed = 0;
+function test(name, fn) { fn(); passed++; console.log('ok -', name); }
+
+test('same seed gives the same maze', function () {
+  var c = MJ.levelConfig(5);
+  assert.strictEqual(JSON.stringify(MJ.makeMaze(c, 9)), JSON.stringify(MJ.makeMaze(c, 9)));
+});
+
+test('every level builds escapable mazes whose plan only uses allowed moves', function () {
+  for (var n = 1; n <= MJ.LEVELS.length + 4; n++) {
+    var c = MJ.levelConfig(n);
+    for (var s = 1; s <= 25; s++) {
+      var m = MJ.makeMaze(c, s);
+      assert(m && m.path, 'level ' + n + ' seed ' + s + ' has a route');
+      m.plan.forEach(function (mv) { assert(c.moves.indexOf(mv) >= 0, 'level ' + n + ' uses ' + mv); });
+      var r = MJ.simulate(m, m.plan);
+      assert(r.ok, 'level ' + n + ' seed ' + s + ' expected plan escapes: ' + r.reason);
+      assert.strictEqual(r.extra, 0);
+    }
+  }
+});
+
+test('levels 1-2 only ever need left and right', function () {
+  [1, 2].forEach(function (n) {
+    for (var s = 1; s <= 40; s++) MJ.makeMaze(MJ.levelConfig(n), s).plan.forEach(function (mv) {
+      assert(mv === 'left' || mv === 'right');
+    });
+  });
+});
+
+test('each obstacle type of a level appears on the route', function () {
+  for (var n = 4; n <= 10; n++) {
+    var c = MJ.levelConfig(n), m = MJ.makeMaze(c, 3), need = {};
+    c.moves.forEach(function (mv) { if (MJ.MOVES[mv].obstacle) need[mv] = true; });
+    Object.keys(need).forEach(function (mv) { assert(m.plan.indexOf(mv) >= 0, 'level ' + n + ' needs ' + mv); });
+  }
+});
+
+test('plans get longer as levels go up', function () {
+  function avg(n) { var t = 0; for (var s = 1; s <= 20; s++) t += MJ.makeMaze(MJ.levelConfig(n), s).plan.length; return t / 20; }
+  var prev = 0;
+  for (var n = 1; n <= MJ.LEVELS.length; n++) { var a = avg(n); assert(a >= prev, 'level ' + n + ' ' + a + ' < ' + prev); prev = a; }
+});
+
+test('any single wrong move gets you caught at that move', function () {
+  for (var n = 1; n <= 8; n++) {
+    var c = MJ.levelConfig(n), m = MJ.makeMaze(c, 11);
+    m.plan.forEach(function (mv, i) {
+      c.moves.forEach(function (other) {
+        if (other === mv) return;
+        var p = m.plan.slice(); p[i] = other;
+        var r = MJ.simulate(m, p);
+        assert(!r.ok, 'level ' + n + ' move ' + i + ' ' + mv + '->' + other + ' should fail');
+        assert.strictEqual(r.failedAt, i, 'fails at the wrong move');
+        assert.strictEqual(r.steps[r.steps.length - 1].k, 'scare');
+      });
+    });
+  }
+});
+
+test('a plan that is too short fails after its last move', function () {
+  var m = MJ.makeMaze(MJ.levelConfig(3), 4), p = m.plan.slice(0, -1);
+  var r = MJ.simulate(m, p);
+  assert(!r.ok); assert.strictEqual(r.failedAt, p.length);
+});
+
+test('scoring rewards faster memorizing and flawless runs', function () {
+  var c = MJ.levelConfig(3);
+  var fast = MJ.score(c, 6, 2, 0), slow = MJ.score(c, 6, 12, 0), late = MJ.score(c, 6, 99, 1);
+  assert(fast.total > slow.total);
+  assert.strictEqual(late.memory, 0); assert.strictEqual(late.flawless, 0);
+  assert.strictEqual(late.total, late.base);
+});
+
+console.log(passed + ' tests passed');
