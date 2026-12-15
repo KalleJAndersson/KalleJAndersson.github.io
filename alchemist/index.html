@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Alembic Works</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>⚗️ The Alembic Works</h1>
+      <div class="muted"><b id="found">0</b> / <span id="total">0</span> recipes discovered</div>
+    </div>
+    <div class="wallet">
+      <div id="gold" class="gold">0 g</div>
+      <div id="income" class="muted">0 g / s</div>
+    </div>
+    <div class="menu">
+      <button id="btn-help" class="small">How to play</button>
+      <button id="btn-reset" class="small ghost">Start over</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="col shelf-col">
+      <h2>Elements</h2>
+      <div id="elements" class="elements"></div>
+      <p class="hint">Click an element (or press <kbd>1</kbd>-<kbd>4</kbd>) to gather it by hand.</p>
+      <h2>Shelf</h2>
+      <p class="hint">Click an ingredient to drop it in the cauldron.</p>
+      <div id="shelf" class="shelf"></div>
+    </section>
+
+    <section class="col lab">
+      <canvas id="cauldron" width="360" height="260" aria-label="The cauldron"></canvas>
+      <div id="slots" class="slots"></div>
+      <div class="lab-buttons">
+        <button id="btn-brew" class="big">🔥 Brew <kbd>Enter</kbd></button>
+        <button id="btn-clear" class="ghost">Empty <kbd>Esc</kbd></button>
+      </div>
+      <div id="warning" class="warning hidden"></div>
+      <div id="message" class="message">Two ingredients go in. Something comes out. Maybe.</div>
+      <div id="tries" class="tries"></div>
+    </section>
+
+    <section class="col side">
+      <nav class="tabs">
+        <button data-tab="grimoire" class="tab active">📖 Grimoire</button>
+        <button data-tab="workshop" class="tab">🧑‍🔬 Workshop</button>
+        <button data-tab="market" class="tab">💰 Market</button>
+        <button data-tab="upgrades" class="tab">🛠️ Upgrades</button>
+      </nav>
+      <div id="tab-grimoire" class="tab-body"></div>
+      <div id="tab-workshop" class="tab-body hidden"></div>
+      <div id="tab-market" class="tab-body hidden"></div>
+      <div id="tab-upgrades" class="tab-body hidden"></div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <div id="modal-body"></div>
+      <button id="modal-ok" class="big">Back to the lab</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/cauldron.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
