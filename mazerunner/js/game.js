@@ -1,0 +1,434 @@
+/*
+ * Mazejogger: screens, input, phases and the run animation.
+ * Rules live in rules.js (MJ), drawing in render.js (MJDraw), sounds in audio.js (SFX).
+ */
+(function () {
+  'use strict';
+  var MJ = window.MJ, D = window.MJDraw;
+  var W = 960, H = 640, VW = 480, VH = 320;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $('view'), ctx = canvas.getContext('2d');
+  var off = document.createElement('canvas'); off.width = VW; off.height = VH;
+  var octx = off.getContext('2d');
+
+  // ---------------------------------------------------------------- scaling
+
+  var stage = $('stage');
+  function fit() {
+    var s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    stage.style.transform = 'scale(' + s + ') translate(-' + W / 2 + 'px,-' + H / 2 + 'px)';
+  }
+  window.addEventListener('resize', fit); fit();
+
+  // ---------------------------------------------------------------- save data
+
+  var save = { best: 0, unlocked: 1 };
+  try { var raw = localStorage.getItem('mj.save'); if (raw) save = JSON.parse(raw); } catch (e) { /* storage blocked */ }
+  function persist() { try { localStorage.setItem('mj.save', JSON.stringify(save)); } catch (e) { /* ignore */ } }
+
+  // ---------------------------------------------------------------- state
+
+  var S = null; // the current run of levels
+  var phase = 'title';
+  var KEYS = { left: '←', right: '→', ahead: '↑', jump: 'Space', duck: '↓', climb: 'C', wait: 'W' };
+
+  function newGame(level) {
+    S = { level: level, score: 0, lives: MJ.START_LIVES, seed: (Date.now() % 100000) + 1 };
+    startLevel();
+  }
+
+  function startLevel() {
+    S.cfg = MJ.levelConfig(S.level);
+    S.maze = MJ.makeMaze(S.cfg, S.seed + S.level * 31);
+    S.viewTime = 0; S.fails = 0; S.plan = []; S.lastTick = 0;
+    showIntro();
+  }
+
+  // ---------------------------------------------------------------- HUD
+
+  function hud() {
+    $('hLevel').textContent = S.level;
+    $('hTheme').textContent = MJ.THEMES[S.cfg.theme].name;
+    $('hScore').textContent = S.score;
+    var l = ''; for (var i = 0; i < S.lives; i++) l += '♥';
+    $('hLives').textContent = l || '–';
+    var frac = Math.max(0, 1 - S.viewTime / S.cfg.view);
+    $('memoFill').style.width = (frac * 100) + '%';
+    $('memoText').textContent = frac > 0
+      ? 'Memory bonus ' + Math.round(frac * 100) + '%  ·  ' + S.viewTime.toFixed(1) + ' s looked'
+      : 'No memory bonus left  ·  ' + S.viewTime.toFixed(1) + ' s looked';
+  }
+
+  function show(id) {
+    ['title', 'how', 'card'].forEach(function (s) { $(s).classList.toggle('hidden', s !== id); });
+  }
+  function bars(id) {
+    ['viewBar', 'planBar', 'runBar'].forEach(function (b) { $(b).classList.toggle('hidden', b !== id); });
+    $('hud').classList.toggle('hidden', !id && phase === 'title');
+  }
+
+  function iconCanvas(kind) {
+    var c = document.createElement('canvas'); c.width = c.height = 44;
+    var g = c.getContext('2d'); D.drawObstacleIcon(g, kind, 22, 22, 40);
+    return c;
+  }
+  function legendHtml(container, cfg) {
+    container.innerHTML = '';
+    cfg.moves.forEach(function (mv) {
+      var ob = MJ.MOVES[mv].obstacle;
+      if (!ob) return;
+      var d = document.createElement('div'); d.className = 'leg';
+      d.appendChild(iconCanvas(ob));
+      d.appendChild(document.createTextNode(MJ.OBSTACLES[ob].name + ' → ' + MJ.MOVES[mv].label));
+      container.appendChild(d);
+    });
+  }
+
+  // ---------------------------------------------------------------- cards
+
+  function card(html, buttons, cls) {
+    $('card').className = 'screen' + (cls ? ' ' + cls : '');
+    $('cardBody').innerHTML = html;
+    var b = $('cardBtns'); b.innerHTML = '';
+    buttons.forEach(function (bt, i) {
+      var e = document.createElement('button'); e.textContent = bt[0];
+      if (i === 0) e.className = 'big';
+      e.onclick = function () { SFX.click(); bt[1](); };
+      b.appendChild(e);
+    });
+    show('card');
+    cardAction = buttons.length ? buttons[0][1] : null;
+  }
+  var cardAction = null;
+
+  function showIntro() {
+    phase = 'intro'; bars(null); $('hud').classList.remove('hidden'); hud();
+    var cfg = S.cfg, th = MJ.THEMES[cfg.theme], prev = S.level > 1 ? MJ.levelConfig(S.level - 1) : { moves: [] };
+    var fresh = cfg.moves.filter(function (m) { return prev.moves.indexOf(m) < 0; });
+    var html = '<div class="small">Level ' + cfg.n + (cfg.n > MJ.LEVELS.length ? ' (endless)' : '') + '</div>' +
+      '<div class="big">' + th.name + '</div>' +
+      '<p>Something lurks here: <b>' + th.monster.name + '</b>.</p>';
+    if (fresh.length) {
+      html += '<div>' + fresh.map(function (m) {
+        var mv = MJ.MOVES[m], ob = mv.obstacle ? MJ.OBSTACLES[mv.obstacle].name + ' → ' : 'New move: ';
+        return '<span class="new">' + ob + mv.icon + ' <b>' + mv.label + '</b> (' + KEYS[m] + ')</span>';
+      }).join('') + '</div>';
+    }
+    if (cfg.n === 1) html += '<p class="small">Left and right are from your runner\'s point of view. Corners turn by themselves:<br>you only plan a move at junctions where you could go more than one way.</p>';
+    if (fresh.indexOf('ahead') >= 0) html += '<p class="small">Some junctions now need you to go straight on.</p>';
+    if (fresh.length && MJ.MOVES[fresh[0]].obstacle) html += '<p class="small">Every obstacle on your way needs its own move in the plan, in the order you reach it.</p>';
+    html += '<p>You can look for up to <b>' + cfg.view + ' s</b>. Hide the maze sooner for a bigger bonus.</p>';
+    card(html, [['Show me the maze', startViewing]]);
+  }
+
+  // ---------------------------------------------------------------- phase: view
+
+  var hideAt = 0;
+  function startViewing() {
+    phase = 'view'; show(null); bars('viewBar');
+    hideAt = Math.max(S.cfg.view, S.viewTime + 3);
+    legendHtml($('legend'), S.cfg);
+    $('viewHint').textContent = S.plan.length
+      ? 'Peeking. Your plan is kept. The maze hides at ' + hideAt.toFixed(0) + ' s.'
+      : 'Memorize the way out. The sooner you hide the maze, the more points.';
+    hud();
+  }
+
+  function stopViewing() {
+    if (phase !== 'view') return;
+    SFX.hide();
+    startPlanning();
+  }
+
+  // ---------------------------------------------------------------- phase: plan
+
+  function startPlanning() {
+    phase = 'plan'; show(null); bars('planBar');
+    var mb = $('moveBtns'); mb.innerHTML = '';
+    S.cfg.moves.forEach(function (m) {
+      var mv = MJ.MOVES[m], b = document.createElement('button');
+      b.innerHTML = '<span class="ico">' + mv.icon + '</span>' + mv.label + '<span class="kb">' + KEYS[m] + '</span>';
+      b.onclick = function () { addMove(m); };
+      mb.appendChild(b);
+    });
+    renderChips($('planChips'), S.plan, -1, -1);
+    hud();
+  }
+
+  function addMove(m) {
+    if (phase !== 'plan' || S.cfg.moves.indexOf(m) < 0 || S.plan.length >= 60) return;
+    S.plan.push(m); SFX.click();
+    renderChips($('planChips'), S.plan, -1, -1);
+  }
+  function undo() { if (phase === 'plan' && S.plan.length) { S.plan.pop(); SFX.undo(); renderChips($('planChips'), S.plan, -1, -1); } }
+
+  function renderChips(el, plan, cur, bad) {
+    el.innerHTML = '';
+    if (!plan.length) {
+      var e = document.createElement('div'); e.className = 'chip empty';
+      e.textContent = 'Your plan is empty. Add one move per junction and obstacle, in order.';
+      el.appendChild(e); return;
+    }
+    plan.forEach(function (m, i) {
+      var c = document.createElement('div');
+      c.className = 'chip' + (i === bad ? ' bad' : i === cur ? ' cur' : i < cur ? ' done' : '');
+      c.innerHTML = '<span class="n">' + (i + 1) + '</span>' + MJ.MOVES[m].icon;
+      c.title = MJ.MOVES[m].label;
+      el.appendChild(c);
+    });
+  }
+
+  // ---------------------------------------------------------------- phase: run
+
+  var R = null; // run animation
+  function startRun() {
+    if (phase !== 'plan') return;
+    if (!S.plan.length) { SFX.undo(); return; }
+    var res = MJ.simulate(S.maze, S.plan);
+    phase = 'run'; bars('runBar');
+    renderChips($('runChips'), S.plan, -1, -1);
+    // Lay the steps out on a timeline.
+    var speed = 2.4 + Math.min(1.6, S.level * 0.12), t = 0, h = 0, list = [];
+    res.steps.forEach(function (st) {
+      var dur = 0;
+      if (st.k === 'move') dur = Math.hypot(st.to.x - st.from.x, st.to.y - st.from.y) / speed;
+      else if (st.k === 'turn') dur = 0.24;
+      else if (st.k === 'wait') dur = 1.2;
+      else if (st.k === 'win') dur = 1.0;
+      else if (st.k === 'scare') dur = 2.2;
+      list.push({ st: st, t0: t, t1: t + dur, h: h });
+      if (st.k === 'turn') h = st.h1;
+      t += dur;
+    });
+    R = { res: res, list: list, t: 0, i: 0, cur: -1, stepDist: 0, cam: { x: S.maze.start.x + 0.5, y: S.maze.start.y + 0.5, a: -Math.PI / 2, eye: 0.5 }, done: false, fired: {} };
+    SFX.unlock();
+  }
+
+  function angleOf(h) { return (h - 1) * Math.PI / 2; }
+  function bump(t, c, w) { var u = (t - c) / w; return Math.max(0, 1 - u * u); }
+
+  function updateRun(dt) {
+    if (!R || R.done) return;
+    R.t += dt;
+    while (R.i < R.list.length - 1 && R.t >= R.list[R.i].t1) R.i++;
+    var e = R.list[R.i], st = e.st, u = e.t1 > e.t0 ? Math.min(1, (R.t - e.t0) / (e.t1 - e.t0)) : 1;
+    var cam = R.cam;
+    // fire one-shot effects on entering a step
+    if (!R.fired[R.i]) {
+      R.fired[R.i] = true;
+      // marks are zero-length; apply all marks up to here
+      for (var j = 0; j <= R.i; j++) if (R.list[j].st.k === 'mark') R.cur = R.list[j].st.uses;
+      if (st.k === 'turn') SFX.turn();
+      if (st.k === 'wait') SFX.blade();
+      if (st.k === 'move' && st.act) setTimeout(function (a) { return function () { (SFX[a] || SFX.click)(); }; }(st.act), 250);
+      if (st.k === 'scare') { SFX.scare(); }
+      if (st.k === 'win') SFX.win();
+      var badIdx = st.k === 'scare' ? st.step : -1;
+      renderChips($('runChips'), S.plan, st.k === 'scare' ? -1 : R.cur, badIdx);
+    }
+    if (st.k === 'move') {
+      var fx = st.from.x + 0.5, fy = st.from.y + 0.5, tx = st.to.x + 0.5, ty = st.to.y + 0.5;
+      cam.x = fx + (tx - fx) * u; cam.y = fy + (ty - fy) * u; cam.a = angleOf(e.h);
+      var eye = 0.5, d = Math.hypot(tx - fx, ty - fy) * u;
+      if (st.act === 'jump') eye += 0.32 * bump(u, 0.5, 0.32);
+      if (st.act === 'duck') eye -= 0.3 * bump(u, 0.5, 0.36);
+      if (st.act === 'climb') eye += 0.42 * bump(u, 0.5, 0.4);
+      eye += 0.018 * Math.sin(d * Math.PI * 2.2);
+      cam.eye = eye;
+      var stepN = Math.floor((R.t) * speedSteps());
+      if (stepN !== R.stepDist) { R.stepDist = stepN; SFX.step(); }
+    } else if (st.k === 'turn') {
+      var dh = (st.h1 - st.h0 + 4) % 4; if (dh === 3) dh = -1;
+      var k = u * u * (3 - 2 * u);
+      cam.a = angleOf(st.h0) + dh * Math.PI / 2 * k; cam.eye = 0.5;
+    } else if (st.k === 'scare') {
+      var sh = u < 0.75 ? (1 - u) * 0.02 : 0;
+      cam.a += (Math.random() - 0.5) * sh;
+      if (st.reason.indexOf('pit') >= 0) cam.eye = Math.max(-0.6, 0.5 - u * 3);
+      $('flash').style.opacity = u > 0.18 && u < 0.7 ? (0.25 + 0.25 * Math.sin(R.t * 50)) : 0;
+    }
+    if (R.t >= R.list[R.list.length - 1].t1) {
+      R.done = true; $('flash').style.opacity = 0;
+      if (R.res.ok) levelWon(); else levelLost();
+    }
+  }
+  function speedSteps() { return 3.2; }
+
+  // ---------------------------------------------------------------- results
+
+  function levelWon() {
+    phase = 'result';
+    var sc = MJ.score(S.cfg, S.maze.plan.length, S.viewTime, S.fails);
+    S.score += sc.total;
+    if (S.level + 1 > save.unlocked) save.unlocked = Math.min(MJ.LEVELS.length, S.level + 1);
+    if (S.score > save.best) save.best = S.score;
+    persist(); hud();
+    var extra = R.res.extra > 0 ? '<p class="small">You had ' + R.res.extra + ' move' + (R.res.extra > 1 ? 's' : '') + ' left over. No harm done.</p>' : '';
+    var last = S.level === MJ.LEVELS.length;
+    var html = '<div class="big">' + (last ? 'You escaped every maze!' : 'Escaped!') + '</div>' +
+      '<table>' +
+      '<tr><td>Moves in the route</td><td>' + S.maze.plan.length + '</td></tr>' +
+      '<tr><td>Time looking at the maze</td><td>' + S.viewTime.toFixed(1) + ' s / ' + S.cfg.view + ' s</td></tr>' +
+      '<tr><td>Route points</td><td>' + sc.base + '</td></tr>' +
+      '<tr><td>Memory bonus (' + Math.round(sc.frac * 100) + '%)</td><td>+' + sc.memory + '</td></tr>' +
+      '<tr><td>Flawless</td><td>' + (sc.flawless ? '+' + sc.flawless : '–') + '</td></tr>' +
+      '<tr class="total"><td>Level total</td><td>' + sc.total + '</td></tr>' +
+      '</table>' + extra +
+      (last ? '<p>The mazes keep coming in endless mode. How far can you go?</p>' : '');
+    card(html, [[last ? 'Keep running (endless)' : 'Next maze', function () { S.level++; startLevel(); }], ['Quit to title', toTitle]]);
+  }
+
+  function levelLost() {
+    phase = 'result';
+    S.lives--; S.fails++;
+    hud();
+    var st = R.res.steps[R.res.steps.length - 1];
+    S.failAt = st.at;
+    var mon = MJ.THEMES[S.cfg.theme].monster.name;
+    if (S.lives <= 0) {
+      if (S.score > save.best) save.best = S.score;
+      persist();
+      card('<div class="reason">' + st.reason + '</div><p>' + cap(mon) + ' got you.</p>' +
+        '<div class="big">Game over</div><p>Final score <b>' + S.score + '</b> on level ' + S.level + '.<br>Best ever: ' + save.best + '</p>',
+        [['Try again', function () { newGame(1); }], ['Quit to title', toTitle]], 'fail');
+      return;
+    }
+    var where = st.step >= S.plan.length ? ' after your last move (the plan was too short)' : ' on move ' + (st.step + 1);
+    card('<div class="reason">' + st.reason + '</div><p>' + cap(mon) + ' got you' + where + '.</p>' +
+      '<p>You have <b>' + S.lives + '</b> ' + (S.lives === 1 ? 'life' : 'lives') + ' left. Your plan is kept so you can fix it,<br>and you get another look at the maze (the clock keeps counting).</p>',
+      [['Look again', startViewing]], 'fail');
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function toTitle() {
+    phase = 'title'; S = null; R = null; bars(null); $('hud').classList.add('hidden');
+    $('levelGrid').classList.add('hidden');
+    $('bestLine').textContent = save.best ? 'Best score: ' + save.best : '';
+    show('title');
+  }
+
+  // ---------------------------------------------------------------- drawing
+
+  var titleMaze = MJ.makeMaze(MJ.levelConfig(7), 3);
+  var lastTime = 0, clock = 0;
+
+  function frame(now) {
+    var dt = Math.min(0.05, (now - lastTime) / 1000 || 0); lastTime = now; clock += dt;
+    if (phase === 'view') {
+      S.viewTime += dt;
+      if (Math.floor(S.viewTime) !== S.lastTick) { S.lastTick = Math.floor(S.viewTime); SFX.tick(); }
+      if (S.viewTime >= hideAt) stopViewing();
+      hud();
+    }
+    if (phase === 'run') updateRun(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function draw() {
+    ctx.imageSmoothingEnabled = true;
+    if (phase === 'title' || !S) {
+      drawFirstPerson(titleMaze, titleCam(), false);
+      return;
+    }
+    if (phase === 'view') { D.drawMap(ctx, S.maze, W, H - 60 - 84, { top: 60 }); return; }
+    if (phase === 'plan' || phase === 'intro') { D.drawMap(ctx, S.maze, W, H - 60 - 190, { top: 60, hidden: true }); return; }
+    if (R) drawFirstPerson(S.maze, R.cam, true);
+  }
+
+  function titleCam() {
+    // drift slowly along the title maze's route
+    var p = titleMaze.path, f = (clock * 0.9) % (p.length - 1), i = Math.floor(f), u = f - i;
+    var a = p[i], b = p[i + 1], c = p[Math.min(p.length - 1, i + 2)];
+    var ang = Math.atan2(b.y - a.y, b.x - a.x), ang2 = Math.atan2(c.y - b.y, c.x - b.x);
+    var da = ang2 - ang; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    return { x: a.x + 0.5 + (b.x - a.x) * u, y: a.y + 0.5 + (b.y - a.y) * u, a: ang + da * Math.max(0, u - 0.5) * 2, eye: 0.5 + 0.015 * Math.sin(clock * 9) };
+  }
+
+  function drawFirstPerson(m, cam, live) {
+    var info = D.drawView(octx, VW, VH, m, cam, clock);
+    D.drawObstacles(octx, VW, VH, m, cam, info, clock);
+    ctx.drawImage(off, 0, 0, W, H);
+    if (!live || !R) return;
+    var e = R.list[R.i], st = e.st;
+    // the monster
+    if (st.k === 'scare') {
+      var u = Math.min(1, (R.t - e.t0) / (e.t1 - e.t0));
+      var mon = MJ.THEMES[m.theme].monster;
+      var approach = Math.min(1, u / 0.22);
+      var size = H * (0.18 + 0.82 * approach * approach * approach) * (u > 0.22 ? 1 + (u - 0.22) * 0.35 : 1);
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,' + Math.min(0.7, u * 2) + ')'; ctx.fillRect(0, 0, W, H);
+      var shake = u > 0.2 && u < 0.75 ? 14 : 0;
+      D.drawMonster(ctx, mon, W / 2 + (Math.random() - 0.5) * shake, H / 2 + 20 + (Math.random() - 0.5) * shake, size, R.t);
+      if (u > 0.35) {
+        ctx.font = 'bold 54px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff2a2a';
+        ctx.fillText('CAUGHT!', W / 2, 110);
+      }
+      ctx.restore();
+    }
+    if (st.k === 'win') {
+      var w = Math.min(1, (R.t - e.t0) / (e.t1 - e.t0));
+      ctx.fillStyle = 'rgba(255,252,225,' + w + ')'; ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  // ---------------------------------------------------------------- input
+
+  $('startBtn').onclick = function () { SFX.unlock(); SFX.click(); newGame(1); };
+  $('levelsBtn').onclick = function () {
+    SFX.click();
+    var g = $('levelGrid'); g.innerHTML = '';
+    for (var n = 1; n <= MJ.LEVELS.length; n++) {
+      var b = document.createElement('button'), th = MJ.THEMES[MJ.LEVELS[n - 1].theme];
+      b.innerHTML = 'Level ' + n + '<small>' + (n <= save.unlocked ? th.name : 'locked') + '</small>';
+      b.disabled = n > save.unlocked;
+      b.onclick = (function (k) { return function () { SFX.unlock(); SFX.click(); newGame(k); }; })(n);
+      g.appendChild(b);
+    }
+    g.classList.toggle('hidden');
+  };
+  $('howBtn').onclick = function () {
+    SFX.click(); show('how');
+    var h = $('howObs'); h.innerHTML = '';
+    ['jump', 'duck', 'climb', 'wait'].forEach(function (m) {
+      var d = document.createElement('div'); d.className = 'leg';
+      d.appendChild(iconCanvas(MJ.MOVES[m].obstacle));
+      d.appendChild(document.createTextNode(MJ.OBSTACLES[MJ.MOVES[m].obstacle].name + ' → ' + MJ.MOVES[m].label + ' (' + KEYS[m] + ')'));
+      h.appendChild(d);
+    });
+  };
+  $('howBack').onclick = function () { SFX.click(); show('title'); };
+  $('hideBtn').onclick = stopViewing;
+  $('undoBtn').onclick = undo;
+  $('clearBtn').onclick = function () { if (phase === 'plan') { S.plan = []; SFX.undo(); renderChips($('planChips'), S.plan, -1, -1); } };
+  $('peekBtn').onclick = function () { if (phase === 'plan') { SFX.click(); startViewing(); } };
+  $('runBtn').onclick = startRun;
+  $('muteBtn').onclick = function () { $('muteBtn').textContent = SFX.toggle() ? '×' : '♪'; };
+  $('muteBtn').textContent = SFX.isMuted() ? '×' : '♪';
+
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'm' || k === 'M') { $('muteBtn').click(); return; }
+    if (phase === 'view' && (k === 'Enter' || k === ' ')) { e.preventDefault(); stopViewing(); return; }
+    if (phase === 'plan') {
+      var map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'ahead', ' ': 'jump', ArrowDown: 'duck', c: 'climb', C: 'climb', w: 'wait', W: 'wait' };
+      if (map[k]) { e.preventDefault(); addMove(map[k]); return; }
+      if (k === 'Backspace') { e.preventDefault(); undo(); return; }
+      if (k === 'Enter') { e.preventDefault(); startRun(); return; }
+      if (k === 'p' || k === 'P') { SFX.click(); startViewing(); return; }
+    }
+    if ((phase === 'intro' || phase === 'result') && k === 'Enter' && cardAction) { e.preventDefault(); var a = cardAction; cardAction = null; SFX.click(); a(); }
+  });
+
+  // Debug/test hook (used by the headless check, harmless in play).
+  window.MJGame = {
+    state: function () { return { phase: phase, S: S, R: R }; },
+    newGame: newGame, stopViewing: stopViewing, addMove: addMove, startRun: startRun,
+    skip: function () { if (R) R.t = 1e9; }
+  };
+
+  toTitle();
+  requestAnimationFrame(frame);
+})();
