@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Find Dermot</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <canvas class="mini-portrait" width="60" height="70"></canvas>
+      <div>
+        <div id="hud-level">Level 1</div>
+        <div id="hud-time">0.0s</div>
+      </div>
+    </div>
+    <div class="hud-mid">
+      <div class="label">Points if you find him now</div>
+      <div id="hud-points">1000</div>
+    </div>
+    <div class="hud-right">
+      <button id="btn-zoom-in" title="Zoom in (+)">+</button>
+      <button id="btn-zoom-out" title="Zoom out (-)">&minus;</button>
+      <button id="btn-hint" title="Show roughly where he is (H)">Hint <small>+15s</small></button>
+    </div>
+  </div>
+
+  <div id="title" class="panel">
+    <h1>Find Dermot</h1>
+    <p class="sub">Dermot Clemenger has wandered off again. Spot him in the crowd.</p>
+    <div class="wanted">
+      <canvas class="portrait" width="180" height="210"></canvas>
+      <ul>
+        <li><b>Teal bucket hat</b> with an orange band</li>
+        <li><b>Bushy ginger beard</b></li>
+        <li><b>Round specs</b></li>
+        <li><b>Mustard cardigan</b> over a white tee</li>
+        <li>Never without his <b>mug of tea</b></li>
+      </ul>
+    </div>
+    <p class="rules">You start each level on 1000 points and lose 8 every second until you click him. Wrong clicks cost 5 seconds, hints cost 15. Watch out for lookalikes: they share some of his clothes, but only Dermot has all of it. Scroll or pinch to zoom, drag to look around.</p>
+    <button id="btn-start" class="big">Start</button>
+    <p id="best" class="best"></p>
+  </div>
+
+  <div id="intro" class="panel hidden">
+    <div class="level-tag" id="intro-num">Level 1 of 4</div>
+    <h2 id="intro-name">Sunny Beach</h2>
+    <p id="intro-blurb"></p>
+    <canvas class="portrait" width="180" height="210"></canvas>
+    <button id="btn-go" class="big">Go!</button>
+  </div>
+
+  <div id="found" class="panel small hidden">
+    <h2>There he is!</h2>
+    <p id="found-text"></p>
+    <div id="found-points" class="points"></div>
+    <button id="btn-next" class="big">Next level</button>
+  </div>
+
+  <div id="end" class="panel hidden">
+    <h2>All found!</h2>
+    <table id="end-table"></table>
+    <div id="end-total" class="points"></div>
+    <p id="end-best" class="best"></p>
+    <button id="btn-again" class="big">Play again</button>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
