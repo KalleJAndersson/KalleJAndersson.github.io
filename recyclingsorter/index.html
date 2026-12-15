@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Sorted! Recycling sorter</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+
+    <!-- title and level select -->
+    <section id="title" class="screen">
+      <h1>Sorted<em>!</em></h1>
+      <p class="tag" data-t="tag"></p>
+      <p class="how" data-t="how"></p>
+      <div id="levels"></div>
+      <div class="row">
+        <button id="langBtn"></button>
+        <button class="muteBtn icon" title="M">♪</button>
+      </div>
+    </section>
+
+    <!-- new city rule before a level -->
+    <section id="ruleCard" class="screen hidden">
+      <div class="card">
+        <small id="rcLevel"></small>
+        <h2 data-t="newRule"></h2>
+        <h3 id="rcTitle"></h3>
+        <p id="rcText"></p>
+        <div id="rcExamples"></div>
+        <button id="rcGo" class="big" data-t="start"></button>
+      </div>
+    </section>
+
+    <!-- the shift -->
+    <section id="play" class="hidden">
+      <header id="hud">
+        <b id="hLevel"></b>
+        <span class="stat"><small data-t="score"></small><b id="hScore">0</b></span>
+        <span class="stat"><small data-t="sorted"></small><b id="hSorted">0</b></span>
+        <span class="stat"><small data-t="combo"></small><b id="hCombo">x1</b></span>
+        <span class="stat" id="coinStat"><small data-t="coins"></small><b id="hCoins">0</b></span>
+        <span class="stat dirt"><small data-t="contamination"></small><span class="track"><span id="hDirt"></span></span></span>
+        <button id="pauseBtn" class="icon" title="Esc">II</button>
+        <button class="muteBtn icon" title="M">♪</button>
+      </header>
+      <aside id="rulebook"><h4 data-t="rulebook"></h4><ol id="rules"></ol></aside>
+      <div id="belt">
+        <div id="beltBand"></div>
+        <div id="chute"><span data-t="landfill"></span></div>
+        <div id="items"></div>
+        <div id="actions">
+          <button id="rinseBtn" title="R"><span>💧</span><small data-t="rinse"></small><kbd>R</kbd></button>
+          <button id="cutBtn" title="X"><span>✂</span><small data-t="apart"></small><kbd>X</kbd></button>
+        </div>
+      </div>
+      <div id="toast"></div>
+      <div id="bins"></div>
+      <div id="pause" class="overlay hidden">
+        <div class="card">
+          <h2 data-t="paused"></h2>
+          <div class="row"><button id="resumeBtn" class="big" data-t="resume"></button><button id="quitBtn" data-t="menu"></button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- result -->
+    <section id="result" class="screen hidden">
+      <div class="card">
+        <h2 id="resTitle"></h2>
+        <div id="resStars"></div>
+        <table id="resStats"></table>
+        <p id="resTip" class="small"></p>
+        <div class="row">
+          <button id="resNext" class="big"></button>
+          <button id="resRetry" data-t="retry"></button>
+          <button id="resMenu" data-t="menu"></button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
