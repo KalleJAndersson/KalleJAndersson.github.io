@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Fossiljakt</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="view" width="960" height="600"></canvas>
+
+    <!-- detector walk -->
+    <div id="exploreHud" class="hud hidden">
+      <div class="bar top">
+        <div class="place"><span id="placeName"></span><small id="leftText"></small></div>
+        <div id="meter">
+          <div id="leds"></div>
+          <div id="meterText"></div>
+        </div>
+        <div class="btns">
+          <button id="mapBtn" data-t="map"></button>
+          <button id="bookBtn" data-t="book"></button>
+          <button class="muteBtn icon" title="M">♪</button>
+        </div>
+      </div>
+      <div class="bar bottom">
+        <div id="exploreHint" class="hint" data-t="exploreHint"></div>
+        <button id="digBtn" class="big" data-t="digHere"></button>
+      </div>
+    </div>
+
+    <!-- excavation -->
+    <div id="digHud" class="hud hidden">
+      <div id="digTitle"></div>
+      <div id="toolPanel">
+        <button class="tool" data-tool="spade">
+          <svg viewBox="0 0 40 40"><path d="M20 3v17" stroke="#6b4a2b" stroke-width="4" stroke-linecap="round"/><path d="M14 3h12" stroke="#6b4a2b" stroke-width="4" stroke-linecap="round"/><path d="M11 20h18v6c0 6-4 11-9 12-5-1-9-6-9-12z" fill="#9aa3ad" stroke="#4d5560" stroke-width="2"/></svg>
+          <span><b data-t="spade"></b><small data-t="spadeInfo"></small></span><kbd>1</kbd>
+        </button>
+        <button class="tool" data-tool="scraper">
+          <svg viewBox="0 0 40 40"><path d="M20 3v14" stroke="#8a5a32" stroke-width="5" stroke-linecap="round"/><path d="M12 17h16l-8 20z" fill="#c4ccd4" stroke="#4d5560" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span><b data-t="scraper"></b><small data-t="scraperInfo"></small></span><kbd>2</kbd>
+        </button>
+        <button class="tool" data-tool="brush">
+          <svg viewBox="0 0 40 40"><path d="M20 3v16" stroke="#b5733d" stroke-width="5" stroke-linecap="round"/><rect x="15" y="18" width="10" height="5" fill="#b8b8b8" stroke="#666" stroke-width="1.5"/><path d="M14 23h12l2 14H12z" fill="#e7cf95" stroke="#9b7d45" stroke-width="1.5"/><path d="M16 26v10M20 26v10M24 26v10" stroke="#b59a5e" stroke-width="1"/></svg>
+          <span><b data-t="brush"></b><small data-t="brushInfo"></small></span><kbd>3</kbd>
+        </button>
+        <div class="gauge">
+          <label data-t="uncovered"></label>
+          <div class="track"><div id="progFill"></div></div>
+        </div>
+        <div class="gauge">
+          <label data-t="condition"></label>
+          <div class="track"><div id="condFill"></div></div>
+          <div id="condStars"></div>
+        </div>
+        <p id="digTip" class="hint"></p>
+        <div class="row">
+          <button id="leaveBtn" data-t="leave"></button>
+          <button class="muteBtn icon" title="M">♪</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+
+    <!-- title -->
+    <div id="title" class="screen">
+      <h1>Fossil<em>jakt</em></h1>
+      <p class="tag" data-t="tagline"></p>
+      <div class="col">
+        <button id="startBtn" class="big" data-t="start"></button>
+        <button id="titleBookBtn" data-t="book"></button>
+      </div>
+      <div class="row small">
+        <button id="langBtn"></button>
+        <button class="muteBtn icon" title="M">♪</button>
+      </div>
+      <p class="how" data-t="how"></p>
+    </div>
+
+    <!-- world map -->
+    <div id="map" class="screen hidden">
+      <h2 data-t="whereTo"></h2>
+      <div id="places"></div>
+      <div class="row">
+        <button id="mapBookBtn" data-t="book"></button>
+        <button id="mapHomeBtn" data-t="home"></button>
+      </div>
+    </div>
+
+    <!-- collection book -->
+    <div id="book" class="screen hidden">
+      <div class="paper">
+        <h2 data-t="bookTitle"></h2>
+        <p id="bookCount" class="small"></p>
+        <div id="bookGrid"></div>
+        <div id="bookDetail" class="hidden"></div>
+        <button id="bookClose" data-t="close"></button>
+      </div>
+    </div>
+
+    <!-- a fossil is free -->
+    <div id="found" class="screen hidden">
+      <div class="paper">
+        <p id="foundBadge" class="badge"></p>
+        <canvas id="foundArt" width="480" height="330"></canvas>
+        <h2 id="foundName"></h2>
+        <div id="foundStars" class="stars"></div>
+        <p id="foundFact"></p>
+        <button id="foundBtn" class="big"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
