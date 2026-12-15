@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f5d3a">
+  <title>Gotta Catch 'Em All · Genarp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="title">Gotta Catch 'Em All <span>Genarp</span></div>
+      <div class="sync" id="syncStatus"></div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="home"><span>🏠</span>Idag</button>
+      <button data-tab="routes"><span>🗺️</span>Rutter</button>
+      <button data-tab="map"><span>📍</span>Karta</button>
+      <button data-tab="stats"><span>📊</span>Statistik</button>
+      <button data-tab="badges"><span>🏅</span>Badges</button>
+      <button data-tab="settings"><span>⚙️</span>Inställningar</button>
+    </nav>
+  </header>
+
+  <main id="view"></main>
+
+  <dialog id="dlg"></dialog>
+  <div class="tip" id="tip" role="tooltip"></div>
+  <div class="toast" id="toast"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
