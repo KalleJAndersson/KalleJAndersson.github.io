@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Peasant's Bargain</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>The Peasant's Bargain</h1>
+    <p class="tagline">One grain on the first square. Double on every square after.</p>
+    <div class="top-buttons">
+      <span id="legacy" class="legacy hidden"></span>
+      <button id="btn-menu" class="small">Menu</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="board-col">
+      <div class="court">
+        <div class="portrait king" title="The king">🤴</div>
+        <div class="bubble" id="king-line">…</div>
+        <div class="portrait peasant" title="You, the clever peasant">🧑‍🌾</div>
+      </div>
+
+      <div id="board" class="board" aria-label="Chessboard"></div>
+
+      <div class="claim-box">
+        <button id="btn-claim" class="big">Claim square 1</button>
+        <div id="claim-info" class="claim-info"></div>
+        <label id="auto-wrap" class="auto hidden"><input type="checkbox" id="auto-claim"> Treasurer pays automatically</label>
+      </div>
+    </section>
+
+    <section class="side-col">
+      <div class="stats">
+        <div class="stat">
+          <span class="label">🍚 Your rice</span>
+          <span class="value" id="v-grain">0</span>
+          <span class="sub" id="v-grain-sub"></span>
+        </div>
+        <div class="stat">
+          <span class="label">👑 Royal favor</span>
+          <span class="value" id="v-favor">0</span>
+          <span class="sub" id="v-favor-sub"></span>
+        </div>
+        <div class="stat">
+          <span class="label">🏛️ Royal granary</span>
+          <span class="value" id="v-granary">0</span>
+          <span class="sub" id="v-granary-sub"></span>
+        </div>
+      </div>
+
+      <button id="btn-bow" class="bow">🙇 Bow to the king</button>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="court">Court</button>
+        <button class="tab" data-tab="fields">Fields</button>
+        <button class="tab hidden" data-tab="kingdom" id="tab-kingdom">Kingdom</button>
+        <span class="buy-mult">
+          Buy <button class="mult active" data-mult="1">×1</button><button class="mult" data-mult="10">×10</button><button class="mult" data-mult="max">Max</button>
+        </span>
+      </div>
+      <div class="tab-hint" id="tab-hint"></div>
+      <div id="shop" class="shop"></div>
+    </section>
+  </main>
+
+  <section class="chronicle">
+    <h2>Chronicle</h2>
+    <ol id="log" class="log"></ol>
+  </section>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-buttons" class="modal-buttons"></div>
+    </div>
+  </div>
+
+  <script src="js/game.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
