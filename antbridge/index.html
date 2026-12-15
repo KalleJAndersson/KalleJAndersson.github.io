@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Tiny Truss Co.</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="view" width="960" height="600"></canvas>
+
+    <!-- title -->
+    <div id="title" class="screen">
+      <h1>Tiny <em>Truss</em> Co.</h1>
+      <p class="tag">Bridges for ants. Built to ant code.</p>
+      <p class="how">The colony has found sugar on the other side. Drag twigs, pine needles and spider silk between pins to
+        build a bridge, then press <b>Go!</b> and watch the ants march. Triangles hold, wobbly chains don't, and every beam
+        costs crumbs.</p>
+      <div class="row">
+        <button id="playBtn" class="big">Play</button>
+        <button class="muteBtn icon" title="Sound (M)">&#9834;</button>
+      </div>
+    </div>
+
+    <!-- level select -->
+    <div id="levels" class="screen hidden">
+      <h2>Job board</h2>
+      <div id="levelGrid"></div>
+      <div class="row">
+        <button id="backTitle">Back</button>
+        <span id="starTotal" class="pill"></span>
+      </div>
+    </div>
+
+    <!-- building / running -->
+    <div id="hud" class="hidden">
+      <div class="bar top">
+        <button id="menuBtn" title="Job board (Esc)">&#9776;</button>
+        <div class="lvl"><b id="lvlName"></b><small id="lvlInfo"></small></div>
+        <div id="money"><span id="crumbs"></span><small id="par"></small></div>
+        <div class="spacer"></div>
+        <button class="muteBtn icon" title="Sound (M)">&#9834;</button>
+      </div>
+      <div id="buildBar" class="bar bottom">
+        <div id="mats"></div>
+        <button id="eraseBtn" class="tool" title="Erase (E, or right-click a beam)">&#10006; Erase</button>
+        <button id="undoBtn" title="Undo (Ctrl+Z)">&#8630; Undo</button>
+        <button id="clearBtn" title="Remove everything">Clear</button>
+        <div class="spacer"></div>
+        <button id="goBtn" class="big" title="Space">Go!</button>
+      </div>
+      <div id="runBar" class="bar bottom hidden">
+        <div id="tally"></div>
+        <div class="spacer"></div>
+        <button id="fastBtn" title="F">&#9193; Faster</button>
+        <button id="editBtn" class="big" title="Space">Edit</button>
+      </div>
+      <div id="tip" class="hint"></div>
+    </div>
+
+    <!-- foreman's speech -->
+    <div id="intro" class="card hidden">
+      <div class="foreman"><canvas id="foremanPic" width="90" height="90"></canvas></div>
+      <div><b id="introTitle"></b><p id="introText"></p>
+        <button id="introOk">Got it</button></div>
+    </div>
+
+    <!-- result -->
+    <div id="result" class="card hidden">
+      <h2 id="resTitle"></h2>
+      <div id="resStars"></div>
+      <p id="resText"></p>
+      <div class="row">
+        <button id="resEdit">Tweak bridge</button>
+        <button id="resNext" class="big">Next job</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
