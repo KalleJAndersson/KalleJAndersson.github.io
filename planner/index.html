@@ -9,6 +9,10 @@
 <body>
   <header class="topbar">
     <h1>Game Planner</h1>
+    <div class="topbar-actions" id="guest-actions" hidden>
+      <span class="muted small">Browsing as a guest</span>
+      <button type="button" class="btn" id="btn-to-signin">Sign in to rate</button>
+    </div>
     <div class="topbar-actions" id="topbar-actions" hidden>
       <button type="button" class="btn primary" id="btn-add">+ Add game</button>
       <button type="button" class="btn" id="btn-categories">Categories</button>
@@ -45,6 +49,7 @@
         <button class="btn primary" type="submit">Sign in</button>
         <p class="error" id="signin-error" hidden></p>
       </form>
+      <p class="guest-link" id="guest-link" hidden>Just want to play? <button type="button" class="btn" id="btn-guest">Browse the games as a guest</button></p>
     </section>
   </main>
 
@@ -53,9 +58,9 @@
     <section class="toolbar">
       <input type="search" id="f-text" placeholder="Search games">
       <select id="f-category" aria-label="Category"></select>
-      <select id="f-priority" aria-label="Priority"></select>
+      <select id="f-priority" aria-label="Priority" class="member-only"></select>
       <select id="f-status" aria-label="Status"></select>
-      <select id="f-sort" aria-label="Sort">
+      <select id="f-sort" aria-label="Sort" class="member-only">
         <option value="rank">Shared ranking</option>
         <option value="priority">Priority</option>
         <option value="rating">Best rated first</option>
@@ -63,7 +68,7 @@
         <option value="comments">Most comments</option>
         <option value="newest">Newest first</option>
       </select>
-      <label class="check"><input type="checkbox" id="f-unrated"> Only games I haven't rated</label>
+      <label class="check member-only"><input type="checkbox" id="f-unrated"> Only games I haven't rated</label>
     </section>
     <p class="notice" id="notice" hidden></p>
     <section class="grid" id="grid"></section>

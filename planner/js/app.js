@@ -112,6 +112,7 @@
   // ---- Saving --------------------------------------------------------------
 
   function run(op) {
+    if (state.guest) return;
     try { op.apply(view()); } catch (e) { toast(e.message, true); return; }
     state.pending.push(op);
     render(true);
@@ -213,11 +214,14 @@
 
   function renderGrid(d) {
     var f = state.filter;
-    var games = S.query(d, {
-      text: f.text, category: f.category, status: f.status, priority: f.priority,
-      onlyUnratedBy: f.unrated ? state.user.login : null
-    }, f.sort);
-    var canMove = f.sort === 'rank';
+    var games = state.guest
+      ? S.query(d, { text: f.text, category: f.category, status: f.status }, 'title')
+      : S.query(d, {
+        text: f.text, category: f.category, status: f.status, priority: f.priority,
+        onlyUnratedBy: f.unrated ? state.user.login : null
+      }, f.sort);
+    var guest = state.guest;
+    var canMove = f.sort === 'rank' && !guest;
     var grid = $('grid');
     grid.textContent = '';
     games.forEach(function (g, i) {
@@ -241,19 +245,19 @@
         thumbEl(g, play),
         el('div', { class: 'meta' }, [
           el('div', { class: 'title-row' }, [
-            el('span', { class: 'rank', title: 'Place in the shared ranking', text: '#' + S.rankOf(d, g.id) }),
+            guest ? null : el('span', { class: 'rank', title: 'Place in the shared ranking', text: '#' + S.rankOf(d, g.id) }),
             el('h3', { text: g.title })
           ]),
           mover
         ]),
         el('div', { class: 'chips' }, [
-          g.priority ? el('span', { class: 'prio prio-' + d.priorities.indexOf(g.priority), text: g.priority }) : null,
+          g.priority && !guest ? el('span', { class: 'prio prio-' + d.priorities.indexOf(g.priority), text: g.priority }) : null,
           g.status ? el('span', { class: 'status', text: g.status }) : null
         ]),
         g.description ? el('div', { class: 'desc', text: g.description }) : null,
         g.categories.length ? el('div', { class: 'chips' },
           g.categories.map(function (c) { return el('span', { class: 'chip', text: c }); })) : null,
-        el('div', { class: 'meta' }, [
+        guest ? null : el('div', { class: 'meta' }, [
           el('span', { class: 'avg' }, [el('span', { class: 'star', text: '★ ' }), starsText(avg),
             avg === null ? null : el('span', { class: 'muted', text: ' (' + S.ratingCount(g) + ')' })]),
           el('span', { text: (mine ? 'You: ' + mine.score + '★ · ' : 'Not rated by you · ') +
@@ -293,6 +297,7 @@
       ]));
       return;
     }
+    if (state.guest) { renderGuestGame(g, body); return; }
     var me = state.user.login;
     var mine = g.ratings[me] ? g.ratings[me].score : 0;
     var play = safeUrl(g.url);
@@ -413,6 +418,32 @@
     if (hadFocus) { var box = body.querySelector('#comment-text'); box.focus(); }
   }
 
+  // Read-only game view for guests: picture, play, description, categories.
+  function renderGuestGame(g, body) {
+    var play = safeUrl(g.url);
+    body.appendChild(el('div', {}, [
+      el('div', { class: 'dlg-head' }, [
+        el('div', { class: 'stack', style: 'gap:6px' }, [
+          el('h2', { text: g.title }),
+          el('div', { class: 'row muted small' }, [
+            play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener', text: '▶ Play' }) : null,
+            g.status ? el('span', { class: 'status', text: g.status }) : null
+          ])
+        ]),
+        el('button', { class: 'btn ghost', type: 'button', text: '✕', 'aria-label': 'Close', onclick: closeGame })
+      ]),
+      thumbEl(g, play, true),
+      g.description ? el('p', { text: g.description, style: 'line-height:1.5' }) : null,
+      g.categories.length ? el('div', { class: 'chips' },
+        g.categories.map(function (c) { return el('span', { class: 'chip', text: c }); })) : null,
+      el('p', { class: 'muted small section' }, [
+        'Want to rate, rank or comment? ',
+        el('a', { href: '#', text: 'Sign in', onclick: function (e) { e.preventDefault(); closeGame(); showSignin(loadConfig()); } }),
+        ' (for Kalle\'s friends with access).'
+      ])
+    ]));
+  }
+
   function renderEdit(g) {
     var body = $('game-body');
     body.textContent = '';
@@ -497,9 +528,35 @@
     };
   }
 
+  // Guests see the public game list (data/seed.json next to the page) without
+  // signing in. They can open and play every game but not rate, rank or comment.
+  // The ratings and comments stay in the private repository.
+  function startGuest() {
+    return loadSeed().then(function (seed) {
+      if (!seed) return false;
+      var d = S.normalize(seed);
+      d.games.forEach(function (g) { g.ratings = {}; g.comments = []; g.priority = ''; });
+      state.guest = true;
+      state.file = null;
+      state.user = { login: '' };
+      state.pending = [];
+      state.remote = d;
+      document.body.classList.add('guest');
+      $('signin').hidden = true;
+      $('topbar-actions').hidden = true;
+      $('guest-actions').hidden = false;
+      $('planner').hidden = false;
+      $('notice').hidden = true;
+      render();
+      return true;
+    });
+  }
+
   function showSignin(cfg, errorText) {
     $('planner').hidden = true;
     $('topbar-actions').hidden = true;
+    $('guest-actions').hidden = true;
+    $('guest-link').hidden = !state.seed;
     $('signin').hidden = false;
     $('signin-target').textContent = cfg.owner + '/' + cfg.repo + ' → ' + cfg.path;
     $('cfg-owner').value = cfg.owner;
@@ -518,6 +575,9 @@
           throw new Error('You can see ' + cfg.owner + '/' + cfg.repo + ' but not write to it. Ask Kalle for write access.');
         }
         state.file = file;
+        state.guest = false;
+        document.body.classList.remove('guest');
+        $('guest-actions').hidden = true;
         state.user = { login: user.login, avatar_url: user.avatar_url };
         localStorage.setItem(LS_TOKEN, token);
         localStorage.setItem(LS_CFG, JSON.stringify(cfg));
@@ -546,7 +606,7 @@
     state.remote = S.empty();
     state.pending = [];
     closeGame();
-    showSignin(loadConfig());
+    startGuest().then(function (ok) { if (!ok) showSignin(loadConfig()); });
   }
 
   // ---- Wiring --------------------------------------------------------------
@@ -571,6 +631,8 @@
     });
 
     $('btn-signout').addEventListener('click', signOut);
+    $('btn-to-signin').addEventListener('click', function () { closeGame(); showSignin(loadConfig()); });
+    $('btn-guest').addEventListener('click', function () { startGuest(); });
     $('btn-refresh').addEventListener('click', function () { refresh(false); });
     $('btn-add').addEventListener('click', openAdd);
     $('btn-categories').addEventListener('click', function () { renderCats(view()); $('dlg-cats').showModal(); });
@@ -641,8 +703,9 @@
   var token = localStorage.getItem(LS_TOKEN);
   var cfg = loadConfig();
   if (token) {
-    start(token, cfg).catch(function (err) { showSignin(cfg, err.message); });
+    loadSeed().then(function () { return start(token, cfg); })
+      .catch(function (err) { showSignin(cfg, err.message); });
   } else {
-    showSignin(cfg);
+    startGuest().then(function (ok) { if (!ok) showSignin(cfg); });
   }
 })();
