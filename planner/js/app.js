@@ -1,0 +1,615 @@
+// UI for the planner. Data logic is in store.js, GitHub calls in github.js.
+(function () {
+  'use strict';
+
+  var S = window.PlannerStore;
+  var GH = window.PlannerGitHub;
+
+  var DEFAULTS = { owner: 'KalleJAndersson', repo: 'vp', path: 'data/planner.json', branch: '' };
+  var LS_TOKEN = 'planner.token';
+  var LS_CFG = 'planner.config';
+  var LS_FILTER = 'planner.filter';
+  var REFRESH_MS = 60000;
+  // Starting games, used until the data file exists in the repository.
+  // Optional: if the file is not there, the planner simply starts empty.
+  var SEED_URL = 'data/seed.json';
+
+  var state = {
+    file: null,          // GitHubFile
+    user: null,          // { login, avatar_url }
+    remote: S.empty(),   // newest data known to be on GitHub
+    pending: [],         // ops shown locally but not yet committed
+    saving: false,
+    openGameId: null,
+    filter: { text: '', category: '', status: '', priority: '', sort: 'rank', unrated: false }
+  };
+
+  // ---- Helpers -------------------------------------------------------------
+
+  function $(id) { return document.getElementById(id); }
+
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === 'text') n.textContent = v;
+      else if (k === 'class') n.className = v;
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? '' : v);
+    });
+    (children || []).forEach(function (c) {
+      if (c == null || c === false) return;
+      n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return n;
+  }
+
+  function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : null; }
+
+  function nowIso() { return new Date().toISOString(); }
+
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  function when(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' +
+      d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
+
+  var toastTimer = null;
+  function toast(msg, isErr) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (isErr ? ' err' : '');
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, isErr ? 6000 : 2200);
+  }
+
+  function view() {
+    return state.pending.reduce(function (d, op) {
+      try { return op.apply(d); } catch (e) { return d; }
+    }, S.normalize(state.remote));
+  }
+
+  // Two clicks to confirm destructive buttons, without browser pop-ups.
+  function armable(btn, label, armedLabel, action) {
+    var timer = null;
+    btn.textContent = label;
+    btn.addEventListener('click', function () {
+      if (btn.classList.contains('armed')) { clearTimeout(timer); action(); return; }
+      btn.classList.add('armed');
+      btn.textContent = armedLabel;
+      timer = setTimeout(function () { btn.classList.remove('armed'); btn.textContent = label; }, 3000);
+    });
+    return btn;
+  }
+
+  // ---- Saving --------------------------------------------------------------
+
+  function run(op) {
+    try { op.apply(view()); } catch (e) { toast(e.message, true); return; }
+    state.pending.push(op);
+    render(true);
+    pump();
+  }
+
+  function pump() {
+    if (state.saving || !state.pending.length) return;
+    state.saving = true;
+    setSavingIndicator();
+    var op = state.pending[0];
+    state.file.commitOp(op, S.normalize).then(function (res) {
+      state.remote = res.data;
+      state.pending.shift();
+      $('notice').hidden = true;
+    }, function (err) {
+      state.pending.shift();
+      toast(saveErrorText(err), true);
+    }).then(function () {
+      state.saving = false;
+      setSavingIndicator();
+      render();
+      if (state.pending.length) pump();
+      else toast('Saved to GitHub');
+    });
+  }
+
+  function saveErrorText(err) {
+    if (err.status === 401) return 'Your token was refused. Sign out and sign in with a new one.';
+    if (err.status === 403 || err.status === 404) return 'Not saved: your token can read but not write to the repository.';
+    return 'Not saved: ' + err.message;
+  }
+
+  function setSavingIndicator() {
+    $('btn-refresh').textContent = state.saving ? 'Saving…' : 'Refresh';
+    $('btn-refresh').disabled = state.saving;
+  }
+
+  function loadSeed() {
+    if (state.seed !== undefined) return Promise.resolve(state.seed);
+    return fetch(SEED_URL, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (seed) { state.seed = seed; return seed; });
+  }
+
+  function refresh(quiet) {
+    if (state.saving || state.pending.length) return Promise.resolve();
+    return state.file.load().then(function (res) {
+      if (res.data) return res;
+      return loadSeed().then(function (seed) { return { data: null, seed: seed }; });
+    }).then(function (res) {
+      state.file.seed = res.seed || null;
+      state.remote = S.normalize(res.data || res.seed);
+      $('notice').hidden = !!res.data;
+      $('notice').textContent = res.data ? '' :
+        'The planner file ' + state.file.path + ' does not exist yet in ' + state.file.owner + '/' + state.file.repo +
+        '. It will be created the first time anyone saves' + (res.seed ? ', starting with the games shown here.' : '.');
+      render();
+      if (!quiet) toast('Up to date');
+    }, function (err) {
+      if (!quiet) toast('Could not load: ' + err.message, true);
+    });
+  }
+
+  // ---- Rendering -----------------------------------------------------------
+
+  // force: the user just acted, so redraw even if they are in a text field.
+  function render(force) {
+    var d = view();
+    renderFilters(d);
+    renderGrid(d);
+    if (state.openGameId && $('dlg-game').open) {
+      var a = document.activeElement;
+      var typing = a && $('game-body').contains(a) && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA');
+      if (typing && !force) state.gameDirty = true; else renderGame(d);
+    }
+    if ($('dlg-cats').open) renderCats(d);
+  }
+
+  function fillSelect(sel, first, values, current) {
+    sel.textContent = '';
+    sel.appendChild(el('option', { value: '', text: first }));
+    values.forEach(function (v) { sel.appendChild(el('option', { value: v, text: v })); });
+    sel.value = values.indexOf(current) !== -1 ? current : '';
+  }
+
+  function renderFilters(d) {
+    fillSelect($('f-category'), 'All categories', d.categories, state.filter.category);
+    fillSelect($('f-status'), 'Any status', d.statuses, state.filter.status);
+    fillSelect($('f-priority'), 'Any priority', d.priorities, state.filter.priority);
+    state.filter.priority = $('f-priority').value;
+    state.filter.category = $('f-category').value;
+    state.filter.status = $('f-status').value;
+  }
+
+  function starsText(avg) {
+    return avg === null ? 'No ratings' : avg.toFixed(1);
+  }
+
+  function renderGrid(d) {
+    var f = state.filter;
+    var games = S.query(d, {
+      text: f.text, category: f.category, status: f.status, priority: f.priority,
+      onlyUnratedBy: f.unrated ? state.user.login : null
+    }, f.sort);
+    var canMove = f.sort === 'rank';
+    var grid = $('grid');
+    grid.textContent = '';
+    games.forEach(function (g, i) {
+      var avg = S.average(g);
+      var mine = g.ratings[state.user.login];
+      var stop = function (fn) { return function (e) { e.stopPropagation(); fn(); }; };
+      var mover = canMove ? el('span', { class: 'mover' }, [
+        el('button', { type: 'button', title: 'Move to the top', 'aria-label': 'Move to the top', text: '⤒', disabled: i === 0,
+          onclick: stop(function () { run(S.moveTo(g.id, 1)); }) }),
+        el('button', { type: 'button', title: 'Move up', 'aria-label': 'Move up', text: '▲', disabled: i === 0,
+          onclick: stop(function () { run(S.moveGame(g.id, games[i - 1].id)); }) }),
+        el('button', { type: 'button', title: 'Move down', 'aria-label': 'Move down', text: '▼', disabled: i === games.length - 1,
+          onclick: stop(function () { run(S.moveGame(games[i + 1].id, g.id)); }) })
+      ]) : null;
+      grid.appendChild(el('div', {
+        class: 'card game-card', tabindex: '0', role: 'button', 'aria-label': 'Open ' + g.title,
+        onclick: function () { openGame(g.id); },
+        onkeydown: function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); openGame(g.id); } }
+      }, [
+        el('div', { class: 'meta' }, [
+          el('div', { class: 'title-row' }, [
+            el('span', { class: 'rank', title: 'Place in the shared ranking', text: '#' + S.rankOf(d, g.id) }),
+            el('h3', { text: g.title })
+          ]),
+          mover
+        ]),
+        el('div', { class: 'chips' }, [
+          g.priority ? el('span', { class: 'prio prio-' + d.priorities.indexOf(g.priority), text: g.priority }) : null,
+          g.status ? el('span', { class: 'status', text: g.status }) : null
+        ]),
+        g.description ? el('div', { class: 'desc', text: g.description }) : null,
+        g.categories.length ? el('div', { class: 'chips' },
+          g.categories.map(function (c) { return el('span', { class: 'chip', text: c }); })) : null,
+        el('div', { class: 'meta' }, [
+          el('span', { class: 'avg' }, [el('span', { class: 'star', text: '★ ' }), starsText(avg),
+            avg === null ? null : el('span', { class: 'muted', text: ' (' + S.ratingCount(g) + ')' })]),
+          el('span', { text: (mine ? 'You: ' + mine.score + '★ · ' : 'Not rated by you · ') +
+            g.comments.length + ' 💬' })
+        ])
+      ]));
+    });
+    $('empty').hidden = games.length > 0;
+  }
+
+  function openGame(id) {
+    state.openGameId = id;
+    renderGame(view());
+    if (!$('dlg-game').open) $('dlg-game').showModal();
+  }
+
+  function renderGame(d) {
+    state.gameDirty = false;
+    var g = S.findGame(d, state.openGameId);
+    var body = $('game-body');
+    // Keep a half-written comment if the dialog redraws.
+    var draft = body.querySelector('#comment-text');
+    var draftText = draft ? draft.value : '';
+    var hadFocus = draft && document.activeElement === draft;
+    if (body.querySelector('.editing')) return; // don't wipe the edit form
+    body.textContent = '';
+    if (!g) {
+      body.appendChild(el('div', { class: 'stack' }, [
+        el('p', { text: 'This game was removed.' }),
+        el('div', { class: 'row end' }, [el('button', { class: 'btn', type: 'button', text: 'Close', onclick: closeGame })])
+      ]));
+      return;
+    }
+    var me = state.user.login;
+    var mine = g.ratings[me] ? g.ratings[me].score : 0;
+    var play = safeUrl(g.url);
+
+    var stars = el('div', { class: 'stars', role: 'group', 'aria-label': 'Your rating' });
+    [1, 2, 3, 4, 5].forEach(function (n) {
+      stars.appendChild(el('button', {
+        type: 'button', class: n <= mine ? 'on' : '', title: n + ' of 5', text: '★',
+        'aria-label': n + ' of 5',
+        onclick: function () { run(S.rate(g.id, me, n === mine ? 0 : n, nowIso())); }
+      }));
+    });
+
+    var others = Object.keys(g.ratings).sort();
+    var avg = S.average(g);
+
+    var statusSel = el('select', { onchange: function () { run(S.editGame(g.id, { status: statusSel.value })); } });
+    statusSel.appendChild(el('option', { value: '', text: 'No status' }));
+    d.statuses.forEach(function (s) { statusSel.appendChild(el('option', { value: s, text: s })); });
+    statusSel.value = g.status || '';
+
+    var prioSel = el('select', { onchange: function () { run(S.editGame(g.id, { priority: prioSel.value })); } });
+    prioSel.appendChild(el('option', { value: '', text: 'No priority' }));
+    d.priorities.forEach(function (p) { prioSel.appendChild(el('option', { value: p, text: p })); });
+    prioSel.value = g.priority || '';
+
+    var place = S.rankOf(d, g.id);
+    var placeInput = el('input', { type: 'number', min: 1, max: d.ranking.length, style: 'width:80px' });
+    placeInput.value = place;
+    var rankRow = el('form', {
+      class: 'row', onsubmit: function (e) {
+        e.preventDefault();
+        if (Number(placeInput.value) !== place) run(S.moveTo(g.id, placeInput.value));
+      }
+    }, [
+      el('span', { text: 'Place' }), placeInput, el('span', { class: 'muted', text: 'of ' + d.ranking.length }),
+      el('button', { class: 'btn', type: 'submit', text: 'Move' })
+    ]);
+
+    var commentBox = el('textarea', { id: 'comment-text', rows: 3, maxlength: 2000, placeholder: 'Write a comment…' });
+    commentBox.value = draftText;
+    var commentForm = el('form', {
+      class: 'stack', onsubmit: function (e) {
+        e.preventDefault();
+        var text = commentBox.value;
+        if (!text.trim()) return;
+        commentBox.value = '';
+        run(S.addComment(g.id, me, text, nowIso(), newId()));
+      }
+    }, [commentBox, el('div', { class: 'row end' }, [el('button', { class: 'btn primary', type: 'submit', text: 'Post comment' })])]);
+
+    body.appendChild(el('div', {}, [
+      el('div', { class: 'dlg-head' }, [
+        el('div', { class: 'stack', style: 'gap:6px' }, [
+          el('h2', { text: g.title }),
+          el('div', { class: 'row muted small' }, [
+            play ? el('a', { href: play, target: '_blank', rel: 'noopener', text: 'Play ▸' }) : null,
+            g.addedBy ? el('span', { text: 'Added by ' + g.addedBy }) : null
+          ])
+        ]),
+        el('button', { class: 'btn ghost', type: 'button', text: '✕', 'aria-label': 'Close', onclick: closeGame })
+      ]),
+      g.description ? el('p', { text: g.description, style: 'line-height:1.5' }) : null,
+
+      el('div', { class: 'section' }, [
+        el('h3', { text: 'Rating' }),
+        el('div', { class: 'row', style: 'justify-content:space-between;flex-wrap:wrap' }, [
+          el('div', { class: 'row' }, [stars, mine ? el('span', { class: 'muted small', text: 'Click your star again to clear' }) : el('span', { class: 'muted small', text: 'Your rating' })]),
+          el('span', { class: 'avg' }, [el('span', { class: 'star', text: '★ ' }), avg === null ? 'No ratings yet' : avg.toFixed(1) + ' average from ' + others.length])
+        ]),
+        others.length ? el('ul', { class: 'ratings-list' }, others.map(function (who) {
+          return el('li', { text: who + ': ' + g.ratings[who].score + '★' });
+        })) : null
+      ]),
+
+      el('div', { class: 'section' }, [
+        el('h3', { text: 'Ranking and priority' }),
+        el('div', { class: 'row', style: 'flex-wrap:wrap;gap:16px' }, [
+          rankRow,
+          el('label', { style: 'max-width:200px' }, ['Priority', prioSel])
+        ])
+      ]),
+
+      el('div', { class: 'section' }, [
+        el('h3', { text: 'Categories and status' }),
+        el('div', { class: 'chips' }, d.categories.map(function (c) {
+          var on = g.categories.indexOf(c) !== -1;
+          return el('button', {
+            type: 'button', class: 'chip' + (on ? ' on' : ''), text: c, 'aria-pressed': on ? 'true' : 'false',
+            onclick: function () { run(S.setCategory(g.id, c, !on)); }
+          });
+        }).concat(d.categories.length ? [] : [el('span', { class: 'muted small', text: 'No categories yet. Add some under Categories.' })])),
+        el('label', { style: 'margin-top:10px;max-width:220px' }, ['Status', statusSel])
+      ]),
+
+      el('div', { class: 'section' }, [
+        el('h3', { text: 'Comments (' + g.comments.length + ')' }),
+        g.comments.length ? el('ul', { class: 'comments' }, g.comments.map(function (c) {
+          return el('li', { class: 'comment' }, [
+            el('div', { class: 'by' }, [
+              el('span', { text: c.author + ' · ' + when(c.at) }),
+              c.author === me ? armable(el('button', { type: 'button', class: 'linkbtn' }), 'Delete', 'Sure?',
+                function () { run(S.removeComment(g.id, c.id, me)); }) : null
+            ]),
+            el('p', { text: c.text })
+          ]);
+        })) : null,
+        commentForm
+      ]),
+
+      el('div', { class: 'section row', style: 'justify-content:space-between' }, [
+        el('button', { class: 'btn', type: 'button', text: 'Edit title, link and text', onclick: function () { renderEdit(g); } }),
+        armable(el('button', { class: 'btn danger', type: 'button' }), 'Remove game', 'Click again to remove',
+          function () { closeGame(); run(S.removeGame(g.id)); })
+      ])
+    ]));
+    if (hadFocus) { var box = body.querySelector('#comment-text'); box.focus(); }
+  }
+
+  function renderEdit(g) {
+    var body = $('game-body');
+    body.textContent = '';
+    var title = el('input', { required: true, maxlength: 120 }); title.value = g.title;
+    var url = el('input', { type: 'url', placeholder: 'https://' }); url.value = g.url;
+    var desc = el('textarea', { rows: 4, maxlength: 2000 }); desc.value = g.description;
+    body.appendChild(el('form', {
+      class: 'stack editing', onsubmit: function (e) {
+        e.preventDefault();
+        body.textContent = '';
+        run(S.editGame(g.id, { title: title.value, url: url.value, description: desc.value }));
+        renderGame(view());
+      }
+    }, [
+      el('h2', { text: 'Edit game' }),
+      el('label', {}, ['Title', title]),
+      el('label', {}, ['Link to play', url]),
+      el('label', {}, ['Description', desc]),
+      el('div', { class: 'row end' }, [
+        el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: function () { body.textContent = ''; renderGame(view()); } }),
+        el('button', { class: 'btn primary', type: 'submit', text: 'Save' })
+      ])
+    ]));
+    title.focus();
+  }
+
+  function closeGame() {
+    state.openGameId = null;
+    $('game-body').textContent = '';
+    if ($('dlg-game').open) $('dlg-game').close();
+  }
+
+  function renderCats(d) {
+    var list = $('cat-list');
+    list.textContent = '';
+    d.categories.forEach(function (c) {
+      var count = d.games.filter(function (g) { return g.categories.indexOf(c) !== -1; }).length;
+      var input = el('input', { maxlength: 40, 'aria-label': 'Category name' });
+      input.value = c;
+      list.appendChild(el('li', {}, [
+        input,
+        el('span', { class: 'count', text: count + (count === 1 ? ' game' : ' games') }),
+        el('button', {
+          class: 'btn', type: 'button', text: 'Rename',
+          onclick: function () { if (input.value.trim() !== c) run(S.renameCategory(c, input.value)); }
+        }),
+        armable(el('button', { class: 'btn danger', type: 'button' }), 'Delete', 'Sure?',
+          function () { run(S.removeCategory(c)); })
+      ]));
+    });
+    if (!d.categories.length) list.appendChild(el('li', { class: 'muted', text: 'No categories yet.' }));
+  }
+
+  function openAdd() {
+    var d = view();
+    var form = $('add-form');
+    form.reset();
+    fillSelect($('add-priority'), 'No priority', d.priorities, '');
+    fillSelect($('add-status'), 'No status', d.statuses, d.statuses.indexOf('Idea') !== -1 ? 'Idea' : '');
+    var cats = $('add-cats');
+    cats.textContent = '';
+    d.categories.forEach(function (c) {
+      var b = el('button', { type: 'button', class: 'chip', text: c, 'data-cat': c,
+        onclick: function () { b.classList.toggle('on'); } });
+      cats.appendChild(b);
+    });
+    $('dlg-add').showModal();
+  }
+
+  // ---- Sign-in -------------------------------------------------------------
+
+  function loadConfig() {
+    var cfg = {};
+    try { cfg = JSON.parse(localStorage.getItem(LS_CFG) || '{}'); } catch (e) { cfg = {}; }
+    return {
+      owner: cfg.owner || DEFAULTS.owner,
+      repo: cfg.repo || DEFAULTS.repo,
+      path: cfg.path || DEFAULTS.path,
+      branch: cfg.branch || DEFAULTS.branch
+    };
+  }
+
+  function showSignin(cfg, errorText) {
+    $('planner').hidden = true;
+    $('topbar-actions').hidden = true;
+    $('signin').hidden = false;
+    $('signin-target').textContent = cfg.owner + '/' + cfg.repo + ' → ' + cfg.path;
+    $('cfg-owner').value = cfg.owner;
+    $('cfg-repo').value = cfg.repo;
+    $('cfg-path').value = cfg.path;
+    $('cfg-branch').value = cfg.branch;
+    $('signin-error').hidden = !errorText;
+    $('signin-error').textContent = errorText || '';
+  }
+
+  function start(token, cfg) {
+    var file = new GH.GitHubFile({ token: token, owner: cfg.owner, repo: cfg.repo, path: cfg.path, branch: cfg.branch });
+    return file.whoami().then(function (user) {
+      return file.request('GET', '/repos/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo)).then(function (repo) {
+        if (repo.permissions && !repo.permissions.push) {
+          throw new Error('You can see ' + cfg.owner + '/' + cfg.repo + ' but not write to it. Ask Kalle for write access.');
+        }
+        state.file = file;
+        state.user = { login: user.login, avatar_url: user.avatar_url };
+        localStorage.setItem(LS_TOKEN, token);
+        localStorage.setItem(LS_CFG, JSON.stringify(cfg));
+        $('signin').hidden = true;
+        $('planner').hidden = false;
+        $('topbar-actions').hidden = false;
+        var who = $('who');
+        who.textContent = '';
+        if (user.avatar_url) who.appendChild(el('img', { src: user.avatar_url + '&s=48', alt: '' }));
+        who.appendChild(document.createTextNode(user.login));
+        return refresh(true);
+      }, function (err) {
+        if (err.status === 404) throw new Error('Can\'t find ' + cfg.owner + '/' + cfg.repo + '. Check that you accepted the collaborator invite and that the token has the "repo" scope.');
+        throw err;
+      });
+    }, function (err) {
+      if (err.status === 401) throw new Error('GitHub did not accept that token.');
+      throw err;
+    });
+  }
+
+  function signOut() {
+    localStorage.removeItem(LS_TOKEN);
+    state.file = null;
+    state.user = null;
+    state.remote = S.empty();
+    state.pending = [];
+    closeGame();
+    showSignin(loadConfig());
+  }
+
+  // ---- Wiring --------------------------------------------------------------
+
+  function bind() {
+    $('signin-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var cfg = {
+        owner: $('cfg-owner').value.trim() || DEFAULTS.owner,
+        repo: $('cfg-repo').value.trim() || DEFAULTS.repo,
+        path: $('cfg-path').value.trim().replace(/^\/+/, '') || DEFAULTS.path,
+        branch: $('cfg-branch').value.trim()
+      };
+      var btn = e.target.querySelector('button[type=submit]');
+      btn.disabled = true;
+      btn.textContent = 'Checking…';
+      start($('token').value.trim(), cfg).then(function () {
+        $('token').value = '';
+      }, function (err) {
+        showSignin(cfg, err.message);
+      }).then(function () { btn.disabled = false; btn.textContent = 'Sign in'; });
+    });
+
+    $('btn-signout').addEventListener('click', signOut);
+    $('btn-refresh').addEventListener('click', function () { refresh(false); });
+    $('btn-add').addEventListener('click', openAdd);
+    $('btn-categories').addEventListener('click', function () { renderCats(view()); $('dlg-cats').showModal(); });
+
+    $('add-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target;
+      var cats = Array.prototype.map.call($('add-cats').querySelectorAll('.chip.on'), function (b) { return b.getAttribute('data-cat'); });
+      run(S.addGame({
+        title: f.title.value, url: f.url.value, description: f.description.value,
+        status: f.status.value, priority: f.priority.value, categories: cats
+      }, state.user.login, nowIso()));
+      $('dlg-add').close();
+    });
+
+    $('cat-add').addEventListener('submit', function (e) {
+      e.preventDefault();
+      run(S.addCategory($('cat-new').value));
+      $('cat-new').value = '';
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
+      b.addEventListener('click', function () { b.closest('dialog').close(); });
+    });
+    $('game-body').addEventListener('focusout', function () {
+      setTimeout(function () {
+        if (!state.gameDirty || !$('dlg-game').open) return;
+        var a = document.activeElement;
+        if (a && $('game-body').contains(a) && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
+        state.gameDirty = false;
+        renderGame(view());
+      }, 0);
+    });
+    $('dlg-game').addEventListener('close', function () { state.openGameId = null; $('game-body').textContent = ''; });
+
+    function onFilter() {
+      state.filter.text = $('f-text').value;
+      state.filter.category = $('f-category').value;
+      state.filter.status = $('f-status').value;
+      state.filter.priority = $('f-priority').value;
+      state.filter.sort = $('f-sort').value;
+      state.filter.unrated = $('f-unrated').checked;
+      try { localStorage.setItem(LS_FILTER, JSON.stringify(state.filter)); } catch (e) { /* ignore */ }
+      if (state.user) renderGrid(view());
+    }
+    ['f-text', 'f-category', 'f-status', 'f-priority', 'f-sort', 'f-unrated'].forEach(function (id) {
+      $(id).addEventListener(id === 'f-text' ? 'input' : 'change', onFilter);
+    });
+    try {
+      var saved = JSON.parse(localStorage.getItem(LS_FILTER) || 'null');
+      if (saved) {
+        state.filter = Object.assign(state.filter, saved);
+        $('f-text').value = state.filter.text || '';
+        $('f-sort').value = state.filter.sort || 'rank';
+        $('f-unrated').checked = !!state.filter.unrated;
+      }
+    } catch (e) { /* ignore */ }
+
+    // Pick up friends' changes now and then, and when coming back to the tab.
+    setInterval(function () { if (state.file && !document.hidden) refresh(true); }, REFRESH_MS);
+    document.addEventListener('visibilitychange', function () { if (state.file && !document.hidden) refresh(true); });
+    window.addEventListener('beforeunload', function (e) {
+      if (state.pending.length) { e.preventDefault(); e.returnValue = ''; }
+    });
+  }
+
+  bind();
+  var token = localStorage.getItem(LS_TOKEN);
+  var cfg = loadConfig();
+  if (token) {
+    start(token, cfg).catch(function (err) { showSignin(cfg, err.message); });
+  } else {
+    showSignin(cfg);
+  }
+})();
