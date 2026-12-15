@@ -110,6 +110,8 @@ a.btn.play { text-decoration: none; text-align: center; font-weight: 600; displa
 .thumb.big { border-radius: 8px; margin: 12px 0 4px; max-height: 280px; }
 .dlg .thumb-link { margin: 12px 0 4px; border-radius: 8px; }
 .dlg .thumb-link .thumb.big { margin: 0; }
+body.guest .member-only { display: none !important; }
+.guest-link { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .title-row { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .rank { font-weight: 700; color: var(--accent); font-size: .95rem; }
 .mover { display: inline-flex; gap: 2px; flex: 0 0 auto; }
