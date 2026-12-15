@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game Planner</title>
+  <link rel="stylesheet" href="css/planner.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Game Planner</h1>
+    <div class="topbar-actions" id="topbar-actions" hidden>
+      <button type="button" class="btn primary" id="btn-add">+ Add game</button>
+      <button type="button" class="btn" id="btn-categories">Categories</button>
+      <button type="button" class="btn" id="btn-refresh" title="Load the latest from GitHub">Refresh</button>
+      <span class="who" id="who"></span>
+      <button type="button" class="btn ghost" id="btn-signout">Sign out</button>
+    </div>
+  </header>
+
+  <!-- Sign-in -->
+  <main id="signin" class="signin" hidden>
+    <section class="card signin-card">
+      <h2>Sign in with a GitHub token</h2>
+      <p>The planner saves everything to <code id="signin-target"></code> on GitHub. Anyone who can push to that repository can rate, sort and comment here. Your token stays in this browser only and is sent to nobody but GitHub.</p>
+      <ol class="steps">
+        <li>Make sure Kalle has added you as a collaborator on the repository (Settings, Collaborators) and that you accepted the invite.</li>
+        <li>Open <a href="https://github.com/settings/tokens/new?scopes=repo&amp;description=Game%20Planner" target="_blank" rel="noopener">GitHub, new classic token</a>. The <b>repo</b> box is already ticked. Pick an expiry and press <i>Generate token</i>.</li>
+        <li>Copy the token (it starts with <code>ghp_</code>) and paste it below.</li>
+      </ol>
+      <p class="muted small">Why a classic token? GitHub's newer fine-grained tokens can't reach a repository you were invited to as a collaborator. Kalle, as the owner, can use a fine-grained token limited to this one repository with <i>Contents: Read and write</i>.</p>
+      <form id="signin-form" class="stack">
+        <label>Token
+          <input type="password" id="token" autocomplete="off" spellcheck="false" placeholder="ghp_..." required>
+        </label>
+        <details>
+          <summary>Advanced: which file to use</summary>
+          <div class="grid2">
+            <label>Owner <input id="cfg-owner"></label>
+            <label>Repository <input id="cfg-repo"></label>
+            <label>File path <input id="cfg-path"></label>
+            <label>Branch <input id="cfg-branch" placeholder="default branch"></label>
+          </div>
+        </details>
+        <button class="btn primary" type="submit">Sign in</button>
+        <p class="error" id="signin-error" hidden></p>
+      </form>
+    </section>
+  </main>
+
+  <!-- Planner -->
+  <main id="planner" hidden>
+    <section class="toolbar">
+      <input type="search" id="f-text" placeholder="Search games">
+      <select id="f-category" aria-label="Category"></select>
+      <select id="f-priority" aria-label="Priority"></select>
+      <select id="f-status" aria-label="Status"></select>
+      <select id="f-sort" aria-label="Sort">
+        <option value="rank">Shared ranking</option>
+        <option value="priority">Priority</option>
+        <option value="rating">Best rated first</option>
+        <option value="title">A to Z</option>
+        <option value="comments">Most comments</option>
+        <option value="newest">Newest first</option>
+      </select>
+      <label class="check"><input type="checkbox" id="f-unrated"> Only games I haven't rated</label>
+    </section>
+    <p class="notice" id="notice" hidden></p>
+    <section class="grid" id="grid"></section>
+    <p class="muted empty" id="empty" hidden>No games match.</p>
+  </main>
+
+  <!-- Game details -->
+  <dialog id="dlg-game" class="dlg wide">
+    <div id="game-body"></div>
+  </dialog>
+
+  <!-- Add game -->
+  <dialog id="dlg-add" class="dlg">
+    <form id="add-form" class="stack" method="dialog">
+      <h2>Add a game</h2>
+      <label>Title <input name="title" required maxlength="120"></label>
+      <label>Link to play <input name="url" type="url" placeholder="https://"></label>
+      <label>Description <textarea name="description" rows="3" maxlength="2000"></textarea></label>
+      <div class="grid2">
+        <label>Priority <select name="priority" id="add-priority"></select></label>
+        <label>Status <select name="status" id="add-status"></select></label>
+      </div>
+      <fieldset><legend>Categories</legend><div class="chips" id="add-cats"></div></fieldset>
+      <div class="row end">
+        <button class="btn ghost" type="button" data-close>Cancel</button>
+        <button class="btn primary" type="submit" value="ok">Add</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Categories -->
+  <dialog id="dlg-cats" class="dlg">
+    <div class="stack">
+      <h2>Categories</h2>
+      <ul class="cat-list" id="cat-list"></ul>
+      <form id="cat-add" class="row">
+        <input id="cat-new" placeholder="New category" maxlength="40" required>
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <div class="row end"><button class="btn ghost" type="button" data-close>Done</button></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/github.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

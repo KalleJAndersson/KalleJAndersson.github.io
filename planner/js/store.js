@@ -1,0 +1,284 @@
+// Pure data logic for the planner. No DOM and no network, so Node can test it.
+// Every change is an "op": a function that takes the latest data and returns
+// new data. The app always applies ops to the freshest copy from GitHub before
+// saving, so two friends editing at once don't overwrite each other.
+(function (root) {
+  'use strict';
+
+  var SCHEMA_VERSION = 1;
+
+  function empty() {
+    return { version: SCHEMA_VERSION, categories: [], statuses: [], priorities: [], ranking: [], games: [] };
+  }
+
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+
+  function normalize(data) {
+    var d = data && typeof data === 'object' ? clone(data) : empty();
+    d.version = d.version || SCHEMA_VERSION;
+    d.categories = Array.isArray(d.categories) ? d.categories : [];
+    d.statuses = Array.isArray(d.statuses) ? d.statuses : [];
+    d.priorities = Array.isArray(d.priorities) ? d.priorities : [];
+    d.games = Array.isArray(d.games) ? d.games : [];
+    d.games.forEach(function (g) {
+      g.categories = Array.isArray(g.categories) ? g.categories : [];
+      g.ratings = g.ratings && typeof g.ratings === 'object' ? g.ratings : {};
+      g.comments = Array.isArray(g.comments) ? g.comments : [];
+      g.description = g.description || '';
+      g.url = g.url || '';
+      g.priority = g.priority || '';
+    });
+    // The shared ranking lists every game id exactly once, best first.
+    var ids = d.games.map(function (g) { return g.id; });
+    var seen = {};
+    d.ranking = (Array.isArray(d.ranking) ? d.ranking : []).filter(function (id) {
+      if (seen[id] || ids.indexOf(id) === -1) return false;
+      seen[id] = true;
+      return true;
+    });
+    ids.forEach(function (id) { if (!seen[id]) d.ranking.push(id); });
+    return d;
+  }
+
+  function slug(text) {
+    return String(text).toLowerCase()
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'game';
+  }
+
+  function uniqueId(base, taken) {
+    var id = base, n = 2;
+    while (taken.indexOf(id) !== -1) { id = base + '-' + n; n++; }
+    return id;
+  }
+
+  function findGame(d, id) {
+    for (var i = 0; i < d.games.length; i++) if (d.games[i].id === id) return d.games[i];
+    return null;
+  }
+
+  function cleanText(s, max) {
+    return String(s == null ? '' : s).trim().slice(0, max || 2000);
+  }
+
+  // ---- Stats -------------------------------------------------------------
+
+  function average(game) {
+    var keys = Object.keys(game.ratings || {});
+    if (!keys.length) return null;
+    var sum = 0;
+    keys.forEach(function (k) { sum += game.ratings[k].score; });
+    return sum / keys.length;
+  }
+
+  // 1-based place in the shared ranking.
+  function rankOf(d, id) { return d.ranking.indexOf(id) + 1; }
+
+  function ratingCount(game) { return Object.keys(game.ratings || {}).length; }
+
+  // ---- Ops ---------------------------------------------------------------
+  // Each op builder returns { message, apply(data) -> data }.
+  // apply throws an Error with a friendly message when the op can't be done.
+
+  function op(message, fn) {
+    return {
+      message: message,
+      apply: function (data) { var d = normalize(data); fn(d); return normalize(d); }
+    };
+  }
+
+  function addGame(fields, who, now) {
+    var title = cleanText(fields.title, 120);
+    return op('Add game "' + title + '"', function (d) {
+      if (!title) throw new Error('A game needs a title.');
+      var id = uniqueId(slug(title), d.games.map(function (g) { return g.id; }));
+      d.games.push({
+        id: id,
+        title: title,
+        url: cleanText(fields.url, 500),
+        description: cleanText(fields.description, 2000),
+        status: cleanText(fields.status, 60) || (d.statuses[0] || ''),
+        priority: cleanText(fields.priority, 60),
+        categories: (fields.categories || []).filter(function (c) { return d.categories.indexOf(c) !== -1; }),
+        ratings: {},
+        comments: [],
+        addedBy: who,
+        addedAt: now
+      });
+    });
+  }
+
+  function editGame(id, fields) {
+    return op('Edit game ' + id, function (d) {
+      var g = findGame(d, id);
+      if (!g) throw new Error('That game was removed by someone else.');
+      if ('title' in fields) {
+        var t = cleanText(fields.title, 120);
+        if (!t) throw new Error('A game needs a title.');
+        g.title = t;
+      }
+      if ('url' in fields) g.url = cleanText(fields.url, 500);
+      if ('description' in fields) g.description = cleanText(fields.description, 2000);
+      if ('status' in fields) g.status = cleanText(fields.status, 60);
+      if ('priority' in fields) g.priority = cleanText(fields.priority, 60);
+    });
+  }
+
+  // Moves a game in the shared ranking so it sits just before beforeId
+  // (or last when beforeId is null). Using a neighbour instead of a number
+  // keeps the move sensible even if someone else reordered meanwhile.
+  function moveGame(id, beforeId) {
+    return op('Rank ' + id + (beforeId ? ' above ' + beforeId : ' last'), function (d) {
+      if (!findGame(d, id)) throw new Error('That game was removed by someone else.');
+      if (id === beforeId) return;
+      d.ranking = d.ranking.filter(function (x) { return x !== id; });
+      var i = beforeId ? d.ranking.indexOf(beforeId) : -1;
+      if (i === -1) d.ranking.push(id); else d.ranking.splice(i, 0, id);
+    });
+  }
+
+  // Moves a game to a 1-based place in the ranking.
+  function moveTo(id, place) {
+    return op('Rank ' + id + ' #' + place, function (d) {
+      if (!findGame(d, id)) throw new Error('That game was removed by someone else.');
+      var p = Math.max(1, Math.min(d.ranking.length, Math.round(Number(place)) || 1));
+      d.ranking = d.ranking.filter(function (x) { return x !== id; });
+      d.ranking.splice(p - 1, 0, id);
+    });
+  }
+
+  function removeGame(id) {
+    return op('Remove game ' + id, function (d) {
+      d.games = d.games.filter(function (g) { return g.id !== id; });
+    });
+  }
+
+  function rate(id, who, score, now) {
+    return op((score ? 'Rate ' + id + ' ' + score + '/5' : 'Clear rating on ' + id) + ' (' + who + ')', function (d) {
+      var g = findGame(d, id);
+      if (!g) throw new Error('That game was removed by someone else.');
+      if (!score) { delete g.ratings[who]; return; }
+      var s = Math.round(Number(score));
+      if (!(s >= 1 && s <= 5)) throw new Error('Ratings go from 1 to 5.');
+      g.ratings[who] = { score: s, at: now };
+    });
+  }
+
+  function setCategory(id, category, on) {
+    return op((on ? 'Tag ' : 'Untag ') + id + ' "' + category + '"', function (d) {
+      var g = findGame(d, id);
+      if (!g) throw new Error('That game was removed by someone else.');
+      var has = g.categories.indexOf(category) !== -1;
+      if (on && !has) {
+        if (d.categories.indexOf(category) === -1) throw new Error('That category no longer exists.');
+        g.categories.push(category);
+      }
+      if (!on && has) g.categories = g.categories.filter(function (c) { return c !== category; });
+    });
+  }
+
+  function addComment(id, who, text, now, commentId) {
+    var body = cleanText(text, 2000);
+    return op('Comment on ' + id + ' (' + who + ')', function (d) {
+      var g = findGame(d, id);
+      if (!g) throw new Error('That game was removed by someone else.');
+      if (!body) throw new Error('The comment is empty.');
+      g.comments.push({ id: commentId, author: who, text: body, at: now });
+    });
+  }
+
+  function removeComment(id, commentId, who) {
+    return op('Delete comment on ' + id + ' (' + who + ')', function (d) {
+      var g = findGame(d, id);
+      if (!g) return;
+      var c = g.comments.filter(function (c) { return c.id === commentId; })[0];
+      if (!c) return;
+      if (c.author !== who) throw new Error('You can only delete your own comments.');
+      g.comments = g.comments.filter(function (c) { return c.id !== commentId; });
+    });
+  }
+
+  function addCategory(name) {
+    var n = cleanText(name, 40);
+    return op('Add category "' + n + '"', function (d) {
+      if (!n) throw new Error('The category needs a name.');
+      if (d.categories.indexOf(n) === -1) d.categories.push(n);
+    });
+  }
+
+  function renameCategory(from, to) {
+    var t = cleanText(to, 40);
+    return op('Rename category "' + from + '" to "' + t + '"', function (d) {
+      if (!t) throw new Error('The category needs a name.');
+      var i = d.categories.indexOf(from);
+      if (i === -1) throw new Error('That category no longer exists.');
+      if (from === t) return;
+      if (d.categories.indexOf(t) !== -1) throw new Error('A category called "' + t + '" already exists.');
+      d.categories[i] = t;
+      d.games.forEach(function (g) {
+        g.categories = g.categories.map(function (c) { return c === from ? t : c; });
+      });
+    });
+  }
+
+  function removeCategory(name) {
+    return op('Remove category "' + name + '"', function (d) {
+      d.categories = d.categories.filter(function (c) { return c !== name; });
+      d.games.forEach(function (g) {
+        g.categories = g.categories.filter(function (c) { return c !== name; });
+      });
+    });
+  }
+
+  // ---- Querying ----------------------------------------------------------
+
+  // filter: { text, category, status, priority, onlyUnratedBy }
+  // sort: 'rank' | 'priority' | 'rating' | 'title' | 'comments' | 'newest'
+  function query(data, filter, sort) {
+    var d = normalize(data);
+    filter = filter || {};
+    var text = (filter.text || '').toLowerCase();
+    var list = d.games.filter(function (g) {
+      if (filter.category && g.categories.indexOf(filter.category) === -1) return false;
+      if (filter.status && g.status !== filter.status) return false;
+      if (filter.priority && g.priority !== filter.priority) return false;
+      if (filter.onlyUnratedBy && g.ratings[filter.onlyUnratedBy]) return false;
+      if (text) {
+        var hay = (g.title + ' ' + g.description + ' ' + g.categories.join(' ')).toLowerCase();
+        if (hay.indexOf(text) === -1) return false;
+      }
+      return true;
+    });
+    var byTitle = function (a, b) { return a.title.localeCompare(b.title); };
+    var byRank = function (a, b) { return d.ranking.indexOf(a.id) - d.ranking.indexOf(b.id); };
+    var prio = function (g) { var i = d.priorities.indexOf(g.priority); return i === -1 ? 1e9 : i; };
+    var cmp = {
+      rank: byRank,
+      priority: function (a, b) { return prio(a) - prio(b) || byRank(a, b); },
+      title: byTitle,
+      comments: function (a, b) { return b.comments.length - a.comments.length || byTitle(a, b); },
+      newest: function (a, b) { return String(b.addedAt || '').localeCompare(String(a.addedAt || '')) || byTitle(a, b); },
+      rating: function (a, b) {
+        var x = average(a), y = average(b);
+        if (x === null && y === null) return byTitle(a, b);
+        if (x === null) return 1;
+        if (y === null) return -1;
+        return y - x || ratingCount(b) - ratingCount(a) || byTitle(a, b);
+      }
+    }[sort || 'rank'] || byRank;
+    return list.sort(cmp);
+  }
+
+  var api = {
+    SCHEMA_VERSION: SCHEMA_VERSION,
+    empty: empty, normalize: normalize, slug: slug, findGame: findGame,
+    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query,
+    addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
+    moveGame: moveGame, moveTo: moveTo,
+    setCategory: setCategory, addComment: addComment, removeComment: removeComment,
+    addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.PlannerStore = api;
+})(this);

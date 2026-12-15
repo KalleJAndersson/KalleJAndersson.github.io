@@ -1,0 +1,153 @@
+// Run with: node tests/store.test.js
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const S = require('../js/store.js');
+const GH = require('../js/github.js');
+
+const dataDir = path.join(__dirname, '..', 'data');
+const seedFile = fs.existsSync(path.join(dataDir, 'planner.json')) ? 'planner.json' : 'seed.json';
+const seed = JSON.parse(fs.readFileSync(path.join(dataDir, seedFile), 'utf8'));
+let passed = 0;
+function test(name, fn) { fn(); passed++; console.log('ok -', name); }
+
+test('seed file has the nine games with valid categories and statuses', () => {
+  assert.strictEqual(seed.games.length, 9);
+  seed.games.forEach(g => {
+    assert.ok(/^https:\/\/kallejandersson\.github\.io\/[a-z-]+\/$/.test(g.url), g.url);
+    g.categories.forEach(c => assert.ok(seed.categories.includes(c), c));
+    assert.ok(seed.statuses.includes(g.status));
+  });
+  assert.strictEqual(new Set(seed.games.map(g => g.id)).size, 9);
+});
+
+test('ranking: move above, move to place, new and removed games', () => {
+  assert.deepStrictEqual(seed.ranking, seed.games.map(g => g.id));
+  let d = S.moveGame('fossiljakt', 'plank-by-plank').apply(seed);
+  assert.strictEqual(S.rankOf(d, 'fossiljakt'), 1);
+  assert.strictEqual(S.rankOf(d, 'plank-by-plank'), 2);
+  d = S.moveGame('fossiljakt', null).apply(d);
+  assert.strictEqual(S.rankOf(d, 'fossiljakt'), 9);
+  d = S.moveTo('udda-ut', 2).apply(d);
+  assert.strictEqual(d.ranking[1], 'udda-ut');
+  d = S.moveTo('udda-ut', 99).apply(d);
+  assert.strictEqual(d.ranking[8], 'udda-ut');
+  d = S.addGame({ title: 'New one' }, 'a', 't').apply(d);
+  assert.strictEqual(d.ranking[d.ranking.length - 1], 'new-one');
+  d = S.removeGame('biostack').apply(d);
+  assert.ok(!d.ranking.includes('biostack'));
+  assert.strictEqual(d.ranking.length, d.games.length);
+  assert.deepStrictEqual(S.query(d, {}).map(g => g.id), d.ranking);
+});
+
+test('ranking: two friends reordering at once both take effect', () => {
+  const a = S.moveGame('udda-ut', 'plank-by-plank');   // Anna: Udda Ut to the top
+  const b = S.moveGame('biostack', null);              // Bo: BIOSTACK last
+  const d = b.apply(a.apply(seed));
+  assert.strictEqual(d.ranking[0], 'udda-ut');
+  assert.strictEqual(d.ranking[8], 'biostack');
+  assert.strictEqual(new Set(d.ranking).size, 9);
+});
+
+test('priority: set, filter and sort', () => {
+  let d = S.editGame('mazejogger', { priority: 'Must have' }).apply(seed);
+  d = S.editGame('udda-ut', { priority: 'Low' }).apply(d);
+  d = S.editGame('biostack', { priority: 'High' }).apply(d);
+  assert.deepStrictEqual(S.query(d, {}, 'priority').slice(0, 3).map(g => g.id), ['mazejogger', 'biostack', 'udda-ut']);
+  assert.deepStrictEqual(S.query(d, { priority: 'High' }).map(g => g.id), ['biostack']);
+  const added = S.addGame({ title: 'X', priority: 'Medium' }, 'a', 't').apply(d);
+  assert.strictEqual(S.findGame(added, 'x').priority, 'Medium');
+});
+
+test('ops do not mutate their input', () => {
+  const before = JSON.stringify(seed);
+  S.rate('udda-ut', 'anna', 4, 't').apply(seed);
+  assert.strictEqual(JSON.stringify(seed), before);
+});
+
+test('rating, re-rating and clearing', () => {
+  let d = S.rate('udda-ut', 'anna', 4, 't1').apply(seed);
+  d = S.rate('udda-ut', 'bo', 2, 't1').apply(d);
+  assert.strictEqual(S.average(S.findGame(d, 'udda-ut')), 3);
+  d = S.rate('udda-ut', 'anna', 5, 't2').apply(d);
+  assert.strictEqual(S.average(S.findGame(d, 'udda-ut')), 3.5);
+  d = S.rate('udda-ut', 'anna', 0, 't3').apply(d);
+  assert.deepStrictEqual(Object.keys(S.findGame(d, 'udda-ut').ratings), ['bo']);
+  assert.throws(() => S.rate('udda-ut', 'x', 9, 't').apply(d), /1 to 5/);
+});
+
+test('two friends saving at once both keep their change (ops replay on latest data)', () => {
+  const a = S.rate('fossiljakt', 'anna', 5, 't');
+  const b = S.addComment('fossiljakt', 'bo', 'Love the sounds', 't', 'c1');
+  const afterA = a.apply(seed);           // Anna saves first
+  const afterB = b.apply(afterA);         // Bo's op is replayed on Anna's version
+  const g = S.findGame(afterB, 'fossiljakt');
+  assert.strictEqual(g.ratings.anna.score, 5);
+  assert.strictEqual(g.comments[0].text, 'Love the sounds');
+});
+
+test('comments: only the author can delete', () => {
+  let d = S.addComment('biostack', 'anna', '  hi  ', 't', 'c1').apply(seed);
+  assert.strictEqual(S.findGame(d, 'biostack').comments[0].text, 'hi');
+  assert.throws(() => S.removeComment('biostack', 'c1', 'bo').apply(d), /own comments/);
+  d = S.removeComment('biostack', 'c1', 'anna').apply(d);
+  assert.strictEqual(S.findGame(d, 'biostack').comments.length, 0);
+  assert.throws(() => S.addComment('biostack', 'a', '   ', 't', 'c2').apply(d), /empty/);
+});
+
+test('categories: tag, rename everywhere, delete everywhere', () => {
+  let d = S.addCategory('Horror').apply(seed);
+  d = S.setCategory('mazejogger', 'Horror', true).apply(d);
+  d = S.setCategory('mazejogger', 'Horror', true).apply(d); // no duplicates
+  assert.deepStrictEqual(S.findGame(d, 'mazejogger').categories.filter(c => c === 'Horror'), ['Horror']);
+  d = S.renameCategory('Horror', 'Spooky').apply(d);
+  assert.ok(S.findGame(d, 'mazejogger').categories.includes('Spooky'));
+  assert.throws(() => S.renameCategory('Spooky', 'Puzzle').apply(d), /already exists/);
+  d = S.removeCategory('Spooky').apply(d);
+  assert.ok(!d.categories.includes('Spooky'));
+  assert.ok(!S.findGame(d, 'mazejogger').categories.includes('Spooky'));
+  assert.throws(() => S.setCategory('mazejogger', 'Nope', true).apply(d), /no longer exists/);
+});
+
+test('add, edit and remove games; ids stay unique', () => {
+  let d = S.addGame({ title: 'Fossiljakt', categories: ['Cozy', 'Bogus'] }, 'anna', 't').apply(seed);
+  const added = d.games[d.games.length - 1];
+  assert.strictEqual(added.id, 'fossiljakt-2');
+  assert.deepStrictEqual(added.categories, ['Cozy']);
+  assert.strictEqual(added.status, 'Idea');
+  d = S.editGame('fossiljakt-2', { title: 'Fossiljakt 2', status: 'Prototype' }).apply(d);
+  assert.strictEqual(S.findGame(d, 'fossiljakt-2').title, 'Fossiljakt 2');
+  assert.throws(() => S.editGame('fossiljakt-2', { title: ' ' }).apply(d), /title/);
+  d = S.removeGame('fossiljakt-2').apply(d);
+  assert.strictEqual(d.games.length, 9);
+  assert.throws(() => S.rate('fossiljakt-2', 'a', 3, 't').apply(d), /removed/);
+  assert.throws(() => S.addGame({ title: '' }, 'a', 't').apply(d), /title/);
+});
+
+test('query filters and sorts', () => {
+  let d = S.rate('udda-ut', 'anna', 5, 't').apply(seed);
+  d = S.rate('biostack', 'anna', 3, 't').apply(d);
+  const byRating = S.query(d, {}, 'rating').map(g => g.id);
+  assert.deepStrictEqual(byRating.slice(0, 2), ['udda-ut', 'biostack']);
+  assert.deepStrictEqual(S.query(d, { category: 'Party' }).map(g => g.id), ['udda-ut']);
+  assert.strictEqual(S.query(d, { onlyUnratedBy: 'anna' }).length, 7);
+  assert.deepStrictEqual(S.query(d, { text: 'dermot' }).map(g => g.id), ['find-dermot']);
+  assert.strictEqual(S.query(d, {}, 'title')[0].title, 'BIOSTACK');
+});
+
+test('normalize fills in a missing or broken file', () => {
+  const d = S.normalize(null);
+  assert.deepStrictEqual(d.games, []);
+  const d2 = S.addGame({ title: 'First' }, 'a', 't').apply(null);
+  assert.strictEqual(d2.games[0].id, 'first');
+});
+
+test('base64 round-trips Swedish characters and emoji', () => {
+  global.btoa = global.btoa || (s => Buffer.from(s, 'binary').toString('base64'));
+  global.atob = global.atob || (s => Buffer.from(s, 'base64').toString('binary'));
+  const text = 'Åsa tyckte Fossiljakt var mysig 🦕 – fem stjärnor!';
+  assert.strictEqual(GH.fromBase64(GH.toBase64(text)), text);
+  assert.strictEqual(Buffer.from(GH.toBase64(text), 'base64').toString('utf8'), text);
+});
+
+console.log(passed + ' tests passed');

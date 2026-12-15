@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "categories": [
+    "Idle / incremental",
+    "Puzzle",
+    "Party",
+    "Simulation",
+    "Skill / action",
+    "Cozy",
+    "Strategy"
+  ],
+  "statuses": [
+    "Idea",
+    "Prototype",
+    "Playable",
+    "Polished",
+    "Released"
+  ],
+  "priorities": [
+    "Must have",
+    "High",
+    "Medium",
+    "Low"
+  ],
+  "ranking": [
+    "plank-by-plank",
+    "the-peasants-bargain",
+    "biostack",
+    "cotton-candy-toss",
+    "mazejogger",
+    "find-dermot",
+    "udda-ut",
+    "fleece-to-fortune",
+    "fossiljakt"
+  ],
+  "games": [
+    {
+      "id": "plank-by-plank",
+      "title": "Plank by Plank",
+      "url": "https://kallejandersson.github.io/theseus/",
+      "description": "Ship of Theseus voyage game: keep your ship sailing by replacing it plank by plank. Is it still the same ship?",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Strategy",
+        "Simulation"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T21:00:00Z"
+    },
+    {
+      "id": "the-peasants-bargain",
+      "title": "The Peasant's Bargain",
+      "url": "https://kallejandersson.github.io/rice-chessboard/",
+      "description": "Idle game built on the rice-and-chessboard legend: one grain on the first square, doubling every square.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Idle / incremental"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T21:00:00Z"
+    },
+    {
+      "id": "biostack",
+      "title": "BIOSTACK",
+      "url": "https://kallejandersson.github.io/body-sim/",
+      "description": "Body-tuning sim: stack habits, food, sleep and supplements to optimise your body without breaking it.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Simulation",
+        "Strategy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T21:00:00Z"
+    },
+    {
+      "id": "cotton-candy-toss",
+      "title": "Cotton Candy Toss",
+      "url": "https://kallejandersson.github.io/cottoncandy/",
+      "description": "Pluck cotton candy to fit through a changing bin hole. Fewer points the more you remove, perk shop between rounds.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Skill / action"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T21:00:00Z"
+    },
+    {
+      "id": "mazejogger",
+      "title": "Mazejogger",
+      "url": "https://kallejandersson.github.io/mazerunner/",
+      "description": "Memorise a maze from above, then run it in first person from memory. Wrong move? Monster. 10 themed levels plus endless.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Skill / action"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T21:00:00Z"
+    },
+    {
+      "id": "find-dermot",
+      "title": "Find Dermot",
+      "url": "https://kallejandersson.github.io/find-dermot/",
+      "description": "Hidden-character search: find Dermot (teal bucket hat, ginger beard, red tea mug) in busy scenes before the points run out.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T21:00:00Z"
+    },
+    {
+      "id": "udda-ut",
+      "title": "Udda Ut",
+      "url": "https://kallejandersson.github.io/udda-ut/",
+      "description": "Odd-one-out party game in Swedish. The majority vote decides which one goes, then argue about it.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Party"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T21:00:00Z"
+    },
+    {
+      "id": "fleece-to-fortune",
+      "title": "Fleece to Fortune",
+      "url": "https://kallejandersson.github.io/sheepfarmer/",
+      "description": "Sheep farmer incremental: shear sheep, turn wool into yarn, fabric and clothes, chase fashion trends and IPO your way to $100B.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Idle / incremental",
+        "Simulation"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T21:00:00Z"
+    },
+    {
+      "id": "fossiljakt",
+      "title": "Fossiljakt",
+      "url": "https://kallejandersson.github.io/fossiljakt/",
+      "description": "Cozy fossil hunt: follow the detector, then dig carefully with spade, scraper and brush to fill your collector's book.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Cozy",
+        "Puzzle"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T21:00:00Z"
+    }
+  ]
+}
