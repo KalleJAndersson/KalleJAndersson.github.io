@@ -201,6 +201,7 @@
     games.forEach(function (g, i) {
       var avg = S.average(g);
       var mine = g.ratings[state.user.login];
+      var play = safeUrl(g.url);
       var stop = function (fn) { return function (e) { e.stopPropagation(); fn(); }; };
       var mover = canMove ? el('span', { class: 'mover' }, [
         el('button', { type: 'button', title: 'Move to the top', 'aria-label': 'Move to the top', text: '⤒', disabled: i === 0,
@@ -234,7 +235,13 @@
             avg === null ? null : el('span', { class: 'muted', text: ' (' + S.ratingCount(g) + ')' })]),
           el('span', { text: (mine ? 'You: ' + mine.score + '★ · ' : 'Not rated by you · ') +
             g.comments.length + ' 💬' })
-        ])
+        ]),
+        play ? el('a', {
+          class: 'btn primary play', href: play, target: '_blank', rel: 'noopener', text: '▶ Play',
+          title: 'Open ' + g.title + ' in a new tab',
+          onclick: function (e) { e.stopPropagation(); },
+          onkeydown: function (e) { e.stopPropagation(); }
+        }) : null
       ]));
     });
     $('empty').hidden = games.length > 0;
@@ -319,7 +326,7 @@
         el('div', { class: 'stack', style: 'gap:6px' }, [
           el('h2', { text: g.title }),
           el('div', { class: 'row muted small' }, [
-            play ? el('a', { href: play, target: '_blank', rel: 'noopener', text: 'Play ▸' }) : null,
+            play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener', text: '▶ Play' }) : null,
             g.addedBy ? el('span', { text: 'Added by ' + g.addedBy }) : null
           ])
         ]),

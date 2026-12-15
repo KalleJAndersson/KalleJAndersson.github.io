@@ -101,6 +101,8 @@ legend { font-size: .9rem; padding: 0; margin-bottom: 6px; }
 }
 button.chip { cursor: pointer; font: inherit; font-size: .82rem; padding: 4px 10px; background: transparent; border-color: var(--line); }
 button.chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+a.btn.play { text-decoration: none; text-align: center; font-weight: 600; display: inline-block; }
+.game-card a.btn.play { margin-top: auto; }
 .title-row { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .rank { font-weight: 700; color: var(--accent); font-size: .95rem; }
 .mover { display: inline-flex; gap: 2px; flex: 0 0 auto; }
