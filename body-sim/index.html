@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BIOSTACK: a body-tuning sim game (pilot)</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Start screen -->
+  <div id="splash" class="overlay">
+    <div class="modal">
+      <h1 class="logo">BIO<span>STACK</span></h1>
+      <p class="tagline">Tune the machine. Watch the systems respond.</p>
+      <div class="disclaimer">
+        <strong>This is a game, not health advice.</strong>
+        The body in BIOSTACK is a made-up simulation with invented numbers, tuned to be fun.
+        It does not model real physiology, and nothing here is nutrition, supplement, sleep, training or medical guidance.
+      </div>
+      <h2>Choose a contract</h2>
+      <div id="scenarioList" class="scenario-list"></div>
+      <div class="splash-actions">
+        <button id="continueBtn" class="btn ghost" hidden>Continue saved run</button>
+      </div>
+      <p class="keys">Keys: <kbd>Space</kbd> pause, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> speed, <kbd>N</kbd> next day</p>
+    </div>
+  </div>
+
+  <!-- End-of-contract screen -->
+  <div id="outcome" class="overlay" hidden>
+    <div class="modal small">
+      <h2 id="outcomeTitle"></h2>
+      <p id="outcomeText"></p>
+      <ul id="outcomeList" class="goal-list"></ul>
+      <div class="splash-actions">
+        <button id="keepPlayingBtn" class="btn ghost">Keep tinkering</button>
+        <button id="newRunBtn" class="btn">New contract</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="logo small">BIO<span>STACK</span></div>
+    <div class="day-box"><span id="dayLabel">Day 0</span> <span id="dowLabel" class="muted">Mon</span></div>
+    <div class="speed">
+      <button data-speed="0" class="btn tiny" title="Pause (Space)">❚❚</button>
+      <button data-speed="1" class="btn tiny" title="Speed 1 (1)">▶</button>
+      <button data-speed="2" class="btn tiny" title="Speed 2 (2)">▶▶</button>
+      <button data-speed="3" class="btn tiny" title="Speed 3 (3)">▶▶▶</button>
+      <button id="stepBtn" class="btn tiny" title="Next day (N)">+1 day</button>
+    </div>
+    <div class="stat-pill">BioScore <b id="bioScore">0</b></div>
+    <div class="stat-pill credits">Credits <b id="credits">0</b></div>
+    <div id="contractBox" class="contract"></div>
+    <button id="menuBtn" class="btn tiny ghost">Menu</button>
+  </header>
+
+  <main class="layout">
+    <!-- Protocol (player inputs) -->
+    <section class="panel protocol">
+      <h3>Protocol</h3>
+      <div class="tabs" id="protoTabs">
+        <button data-tab="fuel" class="active">Fuel</button>
+        <button data-tab="micros">Micros</button>
+        <button data-tab="recovery">Recovery</button>
+        <button data-tab="training">Training</button>
+      </div>
+      <div class="tab-body" data-tab="fuel">
+        <div id="macroSliders"></div>
+        <div class="kcal-box">
+          <div><span class="muted">Intake</span> <b id="kcalIn">0</b> kcal</div>
+          <div><span class="muted">Burn (est.)</span> <b id="kcalOut">0</b> kcal</div>
+          <div><span class="muted">Balance</span> <b id="kcalBal">0</b></div>
+        </div>
+        <div id="governorBox" hidden>
+          <p class="hint">Calorie Governor is running: carbs are set automatically.</p>
+          <div id="governorSlider"></div>
+        </div>
+      </div>
+      <div class="tab-body" data-tab="micros" hidden>
+        <p class="hint">Dose levels in game units. 1.0× is the game's "daily target". Stores fill slowly. Some go toxic if you overdo them.</p>
+        <div id="microSliders"></div>
+      </div>
+      <div class="tab-body" data-tab="recovery" hidden>
+        <div id="recoverySliders"></div>
+        <p class="hint">Caffeine boosts energy but hurts sleep quality. Magnesium helps sleep quality in this game.</p>
+      </div>
+      <div class="tab-body" data-tab="training" hidden>
+        <p class="hint">Click a day to cycle Rest, Strength, Cardio, HIIT.</p>
+        <div id="weekPlan" class="week-plan"></div>
+        <div id="volumeSlider"></div>
+        <div class="legend-train">
+          <div><b>Strength</b> builds muscle, moderate fatigue</div>
+          <div><b>Cardio</b> burns most energy, improves insulin sensitivity</div>
+          <div><b>HIIT</b> a bit of both, heaviest fatigue</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Body view -->
+    <section class="panel center">
+      <div class="canvas-wrap"><canvas id="flowCanvas"></canvas></div>
+      <div class="chart-head">
+        <div class="tabs small" id="chartTabs">
+          <button data-chart="bio" class="active">BioScore</button>
+          <button data-chart="comp">Body comp</button>
+          <button data-chart="horm">Hormones</button>
+          <button data-chart="feel">Energy &amp; mood</button>
+        </div>
+      </div>
+      <div class="canvas-wrap chart"><canvas id="chartCanvas"></canvas></div>
+    </section>
+
+    <!-- Systems readout, modules and log -->
+    <section class="panel systems">
+      <h3>Systems</h3>
+      <div id="bodyComp" class="body-comp"></div>
+      <div id="systemBars"></div>
+      <h3>Nutrient stores</h3>
+      <div id="storeBars" class="store-grid"></div>
+      <h3>Automation modules</h3>
+      <div id="moduleList"></div>
+      <h3>Log</h3>
+      <ul id="log" class="log"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    BIOSTACK pilot. A game with invented numbers. Not health, nutrition or medical advice.
+  </footer>
+
+  <script src="js/sim.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
