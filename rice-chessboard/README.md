@@ -1,0 +1,31 @@
+# The Peasant's Bargain
+
+An idle game about the old rice-and-chessboard legend. A clever rice farmer beats the king at chess and asks for one grain of rice on the first square, two on the second, four on the third, doubling every square. The king laughs and agrees. Sixty-four squares later he is out of rice.
+
+Play it at `/rice-chessboard/` on the site, or open `index.html` locally (no build step, no network needed).
+
+## How it plays
+
+- **Bow** to the king to earn **favor**. Each square needs more favor before the king will pay it.
+- **Claim** squares to receive rice. Square *n* holds 2^(n−1) grains.
+- Spend rice on the **Court** (favor per second) and on your **Fields** (rice per second).
+- Around square 23 the royal granary can no longer pay. The **Kingdom** tab opens: pay for canals, provinces and trade fleets so the realm grows rich enough to keep its word.
+- From square 16 the treasurer can pay squares automatically.
+- After square 64 you can found a new dynasty: everything restarts, with all income doubled per dynasty.
+- The game saves to `localStorage` and catches up on up to 8 hours away.
+
+A first run takes roughly an hour of active play, based on a scripted test player.
+
+## Files
+
+| File | What it holds |
+| --- | --- |
+| `js/game.js` | Rules, numbers and save format. No DOM, so it also runs in Node for balance tests. |
+| `js/story.js` | The king's lines and the chronicle text. |
+| `js/storage.js` | Save storage. Replace `window.RiceStorage` to save to a file in a desktop build. |
+| `js/ui.js` | Page rendering and input. |
+| `css/style.css` | Placeholder look (emoji portraits, CSS rice piles). |
+
+## Wrapping for Steam later
+
+Everything is plain HTML, CSS and JavaScript with relative paths and no CDN, so the folder can be dropped into Electron or NW.js as-is. To swap saving to disk, define `window.RiceStorage = { load, save, clear }` in a script that loads before `js/storage.js`.

@@ -1,0 +1,494 @@
+/*
+ * The Peasant's Bargain: page and input code.
+ */
+(function () {
+  'use strict';
+
+  var G = window.RiceGame;
+  var STORY = window.RiceStory;
+  var Store = window.RiceStorage;
+
+  var GRAIN_GRAMS = 0.025;               // one grain of rice weighs about 25 mg
+  var WORLD_HARVEST_TONNES = 5.2e8;      // roughly the world's yearly rice harvest
+  var LOG_LIMIT = 80;
+
+  var state;
+  var tab = 'court';
+  var buyMult = '1';
+  var shopSignature = '';
+  var lastSave = 0;
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- number formatting ----------
+
+  var NAMES = ['', 'thousand', 'million', 'billion', 'trillion', 'quadrillion', 'quintillion', 'sextillion', 'septillion'];
+
+  function fmt(n) {
+    if (!isFinite(n)) return '∞';
+    if (n < 0) return '-' + fmt(-n);
+    if (n < 10 && n % 1 !== 0) return n.toFixed(1);
+    if (n < 1e6) return Math.floor(n).toLocaleString('en-US');
+    var tier = Math.floor(Math.log10(n) / 3);
+    if (tier >= NAMES.length) return n.toExponential(2);
+    var scaled = n / Math.pow(10, tier * 3);
+    var digits = scaled < 10 ? 2 : scaled < 100 ? 1 : 0;
+    return scaled.toFixed(digits) + ' ' + NAMES[tier];
+  }
+
+  function weight(grains) {
+    var g = grains * GRAIN_GRAMS;
+    if (g < 1) return 'a pinch';
+    if (g < 1000) return Math.round(g) + ' g';
+    if (g < 1e6) return (g / 1000).toFixed(g < 1e4 ? 1 : 0) + ' kg';
+    return fmt(g / 1e6) + ' tonnes';
+  }
+
+  // ---------- chronicle ----------
+
+  function addLog(text) {
+    state.log.unshift({ t: Date.now(), text: text });
+    if (state.log.length > LOG_LIMIT) state.log.length = LOG_LIMIT;
+    renderLog();
+  }
+
+  function renderLog() {
+    var ol = $('log');
+    ol.innerHTML = '';
+    state.log.forEach(function (entry) {
+      var li = document.createElement('li');
+      li.textContent = entry.text;
+      ol.appendChild(li);
+    });
+  }
+
+  function say(text) {
+    var b = $('king-line');
+    b.textContent = text;
+    b.classList.remove('pop');
+    void b.offsetWidth; // restart the animation
+    b.classList.add('pop');
+  }
+
+  // ---------- board ----------
+
+  var cells = [];
+
+  function buildBoard() {
+    var board = $('board');
+    board.innerHTML = '';
+    cells = [];
+    // Rank 8 at the top, rank 1 at the bottom; square 1 is bottom left.
+    for (var rank = 7; rank >= 0; rank--) {
+      for (var file = 0; file < 8; file++) {
+        var n = rank * 8 + file + 1;
+        var cell = document.createElement('div');
+        cell.className = 'cell ' + ((rank + file) % 2 === 0 ? 'dark' : 'light');
+        var pile = document.createElement('div');
+        pile.className = 'pile';
+        var size = 14 + 76 * ((n - 1) / 63);
+        pile.style.width = size + '%';
+        pile.style.height = size + '%';
+        var label = document.createElement('span');
+        label.className = 'num';
+        label.textContent = n;
+        cell.appendChild(pile);
+        cell.appendChild(label);
+        cell.title = 'Square ' + n + ': ' + fmt(G.grainsOnSquare(n)) + ' grains (' + weight(G.grainsOnSquare(n)) + ')';
+        board.appendChild(cell);
+        cells[n] = cell;
+      }
+    }
+  }
+
+  function renderBoard() {
+    var next = G.nextSquare(state);
+    for (var n = 1; n <= G.SQUARES; n++) {
+      var c = cells[n];
+      var claimed = n <= state.claimed;
+      c.classList.toggle('claimed', claimed);
+      c.classList.toggle('next', n === next && !state.finished);
+    }
+  }
+
+  // ---------- shop ----------
+
+  function currentList() {
+    if (tab === 'fields') return G.FIELDS;
+    if (tab === 'kingdom') return G.WORKS;
+    return G.COURTIERS;
+  }
+
+  var HINTS = {
+    court: 'Courtiers earn royal favor every second. The king fills a square only when he is in a good enough mood.',
+    fields: 'Your own paddies. They grow a little rice every second, even when the king is sulking.',
+    kingdom: 'The king can only pay what is in his granary. Make his realm richer, so he can keep paying you.'
+  };
+
+  function revealedItems() {
+    var list = currentList();
+    return list.filter(function (it, i) { return G.isRevealed(state, it, i, list); });
+  }
+
+  // How many of an item the current buy setting would buy, and the total cost.
+  function bulk(item) {
+    var want = buyMult === 'max' ? Infinity : Number(buyMult);
+    var owned = state.owned[item.id];
+    var count = 0, total = 0;
+    while (count < want) {
+      var c = G.itemCost(item, owned + count);
+      if (total + c > state.grain) {
+        if (count === 0) total = c;
+        break;
+      }
+      total += c;
+      count++;
+      if (count > 1000) break;
+    }
+    if (buyMult !== 'max' && count < want) {
+      // Show the full price of the batch, even if it cannot be afforded yet.
+      total = 0;
+      for (var k = 0; k < want; k++) total += G.itemCost(item, owned + k);
+      count = want;
+      return { count: count, cost: total, ok: false };
+    }
+    return { count: Math.max(count, 1), cost: total, ok: count > 0 };
+  }
+
+  function buildShop() {
+    var shop = $('shop');
+    shop.innerHTML = '';
+    revealedItems().forEach(function (item) {
+      var row = document.createElement('button');
+      row.className = 'item';
+      row.dataset.id = item.id;
+      row.innerHTML =
+        '<span class="icon">' + item.icon + '</span>' +
+        '<span class="info"><span class="name">' + item.name + ' <span class="owned"></span></span>' +
+        '<span class="desc">' + item.text + '</span>' +
+        '<span class="rate"></span></span>' +
+        '<span class="cost"></span>';
+      row.addEventListener('click', function () { buyItem(item); });
+      shop.appendChild(row);
+    });
+    $('tab-hint').textContent = HINTS[tab];
+  }
+
+  function renderShop() {
+    var sig = tab + ':' + revealedItems().map(function (i) { return i.id; }).join(',');
+    if (sig !== shopSignature) { shopSignature = sig; buildShop(); }
+    var rows = $('shop').children;
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var item = G.findItem(row.dataset.id);
+      var b = bulk(item);
+      row.querySelector('.owned').textContent = state.owned[item.id] ? '×' + state.owned[item.id] : '';
+      var rate;
+      if (item.mult) rate = 'Royal harvest ×' + item.mult;
+      else if (tab === 'court') rate = '+' + fmt(item.rate) + ' favor/s each';
+      else rate = '+' + fmt(item.rate) + ' rice/s each';
+      row.querySelector('.rate').textContent = rate;
+      row.querySelector('.cost').textContent = (b.count > 1 ? '×' + b.count + ' ' : '') + '🍚 ' + fmt(b.cost);
+      row.classList.toggle('cant', !b.ok);
+    }
+  }
+
+  function buyItem(item) {
+    var b = bulk(item);
+    if (!b.ok) return;
+    var bought = 0;
+    for (var i = 0; i < b.count; i++) {
+      if (!G.buy(state, item.id)) break;
+      bought++;
+    }
+    if (bought && item.mult && !state.flags.seen[item.id]) {
+      state.flags.seen[item.id] = true;
+      var ev = STORY.EVENTS[item.id];
+      if (ev) addLog(ev);
+    }
+    render();
+  }
+
+  // ---------- actions ----------
+
+  function onBow(e) {
+    var f = G.bow(state);
+    if (state.bows === 1) addLog(STORY.EVENTS.firstBow);
+    floatText('+' + fmt(f) + ' 👑', e);
+    render();
+  }
+
+  function floatText(text, e) {
+    var btn = $('btn-bow');
+    var span = document.createElement('span');
+    span.className = 'float';
+    span.textContent = text;
+    var r = btn.getBoundingClientRect();
+    var x = e && e.clientX ? e.clientX - r.left : r.width / 2;
+    span.style.left = x + 'px';
+    btn.appendChild(span);
+    setTimeout(function () { span.remove(); }, 900);
+  }
+
+  function onClaim() {
+    var res = G.claim(state);
+    if (res.ok) afterClaims([res.square]);
+    render();
+  }
+
+  function afterClaims(squares) {
+    squares.forEach(function (n) {
+      var line = STORY.SQUARE_LINES[n];
+      if (line && line.king) say(line.king);
+      if (line && line.log) addLog(line.log);
+      var cell = cells[n];
+      cell.classList.remove('flash');
+      void cell.offsetWidth;
+      cell.classList.add('flash');
+    });
+    if (state.finished) showEnding();
+  }
+
+  // ---------- main render ----------
+
+  function render() {
+    var fps = G.favorPerSecond(state);
+    var gps = G.grainPerSecond(state);
+    var hps = G.harvestPerSecond(state);
+
+    $('v-grain').textContent = fmt(state.grain);
+    $('v-grain-sub').textContent = weight(state.grain) + (gps ? ' · +' + fmt(gps) + '/s' : '');
+    $('v-favor').textContent = fmt(state.favor);
+    $('v-favor-sub').textContent = fps ? '+' + fmt(fps) + '/s' : 'Bow to earn favor';
+    $('v-granary').textContent = fmt(state.granary);
+    $('v-granary-sub').textContent = weight(state.granary) + ' · harvest +' + fmt(hps) + '/s';
+
+    var btn = $('btn-claim');
+    var info = $('claim-info');
+    if (state.finished) {
+      btn.textContent = 'The board is full';
+      btn.disabled = true;
+      info.innerHTML = '';
+    } else {
+      var n = G.nextSquare(state);
+      var grains = G.grainsOnSquare(n);
+      var favorNeed = G.favorForSquare(n);
+      var c = G.canClaim(state);
+      btn.textContent = 'Claim square ' + n + ': ' + fmt(grains) + (grains === 1 ? ' grain' : ' grains');
+      btn.disabled = !c.ok;
+      var favorOk = state.favor >= favorNeed;
+      var granOk = state.granary >= grains;
+      info.innerHTML =
+        '<span class="' + (favorOk ? 'ok' : 'no') + '">👑 ' + fmt(favorNeed) + ' favor</span>' +
+        '<span class="' + (granOk ? 'ok' : 'no') + '">🏛️ granary must hold ' + fmt(grains) + ' (' + weight(grains) + ')</span>';
+      if (c.why === 'granary' && !state.flags.works) {
+        state.flags.works = true;
+        addLog(STORY.EVENTS.granaryEmpty);
+        say('The granary is... empty? Treasurer! TREASURER!');
+      }
+    }
+
+    $('tab-kingdom').classList.toggle('hidden', !state.flags.works);
+    var autoOk = G.autoClaimUnlocked(state);
+    $('auto-wrap').classList.toggle('hidden', !autoOk);
+    $('auto-claim').checked = !!state.flags.autoClaim;
+
+    var leg = $('legacy');
+    leg.classList.toggle('hidden', state.legacy === 0);
+    leg.textContent = 'Dynasty ' + (state.legacy + 1) + ' · everything ×' + Math.pow(2, state.legacy);
+
+    renderBoard();
+    renderShop();
+  }
+
+  // ---------- modal ----------
+
+  function modal(title, bodyHtml, buttons) {
+    $('modal-title').textContent = title;
+    $('modal-body').innerHTML = bodyHtml;
+    var wrap = $('modal-buttons');
+    wrap.innerHTML = '';
+    buttons.forEach(function (b) {
+      var el = document.createElement('button');
+      el.textContent = b.label;
+      if (b.primary) el.className = 'primary';
+      el.addEventListener('click', function () {
+        closeModal();
+        if (b.action) b.action();
+      });
+      wrap.appendChild(el);
+    });
+    $('modal').classList.remove('hidden');
+  }
+
+  function closeModal() { $('modal').classList.add('hidden'); }
+
+  function showMenu() {
+    modal('Menu',
+      '<p><b>How to play.</b> Bow to the king to earn favor. Claim squares to get rice. ' +
+      'Spend rice on courtiers (more favor), fields (more rice) and, later, on the kingdom itself, ' +
+      'because the king can only pay what his granary holds.</p>' +
+      '<p>The game saves by itself every few seconds, and keeps going for up to 8 hours while you are away.</p>',
+      [
+        { label: 'Save now', action: function () { save(); addLog('Game saved.'); } },
+        { label: 'Start over', action: confirmReset },
+        { label: 'Back to the game', primary: true }
+      ]);
+  }
+
+  function confirmReset() {
+    modal('Start over?', '<p>This deletes your save, including your dynasty. It cannot be undone.</p>', [
+      { label: 'Yes, delete everything', action: function () {
+        Store.clear();
+        state = G.newState(0);
+        addLog(STORY.EVENTS.welcome);
+        say('A chess match? Against a rice farmer? Very well.');
+        save();
+        render();
+      } },
+      { label: 'Cancel', primary: true }
+    ]);
+  }
+
+  function showEnding() {
+    var total = 18446744073709551615; // 2^64 - 1
+    var tonnes = total * GRAIN_GRAMS / 1e6;
+    var years = Math.round(tonnes / WORLD_HARVEST_TONNES);
+    var minutes = Math.round((Date.now() - state.startedAt) / 60000);
+    modal('The king is out of rice',
+      '<p>All sixty-four squares are full: <b>18,446,744,073,709,551,615</b> grains of rice.</p>' +
+      '<p>That is about <b>' + fmt(tonnes) + ' tonnes</b>, or roughly <b>' + years.toLocaleString('en-US') +
+      ' years</b> of the whole world\'s rice harvest today.</p>' +
+      '<p>The king keeps his word and hands you the crown. It took you ' + minutes + ' minutes.</p>' +
+      '<p>Found a new dynasty to play again with everything doubled.</p>',
+      [
+        { label: 'Admire the board' },
+        { label: 'Found a new dynasty', primary: true, action: newDynasty }
+      ]);
+  }
+
+  function newDynasty() {
+    var log = state.log;
+    state = G.startDynasty(state);
+    state.log = log;
+    addLog(STORY.EVENTS.newDynasty);
+    say('You again? Fine. One grain. What could go wrong?');
+    save();
+    render();
+  }
+
+  // ---------- saving and time ----------
+
+  function save() {
+    Store.save(G.serialize(state));
+    lastSave = Date.now();
+  }
+
+  function load() {
+    var text = Store.load();
+    var loaded = null;
+    if (text) {
+      try { loaded = G.deserialize(text); } catch (e) { loaded = null; }
+    }
+    if (!loaded) {
+      state = G.newState(0);
+      addLog(STORY.EVENTS.welcome);
+      say('A chess match? Against a rice farmer? Very well.');
+      return;
+    }
+    state = loaded;
+    say(lastKingLine());
+    var before = snapshot();
+    reportAway(G.catchUp(state, Date.now()), before);
+  }
+
+  function lastKingLine() {
+    for (var n = state.claimed; n >= 1; n--) {
+      var line = STORY.SQUARE_LINES[n];
+      if (line && line.king) return line.king;
+    }
+    return 'A chess match? Against a rice farmer? Very well.';
+  }
+
+  function snapshot() {
+    return { grain: state.grain, favor: state.favor, claimed: state.claimed };
+  }
+
+  // Applies a long gap (closed tab, sleeping laptop) and tells the player what happened.
+  function reportAway(seconds, before) {
+    if (seconds < 30) return;
+    var mins = Math.round(seconds / 60);
+    var parts = [];
+    if (state.grain > before.grain) parts.push('+' + fmt(state.grain - before.grain) + ' rice');
+    if (state.favor > before.favor) parts.push('+' + fmt(state.favor - before.favor) + ' favor');
+    if (state.claimed > before.claimed) parts.push((state.claimed - before.claimed) + ' squares paid');
+    addLog(STORY.EVENTS.awayPrefix + ' (' + (mins < 1 ? 'under a minute' : mins + ' min') + '): ' +
+      (parts.length ? parts.join(', ') : 'nothing much happened') + '.');
+  }
+
+  function tick() {
+    var now = Date.now();
+    var dt = (now - state.lastTick) / 1000;
+    if (dt > 10) {
+      var before = snapshot();
+      var claimedBefore = state.claimed;
+      reportAway(G.catchUp(state, now), before);
+      if (state.claimed > claimedBefore) afterClaimsQuiet(claimedBefore);
+    } else {
+      G.advance(state, dt);
+      state.lastTick = now;
+      var got = G.autoClaim(state);
+      if (got.length) afterClaims(got);
+    }
+    render();
+    if (now - lastSave > 10000) save();
+  }
+
+  function afterClaimsQuiet(from) {
+    var list = [];
+    for (var n = from + 1; n <= state.claimed; n++) list.push(n);
+    afterClaims(list);
+  }
+
+  // ---------- wiring ----------
+
+  function wire() {
+    $('btn-bow').addEventListener('click', onBow);
+    $('btn-claim').addEventListener('click', onClaim);
+    $('btn-menu').addEventListener('click', showMenu);
+    $('auto-claim').addEventListener('change', function (e) {
+      state.flags.autoClaim = e.target.checked;
+    });
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.addEventListener('click', function () {
+        tab = t.dataset.tab;
+        document.querySelectorAll('.tab').forEach(function (o) { o.classList.toggle('active', o === t); });
+        render();
+      });
+    });
+    document.querySelectorAll('.mult').forEach(function (m) {
+      m.addEventListener('click', function () {
+        buyMult = m.dataset.mult;
+        document.querySelectorAll('.mult').forEach(function (o) { o.classList.toggle('active', o === m); });
+        render();
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.repeat || !$('modal').classList.contains('hidden')) return;
+      if (e.key === ' ' || e.key === 'b') { e.preventDefault(); onBow(); }
+      if (e.key === 'c' || e.key === 'Enter') { e.preventDefault(); onClaim(); }
+    });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) save(); });
+    window.addEventListener('beforeunload', save);
+  }
+
+  buildBoard();
+  load();
+  wire();
+  renderLog();
+  render();
+  setInterval(tick, 100);
+
+  // Handy for testing in the browser console.
+  window.peasantsBargain = { get state() { return state; }, save: save, render: render };
+})();
