@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Meridian: Abandon Ship</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="view" width="960" height="600"></canvas>
+
+    <div id="hud" class="hidden">
+      <div class="bar top">
+        <div class="lvl"><b id="lvlName"></b><small id="clock"></small></div>
+        <div class="stat"><span>Aboard</span><b id="sAboard">0</b></div>
+        <div class="stat"><span>On deck</span><b id="sDeck">0</b></div>
+        <div class="stat good"><span>In boats</span><b id="sBoats">0</b></div>
+        <div class="stat bad"><span>Lost</span><b id="sLost">0</b></div>
+        <div class="gauge"><span>Stability</span><div class="track"><div id="stab"></div></div><small id="sinkText"></small></div>
+        <div class="gauge"><span>Rescue ship</span><div class="track"><div id="rescue"></div></div><small id="rescueText"></small></div>
+        <div class="btns">
+          <button id="pauseBtn" class="icon" title="Pause (Space)">❚❚</button>
+          <button id="speedBtn" class="icon" title="Speed (F)">1×</button>
+          <button id="muteBtn" class="icon" title="Sound (M)">♪</button>
+          <button id="menuBtn" class="icon" title="Menu (Esc)">☰</button>
+        </div>
+      </div>
+      <div id="feed"></div>
+      <div class="bar bottom">
+        <button class="tool sel" data-tool="steward" title="Click a compartment to send a steward knocking on cabin doors">
+          <b>🔔 Steward</b><small id="stewardInfo"></small><kbd>S</kbd></button>
+        <div id="pumpBtns"></div>
+        <p class="hint" id="hint">Click a compartment to send a steward. Click a door on a bulkhead to close it. Click a boat to lower it.</p>
+      </div>
+    </div>
+
+    <div id="title" class="screen">
+      <h1>Meridian</h1>
+      <p class="tag">Abandon Ship</p>
+      <p class="how">The liner <b>SS Meridian</b> has struck something in the dark and is taking on water.
+        You are the officer on the bridge. Wake the passengers, hold back the flooding and fill the lifeboats.
+        Keep her afloat long enough and the rescue ship will reach you.</p>
+      <div id="levels"></div>
+      <p class="small dim">A fictional ship and fictional people. Space pauses, F changes speed, M mutes.</p>
+    </div>
+
+    <div id="brief" class="screen hidden">
+      <div class="card">
+        <h2 id="briefName"></h2>
+        <p id="briefText"></p>
+        <ul id="briefFacts"></ul>
+        <div class="howto">
+          <div><b>🔔 Stewards</b> knock on every cabin in a compartment. Sleeping passengers (dim dots) won't move until someone wakes them or water reaches them.</div>
+          <div><b>🚪 Doors</b> on the bulkheads slow the water, but people behind a closed door must find another stairway.</div>
+          <div><b>⛽ Pumps</b> need power. If the engine room floods, they stop.</div>
+          <div><b>🛶 Boats</b> fill as people arrive. Lower one too early and seats are wasted. Too late and the sea takes it.</div>
+        </div>
+        <div class="row"><button id="backBtn">Back</button><button id="goBtn" class="big">Begin</button></div>
+      </div>
+    </div>
+
+    <div id="end" class="screen hidden">
+      <div class="card">
+        <h2 id="endTitle"></h2>
+        <div id="endStars"></div>
+        <p id="endText"></p>
+        <ul id="endFacts"></ul>
+        <div class="row"><button id="endMenu">Ship's log</button><button id="retryBtn">Try again</button><button id="nextBtn" class="big">Next night</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
