@@ -1,0 +1,50 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2433; font-family: "Trebuchet MS", "Segoe UI", sans-serif; color: #2a2a2a; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+#game.dragging { cursor: grabbing; }
+.hidden { display: none !important; }
+
+#hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 8px 12px; background: rgba(20, 26, 40, 0.82); color: #fff; pointer-events: none; }
+#hud > * { pointer-events: auto; }
+.hud-left { display: flex; align-items: center; gap: 10px; }
+.mini-portrait { background: #fff7e3; border-radius: 6px; }
+#hud-level { font-weight: bold; }
+#hud-time { font-variant-numeric: tabular-nums; opacity: 0.85; }
+.hud-mid { text-align: center; }
+.hud-mid .label { font-size: 12px; opacity: 0.75; }
+#hud-points { font-size: 28px; font-weight: bold; color: #ffd45a; font-variant-numeric: tabular-nums; }
+.hud-right { display: flex; gap: 6px; }
+.hud-right button { font: inherit; font-weight: bold; border: 0; border-radius: 8px; padding: 8px 12px; background: #17a3a0; color: #fff; cursor: pointer; min-width: 40px; }
+.hud-right button:hover { background: #1bbcb8; }
+#btn-hint { background: #e3b22b; color: #2a2a2a; }
+#btn-hint small { font-weight: normal; opacity: 0.8; }
+
+.panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, 94vw); max-height: 94vh; overflow: auto;
+  background: #fff7e3; border: 4px solid #17a3a0; border-radius: 18px; padding: 22px 26px; text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); }
+.panel.small { width: min(400px, 92vw); top: auto; bottom: 24px; transform: translateX(-50%); }
+h1 { margin: 0; font-size: 46px; color: #17a3a0; letter-spacing: 1px; text-shadow: 3px 3px 0 #e3b22b; }
+h2 { margin: 6px 0; color: #17a3a0; }
+.sub { margin: 6px 0 14px; font-size: 17px; }
+.wanted { display: flex; gap: 16px; align-items: center; justify-content: center; text-align: left; }
+.wanted ul { margin: 0; padding-left: 18px; line-height: 1.6; }
+.portrait { background: radial-gradient(circle, #fff 0%, #f6e7c0 100%); border-radius: 12px; border: 2px solid #e3b22b; }
+.rules { font-size: 14px; line-height: 1.45; color: #555; }
+.level-tag { font-size: 13px; text-transform: uppercase; letter-spacing: 2px; color: #b5862a; }
+button.big { font: inherit; font-size: 20px; font-weight: bold; border: 0; border-radius: 12px; padding: 12px 34px; margin-top: 10px;
+  background: #17a3a0; color: #fff; cursor: pointer; box-shadow: 0 4px 0 #0f6f6d; }
+button.big:hover { background: #1bbcb8; }
+button.big:active { transform: translateY(3px); box-shadow: 0 1px 0 #0f6f6d; }
+.points { font-size: 40px; font-weight: bold; color: #d0662a; }
+.best { color: #777; font-size: 14px; min-height: 1em; }
+#end-table { margin: 10px auto; border-collapse: collapse; }
+#end-table td { padding: 4px 12px; border-bottom: 1px solid #ead9ad; text-align: left; }
+#end-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 600px) {
+  .wanted { flex-direction: column; }
+  #hud-points { font-size: 22px; }
+  .hud-mid .label { display: none; }
+  .mini-portrait { display: none; }
+}
