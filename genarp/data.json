@@ -1,0 +1,258 @@
+{
+  "version": 1,
+  "profile": {
+    "name": "Kalle",
+    "home": {
+      "name": "Lillegårdsvägen 23, Genarp",
+      "lat": 55.5985,
+      "lon": 13.399
+    },
+    "weeklyTarget": 1,
+    "updatedAt": "2026-12-15T09:00:00Z"
+  },
+  "routes": [
+    {
+      "id": "kvarteret",
+      "name": "Kvarterssvängen",
+      "emoji": "🏡",
+      "modes": [
+        "walk",
+        "stroller",
+        "run"
+      ],
+      "distanceKm": 1.5,
+      "elevationM": 10,
+      "surface": "asfalt",
+      "difficulty": null,
+      "description": "Kort sväng i kvarteren runt Lillegårdsvägen. Perfekt för en snabb nattning med vagnen eller en uppvärmning.",
+      "estimated": true,
+      "track": null,
+      "updatedAt": "2026-12-15T09:00:00Z"
+    },
+    {
+      "id": "lekplatsen",
+      "name": "Lekplatsrundan",
+      "emoji": "🛝",
+      "modes": [
+        "walk",
+        "stroller"
+      ],
+      "distanceKm": 2.5,
+      "elevationM": 15,
+      "surface": "asfalt",
+      "difficulty": null,
+      "description": "Promenad via byns lekplatser. Planera in ett gungstopp, det räknas fortfarande.",
+      "estimated": true,
+      "track": null,
+      "updatedAt": "2026-12-15T09:00:00Z"
+    },
+    {
+      "id": "kyrkan",
+      "name": "Kyrkrundan",
+      "emoji": "⛪",
+      "modes": [
+        "walk",
+        "stroller",
+        "run"
+      ],
+      "distanceKm": 3,
+      "elevationM": 25,
+      "surface": "asfalt",
+      "difficulty": null,
+      "description": "Genom byns centrum och förbi Genarps kyrka och tillbaka.",
+      "estimated": true,
+      "track": null,
+      "updatedAt": "2026-12-15T09:00:00Z"
+    },
+    {
+      "id": "byn-runt",
+      "name": "Genarp runt",
+      "emoji": "🔄",
+      "modes": [
+        "walk",
+        "stroller",
+        "run"
+      ],
+      "distanceKm": 5,
+      "elevationM": 40,
+      "surface": "blandat",
+      "difficulty": null,
+      "description": "Ett helt varv runt byn på cykelvägar och mindre vägar.",
+      "estimated": true,
+      "track": null,
+      "updatedAt": "2026-12-15T09:00:00Z"
+    },
+    {
+      "id": "femman",
+      "name": "Löpvagnsfemman",
+      "emoji": "⚡",
+      "modes": [
+        "run",
+        "stroller"
+      ],
+      "distanceKm": 5,
+      "elevationM": 35,
+      "surface": "asfalt",
+      "difficulty": null,
+      "description": "Snabb och jämn 5 km på asfalt. Banan för personbästa med löpvagnen.",
+      "estimated": true,
+      "track": null,
+      "updatedAt": "2026-12-15T09:00:00Z"
+    },
+    {
+      "id": "risen",
+      "name": "Risen-slingan",
+      "emoji": "🌲",
+      "modes": [
+        "walk",
+        "run"
+      ],
+      "distanceKm": 6,
+      "elevationM": 70,
+      "surface": "stig",
+      "difficulty": null,
+      "description": "Ut i Risens naturreservat. Skogsstigar och rötter, lämna barnvagnen hemma.",
+      "estimated": true,
+      "track": null,
+      "updatedAt": "2026-12-15T09:00:00Z"
+    },
+    {
+      "id": "faltvagarna",
+      "name": "Fältvägsslingan",
+      "emoji": "🌾",
+      "modes": [
+        "walk",
+        "stroller",
+        "run"
+      ],
+      "distanceKm": 7,
+      "elevationM": 45,
+      "surface": "grus",
+      "difficulty": null,
+      "description": "Grusvägar ut över fälten runt byn. Vida vyer och fina solnedgångar.",
+      "estimated": true,
+      "track": null,
+      "updatedAt": "2026-12-15T09:00:00Z"
+    },
+    {
+      "id": "sjon",
+      "name": "Till Häckebergasjön",
+      "emoji": "💧",
+      "modes": [
+        "walk",
+        "stroller",
+        "run"
+      ],
+      "distanceKm": 8,
+      "elevationM": 60,
+      "surface": "blandat",
+      "difficulty": null,
+      "description": "Tur och retur ner till Häckebergasjöns strand. Fika vid vattnet rekommenderas.",
+      "estimated": true,
+      "track": null,
+      "updatedAt": "2026-12-15T09:00:00Z"
+    },
+    {
+      "id": "risen-hackeberga",
+      "name": "Risen & Häckeberga",
+      "emoji": "🍄",
+      "modes": [
+        "walk"
+      ],
+      "distanceKm": 9.5,
+      "elevationM": 120,
+      "surface": "stig",
+      "difficulty": null,
+      "description": "Genom Risen och vidare in i Häckeberga naturvårdsområde mot sjön. Bokskog och svamp på hösten.",
+      "estimated": true,
+      "track": null,
+      "updatedAt": "2026-12-15T09:00:00Z"
+    },
+    {
+      "id": "milen",
+      "name": "Milen",
+      "emoji": "🏃",
+      "modes": [
+        "run",
+        "walk",
+        "stroller"
+      ],
+      "distanceKm": 10,
+      "elevationM": 80,
+      "surface": "asfalt",
+      "difficulty": null,
+      "description": "En klassisk mil. Bra testlopp att mäta formen på.",
+      "estimated": true,
+      "track": null,
+      "updatedAt": "2026-12-15T09:00:00Z"
+    },
+    {
+      "id": "romeleasen",
+      "name": "Upp på Romeleåsen",
+      "emoji": "⛰️",
+      "modes": [
+        "walk",
+        "run"
+      ],
+      "distanceKm": 12,
+      "elevationM": 180,
+      "surface": "blandat",
+      "difficulty": null,
+      "description": "Norrut upp mot Romeleåsen. Områdets tuffaste backar och bästa utsikt.",
+      "estimated": true,
+      "track": null,
+      "updatedAt": "2026-12-15T09:00:00Z"
+    },
+    {
+      "id": "slottet",
+      "name": "Slottsrundan",
+      "emoji": "🏰",
+      "modes": [
+        "walk",
+        "run"
+      ],
+      "distanceKm": 13,
+      "elevationM": 150,
+      "surface": "blandat",
+      "difficulty": null,
+      "description": "Runt Häckebergasjön förbi Häckeberga slott på sin ö.",
+      "estimated": true,
+      "track": null,
+      "updatedAt": "2026-12-15T09:00:00Z"
+    },
+    {
+      "id": "halvmaran",
+      "name": "Genarps halvmara",
+      "emoji": "🥇",
+      "modes": [
+        "run"
+      ],
+      "distanceKm": 21.1,
+      "elevationM": 170,
+      "surface": "blandat",
+      "difficulty": null,
+      "description": "21,1 km. För den riktigt motiverade löparen.",
+      "estimated": true,
+      "track": null,
+      "updatedAt": "2026-12-15T09:00:00Z"
+    },
+    {
+      "id": "skaneleden",
+      "name": "Häckeberga runt (Skåneleden)",
+      "emoji": "👑",
+      "modes": [
+        "walk"
+      ],
+      "distanceKm": 25,
+      "elevationM": 250,
+      "surface": "stig",
+      "difficulty": null,
+      "description": "Bossrundan. Skåneleden Genarp–Häckeberga–Genarp, ca 25 km. Packa matsäck.",
+      "estimated": true,
+      "track": null,
+      "updatedAt": "2026-12-15T09:00:00Z"
+    }
+  ],
+  "logs": [],
+  "deleted": []
+}
