@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rewild</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="top">
+    <div class="brand">🌿 <b>Rewild</b></div>
+    <div class="bp" title="Biodiversity points: every rewilded reserve keeps growing them, also while you are away">
+      <span id="bpVal">0</span> <small>BP</small>
+      <span id="bpRate" class="rate">+0/s</span>
+    </div>
+    <div class="topbtns">
+      <button id="mapBtn" class="hidden">← Reserves</button>
+      <button id="muteBtn" class="icon" title="Sound on/off">♪</button>
+    </div>
+  </header>
+
+  <!-- reserves map and shop -->
+  <main id="mapScreen">
+    <section class="reserves">
+      <h2>Your reserves</h2>
+      <p class="lead">Bring each piece of land back to life. Every species has to thrive. A rewilded reserve then keeps
+        growing biodiversity points (BP), even while you are away, and BP buys new land and upgrades.</p>
+      <div id="levelGrid"></div>
+    </section>
+    <aside class="shop">
+      <h2>Upgrades</h2>
+      <div id="shopList"></div>
+      <h2>Food web</h2>
+      <ul id="webList" class="web"></ul>
+    </aside>
+  </main>
+
+  <!-- a puzzle -->
+  <main id="playScreen" class="hidden">
+    <section class="boardWrap">
+      <div id="board"></div>
+      <div id="tileInfo" class="tileInfo">Pick a species, then a tile.</div>
+    </section>
+    <aside class="side">
+      <h2 id="lvName"></h2>
+      <p id="lvIntro" class="intro"></p>
+      <div id="tray"></div>
+      <div id="ruleCard" class="ruleCard"></div>
+      <div id="msg" class="msg"></div>
+      <div class="row">
+        <button id="hintBtn">Hint</button>
+        <button id="restartBtn">Restart</button>
+      </div>
+      <div class="stats"><span id="leftTxt"></span> · <span id="movesTxt"></span></div>
+      <details class="how">
+        <summary>How to play</summary>
+        <ul>
+          <li>Release every species in the tray. A finished reserve has every species healthy.</li>
+          <li>"Next to" means the 4 tiles that share a side. Wolves hunt and keep deer moving within 2 tiles in any direction.</li>
+          <li>Animals can only be released where their food is already there and healthy, so the order matters.</li>
+          <li>Deer with no wolf within 2 tiles overgraze the plants next to them, and everything that eats those plants goes hungry.</li>
+          <li>Click a released species to take it back. 3 stars if you never take one back.</li>
+          <li>Species with a pin were already living here and can't be moved. Each reserve has exactly one solution.</li>
+        </ul>
+      </details>
+    </aside>
+  </main>
+
+  <div id="overlay" class="overlay hidden"><div class="card" id="overlayCard"></div></div>
+  <div id="toast" class="toast"></div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/idle.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
