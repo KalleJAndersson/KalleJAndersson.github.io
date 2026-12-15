@@ -8,17 +8,18 @@ const GH = require('../js/github.js');
 const dataDir = path.join(__dirname, '..', 'data');
 const seedFile = fs.existsSync(path.join(dataDir, 'planner.json')) ? 'planner.json' : 'seed.json';
 const seed = JSON.parse(fs.readFileSync(path.join(dataDir, seedFile), 'utf8'));
+const N = seed.games.length;   // grows as new games are added
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log('ok -', name); }
 
-test('seed file has the nine games with valid categories and statuses', () => {
-  assert.strictEqual(seed.games.length, 9);
+test('seed file has the original nine games (and any newer ones) with valid categories and statuses', () => {
+  assert.ok(N >= 9);
   seed.games.forEach(g => {
     assert.ok(/^https:\/\/kallejandersson\.github\.io\/[a-z-]+\/$/.test(g.url), g.url);
     g.categories.forEach(c => assert.ok(seed.categories.includes(c), c));
     assert.ok(seed.statuses.includes(g.status));
   });
-  assert.strictEqual(new Set(seed.games.map(g => g.id)).size, 9);
+  assert.strictEqual(new Set(seed.games.map(g => g.id)).size, N);
 });
 
 test('ranking: move above, move to place, new and removed games', () => {
@@ -27,11 +28,11 @@ test('ranking: move above, move to place, new and removed games', () => {
   assert.strictEqual(S.rankOf(d, 'fossiljakt'), 1);
   assert.strictEqual(S.rankOf(d, 'plank-by-plank'), 2);
   d = S.moveGame('fossiljakt', null).apply(d);
-  assert.strictEqual(S.rankOf(d, 'fossiljakt'), 9);
+  assert.strictEqual(S.rankOf(d, 'fossiljakt'), N);
   d = S.moveTo('udda-ut', 2).apply(d);
   assert.strictEqual(d.ranking[1], 'udda-ut');
   d = S.moveTo('udda-ut', 99).apply(d);
-  assert.strictEqual(d.ranking[8], 'udda-ut');
+  assert.strictEqual(d.ranking[N - 1], 'udda-ut');
   d = S.addGame({ title: 'New one' }, 'a', 't').apply(d);
   assert.strictEqual(d.ranking[d.ranking.length - 1], 'new-one');
   d = S.removeGame('biostack').apply(d);
@@ -45,8 +46,8 @@ test('ranking: two friends reordering at once both take effect', () => {
   const b = S.moveGame('biostack', null);              // Bo: BIOSTACK last
   const d = b.apply(a.apply(seed));
   assert.strictEqual(d.ranking[0], 'udda-ut');
-  assert.strictEqual(d.ranking[8], 'biostack');
-  assert.strictEqual(new Set(d.ranking).size, 9);
+  assert.strictEqual(d.ranking[N - 1], 'biostack');
+  assert.strictEqual(new Set(d.ranking).size, N);
 });
 
 test('priority: set, filter and sort', () => {
@@ -117,9 +118,13 @@ test('add, edit and remove games; ids stay unique', () => {
   assert.strictEqual(added.status, 'Idea');
   d = S.editGame('fossiljakt-2', { title: 'Fossiljakt 2', status: 'Prototype' }).apply(d);
   assert.strictEqual(S.findGame(d, 'fossiljakt-2').title, 'Fossiljakt 2');
+  d = S.editGame('fossiljakt-2', { thumbnail: 'https://example.com/a.jpg' }).apply(d);
+  assert.strictEqual(S.findGame(d, 'fossiljakt-2').thumbnail, 'https://example.com/a.jpg');
+  d = S.editGame('fossiljakt-2', { thumbnail: '' }).apply(d);
+  assert.ok(!('thumbnail' in S.findGame(d, 'fossiljakt-2')));
   assert.throws(() => S.editGame('fossiljakt-2', { title: ' ' }).apply(d), /title/);
   d = S.removeGame('fossiljakt-2').apply(d);
-  assert.strictEqual(d.games.length, 9);
+  assert.strictEqual(d.games.length, N);
   assert.throws(() => S.rate('fossiljakt-2', 'a', 3, 't').apply(d), /removed/);
   assert.throws(() => S.addGame({ title: '' }, 'a', 't').apply(d), /title/);
 });
@@ -130,9 +135,11 @@ test('query filters and sorts', () => {
   const byRating = S.query(d, {}, 'rating').map(g => g.id);
   assert.deepStrictEqual(byRating.slice(0, 2), ['udda-ut', 'biostack']);
   assert.deepStrictEqual(S.query(d, { category: 'Party' }).map(g => g.id), ['udda-ut']);
-  assert.strictEqual(S.query(d, { onlyUnratedBy: 'anna' }).length, 7);
+  assert.strictEqual(S.query(d, { onlyUnratedBy: 'anna' }).length, N - 2);
   assert.deepStrictEqual(S.query(d, { text: 'dermot' }).map(g => g.id), ['find-dermot']);
-  assert.strictEqual(S.query(d, {}, 'title')[0].title, 'BIOSTACK');
+  const titles = S.query(d, {}, 'title').map(g => g.title);
+  assert.deepStrictEqual(titles, titles.slice().sort((a, b) => a.localeCompare(b)));
+  assert.ok(titles.indexOf('BIOSTACK') < titles.indexOf('Udda Ut'));
 });
 
 test('normalize fills in a missing or broken file', () => {

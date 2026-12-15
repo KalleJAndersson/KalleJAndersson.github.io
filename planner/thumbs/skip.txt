@@ -1,0 +1,9 @@
+# Folders with an index.html that are not games, so they get no thumbnail.
+# One folder name per line.
+planner
+calendar2026
+genarp
+jackattack
+moose
+rfast
+toastmaster
