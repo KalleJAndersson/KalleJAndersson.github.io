@@ -42,7 +42,8 @@
     "password-vault",
     "rewild",
     "before-the-tide",
-    "alembic-works"
+    "alembic-works",
+    "cargo-knots"
   ],
   "games": [
     {
@@ -359,6 +360,22 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-15T23:05:00Z"
+    },
+    {
+      "id": "cargo-knots",
+      "title": "Cargo Knots",
+      "url": "https://kallejandersson.github.io/supplychain/",
+      "description": "Supply chain routing puzzle: draw routes for container ships through one-ship-a-day canals, straits and rail links, then sail day by day. Storms, droughts and a freighter wedged in a canal close lanes; breaking news pauses the voyage so you can reroute. Every ship must make its due day; stars for cost vs par. 10 levels.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Strategy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T23:10:00Z"
     }
   ]
 }
