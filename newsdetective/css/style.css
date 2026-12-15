@@ -1,0 +1,121 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+html { background: #2c3843; }
+body {
+  font-family: Georgia, "Times New Roman", serif; color: #2a2621;
+  background: #3b4a57 radial-gradient(ellipse at 50% 0%, #56697a, #2c3843 70%) fixed;
+}
+.hidden { display: none !important; }
+.small { font-size: 13px; }
+.row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.row.end { justify-content: flex-end; margin-top: 12px; }
+
+button {
+  font: 15px "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: #2a2621; background: #f7f2e7;
+  border: 2px solid #3a332b; border-radius: 6px; padding: 7px 14px; cursor: pointer; box-shadow: 0 3px 0 #3a332b;
+  transition: transform .08s, box-shadow .08s, background .15s;
+}
+button:hover { background: #fffbf2; }
+button:active { transform: translateY(2px); box-shadow: 0 1px 0 #3a332b; }
+button:disabled { opacity: .45; cursor: default; transform: none; }
+button.big { font-size: 18px; font-weight: bold; padding: 10px 22px; background: #f2c14e; }
+button.big:hover { background: #ffd36b; }
+button.danger { background: #d9483b; color: #fff; }
+button.danger:hover { background: #ea5a4c; }
+button.icon { width: 40px; padding: 7px 0; }
+button.icon.off { opacity: .5; text-decoration: line-through; }
+
+.paper {
+  background: #fbf8f1; border-radius: 3px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, .015) 0 2px, transparent 2px 4px);
+}
+.screen { min-height: 100vh; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.topbar { width: 100%; max-width: 1100px; display: flex; align-items: center; gap: 12px; color: #fff; }
+.topbar h2 { flex: 1; margin: 0; font-size: 26px; text-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
+.hint { color: #e9eef2; font: 14px "Trebuchet MS", system-ui, sans-serif; margin: -4px 0 0; max-width: 1100px; text-align: center; }
+
+/* title */
+#title { justify-content: center; }
+.masthead { text-align: center; color: #fff; }
+.masthead small { font: italic 14px Georgia, serif; opacity: .8; }
+.masthead h1 { font-family: "Old English Text MT", "UnifrakturMaguntia", Georgia, serif; font-size: clamp(40px, 8vw, 84px); margin: 4px 0; letter-spacing: 1px; text-shadow: 0 4px 10px rgba(0, 0, 0, .45); }
+.masthead .rule { height: 6px; border-top: 2px solid #fff; border-bottom: 1px solid #fff; width: min(620px, 90vw); margin: 0 auto; }
+.masthead .tag { font-size: 20px; font-style: italic; margin: 12px 0 0; }
+.how { max-width: 560px; padding: 14px 20px; font-size: 16px; line-height: 1.5; }
+.how p { margin: 6px 0; }
+#rankLine { color: #e9eef2; font-family: "Trebuchet MS", sans-serif; }
+
+/* case select */
+#editions { width: 100%; max-width: 1100px; display: flex; flex-direction: column; gap: 18px; }
+.edition h3 { color: #fff; margin: 0 0 8px; font-size: 20px; }
+.edition h3 small { font: 13px "Trebuchet MS", sans-serif; opacity: .8; margin-left: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.tile { text-align: left; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; background: #fbf8f1; min-height: 92px; }
+.tile b { font: bold 18px Georgia, serif; }
+.tile .stars { font-size: 18px; letter-spacing: 2px; }
+.tile.locked { filter: grayscale(1); }
+
+/* desk */
+#leads { display: flex; gap: 2px; font-size: 22px; background: rgba(0, 0, 0, .25); padding: 3px 10px; border-radius: 20px; }
+#leads .used, #artLeads .used { opacity: .25; filter: grayscale(1); }
+#feed { width: 100%; max-width: 1100px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.card { cursor: pointer; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; transition: transform .12s; position: relative; }
+.card:hover { transform: translateY(-3px) rotate(-.4deg); }
+.card .outlet { font-size: 12px; }
+.card h4 { margin: 0; font-size: 19px; line-height: 1.2; }
+.card .photo svg { width: 100%; height: auto; display: block; border-radius: 2px; }
+.card p { margin: 0; font-size: 14px; line-height: 1.4; color: #4b443b; }
+.card .checked { position: absolute; right: 10px; top: 8px; font-size: 13px; font-family: "Trebuchet MS", sans-serif; color: #6b5d4b; }
+.outlet { font: bold 13px "Trebuchet MS", sans-serif; text-transform: uppercase; letter-spacing: 1px; border-bottom: 3px double currentColor; padding-bottom: 3px; }
+.outlet .dom { text-transform: none; letter-spacing: 0; font-weight: normal; opacity: .75; margin-left: 6px; }
+.byline { font: italic 14px Georgia, serif; color: #5a5146; }
+
+/* modals */
+.modal { position: fixed; inset: 0; background: rgba(15, 20, 25, .6); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px 12px; z-index: 10; }
+.modal > .paper { position: relative; width: 100%; max-width: 680px; padding: 20px 24px 22px; }
+.close { position: absolute; right: 10px; top: 10px; width: 34px; padding: 4px 0; box-shadow: none; border-width: 1px; }
+#article h3 { font-size: 30px; margin: 10px 0 6px; line-height: 1.15; }
+#article figure { margin: 12px 0 6px; }
+#article figure svg { width: 100%; max-height: 260px; display: block; background: #ddd; }
+#article figcaption { font: italic 13px Georgia, serif; color: #6b6156; margin-top: 4px; }
+.lede { font-size: 17px; line-height: 1.5; }
+.tools-head { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid #2a2621; padding-top: 10px; margin-top: 14px; font-family: "Trebuchet MS", sans-serif; }
+#tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin: 8px 0; }
+#tools button { font-size: 13px; padding: 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+#tools button .i { font-size: 22px; }
+#tools button.done { background: #e6dfcf; }
+.note { display: flex; gap: 10px; padding: 8px 10px; margin: 6px 0; border-left: 4px solid #8c7f6a; background: #f1ebdd; font: 14px/1.45 "Trebuchet MS", system-ui, sans-serif; }
+.note .i { font-size: 18px; }
+.note.flag { border-color: #d9483b; background: #fbe6e2; }
+.note.ok { border-color: #4f9a5a; background: #e6f2e4; }
+.note b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: #6b5d4b; }
+
+#reasons label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; margin: 6px 0; background: #f1ebdd; border-radius: 4px; cursor: pointer; font: 14px/1.4 "Trebuchet MS", system-ui, sans-serif; }
+#reasons input { margin-top: 3px; transform: scale(1.3); }
+#reasons label small { display: block; color: #5f5649; }
+.dialog h3 { margin: 0 0 6px; font-size: 26px; }
+#tips .note { margin: 8px 0; }
+
+/* debrief */
+#dbBanner { width: 100%; max-width: 900px; padding: 16px 22px; text-align: center; }
+#dbBanner .big-stars { font-size: 40px; letter-spacing: 4px; }
+#dbBanner h3 { margin: 4px 0; font-size: 28px; }
+#dbBanner p { margin: 6px 0; font-size: 16px; }
+#dbStories { width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 12px; }
+.verdict { padding: 12px 16px; position: relative; }
+.verdict h4 { margin: 4px 0 8px; font-size: 19px; padding-right: 110px; }
+.stamp { position: absolute; right: 14px; top: 12px; font: bold 20px "Trebuchet MS", sans-serif; letter-spacing: 2px; padding: 3px 10px; border: 3px solid; border-radius: 4px; transform: rotate(-6deg); }
+.stamp.real { color: #3c8a48; }
+.stamp.fake { color: #d9483b; }
+.verdict .lesson { font-style: italic; margin: 8px 0 0; }
+.verdict .clues { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 10px; }
+.verdict .note { margin: 4px 0; font-size: 13px; }
+.verdict.yours { outline: 3px dashed #f2c14e; outline-offset: 3px; }
+
+@media (max-width: 600px) {
+  .topbar { flex-wrap: wrap; }
+  .topbar h2 { font-size: 19px; flex-basis: 60%; }
+  #leads { font-size: 16px; order: 5; }
+  #article h3 { font-size: 24px; }
+  .modal > .paper { padding: 16px 14px; }
+}
