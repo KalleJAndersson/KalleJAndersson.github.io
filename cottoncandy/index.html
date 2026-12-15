@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Cotton Candy Toss</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="view" width="960" height="640"></canvas>
+
+    <!-- in-game HUD -->
+    <div id="hud" class="hidden">
+      <div id="topbar">
+        <div class="stat"><span class="k">Round</span><span id="hRound">1</span></div>
+        <div id="quota">
+          <div id="quotaFill"></div>
+          <div id="quotaText">0 / 850</div>
+        </div>
+        <div class="stat"><span class="k">Throws</span><span id="hThrows">3</span></div>
+        <div class="stat coin"><span class="k">Coins</span><span id="hCoins">0</span></div>
+        <button id="muteBtn" class="icon" title="Sound (M)">♪</button>
+      </div>
+      <div id="boss" class="hidden"></div>
+      <div id="holeInfo"></div>
+      <div id="perkList"></div>
+      <div id="readout"></div>
+      <div id="bottombar">
+        <div id="powerSlots"></div>
+        <div id="spin">
+          <button id="rotL" class="icon" title="Rotate (Q or mouse wheel)">⟲</button>
+          <button id="rotR" class="icon" title="Rotate (E or mouse wheel)">⟳</button>
+        </div>
+        <button id="throwBtn" title="Throw (Space)">Throw!</button>
+      </div>
+    </div>
+
+    <!-- title screen -->
+    <div id="title" class="screen">
+      <h1>Cotton Candy <em>Toss</em></h1>
+      <p class="tag">Pluck it. Fit it. Toss it.</p>
+      <ul class="how">
+        <li><b>Click</b> the fluff to pluck bits off. Hold and drag to pluck faster.</li>
+        <li><b>Drag the stick</b> in the middle to move the candy. <b>Scroll</b> or <b>Q / E</b> to turn it.</li>
+        <li>Squeeze it through the bin hole. Every throw gets a new hole shape.</li>
+        <li>Fluff that goes in scores. The snugger the fit, the bigger the multiplier. Bits that stick out too far mean <b>SPLAT</b>.</li>
+        <li>The candy melts while you think. Reach the quota in 3 throws, then spend your coins at the stall.</li>
+      </ul>
+      <button id="startBtn" class="big">Spin some candy</button>
+      <p id="bestLine" class="small"></p>
+    </div>
+
+    <!-- round summary + shop -->
+    <div id="shop" class="screen hidden">
+      <h2 id="shopTitle">Round cleared!</h2>
+      <div id="payout"></div>
+      <div id="wonBanner" class="hidden">You beat the Sugar Fair! Every round from here is endless mode.</div>
+      <h3>The candy stall <span class="coinTag">Coins: <b id="sCoins">0</b></span></h3>
+      <div id="shopItems"></div>
+      <div id="owned"></div>
+      <div class="row">
+        <button id="rerollBtn">Reroll (2)</button>
+        <div id="nextInfo"></div>
+        <button id="nextBtn" class="big">Next round</button>
+      </div>
+    </div>
+
+    <!-- game over -->
+    <div id="over" class="screen hidden">
+      <h2>Out of throws</h2>
+      <p id="overText"></p>
+      <button id="againBtn" class="big">Spin again</button>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

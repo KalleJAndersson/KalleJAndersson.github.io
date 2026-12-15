@@ -1,0 +1,36 @@
+# Cotton Candy Toss
+
+Pluck a cotton candy cloud until it squeezes through the bin hole, then toss it.
+Every throw gets a new hole shape, and every bit you pluck is points you lose.
+
+Open `index.html` in a browser (it works from `file://` too). No build step, no CDN,
+no external assets: the art is drawn on a canvas and the sounds are synthesized,
+so the folder can be wrapped as-is with Electron or NW.js for Steam later.
+
+## How it plays
+
+- **Click** fluff to pluck it (hold and drag to pluck along a line).
+- **Drag the stick** in the middle to move the candy. **Scroll wheel** or **Q / E** turns it.
+  Arrow keys nudge it. **Space** throws. **1-3** use powers. **M** mutes.
+- Points = fluff that goes in × snug multiplier (how fully the candy fills the hole).
+- Cotton candy is squishy: a puff can stick out a bit past the edge and still squeeze in.
+  Stick out more than that and the whole throw **splats** for 0.
+- The candy melts while you think, so waiting costs points.
+- Reach the round quota within 3 throws. Spare throws and plucked sugar become coins.
+- Between rounds, spend coins at the candy stall on **perks** (last the run, 5 slots)
+  and **powers** (one use, 3 slots). Rerolls get pricier each time.
+- Every 4th round is a **boss** round: spinning bin, humid night, sour batch or blackout.
+- Clear round 12 to beat the Sugar Fair, then keep going in endless mode.
+- Round 1 shows red rings on bits that will not fit. After that you judge by eye
+  (or buy Peek / Sugar Sense).
+
+Puff types: pink and lavender are normal, **gold** is worth 4×, **green sour** puffs are worth −3 (pluck them!).
+
+## Files
+
+- `js/rules.js`: all game rules, no DOM. Shapes, fit check, scoring, shop, run state.
+- `js/game.js`: canvas drawing, input, HUD and screens.
+- `js/audio.js`: WebAudio sound effects.
+- `tests/rules.test.js`: `node cottoncandy/tests/rules.test.js`
+- `tools/sim.js`: balance bot. `node cottoncandy/tools/sim.js 20` prints the average points a
+  perfect no-perk player gets per throw in each round next to the quota.
