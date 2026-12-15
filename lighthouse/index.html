@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Lamplight Point</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="view" width="960" height="600"></canvas>
+
+    <!-- title -->
+    <div id="title" class="screen">
+      <h1>Lamplight <em>Point</em></h1>
+      <p class="tag" data-t="tag"></p>
+      <div class="col">
+        <button id="playBtn" class="big" data-t="play"></button>
+        <button id="newBtn" class="hidden" data-t="newGame"></button>
+      </div>
+      <p class="how" data-t="how"></p>
+      <div class="row">
+        <button id="langBtn"></button>
+        <button class="muteBtn icon" title="M">♪</button>
+      </div>
+    </div>
+
+    <!-- night intro -->
+    <div id="intro" class="screen hidden">
+      <div class="card">
+        <small id="introNum"></small>
+        <h2 id="introName"></h2>
+        <ul id="introNotes"></ul>
+        <button id="startNightBtn" class="big" data-t="light"></button>
+      </div>
+    </div>
+
+    <!-- playing -->
+    <div id="hud" class="hud hidden">
+      <div class="bar top">
+        <div class="chip"><b id="nightName"></b><small id="shipsText"></small></div>
+        <div class="chip gaugeChip"><label data-t="oil"></label><div class="track"><div id="oilFill"></div></div></div>
+        <div class="chip gaugeChip"><label data-t="horn"></label><div class="track"><div id="hornFill"></div></div></div>
+        <div class="spacer"></div>
+        <button id="pauseBtn" class="icon" title="P">II</button>
+        <button class="muteBtn icon" title="M">♪</button>
+      </div>
+      <div id="tip" class="tip hidden"></div>
+      <div class="bar bottom touchOnly">
+        <button id="focusBtn" data-t="focusBtn"></button>
+        <button id="hornBtn" data-t="hornBtn"></button>
+      </div>
+    </div>
+
+    <div id="pause" class="screen hidden">
+      <div class="card">
+        <h2 data-t="paused"></h2>
+        <p class="keys" data-t="keys"></p>
+        <div class="row">
+          <button id="resumeBtn" class="big" data-t="resume"></button>
+          <button id="quitBtn" data-t="quit"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- dawn: the keeper's log and the shop -->
+    <div id="log" class="screen hidden">
+      <div class="card wide">
+        <div class="logHead">
+          <div>
+            <small id="logNum"></small>
+            <h2 id="logTitle"></h2>
+          </div>
+          <div id="logStars"></div>
+        </div>
+        <p id="logText"></p>
+        <div id="shopWrap">
+          <h3><span data-t="shop"></span> <span id="coinText" class="coins"></span></h3>
+          <div id="shop"></div>
+        </div>
+        <div class="row">
+          <button id="retryBtn" data-t="retry"></button>
+          <button id="nextBtn" class="big" data-t="next"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
