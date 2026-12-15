@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fleece to Fortune</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>🐑 Fleece to Fortune</h1>
+      <div class="rank"><span id="title">Poor shepherd</span><span id="next-title" class="muted"></span></div>
+      <div class="rank-bar"><div id="rank-fill"></div></div>
+    </div>
+    <div class="wallet">
+      <div id="money" class="money">$0</div>
+      <div id="income" class="muted">$0 / s</div>
+    </div>
+    <div class="menu">
+      <span id="shares" class="shares hidden"></span>
+      <button id="btn-menu" class="small">Menu</button>
+    </div>
+  </header>
+
+  <div id="trend" class="trend hidden"></div>
+
+  <main class="layout">
+    <section class="col farm">
+      <h2>The farm</h2>
+      <canvas id="pasture" width="420" height="250" aria-label="Pasture. Click to shear."></canvas>
+      <button id="btn-shear" class="big">✂️ Shear <span id="shear-amt"></span></button>
+      <p class="hint">Click the pasture or press <kbd>Space</kbd> to shear.</p>
+      <div class="row-info">
+        <span>🐑 <b id="sheep">1</b> / <span id="cap">5</span> sheep</span>
+        <span class="muted">Fleece <span id="fleece">0</span></span>
+      </div>
+      <div class="buy-sheep">
+        <button data-sheep="1" class="buy">Buy 1 sheep<br><small id="sheep-cost-1"></small></button>
+        <button data-sheep="10" class="buy">Buy 10<br><small id="sheep-cost-10"></small></button>
+        <button data-sheep="max" class="buy">Buy max<br><small id="sheep-cost-max"></small></button>
+      </div>
+      <h3>Land</h3>
+      <div id="land" class="list"></div>
+    </section>
+
+    <section class="col chain">
+      <h2>From wool to wardrobe</h2>
+      <div id="goods"></div>
+    </section>
+
+    <section class="col shop">
+      <h2>Upgrades</h2>
+      <div id="upgrades" class="list"></div>
+      <div id="owned-upgrades" class="owned"></div>
+      <div id="ipo" class="ipo hidden">
+        <h3>📈 Go public</h3>
+        <p>Sell your company on the stock market and start over with one sheep. Each share you keep makes everything sell for 5% more.</p>
+        <button id="btn-ipo" class="big gold">IPO for <span id="ipo-shares">0</span> shares</button>
+      </div>
+      <h3>News</h3>
+      <ul id="log" class="log"></ul>
+    </section>
+  </main>
+
+  <div id="overlay" class="overlay hidden">
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/pasture.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
