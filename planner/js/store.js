@@ -118,6 +118,10 @@
         g.title = t;
       }
       if ('url' in fields) g.url = cleanText(fields.url, 500);
+      if ('thumbnail' in fields) {
+        g.thumbnail = cleanText(fields.thumbnail, 500);
+        if (!g.thumbnail) delete g.thumbnail;
+      }
       if ('description' in fields) g.description = cleanText(fields.description, 2000);
       if ('status' in fields) g.status = cleanText(fields.status, 60);
       if ('priority' in fields) g.priority = cleanText(fields.priority, 60);

@@ -31,7 +31,19 @@
     "find-dermot",
     "udda-ut",
     "fleece-to-fortune",
-    "fossiljakt"
+    "fossiljakt",
+    "meridian-abandon-ship",
+    "memory-heist",
+    "tiny-truss-co",
+    "headline-detective",
+    "gridkeeper",
+    "lamplight-point",
+    "sorted-recycling-sorter",
+    "password-vault",
+    "rewild",
+    "before-the-tide",
+    "alembic-works",
+    "cargo-knots"
   ],
   "games": [
     {
@@ -174,6 +186,196 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-15T21:00:00Z"
+    },
+    {
+      "id": "meridian-abandon-ship",
+      "title": "Meridian: Abandon Ship",
+      "url": "https://kallejandersson.github.io/sinkingship/",
+      "description": "A fictional liner is sinking at night: wake the passengers, close watertight doors, run the pumps and lower the lifeboats to save as many people as you can before she goes down.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Strategy",
+        "Simulation"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T22:15:00Z"
+    },
+    {
+      "id": "memory-heist",
+      "title": "Memory Heist",
+      "url": "https://kallejandersson.github.io/memoryheist/",
+      "description": "See the vault with the lights on for 3 seconds (guards, timed lasers, sweeping cameras, which pedestal holds the real loot), then sneak through it in the dark from memory. 8 vaults.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Skill / action"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T22:00:00Z"
+    },
+    {
+      "id": "tiny-truss-co",
+      "title": "Tiny Truss Co.",
+      "url": "https://kallejandersson.github.io/antbridge/",
+      "description": "Bridges for ants: build trusses from twigs, pine needles and spider silk so the colony reaches the sugar, then watch them march (or parachute) across. 10 jobs, stars for budget.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Simulation"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T22:30:00Z"
+    },
+    {
+      "id": "headline-detective",
+      "title": "The Headline Detective",
+      "url": "https://kallejandersson.github.io/newsdetective/",
+      "description": "Fake-news detective puzzle for all ages: spend limited leads checking sources, writers, photos, other reports and quotes, then expose the one made-up story with evidence. 10 cases, all outlets invented.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T22:10:00Z"
+    },
+    {
+      "id": "gridkeeper",
+      "title": "Gridkeeper",
+      "url": "https://kallejandersson.github.io/gridbalancer/",
+      "description": "Power grid balancing puzzle: place solar, wind and batteries against a weather and demand forecast so the town never blacks out and the power line never overloads. 10 levels, stars for building cheap.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Strategy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T22:15:00Z"
+    },
+    {
+      "id": "lamplight-point",
+      "title": "Lamplight Point",
+      "url": "https://kallejandersson.github.io/lighthouse/",
+      "description": "Cozy but tense lighthouse keeper game: aim the beam through the storm so ships find their bearings and spot the rocks, sound the foghorn, and light up survivors for the lifeboat.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Cozy",
+        "Skill / action"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T22:30:00Z"
+    },
+    {
+      "id": "sorted-recycling-sorter",
+      "title": "Sorted!",
+      "url": "https://kallejandersson.github.io/recyclingsorter/",
+      "description": "Recycling sorter puzzle: drag trash from a conveyor belt into the right bin while the city's rules get stricter every shift (greasy paper, rinsing, deposit, take-apart, clear vs coloured glass).",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Skill / action"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T22:40:00Z"
+    },
+    {
+      "id": "password-vault",
+      "title": "Password Vault",
+      "url": "https://kallejandersson.github.io/passwordvault/",
+      "description": "Password-strength puzzle: crack 6 careless fictional locks (popular passwords, pet + year, keyboard walks, leaked passwords, security questions), then build 4 vaults that beat the guessing bots and type them from memory.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T22:45:00Z"
+    },
+    {
+      "id": "rewild",
+      "title": "Rewild",
+      "url": "https://kallejandersson.github.io/rewilding/",
+      "description": "Food-web puzzle with an idle layer: bring back plants, insects, birds, deer and wolves in the right order so every species thrives (each reserve has one solution). Rewilded reserves grow biodiversity points that buy land, upgrades and endless wild lands.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Idle / incremental"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T22:50:00Z"
+    },
+    {
+      "id": "before-the-tide",
+      "title": "Before the Tide",
+      "url": "https://kallejandersson.github.io/sandcastle/",
+      "description": "Cozy sandcastle vs. tide: dig moats, pile and pat walls and stamp bucket towers at low tide, then shore them up as the tide rises to sunset. Synthesized surf and seagulls, a postcard scrapbook and shell jar; each day the tide comes in a little higher.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Cozy",
+        "Simulation"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T23:00:00Z"
+    },
+    {
+      "id": "alembic-works",
+      "title": "The Alembic Works",
+      "url": "https://kallejandersson.github.io/alchemist/",
+      "description": "Alchemy puzzle-idle: discover recipes by combining elements in a cauldron (grimoire riddles, wrong guesses cost the ingredients), then hire apprentices to brew known recipes into an idle potion factory. Goal: the Philosopher's Stone.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Idle / incremental"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T23:05:00Z"
+    },
+    {
+      "id": "cargo-knots",
+      "title": "Cargo Knots",
+      "url": "https://kallejandersson.github.io/supplychain/",
+      "description": "Supply chain routing puzzle: draw routes for container ships through one-ship-a-day canals, straits and rail links, then sail day by day. Storms, droughts and a freighter wedged in a canal close lanes; breaking news pauses the voyage so you can reroute. Every ship must make its due day; stars for cost vs par. 10 levels.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Strategy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-15T23:10:00Z"
     }
   ]
 }

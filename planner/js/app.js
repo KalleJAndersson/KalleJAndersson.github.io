@@ -45,6 +45,28 @@
     return n;
   }
 
+  // Screenshot of the game. Games on kallejandersson.github.io get one
+  // automatically (planner/thumbs/<folder>.jpg); a game can also set its own
+  // "thumbnail" URL in the data.
+  var THUMBS = 'https://kallejandersson.github.io/planner/thumbs/';
+  function thumbFor(g) {
+    if (safeUrl(g.thumbnail)) return g.thumbnail;
+    var m = /^https:\/\/kallejandersson\.github\.io\/([A-Za-z0-9_-]+)\/?/i.exec(g.url || '');
+    return m ? THUMBS + m[1] + '.jpg' : null;
+  }
+
+  function thumbEl(g, href, big) {
+    var src = thumbFor(g);
+    if (!src) return null;
+    var img = el('img', { src: src, alt: 'Screenshot of ' + g.title, loading: 'lazy', class: 'thumb' + (big ? ' big' : '') });
+    img.addEventListener('error', function () { (img.parentNode && img.parentNode.tagName === 'A' ? img.parentNode : img).remove(); });
+    if (!href) return img;
+    return el('a', {
+      href: href, target: '_blank', rel: 'noopener', class: 'thumb-link', title: 'Play ' + g.title,
+      onclick: function (e) { e.stopPropagation(); }, onkeydown: function (e) { e.stopPropagation(); }
+    }, [img]);
+  }
+
   function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : null; }
 
   function nowIso() { return new Date().toISOString(); }
@@ -216,6 +238,7 @@
         onclick: function () { openGame(g.id); },
         onkeydown: function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); openGame(g.id); } }
       }, [
+        thumbEl(g, play),
         el('div', { class: 'meta' }, [
           el('div', { class: 'title-row' }, [
             el('span', { class: 'rank', title: 'Place in the shared ranking', text: '#' + S.rankOf(d, g.id) }),
@@ -332,6 +355,7 @@
         ]),
         el('button', { class: 'btn ghost', type: 'button', text: '✕', 'aria-label': 'Close', onclick: closeGame })
       ]),
+      thumbEl(g, play, true),
       g.description ? el('p', { text: g.description, style: 'line-height:1.5' }) : null,
 
       el('div', { class: 'section' }, [
@@ -395,11 +419,12 @@
     var title = el('input', { required: true, maxlength: 120 }); title.value = g.title;
     var url = el('input', { type: 'url', placeholder: 'https://' }); url.value = g.url;
     var desc = el('textarea', { rows: 4, maxlength: 2000 }); desc.value = g.description;
+    var thumb = el('input', { type: 'url', placeholder: 'Leave empty to use the automatic screenshot' }); thumb.value = g.thumbnail || '';
     body.appendChild(el('form', {
       class: 'stack editing', onsubmit: function (e) {
         e.preventDefault();
         body.textContent = '';
-        run(S.editGame(g.id, { title: title.value, url: url.value, description: desc.value }));
+        run(S.editGame(g.id, { title: title.value, url: url.value, description: desc.value, thumbnail: thumb.value }));
         renderGame(view());
       }
     }, [
@@ -407,6 +432,7 @@
       el('label', {}, ['Title', title]),
       el('label', {}, ['Link to play', url]),
       el('label', {}, ['Description', desc]),
+      el('label', {}, ['Picture URL (optional)', thumb]),
       el('div', { class: 'row end' }, [
         el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: function () { body.textContent = ''; renderGame(view()); } }),
         el('button', { class: 'btn primary', type: 'submit', text: 'Save' })

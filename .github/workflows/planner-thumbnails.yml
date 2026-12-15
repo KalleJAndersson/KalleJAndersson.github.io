@@ -1,0 +1,58 @@
+# Takes a screenshot of any new game folder and saves it to planner/thumbs/,
+# so the Game Planner shows a picture of every game.
+name: Planner thumbnails
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'planner/thumbs/**'
+  workflow_dispatch:
+    inputs:
+      redo_all:
+        description: 'Retake every thumbnail (not just missing ones)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: planner-thumbnails
+  cancel-in-progress: false
+
+jobs:
+  thumbnails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw
+          npm init -y > /dev/null
+          npm install playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Take missing screenshots
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: node planner/tools/thumbs.js ${{ inputs.redo_all && '--all' || '' }}
+
+      - name: Commit new thumbnails
+        # Keep the screenshots that worked even if one game failed.
+        if: success() || failure()
+        run: |
+          git add planner/thumbs
+          if git diff --cached --quiet; then
+            echo "No new thumbnails."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Planner: add game thumbnails"
+          git push
