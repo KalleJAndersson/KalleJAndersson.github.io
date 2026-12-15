@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Headline Detective</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- title -->
+  <section id="title" class="screen">
+    <div class="masthead">
+      <small>Est. today · Price: your curiosity</small>
+      <h1>The Headline Detective</h1>
+      <div class="rule"></div>
+      <p class="tag">One of these stories is made up. Can you prove which?</p>
+    </div>
+    <div class="paper how">
+      <p>Every case is a news feed. <b>One story is fake.</b> You have a few <b>leads</b> 🔍 to spend on checks:
+        look up the source, the writer, the photo, other reports and the quotes. Then point out the fake and
+        <b>show your evidence</b>.</p>
+      <p class="small">All towns, newspapers and people in this game are invented.</p>
+    </div>
+    <div class="row">
+      <button id="playBtn" class="big">Start investigating</button>
+      <button id="titleHandbook">Detective's handbook</button>
+      <button class="muteBtn icon" title="Sound (M)">♪</button>
+    </div>
+    <p id="rankLine" class="small"></p>
+  </section>
+
+  <!-- case select -->
+  <section id="cases" class="screen hidden">
+    <div class="topbar">
+      <button id="casesBack">← Back</button>
+      <h2>Case files</h2>
+      <span id="casesTotal"></span>
+    </div>
+    <div id="editions"></div>
+  </section>
+
+  <!-- the desk -->
+  <section id="desk" class="screen hidden">
+    <div class="topbar">
+      <button id="deskBack">← Cases</button>
+      <h2 id="caseTitle"></h2>
+      <div id="leads" title="Leads left: each check costs one"></div>
+      <button id="deskHandbook" class="icon" title="Handbook">?</button>
+      <button class="muteBtn icon" title="Sound (M)">♪</button>
+    </div>
+    <p id="deskHint" class="hint"></p>
+    <div id="feed"></div>
+  </section>
+
+  <!-- open story -->
+  <div id="storyModal" class="modal hidden">
+    <article id="article" class="paper">
+      <button class="close" data-close="storyModal">✕</button>
+      <div id="artOutlet" class="outlet"></div>
+      <h3 id="artHead"></h3>
+      <div id="artByline" class="byline"></div>
+      <figure><div id="artPhoto"></div><figcaption id="artCaption"></figcaption></figure>
+      <p id="artLede" class="lede"></p>
+      <div class="tools-head"><b>Investigate</b><span id="artLeads"></span></div>
+      <div id="tools"></div>
+      <div id="notes"></div>
+      <div class="row end"><button id="accuseBtn" class="big danger">This one is fake!</button></div>
+    </article>
+  </div>
+
+  <!-- accusation -->
+  <div id="accuseModal" class="modal hidden">
+    <div class="paper dialog">
+      <button class="close" data-close="accuseModal">✕</button>
+      <h3>Your evidence</h3>
+      <p class="small">You are accusing: <b id="accHead"></b></p>
+      <p class="small">Tick the clues that show it is fake. Clues that turn out fine cost you points, so choose carefully.</p>
+      <div id="reasons"></div>
+      <div class="row end">
+        <button data-close="accuseModal">Keep looking</button>
+        <button id="confirmAccuse" class="big danger">Publish my verdict</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- debrief -->
+  <section id="debrief" class="screen hidden">
+    <div class="topbar">
+      <h2 id="dbTitle"></h2>
+    </div>
+    <div id="dbBanner" class="paper"></div>
+    <div id="dbStories"></div>
+    <div class="row">
+      <button id="dbCases">Case files</button>
+      <button id="dbRetry">Try again</button>
+      <button id="dbNext" class="big">Next case →</button>
+    </div>
+  </section>
+
+  <!-- handbook -->
+  <div id="bookModal" class="modal hidden">
+    <div class="paper dialog">
+      <button class="close" data-close="bookModal">✕</button>
+      <h3>Detective's handbook</h3>
+      <p class="small">Real fact-checkers don't stare at a story trying to "feel" if it is true. They leave the page and check it somewhere else.</p>
+      <div id="tips"></div>
+    </div>
+  </div>
+
+  <script src="js/cases.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
