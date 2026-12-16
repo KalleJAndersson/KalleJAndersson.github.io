@@ -21,7 +21,7 @@
     pending: [],         // ops shown locally but not yet committed
     saving: false,
     openGameId: null,
-    filter: { text: '', category: '', status: '', priority: '', sort: 'rank', unrated: false }
+    filter: { text: '', category: '', status: '', priority: '', mobile: '', sort: 'rank', unrated: false }
   };
 
   // ---- Helpers -------------------------------------------------------------
@@ -220,6 +220,21 @@
     state.filter.status = $('f-status').value;
   }
 
+  var MOBILE_TEXT = { yes: '📱 Mobile friendly', no: '🖥️ Desktop only' };
+  var MOBILE_TIP = { yes: 'Plays well on a phone', no: 'Best on a computer: small on a phone, or needs a keyboard' };
+  function mobileChip(g) {
+    return g.mobile ? el('span', { class: 'mobile mobile-' + g.mobile, title: MOBILE_TIP[g.mobile], text: MOBILE_TEXT[g.mobile] }) : null;
+  }
+
+  function mobileSelect(value, onchange) {
+    var sel = el('select', { onchange: onchange ? function () { onchange(sel.value); } : null });
+    sel.appendChild(el('option', { value: '', text: 'Not checked' }));
+    sel.appendChild(el('option', { value: 'yes', text: MOBILE_TEXT.yes }));
+    sel.appendChild(el('option', { value: 'no', text: MOBILE_TEXT.no }));
+    sel.value = value || '';
+    return sel;
+  }
+
   function starsText(avg) {
     return avg === null ? 'No ratings' : avg.toFixed(1);
   }
@@ -227,9 +242,9 @@
   function renderGrid(d) {
     var f = state.filter;
     var games = state.guest
-      ? S.query(d, { text: f.text, category: f.category, status: f.status }, 'title')
+      ? S.query(d, { text: f.text, category: f.category, status: f.status, mobile: f.mobile }, 'title')
       : S.query(d, {
-        text: f.text, category: f.category, status: f.status, priority: f.priority,
+        text: f.text, category: f.category, status: f.status, priority: f.priority, mobile: f.mobile,
         onlyUnratedBy: f.unrated ? state.user.login : null
       }, f.sort);
     var guest = state.guest;
@@ -265,6 +280,7 @@
         el('div', { class: 'chips' }, [
           g.priority && !guest ? el('span', { class: 'prio prio-' + d.priorities.indexOf(g.priority), text: g.priority }) : null,
           g.status ? el('span', { class: 'status', text: g.status }) : null,
+          mobileChip(g),
           g.releaseDate ? el('span', { class: 'released', title: 'Release date', text: 'Released ' + day(g.releaseDate) }) : null
         ]),
         g.description ? el('div', { class: 'desc', text: g.description }) : null,
@@ -368,6 +384,7 @@
           el('h2', { text: g.title }),
           el('div', { class: 'row muted small' }, [
             play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener', text: '▶ Play' }) : null,
+            mobileChip(g),
             g.releaseDate ? el('span', { text: 'Released ' + day(g.releaseDate) }) : null,
             g.addedBy ? el('span', { text: 'Added by ' + g.addedBy }) : null
           ])
@@ -397,7 +414,7 @@
       ]),
 
       el('div', { class: 'section' }, [
-        el('h3', { text: 'Categories and status' }),
+        el('h3', { text: 'Categories, status and phone' }),
         el('div', { class: 'chips' }, d.categories.map(function (c) {
           var on = g.categories.indexOf(c) !== -1;
           return el('button', {
@@ -405,7 +422,10 @@
             onclick: function () { run(S.setCategory(g.id, c, !on)); }
           });
         }).concat(d.categories.length ? [] : [el('span', { class: 'muted small', text: 'No categories yet. Add some under Categories.' })])),
-        el('label', { style: 'margin-top:10px;max-width:220px' }, ['Status', statusSel])
+        el('div', { class: 'row', style: 'margin-top:10px;flex-wrap:wrap;gap:16px' }, [
+          el('label', { style: 'max-width:220px' }, ['Status', statusSel]),
+          el('label', { style: 'max-width:220px' }, ['On a phone', mobileSelect(g.mobile, function (v) { run(S.editGame(g.id, { mobile: v })); })])
+        ])
       ]),
 
       el('div', { class: 'section' }, [
@@ -442,6 +462,7 @@
           el('div', { class: 'row muted small' }, [
             play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener', text: '▶ Play' }) : null,
             g.status ? el('span', { class: 'status', text: g.status }) : null,
+            mobileChip(g),
             g.releaseDate ? el('span', { text: 'Released ' + day(g.releaseDate) }) : null
           ])
         ]),
@@ -522,6 +543,7 @@
     form.reset();
     form.releaseDate.value = todayYmd();
     fillSelect($('add-priority'), 'No priority', d.priorities, '');
+    $('add-mobile').value = '';
     fillSelect($('add-status'), 'No status', d.statuses, d.statuses.indexOf('Idea') !== -1 ? 'Idea' : '');
     var cats = $('add-cats');
     cats.textContent = '';
@@ -663,7 +685,7 @@
       var cats = Array.prototype.map.call($('add-cats').querySelectorAll('.chip.on'), function (b) { return b.getAttribute('data-cat'); });
       run(S.addGame({
         title: f.title.value, url: f.url.value, description: f.description.value,
-        releaseDate: f.releaseDate.value, status: f.status.value, priority: f.priority.value, categories: cats
+        releaseDate: f.releaseDate.value, status: f.status.value, priority: f.priority.value, mobile: f.mobile.value, categories: cats
       }, state.user.login, nowIso()));
       $('dlg-add').close();
     });
@@ -693,12 +715,13 @@
       state.filter.category = $('f-category').value;
       state.filter.status = $('f-status').value;
       state.filter.priority = $('f-priority').value;
+      state.filter.mobile = $('f-mobile').value;
       state.filter.sort = $('f-sort').value;
       state.filter.unrated = $('f-unrated').checked;
       try { localStorage.setItem(LS_FILTER, JSON.stringify(state.filter)); } catch (e) { /* ignore */ }
       if (state.user) renderGrid(view());
     }
-    ['f-text', 'f-category', 'f-status', 'f-priority', 'f-sort', 'f-unrated'].forEach(function (id) {
+    ['f-text', 'f-category', 'f-status', 'f-priority', 'f-mobile', 'f-sort', 'f-unrated'].forEach(function (id) {
       $(id).addEventListener(id === 'f-text' ? 'input' : 'change', onFilter);
     });
     try {
@@ -707,6 +730,7 @@
         state.filter = Object.assign(state.filter, saved);
         $('f-text').value = state.filter.text || '';
         $('f-sort').value = state.filter.sort || 'rank';
+        $('f-mobile').value = state.filter.mobile || '';
         $('f-unrated').checked = !!state.filter.unrated;
       }
     } catch (e) { /* ignore */ }

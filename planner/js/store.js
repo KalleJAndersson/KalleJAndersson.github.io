@@ -28,6 +28,7 @@
       g.url = g.url || '';
       g.priority = g.priority || '';
       g.releaseDate = cleanDate(g.releaseDate);
+      g.mobile = cleanMobile(g.mobile);
     });
     // The shared ranking lists every game id exactly once, best first.
     var ids = d.games.map(function (g) { return g.id; });
@@ -70,6 +71,13 @@
     return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? m[0] : '';
   }
 
+  // Whether a game plays well on a phone: 'yes', 'no', or '' when nobody has checked.
+  function cleanMobile(v) {
+    if (v === true || v === 'yes') return 'yes';
+    if (v === false || v === 'no') return 'no';
+    return '';
+  }
+
   // ---- Stats -------------------------------------------------------------
 
   function average(game) {
@@ -109,6 +117,7 @@
         description: cleanText(fields.description, 2000),
         status: cleanText(fields.status, 60) || (d.statuses[0] || ''),
         priority: cleanText(fields.priority, 60),
+        mobile: cleanMobile(fields.mobile),
         categories: (fields.categories || []).filter(function (c) { return d.categories.indexOf(c) !== -1; }),
         ratings: {},
         comments: [],
@@ -136,6 +145,7 @@
       if ('releaseDate' in fields) g.releaseDate = cleanDate(fields.releaseDate);
       if ('status' in fields) g.status = cleanText(fields.status, 60);
       if ('priority' in fields) g.priority = cleanText(fields.priority, 60);
+      if ('mobile' in fields) g.mobile = cleanMobile(fields.mobile);
     });
   }
 
@@ -247,7 +257,7 @@
 
   // ---- Querying ----------------------------------------------------------
 
-  // filter: { text, category, status, priority, onlyUnratedBy }
+  // filter: { text, category, status, priority, mobile, onlyUnratedBy }
   // sort: 'rank' | 'priority' | 'rating' | 'title' | 'comments' | 'newest'
   function query(data, filter, sort) {
     var d = normalize(data);
@@ -257,6 +267,7 @@
       if (filter.category && g.categories.indexOf(filter.category) === -1) return false;
       if (filter.status && g.status !== filter.status) return false;
       if (filter.priority && g.priority !== filter.priority) return false;
+      if (filter.mobile && g.mobile !== filter.mobile) return false;
       if (filter.onlyUnratedBy && g.ratings[filter.onlyUnratedBy]) return false;
       if (text) {
         var hay = (g.title + ' ' + g.description + ' ' + g.categories.join(' ')).toLowerCase();
@@ -290,7 +301,7 @@
 
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
-    empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, findGame: findGame,
+    empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
     average: average, ratingCount: ratingCount, rankOf: rankOf, query: query,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
