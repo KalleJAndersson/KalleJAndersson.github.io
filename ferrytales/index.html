@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2f4a5a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="A cozy river-crossing puzzle for your phone: the wolf, the goat and the cabbage, and many more.">
+  <title>Ferry Tales</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar">
+      <h1>Ferry Tales</h1>
+      <div class="purse">
+        <span class="chip" id="v-stars" title="Stars">⭐ 0</span>
+        <span class="chip" id="v-gifts" title="Gifts from passengers">🧺 0</span>
+        <button class="icon-btn" id="btn-sound" aria-label="Sound">🔔</button>
+      </div>
+    </header>
+
+    <main class="pages">
+      <section id="page-river" class="page">
+        <div class="banner"><canvas id="banner-river" aria-label="The river and the ferry"></canvas>
+          <div class="banner-line" id="river-line"></div>
+        </div>
+        <div id="daily" class="daily card"></div>
+        <div id="chapters"></div>
+      </section>
+
+      <section id="page-village" class="page hidden">
+        <div class="banner"><canvas id="banner-village" aria-label="Your riverside village"></canvas>
+          <div class="banner-line" id="village-line"></div>
+        </div>
+        <div id="collect" class="collect card hidden"></div>
+        <p class="hint">Passengers pay in gifts: three for every new star, more for the daily crossing. Build the village up along the river.</p>
+        <div id="buildings" class="list"></div>
+      </section>
+
+      <section id="page-journal" class="page hidden">
+        <div id="stats" class="stats"></div>
+        <h2 class="section-title">Passengers</h2>
+        <div id="passengers" class="passengers"></div>
+        <h2 class="section-title">About the riddles</h2>
+        <p class="about" id="about"></p>
+        <div class="settings">
+          <button class="soft" id="btn-music">🎵 Music on</button>
+          <button class="soft" id="btn-welcome">📜 The story</button>
+          <button class="soft danger" id="btn-reset">Start over</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottomnav">
+      <button class="nav active" data-page="river"><span>🛶</span>River</button>
+      <button class="nav" data-page="village"><span>🏡</span>Village<i id="village-dot" class="dot hidden"></i></button>
+      <button class="nav" data-page="journal"><span>📖</span>Journal</button>
+    </nav>
+  </div>
+
+  <div id="play" class="play hidden" aria-live="polite">
+    <div class="play-top">
+      <button class="icon-btn" id="btn-back" aria-label="Back to the river">‹</button>
+      <div class="play-title">
+        <div id="play-name">Level</div>
+        <div id="play-count" class="play-count"></div>
+      </div>
+      <button class="icon-btn" id="btn-rules" aria-label="Rules">ℹ</button>
+    </div>
+    <div class="rules-strip" id="rules-strip" role="button" tabindex="0" aria-label="Show the rules"></div>
+    <div class="stage" id="stage">
+      <canvas id="stage-canvas"></canvas>
+      <div class="boat" id="boat"><div class="hull"></div><div class="oar left"></div><div class="oar right"></div><div class="sail"></div></div>
+      <div id="tokens"></div>
+      <div id="bubble" class="bubble hidden"></div>
+    </div>
+    <div class="play-bottom">
+      <button class="tool" id="btn-undo"><span>↶</span>Undo</button>
+      <button class="tool" id="btn-restart"><span>⟲</span>Restart</button>
+      <button class="tool" id="btn-hint"><span>💡</span>Hint</button>
+      <button class="row-btn" id="btn-row">Row ⛵</button>
+    </div>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-buttons" class="modal-buttons"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
