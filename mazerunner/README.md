@@ -31,7 +31,16 @@ You have 3 lives for the whole run.
 | 7 | Haunted Manor (Ghost) | swinging blade → **wait** |
 | 8 | Volcano Core (Fire Demon) | everything, bigger |
 | 9-10 | The Abyss (Many-Eyed) | everything, biggest |
-| 11+ | endless, rotating themes | keeps growing |
+| 11-12 | Desert Tomb (Mummy) | mostly pits, wider mazes |
+| 13-14 | Overgrown Temple (Snapvine) | mostly low vines (duck) |
+| 15-16 | Sunken Ship (Kraken) | mostly crates (climb) |
+| 17-18 | Clockwork Tower (Tin Warden) | mostly pendulums (wait) |
+| 19-20 | Midnight Carnival (Grinning Clown) | everything, the biggest named mazes |
+| 21+ | endless, rotating themes | keeps growing |
+
+From level 11 the mazes grow wider instead of taller (at most 10 cells high), so the map
+stays readable on a phone held sideways. A theme's `favor` obstacle fills about 60% of the
+extra obstacle slots.
 
 Keys: ← → ↑ turns, Space jump, ↓ duck, C climb, W wait, Backspace undo, Enter go, P peek, M mute.
 
