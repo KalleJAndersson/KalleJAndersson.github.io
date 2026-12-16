@@ -58,7 +58,8 @@
     "pop-post",
     "flapjack-weather",
     "jam-jar-jumble",
-    "sock-line"
+    "sock-line",
+    "squeaky-peek"
   ],
   "games": [
     {
@@ -657,6 +658,23 @@
       "url": "https://kallejandersson.github.io/sockline/",
       "releaseDate": "2026-12-16",
       "description": "Cozy memory game made for phones. Socks lie rolled up in the laundry basket: unroll two, and a matching pair jumps up and gets pegged on the washing line. Get every pair up before the rain cloud reaches the sun. From Tuesday many socks are near-twins that differ in one thing (colour, heel, pattern or length), and from Wednesday gusts roll socks around. One sock a day never has a partner: clear the day to add it to your Lost Sock Collection (24 silly names). Stars, clothespins and three powers (Sun, Peek, Sock dog), Monday to Sunday then slightly faster weeks. No game over.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T17:00:00Z"
+    },
+    {
+      "id": "squeaky-peek",
+      "title": "Squeaky Peek",
+      "url": "https://kallejandersson.github.io/squeakypeek/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy window-cleaning guessing game made for phones. Swipe a squeegee over a foggy, muddy window to peek at who lives inside, then tap the right resident from three neighbours who look almost the same (hat, hair, glasses, mouth, shirt, pet or wall picture differ). Few swipes and each runs dry, so wipe only where it matters; fewer swipes and a quick guess score more, and wait too long and they wave hello. Eight streets (two night shifts) then endless, with a bucket shop between streets.",
       "status": "Playable",
       "priority": "",
       "categories": [
