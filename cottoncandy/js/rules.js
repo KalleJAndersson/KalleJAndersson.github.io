@@ -168,6 +168,94 @@
         }
         return out;
       }
+    },
+    crescent: {
+      label: 'Crescent Moon',
+      make: function () {
+        // outer circle r 1, bite taken by a circle r 0.8 centred 0.62 to the right
+        var R = 1, r = 0.8, d = 0.62;
+        var xi = (R * R - r * r + d * d) / (2 * d), yi = Math.sqrt(R * R - xi * xi);
+        var aO = Math.atan2(yi, xi), aI = Math.atan2(yi, xi - d);
+        var outer = arc(0, 0, R, aO, Math.PI * 2 - aO, 36);
+        var inner = arc(d, 0, r, Math.PI * 2 - aI, aI, 30).slice(1, -1);
+        return outer.concat(inner);
+      }
+    },
+    arrow: {
+      label: 'Arrow',
+      make: function () {
+        return [{ x: -1.3, y: -0.28 }, { x: 0.25, y: -0.28 }, { x: 0.25, y: -0.75 }, { x: 1.3, y: 0 },
+          { x: 0.25, y: 0.75 }, { x: 0.25, y: 0.28 }, { x: -1.3, y: 0.28 }];
+      }
+    },
+    bone: {
+      label: 'Dog Bone',
+      make: function () {
+        // a bar (half height 0.18) with two round knobs (r 0.36) at each end, traced around the outside
+        var r = 0.36, kx = 1.05, ky = 0.32, deg = Math.PI / 180;
+        return [].concat(
+          arc(kx, -ky, r, 157.2 * deg, 422.7 * deg, 14),
+          arc(kx, ky, r, -62.7 * deg, 202.8 * deg, 14),
+          arc(-kx, ky, r, -22.8 * deg, 242.7 * deg, 14),
+          arc(-kx, -ky, r, 117.3 * deg, 382.8 * deg, 14)
+        );
+      }
+    },
+    bolt: {
+      label: 'Lightning Bolt',
+      make: function () {
+        return [{ x: 0.15, y: -1.3 }, { x: 0.75, y: -1.3 }, { x: 0.3, y: -0.25 }, { x: 0.8, y: -0.25 },
+          { x: -0.35, y: 1.4 }, { x: -0.05, y: 0.25 }, { x: -0.6, y: 0.25 }];
+      }
+    },
+    house: {
+      label: 'Gingerbread House',
+      make: function () {
+        return [{ x: 0, y: -1.05 }, { x: 0.95, y: -0.2 }, { x: 0.72, y: -0.2 }, { x: 0.72, y: 0.85 },
+          { x: -0.72, y: 0.85 }, { x: -0.72, y: -0.2 }, { x: -0.95, y: -0.2 }];
+      }
+    },
+    drop: {
+      label: 'Raindrop',
+      make: function () {
+        // round bottom with a pointy tip on top
+        var base = arc(0, 0.25, 0.75, -Math.PI * 0.2, Math.PI * 1.2, 30);
+        return base.concat([{ x: 0, y: -1.35 }]);
+      }
+    },
+    fish: {
+      label: 'Fish',
+      make: function () {
+        // almond body from the nose (right) to the tail joint, then a forked tail
+        var out = [], i, t;
+        for (i = 0; i <= 18; i++) { t = i / 20; out.push({ x: 1.1 - t * 2, y: -Math.sin(t * Math.PI) * 0.62 }); }
+        out.push({ x: -1.3, y: -0.6 }, { x: -1.05, y: 0 }, { x: -1.3, y: 0.6 });
+        for (i = 18; i >= 1; i--) { t = i / 20; out.push({ x: 1.1 - t * 2, y: Math.sin(t * Math.PI) * 0.62 }); }
+        return out;
+      }
+    },
+    mushroom: {
+      label: 'Mushroom',
+      make: function () {
+        var cap = arc(0, 0, 1.05, Math.PI, Math.PI * 2, 26);
+        return cap.concat([{ x: 0.35, y: 0 }, { x: 0.4, y: 0.9 }, { x: -0.4, y: 0.9 }, { x: -0.35, y: 0 }]);
+      }
+    },
+    bowtie: {
+      label: 'Bow Tie',
+      make: function () {
+        return [{ x: -1.25, y: -0.75 }, { x: -0.18, y: -0.2 }, { x: 0.18, y: -0.2 }, { x: 1.25, y: -0.75 },
+          { x: 1.25, y: 0.75 }, { x: 0.18, y: 0.2 }, { x: -0.18, y: 0.2 }, { x: -1.25, y: 0.75 }];
+      }
+    },
+    zigzag: {
+      label: 'Zigzag',
+      make: function () {
+        // an S made of three blocks, like a fallen-over staircase
+        var a = 0.5;
+        return [{ x: -1.5 * a, y: -a }, { x: 0.5 * a, y: -a }, { x: 0.5 * a, y: 0 }, { x: 1.5 * a, y: 0 }, { x: 1.5 * a, y: a },
+          { x: -0.5 * a, y: a }, { x: -0.5 * a, y: 0 }, { x: -1.5 * a, y: 0 }];
+      }
     }
   };
   Object.keys(SHAPES).forEach(function (k) {
@@ -179,7 +267,23 @@
   // Which shapes can appear from which round; harder shapes come later.
   var SHAPE_UNLOCK = {
     circle: 1, square: 1, hexagon: 1, cloud: 1, diamond: 2, triangle: 2, slot: 3, heart: 3,
-    star: 4, cross: 5, keyhole: 5, ell: 6
+    star: 4, cross: 5, keyhole: 5, ell: 6,
+    // the Night Fair (rounds 13-22) brings one new shape per round
+    crescent: 13, arrow: 14, bone: 15, bolt: 16, house: 17, drop: 18, fish: 19, mushroom: 20, bowtie: 21, zigzag: 22
+  };
+
+  // The Night Fair: 10 named rounds after the Sugar Fair. Each opens with its new hole shape.
+  var NIGHT_FAIR = {
+    13: { name: 'Moonrise', shape: 'crescent' },
+    14: { name: 'Archery Booth', shape: 'arrow' },
+    15: { name: 'Dog Show', shape: 'bone' },
+    16: { name: 'Storm Tent', shape: 'bolt', boss: 'wind' },
+    17: { name: 'Gingerbread Lane', shape: 'house' },
+    18: { name: 'Rain Dance', shape: 'drop' },
+    19: { name: 'Hook-a-Fish', shape: 'fish' },
+    20: { name: 'Toadstool Grove', shape: 'mushroom', boss: 'shrink' },
+    21: { name: 'Midnight Ball', shape: 'bowtie' },
+    22: { name: 'Grand Finale', shape: 'zigzag', boss: 'finale' }
   };
 
   // ---------------------------------------------------------------- tuning
@@ -205,21 +309,30 @@
     holeAreaStart: 0.62,   // hole area as a share of the candy's area
     holeAreaStep: 0.018,
     holeAreaMin: 0.34,
-    lastRound: 12          // beating this round wins the run; you can keep going
+    shrinkRate: 0.018,     // Tightening Bin: hole area lost per second (eases off near the floor)
+    shrinkMin: 0.72,
+    fairRound: 12,         // beating this round clears the Sugar Fair and opens the Night Fair
+    lastRound: 22          // beating this round wins the run; you can keep going
   };
 
   function holeShare(round) {
     return Math.max(T.holeAreaMin, T.holeAreaStart - T.holeAreaStep * (round - 1));
   }
 
-  /** Points needed to clear a round. Tuned with tools/sim.js. */
+  var NIGHT_STEP = 15;
+
+  /** Points needed to clear a round. Tuned with tools/sim.js. boss: true or a boss id. */
   function quota(round, boss) {
     // Holes shrink each round, so a flat-ish quota still gets harder:
     // a perfect bot with no perks needs ~53% of its 3-throw best in round 1
     // and ~115% by round 12, so later rounds need perks, powers or a 4th throw.
-    var q = 1200 + 15 * (round - 1);
+    // The Night Fair (13-22) keeps climbing slowly; by then a run has perks to lean on.
+    var q = 1200 + 15 * (Math.min(round, T.fairRound) - 1);
+    if (round > T.fairRound) q += NIGHT_STEP * (Math.min(round, T.lastRound) - T.fairRound);
     if (round > T.lastRound) q *= Math.pow(1.2, round - T.lastRound);
-    if (boss) q *= 0.85;
+    // boss may be true or a boss id; the shrinking bins eat a lot of fluff, so they ask for less
+    if (boss === 'shrink' || boss === 'finale') q *= 0.72;
+    else if (boss) q *= 0.85;
     return Math.round(q / 10) * 10;
   }
 
@@ -258,8 +371,30 @@
     spin: { name: 'Spinning Bin', desc: 'The hole slowly turns while you pluck.' },
     humid: { name: 'Humid Night', desc: 'Candy melts 2.5 times as fast.' },
     sour: { name: 'Sour Batch', desc: 'Lots of sour puffs (-3 each). Pluck them!' },
-    blind: { name: 'Blackout', desc: 'The hole outline flickers. Trust your eye.' }
+    blind: { name: 'Blackout', desc: 'The hole outline flickers. Trust your eye.' },
+    // Night Fair bosses (round 16, 20 and the finale); the first two also turn up in endless mode
+    wind: { name: 'Gusty Night', desc: 'The wind keeps pushing the candy off the hole. Drag it back.' },
+    shrink: { name: 'Tightening Bin', desc: 'The hole slowly shrinks while you pluck. Be quick!' },
+    finale: { name: 'Grand Finale', desc: 'The hole spins AND shrinks. Last round of the fair!' }
   };
+  var CLASSIC_BOSSES = ['spin', 'humid', 'sour', 'blind'];
+  var ENDLESS_BOSSES = CLASSIC_BOSSES.concat(['wind', 'shrink']);
+
+  function isBossRound(round) {
+    return round % 4 === 0 || !!(NIGHT_FAIR[round] && NIGHT_FAIR[round].boss);
+  }
+
+  /** The boss a round will have if it is already known (Night Fair), else true/false. For the shop preview. */
+  function bossPreview(round) {
+    if (NIGHT_FAIR[round] && NIGHT_FAIR[round].boss) return NIGHT_FAIR[round].boss;
+    return isBossRound(round);
+  }
+
+  function pickBoss(round, r) {
+    if (!isBossRound(round)) return null;
+    if (NIGHT_FAIR[round] && NIGHT_FAIR[round].boss) return NIGHT_FAIR[round].boss;
+    return r.pick(round > T.lastRound ? ENDLESS_BOSSES : CLASSIC_BOSSES);
+  }
 
   var MAX_PERKS = 5, MAX_POWERS = 3;
 
@@ -420,7 +555,8 @@
     state.throwsLeft = state.throwsPerRound;
     state.plucked = 0;
     state.swishes = 0;
-    state.boss = state.round % 4 === 0 ? r.pick(Object.keys(BOSSES)) : null;
+    state.boss = pickBoss(state.round, r);
+    state.level = NIGHT_FAIR[state.round] || null;
     state.quota = quota(state.round, state.boss);
     state.nextHole = null;
     state.phase = 'aim';
@@ -439,7 +575,9 @@
     var r = state.rng;
     var c = makeCandy(r, candyOpts(state));
     var area = c.area * holeShare(state.round);
-    var hole = state.nextHole ? buildHole(state.nextHole.shape, state.nextHole.angle, area) : makeHole(r, state.round, { area: area });
+    var firstOfLevel = state.level && state.throwsLeft === state.throwsPerRound;
+    var hole = firstOfLevel ? makeHole(r, state.round, { area: area, shape: state.level.shape })
+      : state.nextHole ? buildHole(state.nextHole.shape, state.nextHole.angle, area) : makeHole(r, state.round, { area: area });
     state.candy = c;
     state.hole = hole;
     var nh = makeHole(r, state.round, { area: area, not: hole.shape });
@@ -457,11 +595,27 @@
     return m;
   }
 
+  /** Wind push (world units per second) at a moment of the throw: slow swells plus quicker gusts. */
+  function windAt(t) {
+    return { x: 34 * Math.sin(t * 0.55) + 16 * Math.sin(t * 1.7 + 1), y: 14 * Math.sin(t * 0.4 + 2) };
+  }
+
   function tick(state, dt) {
     if (state.phase !== 'aim') return;
     state.time += dt;
     state.candy.size *= Math.exp(-meltRate(state) * dt);
     if (state.boss === 'spin') state.hole.angle += 0.22 * dt;
+    if (state.boss === 'finale') state.hole.angle += 0.14 * dt;
+    if (state.boss === 'shrink' || state.boss === 'finale') {
+      var h = state.hole;
+      if (!h.baseArea) { h.baseArea = h.area; h.age = 0; }
+      h.age += dt;
+      h.area = h.baseArea * Math.max(T.shrinkMin, Math.exp(-T.shrinkRate * h.age));
+    }
+    if (state.boss === 'wind' && !state.holdCandy) {
+      var w = windAt(state.time);
+      moveCandy(state, state.candy.x + w.x * dt, state.candy.y + w.y * dt);
+    }
   }
 
   function pluckRadius(state) {
@@ -561,6 +715,7 @@
     }
     var total = lines.reduce(function (s, l) { return s + l[1]; }, 0);
     state.coins += total;
+    if (state.round >= T.fairRound && !state.fairCleared) { state.fairCleared = true; state.justFair = true; }
     if (state.round >= T.lastRound && !state.won) { state.won = true; state.justWon = true; }
     state.phase = 'shop';
     rollShop(state);
@@ -618,11 +773,12 @@
   function leaveShop(state) {
     state.rerollCost = 2;
     state.justWon = false;
+    state.justFair = false;
     return startRound(state);
   }
 
   var CC = {
-    T: T, SHAPES: SHAPES, PERKS: PERKS, POWERS: POWERS, BOSSES: BOSSES, MAX_PERKS: MAX_PERKS, MAX_POWERS: MAX_POWERS,
+    T: T, SHAPES: SHAPES, NIGHT_FAIR: NIGHT_FAIR, isBossRound: isBossRound, bossPreview: bossPreview, windAt: windAt, PERKS: PERKS, POWERS: POWERS, BOSSES: BOSSES, MAX_PERKS: MAX_PERKS, MAX_POWERS: MAX_POWERS,
     rng: rng, polyArea: polyArea, pointInPoly: pointInPoly, signedDist: signedDist,
     makeCandy: makeCandy, makeHole: makeHole, buildHole: buildHole, holeWorld: holeWorld, holeScale: holeScale,
     puffWorld: puffWorld, worldToCandy: worldToCandy, evaluate: evaluate, quota: quota, holeShare: holeShare,

@@ -93,15 +93,37 @@
 
   // ------------------------------------------------------------ drawing
 
-  var bgCache = null;
+  var bgCache = null, bgNight = false;
+  function isNight() { return !!(S && S.round > CC.T.fairRound && mode !== 'title'); }
   function drawBackground() {
+    if (bgCache && bgNight !== isNight()) bgCache = null;
     if (!bgCache) {
+      bgNight = isNight();
       bgCache = document.createElement('canvas');
       bgCache.width = W; bgCache.height = H;
       var g = bgCache.getContext('2d');
       var grad = g.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, '#2b1450'); grad.addColorStop(0.6, '#4a1d5e'); grad.addColorStop(1, '#2a1238');
+      if (bgNight) {
+        // the Night Fair: deep blue sky, stars and a big moon
+        grad.addColorStop(0, '#0b1030'); grad.addColorStop(0.6, '#1b1748'); grad.addColorStop(1, '#120c2a');
+      } else {
+        grad.addColorStop(0, '#2b1450'); grad.addColorStop(0.6, '#4a1d5e'); grad.addColorStop(1, '#2a1238');
+      }
       g.fillStyle = grad; g.fillRect(0, 0, W, H);
+      if (bgNight) {
+        var sr = CC.rng(99);
+        for (var st = 0; st < 90; st++) {
+          g.globalAlpha = sr.range(0.25, 0.9); g.fillStyle = '#fff';
+          g.beginPath(); g.arc(sr.range(0, W), sr.range(0, H), sr.range(0.6, 1.8), 0, 6.3); g.fill();
+        }
+        g.globalAlpha = 1;
+        var mg = g.createRadialGradient(110, 90, 10, 110, 90, 90);
+        mg.addColorStop(0, 'rgba(255,244,200,0.35)'); mg.addColorStop(1, 'rgba(255,244,200,0)');
+        g.fillStyle = mg; g.fillRect(20, 0, 180, 180);
+        g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(110, 90, 34, 0, 6.3); g.fill();
+        g.fillStyle = 'rgba(200,180,120,0.35)';
+        [[98, 80, 7], [122, 100, 5], [112, 74, 4]].forEach(function (c) { g.beginPath(); g.arc(c[0], c[1], c[2], 0, 6.3); g.fill(); });
+      }
       // fairground string lights
       for (var row = 0; row < 2; row++) {
         for (var i = 0; i < 24; i++) {
@@ -349,6 +371,7 @@
 
     if (S && (mode === 'aim' || mode === 'shop' || mode === 'over')) {
       if (mode === 'aim') {
+        S.holdCandy = pointer.dragCandy;
         CC.tick(S, dt);
         evTimer -= dt;
         if (!ev || evTimer <= 0) { ev = CC.evaluate(S); evTimer = 0.15; updateReadout(); }
@@ -363,6 +386,7 @@
         var alpha = 0.9;
         if (S.boss === 'blind') alpha = Math.max(0, Math.sin(performance.now() / 260)) > 0.93 ? 0.9 : 0.06;
         drawOutline(poly, alpha);
+        if (S.boss === 'wind') drawWind(dt);
         drawCursor();
       }
     } else if (S && mode === 'anim' && anim) {
@@ -373,6 +397,21 @@
     drawParticles(dt);
     drawFloaters(dt);
     requestAnimationFrame(frame);
+  }
+
+  var gusts = [];
+  function drawWind(dt) {
+    var w = CC.windAt(S.time), sp = Math.hypot(w.x, w.y) || 1;
+    while (gusts.length < 26) gusts.push({ x: Math.random() * W, y: Math.random() * H, len: 30 + Math.random() * 50 });
+    ctx.save();
+    ctx.strokeStyle = 'rgba(220,235,255,0.35)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    gusts.forEach(function (g) {
+      g.x += w.x * dt * 9; g.y += w.y * dt * 9;
+      if (g.x < -60) g.x = W + 50; if (g.x > W + 60) g.x = -50;
+      if (g.y < -60) g.y = H + 50; if (g.y > H + 60) g.y = -50;
+      ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.lineTo(g.x - w.x / sp * g.len, g.y - w.y / sp * g.len); ctx.stroke();
+    });
+    ctx.restore();
   }
 
   var titleCandy = null;
@@ -496,7 +535,7 @@
 
   function syncHud() {
     if (!S) return;
-    $('hRound').textContent = S.round;
+    $('hRound').textContent = S.round <= CC.T.lastRound ? S.round + '/' + CC.T.lastRound : S.round;
     $('hThrows').textContent = S.throwsLeft;
     $('hCoins').textContent = S.coins;
     $('quotaFill').style.width = Math.min(100, S.roundScore / S.quota * 100) + '%';
@@ -570,7 +609,10 @@
     $('payout').innerHTML = pay.lines.map(function (l) {
       return '<div class="line"><span>' + l[0] + '</span><b>+' + l[1] + '</b></div>';
     }).join('');
-    $('wonBanner').classList.toggle('hidden', !S.justWon);
+    var banner = S.justWon ? 'You beat the Night Fair and the whole fair is yours! Every round from here is endless mode.'
+      : S.justFair ? 'You beat the Sugar Fair! Night falls and the Night Fair opens: 10 more rounds, each with a brand new hole shape.' : '';
+    $('wonBanner').textContent = banner;
+    $('wonBanner').classList.toggle('hidden', !banner);
     renderShop();
     show('shop');
   }
@@ -608,9 +650,11 @@
     var rb = $('rerollBtn');
     rb.textContent = 'Reroll (' + S.rerollCost + ')';
     rb.disabled = S.coins < S.rerollCost;
-    var nr = S.round + 1, bossNext = nr % 4 === 0;
-    $('nextInfo').innerHTML = 'Next: round ' + nr + ', quota ' + fmt(CC.quota(nr, bossNext)) +
-      (bossNext ? '<br><span class="bossName">Boss round! Something odd will happen.</span>' : '');
+    var nr = S.round + 1, bossNext = CC.bossPreview(nr), lv = CC.NIGHT_FAIR[nr];
+    var info = 'Next: round ' + nr + (lv ? ' · <b>' + lv.name + '</b>' : '') + ', quota ' + fmt(CC.quota(nr, bossNext));
+    if (lv) info += '<br>New hole: ' + CC.SHAPES[lv.shape].label;
+    if (bossNext) info += '<br><span class="bossName">' + (typeof bossNext === 'string' ? 'Boss: ' + CC.BOSSES[bossNext].name + '!' : 'Boss round! Something odd will happen.') + '</span>';
+    $('nextInfo').innerHTML = info;
   }
   $('rerollBtn').addEventListener('click', function () { if (CC.reroll(S)) { SFX.click(); renderShop(); } });
   $('nextBtn').addEventListener('click', function () {
@@ -618,7 +662,12 @@
     mode = 'aim'; spawnT = 0; ev = null;
     show(null);
     syncHud();
-    if (S.boss) floater('BOSS: ' + CC.BOSSES[S.boss].name, CX, 130, '#ff8cc6', 30);
+    gusts = [];
+    if (S.level) {
+      floater('Night Fair ' + (S.round - CC.T.fairRound) + '/' + (CC.T.lastRound - CC.T.fairRound) + ': ' + S.level.name, CX, 190, '#ffe9a8', 28);
+      floater('New hole: ' + S.hole.label, CX, 222, '#cfe6ff', 20);
+    }
+    if (S.boss) floater('BOSS: ' + CC.BOSSES[S.boss].name, CX, S.level ? 256 : 130, '#ff8cc6', 30);
   });
 
   function saveBest(v) {

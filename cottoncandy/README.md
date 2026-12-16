@@ -20,7 +20,12 @@ so the folder can be wrapped as-is with Electron or NW.js for Steam later.
 - Between rounds, spend coins at the candy stall on **perks** (last the run, 5 slots)
   and **powers** (one use, 3 slots). Rerolls get pricier each time.
 - Every 4th round is a **boss** round: spinning bin, humid night, sour batch or blackout.
-- Clear round 12 to beat the Sugar Fair, then keep going in endless mode.
+- Clear round 12 to beat the Sugar Fair. Night falls and the **Night Fair** opens: 10 more named
+  rounds (13-22), each opening with a brand new hole shape (crescent moon, arrow, dog bone,
+  lightning bolt, gingerbread house, raindrop, fish, mushroom, bow tie, zigzag).
+  Night Fair bosses: **Gusty Night** (round 16, wind pushes the candy), **Tightening Bin**
+  (round 20, the hole shrinks while you pluck) and the **Grand Finale** (round 22, spins and shrinks).
+- Clear round 22 to win the run, then keep going in endless mode.
 - Round 1 shows red rings on bits that will not fit. After that you judge by eye
   (or buy Peek / Sugar Sense).
 
@@ -32,5 +37,5 @@ Puff types: pink and lavender are normal, **gold** is worth 4×, **green sour** 
 - `js/game.js`: canvas drawing, input, HUD and screens.
 - `js/audio.js`: WebAudio sound effects.
 - `tests/rules.test.js`: `node cottoncandy/tests/rules.test.js`
-- `tools/sim.js`: balance bot. `node cottoncandy/tools/sim.js 20` prints the average points a
-  perfect no-perk player gets per throw in each round next to the quota.
+- `tools/sim.js`: balance bot. `node cottoncandy/tools/sim.js 20 22 wideBins,snugHug` prints the average points a
+  perfect player (with the perks you list, if any) gets per throw in each round next to the quota.

@@ -123,4 +123,68 @@ test('quota rises each round and boss rounds are a bit lower', function () {
   assert(CC.quota(4, true) < CC.quota(4));
 });
 
+function jumpTo(seed, round) {
+  var s = CC.newRun(seed); s.round = round - 1; CC.startRound(s); return s;
+}
+
+test('the Night Fair adds 10 rounds, each opening with its own new hole shape', function () {
+  assert.strictEqual(CC.T.lastRound - CC.T.fairRound, 10);
+  var seen = {};
+  for (var r = CC.T.fairRound + 1; r <= CC.T.lastRound; r++) {
+    var lv = CC.NIGHT_FAIR[r];
+    assert(lv && lv.name && CC.SHAPES[lv.shape], 'level ' + r);
+    assert(!seen[lv.shape], 'shape used twice: ' + lv.shape); seen[lv.shape] = true;
+    var s = jumpTo(100 + r, r);
+    assert.strictEqual(s.hole.shape, lv.shape, 'round ' + r + ' first hole');
+    assert.strictEqual(s.level, lv);
+    // the new shape does not show up before its round
+    for (var i = 0; i < 40; i++) assert.notStrictEqual(CC.makeHole(CC.rng(i + 1), r - 1).shape, lv.shape);
+  }
+  assert.strictEqual(jumpTo(1, 12).level, null);
+});
+
+test('new shapes are proper outlines that a plucked candy can fit', function () {
+  Object.keys(CC.NIGHT_FAIR).forEach(function (r) {
+    var s = jumpTo(200 + +r, +r);
+    var ev = CC.evaluate(s);
+    assert(!ev.fits, r + ' fresh candy should not fit');
+    ev.offenders.forEach(function (p) { p.alive = false; });
+    var ev2 = CC.evaluate(s);
+    assert(ev2.fits && ev2.score > 100, r + ' fits after plucking, score ' + ev2.score);
+  });
+});
+
+test('Night Fair bosses: wind pushes, the bin shrinks, the finale spins and shrinks', function () {
+  var w = jumpTo(1, 16);
+  assert.strictEqual(w.boss, 'wind');
+  var x0 = w.candy.x, y0 = w.candy.y; CC.tick(w, 2);
+  assert(Math.hypot(w.candy.x - x0, w.candy.y - y0) > 5, 'candy drifted');
+  w.holdCandy = true; var x1 = w.candy.x; CC.tick(w, 2);
+  assert.strictEqual(w.candy.x, x1, 'no drift while the player holds the candy');
+
+  var k = jumpTo(2, 20);
+  assert.strictEqual(k.boss, 'shrink');
+  var a0 = k.hole.area; CC.tick(k, 5);
+  assert(k.hole.area < a0 * 0.95);
+  CC.tick(k, 500);
+  assert(Math.abs(k.hole.area - a0 * CC.T.shrinkMin) < 1e-6, 'shrinking stops at the floor');
+
+  var f = jumpTo(3, 22);
+  assert.strictEqual(f.boss, 'finale');
+  var ang = f.hole.angle, fa = f.hole.area; CC.tick(f, 3);
+  assert(f.hole.angle > ang && f.hole.area < fa);
+  assert(CC.quota(22, 'finale') < CC.quota(22, true));
+});
+
+test('clearing round 12 opens the Night Fair, clearing round 22 wins', function () {
+  var s = jumpTo(4, 12); CC.payout(s);
+  assert(s.fairCleared && s.justFair && !s.won);
+  CC.leaveShop(s);
+  assert.strictEqual(s.round, 13); assert(!s.justFair);
+  var t = jumpTo(5, 22); CC.payout(t);
+  assert(t.won && t.justWon);
+  CC.leaveShop(t);
+  assert.strictEqual(t.level, null, 'endless after the finale');
+});
+
 console.log(passed + ' tests passed');
