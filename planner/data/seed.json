@@ -53,7 +53,8 @@
     "ferry-tales",
     "the-wind-trade",
     "bread-and-circuses",
-    "mossbrook-snail-derby"
+    "mossbrook-snail-derby",
+    "pleat-and-steam"
   ],
   "games": [
     {
@@ -577,6 +578,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T13:00:00Z"
+    },
+    {
+      "id": "pleat-and-steam",
+      "title": "Pleat & Steam",
+      "url": "https://kallejandersson.github.io/dumplings/",
+      "releaseDate": "2026-12-16",
+      "description": "Calm, tactile dumpling-folding game made for phones. Hold the bowl the order ticket asks for and let go when the filling sits in the green band, then tap the wrapper's edge to pinch it into shape: three-corner, four-corner, half-moon (fold, then pleat the curve) and a spinning little purse you pleat in rhythm. The finished dumpling is drawn from your real pinches, so even folds look neat. Steam the basket at the end of each day: overfilled or gappy dumplings burst. Reach the day's coin goal and buy small kitchen upgrades at the morning market; beat day 10 to be the best stall in town.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Cozy",
+        "Skill / action",
+        "Puzzle"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T17:00:00Z"
     }
   ]
 }
