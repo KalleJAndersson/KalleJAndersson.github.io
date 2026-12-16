@@ -50,5 +50,62 @@
     awayPrefix: 'While you were away'
   };
 
-  root.RiceStory = { SQUARE_LINES: SQUARE_LINES, EVENTS: EVENTS };
+  // What a pile of rice weighs, compared with things people know.
+  // tonnes is what one of each thing weighs (one grain is about 25 mg).
+  var SIZES = [
+    { tonnes: 5e-6,   one: 'a teaspoon of rice',        many: 'teaspoons of rice' },
+    { tonnes: 7.5e-5, one: 'a bowl of rice',            many: 'bowls of rice' },
+    { tonnes: 1e-3,   one: 'a bag of rice from the market', many: 'bags from the market' },
+    { tonnes: 2.5e-2, one: 'a sack, all one porter can carry', many: 'full sacks' },
+    { tonnes: 5e-1,   one: 'an ox cart piled high',     many: 'ox carts piled high' },
+    { tonnes: 5,      one: 'an elephant',               many: 'elephants' },
+    { tonnes: 150,    one: 'a blue whale',              many: 'blue whales' },
+    { tonnes: 1500,   one: 'a big merchant ship, full', many: 'big merchant ships, all full' },
+    { tonnes: 5e4,    one: 'a whole city\'s rice for a year', many: 'cities\' rice for a year' },
+    { tonnes: 6e6,    one: 'the Great Pyramid of Giza', many: 'Great Pyramids of Giza' },
+    { tonnes: 5.2e8,  one: 'the whole world\'s rice harvest for a year', many: 'years of the whole world\'s rice harvest' }
+  ];
+
+  // A short phrase like "about 12 elephants" for a pile of grains.
+  function sizeIndex(grains) {
+    var t = grains * 25e-9;
+    var i = -1;
+    while (i + 1 < SIZES.length && t >= SIZES[i + 1].tonnes * 0.7) i++;
+    return i;
+  }
+
+  function roundNice(x) {
+    var p = Math.pow(10, Math.floor(Math.log10(x)));
+    var r = Math.round(x / p) * p;
+    return r.toLocaleString('en-US');
+  }
+
+  function sizeText(grains) {
+    var i = sizeIndex(grains);
+    if (i < 0) return 'a pinch, not even a snack for a sparrow';
+    var ratio = grains * 25e-9 / SIZES[i].tonnes;
+    if (ratio < 1.5) return 'about ' + SIZES[i].one;
+    return 'about ' + roundNice(ratio) + ' ' + SIZES[i].many;
+  }
+
+  // The peasant's home grows with the bargain. square = first square that brings it.
+  var HOMES = [
+    { square: 0,  icon: '🛖', name: 'A mud hut by the paddy' },
+    { square: 8,  icon: '🏠', name: 'A cottage with a new straw roof' },
+    { square: 16, icon: '🏡', name: 'A farmhouse with a vegetable garden' },
+    { square: 24, icon: '🏘️', name: 'A farmhouse and a row of rice barns' },
+    { square: 32, icon: '🏯', name: 'A rice merchant\'s hall' },
+    { square: 40, icon: '🏰', name: 'A manor with towers, built on rice' },
+    { square: 48, icon: '🏛️', name: 'A rice palace with marble steps' },
+    { square: 56, icon: '🏙️', name: 'A whole city of rice barns around your palace' },
+    { square: 64, icon: '👑', name: 'The royal palace. It is yours now' }
+  ];
+
+  function homeFor(claimed) {
+    var h = HOMES[0];
+    HOMES.forEach(function (x) { if (claimed >= x.square) h = x; });
+    return h;
+  }
+
+  root.RiceStory = { SQUARE_LINES: SQUARE_LINES, EVENTS: EVENTS, SIZES: SIZES, sizeIndex: sizeIndex, sizeText: sizeText, HOMES: HOMES, homeFor: homeFor };
 })(this);

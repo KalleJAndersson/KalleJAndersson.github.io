@@ -11,6 +11,7 @@ Play it at `/rice-chessboard/` on the site, or open `index.html` locally (no bui
 - Spend rice on the **Court** (favor per second) and on your **Fields** (rice per second).
 - Around square 23 the royal granary can no longer pay. The **Kingdom** tab opens: pay for canals, silos, markets, provinces, a mint, trade fleets and caravans so the realm grows rich enough to keep its word.
 - At squares 10, 20, 28, 36, 44, 52 and 60 the **king makes an offer** (a sack of rice to go away, a lordship, a rice tax, the princess, a chess rematch, a province, the crown early). Each answer changes the rest of the run, and no more squares are paid until you answer. Taking the crown at square 60 ends the run early with its own ending.
+- Under the claim button, the next square's rice is compared with things people know (a bowl, an elephant, the Great Pyramid, years of the world's harvest). The peasant's home grows from a mud hut to the royal palace as the board fills.
 - From square 16 the treasurer can pay squares automatically.
 - After square 64 you can found a new dynasty: everything restarts, with all income doubled per dynasty.
 - The game saves to `localStorage` and catches up on up to 8 hours away.

@@ -94,7 +94,8 @@
         label.textContent = n;
         cell.appendChild(pile);
         cell.appendChild(label);
-        cell.title = 'Square ' + n + ': ' + fmt(G.grainsOnSquare(n)) + ' grains (' + weight(G.grainsOnSquare(n)) + ')';
+        cell.title = 'Square ' + n + ': ' + fmt(G.grainsOnSquare(n)) + ' grains (' + weight(G.grainsOnSquare(n)) + '), ' +
+          STORY.sizeText(G.grainsOnSquare(n));
         board.appendChild(cell);
         cells[n] = cell;
       }
@@ -242,6 +243,13 @@
       var line = STORY.SQUARE_LINES[n];
       if (line && line.king) say(line.king);
       if (line && line.log) addLog(line.log);
+      var g = G.grainsOnSquare(n);
+      if (STORY.sizeIndex(g) > STORY.sizeIndex(g / 2)) {
+        addLog('Square ' + n + ' alone holds ' + STORY.sizeText(g) + '.');
+      }
+      if (STORY.homeFor(n) !== STORY.homeFor(n - 1)) {
+        addLog('Your home grows: ' + STORY.homeFor(n).name.charAt(0).toLowerCase() + STORY.homeFor(n).name.slice(1) + '.');
+      }
       var cell = cells[n];
       cell.classList.remove('flash');
       void cell.offsetWidth;
@@ -266,6 +274,9 @@
 
     var btn = $('btn-claim');
     var info = $('claim-info');
+    var shown = state.finished ? state.claimed : G.nextSquare(state);
+    var sg = G.grainsOnSquare(shown);
+    $('square-size').textContent = 'Square ' + shown + ': ' + weight(sg) + ', ' + STORY.sizeText(sg) + '.';
     if (state.finished) {
       btn.textContent = state.mercy ? 'You took the crown' : 'The board is full';
       btn.disabled = true;
@@ -303,6 +314,8 @@
     leg.classList.toggle('hidden', state.legacy === 0);
     leg.textContent = 'Dynasty ' + (state.legacy + 1) + ' · everything ×' + Math.pow(2, state.legacy);
 
+    var home = STORY.homeFor(state.claimed);
+    $('home').innerHTML = '<span class="home-icon">' + home.icon + '</span> ' + home.name;
     renderBoard();
     renderShop();
   }
