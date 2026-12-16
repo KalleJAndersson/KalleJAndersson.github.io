@@ -33,7 +33,7 @@ test('levels 1-2 only ever need left and right', function () {
 });
 
 test('each obstacle type of a level appears on the route', function () {
-  for (var n = 4; n <= 10; n++) {
+  for (var n = 4; n <= MJ.LEVELS.length; n++) {
     var c = MJ.levelConfig(n), m = MJ.makeMaze(c, 3), need = {};
     c.moves.forEach(function (mv) { if (MJ.MOVES[mv].obstacle) need[mv] = true; });
     Object.keys(need).forEach(function (mv) { assert(m.plan.indexOf(mv) >= 0, 'level ' + n + ' needs ' + mv); });
@@ -47,7 +47,7 @@ test('plans get longer as levels go up', function () {
 });
 
 test('any single wrong move gets you caught at that move', function () {
-  for (var n = 1; n <= 8; n++) {
+  for (var n = 1; n <= MJ.LEVELS.length; n++) {
     var c = MJ.levelConfig(n), m = MJ.makeMaze(c, 11);
     m.plan.forEach(function (mv, i) {
       c.moves.forEach(function (other) {
@@ -60,6 +60,27 @@ test('any single wrong move gets you caught at that move', function () {
       });
     });
   }
+});
+
+test('there are 20 themed levels, and every theme has a monster', function () {
+  assert.strictEqual(MJ.LEVELS.length, 20);
+  MJ.LEVELS.forEach(function (c, i) { assert(MJ.THEMES[c.theme] && MJ.THEMES[c.theme].monster, 'level ' + (i + 1)); });
+});
+
+test('a theme with a favourite obstacle puts more of it on the route', function () {
+  for (var n = 11; n <= MJ.LEVELS.length; n++) {
+    var c = MJ.levelConfig(n);
+    if (!c.favor) continue;
+    var fav = 0, total = 0, mv = MJ.OBSTACLES[c.favor].move;
+    for (var s = 1; s <= 20; s++) MJ.makeMaze(c, s).plan.forEach(function (p) {
+      if (MJ.MOVES[p].obstacle) { total++; if (p === mv) fav++; }
+    });
+    assert(fav / total > 0.35, 'level ' + n + ' ' + c.favor + ' share ' + (fav / total).toFixed(2));
+  }
+});
+
+test('level 11 onwards keep the map at most 10 cells tall (readable on a sideways phone)', function () {
+  for (var n = 11; n <= MJ.LEVELS.length + 6; n++) assert(MJ.levelConfig(n).h <= 10, 'level ' + n);
 });
 
 test('a plan that is too short fails after its last move', function () {

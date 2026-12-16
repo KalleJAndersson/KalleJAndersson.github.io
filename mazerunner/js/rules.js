@@ -75,7 +75,22 @@
     volcano: { name: 'Volcano Core',   wall: '#3c1a12', wall2: '#5a2416', floor: '#26100b', sky: '#3a0d05', fog: '#7a1e08', fogDist: 6,
                monster: { name: 'the Fire Demon', head: '#c2261b', eyes: '#ffe14a', shape: 'demon' } },
     abyss:   { name: 'The Abyss',      wall: '#232038', wall2: '#2f2a4d', floor: '#0e0c18', sky: '#06050c', fog: '#04030a', fogDist: 5.5,
-               monster: { name: 'the Many-Eyed', head: '#0b0a12', eyes: '#d4ff3a', shape: 'eyes' } }
+               monster: { name: 'the Many-Eyed', head: '#0b0a12', eyes: '#d4ff3a', shape: 'eyes' } },
+    tomb:    { name: 'Desert Tomb',    wall: '#b8925a', wall2: '#cfa86c', floor: '#7a5a32', sky: '#e8b86a', fog: '#d9a95e', fogDist: 7,
+               monster: { name: 'the Mummy',     head: '#d8cba8', eyes: '#3aff6a', shape: 'mummy' },
+               tip: 'The sand hides lots of pits here.' },
+    jungle:  { name: 'Overgrown Temple', wall: '#4d6b3a', wall2: '#6b8a44', floor: '#3a3a22', sky: '#2c4a2a', fog: '#4a6a3a', fogDist: 6.5,
+               monster: { name: 'the Snapvine',  head: '#3f8a2a', eyes: '#ff3a8a', shape: 'plant' },
+               tip: 'Low vines everywhere: expect a lot of ducking.' },
+    ship:    { name: 'Sunken Ship',    wall: '#5a4630', wall2: '#6e573b', floor: '#2e3a3a', sky: '#0a2a3a', fog: '#0f3a4a', fogDist: 5.5,
+               monster: { name: 'the Kraken',    head: '#7a2e5a', eyes: '#ffd23a', shape: 'squid' },
+               tip: 'Crates block the gangways: lots of climbing.' },
+    clock:   { name: 'Clockwork Tower', wall: '#6a5530', wall2: '#8a7040', floor: '#2a2420', sky: '#1a1410', fog: '#3a2a18', fogDist: 6,
+               monster: { name: 'the Tin Warden', head: '#a8b0b8', eyes: '#ff5a1a', shape: 'clock' },
+               tip: 'The tower is full of swinging pendulums.' },
+    carnival:{ name: 'Midnight Carnival', wall: '#6a1e3a', wall2: '#e8d8b0', floor: '#2a1a2a', sky: '#120818', fog: '#1e0c22', fogDist: 5.5,
+               monster: { name: 'the Grinning Clown', head: '#f4f0e8', eyes: '#ff2a2a', shape: 'clown' },
+               tip: 'Every trick at once. The last two mazes.' }
   };
 
   // ---------------------------------------------------------------- levels
@@ -97,7 +112,19 @@
     { theme: 'manor',   w: 7, h: 7, moves: MOVE_ORDER, obstacles: 5, decoys: 4, dec: [7, 10], view: 21 },
     { theme: 'volcano', w: 7, h: 8, moves: MOVE_ORDER, obstacles: 6, decoys: 5, dec: [8, 12], view: 22 },
     { theme: 'abyss',   w: 8, h: 8, moves: MOVE_ORDER, obstacles: 7, decoys: 6, dec: [9, 13], view: 22 },
-    { theme: 'abyss',   w: 9, h: 9, moves: MOVE_ORDER, obstacles: 8, decoys: 7, dec: [10, 15], view: 24 }
+    { theme: 'abyss',   w: 9, h: 9, moves: MOVE_ORDER, obstacles: 8, decoys: 7, dec: [10, 15], view: 24 },
+    // Levels 11-20 grow wider rather than taller, so the map stays readable on a sideways phone.
+    // favor: the theme's signature obstacle shows up more often than the others.
+    { theme: 'tomb',     w: 10, h: 9,  moves: MOVE_ORDER, obstacles: 9,  decoys: 8,  dec: [10, 15], view: 25, favor: 'pit' },
+    { theme: 'tomb',     w: 11, h: 9,  moves: MOVE_ORDER, obstacles: 9,  decoys: 8,  dec: [11, 16], view: 26, favor: 'pit' },
+    { theme: 'jungle',   w: 11, h: 10, moves: MOVE_ORDER, obstacles: 10, decoys: 9,  dec: [11, 17], view: 26, favor: 'beam' },
+    { theme: 'jungle',   w: 12, h: 10, moves: MOVE_ORDER, obstacles: 10, decoys: 9,  dec: [12, 17], view: 27, favor: 'beam' },
+    { theme: 'ship',     w: 12, h: 10, moves: MOVE_ORDER, obstacles: 11, decoys: 10, dec: [12, 18], view: 27, favor: 'wall' },
+    { theme: 'ship',     w: 13, h: 10, moves: MOVE_ORDER, obstacles: 11, decoys: 10, dec: [13, 18], view: 28, favor: 'wall' },
+    { theme: 'clock',    w: 13, h: 10, moves: MOVE_ORDER, obstacles: 12, decoys: 11, dec: [13, 19], view: 28, favor: 'blade' },
+    { theme: 'clock',    w: 14, h: 10, moves: MOVE_ORDER, obstacles: 12, decoys: 11, dec: [14, 19], view: 29, favor: 'blade' },
+    { theme: 'carnival', w: 14, h: 10, moves: MOVE_ORDER, obstacles: 13, decoys: 12, dec: [14, 20], view: 29 },
+    { theme: 'carnival', w: 15, h: 10, moves: MOVE_ORDER, obstacles: 14, decoys: 13, dec: [15, 21], view: 30 }
   ];
 
   /** Level n (1-based). Past the last one it keeps growing (endless mode). */
@@ -109,12 +136,12 @@
       return o;
     }
     var extra = n - LEVELS.length;
-    var themes = ['crypt', 'sewer', 'ice', 'manor', 'volcano', 'abyss'];
+    var themes = ['crypt', 'sewer', 'ice', 'manor', 'volcano', 'abyss', 'tomb', 'jungle', 'ship', 'clock', 'carnival'];
     return {
       n: n, theme: themes[extra % themes.length],
-      w: Math.min(12, 9 + Math.ceil(extra / 2)), h: Math.min(12, 9 + Math.floor(extra / 2)),
-      moves: MOVE_ORDER, obstacles: 8 + extra, decoys: 7 + extra,
-      dec: [10 + extra, 15 + extra * 2], view: 24
+      w: Math.min(18, 15 + Math.ceil(extra / 2)), h: 10,
+      moves: MOVE_ORDER, obstacles: 14 + extra, decoys: 13 + extra,
+      dec: [15 + extra, 21 + extra * 2], view: 30
     };
   }
 
@@ -223,7 +250,8 @@
     if (chosen.length < cfg.obstacles) return false;
     // Make sure each obstacle type in this level shows up at least once (newest first).
     var types = [];
-    for (var t = 0; t < chosen.length; t++) types.push(t < kinds.length ? kinds[kinds.length - 1 - t] : r.pick(kinds));
+    var extraKind = function () { return cfg.favor && r() < 0.6 ? cfg.favor : r.pick(kinds); };
+    for (var t = 0; t < chosen.length; t++) types.push(t < kinds.length ? kinds[kinds.length - 1 - t] : extraKind());
     r.shuffle(types);
     chosen.forEach(function (idx, n) { m.obstacles[key(m.path[idx].x, m.path[idx].y)] = types[n]; });
     // Decoys in side passages so the map does not give the route away.
@@ -233,7 +261,7 @@
     for (var y = 1; y < m.H - 1; y++) for (var x = 1; x < m.W - 1; x++)
       if (m.grid[y][x] === 0 && isConnector(x, y) && !onPath[key(x, y)]) off.push({ x: x, y: y });
     r.shuffle(off);
-    for (var d = 0; d < Math.min(cfg.decoys, off.length); d++) m.obstacles[key(off[d].x, off[d].y)] = r.pick(kinds);
+    for (var d = 0; d < Math.min(cfg.decoys, off.length); d++) m.obstacles[key(off[d].x, off[d].y)] = extraKind();
     return true;
   }
 

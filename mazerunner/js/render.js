@@ -29,7 +29,35 @@
     c.width = c.height = 64;
     var g = c.getContext('2d'), r = MJ.rng(themeKey.length * 977 + 3), i, x, y;
     g.fillStyle = th.wall; g.fillRect(0, 0, 64, 64);
-    if (themeKey === 'garden' || themeKey === 'ice') {
+    if (themeKey === 'ship') {
+      // wet wooden planks with nails
+      for (y = 0; y < 64; y += 8) {
+        g.fillStyle = r() < 0.5 ? th.wall : th.wall2; g.fillRect(0, y, 64, 7);
+        g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(0, y + 3 + r() * 2); g.bezierCurveTo(20, y + 2, 40, y + 6, 64, y + 3); g.stroke();
+        g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(0, y + 7, 64, 1);
+        x = r.int(48) + 8; g.fillRect(x, y, 1, 7);
+        g.fillStyle = '#2a2a2a'; g.fillRect(x + 3, y + 3, 1, 1); g.fillRect(x - 4, y + 3, 1, 1);
+      }
+      g.fillStyle = 'rgba(60,140,120,0.35)'; // seaweed slime at the bottom
+      for (i = 0; i < 9; i++) g.fillRect(r.int(64), 64 - 18 - r.int(14), 2, 40);
+    } else if (themeKey === 'clock') {
+      // riveted brass plates with a gear
+      for (y = 0; y < 64; y += 32) for (x = 0; x < 64; x += 32) {
+        g.fillStyle = r() < 0.5 ? th.wall : th.wall2; g.fillRect(x + 1, y + 1, 30, 30);
+        g.fillStyle = '#d8c080';
+        [[4, 4], [27, 4], [4, 27], [27, 27]].forEach(function (q) { g.fillRect(x + q[0], y + q[1], 2, 2); });
+      }
+      g.strokeStyle = 'rgba(20,14,6,0.55)'; g.lineWidth = 3;
+      g.beginPath(); g.arc(32, 32, 11, 0, 7); g.stroke();
+      for (i = 0; i < 8; i++) { var ga = i / 8 * Math.PI * 2; g.beginPath(); g.moveTo(32 + Math.cos(ga) * 11, 32 + Math.sin(ga) * 11); g.lineTo(32 + Math.cos(ga) * 16, 32 + Math.sin(ga) * 16); g.stroke(); }
+    } else if (themeKey === 'carnival') {
+      // circus tent stripes with a bulb trim
+      for (x = 0; x < 64; x += 16) { g.fillStyle = th.wall2; g.fillRect(x, 0, 8, 64); }
+      g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, 0, 64, 64);
+      g.fillStyle = '#2a0a18'; g.fillRect(0, 0, 64, 8);
+      for (x = 4; x < 64; x += 8) { g.fillStyle = r() < 0.7 ? '#ffd23a' : '#5a4a10'; g.beginPath(); g.arc(x, 4, 2, 0, 7); g.fill(); }
+    } else if (themeKey === 'garden' || themeKey === 'ice' || themeKey === 'jungle') {
       // leafy / frosty speckle
       for (i = 0; i < 420; i++) {
         g.fillStyle = r() < 0.5 ? th.wall2 : mix(th.wall, '#000000', 0.18);
@@ -39,9 +67,16 @@
         g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 1;
         for (i = 0; i < 5; i++) { g.beginPath(); x = r.int(64); y = r.int(64); g.moveTo(x, y); for (var k = 0; k < 4; k++) { x += r.int(21) - 10; y += r.int(21) - 10; g.lineTo(x, y); } g.stroke(); }
       }
+      if (themeKey === 'jungle') { // old temple stone showing through, hanging vines
+        g.fillStyle = 'rgba(120,120,100,0.55)';
+        for (i = 0; i < 4; i++) g.fillRect(r.int(56), r.int(56), 10 + r.int(10), 6);
+        g.strokeStyle = '#2a4a1a'; g.lineWidth = 2;
+        for (i = 0; i < 5; i++) { x = r.int(64); g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + r.int(9) - 4, 20, x + r.int(7) - 3, 24 + r.int(36)); g.stroke(); }
+      }
     } else {
       // bricks
-      var bh = themeKey === 'abyss' ? 16 : 8, bw = themeKey === 'abyss' ? 32 : 16;
+      var big = themeKey === 'abyss' || themeKey === 'tomb';
+      var bh = big ? 16 : 8, bw = big ? 32 : 16;
       for (y = 0; y < 64; y += bh) {
         var off = (y / bh) % 2 ? bw / 2 : 0;
         for (x = -bw; x < 64; x += bw) {
@@ -58,6 +93,17 @@
       if (themeKey === 'volcano') { // lava cracks
         g.strokeStyle = 'rgba(255,120,20,0.8)'; g.lineWidth = 1.5;
         for (i = 0; i < 3; i++) { g.beginPath(); x = r.int(64); y = 64; g.moveTo(x, y); for (var q = 0; q < 5; q++) { x += r.int(13) - 6; y -= 8 + r.int(8); g.lineTo(x, y); } g.stroke(); }
+      }
+      if (themeKey === 'tomb') { // carved glyphs
+        g.strokeStyle = 'rgba(70,40,10,0.55)'; g.lineWidth = 1.5;
+        for (i = 0; i < 6; i++) {
+          x = 4 + r.int(52); y = 3 + r.int(4) * 16; g.beginPath();
+          var kind = r.int(3);
+          if (kind === 0) { g.arc(x + 4, y + 5, 3, 0, 7); g.moveTo(x + 4, y + 8); g.lineTo(x + 4, y + 12); }
+          else if (kind === 1) { g.moveTo(x, y + 10); g.lineTo(x + 4, y + 2); g.lineTo(x + 8, y + 10); }
+          else { g.moveTo(x, y + 6); g.quadraticCurveTo(x + 4, y + 1, x + 8, y + 6); g.quadraticCurveTo(x + 4, y + 11, x, y + 6); }
+          g.stroke();
+        }
       }
       if (themeKey === 'manor') { // wallpaper stripes
         g.fillStyle = 'rgba(255,220,180,0.07)';
@@ -371,6 +417,65 @@
         g.fillStyle = '#000'; g.beginPath(); g.moveTo(-60, -30); g.lineTo(-12, -10); g.lineTo(-50, 5); g.fill(); g.beginPath(); g.moveTo(60, -30); g.lineTo(12, -10); g.lineTo(50, 5); g.fill();
         glowEye(-36, -10, 8); glowEye(36, -10, 8);
         mouth(48, 22, 52);
+        break;
+      case 'mummy':
+        g.fillStyle = head; g.beginPath(); g.ellipse(0, 0, 78, 98, 0, 0, 7); g.fill();
+        g.save(); g.beginPath(); g.ellipse(0, 0, 78, 98, 0, 0, 7); g.clip();
+        g.strokeStyle = '#a8986f'; g.lineWidth = 9;
+        for (i = 0; i < 9; i++) { g.beginPath(); g.moveTo(-90, -95 + i * 24); g.quadraticCurveTo(0, -80 + i * 24 + (i % 2 ? 12 : -12), 90, -100 + i * 24 + (i % 3) * 8); g.stroke(); }
+        g.fillStyle = '#140c04'; g.fillRect(-80, -28, 160, 32); // the gap in the wrappings
+        g.restore();
+        glowEye(-30, -12, 8); glowEye(30, -12, 8);
+        g.fillStyle = '#140c04'; g.beginPath(); g.ellipse(0, 50, 30, 18 + Math.sin(t * 7) * 5, 0, 0, 7); g.fill();
+        g.strokeStyle = '#d8cba8'; g.lineWidth = 6; g.beginPath(); g.moveTo(40, 70); g.quadraticCurveTo(80, 110, 60, 150); g.stroke(); // loose strip
+        break;
+      case 'plant':
+        g.fillStyle = '#2a5a1a'; // leaves behind
+        [-1, 1].forEach(function (sd) { g.beginPath(); g.ellipse(sd * 95, 60, 70, 24, sd * 0.5, 0, 7); g.fill(); });
+        var open = 40 + Math.sin(t * 8) * 12;
+        g.fillStyle = '#1a0008'; g.fillRect(-80, -open * 0.5, 160, open);
+        [-1, 1].forEach(function (sd) { // top and bottom jaw
+          g.fillStyle = head; g.beginPath(); g.ellipse(0, sd * open * 0.5, 95, 70, 0, sd < 0 ? Math.PI : 0, sd < 0 ? 2 * Math.PI : Math.PI); g.fill();
+          g.fillStyle = '#c23a5a'; g.beginPath(); g.ellipse(0, sd * open * 0.5, 80, 50, 0, sd < 0 ? Math.PI : 0, sd < 0 ? 2 * Math.PI : Math.PI); g.fill();
+          g.fillStyle = '#f2f0c8';
+          for (var tt = 0; tt < 9; tt++) { var tx2 = -80 + tt * 20; g.beginPath(); g.moveTo(tx2 - 6, sd * open * 0.5); g.lineTo(tx2 + 6, sd * open * 0.5); g.lineTo(tx2, sd * (open * 0.5 - 28)); g.fill(); }
+        });
+        glowEye(-40, -open * 0.5 - 42, 8); glowEye(40, -open * 0.5 - 42, 8);
+        break;
+      case 'squid':
+        g.strokeStyle = head; g.lineCap = 'round';
+        for (i = 0; i < 8; i++) { // tentacles
+          var tx3 = -84 + i * 24, sw = Math.sin(t * 5 + i) * 20;
+          g.lineWidth = 18 - Math.abs(i - 3.5) * 2;
+          g.beginPath(); g.moveTo(tx3 * 0.7, 40); g.bezierCurveTo(tx3, 90, tx3 * 1.5 + sw, 120, tx3 * 1.3 - sw, 170); g.stroke();
+        }
+        g.fillStyle = head; g.beginPath(); g.moveTo(-80, 50); g.bezierCurveTo(-100, -60, -40, -150, 0, -150); g.bezierCurveTo(40, -150, 100, -60, 80, 50); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.12)'; for (i = 0; i < 9; i++) { g.beginPath(); g.arc(-50 + (i * 37) % 100, -110 + (i * 23) % 120, 5, 0, 7); g.fill(); }
+        g.fillStyle = '#000'; g.beginPath(); g.ellipse(-36, 0, 22, 16, 0, 0, 7); g.ellipse(36, 0, 22, 16, 0, 0, 7); g.fill();
+        glowEye(-36, 0, 9); glowEye(36, 0, 9);
+        g.fillStyle = '#1a0a10'; g.beginPath(); g.moveTo(-14, 34); g.lineTo(14, 34); g.lineTo(0, 62); g.fill(); // beak
+        break;
+      case 'clock':
+        g.fillStyle = '#5a4a2a'; g.beginPath(); g.arc(0, 0, 104, 0, 7); g.fill();
+        g.fillStyle = head; g.beginPath(); g.arc(0, 0, 92, 0, 7); g.fill();
+        g.fillStyle = '#2a2a2a';
+        for (i = 0; i < 12; i++) { var ca = i / 12 * Math.PI * 2; g.fillRect(Math.cos(ca) * 80 - 3, Math.sin(ca) * 80 - 3, 6, 6); }
+        g.fillStyle = '#111'; g.beginPath(); g.ellipse(-34, -26, 22, 16, 0, 0, 7); g.ellipse(34, -26, 22, 16, 0, 0, 7); g.fill();
+        glowEye(-34, -26, 8); glowEye(34, -26, 8);
+        g.strokeStyle = '#111'; g.lineWidth = 7; g.lineCap = 'round';
+        [t * 6, t * 0.8].forEach(function (ha, k) { g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.sin(ha) * (k ? 40 : 66), -Math.cos(ha) * (k ? 40 : 66)); g.stroke(); });
+        g.fillStyle = '#111'; g.fillRect(-46, 40, 92, 26); // grille mouth
+        g.fillStyle = '#ff5a1a'; for (i = 0; i < 6; i++) g.fillRect(-40 + i * 15, 44, 8, 18);
+        break;
+      case 'clown':
+        g.fillStyle = '#e83a2a'; [-1, 1].forEach(function (sd) { for (var k = 0; k < 4; k++) { g.beginPath(); g.arc(sd * (88 + k * 6), -50 + k * 22, 30, 0, 7); g.fill(); } }); // hair
+        g.fillStyle = head; g.beginPath(); g.ellipse(0, 0, 82, 98, 0, 0, 7); g.fill();
+        g.fillStyle = '#2a4ad8'; [-1, 1].forEach(function (sd) { g.beginPath(); g.moveTo(sd * 32, -62); g.lineTo(sd * 46, -26); g.lineTo(sd * 32, 6); g.lineTo(sd * 18, -26); g.closePath(); g.fill(); });
+        g.fillStyle = '#000'; g.beginPath(); g.ellipse(-32, -26, 11, 13, 0, 0, 7); g.ellipse(32, -26, 11, 13, 0, 0, 7); g.fill();
+        glowEye(-32, -26, 6); glowEye(32, -26, 6);
+        g.fillStyle = '#e8102a'; g.beginPath(); g.arc(0, 8, 17, 0, 7); g.fill();
+        g.fillStyle = '#c8102a'; g.beginPath(); g.moveTo(-72, 30); g.quadraticCurveTo(0, 120, 72, 30); g.quadraticCurveTo(0, 80, -72, 30); g.fill(); // painted grin
+        mouth(46, 18, 58);
         break;
       default: // eyes: a shadow full of eyes
         var gr = g.createRadialGradient(0, 0, 10, 0, 0, 140);

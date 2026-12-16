@@ -112,7 +112,8 @@
     var fresh = cfg.moves.filter(function (m) { return prev.moves.indexOf(m) < 0; });
     var html = '<div class="small">Level ' + cfg.n + (cfg.n > MJ.LEVELS.length ? ' (endless)' : '') + '</div>' +
       '<div class="big">' + th.name + '</div>' +
-      '<p>Something lurks here: <b>' + th.monster.name + '</b>.</p>';
+      '<p>Something lurks here: <b>' + th.monster.name + '</b>.</p>' +
+      (th.tip && cfg.n <= MJ.LEVELS.length ? '<p class="small">' + th.tip + '</p>' : '');
     if (fresh.length) {
       html += '<div>' + fresh.map(function (m) {
         var mv = MJ.MOVES[m], ob = mv.obstacle ? MJ.OBSTACLES[mv.obstacle].name + ' → ' : 'New move: ';

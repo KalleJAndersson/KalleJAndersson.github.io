@@ -118,3 +118,6 @@ h2 { margin: 0 0 6px; font-size: 34px; color: #ffd23a; }
 .phone #moveBtns button .kb, .phone .bar small { display: none; }
 .phone #moveBtns button { min-width: 110px; padding-top: 10px; padding-bottom: 10px; }
 .phone .screen { zoom: 1.25; }
+/* 20 levels: on a phone use 7 columns (3 rows) so the title still fits above the grid */
+.phone #levelGrid { grid-template-columns: repeat(7, 128px); gap: 6px; }
+.phone #levelGrid button { padding: 6px 4px; }
