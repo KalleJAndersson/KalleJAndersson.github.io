@@ -45,7 +45,8 @@
     "alembic-works",
     "cargo-knots",
     "sixty-four-golden-discs",
-    "the-sand-reckoner"
+    "the-sand-reckoner",
+    "ferry-tales"
   ],
   "games": [
     {
@@ -433,6 +434,23 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T07:00:00Z"
+    },
+    {
+      "id": "ferry-tales",
+      "title": "Ferry Tales",
+      "url": "https://kallejandersson.github.io/ferrytales/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy river-crossing puzzle made for phones (portrait, one thumb). Ferry the wolf, the goat and the cabbage (Alcuin's riddle from about 800 AD), then foxes and hens, Grandpa and the twins with a weight limit, a lonely puppy and shy chicks. 24 puzzles in four seasons, stars for par, free hints from a solver, no fail state. A new daily crossing with streaks, and gifts that build a riverside village (bakery, mill, tea house, stone bridge) which keeps making gifts while you are away.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T07:40:00Z"
     }
   ]
 }
