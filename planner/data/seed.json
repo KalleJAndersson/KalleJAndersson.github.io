@@ -46,6 +46,7 @@
     "cargo-knots",
     "sixty-four-golden-discs",
     "the-sand-reckoner",
+    "the-queens-garden",
     "ferry-tales"
   ],
   "games": [
@@ -434,6 +435,23 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T07:00:00Z"
+    },
+    {
+      "id": "the-queens-garden",
+      "title": "The Queen's Garden",
+      "url": "https://kallejandersson.github.io/queensgarden/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy mobile logic puzzle on the Eight Queens puzzle (Bezzel 1848, 92 answers): place fountains that never splash each other. Three gardens, 32 levels: the classic court, rose beds (one per row/column/bed, no touching) and yew hedges that stop the spray. Daily bed with streaks, the Book of 92 to collect every 8x8 answer, and a palace garden that grows with seeds (cat, swans, beehives, Grand Fountain). One-thumb portrait play.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T08:00:00Z"
     },
     {
       "id": "ferry-tales",
