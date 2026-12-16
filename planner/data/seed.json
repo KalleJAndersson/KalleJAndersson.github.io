@@ -52,7 +52,8 @@
     "labyrinth-of-daedalus",
     "ferry-tales",
     "the-wind-trade",
-    "bread-and-circuses"
+    "bread-and-circuses",
+    "mossbrook-snail-derby"
   ],
   "games": [
     {
@@ -559,6 +560,23 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T12:50:00Z"
+    },
+    {
+      "id": "mossbrook-snail-derby",
+      "title": "The Mossbrook Snail Derby",
+      "url": "https://kallejandersson.github.io/snailderby/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy betting incremental made for phones (pretend seeds only, no real money). Village snails race every few seconds and you bet seeds; the frog bookie prices odds from speed alone and keeps a cut, so blind betting slowly loses. Learn each snail's favourite weather and mood (Form Book, Snail Whisperer, the Old Tortoise's star) to beat him. Race and breed your own snails for purses and idle income, buy licenses up eight meets from the Puddle Dash (bets up to 250) to the Moonlight Derby (quadrillions), and hold a Festival of Shells to prestige. About an hour to the Moonlight Derby.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Idle / incremental",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T13:00:00Z"
     }
   ]
 }
