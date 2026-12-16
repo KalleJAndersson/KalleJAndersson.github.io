@@ -80,6 +80,18 @@
       d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
   }
 
+  // "2026-12-15" -> "15 Dec 2026", read as a calendar day so time zones can't shift it.
+  function day(ymd) {
+    if (!ymd) return '';
+    var p = ymd.split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function todayYmd() {
+    var t = new Date();
+    return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+  }
+
   var toastTimer = null;
   function toast(msg, isErr) {
     var t = $('toast');
@@ -252,7 +264,8 @@
         ]),
         el('div', { class: 'chips' }, [
           g.priority && !guest ? el('span', { class: 'prio prio-' + d.priorities.indexOf(g.priority), text: g.priority }) : null,
-          g.status ? el('span', { class: 'status', text: g.status }) : null
+          g.status ? el('span', { class: 'status', text: g.status }) : null,
+          g.releaseDate ? el('span', { class: 'released', title: 'Release date', text: 'Released ' + day(g.releaseDate) }) : null
         ]),
         g.description ? el('div', { class: 'desc', text: g.description }) : null,
         g.categories.length ? el('div', { class: 'chips' },
@@ -355,6 +368,7 @@
           el('h2', { text: g.title }),
           el('div', { class: 'row muted small' }, [
             play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener', text: '▶ Play' }) : null,
+            g.releaseDate ? el('span', { text: 'Released ' + day(g.releaseDate) }) : null,
             g.addedBy ? el('span', { text: 'Added by ' + g.addedBy }) : null
           ])
         ]),
@@ -410,7 +424,7 @@
       ]),
 
       el('div', { class: 'section row', style: 'justify-content:space-between' }, [
-        el('button', { class: 'btn', type: 'button', text: 'Edit title, link and text', onclick: function () { renderEdit(g); } }),
+        el('button', { class: 'btn', type: 'button', text: 'Edit title, link, date and text', onclick: function () { renderEdit(g); } }),
         armable(el('button', { class: 'btn danger', type: 'button' }), 'Remove game', 'Click again to remove',
           function () { closeGame(); run(S.removeGame(g.id)); })
       ])
@@ -427,7 +441,8 @@
           el('h2', { text: g.title }),
           el('div', { class: 'row muted small' }, [
             play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener', text: '▶ Play' }) : null,
-            g.status ? el('span', { class: 'status', text: g.status }) : null
+            g.status ? el('span', { class: 'status', text: g.status }) : null,
+            g.releaseDate ? el('span', { text: 'Released ' + day(g.releaseDate) }) : null
           ])
         ]),
         el('button', { class: 'btn ghost', type: 'button', text: '✕', 'aria-label': 'Close', onclick: closeGame })
@@ -451,11 +466,12 @@
     var url = el('input', { type: 'url', placeholder: 'https://' }); url.value = g.url;
     var desc = el('textarea', { rows: 4, maxlength: 2000 }); desc.value = g.description;
     var thumb = el('input', { type: 'url', placeholder: 'Leave empty to use the automatic screenshot' }); thumb.value = g.thumbnail || '';
+    var released = el('input', { type: 'date' }); released.value = g.releaseDate || '';
     body.appendChild(el('form', {
       class: 'stack editing', onsubmit: function (e) {
         e.preventDefault();
         body.textContent = '';
-        run(S.editGame(g.id, { title: title.value, url: url.value, description: desc.value, thumbnail: thumb.value }));
+        run(S.editGame(g.id, { title: title.value, url: url.value, description: desc.value, thumbnail: thumb.value, releaseDate: released.value }));
         renderGame(view());
       }
     }, [
@@ -463,6 +479,7 @@
       el('label', {}, ['Title', title]),
       el('label', {}, ['Link to play', url]),
       el('label', {}, ['Description', desc]),
+      el('label', {}, ['Release date', released]),
       el('label', {}, ['Picture URL (optional)', thumb]),
       el('div', { class: 'row end' }, [
         el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: function () { body.textContent = ''; renderGame(view()); } }),
@@ -503,6 +520,7 @@
     var d = view();
     var form = $('add-form');
     form.reset();
+    form.releaseDate.value = todayYmd();
     fillSelect($('add-priority'), 'No priority', d.priorities, '');
     fillSelect($('add-status'), 'No status', d.statuses, d.statuses.indexOf('Idea') !== -1 ? 'Idea' : '');
     var cats = $('add-cats');
@@ -643,7 +661,7 @@
       var cats = Array.prototype.map.call($('add-cats').querySelectorAll('.chip.on'), function (b) { return b.getAttribute('data-cat'); });
       run(S.addGame({
         title: f.title.value, url: f.url.value, description: f.description.value,
-        status: f.status.value, priority: f.priority.value, categories: cats
+        releaseDate: f.releaseDate.value, status: f.status.value, priority: f.priority.value, categories: cats
       }, state.user.login, nowIso()));
       $('dlg-add').close();
     });
