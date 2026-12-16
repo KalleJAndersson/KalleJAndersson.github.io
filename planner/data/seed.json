@@ -43,7 +43,8 @@
     "rewild",
     "before-the-tide",
     "alembic-works",
-    "cargo-knots"
+    "cargo-knots",
+    "the-sand-reckoner"
   ],
   "games": [
     {
@@ -376,6 +377,22 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-15T23:10:00Z"
+    },
+    {
+      "id": "the-sand-reckoner",
+      "title": "The Sand Reckoner",
+      "url": "https://kallejandersson.github.io/sandreckoner/",
+      "description": "Cozy idle game about Archimedes' real attempt to count the sand of the universe. Scoop and count sand on a lamp-lit beach at Syracuse, fill his ladder of spheres from a poppy seed to the fixed stars (10^63 grains), and name new orders of numbers when counting runs out of words. Helpers, thinkers, Eureka-style discoveries, letters to King Gelon, day and night, soft wave sounds. First run about 40-70 min, then new editions at x3.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Idle / incremental",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T07:00:00Z"
     }
   ]
 }
