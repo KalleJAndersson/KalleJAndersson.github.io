@@ -12,6 +12,7 @@
     <p class="tagline">One grain on the first square. Double on every square after.</p>
     <div class="top-buttons">
       <span id="legacy" class="legacy hidden"></span>
+      <button id="btn-trophies" class="small" title="Achievements">🏆 0</button>
       <button id="btn-menu" class="small">Menu</button>
     </div>
   </header>
@@ -24,8 +25,11 @@
         <div class="portrait peasant" title="You, the clever peasant">🧑‍🌾</div>
       </div>
       <div class="home" id="home" title="Your home grows with the bargain"></div>
+      <div class="boosts" id="boosts"></div>
 
-      <div id="board" class="board" aria-label="Chessboard"></div>
+      <div class="board-wrap" id="board-wrap">
+        <div id="board" class="board" aria-label="Chessboard"></div>
+      </div>
 
       <div class="claim-box">
         <button id="btn-claim" class="big">Claim square 1</button>
@@ -74,6 +78,7 @@
     <ol id="log" class="log"></ol>
   </section>
 
+  <div id="toast" class="toast hidden"></div>
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <h2 id="modal-title"></h2>

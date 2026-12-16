@@ -116,6 +116,39 @@
     { id: 'boy',      icon: '👦', name: 'The Boy King',      text: 'Easy to please: squares need half the favor, but his harvest is a quarter as big.', mods: { favorCost: 0.5, harvest: 0.25 } }
   ];
 
+  // Visitors: they walk across the board now and then; click one before it
+  // leaves for a short boost. Boost lengths are in seconds.
+  var VISITORS = [
+    { id: 'messenger', icon: '🏇', name: 'Royal Messenger', weight: 3, text: 'brings a sealed note of praise from the king' },
+    { id: 'cart',      icon: '🛒', name: 'Runaway Rice Cart', weight: 3, text: 'spills rice at your door' },
+    { id: 'festival',  icon: '🎉', name: 'Harvest Festival',  weight: 2, text: 'puts the whole court in a good mood: favor ×7 for 30 seconds' },
+    { id: 'monsoon',   icon: '🌧️', name: 'Kind Monsoon',      weight: 2, text: 'soaks the royal fields: harvest ×10 for 30 seconds' },
+    { id: 'jester',    icon: '🃏', name: 'Court Jester',      weight: 1, text: 'makes the king laugh so hard that bows are worth ×20 for 15 seconds' }
+  ];
+
+  // Achievements are kept across dynasties. Each one adds 2% to favor.
+  var ACHIEVEMENTS = [
+    { id: 'row1',     icon: '🍚', name: 'One Bowl Short',      text: 'Fill the first row.',                 test: function (s) { return s.claimed >= 8; } },
+    { id: 'row2',     icon: '🧺', name: 'A Sack of Trouble',   text: 'Fill two rows.',                      test: function (s) { return s.claimed >= 16; } },
+    { id: 'row3',     icon: '🏚️', name: 'Echoing Granary',     text: 'Fill three rows.',                    test: function (s) { return s.claimed >= 24; } },
+    { id: 'half',     icon: '♟️', name: 'Half the Board',      text: 'Fill 32 squares.',                    test: function (s) { return s.claimed >= 32; } },
+    { id: 'row6',     icon: '🏛️', name: 'Painted Doors',       text: 'Fill six rows.',                      test: function (s) { return s.claimed >= 48; } },
+    { id: 'full',     icon: '👑', name: 'Every Last Grain',    text: 'Fill all 64 squares.',                test: function (s) { return s.claimed >= 64; } },
+    { id: 'bow100',   icon: '🙇', name: 'Stiff Back',          text: 'Bow 100 times.',                      test: function (s) { return s.bows >= 100; } },
+    { id: 'bow1000',  icon: '🧎', name: 'Professional Bower',  text: 'Bow 1,000 times.',                    test: function (s) { return s.bows >= 1000; } },
+    { id: 'visit1',   icon: '🏇', name: 'You Have Mail',       text: 'Catch a visitor.',                    test: function (s) { return s.visitors >= 1; } },
+    { id: 'visit10',  icon: '🛒', name: 'Quick Hands',         text: 'Catch 10 visitors.',                  test: function (s) { return s.visitors >= 10; } },
+    { id: 'visit50',  icon: '🎉', name: 'Friend of the Road',  text: 'Catch 50 visitors.',                  test: function (s) { return s.visitors >= 50; } },
+    { id: 'court50',  icon: '🪶', name: 'Crowded Court',       text: 'Have 50 courtiers at once.',          test: function (s) { return COURTIERS.reduce(function (a, c) { return a + s.owned[c.id]; }, 0) >= 50; } },
+    { id: 'fields50', icon: '🌾', name: 'Paddy Baron',         text: 'Own 50 fields at once.',              test: function (s) { return FIELDS.reduce(function (a, f) { return a + s.owned[f.id]; }, 0) >= 50; } },
+    { id: 'works',    icon: '🐫', name: 'Realm Builder',       text: 'Pay for Silk Road Caravans.',         test: function (s) { return s.owned.caravan > 0; } },
+    { id: 'refuse',   icon: '🙅', name: 'A Bargain Is a Bargain', text: 'Refuse the king\'s sack of rice.', test: function (s) { return s.offersSeen.sack === 1; } },
+    { id: 'rematch',  icon: '♞', name: 'Checkmate, Again',     text: 'Win the rematch.',                    test: function (s) { return !!s.flags.wonRematch; } },
+    { id: 'mercy',    icon: '🕊️', name: 'Merciful',            text: 'Take the crown early.',               test: function (s) { return !!s.mercy; } },
+    { id: 'dynasty',  icon: '🏯', name: 'Founder',             text: 'Found a new dynasty.',                test: function (s) { return s.legacy >= 1; } },
+    { id: 'dynasty3', icon: '📜', name: 'Old Family',          text: 'Reach the fourth dynasty.',           test: function (s) { return s.legacy >= 3; } }
+  ];
+
   var COST_GROWTH = 1.15;
   var AUTO_CLAIM_SQUARE = 16;
   var START_GRANARY = 1e7;
@@ -149,6 +182,9 @@
       finished: false,
       mercy: false,
       mods: baseMods(),
+      boosts: { favor: 0, harvest: 0, bow: 0 },
+      visitors: 0,
+      achievements: {},
       heirlooms: (heirlooms || []).slice(),
       king: king || 'laughing',
       offer: null,
@@ -178,12 +214,12 @@
   function favorPerSecond(s) {
     var base = 0;
     COURTIERS.forEach(function (c) { base += c.rate * s.owned[c.id]; });
-    return base * legacyMult(s) * aweMult(s) * s.mods.favor;
+    return base * legacyMult(s) * aweMult(s) * s.mods.favor * achieveMult(s) * (s.boosts.favor > 0 ? 7 : 1);
   }
 
   function favorPerBow(s) {
     // A bow is always worth a couple of seconds of court work, so clicking stays useful.
-    return Math.max(1, 0.15 * favorPerSecond(s)) * s.mods.bow;
+    return Math.max(1, 0.15 * favorPerSecond(s)) * s.mods.bow * (s.boosts.bow > 0 ? 20 : 1);
   }
 
   function grainPerSecond(s) {
@@ -195,7 +231,7 @@
   function harvestPerSecond(s) {
     var h = START_HARVEST;
     WORKS.forEach(function (w) { h *= Math.pow(w.mult, s.owned[w.id]); });
-    return h * s.mods.harvest;
+    return h * s.mods.harvest * (s.boosts.harvest > 0 ? 10 : 1);
   }
 
   // Pass the state to include discounts from kings and heirlooms.
@@ -279,7 +315,7 @@
     if (fx.giveGrain) { s.grain += fx.giveGrain; s.totalGrainEarned += fx.giveGrain; }
     if (fx.gamble) {
       res.won = (rng || Math.random)() < 0.5;
-      if (res.won) s.mods.favor *= 3;
+      if (res.won) { s.mods.favor *= 3; s.flags.wonRematch = true; }
       else { s.favor = 0; s.grain /= 2; }
     }
     if (fx.endNow) { s.finished = true; s.mercy = true; }
@@ -330,20 +366,68 @@
 
   function advance(s, seconds) {
     if (seconds <= 0) return;
+    // A boost that runs out part way through: play the boosted part first.
+    var left = Math.min.apply(null, ['favor', 'harvest', 'bow'].map(function (k) {
+      return s.boosts[k] > 0 ? s.boosts[k] : Infinity;
+    }));
+    if (left < seconds) { advance(s, left); advance(s, seconds - left); return; }
     var g = grainPerSecond(s) * seconds;
     s.grain += g;
     s.totalGrainEarned += g;
     s.favor += favorPerSecond(s) * seconds;
     if (!s.finished) s.granary += harvestPerSecond(s) * seconds;
+    ['favor', 'harvest', 'bow'].forEach(function (k) { s.boosts[k] = Math.max(0, s.boosts[k] - seconds); });
   }
 
   // ----- prestige -----
+
+  // ----- visitors and achievements -----
+
+  function achieveMult(s) { return 1 + 0.02 * Object.keys(s.achievements).length; }
+
+  // Picks a visitor at random by weight. rng is for tests.
+  function pickVisitor(rng) {
+    var total = VISITORS.reduce(function (a, v) { return a + v.weight; }, 0);
+    var r = (rng || Math.random)() * total;
+    for (var i = 0; i < VISITORS.length; i++) { r -= VISITORS[i].weight; if (r < 0) return VISITORS[i]; }
+    return VISITORS[0];
+  }
+
+  // Clicking a visitor. Returns { favor, grain } that were handed out at once.
+  function catchVisitor(s, id) {
+    var out = { favor: 0, grain: 0 };
+    s.visitors += 1;
+    if (id === 'messenger') {
+      // About a minute of court work.
+      out.favor = Math.max(20, favorPerSecond(s) * 60);
+      s.favor += out.favor;
+    } else if (id === 'cart') {
+      // A minute of fields, or a tenth of your rice, whichever is more.
+      out.grain = Math.max(50, grainPerSecond(s) * 60, s.grain * 0.1);
+      s.grain += out.grain;
+      s.totalGrainEarned += out.grain;
+    } else if (id === 'festival') s.boosts.favor = 30;
+    else if (id === 'monsoon') s.boosts.harvest = 30;
+    else if (id === 'jester') s.boosts.bow = 15;
+    return out;
+  }
+
+  // Marks newly earned achievements and returns them.
+  function checkAchievements(s) {
+    var got = [];
+    ACHIEVEMENTS.forEach(function (a) {
+      if (!s.achievements[a.id] && a.test(s)) { s.achievements[a.id] = true; got.push(a); }
+    });
+    return got;
+  }
 
   // heirloom: id of the new heirloom to keep; king: id of the next king.
   function startDynasty(s, heirloom, king) {
     var kept = (s.heirlooms || []).slice();
     if (heirloom && findIn(HEIRLOOMS, heirloom) && kept.indexOf(heirloom) < 0) kept.push(heirloom);
-    return newState(s.legacy + 1, kept, king && findIn(KINGS, king) ? king : 'laughing');
+    var next = newState(s.legacy + 1, kept, king && findIn(KINGS, king) ? king : 'laughing');
+    next.achievements = s.achievements;
+    return next;
   }
 
   // Heirlooms not yet in the family.
@@ -368,6 +452,10 @@
     if (!data || data.version !== SAVE_VERSION) return null;
     var s = newState(data.legacy, data.heirlooms, data.king);
     Object.keys(s).forEach(function (k) {
+      if (k === 'boosts' && data.boosts) {
+        ['favor', 'harvest', 'bow'].forEach(function (b) { if (typeof data.boosts[b] === 'number') s.boosts[b] = data.boosts[b]; });
+        return;
+      }
       if (k === 'owned' || k === 'flags' || k === 'mods' || k === 'heirlooms' || k === 'king') return;
       if (data[k] !== undefined) s[k] = data[k];
     });
@@ -375,6 +463,7 @@
       s.flags.works = !!data.flags.works;
       s.flags.autoClaim = !!data.flags.autoClaim;
       s.flags.seen = data.flags.seen || {};
+      s.flags.wonRematch = !!data.flags.wonRematch;
     }
     if (data.mods) Object.keys(s.mods).forEach(function (k) {
       if (typeof data.mods[k] === 'number') s.mods[k] = data.mods[k];
@@ -405,6 +494,12 @@
     FIELDS: FIELDS,
     WORKS: WORKS,
     OFFERS: OFFERS,
+    VISITORS: VISITORS,
+    ACHIEVEMENTS: ACHIEVEMENTS,
+    pickVisitor: pickVisitor,
+    catchVisitor: catchVisitor,
+    checkAchievements: checkAchievements,
+    achieveMult: achieveMult,
     HEIRLOOMS: HEIRLOOMS,
     KINGS: KINGS,
     findKing: function (id) { return findIn(KINGS, id); },
