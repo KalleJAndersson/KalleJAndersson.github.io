@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#cfe6b8">
+  <title>The Mossbrook Snail Derby</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="title-row">
+      <h1>🐌 The Mossbrook Snail Derby</h1>
+      <button id="btn-sound" class="icon-btn" title="Sound">🔔</button>
+    </div>
+    <div class="purse">
+      <span class="seeds-icon">🌱</span>
+      <span id="v-seeds" class="seeds">0</span>
+      <span class="seeds-label">seeds</span>
+    </div>
+    <div id="v-sub" class="sub"></div>
+  </header>
+
+  <main class="layout">
+    <section class="race-col">
+      <div class="scene-wrap">
+        <canvas id="scene" width="720" height="400" aria-label="The snail track"></canvas>
+        <div id="banner" class="banner hidden"></div>
+      </div>
+
+      <div class="race-bar">
+        <div id="race-info" class="race-info"></div>
+        <button id="btn-bell" class="bell">🔔 Ring the bell</button>
+      </div>
+
+      <div id="card" class="card" role="list"></div>
+
+      <div class="stake-box">
+        <div class="stake-row">
+          <span class="stake-label">Stake</span>
+          <button class="chip" data-frac="0.1">10%</button>
+          <button class="chip" data-frac="0.25">25%</button>
+          <button class="chip" data-frac="0.5">50%</button>
+          <button class="chip" data-frac="1">All</button>
+        </div>
+        <div id="stake-info" class="stake-info"></div>
+        <div id="bet-info" class="bet-info"></div>
+        <label id="toad-row" class="toad-row hidden"><input type="checkbox" id="toad"> 🐸 Let the Tipster Toad bet for me when I don't</label>
+      </div>
+    </section>
+
+    <section class="side-col">
+      <nav class="tabs">
+        <button class="tab active" data-tab="shop">🛒 Shop</button>
+        <button class="tab" data-tab="stable">🐌 Stable</button>
+        <button class="tab" data-tab="meets">🏁 Meets</button>
+        <button class="tab" data-tab="notebook">📒 Notebook</button>
+      </nav>
+      <div id="panel-shop" class="panel"></div>
+      <div id="panel-stable" class="panel hidden"></div>
+      <div id="panel-meets" class="panel hidden"></div>
+      <div id="panel-notebook" class="panel hidden"></div>
+      <p class="fine">Pretend seeds only. No real money, nothing to buy.</p>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-buttons" class="modal-buttons"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
