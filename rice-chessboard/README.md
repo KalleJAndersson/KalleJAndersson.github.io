@@ -12,6 +12,8 @@ Play it at `/rice-chessboard/` on the site, or open `index.html` locally (no bui
 - Around square 23 the royal granary can no longer pay. The **Kingdom** tab opens: pay for canals, silos, markets, provinces, a mint, trade fleets and caravans so the realm grows rich enough to keep its word.
 - At squares 10, 20, 28, 36, 44, 52 and 60 the **king makes an offer** (a sack of rice to go away, a lordship, a rice tax, the princess, a chess rematch, a province, the crown early). Each answer changes the rest of the run, and no more squares are paid until you answer. Taking the crown at square 60 ends the run early with its own ending.
 - Under the claim button, the next square's rice is compared with things people know (a bowl, an elephant, the Great Pyramid, years of the world's harvest). The peasant's home grows from a mud hut to the royal palace as the board fills.
+- Every minute or two a **visitor** appears on the board for 13 seconds: a royal messenger (favor), a runaway rice cart (rice), a harvest festival (favor ×7 for 30 s), a kind monsoon (harvest ×10 for 30 s) or the court jester (bows ×20 for 15 s). Click it before it leaves.
+- 19 **achievements** (🏆 button). Each adds 2% favor, and they are kept in every dynasty.
 - From square 16 the treasurer can pay squares automatically.
 - After square 64 you can found a new dynasty: everything restarts, with all income doubled per dynasty. You also pick one **heirloom** that your family keeps forever (seeds, chess set, letter, map, robe, purse), and the **next king**, each with his own rules (the Miser, Vain, Scholar and Boy kings, or the classic Laughing King).
 - The game saves to `localStorage` and catches up on up to 8 hours away.

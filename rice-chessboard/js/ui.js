@@ -508,8 +508,83 @@
       (parts.length ? parts.join(', ') : 'nothing much happened') + '.');
   }
 
+  // ---------- visitors ----------
+
+  var nextVisitorAt = Date.now() + 30000 + Math.random() * 30000;
+  var visitorEl = null;
+
+  function spawnVisitor() {
+    var v = G.pickVisitor();
+    var el = document.createElement('button');
+    el.className = 'visitor';
+    el.textContent = v.icon;
+    el.title = v.name;
+    el.setAttribute('aria-label', v.name + ': click it!');
+    el.style.left = (10 + Math.random() * 70) + '%';
+    el.style.top = (10 + Math.random() * 70) + '%';
+    el.addEventListener('click', function () {
+      var out = G.catchVisitor(state, v.id);
+      var gain = out.favor ? ' (+' + fmt(out.favor) + ' favor)' : out.grain ? ' (+' + fmt(out.grain) + ' rice)' : '';
+      addLog('A ' + v.name + ' ' + v.text + gain + '.');
+      toast(v.icon + ' ' + v.name + gain);
+      removeVisitor();
+      render();
+    });
+    $('board-wrap').appendChild(el);
+    visitorEl = el;
+    setTimeout(function () { if (visitorEl === el) removeVisitor(); }, 13000);
+  }
+
+  function removeVisitor() {
+    if (visitorEl) visitorEl.remove();
+    visitorEl = null;
+  }
+
+  function renderBoosts() {
+    var parts = [];
+    if (state.boosts.favor > 0) parts.push('🎉 Favor ×7 · ' + Math.ceil(state.boosts.favor) + 's');
+    if (state.boosts.harvest > 0) parts.push('🌧️ Harvest ×10 · ' + Math.ceil(state.boosts.harvest) + 's');
+    if (state.boosts.bow > 0) parts.push('🃏 Bows ×20 · ' + Math.ceil(state.boosts.bow) + 's');
+    $('boosts').textContent = parts.join('   ');
+  }
+
+  // ---------- achievements ----------
+
+  var toastTimer = null;
+  function toast(text) {
+    var t = $('toast');
+    t.textContent = text;
+    t.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 3500);
+  }
+
+  function checkAchievements() {
+    G.checkAchievements(state).forEach(function (a) {
+      addLog('Achievement: ' + a.icon + ' ' + a.name + ' (' + a.text + ') Favor +2%.');
+      toast('🏆 ' + a.name);
+    });
+    $('btn-trophies').textContent = '🏆 ' + Object.keys(state.achievements).length;
+  }
+
+  function showTrophies() {
+    var n = Object.keys(state.achievements).length;
+    modal('Achievements (' + n + ' of ' + G.ACHIEVEMENTS.length + ')',
+      '<p>Each achievement adds 2% favor, and your family keeps them in every dynasty. Right now: favor ×' +
+      G.achieveMult(state).toFixed(2) + '.</p><ul class="trophies">' +
+      G.ACHIEVEMENTS.map(function (a) {
+        var got = !!state.achievements[a.id];
+        return '<li class="' + (got ? 'got' : 'not') + '">' + (got ? a.icon : '❔') + ' <b>' + a.name + '</b> ' + a.text + '</li>';
+      }).join('') + '</ul>',
+      [{ label: 'Back to the game', primary: true }]);
+  }
+
   function tick() {
     var now = Date.now();
+    if (!document.hidden && !visitorEl && now > nextVisitorAt) {
+      spawnVisitor();
+      nextVisitorAt = now + 60000 + Math.random() * 90000;
+    }
     var dt = (now - state.lastTick) / 1000;
     if (dt > 10) {
       var before = snapshot();
@@ -523,6 +598,8 @@
       if (got.length) afterClaims(got);
     }
     render();
+    renderBoosts();
+    checkAchievements();
     if (now - lastSave > 10000) save();
   }
 
@@ -538,6 +615,7 @@
     $('btn-bow').addEventListener('click', onBow);
     $('btn-claim').addEventListener('click', onClaim);
     $('btn-menu').addEventListener('click', showMenu);
+    $('btn-trophies').addEventListener('click', showTrophies);
     $('auto-claim').addEventListener('change', function (e) {
       state.flags.autoClaim = e.target.checked;
     });
