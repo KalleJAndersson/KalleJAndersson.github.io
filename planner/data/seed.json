@@ -45,7 +45,8 @@
     "alembic-works",
     "cargo-knots",
     "sixty-four-golden-discs",
-    "the-sand-reckoner"
+    "the-sand-reckoner",
+    "labyrinth-of-daedalus"
   ],
   "games": [
     {
@@ -433,6 +434,23 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T07:00:00Z"
+    },
+    {
+      "id": "labyrinth-of-daedalus",
+      "title": "The Labyrinth of Daedalus",
+      "url": "https://kallejandersson.github.io/labyrinth/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy sliding-stone puzzle for phones (portrait, one thumb). Old Daedalus comes home to Crete: slide the crumbled labyrinth's stones so Ariadne's red thread reaches Asterion, the gentle, lonely bull-headed boy at its heart. Lamplight flows along joined corridors; stars for reaching him, lighting every lamp and par, golden thread for the optimal count. 30 rooms in 5 wings (bronze-bolted stones, two gaps, a honey cake to carry), room of the day with streak and keepsakes, endless night rooms. Olives rebuild Crete: olive grove that grows while away, 12 buildings, harbour boat, owl visits.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T08:00:00Z"
     }
   ]
 }
