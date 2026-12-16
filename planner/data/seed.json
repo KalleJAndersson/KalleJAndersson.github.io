@@ -51,7 +51,8 @@
     "the-lamplighter-of-konigsberg",
     "labyrinth-of-daedalus",
     "ferry-tales",
-    "the-wind-trade"
+    "the-wind-trade",
+    "bread-and-circuses"
   ],
   "games": [
     {
@@ -541,6 +542,23 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T12:45:00Z"
+    },
+    {
+      "id": "bread-and-circuses",
+      "title": "Bread & Circuses",
+      "url": "https://kallejandersson.github.io/circus/",
+      "releaseDate": "2026-12-16",
+      "description": "Incremental betting game at the Circus Maximus (play money only). Back one of the four chariot factions and run its stable: you know your horses' true form, the bookmakers learn it race by race, so every upgrade opens a window of good odds. Felix the tout brings gossip, let-it-ride streaks multiply, and the betting scribe bets while you are away. Climb from Plebeian to Equestrian and Senator (the real Roman census) to Consul, then buy the Empire at the Praetorian auction of AD 193 and found ever richer dynasties.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Idle / incremental",
+        "Strategy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T12:50:00Z"
     }
   ]
 }
