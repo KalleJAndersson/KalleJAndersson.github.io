@@ -5,7 +5,7 @@
   var S = window.PlannerStore;
   var GH = window.PlannerGitHub;
 
-  var DEFAULTS = { owner: 'KalleJAndersson', repo: 'vp', path: 'data/planner.json', branch: '' };
+  var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
   var LS_TOKEN = 'planner.token';
   var LS_CFG = 'planner.config';
   var LS_FILTER = 'planner.filter';
@@ -538,6 +538,8 @@
   function loadConfig() {
     var cfg = {};
     try { cfg = JSON.parse(localStorage.getItem(LS_CFG) || '{}'); } catch (e) { cfg = {}; }
+    // The data repo moved from KalleJAndersson/vp to the organization.
+    if (/^kallejandersson$/i.test(cfg.owner || '') && (cfg.repo || DEFAULTS.repo) === 'vp') cfg.owner = DEFAULTS.owner;
     return {
       owner: cfg.owner || DEFAULTS.owner,
       repo: cfg.repo || DEFAULTS.repo,
@@ -608,7 +610,7 @@
         who.appendChild(document.createTextNode(user.login));
         return refresh(true);
       }, function (err) {
-        if (err.status === 404) throw new Error('Can\'t find ' + cfg.owner + '/' + cfg.repo + '. Check that you accepted the collaborator invite and that the token has the "repo" scope.');
+        if (err.status === 404) throw new Error('Can\'t find ' + cfg.owner + '/' + cfg.repo + '. Check that you accepted the organization invite and that the token\'s resource owner is ' + cfg.owner + ' with access to the ' + cfg.repo + ' repository.');
         throw err;
       });
     }, function (err) {
