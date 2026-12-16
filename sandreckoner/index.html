@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Sand Reckoner</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="title">
+      <h1>The Sand Reckoner</h1>
+      <p class="tagline">Archimedes thought he could count every grain of sand in the universe. Help him.</p>
+    </div>
+    <div class="top-buttons">
+      <span id="edition" class="edition hidden"></span>
+      <button id="btn-numbers" class="small" title="How numbers are written">Numbers: modern</button>
+      <button id="btn-sound" class="small" title="Waves and music">🔊</button>
+      <button id="btn-menu" class="small">Menu</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="beach-col">
+      <div class="scene-wrap">
+        <canvas id="scene" width="960" height="560" aria-label="The beach at Syracuse. Click to scoop sand."></canvas>
+        <div id="moment" class="moment"></div>
+        <div id="cap-banner" class="cap-banner hidden">
+          <strong>Archimedes has no name for a bigger number yet.</strong>
+          <span id="cap-text"></span>
+          <button id="btn-cap-name">Name it</button>
+        </div>
+      </div>
+
+      <div class="sphere-card">
+        <div class="sphere-head">
+          <span class="sphere-label">Filling</span>
+          <span id="sphere-name" class="sphere-name">A poppy seed</span>
+          <span id="sphere-step" class="sphere-step">1 / 11</span>
+        </div>
+        <div class="bar"><div id="sphere-bar" class="bar-fill"></div></div>
+        <div class="sphere-foot">
+          <span id="sphere-count"></span>
+          <span id="sphere-eta"></span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-scoop" class="big scoop">🫳 Scoop and count <small id="scoop-amt"></small></button>
+        <button id="btn-ponder" class="big ponder">💭 Ponder <small id="ponder-amt"></small></button>
+      </div>
+    </section>
+
+    <section class="side-col">
+      <div class="stats">
+        <div class="stat">
+          <span class="label">⏳ Grains counted</span>
+          <span class="value" id="v-grains">0</span>
+          <span class="sub" id="v-grains-sub"></span>
+        </div>
+        <div class="stat">
+          <span class="label">💡 Insight</span>
+          <span class="value" id="v-insight">0</span>
+          <span class="sub" id="v-insight-sub"></span>
+        </div>
+        <div class="stat wide">
+          <span class="label">📏 Biggest number you can name</span>
+          <span class="value small-value" id="v-cap"></span>
+          <div class="bar thin"><div id="cap-bar" class="bar-fill cap-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="helpers">Helpers</button>
+        <button class="tab" data-tab="thinkers">Thinkers</button>
+        <button class="tab" data-tab="discoveries">Discoveries <span id="badge-disc" class="badge hidden">!</span></button>
+        <button class="tab" data-tab="orders">Numbers <span id="badge-orders" class="badge hidden">!</span></button>
+        <button class="tab" data-tab="letters">Letters <span id="badge-letters" class="badge hidden">✉</span></button>
+      </div>
+
+      <div class="buy-mult" id="buy-mult">
+        Buy
+        <button data-mult="1" class="mult active">×1</button>
+        <button data-mult="10" class="mult">×10</button>
+        <button data-mult="max" class="mult">Max</button>
+      </div>
+
+      <div id="panel" class="panel"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-buttons" class="modal-buttons"></div>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
