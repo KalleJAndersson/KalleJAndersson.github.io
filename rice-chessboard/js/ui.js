@@ -94,7 +94,8 @@
         label.textContent = n;
         cell.appendChild(pile);
         cell.appendChild(label);
-        cell.title = 'Square ' + n + ': ' + fmt(G.grainsOnSquare(n)) + ' grains (' + weight(G.grainsOnSquare(n)) + ')';
+        cell.title = 'Square ' + n + ': ' + fmt(G.grainsOnSquare(n)) + ' grains (' + weight(G.grainsOnSquare(n)) + '), ' +
+          STORY.sizeText(G.grainsOnSquare(n));
         board.appendChild(cell);
         cells[n] = cell;
       }
@@ -136,7 +137,7 @@
     var owned = state.owned[item.id];
     var count = 0, total = 0;
     while (count < want) {
-      var c = G.itemCost(item, owned + count);
+      var c = G.itemCost(item, owned + count, state);
       if (total + c > state.grain) {
         if (count === 0) total = c;
         break;
@@ -148,7 +149,7 @@
     if (buyMult !== 'max' && count < want) {
       // Show the full price of the batch, even if it cannot be afforded yet.
       total = 0;
-      for (var k = 0; k < want; k++) total += G.itemCost(item, owned + k);
+      for (var k = 0; k < want; k++) total += G.itemCost(item, owned + k, state);
       count = want;
       return { count: count, cost: total, ok: false };
     }
@@ -231,6 +232,7 @@
   }
 
   function onClaim() {
+    if (state.offer) { showOffer(); return; }
     var res = G.claim(state);
     if (res.ok) afterClaims([res.square]);
     render();
@@ -241,6 +243,13 @@
       var line = STORY.SQUARE_LINES[n];
       if (line && line.king) say(line.king);
       if (line && line.log) addLog(line.log);
+      var g = G.grainsOnSquare(n);
+      if (STORY.sizeIndex(g) > STORY.sizeIndex(g / 2)) {
+        addLog('Square ' + n + ' alone holds ' + STORY.sizeText(g) + '.');
+      }
+      if (STORY.homeFor(n) !== STORY.homeFor(n - 1)) {
+        addLog('Your home grows: ' + STORY.homeFor(n).name.charAt(0).toLowerCase() + STORY.homeFor(n).name.slice(1) + '.');
+      }
       var cell = cells[n];
       cell.classList.remove('flash');
       void cell.offsetWidth;
@@ -265,14 +274,22 @@
 
     var btn = $('btn-claim');
     var info = $('claim-info');
+    var shown = state.finished ? state.claimed : G.nextSquare(state);
+    var sg = G.grainsOnSquare(shown);
+    $('square-size').textContent = 'Square ' + shown + ': ' + weight(sg) + ', ' + STORY.sizeText(sg) + '.';
     if (state.finished) {
-      btn.textContent = 'The board is full';
+      btn.textContent = state.mercy ? 'You took the crown' : 'The board is full';
       btn.disabled = true;
       info.innerHTML = '';
+    } else if (state.offer) {
+      btn.textContent = 'The king has an offer for you';
+      btn.disabled = false;
+      info.innerHTML = '<span>The king will not pay another square until you answer.</span>';
+      if ($('modal').classList.contains('hidden')) showOffer();
     } else {
       var n = G.nextSquare(state);
       var grains = G.grainsOnSquare(n);
-      var favorNeed = G.favorForSquare(n);
+      var favorNeed = G.favorForSquare(n, state);
       var c = G.canClaim(state);
       btn.textContent = 'Claim square ' + n + ': ' + fmt(grains) + (grains === 1 ? ' grain' : ' grains');
       btn.disabled = !c.ok;
@@ -295,8 +312,16 @@
 
     var leg = $('legacy');
     leg.classList.toggle('hidden', state.legacy === 0);
-    leg.textContent = 'Dynasty ' + (state.legacy + 1) + ' · everything ×' + Math.pow(2, state.legacy);
+    var king = G.findKing(state.king);
+    leg.textContent = 'Dynasty ' + (state.legacy + 1) + ' · ' + king.name + ' · everything ×' + Math.pow(2, state.legacy) +
+      (state.heirlooms.length ? ' · ' + state.heirlooms.map(function (id) { return G.findHeirloom(id).icon; }).join('') : '');
+    leg.title = state.heirlooms.map(function (id) { var h = G.findHeirloom(id); return h.name + ': ' + h.text; }).join('\n');
+    var kp = document.querySelector('.portrait.king');
+    kp.textContent = king.icon;
+    kp.title = king.name + '. ' + king.text;
 
+    var home = STORY.homeFor(state.claimed);
+    $('home').innerHTML = '<span class="home-icon">' + home.icon + '</span> ' + home.name;
     renderBoard();
     renderShop();
   }
@@ -350,7 +375,44 @@
     ]);
   }
 
+  // ---------- the king's offers ----------
+
+  function showOffer() {
+    var o = G.findOffer(state.offer);
+    if (!o) return;
+    say(o.king);
+    var body = '<p class="offer-king">“' + o.king + '”</p><ul class="offer-choices">' +
+      o.choices.map(function (c) { return '<li><b>' + c.label + ':</b> ' + c.text + '</li>'; }).join('') +
+      '</ul><p class="offer-note">You cannot change your mind later.</p>';
+    modal('Square ' + o.square + ': ' + o.title, body, o.choices.map(function (c, i) {
+      return { label: c.label, primary: i === 1, action: function () { answer(i); } };
+    }));
+  }
+
+  function answer(i) {
+    var res = G.answerOffer(state, i);
+    if (!res.ok) return;
+    var line = res.offer.title + ': you chose "' + res.choice.label + '".';
+    if (res.won === true) { line += ' You won the rematch! Favor ×3.'; say('Checkmate? AGAIN? Who taught you this game?'); }
+    else if (res.won === false) { line += ' The king won. Your favor and half your rice are gone.'; say('Checkmate! Ha! Now we are even, peasant.'); }
+    addLog(line);
+    save();
+    render();
+    if (state.finished) showEnding();
+  }
+
   function showEnding() {
+    if (state.mercy) {
+      modal('The merciful peasant',
+        '<p>You stop at square ' + state.claimed + ' and take the crown. The king cries with relief, ' +
+        'and the people sing about the peasant who could have taken everything, and did not.</p>' +
+        '<p>Found a new dynasty to play again with everything doubled.</p>',
+        [
+          { label: 'Admire the board' },
+          { label: 'Found a new dynasty', primary: true, action: newDynasty }
+        ]);
+      return;
+    }
     var total = 18446744073709551615; // 2^64 - 1
     var tonnes = total * GRAIN_GRAMS / 1e6;
     var years = Math.round(tonnes / WORLD_HARVEST_TONNES);
@@ -367,11 +429,31 @@
       ]);
   }
 
+  // Founding a dynasty: pick an heirloom to keep, then pick the next king.
   function newDynasty() {
+    var hs = G.heirloomChoices(state);
+    if (!hs.length) { pickKing(null); return; }
+    modal('Choose an heirloom',
+      '<p>Your heirs keep one family treasure from this reign, forever. Pick one:</p><ul class="offer-choices">' +
+      hs.map(function (h) { return '<li>' + h.icon + ' <b>' + h.name + ':</b> ' + h.text + '</li>'; }).join('') + '</ul>',
+      hs.map(function (h) { return { label: h.icon + ' ' + h.name, action: function () { pickKing(h.id); } }; }));
+  }
+
+  function pickKing(heirloom) {
+    var ks = G.kingChoices(state);
+    modal('Who is the next king?',
+      '<p>A new king sits on the throne. Which king will your heir challenge to chess?</p><ul class="offer-choices">' +
+      ks.map(function (k) { return '<li>' + k.icon + ' <b>' + k.name + ':</b> ' + k.text + '</li>'; }).join('') + '</ul>',
+      ks.map(function (k) { return { label: k.icon + ' ' + k.name, action: function () { foundDynasty(heirloom, k.id); } }; }));
+  }
+
+  function foundDynasty(heirloom, king) {
     var log = state.log;
-    state = G.startDynasty(state);
+    state = G.startDynasty(state, heirloom, king);
     state.log = log;
     addLog(STORY.EVENTS.newDynasty);
+    var k = G.findKing(state.king);
+    addLog(k.name + ' takes the throne. ' + k.text + (heirloom ? ' Your family keeps ' + G.findHeirloom(heirloom).name + '.' : ''));
     say('You again? Fine. One grain. What could go wrong?');
     save();
     render();

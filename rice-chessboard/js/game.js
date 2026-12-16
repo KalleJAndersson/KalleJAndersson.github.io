@@ -37,9 +37,83 @@
   // Kingdom works: the king cannot pay what he does not have, so the peasant
   // makes the realm richer. Each multiplies the royal harvest.
   var WORKS = [
-    { id: 'canals',   name: 'Royal Canals',          icon: '🚣', mult: 2,   cost: 5e4,  growth: 2.15,   text: 'Water for the king\'s fields. Harvest ×2.' },
+    { id: 'canals',   name: 'Royal Canals',          icon: '🚣', mult: 2,   cost: 5e3,  growth: 2.15,   text: 'Water for the king\'s fields. Harvest ×2.' },
+    { id: 'silos',    name: 'Rat-Proof Silos',       icon: '🐈', mult: 3,   cost: 5e4,  growth: 3.5,    text: 'Fewer grains lost to rats. Harvest ×3.' },
+    { id: 'market',   name: 'Rice Market',           icon: '⚖️', mult: 5,   cost: 2e7,  growth: 6,  text: 'Farmers sell their rice to the crown. Harvest ×5.' },
     { id: 'province', name: 'Annex a Province',      icon: '🏰', mult: 10,  cost: 1e9,  growth: 9,  text: 'More land, more rice. Harvest ×10.' },
-    { id: 'fleet',    name: 'Overseas Rice Fleet',   icon: '⛵', mult: 100, cost: 1e13, growth: 70, text: 'Buy rice from distant shores. Harvest ×100.' }
+    { id: 'mint',     name: 'Royal Mint',            icon: '🪙', mult: 20,  cost: 1e11, growth: 18, text: 'Coins buy rice from every neighbour. Harvest ×20.' },
+    { id: 'fleet',    name: 'Overseas Rice Fleet',   icon: '⛵', mult: 100, cost: 1e13, growth: 70, text: 'Buy rice from distant shores. Harvest ×100.' },
+    { id: 'caravan',  name: 'Silk Road Caravans',    icon: '🐫', mult: 1000,cost: 1e16, growth: 600,text: 'Rice from the far side of the world. Harvest ×1000.' }
+  ];
+
+  // The king's counter-offers. Each appears once per run, right after its
+  // square is claimed. Every choice has an upside, so the player has to pick.
+  // Effects: favor / grain / harvest multiply those rates for the rest of the
+  // run, favorCost multiplies the favor each square needs, giveGrain is a
+  // one-off gift of grains, gamble is the coin toss and endNow ends the run.
+  var OFFERS = [
+    { square: 10, id: 'sack', title: 'A sack to go away',
+      king: 'Peasant, take a whole sack of rice now, and stop pestering me.',
+      choices: [
+        { label: 'Take the sack', text: '3,000 grains right now. The court thinks you are greedy: squares need 10% more favor.', fx: { giveGrain: 3000, favorCost: 1.1 } },
+        { label: 'Politely refuse', text: 'The court admires your patience. Favor ×1.1.', fx: { favor: 1.1 } }
+      ] },
+    { square: 20, id: 'lord', title: 'Kneel, and be a lord',
+      king: 'Kneel. I shall make you Lord of the Paddies. Lords do not ask for rice.',
+      choices: [
+        { label: 'Become a lord', text: 'Your fields grow rice ×3. Lords are expected to give back: favor ×0.9.', fx: { grain: 3, favor: 0.9 } },
+        { label: 'Stay a peasant', text: 'The people cheer for you. Favor ×1.2.', fx: { favor: 1.2 } }
+      ] },
+    { square: 28, id: 'tax', title: 'The rice tax',
+      king: 'Let me tax your fields. My granary fills, and you get paid sooner. Everyone wins.',
+      choices: [
+        { label: 'Accept the tax', text: 'Your fields grow half as much rice. The royal harvest ×4.', fx: { grain: 0.5, harvest: 4 } },
+        { label: 'Keep your fields', text: 'Your fields stay yours. Your rice ×1.5, because you work harder out of spite.', fx: { grain: 1.5 } }
+      ] },
+    { square: 36, id: 'princess', title: 'The princess',
+      king: 'Marry my daughter. Then the rice stays in the family, and so does the shame.',
+      choices: [
+        { label: 'Marry the princess', text: 'Royal family: favor ×3. But the in-laws watch closely: squares need 30% more favor.', fx: { favor: 3, favorCost: 1.3 } },
+        { label: 'Stay single', text: 'The princess is relieved. She pays for a new canal: harvest ×2.', fx: { harvest: 2 } }
+      ] },
+    { square: 44, id: 'rematch', title: 'A rematch',
+      king: 'One more game of chess. If I win, I keep your favor. If you win... name your prize.',
+      choices: [
+        { label: 'Play the rematch', text: 'A coin toss. Win: favor ×3 for good. Lose: all your favor and half your rice are gone.', fx: { gamble: true } },
+        { label: 'Decline', text: 'Nothing changes. A bargain is a bargain.', fx: {} }
+      ] },
+    { square: 52, id: 'province', title: 'Half my kingdom',
+      king: 'Take a province of your own. Its harvest is yours. Just stop with the squares for a while.',
+      choices: [
+        { label: 'Take the province', text: 'Your fields grow rice ×10, but squares need 50% more favor.', fx: { grain: 10, favorCost: 1.5 } },
+        { label: 'A bargain is a bargain', text: 'The whole world respects your resolve. Favor ×1.3.', fx: { favor: 1.3 } }
+      ] },
+    { square: 60, id: 'crown', title: 'Take the crown now',
+      king: 'Enough. Take my crown TODAY, and forgive me the last four squares.',
+      choices: [
+        { label: 'Take the crown', text: 'The bargain ends here, with mercy. You can found a new dynasty right away.', fx: { endNow: true } },
+        { label: 'Every last grain', text: 'Four more squares. The biggest four. The king weeps. Favor ×1.2.', fx: { favor: 1.2 } }
+      ] }
+  ];
+
+  // Heirlooms: one is chosen each time a new dynasty is founded, and kept for
+  // every dynasty after. mods multiply the same numbers as the king's offers.
+  var HEIRLOOMS = [
+    { id: 'seeds',    icon: '🌱', name: 'Grandmother\'s Seeds',  text: 'Your fields grow rice ×3.',           mods: { grain: 3 } },
+    { id: 'chessset', icon: '♞', name: 'The Winning Chess Set', text: 'Every bow is worth ×3 favor.',         mods: { bow: 3 } },
+    { id: 'letter',   icon: '✉️', name: 'The Old King\'s Letter', text: 'Squares need 25% less favor.',       mods: { favorCost: 0.75 } },
+    { id: 'map',      icon: '🗺️', name: 'Map of the Canals',     text: 'The royal harvest ×3.',               mods: { harvest: 3 } },
+    { id: 'robe',     icon: '🥻', name: 'The Courtier\'s Robe',  text: 'Courtiers cost 25% less.',            mods: { courtCost: 0.75 } },
+    { id: 'purse',    icon: '👛', name: 'The Family Purse',      text: 'Each run starts with 5,000 grains.', mods: {}, startGrain: 5000 }
+  ];
+
+  // Each new dynasty faces a new king with his own rules.
+  var KINGS = [
+    { id: 'laughing', icon: '🤴', name: 'The Laughing King', text: 'The classic bargain. No surprises.', mods: {} },
+    { id: 'miser',    icon: '🤑', name: 'The Miser King',    text: 'His granary starts almost empty, but Kingdom works cost half.', mods: { workCost: 0.5 }, granary: 1e5 },
+    { id: 'vain',     icon: '🪞', name: 'The Vain King',     text: 'Bows are worth ×5 favor, but courtiers earn half as much.', mods: { bow: 5, favor: 0.5 } },
+    { id: 'scholar',  icon: '🧮', name: 'The Scholar King',  text: 'He does the sums: squares need ×2 favor, but each square impresses him twice as much.', mods: { favorCost: 2, awe: 2 } },
+    { id: 'boy',      icon: '👦', name: 'The Boy King',      text: 'Easy to please: squares need half the favor, but his harvest is a quarter as big.', mods: { favorCost: 0.5, harvest: 0.25 } }
   ];
 
   var COST_GROWTH = 1.15;
@@ -47,7 +121,17 @@
   var START_GRANARY = 1e7;
   var START_HARVEST = 5e3;
 
-  function newState(legacy) {
+  function findIn(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function baseMods() {
+    return { favor: 1, grain: 1, harvest: 1, favorCost: 1, bow: 1, awe: 1, workCost: 1, courtCost: 1 };
+  }
+
+  // legacy = dynasties founded so far; heirlooms = ids kept; king = id.
+  function newState(legacy, heirlooms, king) {
     var s = {
       version: SAVE_VERSION,
       grain: 0,
@@ -62,8 +146,21 @@
       log: [],
       startedAt: Date.now(),
       lastTick: Date.now(),
-      finished: false
+      finished: false,
+      mercy: false,
+      mods: baseMods(),
+      heirlooms: (heirlooms || []).slice(),
+      king: king || 'laughing',
+      offer: null,
+      offersSeen: {}
     };
+    var k = findIn(KINGS, s.king) || KINGS[0];
+    var sources = [k].concat(s.heirlooms.map(function (id) { return findIn(HEIRLOOMS, id); }).filter(Boolean));
+    sources.forEach(function (src) {
+      Object.keys(src.mods).forEach(function (m) { s.mods[m] *= src.mods[m]; });
+      if (src.startGrain) s.grain += src.startGrain;
+    });
+    if (k.granary) s.granary = k.granary;
     COURTIERS.concat(FIELDS, WORKS).forEach(function (it) { s.owned[it.id] = 0; });
     return s;
   }
@@ -72,52 +169,62 @@
 
   function legacyMult(s) { return Math.pow(2, s.legacy); }
 
-  // The king is more impressed the further the bargain goes.
-  function aweMult(s) { return 1 + 0.08 * s.claimed; }
+  // The king is more impressed the further the bargain goes. In the last row
+  // the whole world is watching, so every square adds a lot more awe.
+  function aweMult(s) {
+    return (1 + 0.08 * s.mods.awe * s.claimed) * Math.pow(1.3, Math.max(0, s.claimed - 56));
+  }
 
   function favorPerSecond(s) {
     var base = 0;
     COURTIERS.forEach(function (c) { base += c.rate * s.owned[c.id]; });
-    return base * legacyMult(s) * aweMult(s);
+    return base * legacyMult(s) * aweMult(s) * s.mods.favor;
   }
 
   function favorPerBow(s) {
     // A bow is always worth a couple of seconds of court work, so clicking stays useful.
-    return Math.max(1, 0.15 * favorPerSecond(s));
+    return Math.max(1, 0.15 * favorPerSecond(s)) * s.mods.bow;
   }
 
   function grainPerSecond(s) {
     var base = 0;
     FIELDS.forEach(function (f) { base += f.rate * s.owned[f.id]; });
-    return base * legacyMult(s);
+    return base * legacyMult(s) * s.mods.grain;
   }
 
   function harvestPerSecond(s) {
     var h = START_HARVEST;
     WORKS.forEach(function (w) { h *= Math.pow(w.mult, s.owned[w.id]); });
-    return h;
+    return h * s.mods.harvest;
   }
 
-  function itemCost(item, owned) {
+  // Pass the state to include discounts from kings and heirlooms.
+  function itemCost(item, owned, s) {
     var g = item.growth || COST_GROWTH;
-    return Math.ceil(item.cost * Math.pow(g, owned));
+    var mult = 1;
+    if (s && item.mult) mult = s.mods.workCost;
+    else if (s && findIn(COURTIERS, item.id)) mult = s.mods.courtCost;
+    return Math.ceil(item.cost * mult * Math.pow(g, owned));
   }
 
   // Grains on square n (1..64).
   function grainsOnSquare(n) { return Math.pow(2, n - 1); }
 
   // Favor the king needs before he will fill square n.
-  function favorForSquare(n) {
+  // Pass the state to include the king's offers that raise or lower the price.
+  function favorForSquare(n, s) {
     if (n <= 1) return 0;
-    return Math.ceil(10 * Math.pow(1.62, n - 2));
+    var mult = s ? s.mods.favorCost : 1;
+    return Math.ceil(10 * Math.pow(1.65, n - 2) * mult);
   }
 
   function nextSquare(s) { return s.claimed + 1; }
 
   function canClaim(s) {
-    if (s.claimed >= SQUARES) return { ok: false, why: 'done' };
+    if (s.claimed >= SQUARES || s.finished) return { ok: false, why: 'done' };
+    if (s.offer) return { ok: false, why: 'offer' };
     var n = nextSquare(s);
-    if (s.favor < favorForSquare(n)) return { ok: false, why: 'favor' };
+    if (s.favor < favorForSquare(n, s)) return { ok: false, why: 'favor' };
     if (s.granary < grainsOnSquare(n)) return { ok: false, why: 'granary' };
     return { ok: true };
   }
@@ -136,13 +243,49 @@
     if (!c.ok) return c;
     var n = nextSquare(s);
     var grains = grainsOnSquare(n);
-    s.favor -= favorForSquare(n);
+    s.favor -= favorForSquare(n, s);
     s.granary -= grains;
     s.grain += grains;
     s.totalGrainEarned += grains;
     s.claimed = n;
     if (n === SQUARES) s.finished = true;
+    var o = offerFor(n);
+    if (o && !s.offersSeen[o.id] && !s.finished) s.offer = o.id;
     return { ok: true, square: n, grains: grains };
+  }
+
+  // ----- the king's offers -----
+
+  function offerFor(square) {
+    for (var i = 0; i < OFFERS.length; i++) if (OFFERS[i].square === square) return OFFERS[i];
+    return null;
+  }
+
+  function findOffer(id) {
+    for (var i = 0; i < OFFERS.length; i++) if (OFFERS[i].id === id) return OFFERS[i];
+    return null;
+  }
+
+  // Answers the open offer with choice 0 or 1. rng is for tests (default Math.random).
+  // Returns { ok, offer, choice, won } where won is set for the rematch.
+  function answerOffer(s, index, rng) {
+    var o = findOffer(s.offer);
+    if (!o || !o.choices[index]) return { ok: false };
+    var fx = o.choices[index].fx;
+    var res = { ok: true, offer: o, choice: o.choices[index] };
+    ['favor', 'grain', 'harvest', 'favorCost'].forEach(function (k) {
+      if (fx[k]) s.mods[k] *= fx[k];
+    });
+    if (fx.giveGrain) { s.grain += fx.giveGrain; s.totalGrainEarned += fx.giveGrain; }
+    if (fx.gamble) {
+      res.won = (rng || Math.random)() < 0.5;
+      if (res.won) s.mods.favor *= 3;
+      else { s.favor = 0; s.grain /= 2; }
+    }
+    if (fx.endNow) { s.finished = true; s.mercy = true; }
+    s.offersSeen[o.id] = index;
+    s.offer = null;
+    return res;
   }
 
   function findItem(id) {
@@ -154,7 +297,7 @@
   function buy(s, id) {
     var item = findItem(id);
     if (!item) return false;
-    var cost = itemCost(item, s.owned[id]);
+    var cost = itemCost(item, s.owned[id], s);
     if (s.grain < cost) return false;
     s.grain -= cost;
     s.owned[id] += 1;
@@ -196,9 +339,21 @@
 
   // ----- prestige -----
 
-  function startDynasty(s) {
-    var next = newState(s.legacy + 1);
-    return next;
+  // heirloom: id of the new heirloom to keep; king: id of the next king.
+  function startDynasty(s, heirloom, king) {
+    var kept = (s.heirlooms || []).slice();
+    if (heirloom && findIn(HEIRLOOMS, heirloom) && kept.indexOf(heirloom) < 0) kept.push(heirloom);
+    return newState(s.legacy + 1, kept, king && findIn(KINGS, king) ? king : 'laughing');
+  }
+
+  // Heirlooms not yet in the family.
+  function heirloomChoices(s) {
+    return HEIRLOOMS.filter(function (h) { return (s.heirlooms || []).indexOf(h.id) < 0; });
+  }
+
+  // The next king is never the same as the current one.
+  function kingChoices(s) {
+    return KINGS.filter(function (k) { return k.id !== s.king; });
   }
 
   // ----- saving -----
@@ -211,9 +366,9 @@
   function deserialize(text) {
     var data = JSON.parse(text);
     if (!data || data.version !== SAVE_VERSION) return null;
-    var s = newState(data.legacy);
+    var s = newState(data.legacy, data.heirlooms, data.king);
     Object.keys(s).forEach(function (k) {
-      if (k === 'owned' || k === 'flags') return;
+      if (k === 'owned' || k === 'flags' || k === 'mods' || k === 'heirlooms' || k === 'king') return;
       if (data[k] !== undefined) s[k] = data[k];
     });
     if (data.flags) {
@@ -221,6 +376,9 @@
       s.flags.autoClaim = !!data.flags.autoClaim;
       s.flags.seen = data.flags.seen || {};
     }
+    if (data.mods) Object.keys(s.mods).forEach(function (k) {
+      if (typeof data.mods[k] === 'number') s.mods[k] = data.mods[k];
+    });
     Object.keys(s.owned).forEach(function (id) {
       if (data.owned && typeof data.owned[id] === 'number') s.owned[id] = data.owned[id];
     });
@@ -246,6 +404,15 @@
     COURTIERS: COURTIERS,
     FIELDS: FIELDS,
     WORKS: WORKS,
+    OFFERS: OFFERS,
+    HEIRLOOMS: HEIRLOOMS,
+    KINGS: KINGS,
+    findKing: function (id) { return findIn(KINGS, id); },
+    findHeirloom: function (id) { return findIn(HEIRLOOMS, id); },
+    heirloomChoices: heirloomChoices,
+    kingChoices: kingChoices,
+    findOffer: findOffer,
+    answerOffer: answerOffer,
     newState: newState,
     favorPerSecond: favorPerSecond,
     favorPerBow: favorPerBow,
