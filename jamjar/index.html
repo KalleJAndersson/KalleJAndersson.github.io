@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#f6d9b8">
+  <title>Jam Jar Jumble</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- in-game top bar -->
+    <header id="hud" class="hidden">
+      <div class="row1">
+        <div class="pill" id="hJar">Jar 1</div>
+        <div class="pill" id="hHearts" title="Jars that may still fall short"></div>
+        <div class="pill coin" id="hCoins">0</div>
+        <button id="muteBtn" class="icon" title="Sound">♪</button>
+      </div>
+      <div id="lidBar"><div id="lidFill"></div><div id="lidText">Lid closes in 60s</div></div>
+      <div id="goalLine"></div>
+    </header>
+
+    <canvas id="view"></canvas>
+
+    <!-- in-game bottom bar -->
+    <footer id="tools" class="hidden">
+      <button class="tool" id="tMasher" data-tool="masher"><span class="ic">🥄</span><span class="nm">Mash</span><b>1</b></button>
+      <button class="tool" id="tSpoon" data-tool="spoon"><span class="ic">↩</span><span class="nm">Spoon</span><b>1</b></button>
+      <button class="tool" id="tFresh" data-tool="fresh"><span class="ic">🧺</span><span class="nm">Fresh</span><b>1</b></button>
+      <button id="sealBtn">Seal lid</button>
+    </footer>
+
+    <!-- title -->
+    <section id="title" class="screen">
+      <div class="card big">
+        <h1>Jam Jar <em>Jumble</em></h1>
+        <p class="tag">Pack the fruit. Close the lid. Make jam.</p>
+        <ul class="how">
+          <li><b>Drag</b> a fruit from the basket into the jar. It drops straight down.</li>
+          <li><b>Tap</b> a fruit in the basket to turn it.</li>
+          <li>Gaps under fruit become air bubbles. A fuller jar makes sweeter jam.</li>
+          <li>Fill each jar to the line before the lid closes. Ten jars win the County Fair.</li>
+        </ul>
+        <button id="startBtn" class="big">Start cooking</button>
+        <p id="bestLine" class="small"></p>
+      </div>
+    </section>
+
+    <!-- result + stall -->
+    <section id="shop" class="screen hidden">
+      <div class="card">
+        <div id="result"></div>
+        <div id="wonBanner" class="hidden">Blue ribbon! You won the County Fair. Every jar from here is endless.</div>
+        <h3>The farm stall <span class="coinTag">Coins <b id="sCoins">0</b></span></h3>
+        <div id="offers"></div>
+        <div id="owned"></div>
+        <div class="btnrow">
+          <button id="rerollBtn">New stock (1)</button>
+          <button id="nextBtn" class="big">Next jar</button>
+        </div>
+        <p id="nextInfo" class="small"></p>
+      </div>
+    </section>
+
+    <!-- game over -->
+    <section id="over" class="screen hidden">
+      <div class="card big">
+        <h2>The fair is over</h2>
+        <div id="result2"></div>
+        <p id="overText"></p>
+        <button id="againBtn" class="big">Cook again</button>
+      </div>
+    </section>
+
+    <div id="toast" class="hidden"></div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
