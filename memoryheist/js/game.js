@@ -31,7 +31,11 @@
   // ------------------------------------------------------------ layout
 
   function fit() {
-    var st = $('stage'), sc = Math.min(window.innerWidth / W, window.innerHeight / H);
+    // on a phone held sideways the stage gets wider than the 960 px vault, so the arrow pad
+    // and buttons sit beside it instead of on top of it (see phone.js and style.css)
+    var SW = window.PHONE ? PHONE.wideWidth(W, H) : W;
+    var st = $('stage'), sc = Math.min(window.innerWidth / SW, window.innerHeight / H);
+    st.style.width = SW + 'px';
     st.style.transform = 'translate(-50%, -50%) scale(' + sc + ')';
     st.style.transformOrigin = '50% 50%';
   }

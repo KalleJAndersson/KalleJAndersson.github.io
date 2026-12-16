@@ -3,7 +3,7 @@ html, body { margin: 0; height: 100%; background: #1d1a16; overflow: hidden; tou
 body { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: #3b2f22; user-select: none; -webkit-user-select: none; }
 
 #stage { position: fixed; left: 50%; top: 50%; width: 960px; height: 600px; transform-origin: 50% 50%; overflow: hidden; border-radius: 6px; }
-#view { position: absolute; left: 0; top: 0; width: 960px; height: 600px; cursor: none; }
+#view { position: absolute; left: calc(50% - 480px); top: 0; width: 960px; height: 600px; cursor: none; }
 
 .hidden { display: none !important; }
 
@@ -98,3 +98,39 @@ button.icon.off { opacity: .5; text-decoration: line-through; }
 .bk span { font-size: 13px; color: #e3a21a; }
 .bk.unknown b { color: #9b8a70; }
 #bookDetail { font-size: 14px; line-height: 1.4; background: #f3e6c9; border-radius: 10px; padding: 8px 14px; width: 100%; }
+
+/* ---------- phone (html.phone is set by js/phone.js) ----------
+   On a phone held sideways the 960x600 stage is shown at roughly half size, so text and
+   buttons are made bigger here. The desktop layout is unchanged. */
+.phone #stage { border-radius: 0; }
+.phone #title .how { display: none; }
+.phone #title h1 { font-size: 96px; }
+.phone #title .tag { font-size: 26px; }
+.phone .screen .row button, .phone .screen .col button, .phone #foundBtn { zoom: 1.4; }
+.phone #map h2 { font-size: 40px; }
+.phone #places { grid-template-columns: repeat(4, 220px); }
+.phone .place-card p { display: none; }
+.phone .place-card canvas { width: 200px; height: 125px; }
+.phone .place-card b { font-size: 24px; }
+.phone .place-card .prog { font-size: 19px; }
+.phone .bar { zoom: 1.45; }
+.phone .place { min-width: 0; }
+.phone #meterText { min-width: 0; }
+.phone #leds i { width: 10px; }
+.phone .hint { max-width: 360px; }
+.phone #digTitle { font-size: 30px; left: calc(50% - 450px); top: 12px; }
+.phone #toolPanel { zoom: 1.4; width: 190px; top: 8px; bottom: 8px; right: 8px; padding: 8px; gap: 6px; }
+.phone .tool small, .phone .tool kbd { display: none; }
+.phone .tool b { font-size: 18px; }
+.phone #digTip { font-size: 12px; }
+.phone #toast { zoom: 1.5; top: 60px; }
+.phone #found .paper { zoom: 1.5; width: 520px; padding: 10px 18px; gap: 4px; }
+.phone #foundArt { width: 220px; height: 151px; }
+.phone #found h2 { font-size: 24px; }
+.phone #foundFact { font-size: 14px; }
+.phone #book .paper { width: 940px; max-height: 590px; padding: 10px 14px; overflow-y: auto; }
+.phone #book h2 { font-size: 34px; }
+.phone .bk b { font-size: 18px; }
+.phone .bk span { font-size: 18px; }
+.phone .bk-head { font-size: 18px; }
+.phone #book button { zoom: 1.4; }

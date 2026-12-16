@@ -31,6 +31,11 @@
       tipRaft: 'Survivors! Hold the light on them so the lifeboat can find them.',
       tipFocus: 'Hold the mouse button (or Space) to focus: a narrow, longer beam that burns oil fast.',
       tipHorn: 'Right-click or F sounds the foghorn: every nearby ship steadies, even in fog.',
+      // touch screens (used instead of the keys above on a phone, see t())
+      notesFirstTouch: 'Drag your finger on the sea to turn the lens. Ships in the beam see the rocks near them and steer around them.',
+      tipAimTouch: 'Drag your finger on the sea to turn the lens. A lit ship\'s lookout spots the rocks around it.',
+      tipFocusTouch: 'Tap Focus for a narrow, longer beam that burns oil fast. Tap it again to widen the beam.',
+      tipHornTouch: 'Tap Foghorn: every nearby ship steadies, even in fog.',
       tipEmpty: 'The oil is gone. The lamp only glows dimly now. A bigger tank helps next night.',
       home: 'Home! +{c}', rescued: 'Rescued +2', lost: '?', paid: 'coins'
     },
@@ -58,6 +63,10 @@
       tipRaft: 'Överlevande! Håll ljuset på dem så att livbåten hittar dem.',
       tipFocus: 'Håll in musknappen (eller mellanslag) för att fokusera: en smal, längre stråle som drar mycket olja.',
       tipHorn: 'Högerklick eller F blåser i mistluren: alla skepp i närheten lugnar sig, även i dimma.',
+      notesFirstTouch: 'Dra med fingret över havet för att vrida linsen. Skepp i strålen ser skären nära dem och styr runt.',
+      tipAimTouch: 'Dra med fingret över havet för att vrida linsen. Utkiken på ett upplyst skepp ser skären runt det.',
+      tipFocusTouch: 'Tryck på Fokus för en smal, längre stråle som drar mycket olja. Tryck igen för bred stråle.',
+      tipHornTouch: 'Tryck på Mistlur: alla skepp i närheten lugnar sig, även i dimma.',
       tipEmpty: 'Oljan är slut. Lampan lyser bara svagt nu. En större tank hjälper nästa natt.',
       home: 'Hemma! +{c}', rescued: 'Räddade +2', lost: '?', paid: 'mynt'
     }
@@ -68,6 +77,8 @@
   function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
   function t(k, vars) {
     var s = STR[save.lang][k];
+    var touch = (window.PHONE && PHONE.is) || document.body.classList.contains('touch');
+    if (touch && STR[save.lang][k + 'Touch']) s = STR[save.lang][k + 'Touch'];
     if (vars) for (var v in vars) s = s.split('{' + v + '}').join(vars[v]);
     return s;
   }
@@ -78,7 +89,10 @@
   var dark = document.createElement('canvas'); dark.width = W; dark.height = H;
   var dctx = dark.getContext('2d');
   function fit() {
-    var s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    // on a phone held sideways the stage gets wider than the 960 px sound (see phone.js)
+    var SW = window.PHONE ? PHONE.wideWidth(W, H) : W;
+    stage.style.width = SW + 'px';
+    var s = Math.min(window.innerWidth / SW, window.innerHeight / H);
     stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
   }
   window.addEventListener('resize', fit); fit();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-phone="landscape">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
@@ -41,8 +41,8 @@
       <h1>Cotton Candy <em>Toss</em></h1>
       <p class="tag">Pluck it. Fit it. Toss it.</p>
       <ul class="how">
-        <li><b>Click</b> the fluff to pluck bits off. Hold and drag to pluck faster.</li>
-        <li><b>Drag the stick</b> in the middle to move the candy. <b>Scroll</b> or <b>Q / E</b> to turn it.</li>
+        <li><b class="desk">Click</b><b class="tap">Tap</b> the fluff to pluck bits off. Hold and drag to pluck faster.</li>
+        <li><b>Drag the stick</b> in the middle to move the candy. <span class="desk"><b>Scroll</b> or <b>Q / E</b></span><span class="tap">The <b>⟲ ⟳</b> buttons</span> to turn it.</li>
         <li>Squeeze it through the bin hole. Every throw gets a new hole shape.</li>
         <li>Fluff that goes in scores. The snugger the fit, the bigger the multiplier. Bits that stick out too far mean <b>SPLAT</b>.</li>
         <li>The candy melts while you think. Reach the quota in 3 throws, then spend your coins at the stall.</li>
@@ -74,6 +74,7 @@
     </div>
   </div>
 
+  <script src="js/phone.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/game.js"></script>

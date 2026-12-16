@@ -71,7 +71,7 @@
       "description": "Ship of Theseus voyage game: keep your ship sailing by replacing it plank by plank. Is it still the same ship?",
       "status": "Playable",
       "priority": "",
-      "mobile": "no",
+      "mobile": "yes",
       "categories": [
         "Strategy",
         "Simulation"
@@ -124,7 +124,7 @@
       "description": "Pluck cotton candy to fit through a changing bin hole. Fewer points the more you remove, perk shop between rounds.",
       "status": "Playable",
       "priority": "",
-      "mobile": "no",
+      "mobile": "yes",
       "categories": [
         "Skill / action"
       ],
@@ -141,7 +141,7 @@
       "description": "Memorise a maze from above, then run it in first person from memory. Wrong move? Monster. 10 themed levels plus endless.",
       "status": "Playable",
       "priority": "",
-      "mobile": "no",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Skill / action"
@@ -212,7 +212,7 @@
       "description": "Cozy fossil hunt: follow the detector, then dig carefully with spade, scraper and brush to fill your collector's book.",
       "status": "Playable",
       "priority": "",
-      "mobile": "no",
+      "mobile": "yes",
       "categories": [
         "Cozy",
         "Puzzle"
@@ -248,7 +248,7 @@
       "description": "See the vault with the lights on for 3 seconds (guards, timed lasers, sweeping cameras, which pedestal holds the real loot), then sneak through it in the dark from memory. 8 vaults.",
       "status": "Playable",
       "priority": "",
-      "mobile": "no",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Skill / action"
@@ -301,7 +301,7 @@
       "description": "Power grid balancing puzzle: place solar, wind and batteries against a weather and demand forecast so the town never blacks out and the power line never overloads. 10 levels, stars for building cheap.",
       "status": "Playable",
       "priority": "",
-      "mobile": "no",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Strategy"
@@ -319,7 +319,7 @@
       "description": "Cozy but tense lighthouse keeper game: aim the beam through the storm so ships find their bearings and spot the rocks, sound the foghorn, and light up survivors for the lifeboat.",
       "status": "Playable",
       "priority": "",
-      "mobile": "no",
+      "mobile": "yes",
       "categories": [
         "Cozy",
         "Skill / action"
@@ -337,7 +337,7 @@
       "description": "Recycling sorter puzzle: drag trash from a conveyor belt into the right bin while the city's rules get stricter every shift (greasy paper, rinsing, deposit, take-apart, clear vs coloured glass).",
       "status": "Playable",
       "priority": "",
-      "mobile": "no",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Skill / action"
@@ -390,7 +390,7 @@
       "description": "Cozy sandcastle vs. tide: dig moats, pile and pat walls and stamp bucket towers at low tide, then shore them up as the tide rises to sunset. Synthesized surf and seagulls, a postcard scrapbook and shell jar; each day the tide comes in a little higher.",
       "status": "Playable",
       "priority": "",
-      "mobile": "no",
+      "mobile": "yes",
       "categories": [
         "Cozy",
         "Simulation"

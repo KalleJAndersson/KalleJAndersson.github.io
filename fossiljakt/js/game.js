@@ -58,7 +58,10 @@
   var scale = 1, pxr = 1;
 
   function resize() {
-    scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+    // on a phone held sideways the stage gets wider than the 960 px playfield (see phone.js)
+    var SW = window.PHONE ? PHONE.wideWidth(W, H) : W;
+    stage.style.width = SW + 'px';
+    scale = Math.min(window.innerWidth / SW, window.innerHeight / H);
     stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
     pxr = Math.min(2.5, Math.max(1, (window.devicePixelRatio || 1) * scale));
     canvas.width = Math.round(W * pxr); canvas.height = Math.round(H * pxr);
