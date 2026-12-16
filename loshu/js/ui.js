@@ -1,0 +1,781 @@
+/*
+ * The River Turtle: page and input code.
+ */
+(function () {
+  'use strict';
+
+  var R = window.LoShuRules;
+  var LEVELS = window.LoShuLevels;
+  var STORY = window.LoShuStory;
+  var Store = window.LoShuStorage;
+  var A = window.LoShuAudio;
+
+  var state, scene;
+  var tab = 'shells';
+  var play = null;   // { puzzle, board, kind: 'level' | 'daily' | 'wander', id, okLines }
+  var pick = null;   // { from: 'tray', v } or { from: 'cell', c }
+  var lastFrame = 0, lastSave = 0, lastUi = 0, bubbleTimer = 0;
+  var dailyCache = {};
+
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function now() { return Date.now(); }
+  function todayKey() { return R.dayKey(new Date()); }
+  function fmt(n) { return Math.floor(n).toLocaleString('en-US'); }
+  function pickOne(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function buzz(ms) { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* ignore */ } }
+  function duration(ms) {
+    var m = Math.ceil(ms / 60000);
+    if (m < 60) return m + ' min';
+    var h = Math.floor(m / 60); return h + ' h ' + (m % 60) + ' min';
+  }
+
+  // ---------- saving ----------
+
+  function save() {
+    if (play && play.kind !== 'wander') state.boards[play.id] = snapshot(play.board);
+    state.lastSeen = now();
+    Store.save(JSON.stringify(state));
+    lastSave = now();
+  }
+  function snapshot(b) { return { cells: b.cells, moves: b.moves, hints: b.hints, hinted: b.hinted }; }
+
+  // ---------- small UI bits ----------
+
+  function toast(text) {
+    var t = el('div', 'toast', text);
+    $('toasts').appendChild(t);
+    setTimeout(function () { t.remove(); }, 2600);
+  }
+
+  function say(text, ms) {
+    var b = $('bubble');
+    b.textContent = text; b.classList.remove('hidden');
+    b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function () { b.classList.add('hidden'); }, ms || 4200);
+  }
+
+  function modal(title, bodyHtml, buttons) {
+    $('modal-title').textContent = title;
+    $('modal-body').innerHTML = bodyHtml;
+    var box = $('modal-buttons'); box.innerHTML = '';
+    (buttons || [{ text: 'OK' }]).forEach(function (b) {
+      var btn = el('button', b.main === false ? 'soft' : 'main', b.text);
+      btn.onclick = function () { A.tap(); closeModal(); if (b.fn) b.fn(); };
+      box.appendChild(btn);
+    });
+    $('modal').classList.remove('hidden');
+  }
+  function closeModal() { $('modal').classList.add('hidden'); }
+
+  // ---------- progress helpers ----------
+
+  function solvedIn(ch) { return LEVELS.filter(function (l) { return l.ch === ch && state.stars[l.id]; }).length; }
+  function chapterOpen(ch) { return ch === 0 || solvedIn(ch - 1) >= 6; }
+  function levelOpen(i) {
+    var l = LEVELS[i];
+    if (!chapterOpen(l.ch)) return false;
+    var inCh = LEVELS.filter(function (x) { return x.ch === l.ch; });
+    var k = inCh.indexOf(l);
+    return k <= solvedIn(l.ch) + 1; // you may skip one that is giving you trouble
+  }
+  function nextLevelIndex() {
+    for (var i = 0; i < LEVELS.length; i++) if (!state.stars[LEVELS[i].id] && levelOpen(i)) return i;
+    return -1;
+  }
+  function buildableCount() { return R.PLACES.filter(function (p) { return R.canBuild(state, p); }).length; }
+
+  // ---------- header, scene, basket ----------
+
+  function renderTop() {
+    $('v-tea').textContent = fmt(state.tea);
+    $('v-lotus').textContent = fmt(R.lotusEarned(state));
+    $('v-streak').textContent = R.liveStreak(state, todayKey());
+    var cap = R.basketCap(state), b = state.basket;
+    $('v-basket').textContent = fmt(b);
+    $('v-rate').textContent = 'Pickers fill ' + R.teaPerHour(state) + ' an hour · holds ' + fmt(cap);
+    var basket = $('btn-basket');
+    basket.classList.toggle('full', b >= cap * 0.5);
+    basket.classList.toggle('empty', b < 1);
+    var fl = R.floodLevel(state, LEVELS.length);
+    $('flood-label').textContent = fl > 0 ? 'Flood ' + Math.round(fl * 100) + '%' : 'The river is calm';
+    $('dot-village').classList.toggle('hidden', !buildableCount());
+    $('dot-daily').classList.toggle('hidden', !!state.daily[todayKey()]);
+    scene.flood = fl;
+    scene.built = state.built;
+    scene.turtleReady = R.turtleReady(state, now());
+  }
+
+  function collectBasket() {
+    A.init();
+    var got = R.collect(state);
+    if (got < 1) { say('The basket is empty. The pickers are still out on the hill.'); return; }
+    A.tea(); buzz(10);
+    toast('+' + got + ' 🍵 tea');
+    save(); renderTop(); renderTab();
+  }
+
+  function tapScene(e) {
+    A.init();
+    if (scene.hit(e.clientX, e.clientY) !== 'turtle') return;
+    A.turtle();
+    if (R.petTurtle(state, now())) {
+      say(pickOne(STORY.TURTLE_GIFT), 4800);
+      toast('+1 ✦ turtle hint (' + state.hintTokens + ' held)');
+      buzz([10, 40, 10]);
+      save(); renderTop();
+    } else {
+      var wait = R.TURTLE_GIFT_MS - (now() - state.lastTurtle);
+      var extra = state.hintTokens >= R.MAX_TOKENS ? '' : ' (next gift in ' + duration(wait) + ')';
+      say('"' + pickOne(STORY.TURTLE) + '"' + extra, 5200);
+    }
+  }
+
+  // ---------- tabs ----------
+
+  function setTab(t) {
+    tab = t;
+    document.querySelectorAll('.nav').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === t); });
+    ['shells', 'village', 'daily', 'legend'].forEach(function (k) { $('tab-' + k).classList.toggle('hidden', k !== t); });
+    renderTab();
+  }
+
+  function renderTab() {
+    if (tab === 'shells') renderShells();
+    else if (tab === 'village') renderVillage();
+    else if (tab === 'daily') renderDaily();
+    else renderLegend();
+  }
+
+  function renderShells() {
+    var page = $('tab-shells'); page.innerHTML = '';
+    var next = nextLevelIndex();
+    R.CHAPTERS.forEach(function (ch, ci) {
+      var open = chapterOpen(ci);
+      var card = el('div', 'card' + (open ? '' : ' locked'));
+      var stars = LEVELS.filter(function (l) { return l.ch === ci; }).reduce(function (s, l) { return s + (state.stars[l.id] || 0); }, 0);
+      card.appendChild(el('div', 'chapter-head', '<h3>' + ch.name + '</h3><span class="count">★ ' + stars + ' / 24</span>'));
+      card.appendChild(el('p', 'sub', open ? ch.place : 'Solve 6 shells of the chapter before to open it.'));
+      var grid = el('div', 'shells');
+      LEVELS.forEach(function (l, i) {
+        if (l.ch !== ci) return;
+        var s = state.stars[l.id] || 0, can = levelOpen(i);
+        var b = el('button', 'shell-btn' + (s ? ' solved' : '') + (can ? '' : ' locked') + (i === next ? ' next' : ''),
+          (can ? l.id.split('-')[1] : '🔒') + '<span class="st">' + (s ? '★★★'.slice(0, s) + '☆☆☆'.slice(s) : '') + '</span>');
+        b.setAttribute('aria-label', ch.name + ' shell ' + l.id.split('-')[1] + (s ? ', ' + s + ' stars' : ''));
+        b.disabled = !can;
+        b.onclick = function () { A.init(); A.tap(); openLevel(i); };
+        grid.appendChild(b);
+      });
+      card.appendChild(grid);
+      page.appendChild(card);
+    });
+    var w = el('div', 'card');
+    w.appendChild(el('h3', null, 'Wandering shells'));
+    var wOpen = solvedIn(0) >= 6;
+    w.appendChild(el('p', 'sub', wOpen ? 'Endless new shells from the river, for tea. Pick a size.' : 'Solve 6 shells at the Flooded Bank first.'));
+    var row = el('div', 'wander');
+    [[3, 'Small shell'], [4, 'Big shell'], [5, 'Temple shell']].forEach(function (o, k) {
+      var b = el('button', 'soft', o[1]);
+      b.disabled = !wOpen || (k === 1 && !chapterOpen(2)) || (k === 2 && !chapterOpen(4));
+      b.onclick = function () { A.init(); openWander(k); };
+      row.appendChild(b);
+    });
+    w.appendChild(row);
+    page.appendChild(w);
+  }
+
+  function renderVillage() {
+    var page = $('tab-village'); page.innerHTML = '';
+    var lotus = R.lotusEarned(state);
+    var head = el('div', 'card');
+    head.innerHTML = '<h3>The valley</h3><p class="sub">Every star you earn grows a lotus 🪷. Lotuses open new places, tea pays for them, and every place sends more pickers to the tea hills.</p>' +
+      '<p>🪷 <b>' + lotus + '</b> lotus blossoms · 🍵 <b>' + fmt(state.tea) + '</b> tea · <b>' + R.teaPerHour(state) + '</b> tea an hour</p>';
+    page.appendChild(head);
+    R.PLACES.forEach(function (p) {
+      var built = !!state.built[p.id];
+      var card = el('div', 'card place' + (built ? ' built' : ''));
+      card.appendChild(el('div', 'pico', p.icon));
+      var body = el('div', 'pbody');
+      body.appendChild(el('h3', null, p.name));
+      body.appendChild(el('p', null, p.text));
+      if (built) body.appendChild(el('p', 'done', 'Restored ✓ · +' + p.perHour + ' 🍵 an hour'));
+      else body.appendChild(el('div', 'cost', (lotus >= p.lotus ? '🪷 ' + p.lotus + ' ✓' : '🪷 needs ' + p.lotus) + ' · 🍵 ' + p.tea + ' · +' + p.perHour + '/h'));
+      card.appendChild(body);
+      if (!built) {
+        var b = el('button', 'main', 'Restore');
+        b.disabled = !R.canBuild(state, p);
+        b.onclick = function () {
+          A.init();
+          if (R.build(state, p.id)) {
+            A.build(); buzz([10, 30, 10]);
+            say(p.name + ' is back. ' + p.text, 5000);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            save(); renderTop(); renderVillage();
+          }
+        };
+        card.appendChild(b);
+      }
+      page.appendChild(card);
+    });
+  }
+
+  function dailyFor(key) {
+    if (!dailyCache[key]) dailyCache[key] = R.dailyPuzzle(key);
+    return dailyCache[key];
+  }
+
+  function renderDaily() {
+    var page = $('tab-daily'); page.innerHTML = '';
+    var key = todayKey(), done = state.daily[key];
+    var card = el('div', 'card');
+    var spec = R.dailySpec(key);
+    var streak = R.liveStreak(state, key);
+    card.innerHTML = '<h3>Today\'s shell</h3><p class="sub">' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + spec.label + '</p>' +
+      '<p>The turtle brings one special shell every day, the same one for everybody. Solve it to keep your streak, and the lotus grows bigger every third day in a row.</p>' +
+      '<div style="text-align:center"><div class="big-num">🔥 ' + streak + '</div><div class="sub">day streak · best ' + (state.bestStreak || 0) + '</div></div>';
+    var row = el('div', 'modal-buttons');
+    if (done) {
+      var mid = new Date(); mid.setHours(24, 0, 0, 0);
+      row.appendChild(el('p', 'sub', 'Solved today with ' + '★★★'.slice(0, done) + '. A new shell in ' + duration(mid - Date.now()) + '.'));
+    } else {
+      var b = el('button', 'main', state.boards['daily-' + key] ? 'Keep going' : 'Open today\'s shell');
+      b.onclick = function () { A.init(); A.tap(); openDaily(); };
+      row.appendChild(b);
+    }
+    card.appendChild(row);
+    var strip = el('div', 'streak-strip');
+    for (var d = 6; d >= 0; d--) {
+      var k = R.dayKey(new Date(Date.now() - d * 86400000));
+      var day = el('div', 'day' + (state.daily[k] ? ' done' : '') + (d === 0 ? ' today' : ''),
+        '<i>' + (state.daily[k] ? '✓' : '') + '</i>' + new Date(Date.now() - d * 86400000).toLocaleDateString('en-GB', { weekday: 'short' }));
+      strip.appendChild(day);
+    }
+    card.appendChild(strip);
+    page.appendChild(card);
+  }
+
+  function renderLegend() {
+    var page = $('tab-legend'); page.innerHTML = '';
+    var c1 = el('div', 'card', '<h3>The legend of the Lo Shu</h3>' + STORY.LEGEND.map(function (p) { return '<p>' + p + '</p>'; }).join(''));
+    var c2 = el('div', 'card', '<h3>How to play</h3>' + STORY.HOW_TO.map(function (p) { return '<p>' + p + '</p>'; }).join('') +
+      '<p>Tap the turtle in the river now and then. Every four hours it has a small gift for you.</p>');
+    var c3 = el('div', 'card', '<h3>Settings</h3>');
+    [['sound', 'Sound'], ['music', 'Music']].forEach(function (o) {
+      var row = el('div', 'toggle-row', '<span>' + o[1] + '</span>');
+      var b = el('button', 'soft', state.settings[o[0]] ? 'On' : 'Off');
+      b.onclick = function () {
+        state.settings[o[0]] = !state.settings[o[0]];
+        applySettings(); save(); renderLegend();
+      };
+      row.appendChild(b); c3.appendChild(row);
+    });
+    var row = el('div', 'toggle-row', '<span>Start over</span>');
+    var reset = el('button', 'soft', 'Reset');
+    reset.onclick = function () {
+      modal('Start over?', '<p>All stars, tea, places and your streak will be gone.</p>', [
+        { text: 'Keep playing', main: false },
+        { text: 'Start over', fn: function () { Store.clear(); state = R.newState(now()); state.seenIntro = true; save(); renderAll(); } }
+      ]);
+    };
+    row.appendChild(reset); c3.appendChild(row);
+    page.appendChild(c1); page.appendChild(c2); page.appendChild(c3);
+  }
+
+  function applySettings() { A.setSound(state.settings.sound); A.setMusic(state.settings.music); }
+
+  function renderAll() { renderTop(); renderTab(); }
+
+  // ---------- opening puzzles ----------
+
+  function restoreBoard(puzzle, id) {
+    var b = R.newBoard(puzzle), s = state.boards[id];
+    if (s && s.cells && s.cells.length === b.cells.length) {
+      b.cells = s.cells.slice(); b.moves = s.moves || 0; b.hints = s.hints || 0; b.hinted = s.hinted || {};
+    }
+    return b;
+  }
+
+  function openLevel(i) {
+    var l = LEVELS[i];
+    var first = !state.seenChapters || !state.seenChapters[l.ch];
+    startPlay({ puzzle: l, kind: 'level', id: l.id, index: i, name: R.CHAPTERS[l.ch].name + ' · ' + l.id.split('-')[1] });
+    if (first) {
+      state.seenChapters = state.seenChapters || {};
+      state.seenChapters[l.ch] = true;
+      modal(R.CHAPTERS[l.ch].name, '<p>' + STORY.CHAPTER_INTRO[l.ch] + '</p>', [{ text: 'Let\'s begin' }]);
+      save();
+    }
+  }
+
+  function openDaily() {
+    var key = todayKey(), p = dailyFor(key);
+    startPlay({ puzzle: p, kind: 'daily', id: p.id, key: key, name: 'Today\'s shell' });
+  }
+
+  function openWander(size) {
+    var kinds = [
+      { n: 3, nums: R.range(1 + Math.floor(Math.random() * 5), 1 + Math.floor(Math.random() * 3), 9), clues: ['gt'], keep: 1 },
+      { n: 4, nums: R.range(1, 1, 16), clues: Math.random() < 0.5 ? ['parity'] : [], keep: 4, extra: 1 },
+      { n: 4, nums: R.range(Math.floor(Math.random() * 4), 1, 16), clues: ['gt', 'parity'], keep: 4, hideTarget: Math.random() < 0.5 }
+    ];
+    var spec = kinds[size];
+    spec.seed = Math.floor(Math.random() * 4294967296);
+    var p = R.makePuzzle(spec);
+    p.id = 'wander';
+    startPlay({ puzzle: p, kind: 'wander', id: 'wander', name: ['Small', 'Big', 'Temple'][size] + ' wandering shell' });
+  }
+
+  function startPlay(opts) {
+    play = opts;
+    play.board = opts.kind === 'wander' ? R.newBoard(opts.puzzle) : restoreBoard(opts.puzzle, opts.id);
+    play.done = R.isSolved(opts.puzzle, play.board);
+    play.okLines = R.lineStatus(opts.puzzle, play.board).map(function (s) { return s.ok; });
+    pick = null;
+    $('play').classList.remove('hidden');
+    $('play').scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    $('play-name').textContent = opts.name;
+    var p = opts.puzzle;
+    $('play-target').innerHTML = p.hideTarget ? 'Every line adds up to <b>?</b>' : 'Every line adds up to <b>' + R.magicSum(p) + '</b>';
+    var tip = tipFor(p, opts);
+    $('play-tip').textContent = tip || '';
+    $('play-tip').classList.toggle('hidden', !tip);
+    renderBoard();
+  }
+
+  function tipFor(p, opts) {
+    if (opts.kind === 'level' && opts.index === 0) return 'Tap a stone in the tray, then tap an empty cell. Or drag it there.';
+    if (opts.kind === 'level' && opts.index === 1) return 'Tip: five always sits in the middle of the small shell, and stones opposite each other across it add up to ten.';
+    if (p.hideTarget) return STORY.TIPS.hidden;
+    if (opts.kind === 'level') {
+      var inCh = LEVELS.filter(function (x) { return x.ch === p.ch; }).indexOf(p);
+      if (inCh > 1) return '';
+      if (p.ch === 1) return STORY.TIPS.gt;
+      if (p.ch === 2) return STORY.TIPS.four;
+      if (p.ch === 3) return STORY.TIPS.parity;
+      if (p.ch === 4) return STORY.TIPS.gt + ' ' + STORY.TIPS.parity;
+    }
+    return '';
+  }
+
+  function closePlay() {
+    save();
+    play = null; pick = null;
+    $('play').classList.add('hidden');
+    document.body.style.overflow = '';
+    renderAll();
+  }
+
+  // ---------- the board ----------
+
+  var geo = null;
+
+  /* Stone size in the tray, so all the stones fit in two rows. */
+  function trayStone() {
+    var n = play.puzzle.n;
+    return n === 3 ? { w: 52, h: 48, fs: 1.2 } : { w: 40, h: 38, fs: 0.98 };
+  }
+
+  function layout() {
+    var p = play.puzzle, n = p.n;
+    var avail = Math.min(window.innerWidth - 20, 480);
+    var ts = trayStone(), gapT = 6;
+    var perRow = Math.max(1, Math.floor((avail - 20 + gapT) / (ts.w + gapT)));
+    var trayH = Math.ceil(p.nums.length / perRow) * (ts.h + gapT) + 20;
+    var tip = $('play-tip');
+    var used = document.querySelector('.play-top').offsetHeight + (tip.classList.contains('hidden') ? 0 : tip.offsetHeight + 8) +
+      trayH + 14 + 52 + 14 + 10 + 22;
+    var maxH = window.innerHeight - used;
+    var S = Math.max(240, Math.min(avail, maxH / 0.98));
+    var gut = Math.round(S * 0.09), pad = Math.round(S * 0.025);
+    var cell = (S - 2 * gut - 2 * pad) / n;
+    geo = { n: n, S: S, gut: gut, pad: pad, cell: cell, H: gut + pad * 2 + cell * n + gut * 0.9, trayH: trayH };
+    return geo;
+  }
+  function cellPos(i) {
+    var r = Math.floor(i / geo.n), c = i % geo.n;
+    return { x: geo.gut + geo.pad + c * geo.cell, y: geo.pad + r * geo.cell };
+  }
+
+  function renderBoard() {
+    var p = play.puzzle, b = play.board, n = p.n;
+    layout();
+    var board = $('board');
+    board.innerHTML = '';
+    board.style.width = geo.S + 'px'; board.style.height = geo.H + 'px';
+    board.classList.toggle('solved', !!play.done);
+    var bg = el('div', 'shell-bg');
+    bg.style.left = geo.gut + 'px'; bg.style.top = '0px';
+    bg.style.width = (geo.cell * n + geo.pad * 2) + 'px'; bg.style.height = (geo.cell * n + geo.pad * 2) + 'px';
+    board.appendChild(bg);
+    var gap = geo.cell * 0.06, fs = Math.round(geo.cell * (n === 3 ? 0.36 : 0.34));
+    var broken = R.brokenClues(p, b);
+    for (var i = 0; i < n * n; i++) {
+      var pos = cellPos(i);
+      var given = R.isGiven(p, i), hinted = b.hinted[i];
+      var cEl = el('button', 'cell' + (given ? ' given' : '') + (hinted ? ' hinted' : ''));
+      cEl.dataset.cell = i;
+      cEl.style.left = (pos.x + gap) + 'px'; cEl.style.top = (pos.y + gap) + 'px';
+      cEl.style.width = cEl.style.height = (geo.cell - 2 * gap) + 'px';
+      if (pick && pick.from === 'cell' && pick.c === i) cEl.classList.add('picked');
+      if (pick && pick.from === 'tray' && b.cells[i] == null) cEl.classList.add('target');
+      var v = b.cells[i];
+      if (v != null) {
+        var st = el('div', 'stone', String(v));
+        st.style.fontSize = (String(v).length > 1 ? fs * 0.9 : fs) + 'px';
+        cEl.appendChild(st);
+        cEl.setAttribute('aria-label', 'Cell ' + (i + 1) + ': ' + v + (given ? ', placed by the turtle' : ''));
+      } else cEl.setAttribute('aria-label', 'Cell ' + (i + 1) + ': empty');
+      var par = p.parity && p.parity[i];
+      if (par) cEl.appendChild(el('i', 'pdot ' + par + (broken.parity[i] ? ' broken' : '')));
+      board.appendChild(cEl);
+    }
+    (p.gt || []).forEach(function (pair, k) {
+      var a = cellPos(pair[0]), c = cellPos(pair[1]);
+      var horiz = Math.abs(pair[0] - pair[1]) === 1;
+      var size = geo.cell * 0.28;
+      var rp = el('div', 'ripple' + (broken.gt[k] ? ' broken' : ''));
+      var cx = (a.x + c.x) / 2 + geo.cell / 2, cy = (a.y + c.y) / 2 + geo.cell / 2;
+      rp.style.left = (cx - size / 2) + 'px'; rp.style.top = (cy - size / 2) + 'px';
+      rp.style.width = rp.style.height = size + 'px';
+      // chevron points at the smaller stone
+      var dir = horiz ? (pair[1] > pair[0] ? 0 : 180) : (pair[1] > pair[0] ? 90 : 270);
+      rp.innerHTML = '<svg viewBox="-10 -10 20 20"><circle r="9.5" fill="rgba(40,70,90,0.75)"/><path d="M-3,-6 L4,0 L-3,6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="rotate(' + dir + ')"/></svg>';
+      board.appendChild(rp);
+    });
+    // line sums
+    var status = R.lineStatus(p, b), hide = p.hideTarget;
+    function sumEl(s, x, y, w, h, prefix) {
+      var e = el('div', 'sum' + (s.ok ? ' ok' : (s.over && s.full) ? ' over' : ''), (prefix ? '<span class="dg">' + prefix + '</span>' : '') + (s.sum || '·'));
+      e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = w + 'px'; e.style.height = h + 'px';
+      if (hide && s.full) { e.className = 'sum' + (allSame(status) ? ' ok' : ''); }
+      board.appendChild(e);
+    }
+    var shellR = geo.gut + geo.pad * 2 + geo.cell * n, shellB = geo.pad * 2 + geo.cell * n;
+    for (var r = 0; r < n; r++) sumEl(status[r], shellR, geo.pad + r * geo.cell, geo.gut, geo.cell);
+    for (var c2 = 0; c2 < n; c2++) sumEl(status[n + c2], geo.gut + geo.pad + c2 * geo.cell, shellB, geo.cell, geo.gut * 0.9);
+    sumEl(status[2 * n], shellR, shellB, geo.gut, geo.gut * 0.9, '↘');
+    sumEl(status[2 * n + 1], 0, shellB, geo.gut, geo.gut * 0.9, '↙');
+
+    renderTray();
+    var par = R.parMoves(p);
+    $('play-moves').innerHTML = b.moves + ' moves<br><span style="opacity:.75">' + (b.moves <= par ? '★ ≤ ' + par : 'par ' + par) + '</span>';
+    var tokens = state.hintTokens;
+    $('hint-label').textContent = tokens ? 'Hint · ' + tokens + ' ✦' : 'Hint · ' + R.HINT_TEA + ' 🍵';
+    $('btn-undo').disabled = !b.history.length || play.done;
+    $('btn-clear').disabled = play.done;
+    $('btn-hint').disabled = play.done;
+  }
+
+  function allSame(status) {
+    if (!status.every(function (s) { return s.full; })) return false;
+    return status.every(function (s) { return s.sum === status[0].sum; });
+  }
+
+  function renderTray() {
+    var tray = $('tray'); tray.innerHTML = '';
+    tray.style.minHeight = geo.trayH + 'px';
+    var ts = trayStone();
+    var left = R.trayOf(play.puzzle, play.board);
+    if (!left.length) {
+      tray.appendChild(el('div', 'empty-note', play.done ? 'The shell glows. The river is listening.' : 'All stones are placed. Do the lines add up?'));
+      return;
+    }
+    var fs = (left.some(function (v) { return v >= 10; }) ? ts.fs * 0.9 : ts.fs) + 'rem';
+    left.forEach(function (v) {
+      var s = el('button', 'stone' + (pick && pick.from === 'tray' && pick.v === v ? ' picked' : ''), String(v));
+      s.dataset.tray = v;
+      s.style.fontSize = fs; s.style.width = ts.w + 'px'; s.style.height = ts.h + 'px';
+      s.setAttribute('aria-label', 'Stone ' + v);
+      tray.appendChild(s);
+    });
+  }
+
+  function rankOf(v) { return play.puzzle.nums.slice().sort(function (a, b) { return a - b; }).indexOf(v); }
+
+  // ---------- input: tap and drag ----------
+
+  var drag = null;
+
+  function targetAt(x, y) {
+    var e = document.elementFromPoint(x, y);
+    while (e && e !== document.body) {
+      if (e.dataset && e.dataset.cell != null) return { cell: +e.dataset.cell };
+      if (e.id === 'tray') return { tray: true };
+      e = e.parentElement;
+    }
+    return null;
+  }
+
+  function onDown(e) {
+    if (!play || play.done) return;
+    var t = e.target.closest('[data-cell],[data-tray]');
+    if (!t) return;
+    A.init();
+    var src = t.dataset.tray != null ? { from: 'tray', v: +t.dataset.tray } : { from: 'cell', c: +t.dataset.cell };
+    if (src.from === 'cell' && play.board.cells[src.c] == null) src = { from: 'empty', c: src.c };
+    drag = { src: src, x: e.clientX, y: e.clientY, moved: false, ghost: null, id: e.pointerId };
+  }
+
+  function onMove(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && dx * dx + dy * dy > 64) {
+      var v = drag.src.from === 'tray' ? drag.src.v : drag.src.from === 'cell' ? play.board.cells[drag.src.c] : null;
+      var src = drag.src;
+      if (v == null || (src.from === 'cell' && (R.isGiven(play.puzzle, src.c) || play.board.hinted[src.c]))) { drag = null; return; }
+      drag.moved = true;
+      drag.ghost = el('div', 'stone ghost', String(v));
+      document.body.appendChild(drag.ghost);
+      pick = drag.src.from === 'tray' ? { from: 'tray', v: v } : { from: 'cell', c: src.c };
+      renderBoard();
+    }
+    if (drag.moved) {
+      drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+      e.preventDefault();
+    }
+  }
+
+  function onUp(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag; drag = null;
+    if (d.ghost) d.ghost.remove();
+    if (d.moved) {
+      var tgt = targetAt(e.clientX, e.clientY);
+      if (tgt && tgt.cell != null) dropOn(tgt.cell);
+      else if (tgt && tgt.tray && pick.from === 'cell') liftCell(pick.c);
+      pick = null; renderBoard();
+      return;
+    }
+    // a tap
+    if (d.src.from === 'tray') tapTray(d.src.v);
+    else tapCell(d.src.c);
+  }
+
+  function tapTray(v) {
+    if (pick && pick.from === 'cell') { // put the tray stone where the picked stone is
+      var c = pick.c; pick = null;
+      if (R.place(play.puzzle, play.board, c, v)) afterChange(c, v);
+      return;
+    }
+    pick = (pick && pick.from === 'tray' && pick.v === v) ? null : { from: 'tray', v: v };
+    A.lift();
+    renderBoard();
+  }
+
+  function tapCell(c) {
+    var p = play.puzzle, b = play.board;
+    if (R.isGiven(p, c) || b.hinted[c]) { shake(c); return; }
+    if (pick && pick.from === 'tray') { dropOn(c); pick = null; renderBoard(); return; }
+    if (pick && pick.from === 'cell') {
+      if (pick.c === c) { liftCell(c); pick = null; renderBoard(); return; }
+      dropOn(c); pick = null; renderBoard(); return;
+    }
+    if (b.cells[c] != null) { pick = { from: 'cell', c: c }; A.lift(); renderBoard(); return; }
+    // empty cell with nothing picked: if only one stone is left, place it
+    var left = R.trayOf(p, b);
+    if (left.length === 1) { if (R.place(p, b, c, left[0])) afterChange(c, left[0]); return; }
+    shakeTray();
+  }
+
+  function dropOn(c) {
+    var p = play.puzzle, b = play.board;
+    if (R.isGiven(p, c) || b.hinted[c]) { shake(c); return; }
+    if (pick.from === 'tray') {
+      if (R.place(p, b, c, pick.v)) afterChange(c, pick.v);
+    } else if (pick.from === 'cell' && pick.c !== c) {
+      var v = b.cells[pick.c];
+      if (R.swap(p, b, pick.c, c)) afterChange(c, v);
+    }
+  }
+
+  function liftCell(c) {
+    var v = R.lift(play.puzzle, play.board, c);
+    if (v != null) { A.lift(); afterChange(-1, null); }
+  }
+
+  function shake(c) {
+    var e = document.querySelector('[data-cell="' + c + '"]');
+    if (e) { e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); }
+    A.wrong();
+  }
+  function shakeTray() {
+    var t = $('tray'); t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake');
+  }
+
+  function afterChange(cell, v) {
+    var p = play.puzzle, b = play.board;
+    if (v != null) { A.stone(rankOf(v)); buzz(8); }
+    var st = R.lineStatus(p, b);
+    var newly = false;
+    st.forEach(function (s, i) { if (s.ok && !play.okLines[i]) newly = true; });
+    play.okLines = st.map(function (s) { return s.ok; });
+    if (newly && !p.hideTarget) setTimeout(function () { A.line(); }, 120);
+    if (R.isSolved(p, b)) { solved(); return; }
+    if (!R.trayOf(p, b).length) toast('Not quite. Find a line that does not add up and swap a stone.');
+    renderBoard();
+    if (now() - lastSave > 2000) save();
+  }
+
+  // ---------- hints, undo, clear ----------
+
+  function useHint() {
+    if (!play || play.done) return;
+    A.init();
+    var cost = state.hintTokens > 0 ? '1 turtle gift ✦' : R.HINT_TEA + ' tea 🍵';
+    if (state.hintTokens <= 0 && state.tea < R.HINT_TEA) {
+      modal('No hints in your pocket', '<p>A hint costs ' + R.HINT_TEA + ' tea, and you have ' + fmt(state.tea) + '. Collect the tea basket, or tap the turtle in the river: every four hours it has a gift.</p>');
+      return;
+    }
+    modal('Ask the turtle?', '<p>The turtle sets one stone right for good. It costs ' + cost + ', and this shell can then give at most two stars.</p>', [
+      { text: 'Not yet', main: false },
+      {
+        text: 'Use a hint', fn: function () {
+          if (!R.payHint(state)) return;
+          var c = R.hint(play.puzzle, play.board);
+          if (c >= 0) {
+            A.stone(rankOf(play.puzzle.solution[c])); A.turtle();
+            pick = null;
+            afterChange(c, null);
+            var e = document.querySelector('[data-cell="' + c + '"]');
+            if (e) e.classList.add('shake');
+          }
+          save(); renderTop();
+        }
+      }
+    ]);
+  }
+
+  // ---------- solved ----------
+
+  function solved() {
+    var p = play.puzzle, b = play.board;
+    play.done = true; pick = null;
+    renderBoard();
+    A.solved(); buzz([20, 60, 20, 60, 40]);
+    scene.splash = 1;
+    var stars = R.starsFor(p, b);
+    var html = '<div class="stars">' + '★★★'.split('').map(function (s, i) { return i < stars ? s : '<span class="off">★</span>'; }).join('') + '</div>';
+    var why = [];
+    why.push(b.hints ? 'hint used' : 'no hints ★');
+    why.push(b.moves <= R.parMoves(p) ? b.moves + ' moves ★' : b.moves + ' moves (★ at ' + R.parMoves(p) + ')');
+    var reward = '', buttons = [];
+    var buildBefore = buildableCount();
+    if (play.kind === 'level') {
+      var res = R.recordSolve(state, play.id, stars);
+      delete state.boards[play.id];
+      reward = (res.newStars ? '+' + res.newStars + ' 🪷 · ' : '') + '+' + res.tea + ' 🍵';
+      var ni = nextLevelIndex();
+      buttons.push({ text: 'Back to the valley', main: false, fn: closePlay });
+      if (ni >= 0) buttons.push({ text: 'Next shell', fn: function () { save(); openLevel(ni); } });
+    } else if (play.kind === 'daily') {
+      var d = R.recordDaily(state, play.key, stars);
+      delete state.boards[play.id];
+      reward = d.already ? 'Already solved today' : '+' + d.lotus + ' 🪷 · +' + d.tea + ' 🍵 · 🔥 ' + d.streak + ' day' + (d.streak === 1 ? '' : 's');
+      buttons.push({ text: 'Back to the valley', fn: closePlay });
+    } else {
+      var tea = 6 + 4 * stars;
+      state.tea += tea;
+      reward = '+' + tea + ' 🍵';
+      buttons.push({ text: 'Back', main: false, fn: closePlay });
+      buttons.push({ text: 'Another one', fn: function () { openWander(p.n === 3 ? 0 : p.hideTarget || (p.gt && p.gt.length) ? 2 : 1); } });
+    }
+    html += '<p class="reward">' + reward + '</p><p class="why">' + why.join(' · ') + '</p>';
+    html += '<p style="text-align:center;font-style:italic">' + pickOne(STORY.SOLVED) + (p.hideTarget ? ' Every line made ' + R.magicSum(p) + '.' : '') + '</p>';
+    if (buildableCount() > buildBefore || (buildableCount() && play.kind !== 'wander')) html += '<p class="why">🏮 Something in the village can be restored.</p>';
+    save(); renderTop();
+    setTimeout(function () { modal(play && play.kind === 'daily' ? 'Today\'s shell is calm' : 'The shell is balanced', html, buttons); }, 900);
+  }
+
+  // ---------- welcome back ----------
+
+  function welcome() {
+    if (!state.seenIntro) {
+      state.seenIntro = true;
+      var pages = STORY.LEGEND;
+      var showPage = function (i) {
+        modal(i === 0 ? 'The River Turtle' : '', '<p>' + pages[i] + '</p>', [
+          i < pages.length - 1 ? { text: 'Go on', fn: function () { showPage(i + 1); } } : { text: 'Help the turtle', fn: function () { openLevel(0); } }
+        ]);
+      };
+      showPage(0);
+      save();
+      return;
+    }
+    var away = now() - (state.lastSeen || now());
+    if (away > 20 * 60000 && state.basket >= 1) {
+      var lines = '<p>You were away for ' + duration(away) + '. The tea pickers filled the basket with <b>' + fmt(state.basket) + '</b> tea.</p>';
+      if (!state.daily[todayKey()]) lines += '<p>🌅 Today\'s shell is waiting' + (R.liveStreak(state, todayKey()) ? ', and your 🔥 ' + state.streak + '-day streak with it.' : '.') + '</p>';
+      if (R.turtleReady(state, now())) lines += '<p>✦ The turtle has a gift for you. Tap it in the river.</p>';
+      modal('Welcome back', lines, [{ text: 'Collect the tea', fn: collectBasket }]);
+    }
+  }
+
+  // ---------- loop ----------
+
+  function frame(ts) {
+    var dt = lastFrame ? Math.min(0.1, (ts - lastFrame) / 1000) : 0;
+    lastFrame = ts;
+    if (!play) scene.draw(dt); else scene.t += dt;
+    A.update(scene.flood > 0.3 ? (scene.flood - 0.3) / 0.7 : 0);
+    if (now() - lastUi > 1000) {
+      lastUi = now();
+      R.tick(state, now());
+      if (!play) renderTop();
+    }
+    if (now() - lastSave > 15000) save();
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- start ----------
+
+  function init() {
+    state = R.loadState(Store.load(), now());
+    R.tick(state, now());
+    scene = new window.LoShuScene($('scene'));
+    applySettings();
+    var q = new URLSearchParams(location.search);
+    if (q.has('hour')) scene.hourOverride = +q.get('hour');
+
+    document.querySelectorAll('.nav').forEach(function (b) { b.onclick = function () { A.init(); A.tap(); setTab(b.dataset.tab); }; });
+    $('btn-basket').onclick = collectBasket;
+    $('scene').addEventListener('click', tapScene);
+    $('btn-back').onclick = function () { A.tap(); closePlay(); };
+    $('btn-undo').onclick = function () { if (play && R.undo(play.board)) { pick = null; A.lift(); afterChange(-1, null); } };
+    $('btn-clear').onclick = function () {
+      if (!play) return;
+      R.clearBoard(play.puzzle, play.board); pick = null; A.lift(); afterChange(-1, null);
+    };
+    $('btn-hint').onclick = useHint;
+    $('tray').addEventListener('click', function (e) {
+      if (e.target === $('tray') && pick && pick.from === 'cell') { liftCell(pick.c); pick = null; renderBoard(); }
+    });
+    var playEl = $('play');
+    playEl.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', function () { if (drag && drag.ghost) drag.ghost.remove(); drag = null; });
+    window.addEventListener('resize', function () { scene.resize(); if (play) renderBoard(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) save(); else { R.tick(state, now()); renderAll(); } });
+    window.addEventListener('pagehide', save);
+    document.addEventListener('keydown', function (e) {
+      if (!play) return;
+      if (e.key === 'Escape') closePlay();
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z') $('btn-undo').click();
+    });
+
+    renderAll();
+    welcome();
+    requestAnimationFrame(frame);
+
+    // test hook: ?play=<level id> opens a level directly
+    if (q.has('play')) {
+      var idx = LEVELS.map(function (l) { return l.id; }).indexOf(q.get('play'));
+      if (idx >= 0) { closeModal(); openLevel(idx); closeModal(); }
+    }
+  }
+
+  init();
+})();

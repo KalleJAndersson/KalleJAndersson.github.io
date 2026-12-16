@@ -46,7 +46,11 @@
     "cargo-knots",
     "sixty-four-golden-discs",
     "the-sand-reckoner",
-    "the-queens-garden"
+    "the-queens-garden",
+    "the-river-turtle",
+    "the-lamplighter-of-konigsberg",
+    "labyrinth-of-daedalus",
+    "ferry-tales"
   ],
   "games": [
     {
@@ -451,6 +455,74 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T08:00:00Z"
+    },
+    {
+      "id": "the-river-turtle",
+      "title": "The River Turtle",
+      "url": "https://kallejandersson.github.io/loshu/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy logic puzzle for phones, built on the Chinese legend of the Lo Shu: a turtle rose from the flooding river Luo with a magic square on its shell. Set number stones so every row, column and diagonal makes the same sum. 40 shells in 5 chapters (3x3, 4x4, ripple > clues, yin/yang odd-even dots, hidden sums), each with exactly one answer. Every star grows a lotus that restores the flooded valley (15 places, idle tea basket), plus a daily shell with streaks, a turtle that gives hints, and endless wandering shells. Tap or drag, one thumb.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T07:30:00Z"
+    },
+    {
+      "id": "the-lamplighter-of-konigsberg",
+      "title": "The Lamplighter of Königsberg",
+      "url": "https://kallejandersson.github.io/bridges/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy mobile logic puzzle about Euler's real Seven Bridges of Königsberg riddle. As the town's lamplighter you cross bridges to light their lanterns, each exactly once. 26 snowy towns in 5 districts: walks home to the inn, the real (impossible) Königsberg where you write to Euler, building and closing bridges, ferries and one-way locks. Euler's letters teach the counting rule. Strollers tip while you're away, 15 town decorations, a daily walk with streak, endless evening strolls.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T08:00:00Z"
+    },
+    {
+      "id": "labyrinth-of-daedalus",
+      "title": "The Labyrinth of Daedalus",
+      "url": "https://kallejandersson.github.io/labyrinth/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy sliding-stone puzzle for phones (portrait, one thumb). Old Daedalus comes home to Crete: slide the crumbled labyrinth's stones so Ariadne's red thread reaches Asterion, the gentle, lonely bull-headed boy at its heart. Lamplight flows along joined corridors; stars for reaching him, lighting every lamp and par, golden thread for the optimal count. 30 rooms in 5 wings (bronze-bolted stones, two gaps, a honey cake to carry), room of the day with streak and keepsakes, endless night rooms. Olives rebuild Crete: olive grove that grows while away, 12 buildings, harbour boat, owl visits.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T08:00:00Z"
+    },
+    {
+      "id": "ferry-tales",
+      "title": "Ferry Tales",
+      "url": "https://kallejandersson.github.io/ferrytales/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy river-crossing puzzle made for phones (portrait, one thumb). Ferry the wolf, the goat and the cabbage (Alcuin's riddle from about 800 AD), then foxes and hens, Grandpa and the twins with a weight limit, a lonely puppy and shy chicks. 24 puzzles in four seasons, stars for par, free hints from a solver, no fail state. A new daily crossing with streaks, and gifts that build a riverside village (bakery, mill, tea house, stone bridge) which keeps making gifts while you are away.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T07:40:00Z"
     }
   ]
 }
