@@ -45,7 +45,8 @@
     "alembic-works",
     "cargo-knots",
     "sixty-four-golden-discs",
-    "the-sand-reckoner"
+    "the-sand-reckoner",
+    "the-lamplighter-of-konigsberg"
   ],
   "games": [
     {
@@ -433,6 +434,23 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T07:00:00Z"
+    },
+    {
+      "id": "the-lamplighter-of-konigsberg",
+      "title": "The Lamplighter of Königsberg",
+      "url": "https://kallejandersson.github.io/bridges/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy mobile logic puzzle about Euler's real Seven Bridges of Königsberg riddle. As the town's lamplighter you cross bridges to light their lanterns, each exactly once. 26 snowy towns in 5 districts: walks home to the inn, the real (impossible) Königsberg where you write to Euler, building and closing bridges, ferries and one-way locks. Euler's letters teach the counting rule. Strollers tip while you're away, 15 town decorations, a daily walk with streak, endless evening strolls.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T08:00:00Z"
     }
   ]
 }
