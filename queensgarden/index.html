@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2f4a3a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>The Queen's Garden</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <button id="btn-back" class="icon-btn hidden" aria-label="Back">‹</button>
+      <div class="top-title">
+        <h1 id="top-title">The Queen's Garden</h1>
+        <div id="top-sub" class="top-sub">Fountains that never splash each other</div>
+      </div>
+      <div class="seeds" title="Seeds"><span class="seed-icon">🌱</span><span id="v-seeds">0</span></div>
+    </header>
+
+    <!-- Garden (home) -->
+    <section id="screen-garden" class="screen">
+      <div class="garden-wrap">
+        <canvas id="garden" aria-label="Your garden"></canvas>
+        <button id="btn-honey" class="honey hidden">🍯 <span id="v-honey">0</span></button>
+      </div>
+      <div class="gardener" id="gardener">
+        <div class="agnes" aria-hidden="true">👩‍🌾</div>
+        <p id="gardener-line">Good morning!</p>
+      </div>
+      <button id="btn-continue" class="big">Continue</button>
+      <div class="twin">
+        <button id="btn-daily" class="card-btn">
+          <span class="cb-icon">🌼</span>
+          <span class="cb-text"><b>Daily bed</b><small id="daily-sub">A new bed every day</small></span>
+        </button>
+        <button id="btn-book" class="card-btn">
+          <span class="cb-icon">📖</span>
+          <span class="cb-text"><b>Book of 92</b><small id="book-sub">0 of 92 drawn</small></span>
+        </button>
+      </div>
+      <h2 class="section">Garden shop</h2>
+      <p id="shop-next" class="muted small-text"></p>
+      <div id="shop" class="shop"></div>
+      <footer class="foot">
+        <button id="btn-legend" class="link">The legend</button> ·
+        <button id="btn-settings" class="link">Settings</button>
+      </footer>
+    </section>
+
+    <!-- Puzzle list -->
+    <section id="screen-puzzles" class="screen hidden">
+      <div id="chapters"></div>
+    </section>
+
+    <!-- Book of Ninety-Two -->
+    <section id="screen-book" class="screen hidden">
+      <p id="book-intro" class="muted"></p>
+      <button id="btn-book-play" class="big">Plant a new answer</button>
+      <div id="book-pages"></div>
+    </section>
+
+    <!-- Play -->
+    <section id="screen-play" class="screen hidden">
+      <div class="rule" id="rule"></div>
+      <div class="status">
+        <span id="count" class="count">⛲ 0 / 8</span>
+        <span id="say" class="say"></span>
+      </div>
+      <div class="board-wrap"><canvas id="board" aria-label="Puzzle board"></canvas></div>
+      <div class="tools">
+        <button id="btn-undo" class="tool"><span>↶</span><small>Undo</small></button>
+        <button id="btn-tool" class="tool"><span id="tool-icon">⛲</span><small id="tool-label">Fountain</small></button>
+        <button id="btn-hint" class="tool"><span>💡</span><small>Hint</small></button>
+        <button id="btn-clear" class="tool"><span>⟲</span><small>Clear</small></button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="chk-dots" checked> Show the spray</label>
+    </section>
+
+    <nav class="nav" id="nav">
+      <button class="nav-btn active" data-screen="garden"><span>🏡</span>Garden</button>
+      <button class="nav-btn" data-screen="puzzles"><span>🧩</span>Puzzles</button>
+      <button class="nav-btn" data-screen="book"><span>📖</span>Book</button>
+    </nav>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-buttons" class="modal-buttons"></div>
+    </div>
+  </div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/garden.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
