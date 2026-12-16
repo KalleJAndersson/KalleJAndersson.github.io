@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d2340">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>The Labyrinth of Daedalus</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="purse">
+        <span class="chip" title="Olives"><span class="ic">🫒</span><b id="v-olives">0</b></span>
+        <span class="chip" title="Stars"><span class="ic">⭐</span><b id="v-stars">0</b></span>
+        <span class="chip" title="Thread spools for hints"><span class="ic">🧶</span><b id="v-spools">3</b></span>
+      </div>
+      <button id="btn-settings" class="icon-btn" aria-label="Settings">⚙️</button>
+    </header>
+
+    <!-- Crete: the island that grows -->
+    <section id="screen-island" class="screen">
+      <div class="scene-wrap">
+        <canvas id="island" aria-label="The island of Crete"></canvas>
+        <div class="scene-pills">
+          <button id="btn-basket" class="pill hidden">🧺 <span id="basket-n">0</span></button>
+          <button id="btn-boat" class="pill hidden">⛵ Boat is back</button>
+          <button id="btn-owl" class="pill hidden">🦉 Pat the owl</button>
+        </div>
+      </div>
+      <p id="island-line" class="island-line"></p>
+      <div class="rate-line" id="rate-line"></div>
+      <h3 class="section-title">Build on Crete</h3>
+      <div id="shop" class="shop"></div>
+    </section>
+
+    <!-- Labyrinth: the rooms -->
+    <section id="screen-map" class="screen hidden">
+      <button id="daily-card" class="daily-card">
+        <span class="daily-top">
+          <span class="daily-title">☀️ Room of the day</span>
+          <span id="daily-streak" class="streak"></span>
+        </span>
+        <span id="daily-sub" class="daily-sub"></span>
+      </button>
+      <div id="chapters"></div>
+      <button id="night-card" class="night-card hidden">
+        <span class="daily-title">🌙 Night rooms</span>
+        <span id="night-sub" class="daily-sub"></span>
+      </button>
+    </section>
+
+    <!-- Daedalus' notebook -->
+    <section id="screen-notebook" class="screen hidden">
+      <div class="notebook">
+        <h2>Daedalus' notebook</h2>
+        <div id="pages"></div>
+        <h3 class="section-title">Keepsakes from the rooms of the day</h3>
+        <div id="keepsakes" class="keepsakes"></div>
+        <h3 class="section-title">Tally</h3>
+        <div id="tally" class="tally"></div>
+      </div>
+    </section>
+
+    <!-- A room of the labyrinth -->
+    <section id="screen-room" class="screen room hidden">
+      <div class="room-head">
+        <button id="btn-back" class="icon-btn" aria-label="Back">←</button>
+        <div class="room-title">
+          <span id="room-chapter" class="room-chapter"></span>
+          <span id="room-name" class="room-name"></span>
+        </div>
+        <span class="icon-btn ghost"></span>
+      </div>
+      <div class="room-stats">
+        <span>Moves <b id="r-moves">0</b></span>
+        <span>Par <b id="r-par">0</b></span>
+        <span>Lamps <b id="r-lamps">0/0</b></span>
+      </div>
+      <div class="board-wrap">
+        <canvas id="board" aria-label="The room"></canvas>
+        <div id="room-tip" class="room-tip hidden"></div>
+      </div>
+      <div class="room-buttons">
+        <button id="btn-undo" class="tool">↶<span>Undo</span></button>
+        <button id="btn-restart" class="tool">⟲<span>Restart</span></button>
+        <button id="btn-hint" class="tool">🧶<span>Hint</span></button>
+        <button id="btn-finish" class="tool finish hidden">❤<span>Finish</span></button>
+      </div>
+    </section>
+
+    <nav id="tabbar" class="tabbar">
+      <button class="tab active" data-screen="island"><span class="ti">🏝️</span>Crete<span id="dot-island" class="dot hidden"></span></button>
+      <button class="tab" data-screen="map"><span class="ti">🏛️</span>Labyrinth<span id="dot-map" class="dot hidden"></span></button>
+      <button class="tab" data-screen="notebook"><span class="ti">📜</span>Notebook</button>
+    </nav>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-buttons" class="modal-buttons"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/island.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

@@ -48,7 +48,8 @@
     "the-sand-reckoner",
     "the-queens-garden",
     "the-river-turtle",
-    "the-lamplighter-of-konigsberg"
+    "the-lamplighter-of-konigsberg",
+    "labyrinth-of-daedalus"
   ],
   "games": [
     {
@@ -477,6 +478,23 @@
       "url": "https://kallejandersson.github.io/bridges/",
       "releaseDate": "2026-12-16",
       "description": "Cozy mobile logic puzzle about Euler's real Seven Bridges of Königsberg riddle. As the town's lamplighter you cross bridges to light their lanterns, each exactly once. 26 snowy towns in 5 districts: walks home to the inn, the real (impossible) Königsberg where you write to Euler, building and closing bridges, ferries and one-way locks. Euler's letters teach the counting rule. Strollers tip while you're away, 15 town decorations, a daily walk with streak, endless evening strolls.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T08:00:00Z"
+    },
+    {
+      "id": "labyrinth-of-daedalus",
+      "title": "The Labyrinth of Daedalus",
+      "url": "https://kallejandersson.github.io/labyrinth/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy sliding-stone puzzle for phones (portrait, one thumb). Old Daedalus comes home to Crete: slide the crumbled labyrinth's stones so Ariadne's red thread reaches Asterion, the gentle, lonely bull-headed boy at its heart. Lamplight flows along joined corridors; stars for reaching him, lighting every lamp and par, golden thread for the optimal count. 30 rooms in 5 wings (bronze-bolted stones, two gaps, a honey cake to carry), room of the day with streak and keepsakes, endless night rooms. Olives rebuild Crete: olive grove that grows while away, 12 buildings, harbour boat, owl visits.",
       "status": "Playable",
       "priority": "",
       "categories": [
