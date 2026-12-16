@@ -53,7 +53,8 @@
     "ferry-tales",
     "the-wind-trade",
     "bread-and-circuses",
-    "mossbrook-snail-derby"
+    "mossbrook-snail-derby",
+    "squeaky-peek"
   ],
   "games": [
     {
@@ -577,6 +578,23 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T13:00:00Z"
+    },
+    {
+      "id": "squeaky-peek",
+      "title": "Squeaky Peek",
+      "url": "https://kallejandersson.github.io/squeakypeek/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy window-cleaning guessing game made for phones. Swipe a squeegee over a foggy, muddy window to peek at who lives inside, then tap the right resident from three neighbours who look almost the same (hat, hair, glasses, mouth, shirt, pet or wall picture differ). Few swipes and each runs dry, so wipe only where it matters; fewer swipes and a quick guess score more, and wait too long and they wave hello. Eight streets (two night shifts) then endless, with a bucket shop between streets.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T17:00:00Z"
     }
   ]
 }
