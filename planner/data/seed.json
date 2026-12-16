@@ -53,7 +53,8 @@
     "ferry-tales",
     "the-wind-trade",
     "bread-and-circuses",
-    "mossbrook-snail-derby"
+    "mossbrook-snail-derby",
+    "pop-post"
   ],
   "games": [
     {
@@ -577,6 +578,23 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T13:00:00Z"
+    },
+    {
+      "id": "pop-post",
+      "title": "Pop Post",
+      "url": "https://kallejandersson.github.io/poppost/",
+      "releaseDate": "2026-12-16",
+      "description": "Casual bubble wrap rhythm game made for phones. Parcels bump along a post office belt to a beat; when a bubble glows, tap it as its ring closes to soak up the bump and keep the fragile thing inside (a teapot, eggs, a goldfish) safe. Three misses and it breaks. Five parcels a day, about a minute; get three there whole to clear it, no game over. Stars buy perks like Soft Hands or Slow Belt, and the break room has a free sheet to pop. Seven days, then endless.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Skill / action",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T14:20:00Z"
     }
   ]
 }
