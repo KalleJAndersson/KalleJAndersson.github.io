@@ -57,7 +57,8 @@
     "two-scoops-please",
     "pop-post",
     "flapjack-weather",
-    "jam-jar-jumble"
+    "jam-jar-jumble",
+    "sock-line"
   ],
   "games": [
     {
@@ -639,6 +640,23 @@
       "url": "https://kallejandersson.github.io/jamjar/",
       "releaseDate": "2026-12-16",
       "description": "Cozy phone-first packing game. Drag lumpy fruit from the basket into a glass jar, where it drops straight down like gentle Tetris; gaps under fruit become air bubbles, and the fuller the jar when the gingham lid comes down, the sweeter the jam. Ten jars of different shapes to win the County Fair, then endless. Farm stall between jars with Sugar Syrup, Lazy Lid, Masher, Spoon and more.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T17:00:00Z"
+    },
+    {
+      "id": "sock-line",
+      "title": "Sock Line",
+      "url": "https://kallejandersson.github.io/sockline/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy memory game made for phones. Socks lie rolled up in the laundry basket: unroll two, and a matching pair jumps up and gets pegged on the washing line. Get every pair up before the rain cloud reaches the sun. From Tuesday many socks are near-twins that differ in one thing (colour, heel, pattern or length), and from Wednesday gusts roll socks around. One sock a day never has a partner: clear the day to add it to your Lost Sock Collection (24 silly names). Stars, clothespins and three powers (Sun, Peek, Sock dog), Monday to Sunday then slightly faster weeks. No game over.",
       "status": "Playable",
       "priority": "",
       "categories": [
