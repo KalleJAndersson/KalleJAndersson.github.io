@@ -53,7 +53,14 @@
     "ferry-tales",
     "the-wind-trade",
     "bread-and-circuses",
-    "mossbrook-snail-derby"
+    "mossbrook-snail-derby",
+    "two-scoops-please",
+    "pop-post",
+    "flapjack-weather",
+    "jam-jar-jumble",
+    "sock-line",
+    "squeaky-peek",
+    "pleat-and-steam"
   ],
   "games": [
     {
@@ -577,6 +584,126 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T13:00:00Z"
+    },
+    {
+      "id": "two-scoops-please",
+      "title": "Two Scoops, Please!",
+      "url": "https://kallejandersson.github.io/scoops/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy ice cream stand made for phones, in the spirit of Cotton Candy Toss. Each guest shows their dream cone; a scooper swings over the cone like a pendulum and tapping a flavor tub drops the scoop right where it is. Stack the order straight: a wonky scoop slides further as it melts and splats. Neat, right and quick cones earn tips. Seven-day summer week with new flavors, 1-3 stars a day and stand upgrades (waffle cone, steady scooper, freezer fan) between days, then endless.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Skill / action",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T14:20:00Z"
+    },
+    {
+      "id": "pop-post",
+      "title": "Pop Post",
+      "url": "https://kallejandersson.github.io/poppost/",
+      "releaseDate": "2026-12-16",
+      "description": "Casual bubble wrap rhythm game made for phones. Parcels bump along a post office belt to a beat; when a bubble glows, tap it as its ring closes to soak up the bump and keep the fragile thing inside (a teapot, eggs, a goldfish) safe. Three misses and it breaks. Five parcels a day, about a minute; get three there whole to clear it, no game over. Stars buy perks like Soft Hands or Slow Belt, and the break room has a free sheet to pop. Seven days, then endless.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Skill / action",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T14:20:00Z"
+    },
+    {
+      "id": "flapjack-weather",
+      "title": "Flapjack Weather",
+      "url": "https://kallejandersson.github.io/flapjacks/",
+      "releaseDate": "2026-12-16",
+      "description": "Casual pancake stacker made for phones. A pan swings above the plate: tap to flip a pancake out while the wind pushes it sideways, so you watch the windsock and aim into the gust. Dead-centre landings are syrup-glued Perfects (three in a row earn extra batter); lean too far and the stack topples. Daily weather (sunny, breezy, gusty, drizzle, snow, a squall every 4th day), stack each order before the batter runs out, and spend tips on pans and syrup between breakfasts. Serve 10 breakfasts to win.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Skill / action",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T17:00:00Z"
+    },
+    {
+      "id": "jam-jar-jumble",
+      "title": "Jam Jar Jumble",
+      "url": "https://kallejandersson.github.io/jamjar/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy phone-first packing game. Drag lumpy fruit from the basket into a glass jar, where it drops straight down like gentle Tetris; gaps under fruit become air bubbles, and the fuller the jar when the gingham lid comes down, the sweeter the jam. Ten jars of different shapes to win the County Fair, then endless. Farm stall between jars with Sugar Syrup, Lazy Lid, Masher, Spoon and more.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T17:00:00Z"
+    },
+    {
+      "id": "sock-line",
+      "title": "Sock Line",
+      "url": "https://kallejandersson.github.io/sockline/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy memory game made for phones. Socks lie rolled up in the laundry basket: unroll two, and a matching pair jumps up and gets pegged on the washing line. Get every pair up before the rain cloud reaches the sun. From Tuesday many socks are near-twins that differ in one thing (colour, heel, pattern or length), and from Wednesday gusts roll socks around. One sock a day never has a partner: clear the day to add it to your Lost Sock Collection (24 silly names). Stars, clothespins and three powers (Sun, Peek, Sock dog), Monday to Sunday then slightly faster weeks. No game over.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T17:00:00Z"
+    },
+    {
+      "id": "squeaky-peek",
+      "title": "Squeaky Peek",
+      "url": "https://kallejandersson.github.io/squeakypeek/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy window-cleaning guessing game made for phones. Swipe a squeegee over a foggy, muddy window to peek at who lives inside, then tap the right resident from three neighbours who look almost the same (hat, hair, glasses, mouth, shirt, pet or wall picture differ). Few swipes and each runs dry, so wipe only where it matters; fewer swipes and a quick guess score more, and wait too long and they wave hello. Eight streets (two night shifts) then endless, with a bucket shop between streets.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T17:00:00Z"
+    },
+    {
+      "id": "pleat-and-steam",
+      "title": "Pleat & Steam",
+      "url": "https://kallejandersson.github.io/dumplings/",
+      "releaseDate": "2026-12-16",
+      "description": "Calm, tactile dumpling-folding game made for phones. Hold the bowl the order ticket asks for and let go when the filling sits in the green band, then tap the wrapper's edge to pinch it into shape: three-corner, four-corner, half-moon (fold, then pleat the curve) and a spinning little purse you pleat in rhythm. The finished dumpling is drawn from your real pinches, so even folds look neat. Steam the basket at the end of each day: overfilled or gappy dumplings burst. Reach the day's coin goal and buy small kitchen upgrades at the morning market; beat day 10 to be the best stall in town.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Cozy",
+        "Skill / action",
+        "Puzzle"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T17:00:00Z"
     }
   ]
 }

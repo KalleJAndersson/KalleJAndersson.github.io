@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#8fd3f4">
+  <title>Sock Line</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="top">
+      <div id="dayLabel">Monday</div>
+      <div id="scoreLabel">0</div>
+      <div id="pinsLabel" title="Clothespins"><span class="pin"></span><b id="pins">0</b></div>
+      <button id="muteBtn" class="icon" aria-label="Sound">♪</button>
+    </header>
+
+    <section id="sky">
+      <div id="sun"></div>
+      <div id="cloud"><div class="puff"></div><span id="timeLeft"></span></div>
+      <div id="rain"></div>
+      <div class="line" id="line1"><svg class="rope" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 2 Q50 16 100 2"/></svg><div class="slots"></div></div>
+      <div class="line" id="line2"><svg class="rope" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 2 Q50 16 100 2"/></svg><div class="slots"></div></div>
+      <div id="toast"></div>
+    </section>
+
+    <section id="basket"><div id="grid"></div></section>
+
+    <footer id="powers">
+      <button class="power" data-kind="sun"><span class="ico">☀</span><span class="nm">Sun</span><b class="n">0</b></button>
+      <button class="power" data-kind="peek"><span class="ico">👀</span><span class="nm">Peek</span><b class="n">0</b></button>
+      <button class="power" data-kind="dog"><span class="ico">🐕</span><span class="nm">Sock dog</span><b class="n">0</b></button>
+    </footer>
+
+    <!-- title -->
+    <div id="title" class="screen">
+      <div class="titleArt" id="titleArt"></div>
+      <h1>Sock <em>Line</em></h1>
+      <p class="tag">Pair them. Peg them. Beat the rain.</p>
+      <ul class="how">
+        <li>Tap two rolled-up socks to unroll them.</li>
+        <li>A <b>matching pair</b> jumps onto the washing line.</li>
+        <li>Not a pair? They roll back up. Remember where they were!</li>
+        <li>Get every pair up before the <b>rain cloud</b> reaches the sun.</li>
+        <li>One sock never has a partner. Clear the day to keep it in your <b>Lost Sock Collection</b>.</li>
+      </ul>
+      <button id="startBtn" class="big">Hang out the washing</button>
+      <div class="row2">
+        <button id="newBtn" class="ghost hidden">New week</button>
+        <button id="colBtn" class="ghost">Lost socks <span id="colCount"></span></button>
+      </div>
+    </div>
+
+    <!-- day intro -->
+    <div id="intro" class="screen hidden">
+      <p class="week" id="introWeek">Week 1</p>
+      <h2 id="introDay">Monday</h2>
+      <p id="introNote"></p>
+      <div id="introSocks" class="bigNum"></div>
+      <ul class="goals" id="introGoals"></ul>
+      <button id="goBtn" class="big">Peg it!</button>
+    </div>
+
+    <!-- day result + shop -->
+    <div id="result" class="screen hidden">
+      <h2 id="resTitle">All dry!</h2>
+      <div id="stars"></div>
+      <ul class="goals" id="resGoals"></ul>
+      <div id="resScore"></div>
+      <div id="found" class="hidden"></div>
+      <h3>Peg shop <span class="coinTag"><span class="pin"></span><b id="shopPins">0</b></span></h3>
+      <div id="shop"></div>
+      <div class="bar"><button id="nextBtn" class="big">Next day</button></div>
+    </div>
+
+    <!-- week summary -->
+    <div id="week" class="screen hidden">
+      <h2 id="weekTitle">Week done!</h2>
+      <div id="weekDays"></div>
+      <p id="weekText"></p>
+      <div class="bar"><button id="weekBtn" class="big">Next week</button></div>
+    </div>
+
+    <!-- collection -->
+    <div id="collection" class="screen hidden">
+      <h2>Lost Sock Collection</h2>
+      <p class="small">Every sock that never found its partner ends up here.</p>
+      <div id="colGrid"></div>
+      <div class="bar"><button id="colClose" class="big">Back</button></div>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/socks.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

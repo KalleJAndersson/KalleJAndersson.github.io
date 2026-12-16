@@ -1,0 +1,120 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: #f3e2c4;
+  font-family: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #4a2f17;
+  user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#app {
+  position: relative; margin: 0 auto;
+  width: 100%; max-width: 520px; height: 100%;
+  height: 100dvh; overflow: hidden;
+  box-shadow: 0 0 40px rgba(80, 40, 10, .25);
+}
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.hidden { display: none !important; }
+
+button {
+  font: inherit; color: #4a2f17; cursor: pointer;
+  background: linear-gradient(#fff8e8, #ffe0a3);
+  border: 2px solid #e0a64a; border-radius: 14px;
+  padding: 8px 14px; font-weight: bold;
+  box-shadow: 0 3px 0 #b97a24;
+}
+button:active { transform: translateY(2px); box-shadow: 0 1px 0 #b97a24; }
+button:disabled { opacity: .45; cursor: default; }
+button.big { font-size: 20px; padding: 12px 24px; }
+
+/* ---------- HUD ---------- */
+#hud { position: absolute; inset: 0; pointer-events: none; padding-top: env(safe-area-inset-top); }
+#hud button { pointer-events: auto; }
+.bar { display: flex; align-items: center; gap: 6px; padding: 8px 8px 0; }
+.pill {
+  background: rgba(255, 250, 238, .88); border-radius: 999px; padding: 4px 10px;
+  font-weight: bold; font-size: 15px; white-space: nowrap; box-shadow: 0 2px 0 rgba(120, 70, 20, .2);
+  border: 0;
+}
+.pill.icon { padding: 4px 8px; font-size: 15px; }
+.bar.small .pill { font-size: 14px; }
+#hWind { flex: 1; text-align: center; }
+#windArrow { display: inline-block; transition: transform .2s; }
+#windBars { letter-spacing: 1px; color: #3a86b8; font-size: 12px; }
+#order {
+  flex: 1; height: 28px; position: relative; border-radius: 14px; overflow: hidden;
+  background: rgba(255, 250, 238, .88); box-shadow: 0 2px 0 rgba(120, 70, 20, .2);
+}
+#orderFill { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #f2b84b, #ffd77a); transition: width .3s; }
+#orderText { position: absolute; inset: 0; text-align: center; line-height: 28px; font-weight: bold; font-size: 15px; }
+#toast {
+  position: absolute; left: 50%; bottom: calc(46px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  font-weight: bold; font-size: 15px; text-align: center; max-width: 90%;
+  background: rgba(255, 250, 238, .9); border-radius: 12px; padding: 4px 12px; opacity: 0; transition: opacity .3s;
+}
+#toast.show { opacity: 1; }
+#bottom {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+#powers { display: flex; gap: 8px; }
+.powerBtn { font-size: 13px; padding: 6px 10px; border-color: #6bb3d9; box-shadow: 0 3px 0 #3a86b8; background: linear-gradient(#f4fbff, #cdeafa); }
+#tapHint { font-size: 14px; font-weight: bold; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.5); transition: opacity .4s; }
+
+/* ---------- screens ---------- */
+.screen {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(255, 240, 210, .45);
+}
+.card-panel {
+  width: 100%; max-height: 100%; background: #fffaf0; border-radius: 22px; padding: 18px 18px 16px;
+  box-shadow: 0 6px 0 #e3c48f, 0 10px 30px rgba(90, 50, 10, .25); text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+}
+.card-panel.scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.logo { font-size: 48px; line-height: 1; }
+h1 { font-size: 38px; margin: 4px 0 0; color: #c9711d; text-shadow: 0 3px 0 #ffd77a; }
+h1 em { font-style: normal; color: #3a86b8; text-shadow: 0 3px 0 #bfe4f7; }
+.tag { margin: 4px 0 10px; font-size: 16px; }
+.how { text-align: left; font-size: 15px; line-height: 1.4; padding-left: 20px; margin: 0 0 14px; }
+.how li { margin-bottom: 4px; }
+.small { font-size: 13px; opacity: .75; }
+h2 { margin: 0 0 6px; font-size: 26px; color: #c9711d; }
+h3 { margin: 14px 0 8px; display: flex; gap: 14px; align-items: baseline; justify-content: center; font-size: 18px; }
+.coinTag { font-size: 16px; color: #b8860b; }
+#payout { width: 100%; max-width: 340px; font-size: 15px; }
+#payout .line { display: flex; justify-content: space-between; border-bottom: 1px dotted #e3c48f; padding: 3px 0; }
+#payout .line b { color: #b8860b; }
+#wonBanner { margin-top: 10px; background: #ffd77a; padding: 8px 12px; border-radius: 12px; font-weight: bold; }
+#forecast {
+  margin-top: 10px; width: 100%; background: #e9f6fd; border-radius: 14px; padding: 8px 10px; font-size: 14px; line-height: 1.35;
+}
+#forecast b { font-size: 16px; }
+#offers { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.offer {
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  background: #fff3dc; border: 2px solid #f0c77a; border-radius: 14px; padding: 8px 10px;
+}
+.offer.power { background: #eef8fd; border-color: #9fd0ec; }
+.offer .ic { font-size: 28px; }
+.offer .tx { flex: 1; font-size: 13px; line-height: 1.3; }
+.offer .nm { font-weight: bold; font-size: 15px; }
+.offer .kind { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: .6; }
+.offer button { white-space: nowrap; font-size: 14px; padding: 6px 10px; }
+.offer.sold { opacity: .4; }
+#owned { margin-top: 10px; font-size: 13px; line-height: 1.6; }
+#owned .chip { display: inline-block; background: #fff3dc; border-radius: 999px; padding: 1px 9px; margin: 2px; border: 1px solid #f0c77a; }
+#owned .chip.pw { background: #eef8fd; border-color: #9fd0ec; }
+#owned .chip button { font-size: 11px; padding: 0 6px; margin-left: 4px; box-shadow: none; border-width: 1px; border-radius: 8px; }
+.row { position: sticky; bottom: -16px; background: #fffaf0; padding: 10px 0 12px; margin-bottom: -12px;
+  margin-top: 6px; display: flex; gap: 10px; width: 100%; justify-content: space-between; align-items: center; }
+.row button { white-space: nowrap; }
+.row .big { flex: 1; font-size: 18px; padding: 12px 10px; }
+#overText { font-size: 16px; line-height: 1.6; }
+
+@media (min-width: 521px) {
+  body { background: #f3e2c4 radial-gradient(circle at 50% 0, #fff3dc, transparent 70%); }
+}

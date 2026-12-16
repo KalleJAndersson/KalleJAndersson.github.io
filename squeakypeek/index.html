@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#7cc6e8">
+  <title>Squeaky Peek</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- playing -->
+    <div id="play" class="hidden">
+      <div id="topbar">
+        <div id="where"><b id="hStreet">Maple Lane</b><span id="hWin">Window 1 of 4</span></div>
+        <div class="pill" title="Score">★ <b id="hScore">0</b></div>
+        <div class="pill coin" title="Coins">● <b id="hCoins">0</b></div>
+        <button id="muteBtn" class="icon" title="Sound">♪</button>
+      </div>
+      <div id="glassWrap">
+        <canvas id="glass"></canvas>
+        <div id="waveBar"><div id="waveFill"></div><span id="waveText">Waves in 18 s</span></div>
+        <div id="toast" class="hidden"></div>
+        <div id="result" class="hidden">
+          <div id="resText"></div>
+          <button id="nextBtn" class="big">Next window</button>
+        </div>
+      </div>
+      <div id="tools">
+        <div id="sponges"></div>
+        <button id="earBtn" class="icon hidden" title="Nosy neighbour">👂</button>
+      </div>
+      <p id="ask">Who lives here? Wipe a peek, then tap them.</p>
+      <div id="cards"></div>
+    </div>
+
+    <!-- title -->
+    <div id="title" class="screen">
+      <h1>Squeaky<br><em>Peek</em></h1>
+      <canvas id="titleArt"></canvas>
+      <ul class="how">
+        <li><b>Swipe</b> the dirty window to wipe a peek. You only get a few swipes, and each one runs dry.</li>
+        <li>Three neighbours could live here. Spot what tells them apart, then <b>tap</b> the right one.</li>
+        <li>Fewer swipes and a quick guess score more. Wait too long and they open up to wave hello.</li>
+      </ul>
+      <button id="startBtn" class="big">Grab the squeegee</button>
+      <button id="contBtn" class="hidden">Continue on <span id="contStreet"></span></button>
+      <p id="bestLine" class="small"></p>
+    </div>
+
+    <!-- street done + shop -->
+    <div id="shop" class="screen hidden">
+      <h2 id="shopTitle">Street done!</h2>
+      <div id="stars"></div>
+      <div id="summary"></div>
+      <h3>The bucket shop <span class="coinTag">● <b id="sCoins">0</b></span></h3>
+      <div id="shopItems"></div>
+      <button id="streetBtn" class="big">Next street</button>
+    </div>
+  </div>
+  <script src="js/rules.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

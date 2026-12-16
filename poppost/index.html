@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#f6e3c8">
+  <title>Pop Post</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="view"></canvas>
+
+    <!-- in-game HUD -->
+    <div id="hud" class="hidden">
+      <div id="topbar">
+        <div class="stat"><span class="k">Day</span><span id="hDay">1</span></div>
+        <div class="stat"><span class="k">Parcel</span><span id="hParcel">1/5</span></div>
+        <div class="stat grow"><span class="k">Score</span><span id="hScore">0</span></div>
+        <button id="muteBtn" class="icon" title="Sound">&#9834;</button>
+      </div>
+      <div id="label">
+        <span id="lItem"></span>
+        <span id="lHearts"></span>
+      </div>
+      <div id="combo"></div>
+      <div id="hint" class="hidden">Tap a glowing bubble just as its ring closes</div>
+    </div>
+
+    <!-- title screen -->
+    <div id="title" class="screen">
+      <h1>Pop <em>Post</em></h1>
+      <p class="tag">A bubble wrap rhythm game</p>
+      <ul class="how">
+        <li>Parcels bump along the belt to a beat.</li>
+        <li>When a bubble <b>glows</b>, tap it just as its ring closes.</li>
+        <li>Every pop on the bump keeps the thing inside safe. Three misses and it breaks.</li>
+        <li>Get 3 of 5 parcels there in one piece to clear the day, then spend your stamps.</li>
+      </ul>
+      <button id="startBtn" class="big">Start day 1</button>
+      <button id="resetBtn" class="link hidden">Start over from day 1</button>
+      <p id="bestLine" class="small"></p>
+      <p class="small dim">Turn your sound on. The bumps are the beat.</p>
+    </div>
+
+    <!-- paused -->
+    <div id="paused" class="screen hidden">
+      <h2>Belt stopped</h2>
+      <p>The parcel will start again from the top.</p>
+      <button id="resumeBtn" class="big">Keep popping</button>
+    </div>
+
+    <!-- shift summary, shop and break room -->
+    <div id="summary" class="screen hidden">
+      <h2 id="sumTitle">Day cleared!</h2>
+      <div id="sumParcels"></div>
+      <p id="sumLine"></p>
+      <div id="tabs">
+        <button data-tab="shop" class="tab on">Stamp shop</button>
+        <button data-tab="break" class="tab">Break room</button>
+      </div>
+      <div id="shopPane">
+        <p class="small">Stamps: <b id="sStamps">0</b>. Perks last for the whole game.</p>
+        <div id="shopItems"></div>
+      </div>
+      <div id="breakPane" class="hidden">
+        <p class="small">A free sheet of bubble wrap. No beat, no rules. Pop the whole sheet for a bonus stamp.</p>
+        <div id="sheet"></div>
+      </div>
+      <button id="nextBtn" class="big">Next day</button>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
