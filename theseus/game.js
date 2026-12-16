@@ -14,6 +14,20 @@ const H = 540;
 const FONT = 'Georgia, "Times New Roman", serif';
 const MAX_VOYAGES = 12;
 
+// Phones (see phone.js): slightly bigger text, "tap" instead of "click", and a Bail button.
+const IS_PHONE = !!(window.PHONE && window.PHONE.is);
+const FS = (n) => Math.round(n * (IS_PHONE ? 1.2 : 1)) + 'px';
+const CLICK = IS_PHONE ? 'Tap' : 'Click';
+const touchInput = { bail: false };
+(function setupBailButton() {
+  const b = document.getElementById('bailBtn');
+  if (!b) return;
+  const set = (on) => (e) => { e.preventDefault(); touchInput.bail = on; b.classList.toggle('down', on); };
+  b.addEventListener('pointerdown', set(true));
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => b.addEventListener(t, set(false)));
+  window.addEventListener('touchstart', () => document.body.classList.add('touch'), { once: true, passive: true });
+})();
+
 const PART_INFO = {
   plank: { name: 'Hull plank', cost: 8 },
   mast: { name: 'Mast', cost: 30 },
@@ -119,7 +133,7 @@ function newGameState() {
     gold: 80,
     parts,
     discarded: [],
-    log: ['The Theseus is old, but she floats. Click a part to inspect it.'],
+    log: [`The Theseus is old, but she floats. ${CLICK} a part to inspect it.`],
     memoriesLost: 0,
     newMemories: 0,
   };
@@ -233,7 +247,7 @@ class ShipView {
 
 function makeButton(scene, x, y, label, cb, opts = {}) {
   const t = scene.add.text(x, y, label, {
-    fontFamily: FONT, fontSize: opts.size || '20px', color: '#1b1209',
+    fontFamily: FONT, fontSize: opts.size || FS(20), color: '#1b1209',
     backgroundColor: opts.bg || '#e8c37a', padding: { x: 14, y: 8 },
     align: 'center', wordWrap: opts.wrap ? { width: opts.wrap } : undefined,
   }).setOrigin(opts.originX ?? 0.5, 0.5).setInteractive({ useHandCursor: true });
@@ -301,20 +315,20 @@ class TitleScene extends Phaser.Scene {
     new ShipView(this, W / 2, 385, 0.7, demo.parts);
     this.add.rectangle(W / 2, 92, W, 150, 0x0d1621, 0.75);
     this.add.text(W / 2, 52, 'PLANK BY PLANK', {
-      fontFamily: FONT, fontSize: '48px', color: '#f3e2b8',
+      fontFamily: FONT, fontSize: FS(48), color: '#f3e2b8',
     }).setOrigin(0.5);
     this.add.text(W / 2, 100, 'The Ship of Theseus', {
-      fontFamily: FONT, fontSize: '24px', color: '#e8c37a', fontStyle: 'italic',
+      fontFamily: FONT, fontSize: FS(24), color: '#e8c37a', fontStyle: 'italic',
     }).setOrigin(0.5);
     this.add.text(W / 2, 140, 'If every part of a ship is replaced, is it still the same ship?', {
-      fontFamily: FONT, fontSize: '17px', color: '#cbd5e1',
+      fontFamily: FONT, fontSize: FS(17), color: '#cbd5e1',
     }).setOrigin(0.5);
     makeButton(this, W / 2, 470, 'Take command', () => {
       state = newGameState();
       this.scene.start('Port');
     });
-    this.add.text(W / 2, 515, 'Prototype · placeholder art · W/S or arrows to steer, SPACE to bail', {
-      fontFamily: FONT, fontSize: '14px', color: '#94a3b8',
+    this.add.text(W / 2, 515, IS_PHONE ? 'Prototype · placeholder art · hold a finger above or below the ship to steer, hold Bail to bail' : 'Prototype · placeholder art · W/S or arrows to steer, SPACE to bail', {
+      fontFamily: FONT, fontSize: FS(14), color: '#94a3b8',
     }).setOrigin(0.5);
   }
 }
@@ -335,21 +349,21 @@ class PortScene extends Phaser.Scene {
     this.add.rectangle(615, 10, 335, 520, 0x0d1621, 0.88).setOrigin(0);
     this.header = this.add.text(635, 24, '', { fontFamily: FONT, fontSize: '18px', color: '#f3e2b8', lineSpacing: 6 });
     this.info = this.add.text(635, 140, '', {
-      fontFamily: FONT, fontSize: '16px', color: '#e2e8f0', wordWrap: { width: 295 }, lineSpacing: 4,
+      fontFamily: FONT, fontSize: IS_PHONE ? '18px' : '16px', color: '#e2e8f0', wordWrap: { width: 295 }, lineSpacing: 4,
     });
     this.replaceBtn = makeButton(this, 782, 330, 'Replace', () => this.replaceSelected());
-    this.replaceAllBtn = makeButton(this, 782, 378, 'Replace all broken', () => this.replaceAllBroken(), { size: '16px' });
+    this.replaceAllBtn = makeButton(this, 782, 378, 'Replace all broken', () => this.replaceAllBroken(), { size: FS(16) });
     makeButton(this, 782, 480, 'Set sail', () => this.setSail(), { bg: '#7fb3d5', hover: '#a9d3f0' });
 
     // log
     this.add.rectangle(10, 10, 595, 92, 0x0d1621, 0.8).setOrigin(0);
     this.logText = this.add.text(22, 18, '', {
-      fontFamily: FONT, fontSize: '15px', color: '#e2e8f0', wordWrap: { width: 572 }, lineSpacing: 3,
+      fontFamily: FONT, fontSize: FS(15), color: '#e2e8f0', wordWrap: { width: 572 }, lineSpacing: 3,
     });
 
     // scavenger pile
     this.pile = this.add.graphics();
-    this.pileText = this.add.text(22, 510, '', { fontFamily: FONT, fontSize: '14px', color: '#cbd5e1', fontStyle: 'italic' });
+    this.pileText = this.add.text(22, 510, '', { fontFamily: FONT, fontSize: FS(14), color: '#cbd5e1', fontStyle: 'italic' });
 
     this.input.keyboard.on('keydown-R', () => this.replaceSelected());
     this.refreshUI();
@@ -364,7 +378,7 @@ class PortScene extends Phaser.Scene {
 
   showInfo(p) {
     if (!p) {
-      this.info.setText('Click a part of the ship to inspect it.\n\nDark parts are old and worn. Parts outlined in red are broken: broken planks leak, a broken rudder steers badly, and a broken sail or mast makes voyages longer.');
+      this.info.setText(`${CLICK} a part of the ship to inspect it.\n\nDark parts are old and worn. Parts outlined in red are broken: broken planks leak, a broken rudder steers badly, and a broken sail or mast makes voyages longer.`);
       return;
     }
     const info = PART_INFO[p.type];
@@ -435,6 +449,8 @@ class VoyageScene extends Phaser.Scene {
   constructor() { super('Voyage'); }
 
   create() {
+    document.body.classList.add('voyage');
+    this.events.once('shutdown', () => { document.body.classList.remove('voyage'); touchInput.bail = false; });
     state.voyage += 1;
     this.elapsed = 0;
     this.duration = (28 + state.voyage) * (sailWorks() ? 1 : 1.4);
@@ -455,13 +471,13 @@ class VoyageScene extends Phaser.Scene {
 
     // HUD
     this.add.rectangle(0, 0, W, 44, 0x0d1621, 0.85).setOrigin(0);
-    this.hud = this.add.text(14, 12, '', { fontFamily: FONT, fontSize: '17px', color: '#f3e2b8' });
+    this.hud = this.add.text(14, 12, '', { fontFamily: FONT, fontSize: FS(17), color: '#f3e2b8' });
     this.add.rectangle(560, 14, 380, 16, 0x223246).setOrigin(0);
     this.progressBar = this.add.rectangle(560, 14, 0, 16, 0xe8c37a).setOrigin(0);
     this.add.rectangle(14, 60, 22, 200, 0x223246).setOrigin(0).setStrokeStyle(1, 0x94a3b8);
     this.waterBar = this.add.rectangle(14, 260, 22, 0, 0x4aa3df).setOrigin(0, 1);
-    this.add.text(12, 266, 'water', { fontFamily: FONT, fontSize: '12px', color: '#cbd5e1' });
-    this.hint = this.add.text(W / 2, H - 24, '', { fontFamily: FONT, fontSize: '16px', color: '#ffe066' }).setOrigin(0.5);
+    this.add.text(12, 266, 'water', { fontFamily: FONT, fontSize: FS(12), color: '#cbd5e1' });
+    this.hint = this.add.text(W / 2, H - 24, '', { fontFamily: FONT, fontSize: FS(16), color: '#ffe066' }).setOrigin(0.5);
 
     this.keys = this.input.keyboard.addKeys('W,S,UP,DOWN,SPACE');
     this.pointerSteer = false;
@@ -474,7 +490,7 @@ class VoyageScene extends Phaser.Scene {
     if (isBroken(partById('rudder'))) notes.push('broken rudder: sluggish steering');
     const msg = `Voyage ${state.voyage}` + (notes.length ? ` · ${notes.join(' · ')}` : '');
     const banner = this.add.text(W / 2, 110, msg, {
-      fontFamily: FONT, fontSize: '22px', color: '#0d1621', backgroundColor: '#f3e2b8', padding: { x: 12, y: 6 },
+      fontFamily: FONT, fontSize: FS(22), color: '#0d1621', backgroundColor: '#f3e2b8', padding: { x: 12, y: 6 },
     }).setOrigin(0.5);
     this.tweens.add({ targets: banner, alpha: 0, delay: 2200, duration: 800 });
   }
@@ -484,7 +500,7 @@ class VoyageScene extends Phaser.Scene {
     this.elapsed += dt;
 
     // steering
-    const bailing = this.keys.SPACE.isDown;
+    const bailing = this.keys.SPACE.isDown || touchInput.bail;
     let steer = 250 * (isBroken(partById('rudder')) ? 0.35 : 1) * (bailing ? 0.45 : 1);
     let dir = 0;
     if (this.keys.W.isDown || this.keys.UP.isDown) dir -= 1;
@@ -549,7 +565,7 @@ class VoyageScene extends Phaser.Scene {
     this.progressBar.width = 380 * p;
     this.waterBar.height = 2 * this.water;
     this.hud.setText(`Voyage ${state.voyage}   Rocks hit: ${this.hits}   Cargo barrels: ${this.barrels}`);
-    this.hint.setText(this.water > 0 || leak > 0 ? 'Hold SPACE to bail water' : '');
+    this.hint.setText(this.water > 0 || leak > 0 ? (IS_PHONE ? 'Hold Bail to bail water' : 'Hold SPACE to bail water') : '');
     this.ship.container.alpha = this.invuln > 0 ? (Math.floor(this.elapsed * 12) % 2 ? 0.5 : 1) : 1;
 
     if (this.elapsed >= this.duration) this.arrive();
@@ -594,12 +610,12 @@ class SunkScene extends Phaser.Scene {
   constructor() { super('Sunk'); }
   create() {
     this.add.rectangle(0, 0, W, H, 0x0b1f33).setOrigin(0);
-    this.add.text(W / 2, 150, 'The Theseus has sunk.', { fontFamily: FONT, fontSize: '40px', color: '#f3e2b8' }).setOrigin(0.5);
+    this.add.text(W / 2, 150, 'The Theseus has sunk.', { fontFamily: FONT, fontSize: FS(40), color: '#f3e2b8' }).setOrigin(0.5);
     this.add.text(W / 2, 250, [
       `She went down on voyage ${state.voyage}, ${originalPct()}% original.`,
       `${state.memoriesLost} old memories had already been pried out and carted away.`,
       'Whatever she was, she is the sea\'s now.',
-    ].join('\n'), { fontFamily: FONT, fontSize: '20px', color: '#cbd5e1', align: 'center', lineSpacing: 8 }).setOrigin(0.5);
+    ].join('\n'), { fontFamily: FONT, fontSize: FS(20), color: '#cbd5e1', align: 'center', lineSpacing: 8 }).setOrigin(0.5);
     makeButton(this, W / 2, 400, 'Try again', () => this.scene.start('Title'));
   }
 }
@@ -615,35 +631,35 @@ class EndingScene extends Phaser.Scene {
     });
     new ShipView(this, 250, 360, 0.55, state.parts);
     new ShipView(this, 710, 360, 0.55, rebuilt);
-    const lbl = { fontFamily: FONT, fontSize: '16px', color: '#f3e2b8', align: 'center' };
+    const lbl = { fontFamily: FONT, fontSize: FS(16), color: '#f3e2b8', align: 'center' };
     this.add.text(250, 395, `Your ship\n${originalPct()}% original · sailed ${state.voyage} voyages`, lbl).setOrigin(0.5, 0);
     this.add.text(710, 395, `The dry dock ship\nrebuilt from ${state.discarded.length} of your discarded parts`, lbl).setOrigin(0.5, 0);
 
     this.add.rectangle(0, 0, W, 120, 0x0d1621, 0.85).setOrigin(0);
-    this.add.text(W / 2, 22, 'The harbourmaster opens the register.', { fontFamily: FONT, fontSize: '22px', color: '#f3e2b8' }).setOrigin(0.5, 0);
+    this.add.text(W / 2, 22, 'The harbourmaster opens the register.', { fontFamily: FONT, fontSize: FS(22), color: '#f3e2b8' }).setOrigin(0.5, 0);
     this.add.text(W / 2, 58, '"Two ships stand in my harbour and both answer to the name Theseus.\nWhich one is she?"', {
-      fontFamily: FONT, fontSize: '17px', color: '#cbd5e1', align: 'center', fontStyle: 'italic',
+      fontFamily: FONT, fontSize: FS(17), color: '#cbd5e1', align: 'center', fontStyle: 'italic',
     }).setOrigin(0.5, 0);
 
     this.choiceButtons = ENDINGS.map((e, i) => makeButton(
       this, i < 2 ? 250 + i * 460 : 250 + (i - 2) * 460, i < 2 ? 465 : 512, e.label,
-      () => this.choose(e), { size: '15px' },
+      () => this.choose(e), { size: FS(15) },
     ));
   }
 
   choose(e) {
     this.choiceButtons.forEach((b) => b.destroy());
     this.add.rectangle(0, 0, W, H, 0x0d1621, 0.92).setOrigin(0);
-    this.add.text(W / 2, 110, e.title, { fontFamily: FONT, fontSize: '40px', color: '#e8c37a' }).setOrigin(0.5);
+    this.add.text(W / 2, 110, e.title, { fontFamily: FONT, fontSize: FS(40), color: '#e8c37a' }).setOrigin(0.5);
     this.add.text(W / 2, 220, e.text, {
-      fontFamily: FONT, fontSize: '19px', color: '#e2e8f0', align: 'center', wordWrap: { width: 720 }, lineSpacing: 6,
+      fontFamily: FONT, fontSize: FS(19), color: '#e2e8f0', align: 'center', wordWrap: { width: 720 }, lineSpacing: 6,
     }).setOrigin(0.5);
     this.add.text(W / 2, 340, [
       `Voyages sailed: ${state.voyage}`,
       `Original parts remaining: ${originalCount()} of ${state.parts.length}`,
       `Old memories carted away: ${state.memoriesLost}`,
       `New memories made: ${state.newMemories}`,
-    ].join('\n'), { fontFamily: FONT, fontSize: '16px', color: '#94a3b8', align: 'center', lineSpacing: 4 }).setOrigin(0.5);
+    ].join('\n'), { fontFamily: FONT, fontSize: FS(16), color: '#94a3b8', align: 'center', lineSpacing: 4 }).setOrigin(0.5);
     makeButton(this, W / 2, 470, 'Play again', () => this.scene.start('Title'));
   }
 }

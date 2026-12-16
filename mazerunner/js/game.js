@@ -16,8 +16,12 @@
 
   var stage = $('stage');
   function fit() {
-    var s = Math.min(window.innerWidth / W, window.innerHeight / H);
-    stage.style.transform = 'scale(' + s + ') translate(-' + W / 2 + 'px,-' + H / 2 + 'px)';
+    // on a phone held sideways the stage gets wider than the 960 px view, so the HUD can
+    // spread out to the sides (see phone.js and style.css)
+    var SW = window.PHONE ? PHONE.wideWidth(W, H) : W;
+    stage.style.width = SW + 'px';
+    var s = Math.min(window.innerWidth / SW, window.innerHeight / H);
+    stage.style.transform = 'scale(' + s + ') translate(-' + SW / 2 + 'px,-' + H / 2 + 'px)';
   }
   window.addEventListener('resize', fit); fit();
 

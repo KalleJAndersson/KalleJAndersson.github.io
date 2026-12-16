@@ -3,7 +3,7 @@ html, body { margin: 0; height: 100%; background: #2b3a44; overflow: hidden; tou
 body { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: #4a3826; user-select: none; -webkit-user-select: none; }
 
 #stage { position: fixed; left: 50%; top: 50%; width: 960px; height: 600px; transform-origin: 50% 50%; overflow: hidden; border-radius: 8px; }
-#view { position: absolute; left: 0; top: 0; width: 960px; height: 600px; cursor: none; }
+#view { position: absolute; left: calc(50% - 480px); top: 0; width: 960px; height: 600px; cursor: none; }
 .hidden { display: none !important; }
 
 button {
@@ -91,3 +91,28 @@ button.icon.off { opacity: .45; }
 #pcMood { margin: 0; font-size: 16px; line-height: 1.45; font-family: Georgia, serif; color: #5a4430; }
 #pcStats { margin: 4px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: #6a5238; }
 .stamp { position: absolute; right: 18px; top: 14px; width: 54px; height: 64px; border: 3px dotted #e2a79a; background: #ffe9d8; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-family: Georgia, serif; font-size: 13px; color: #c66d5c; text-align: center; line-height: 1.1; }
+
+/* ---------- phone (html.phone is set by js/phone.js) ----------
+   On a phone held sideways the stage is wider than the beach: the tools stand in a column on
+   the left, the bucket and the tide button on the right, and text is bigger. Desktop is unchanged. */
+.phone #stage { border-radius: 0; background: #e6cf9f; }
+.phone #title h1 { font-size: 92px; }
+.phone #title .tag { font-size: 24px; max-width: 700px; }
+.phone #title .fine { display: none; }
+.phone .screen .col button, .phone .screen > .row button { zoom: 1.4; }
+.phone .topbar { zoom: 1.35; }
+.phone .toolbar { top: 70px; bottom: 8px; left: 8px; right: 8px; }
+.phone .tools { position: absolute; left: 0; top: 0; bottom: 0; flex-direction: column; justify-content: space-between; zoom: 1.3; }
+.phone .tool { min-width: 84px; font-size: 15px; }
+.phone .tool kbd { display: none; }
+.phone .bucket { position: absolute; right: 0; top: 0; zoom: 1.4; }
+.phone #mainBtn { position: absolute; right: 0; bottom: 0; zoom: 1.3; max-width: 130px; white-space: normal; }
+.phone #hint { zoom: 1.4; }
+.phone #toast { zoom: 1.4; bottom: 20px; }
+.phone .card { zoom: .95; }
+.phone .pcText small { font-size: 19px; }
+.phone .pcText p, .phone .pcText li { font-size: 19px; }
+.phone .paper { zoom: 1.3; max-height: 450px; overflow-y: auto; }
+.phone #help .paper { max-width: 700px; }
+.phone #help .paper p.small:last-of-type { display: none; }
+.phone .paper.wide { zoom: 1.1; max-height: 540px; }

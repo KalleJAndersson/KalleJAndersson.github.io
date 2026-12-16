@@ -76,3 +76,36 @@ button.icon.off { opacity: .45; text-decoration: line-through; }
 .card .tip { font-size: 13px; color: #f2c94c; }
 .bigstars { font-size: 46px; letter-spacing: 8px; color: #f2b632; text-shadow: 0 0 18px rgba(242, 182, 50, .45); }
 .bigstars i { font-style: normal; color: #34465c; text-shadow: none; }
+
+/* ---------- phone held upright (html.portrait is set by js/phone.js) ----------
+   The stage is 460 px wide and as tall as the screen: the level scrolls as one column
+   (tools, map, tile info, forecast chart, run button). */
+.portrait #stage { border-radius: 0; }
+.portrait .screen { padding: 16px; overflow-y: auto; justify-content: safe center; }
+.portrait .logo { font-size: 50px; letter-spacing: 2px; }
+.portrait .tag { font-size: 16px; text-align: center; }
+.portrait .levels { grid-template-columns: repeat(2, 1fr); width: 100%; }
+.portrait .lvcard { height: 66px; font-size: 15px; }
+.portrait .lvcard small { font-size: 12px; }
+.portrait #title > .small { display: none; }
+.portrait button { font-size: 15px; }
+
+.portrait #game { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; padding: 0 10px 14px; }
+.portrait .left, .portrait .right { display: contents; }
+.portrait .topbar { position: sticky; top: 0; z-index: 3; flex-wrap: wrap; height: auto; gap: 6px 10px; padding: 8px 10px; margin: 0 -10px;
+  background: #101a27; }
+.portrait .lvname { min-width: 0; flex: 1; }
+.portrait .budget { order: 5; flex: 1 1 100%; }
+.portrait .bbar { flex: 1; }
+.portrait .targets { order: 6; flex: 1 1 100%; justify-content: space-between; font-size: 13px; }
+.portrait .tools { order: 1; }
+.portrait .tool { height: 52px; }
+.portrait .tool span { font-size: 13px; }
+.portrait #map { order: 2; width: 440px; height: 440px; flex: none; }
+.portrait .hover { order: 3; margin: 0; min-height: 76px; font-size: 14px; }
+.portrait .status { order: 4; margin: 0; }
+.portrait #verdict { font-size: 14px; }
+.portrait #chart { order: 5; width: 440px; height: 270px; flex: none; }
+.portrait .legend { order: 6; font-size: 12px; }
+.portrait .modal { position: fixed; }
+.portrait .card { width: 420px; }

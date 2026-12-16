@@ -12,9 +12,20 @@
   function unlocked(i) { return i === 0 || (save.stars[LEVELS[i - 1].id] || 0) > 0; }
 
   /* ---------- stage scaling ---------- */
+  // Desktop: a 960x600 stage scaled to fit. Phone held upright: a 460 px wide stage as tall as
+  // the screen, with everything in one scrolling column (see style.css).
+  var PHONE_W = 460;
   function fit() {
-    var k = Math.min(window.innerWidth / 960, window.innerHeight / 600);
-    $('stage').style.transform = 'translate(-50%, -50%) scale(' + k + ')';
+    if (window.PHONE) PHONE.update();
+    var st = $('stage'), w = window.innerWidth, h = window.innerHeight, k;
+    if (document.documentElement.classList.contains('portrait')) {
+      k = w / PHONE_W;
+      st.style.width = PHONE_W + 'px'; st.style.height = Math.round(h / k) + 'px';
+    } else {
+      k = Math.min(w / 960, h / 600);
+      st.style.width = ''; st.style.height = '';
+    }
+    st.style.transform = 'translate(-50%, -50%) scale(' + k + ')';
   }
   window.addEventListener('resize', fit); fit();
 

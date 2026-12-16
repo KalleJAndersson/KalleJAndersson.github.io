@@ -69,13 +69,25 @@
   function binName(b) { return RS.BINS[b].name[save.lang]; }
   function fill(tpl, item, bin) { return tpl.replace('{item}', item ? itemName(item) : '').replace('{bin}', bin ? binName(bin) : ''); }
 
-  /* ---------- fit the 960x600 stage to the window ---------- */
-  var scale = 1;
+  /* ---------- fit the stage to the window ----------
+     Desktop: a 960x600 stage scaled to fit. Phone held upright: a 400 px wide stage as tall as the
+     screen, with the belt running down the left side and the bins on the right (see style.css). */
+  var scale = 1, PHONE_W = 400;
+  function vert() { return document.documentElement.classList.contains('portrait'); }
   function fit() {
-    scale = Math.min(window.innerWidth / 960, window.innerHeight / 600);
-    $('stage').style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+    if (window.PHONE) PHONE.update();
+    var st = $('stage'), w = window.innerWidth, h = window.innerHeight;
+    if (vert()) {
+      scale = w / PHONE_W;
+      st.style.width = PHONE_W + 'px'; st.style.height = Math.round(h / scale) + 'px';
+    } else {
+      scale = Math.min(w / 960, h / 600);
+      st.style.width = ''; st.style.height = '';
+    }
+    st.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+    if (S && !$('play').classList.contains('hidden')) render();
   }
-  window.addEventListener('resize', fit); fit();
+  window.addEventListener('resize', fit);
 
   /* ---------- screens ---------- */
   var SCREENS = ['title', 'ruleCard', 'play', 'result'];
@@ -161,6 +173,7 @@
   /* ---------- the shift ---------- */
   var S = null, sel = null, els = {}, paused = false, finishing = false, last = 0, toastTimer = 0, mistakes = {};
   var BELT_PAD = 44, CHUTE = 70;
+  fit();
 
   function startShift(n) {
     S = RS.createShift(n);
@@ -202,9 +215,13 @@
       el.addEventListener('click', function () { sortSel(b); });
       box.appendChild(el);
     });
+    // upright phone: 2 columns of bins, 3 once there are many
+    var cols = S.bins.length > 6 ? 3 : 2;
+    $('play').style.setProperty('--bin-cols', cols);
+    $('play').style.setProperty('--bin-rows', Math.ceil(S.bins.length / cols));
   }
 
-  function beltW() { return $('belt').clientWidth - CHUTE - BELT_PAD; }
+  function beltW() { return (vert() ? $('belt').clientHeight : $('belt').clientWidth) - CHUTE - BELT_PAD; }
   function xToPx(x) { return BELT_PAD + Math.min(1, x) * beltW(); }
 
   function current() {
@@ -224,19 +241,25 @@
     return el;
   }
 
+  // the belt runs left to right on desktop and top to bottom on an upright phone
+  function place(el, px) {
+    if (vert()) { el.style.top = px + 'px'; el.style.left = ''; }
+    else { el.style.left = px + 'px'; el.style.top = ''; }
+  }
+
   function render() {
     var cur = current(), seen = {};
     S.items.forEach(function (item) {
       var el = els[item.uid] || makeEl(item);
       seen[item.uid] = 1;
-      if (!el.classList.contains('drag')) el.style.left = xToPx(item.x) + 'px';
+      if (!el.classList.contains('drag')) place(el, xToPx(item.x));
       el.classList.toggle('sel', cur === item);
       el.classList.toggle('late', item.x > 0.78);
     });
     Object.keys(els).forEach(function (uid) { if (!seen[uid]) { els[uid].remove(); delete els[uid]; } });
     var act = $('actions');
     act.style.visibility = cur && (S.rules.rinse || S.rules.dismantle) ? 'visible' : 'hidden';
-    if (cur) act.style.left = xToPx(cur.x) + 'px';
+    if (cur) place(act, xToPx(cur.x));
     var bins = document.querySelectorAll('.bin');
     Array.prototype.forEach.call(bins, function (b) { b.classList.toggle('hot', drag && drag.over === b); });
   }

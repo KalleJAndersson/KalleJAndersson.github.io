@@ -636,7 +636,11 @@
 
   /* ---------- fit the 960x600 stage to the window ---------- */
   function fit() {
-    var s = Math.min(window.innerWidth / CW, window.innerHeight / CH);
+    // on a phone held sideways the stage gets wider than the 960 px beach and the tools move
+    // out to the sides (see phone.js and style.css)
+    var SW = window.PHONE ? PHONE.wideWidth(CW, CH) : CW;
+    $('stage').style.width = SW + 'px';
+    var s = Math.min(window.innerWidth / SW, window.innerHeight / CH);
     $('stage').style.transform = 'translate(-50%,-50%) scale(' + s + ')';
   }
   window.addEventListener('resize', fit); fit();

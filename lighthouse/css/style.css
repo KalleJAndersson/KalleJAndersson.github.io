@@ -3,7 +3,7 @@ html, body { margin: 0; height: 100%; background: #070b14; overflow: hidden; tou
 body { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: #2e2a24; user-select: none; -webkit-user-select: none; }
 
 #stage { position: fixed; left: 50%; top: 50%; width: 960px; height: 600px; transform-origin: 50% 50%; overflow: hidden; border-radius: 6px; }
-#view { position: absolute; left: 0; top: 0; width: 960px; height: 600px; cursor: crosshair; }
+#view { position: absolute; left: calc(50% - 480px); top: 0; width: 960px; height: 600px; cursor: crosshair; }
 
 .hidden { display: none !important; }
 
@@ -78,3 +78,19 @@ body.touch .touchOnly button { font-size: 18px; padding: 12px 22px; opacity: .9;
 .item .pips { color: #e3a92b; letter-spacing: 2px; font-size: 13px; }
 .item button { font-size: 13px; padding: 5px 6px; }
 #log { background: linear-gradient(to top, rgba(255, 168, 110, .38), rgba(255, 196, 150, .12) 45%, rgba(20, 30, 60, .2)); }
+
+/* ---------- phone (html.phone is set by js/phone.js) ----------
+   On a phone held sideways the stage is shown at roughly 60%, so text and buttons are made
+   bigger and the HUD moves out to the edges of a wider stage. The desktop layout is unchanged. */
+.phone #stage { border-radius: 0; background: #0b1224; }
+.phone #title .how { display: none; }
+.phone #title h1 { font-size: 90px; }
+.phone #title .tag { font-size: 26px; }
+.phone .screen .col button, .phone .screen .row button { zoom: 1.4; }
+.phone .card { zoom: 1.35; }
+.phone .card.wide { zoom: 1.2; }
+.phone .bar { zoom: 1.4; }
+.phone .chip { min-width: 0; }
+.phone .tip { zoom: 1.4; top: 54px; }
+.phone .touchOnly { display: flex; }
+.phone .touchOnly button { font-size: 18px; padding: 12px 22px; opacity: .9; }

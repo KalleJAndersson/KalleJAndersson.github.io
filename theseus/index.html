@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-phone="landscape">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,11 +8,20 @@
     html, body { margin: 0; height: 100%; background: #0d1621; }
     #game { width: 100vw; height: 100vh; }
     noscript { color: #eee; font-family: Georgia, serif; display: block; padding: 2em; }
+    /* Bail button for touch screens, shown during a voyage (see VoyageScene) */
+    #bailBtn { display: none; position: fixed; right: 10px; bottom: 10px; width: 96px; height: 96px; border-radius: 50%;
+      border: 3px solid #f3e2b8; background: rgba(74, 163, 223, .55); color: #f3e2b8; font: bold 20px Georgia, serif;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    #bailBtn.down { background: rgba(74, 163, 223, .9); }
+    html.phone body.voyage #bailBtn, body.touch.voyage #bailBtn { display: block; }
+    html.phone, html.phone body { touch-action: none; overscroll-behavior: none; }
   </style>
 </head>
 <body>
   <noscript>This game needs JavaScript.</noscript>
   <div id="game"></div>
+  <button id="bailBtn" type="button">Bail</button>
+  <script src="phone.js"></script>
   <script src="lib/phaser.min.js"></script>
   <script src="game.js"></script>
 </body>
