@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#8fd0f5">
+  <title>Flapjack Weather</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="view" aria-label="The pancake stack"></canvas>
+
+    <!-- in-game HUD -->
+    <div id="hud" class="hidden">
+      <div class="bar">
+        <div class="pill" id="hDay">Day 1 ☀️</div>
+        <div id="order">
+          <div id="orderFill"></div>
+          <div id="orderText">0 / 5</div>
+        </div>
+        <div class="pill" id="hHearts">❤️❤️❤️</div>
+      </div>
+      <div class="bar small">
+        <div class="pill" id="hBatter">🥣 8</div>
+        <div class="pill" id="hWind"><span id="windArrow">→</span> <span id="windBars"></span></div>
+        <div class="pill coin" id="hCoins">🪙 0</div>
+        <button id="muteBtn" class="pill icon" title="Sound">🔊</button>
+      </div>
+      <div id="toast"></div>
+      <div id="bottom">
+        <div id="powers"></div>
+        <div id="tapHint">Tap anywhere to flip!</div>
+      </div>
+    </div>
+
+    <!-- title -->
+    <div id="title" class="screen">
+      <div class="card-panel">
+        <div class="logo">🥞</div>
+        <h1>Flapjack <em>Weather</em></h1>
+        <p class="tag">Flip. Stack. Mind the breeze.</p>
+        <ul class="how">
+          <li><b>Tap</b> to flip a pancake out of the swinging pan.</li>
+          <li>The <b>wind</b> pushes falling pancakes. Watch the windsock and aim into it.</li>
+          <li>Stack the customer's order before the batter runs out.</li>
+          <li>A dead-centre landing is a <b>Perfect</b>: it gets syrup and never slides. Three in a row earn extra batter.</li>
+          <li>Lean too far and the stack topples! Short orders cost a heart.</li>
+          <li>Spend tips on better pans between breakfasts. Serve 10 breakfasts to win.</li>
+        </ul>
+        <button id="startBtn" class="big">Open the café</button>
+        <p id="bestLine" class="small"></p>
+      </div>
+    </div>
+
+    <!-- between breakfasts -->
+    <div id="shop" class="screen hidden">
+      <div class="card-panel scroll">
+        <h2 id="shopTitle">Breakfast served!</h2>
+        <div id="payout"></div>
+        <div id="wonBanner" class="hidden">🏆 You served a whole week of breakfasts! The café stays open: endless mode from here.</div>
+        <div id="forecast"></div>
+        <h3>The pantry <span class="coinTag">🪙 <b id="sCoins">0</b></span></h3>
+        <div id="offers"></div>
+        <div id="owned"></div>
+        <div class="row">
+          <button id="rerollBtn">Restock (2)</button>
+          <button id="nextBtn" class="big">Next breakfast</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- game over -->
+    <div id="over" class="screen hidden">
+      <div class="card-panel">
+        <div class="logo">🌧️</div>
+        <h2>The café closes</h2>
+        <p id="overText"></p>
+        <button id="againBtn" class="big">Open again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
