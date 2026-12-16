@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#16213d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>The Lamplighter of Königsberg</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ================= Town (home) ================= -->
+  <section id="screen-town" class="screen">
+    <header class="town-head">
+      <div class="title-row">
+        <h1>The Lamplighter <span>of Königsberg</span></h1>
+        <button id="btn-settings" class="icon-btn" aria-label="Settings">⚙︎</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="v" id="v-stars">0</span><span class="l">🏮 lanterns</span></div>
+        <div class="stat"><span class="v" id="v-thaler">0</span><span class="l">🪙 thaler</span></div>
+        <div class="stat"><span class="v" id="v-rate">0</span><span class="l">a minute</span></div>
+      </div>
+    </header>
+
+    <div class="town-view">
+      <canvas id="town" aria-label="Königsberg at night"></canvas>
+      <button id="btn-cat" class="float-pill hidden">🐈 Pet the cat</button>
+      <div id="town-caption" class="town-caption"></div>
+    </div>
+
+    <div class="home-actions">
+      <button id="btn-continue" class="big">Light the next bridge</button>
+      <div class="cards">
+        <button id="card-daily" class="card">
+          <span class="card-title">🌙 Tonight's walk</span>
+          <span class="card-sub" id="daily-sub">A new town every day</span>
+        </button>
+        <button id="card-stroll" class="card">
+          <span class="card-title">❄️ Evening stroll</span>
+          <span class="card-sub" id="stroll-sub">Endless little towns</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="walks">Walks</button>
+      <button class="tab" data-tab="shop">Town <span id="shop-dot" class="dot hidden">●</span></button>
+      <button class="tab" data-tab="letters">Letters <span id="letters-dot" class="dot hidden">●</span></button>
+    </nav>
+
+    <div id="panel-walks" class="panel"></div>
+    <div id="panel-shop" class="panel hidden">
+      <p class="hint">Strollers come out to enjoy the lit bridges and leave a few thaler. Make the town nicer and more of them come.</p>
+      <div id="shop" class="shop"></div>
+    </div>
+    <div id="panel-letters" class="panel hidden"><div id="letters" class="letters"></div></div>
+  </section>
+
+  <!-- ================= A walk ================= -->
+  <section id="screen-walk" class="screen walk hidden">
+    <header class="walk-head">
+      <button id="btn-back" class="icon-btn" aria-label="Back to town">‹</button>
+      <div class="walk-title">
+        <div id="walk-district" class="walk-district"></div>
+        <div id="walk-name" class="walk-name"></div>
+      </div>
+      <div id="walk-lit" class="walk-lit">0/0 🏮</div>
+    </header>
+
+    <div class="board-wrap">
+      <canvas id="board" aria-label="The town and its bridges"></canvas>
+    </div>
+    <div id="walk-msg" class="walk-msg" aria-live="polite"></div>
+
+    <div id="setup-bar" class="setup-bar hidden">
+      <span id="setup-text"></span>
+      <button id="btn-go" class="go" disabled>Start walking</button>
+    </div>
+
+    <div class="toolbar">
+      <button id="btn-undo" class="tool"><span>↶</span>Undo</button>
+      <button id="btn-restart" class="tool"><span>⟲</span>Restart</button>
+      <button id="btn-count" class="tool hidden"><span>📖</span>Count</button>
+      <button id="btn-hint" class="tool"><span>💡</span>Hint</button>
+      <button id="btn-claim" class="tool claim hidden"><span>✉️</span>Can't be done</button>
+    </div>
+  </section>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-buttons" class="modal-buttons"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/town.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
