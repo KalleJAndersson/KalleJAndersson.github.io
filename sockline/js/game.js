@@ -1,0 +1,420 @@
+/*
+ * Sock Line: screens, input and animation.
+ * All game rules live in rules.js (global SL); this file only shows them.
+ */
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $('app'), grid = $('grid');
+  var SAVE = 'sockline.save';
+
+  var run = null;          // SL.newRun
+  var day = null;          // SL.newDay state
+  var collection = [];     // lost socks
+  var best = 0;
+  var mode = 'title';      // title | intro | play | anim | result | week | collection
+  var rollTimer = null;    // pending roll-back after a mismatch
+  var busy = {};           // cells that are moving (gust)
+  var peeking = false;
+  var last = 0;
+
+  // ------------------------------------------------------------ save
+
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(SAVE) || 'null');
+      if (d) { run = d.run || null; collection = d.collection || []; best = d.best || 0; }
+    } catch (e) { /* storage blocked or broken: start fresh */ }
+  }
+  function save() {
+    try { localStorage.setItem(SAVE, JSON.stringify({ run: run, collection: collection, best: best })); } catch (e) { /* ignore */ }
+  }
+
+  // ------------------------------------------------------------ helpers
+
+  function show(id) {
+    ['title', 'intro', 'result', 'week', 'collection'].forEach(function (s) { $(s).classList.toggle('hidden', s !== id); });
+  }
+  function buzz(ms) { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* ignore */ } }
+
+  var toastTimer = null;
+  function toast(text, cls) {
+    var t = $('toast');
+    t.textContent = text; t.className = 'show ' + (cls || '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = ''; }, 1300);
+  }
+
+  function hud() {
+    if (!run) return;
+    $('dayLabel').textContent = SL.DAYS[run.day].name + (run.week > 1 ? ' · Week ' + run.week : '');
+    $('scoreLabel').textContent = run.score + (day ? day.score : 0);
+    $('pins').textContent = run.pins;
+    document.querySelectorAll('.power').forEach(function (b) {
+      var k = b.dataset.kind;
+      b.querySelector('.n').textContent = run.powers[k];
+      b.disabled = !run.powers[k] || mode !== 'play' || peeking;
+    });
+  }
+
+  // ------------------------------------------------------------ basket
+
+  function cellEl(i) { return grid.children[i]; }
+
+  function buildBasket() {
+    var n = day.cells.length, cols = SL.gridCols(n), rows = Math.ceil(n / cols);
+    grid.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+    grid.style.gridTemplateRows = 'repeat(' + rows + ', 1fr)';
+    grid.innerHTML = '';
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement('button');
+      b.className = 'cell';
+      b.setAttribute('aria-label', 'Rolled-up sock');
+      b.innerHTML = '<div class="card"><div class="back">' + SOCKS.back + '</div><div class="face"></div></div>';
+      b.addEventListener('pointerdown', onTap.bind(null, i));
+      grid.appendChild(b);
+      paintFace(i);
+    }
+    document.querySelectorAll('.slots').forEach(function (s) { s.innerHTML = ''; });
+  }
+
+  function paintFace(i) {
+    var id = day.cells[i];
+    cellEl(i).querySelector('.face').innerHTML = SOCKS.svg(day.socks[id].look);
+  }
+
+  function setUp(i, up) { cellEl(i).classList.toggle('up', up); }
+
+  // ------------------------------------------------------------ washing line
+
+  function slotFor(n) {
+    var line = n < 6 ? $('line1') : $('line2');
+    return line.querySelector('.slots');
+  }
+
+  function hangPair(look, n) {
+    var slots = slotFor(n);
+    var el = document.createElement('div');
+    el.className = 'slot new';
+    el.innerHTML = '<span class="peg l"></span><span class="peg r"></span>' +
+      SOCKS.svg(look, { flip: true }) + SOCKS.svg(look);
+    // follow the sag of the rope (the rope is a curve, the slots a row)
+    var x = ((n % 6) + 0.5) / 6;
+    el.style.top = (4 * 7 * x * (1 - x)) + 'px';
+    slots.appendChild(el);
+    setTimeout(function () { el.classList.remove('new'); }, 1700);
+    return el;
+  }
+
+  /** Fly two socks from the basket up to the next free spot on the line. */
+  function flyToLine(ids, done) {
+    var n = day.pegged.length - 1;
+    var look = day.socks[ids[0]].look;
+    // Measure where the pair will hang by placing it invisibly first.
+    var slot = hangPair(look, n);
+    slot.style.visibility = 'hidden';
+    var targets = slot.querySelectorAll('.sock');
+    var flyers = ids.map(function (id, k) {
+      var from = cellEl(day.cells.indexOf(id)).querySelector('.face .sock').getBoundingClientRect();
+      var to = targets[k].getBoundingClientRect();
+      var f = document.createElement('div');
+      f.className = 'flyer';
+      f.style.left = from.left + 'px'; f.style.top = from.top + 'px';
+      f.style.width = from.width + 'px'; f.style.height = from.height + 'px';
+      f.innerHTML = SOCKS.svg(look, { flip: k === 0 });
+      document.body.appendChild(f);
+      var dx = to.left - from.left, dy = to.top - from.top, s = to.width / from.width;
+      var anim = f.animate([
+        { transform: 'translate(0,0) scale(1) rotate(0)' },
+        { transform: 'translate(' + dx * 0.5 + 'px,' + (dy * 0.5 - 40) + 'px) scale(' + (1 + s) / 2 + ') rotate(' + (k ? 20 : -20) + 'deg)', offset: 0.55 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ') rotate(0)' }
+      ], { duration: 520, easing: 'ease-in-out', fill: 'forwards' });
+      f.style.transformOrigin = '0 0';
+      return { el: f, anim: anim };
+    });
+    ids.forEach(function (id) { cellEl(day.cells.indexOf(id)).classList.add('done'); });
+    flyers[0].anim.onfinish = function () {
+      flyers.forEach(function (f) { f.el.remove(); });
+      slot.style.visibility = '';
+      slot.classList.remove('new'); void slot.offsetWidth; slot.classList.add('new');
+      if (done) done();
+    };
+  }
+
+  // ------------------------------------------------------------ input
+
+  function onTap(i, e) {
+    if (e) e.preventDefault();
+    SFX.unlock();
+    if (mode !== 'play' || peeking || busy[i]) return;
+    if (rollTimer) { clearTimeout(rollTimer); rollBack(); }
+    var ev = SL.flip(day, i);
+    if (ev.type === 'ignored') return;
+    setUp(i, true);
+    SFX.flip();
+    if (ev.type === 'match') {
+      buzz(15);
+      mode = 'anim';
+      var streak = ev.streak;
+      setTimeout(function () {
+        SFX.peg(streak);
+        flyToLine(ev.ids, function () {
+          toast('+' + ev.points + (streak > 1 ? '  ×' + Math.min(5, streak) + ' streak!' : ''), 'good');
+          if (ev.cleared) dayOver(); else mode = 'play';
+          hud();
+        });
+      }, 260);
+    } else if (ev.type === 'mismatch') {
+      var cells = ev.ids.map(function (id) { return day.cells.indexOf(id); });
+      cells.forEach(function (c) { cellEl(c).classList.add('shake'); if (ev.slip) cellEl(c).classList.add('slip'); });
+      if (ev.slip) { SFX.slip(); toast('Slip! You had seen its partner.', 'bad'); buzz([20, 40, 20]); }
+      else setTimeout(SFX.miss, 120);
+      rollTimer = setTimeout(rollBack, ev.slip ? 1300 : 1000);
+    }
+    hud();
+  }
+
+  function rollBack() {
+    rollTimer = null;
+    day.up.forEach(function (id) {
+      var c = day.cells.indexOf(id);
+      setUp(c, false);
+      cellEl(c).classList.remove('shake', 'slip');
+    });
+    grid.querySelectorAll('.shake,.slip').forEach(function (el) { el.classList.remove('shake', 'slip'); });
+    SL.rollBack(day);
+    SFX.roll();
+  }
+
+  function usePower(kind) {
+    SFX.unlock();
+    if (mode !== 'play' || peeking || !run.powers[kind]) return;
+    if (rollTimer) { clearTimeout(rollTimer); rollBack(); }
+    var ev = SL.usePower(day, kind);
+    if (!ev) return;
+    run.powers[kind]--;
+    if (kind === 'sun') { SFX.sun(); toast('The sun pushes the cloud back', 'good'); }
+    if (kind === 'peek') {
+      peeking = true;
+      SFX.flip();
+      for (var i = 0; i < day.cells.length; i++) if (!day.done[day.cells[i]]) setUp(i, true);
+      setTimeout(function () {
+        for (var j = 0; j < day.cells.length; j++) if (!day.done[day.cells[j]]) setUp(j, false);
+        SFX.roll(); peeking = false; hud();
+      }, 1500);
+    }
+    if (kind === 'dog') {
+      SFX.woof(); mode = 'anim';
+      ev.ids.forEach(function (id) { setUp(day.cells.indexOf(id), true); });
+      toast('Rex found a pair!', 'good');
+      setTimeout(function () {
+        SFX.peg(1);
+        flyToLine(ev.ids, function () { if (ev.cleared) dayOver(); else mode = 'play'; hud(); });
+      }, 600);
+    }
+    save();
+    hud();
+  }
+  document.querySelectorAll('.power').forEach(function (b) {
+    b.addEventListener('click', function () { usePower(b.dataset.kind); });
+  });
+
+  // ------------------------------------------------------------ wind and rain
+
+  function animateGust(cells) {
+    var a = cellEl(cells[0]), b = cellEl(cells[1]);
+    var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    busy[cells[0]] = busy[cells[1]] = true;
+    SFX.gust();
+    app.classList.add('windy');
+    toast('Whoosh! The wind rolls two socks', '');
+    var dx = rb.left - ra.left, dy = rb.top - ra.top;
+    var opts = { duration: 900, easing: 'ease-in-out' };
+    a.style.zIndex = b.style.zIndex = 3;
+    a.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(' + dx / 2 + 'px,' + (dy / 2 - 30) + 'px) rotate(200deg)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(360deg)' }], opts);
+    var anim = b.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(' + -dx / 2 + 'px,' + (-dy / 2 + 30) + 'px) rotate(-200deg)' }, { transform: 'translate(' + -dx + 'px,' + -dy + 'px) rotate(-360deg)' }], opts);
+    anim.onfinish = function () {
+      paintFace(cells[0]); paintFace(cells[1]);
+      a.style.zIndex = b.style.zIndex = '';
+      delete busy[cells[0]]; delete busy[cells[1]];
+      app.classList.remove('windy');
+    };
+  }
+
+  function skyUpdate() {
+    var p = Math.min(1, day.time / day.rainTime);
+    var sky = $('sky').getBoundingClientRect();
+    var endX = sky.width - 120;
+    $('cloud').style.transform = 'translateX(' + (4 + p * (endX - 4)) + 'px)';
+    var left = Math.max(0, Math.ceil(day.rainTime - day.time));
+    $('timeLeft').textContent = left + 's';
+    $('cloud').classList.toggle('dark', left <= 10);
+  }
+
+  function loop(now) {
+    var dt = Math.min(0.1, (now - last) / 1000 || 0);
+    last = now;
+    if (day && (mode === 'play' || mode === 'anim') && !document.hidden) {
+      var evs = SL.tick(day, dt);
+      evs.forEach(function (e) {
+        if (e.type === 'gust') animateGust(e.cells);
+        if (e.type === 'rain') rainedOff();
+      });
+      skyUpdate();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function rainedOff() {
+    mode = 'result';
+    if (rollTimer) { clearTimeout(rollTimer); rollTimer = null; }
+    app.classList.add('raining');
+    SFX.rain();
+    toast('Rain! Bring the washing in!', 'bad');
+    setTimeout(function () { app.classList.remove('raining'); showResult(); }, 2200);
+  }
+
+  function dayOver() {
+    mode = 'result';
+    setTimeout(showResult, 700);
+  }
+
+  // ------------------------------------------------------------ screens
+
+  function startDay() {
+    if (!run) run = SL.newRun((Math.random() * 1e9) >>> 0);
+    day = SL.startDay(run);
+    save();
+    var info = day.info;
+    $('introWeek').textContent = 'Week ' + run.week + (run.week > 1 ? ' · a little faster' : '');
+    $('introDay').textContent = info.name;
+    $('introNote').textContent = info.note;
+    $('introSocks').textContent = info.pairs + ' pairs + ' + (info.odd === 1 ? 'one odd sock' : info.odd + ' odd socks') + ' · rain in ' + day.rainTime + 's';
+    $('introGoals').innerHTML = ['Every pair on the line', 'At most 1 slip', 'Done with a third of the time left']
+      .map(function (g) { return '<li>' + g + '</li>'; }).join('');
+    buildBasket();
+    skyUpdate();
+    mode = 'intro';
+    show('intro');
+    hud();
+  }
+
+  function play() {
+    SFX.unlock(); SFX.click();
+    show(null);
+    mode = 'play';
+    hud();
+  }
+
+  function showResult() {
+    var f = SL.finishDay(run, day);
+    var res = f.result;
+    var found = res.stars > 0 ? SL.collect(collection, res.oddSocks) : [];
+    if (run.score > best) best = run.score;
+    $('resTitle').textContent = day.cleared ? (res.stars === 3 ? 'Perfectly pegged!' : 'All on the line!') : 'Rained off!';
+    $('stars').innerHTML = [0, 1, 2].map(function (i) { return '<span class="' + (i < res.stars ? '' : 'off') + '">★</span>'; }).join('');
+    for (var i = 0; i < res.stars; i++) setTimeout(SFX.star.bind(null, i), 250 + i * 250);
+    $('resGoals').innerHTML = res.goals.map(function (g) { return '<li class="' + (g.ok ? 'ok' : 'no') + '">' + g.text + '</li>'; }).join('');
+    $('resScore').innerHTML =
+      ln(day.pegged.length + ' pairs pegged', res.matchPoints) +
+      (res.timeBonus ? ln(Math.round(res.timeLeft) + 's of sunshine left', res.timeBonus) : '') +
+      (res.starBonus ? ln('Star bonus', res.starBonus) : '') +
+      '<div class="ln tot"><span>Day total</span><span>' + res.total + '</span></div>' +
+      '<div class="ln"><span>Clothespins earned</span><span><span class="pin"></span>' + res.pins + '</span></div>';
+    var fd = $('found');
+    if (found.length) {
+      fd.innerHTML = found.map(function (e) {
+        return SOCKS.svg(e.look) + '<div>Lost sock found!<b>“' + e.name + '”</b>Added to your collection (' + collection.length + '/' + SL.LOST_SOCKS.length + ').</div>';
+      }).join('');
+      fd.classList.remove('hidden');
+      setTimeout(SFX.lost, 1100);
+    } else if (!day.cleared) {
+      fd.innerHTML = '<div>The odd sock got soggy and slipped away. Clear the day to catch it next time.</div>';
+      fd.classList.remove('hidden');
+    } else fd.classList.add('hidden');
+    $('nextBtn').textContent = f.weekDone ? 'See the week' : 'Next day: ' + SL.DAYS[run.day + 1].name;
+    $('nextBtn').dataset.week = f.weekDone ? '1' : '';
+    day = null;
+    save();
+    renderShop();
+    show('result');
+    hud();
+  }
+  function ln(a, b) { return '<div class="ln"><span>' + a + '</span><span>+' + b + '</span></div>'; }
+
+  var ICONS = { sun: '☀', peek: '👀', dog: '🐕' };
+  function renderShop() {
+    $('shopPins').textContent = run.pins;
+    $('shop').innerHTML = Object.keys(SL.POWERS).map(function (k) {
+      var p = SL.POWERS[k];
+      return '<div class="item"><span class="ico">' + ICONS[k] + '</span><div class="txt"><b>' + p.name + ' (' + run.powers[k] + '/' + SL.MAX_POWER + ')</b>' + p.desc + '</div>' +
+        '<button data-buy="' + k + '"' + (SL.canBuy(run, k) ? '' : ' disabled') + '><span class="pin"></span>' + p.price + '</button></div>';
+    }).join('');
+    $('shop').querySelectorAll('[data-buy]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (SL.buy(run, b.dataset.buy)) { SFX.coin(); save(); renderShop(); hud(); }
+      });
+    });
+  }
+
+  function next() {
+    SFX.click();
+    if ($('nextBtn').dataset.week) return showWeek();
+    SL.nextDay(run);
+    startDay();
+  }
+
+  function showWeek() {
+    var total = 0;
+    $('weekDays').innerHTML = SL.DAYS.map(function (d, i) {
+      var st = run.stars[i] || 0; total += st;
+      return '<span>' + d.name + '</span><span class="st">' + '★★★'.slice(0, st) + '<span style="opacity:.25">' + '★★★'.slice(0, 3 - st) + '</span></span>';
+    }).join('');
+    $('weekTitle').textContent = 'Week ' + run.week + ' is dry!';
+    $('weekText').textContent = total + ' of 21 stars. Score so far: ' + run.score + '. ' +
+      (total === 21 ? 'Not a single sock out of place. Next week the rain comes a little sooner.' :
+        'Next week the rain comes a little sooner, and the near-twins get sneakier.');
+    mode = 'week';
+    show('week');
+  }
+
+  function renderCollection() {
+    $('colGrid').innerHTML = SL.LOST_SOCKS.map(function (name, i) {
+      var e = collection[i];
+      return e ? '<div class="lost">' + SOCKS.svg(e.look) + name + '</div>' : '<div class="lost locked">?</div>';
+    }).join('');
+  }
+
+  function titleScreen() {
+    mode = 'title';
+    var looks = [{ color: 'red', accent: 'white', pattern: 'stripes', length: 'knee' },
+      { color: 'teal', accent: 'mustard', pattern: 'dots', length: 'crew' },
+      { color: 'purple', accent: 'white', pattern: 'hearts', length: 'knee' }];
+    $('titleArt').innerHTML = looks.map(function (l) { return SOCKS.svg(l); }).join('');
+    var inRun = run && (run.day > 0 || run.week > 1);
+    $('startBtn').textContent = inRun ? 'Continue: ' + SL.DAYS[run.day].name + (run.week > 1 ? ', week ' + run.week : '') : 'Hang out the washing';
+    $('newBtn').classList.toggle('hidden', !inRun);
+    $('colCount').textContent = '(' + collection.length + '/' + SL.LOST_SOCKS.length + ')';
+    show('title');
+  }
+
+  $('startBtn').addEventListener('click', function () { SFX.unlock(); SFX.click(); startDay(); });
+  $('newBtn').addEventListener('click', function () { SFX.click(); run = null; startDay(); });
+  $('goBtn').addEventListener('click', play);
+  $('nextBtn').addEventListener('click', next);
+  $('weekBtn').addEventListener('click', function () { SFX.click(); SL.nextDay(run); startDay(); });
+  $('colBtn').addEventListener('click', function () { SFX.click(); renderCollection(); mode = 'collection'; show('collection'); });
+  $('colClose').addEventListener('click', function () { SFX.click(); titleScreen(); });
+  $('muteBtn').addEventListener('click', function () { $('muteBtn').style.opacity = SFX.toggle() ? 0.4 : 1; });
+  $('muteBtn').style.opacity = SFX.isMuted() ? 0.4 : 1;
+
+  // Debug/test hook: lets the screenshot script peek at the state.
+  window.SockLine = { get day() { return day; }, get run() { return run; }, tap: function (i) { onTap(i); } };
+
+  load();
+  // A day in progress can't be resumed (the basket would be known), so it restarts.
+  titleScreen();
+  hud();
+  requestAnimationFrame(function (t) { last = t; loop(t); });
+})();
