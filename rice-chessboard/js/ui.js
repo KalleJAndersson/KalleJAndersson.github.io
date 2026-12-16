@@ -231,6 +231,7 @@
   }
 
   function onClaim() {
+    if (state.offer) { showOffer(); return; }
     var res = G.claim(state);
     if (res.ok) afterClaims([res.square]);
     render();
@@ -266,13 +267,18 @@
     var btn = $('btn-claim');
     var info = $('claim-info');
     if (state.finished) {
-      btn.textContent = 'The board is full';
+      btn.textContent = state.mercy ? 'You took the crown' : 'The board is full';
       btn.disabled = true;
       info.innerHTML = '';
+    } else if (state.offer) {
+      btn.textContent = 'The king has an offer for you';
+      btn.disabled = false;
+      info.innerHTML = '<span>The king will not pay another square until you answer.</span>';
+      if ($('modal').classList.contains('hidden')) showOffer();
     } else {
       var n = G.nextSquare(state);
       var grains = G.grainsOnSquare(n);
-      var favorNeed = G.favorForSquare(n);
+      var favorNeed = G.favorForSquare(n, state);
       var c = G.canClaim(state);
       btn.textContent = 'Claim square ' + n + ': ' + fmt(grains) + (grains === 1 ? ' grain' : ' grains');
       btn.disabled = !c.ok;
@@ -350,7 +356,44 @@
     ]);
   }
 
+  // ---------- the king's offers ----------
+
+  function showOffer() {
+    var o = G.findOffer(state.offer);
+    if (!o) return;
+    say(o.king);
+    var body = '<p class="offer-king">“' + o.king + '”</p><ul class="offer-choices">' +
+      o.choices.map(function (c) { return '<li><b>' + c.label + ':</b> ' + c.text + '</li>'; }).join('') +
+      '</ul><p class="offer-note">You cannot change your mind later.</p>';
+    modal('Square ' + o.square + ': ' + o.title, body, o.choices.map(function (c, i) {
+      return { label: c.label, primary: i === 1, action: function () { answer(i); } };
+    }));
+  }
+
+  function answer(i) {
+    var res = G.answerOffer(state, i);
+    if (!res.ok) return;
+    var line = res.offer.title + ': you chose "' + res.choice.label + '".';
+    if (res.won === true) { line += ' You won the rematch! Favor ×3.'; say('Checkmate? AGAIN? Who taught you this game?'); }
+    else if (res.won === false) { line += ' The king won. Your favor and half your rice are gone.'; say('Checkmate! Ha! Now we are even, peasant.'); }
+    addLog(line);
+    save();
+    render();
+    if (state.finished) showEnding();
+  }
+
   function showEnding() {
+    if (state.mercy) {
+      modal('The merciful peasant',
+        '<p>You stop at square ' + state.claimed + ' and take the crown. The king cries with relief, ' +
+        'and the people sing about the peasant who could have taken everything, and did not.</p>' +
+        '<p>Found a new dynasty to play again with everything doubled.</p>',
+        [
+          { label: 'Admire the board' },
+          { label: 'Found a new dynasty', primary: true, action: newDynasty }
+        ]);
+      return;
+    }
     var total = 18446744073709551615; // 2^64 - 1
     var tonnes = total * GRAIN_GRAMS / 1e6;
     var years = Math.round(tonnes / WORLD_HARVEST_TONNES);

@@ -331,3 +331,9 @@ button.bow {
   background: var(--paper-dark);
 }
 .modal-buttons button.primary { background: var(--red); color: #fff; border-color: var(--red-dark); }
+
+/* ---------- the king's offers ---------- */
+.offer-king { font-style: italic; font-size: 1.05em; }
+.offer-choices { padding-left: 1.2em; }
+.offer-choices li { margin-bottom: 6px; }
+.offer-note { font-size: 0.85em; opacity: 0.75; }
