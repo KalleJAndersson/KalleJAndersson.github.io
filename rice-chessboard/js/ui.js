@@ -137,7 +137,7 @@
     var owned = state.owned[item.id];
     var count = 0, total = 0;
     while (count < want) {
-      var c = G.itemCost(item, owned + count);
+      var c = G.itemCost(item, owned + count, state);
       if (total + c > state.grain) {
         if (count === 0) total = c;
         break;
@@ -149,7 +149,7 @@
     if (buyMult !== 'max' && count < want) {
       // Show the full price of the batch, even if it cannot be afforded yet.
       total = 0;
-      for (var k = 0; k < want; k++) total += G.itemCost(item, owned + k);
+      for (var k = 0; k < want; k++) total += G.itemCost(item, owned + k, state);
       count = want;
       return { count: count, cost: total, ok: false };
     }
@@ -312,7 +312,13 @@
 
     var leg = $('legacy');
     leg.classList.toggle('hidden', state.legacy === 0);
-    leg.textContent = 'Dynasty ' + (state.legacy + 1) + ' · everything ×' + Math.pow(2, state.legacy);
+    var king = G.findKing(state.king);
+    leg.textContent = 'Dynasty ' + (state.legacy + 1) + ' · ' + king.name + ' · everything ×' + Math.pow(2, state.legacy) +
+      (state.heirlooms.length ? ' · ' + state.heirlooms.map(function (id) { return G.findHeirloom(id).icon; }).join('') : '');
+    leg.title = state.heirlooms.map(function (id) { var h = G.findHeirloom(id); return h.name + ': ' + h.text; }).join('\n');
+    var kp = document.querySelector('.portrait.king');
+    kp.textContent = king.icon;
+    kp.title = king.name + '. ' + king.text;
 
     var home = STORY.homeFor(state.claimed);
     $('home').innerHTML = '<span class="home-icon">' + home.icon + '</span> ' + home.name;
@@ -423,11 +429,31 @@
       ]);
   }
 
+  // Founding a dynasty: pick an heirloom to keep, then pick the next king.
   function newDynasty() {
+    var hs = G.heirloomChoices(state);
+    if (!hs.length) { pickKing(null); return; }
+    modal('Choose an heirloom',
+      '<p>Your heirs keep one family treasure from this reign, forever. Pick one:</p><ul class="offer-choices">' +
+      hs.map(function (h) { return '<li>' + h.icon + ' <b>' + h.name + ':</b> ' + h.text + '</li>'; }).join('') + '</ul>',
+      hs.map(function (h) { return { label: h.icon + ' ' + h.name, action: function () { pickKing(h.id); } }; }));
+  }
+
+  function pickKing(heirloom) {
+    var ks = G.kingChoices(state);
+    modal('Who is the next king?',
+      '<p>A new king sits on the throne. Which king will your heir challenge to chess?</p><ul class="offer-choices">' +
+      ks.map(function (k) { return '<li>' + k.icon + ' <b>' + k.name + ':</b> ' + k.text + '</li>'; }).join('') + '</ul>',
+      ks.map(function (k) { return { label: k.icon + ' ' + k.name, action: function () { foundDynasty(heirloom, k.id); } }; }));
+  }
+
+  function foundDynasty(heirloom, king) {
     var log = state.log;
-    state = G.startDynasty(state);
+    state = G.startDynasty(state, heirloom, king);
     state.log = log;
     addLog(STORY.EVENTS.newDynasty);
+    var k = G.findKing(state.king);
+    addLog(k.name + ' takes the throne. ' + k.text + (heirloom ? ' Your family keeps ' + G.findHeirloom(heirloom).name + '.' : ''));
     say('You again? Fine. One grain. What could go wrong?');
     save();
     render();

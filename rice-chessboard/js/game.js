@@ -96,12 +96,42 @@
       ] }
   ];
 
+  // Heirlooms: one is chosen each time a new dynasty is founded, and kept for
+  // every dynasty after. mods multiply the same numbers as the king's offers.
+  var HEIRLOOMS = [
+    { id: 'seeds',    icon: '🌱', name: 'Grandmother\'s Seeds',  text: 'Your fields grow rice ×3.',           mods: { grain: 3 } },
+    { id: 'chessset', icon: '♞', name: 'The Winning Chess Set', text: 'Every bow is worth ×3 favor.',         mods: { bow: 3 } },
+    { id: 'letter',   icon: '✉️', name: 'The Old King\'s Letter', text: 'Squares need 25% less favor.',       mods: { favorCost: 0.75 } },
+    { id: 'map',      icon: '🗺️', name: 'Map of the Canals',     text: 'The royal harvest ×3.',               mods: { harvest: 3 } },
+    { id: 'robe',     icon: '🥻', name: 'The Courtier\'s Robe',  text: 'Courtiers cost 25% less.',            mods: { courtCost: 0.75 } },
+    { id: 'purse',    icon: '👛', name: 'The Family Purse',      text: 'Each run starts with 5,000 grains.', mods: {}, startGrain: 5000 }
+  ];
+
+  // Each new dynasty faces a new king with his own rules.
+  var KINGS = [
+    { id: 'laughing', icon: '🤴', name: 'The Laughing King', text: 'The classic bargain. No surprises.', mods: {} },
+    { id: 'miser',    icon: '🤑', name: 'The Miser King',    text: 'His granary starts almost empty, but Kingdom works cost half.', mods: { workCost: 0.5 }, granary: 1e5 },
+    { id: 'vain',     icon: '🪞', name: 'The Vain King',     text: 'Bows are worth ×5 favor, but courtiers earn half as much.', mods: { bow: 5, favor: 0.5 } },
+    { id: 'scholar',  icon: '🧮', name: 'The Scholar King',  text: 'He does the sums: squares need ×2 favor, but each square impresses him twice as much.', mods: { favorCost: 2, awe: 2 } },
+    { id: 'boy',      icon: '👦', name: 'The Boy King',      text: 'Easy to please: squares need half the favor, but his harvest is a quarter as big.', mods: { favorCost: 0.5, harvest: 0.25 } }
+  ];
+
   var COST_GROWTH = 1.15;
   var AUTO_CLAIM_SQUARE = 16;
   var START_GRANARY = 1e7;
   var START_HARVEST = 5e3;
 
-  function newState(legacy) {
+  function findIn(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function baseMods() {
+    return { favor: 1, grain: 1, harvest: 1, favorCost: 1, bow: 1, awe: 1, workCost: 1, courtCost: 1 };
+  }
+
+  // legacy = dynasties founded so far; heirlooms = ids kept; king = id.
+  function newState(legacy, heirlooms, king) {
     var s = {
       version: SAVE_VERSION,
       grain: 0,
@@ -118,10 +148,19 @@
       lastTick: Date.now(),
       finished: false,
       mercy: false,
-      mods: { favor: 1, grain: 1, harvest: 1, favorCost: 1 },
+      mods: baseMods(),
+      heirlooms: (heirlooms || []).slice(),
+      king: king || 'laughing',
       offer: null,
       offersSeen: {}
     };
+    var k = findIn(KINGS, s.king) || KINGS[0];
+    var sources = [k].concat(s.heirlooms.map(function (id) { return findIn(HEIRLOOMS, id); }).filter(Boolean));
+    sources.forEach(function (src) {
+      Object.keys(src.mods).forEach(function (m) { s.mods[m] *= src.mods[m]; });
+      if (src.startGrain) s.grain += src.startGrain;
+    });
+    if (k.granary) s.granary = k.granary;
     COURTIERS.concat(FIELDS, WORKS).forEach(function (it) { s.owned[it.id] = 0; });
     return s;
   }
@@ -133,7 +172,7 @@
   // The king is more impressed the further the bargain goes. In the last row
   // the whole world is watching, so every square adds a lot more awe.
   function aweMult(s) {
-    return (1 + 0.08 * s.claimed) * Math.pow(1.3, Math.max(0, s.claimed - 56));
+    return (1 + 0.08 * s.mods.awe * s.claimed) * Math.pow(1.3, Math.max(0, s.claimed - 56));
   }
 
   function favorPerSecond(s) {
@@ -144,7 +183,7 @@
 
   function favorPerBow(s) {
     // A bow is always worth a couple of seconds of court work, so clicking stays useful.
-    return Math.max(1, 0.15 * favorPerSecond(s));
+    return Math.max(1, 0.15 * favorPerSecond(s)) * s.mods.bow;
   }
 
   function grainPerSecond(s) {
@@ -159,9 +198,13 @@
     return h * s.mods.harvest;
   }
 
-  function itemCost(item, owned) {
+  // Pass the state to include discounts from kings and heirlooms.
+  function itemCost(item, owned, s) {
     var g = item.growth || COST_GROWTH;
-    return Math.ceil(item.cost * Math.pow(g, owned));
+    var mult = 1;
+    if (s && item.mult) mult = s.mods.workCost;
+    else if (s && findIn(COURTIERS, item.id)) mult = s.mods.courtCost;
+    return Math.ceil(item.cost * mult * Math.pow(g, owned));
   }
 
   // Grains on square n (1..64).
@@ -254,7 +297,7 @@
   function buy(s, id) {
     var item = findItem(id);
     if (!item) return false;
-    var cost = itemCost(item, s.owned[id]);
+    var cost = itemCost(item, s.owned[id], s);
     if (s.grain < cost) return false;
     s.grain -= cost;
     s.owned[id] += 1;
@@ -296,9 +339,21 @@
 
   // ----- prestige -----
 
-  function startDynasty(s) {
-    var next = newState(s.legacy + 1);
-    return next;
+  // heirloom: id of the new heirloom to keep; king: id of the next king.
+  function startDynasty(s, heirloom, king) {
+    var kept = (s.heirlooms || []).slice();
+    if (heirloom && findIn(HEIRLOOMS, heirloom) && kept.indexOf(heirloom) < 0) kept.push(heirloom);
+    return newState(s.legacy + 1, kept, king && findIn(KINGS, king) ? king : 'laughing');
+  }
+
+  // Heirlooms not yet in the family.
+  function heirloomChoices(s) {
+    return HEIRLOOMS.filter(function (h) { return (s.heirlooms || []).indexOf(h.id) < 0; });
+  }
+
+  // The next king is never the same as the current one.
+  function kingChoices(s) {
+    return KINGS.filter(function (k) { return k.id !== s.king; });
   }
 
   // ----- saving -----
@@ -311,9 +366,9 @@
   function deserialize(text) {
     var data = JSON.parse(text);
     if (!data || data.version !== SAVE_VERSION) return null;
-    var s = newState(data.legacy);
+    var s = newState(data.legacy, data.heirlooms, data.king);
     Object.keys(s).forEach(function (k) {
-      if (k === 'owned' || k === 'flags' || k === 'mods') return;
+      if (k === 'owned' || k === 'flags' || k === 'mods' || k === 'heirlooms' || k === 'king') return;
       if (data[k] !== undefined) s[k] = data[k];
     });
     if (data.flags) {
@@ -350,6 +405,12 @@
     FIELDS: FIELDS,
     WORKS: WORKS,
     OFFERS: OFFERS,
+    HEIRLOOMS: HEIRLOOMS,
+    KINGS: KINGS,
+    findKing: function (id) { return findIn(KINGS, id); },
+    findHeirloom: function (id) { return findIn(HEIRLOOMS, id); },
+    heirloomChoices: heirloomChoices,
+    kingChoices: kingChoices,
     findOffer: findOffer,
     answerOffer: answerOffer,
     newState: newState,
