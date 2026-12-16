@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sixty-Four Golden Discs</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Sixty-Four Golden Discs</h1>
+    <p class="tagline">Three diamond needles. 18,446,744,073,709,551,615 moves. All the time in the world.</p>
+    <div class="top-buttons">
+      <span id="kalpa" class="kalpa hidden"></span>
+      <button id="btn-sound" class="small" title="Sound">🔔 On</button>
+      <button id="btn-music" class="small" title="Music">🎵 On</button>
+      <button id="btn-menu" class="small">Legend</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="scene-col">
+      <div class="scene-wrap">
+        <canvas id="scene" width="960" height="540" aria-label="The temple and the golden tower"></canvas>
+        <div id="bubble" class="bubble hidden"></div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-move" class="big">Move a disc</button>
+        <button id="btn-cat" class="pill hidden">🐈 Pet the cat</button>
+        <button id="btn-pilgrim" class="pill hidden">🚶 Greet the pilgrim</button>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-head">
+          <span id="v-moves" class="moves">0 moves</span>
+          <span class="of">of 18.4 quintillion</span>
+        </div>
+        <div class="bar" title="Discs that have moved"><div id="bar-discs" class="bar-fill"></div></div>
+        <div id="disc-info" class="disc-info"></div>
+        <div id="pace-info" class="pace-info"></div>
+      </div>
+    </section>
+
+    <section class="side-col">
+      <div class="stats">
+        <div class="stat"><span class="label">🪷 Merit</span><span class="value" id="v-merit">0</span></div>
+        <div class="stat"><span class="label">⏱ Moves a second</span><span class="value" id="v-rate">0</span></div>
+        <div class="stat"><span class="label">🍂 Golden leaves</span><span class="value" id="v-leaves">0</span></div>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="helpers">Helpers</button>
+        <button class="tab" data-tab="grounds">Temple grounds <span id="grounds-dot" class="dot hidden">●</span></button>
+        <button class="tab" data-tab="chronicle">Chronicle</button>
+      </nav>
+
+      <div id="panel-helpers" class="panel">
+        <div class="buy-mult">
+          Buy:
+          <button class="mult active" data-mult="1">×1</button>
+          <button class="mult" data-mult="10">×10</button>
+          <button class="mult" data-mult="max">Max</button>
+        </div>
+        <div id="shop-helpers" class="shop"></div>
+      </div>
+
+      <div id="panel-grounds" class="panel hidden">
+        <p class="hint">Every disc that moves for the first time drops a golden leaf. Spend leaves to make the temple a nicer place to work.</p>
+        <div id="shop-grounds" class="shop"></div>
+      </div>
+
+      <div id="panel-chronicle" class="panel hidden">
+        <ol id="log" class="log"></ol>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-buttons" class="modal-buttons"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

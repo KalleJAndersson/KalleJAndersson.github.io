@@ -43,7 +43,8 @@
     "rewild",
     "before-the-tide",
     "alembic-works",
-    "cargo-knots"
+    "cargo-knots",
+    "sixty-four-golden-discs"
   ],
   "games": [
     {
@@ -376,6 +377,22 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-15T23:10:00Z"
+    },
+    {
+      "id": "sixty-four-golden-discs",
+      "title": "Sixty-Four Golden Discs",
+      "url": "https://kallejandersson.github.io/hanoi/",
+      "description": "Cozy idle game on the Tower of Hanoi legend: temple monks move 64 golden discs, 2^64 − 1 moves, and the world ends (and begins again) when they finish. The tower shows the real solution state; hire novices up to the Hands of Brahma, each new disc rings a bell and drops a golden leaf for temple grounds (tea house, koi pond, moon gate). Pet the cat, greet pilgrims. ~75 min first tower, new-world prestige.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Idle / incremental",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T07:30:00Z"
     }
   ]
 }
