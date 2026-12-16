@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d3433">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>The River Turtle</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="top">
+      <h1>The River Turtle</h1>
+      <div class="chips">
+        <span class="chip" title="Tea"><span class="ico">🍵</span><b id="v-tea">0</b></span>
+        <span class="chip" title="Lotus blossoms, one for every star"><span class="ico">🪷</span><b id="v-lotus">0</b></span>
+        <span class="chip" title="Daily streak"><span class="ico">🔥</span><b id="v-streak">0</b></span>
+      </div>
+    </header>
+
+    <div class="scene-wrap">
+      <canvas id="scene" aria-label="The river valley"></canvas>
+      <div id="bubble" class="bubble hidden"></div>
+      <div id="flood-label" class="flood-label"></div>
+    </div>
+
+    <button id="btn-basket" class="basket">
+      <span class="basket-ico">🧺</span>
+      <span class="basket-text"><b id="v-basket">0</b> tea in the basket <small id="v-rate"></small></span>
+      <span class="basket-go">Collect</span>
+    </button>
+
+    <main class="content">
+      <section id="tab-shells" class="tab-page"></section>
+      <section id="tab-village" class="tab-page hidden"></section>
+      <section id="tab-daily" class="tab-page hidden"></section>
+      <section id="tab-legend" class="tab-page hidden"></section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav active" data-tab="shells"><span>🐢</span>Shells</button>
+      <button class="nav" data-tab="village"><span>🏮</span>Village<i id="dot-village" class="dot hidden"></i></button>
+      <button class="nav" data-tab="daily"><span>🌅</span>Daily<i id="dot-daily" class="dot hidden"></i></button>
+      <button class="nav" data-tab="legend"><span>📜</span>Legend</button>
+    </nav>
+  </div>
+
+  <!-- the puzzle screen -->
+  <section id="play" class="play hidden" aria-label="Shell puzzle">
+    <div class="play-top">
+      <button id="btn-back" class="icon-btn" aria-label="Back to the valley">‹</button>
+      <div class="play-title">
+        <div id="play-name" class="play-name"></div>
+        <div id="play-target" class="play-target"></div>
+      </div>
+      <div id="play-moves" class="play-moves"></div>
+    </div>
+    <div id="play-tip" class="play-tip hidden"></div>
+    <div class="board-wrap"><div id="board" class="board"></div></div>
+    <div id="tray" class="tray"></div>
+    <div class="play-actions">
+      <button id="btn-undo" class="act">↶<span>Undo</span></button>
+      <button id="btn-clear" class="act">⟲<span>Clear</span></button>
+      <button id="btn-hint" class="act">✦<span id="hint-label">Hint</span></button>
+    </div>
+  </section>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-buttons" class="modal-buttons"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

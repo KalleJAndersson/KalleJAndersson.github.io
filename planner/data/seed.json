@@ -46,7 +46,8 @@
     "cargo-knots",
     "sixty-four-golden-discs",
     "the-sand-reckoner",
-    "the-queens-garden"
+    "the-queens-garden",
+    "the-river-turtle"
   ],
   "games": [
     {
@@ -451,6 +452,23 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T08:00:00Z"
+    },
+    {
+      "id": "the-river-turtle",
+      "title": "The River Turtle",
+      "url": "https://kallejandersson.github.io/loshu/",
+      "releaseDate": "2026-12-16",
+      "description": "Cozy logic puzzle for phones, built on the Chinese legend of the Lo Shu: a turtle rose from the flooding river Luo with a magic square on its shell. Set number stones so every row, column and diagonal makes the same sum. 40 shells in 5 chapters (3x3, 4x4, ripple > clues, yin/yang odd-even dots, hidden sums), each with exactly one answer. Every star grows a lotus that restores the flooded valley (15 places, idle tea basket), plus a daily shell with streaks, a turtle that gives hints, and endless wandering shells. Tap or drag, one thumb.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T07:30:00Z"
     }
   ]
 }
