@@ -51,6 +51,7 @@
     "the-lamplighter-of-konigsberg",
     "labyrinth-of-daedalus",
     "ferry-tales",
+    "the-wind-trade",
     "bread-and-circuses"
   ],
   "games": [
@@ -524,6 +525,23 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T07:40:00Z"
+    },
+    {
+      "id": "the-wind-trade",
+      "title": "The Wind Trade",
+      "url": "https://kallejandersson.github.io/windtrade/",
+      "releaseDate": "2026-12-16",
+      "description": "Betting incremental set in the Dutch tulip mania (Haarlem, winter 1636, pretend guilders only). Grow a garden, and at every auction bell wager on five real 1630s bulbs (Gouda to Semper Augustus): Rise or Fall, with leverage up to 25x. The fever lifts prices and payouts until the market breaks: rise bets are wiped, fall bets pay big, paper guilders lose two thirds. Bank at the Wisselbank and retire in time for heirloom bulbs, spend them in the Hortus, and grow the Black Tulip to finish (about 1.5 to 2 hours).",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Idle / incremental",
+        "Strategy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T12:45:00Z"
     },
     {
       "id": "bread-and-circuses",

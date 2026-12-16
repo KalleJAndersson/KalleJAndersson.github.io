@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1f3a68">
+  <title>The Wind Trade</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="title">
+      <h1>The Wind Trade</h1>
+      <p class="tagline">Haarlem, the winter of 1636. Everyone is betting on tulips.</p>
+    </div>
+    <div class="top-buttons">
+      <span id="season" class="season"></span>
+      <button id="btn-sound" class="small" title="Sound">🔔 On</button>
+      <button id="btn-story" class="small">Story</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="scene-col">
+      <div class="scene-wrap">
+        <canvas id="scene" width="960" height="420" aria-label="Haarlem, the tulip fields and the tavern"></canvas>
+        <div id="bubble" class="bubble hidden"></div>
+      </div>
+
+      <div class="fever-box">
+        <div class="fever-head">
+          <span>🌡️ Fever: <b id="v-fever">Calm</b></span>
+          <span id="v-crash" class="crash-odds"></span>
+        </div>
+        <div class="bar"><div id="bar-fever" class="bar-fill fever"></div></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="label">👛 Purse</span><span class="value" id="v-purse">ƒ0</span></div>
+        <div class="stat"><span class="label">🏛️ Bank</span><span class="value" id="v-bank">–</span></div>
+        <div class="stat"><span class="label">🌷 Garden</span><span class="value" id="v-rate">ƒ0/s</span></div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-tap" class="big">🌷 Sell a bloom</button>
+        <button id="btn-place" class="pill hidden">🎲 Place my wagers</button>
+        <button id="btn-retire" class="pill retire hidden">🏡 Retire</button>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-head">
+          <span>Auction prices</span>
+          <span id="bell-info" class="bell-info"></span>
+        </div>
+        <div class="bar thin"><div id="bar-bell" class="bar-fill bell"></div></div>
+        <canvas id="chart" width="960" height="260" aria-label="Price history"></canvas>
+        <div id="legend" class="legend"></div>
+      </div>
+    </section>
+
+    <section class="side-col">
+      <nav class="tabs">
+        <button class="tab active" data-tab="college">College</button>
+        <button class="tab" data-tab="garden">Garden</button>
+        <button class="tab" data-tab="shop">Shop <span id="shop-dot" class="dot hidden">●</span></button>
+        <button class="tab" data-tab="hortus">Hortus <span id="hortus-dot" class="dot hidden">●</span></button>
+        <button class="tab" data-tab="log">Log</button>
+      </nav>
+
+      <div id="panel-college" class="panel">
+        <p class="hint">Every time the bell rings, the auction sets new prices. A <b>standing order</b> wagers a share of your purse on one bulb: <b>Rise</b> wins when its price climbs, <b>Fall</b> wins when it drops. Leverage multiplies the move. The college keeps 1% wine money.</p>
+        <div id="vane" class="vane hidden"></div>
+        <div id="orders"></div>
+        <div id="bank-box" class="bank-box hidden">
+          <h3>🏛️ Wisselbank</h3>
+          <p class="hint">Coin in the bank is safe when the market breaks. Paper guilders in your purse are not: when buyers default you keep only a third. 2% fee to deposit.</p>
+          <div class="row">
+            <button class="small" data-dep="0.25">Deposit 25%</button>
+            <button class="small" data-dep="0.5">50%</button>
+            <button class="small" data-dep="1">All</button>
+            <button class="small" id="btn-withdraw">Withdraw all</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-garden" class="panel hidden">
+        <div class="buy-mult">
+          Buy:
+          <button class="mult active" data-mult="1">×1</button>
+          <button class="mult" data-mult="10">×10</button>
+          <button class="mult" data-mult="max">Max</button>
+        </div>
+        <p class="hint">Your garden's blooms sell at the Gouda price, so the fever lifts them too.</p>
+        <div id="shop-garden" class="shop"></div>
+      </div>
+
+      <div id="panel-shop" class="panel hidden">
+        <div id="shop-upgrades" class="shop"></div>
+      </div>
+
+      <div id="panel-hortus" class="panel hidden">
+        <p class="hint">The Hortus is the old botanical garden. Heirloom bulbs earned at the end of each season are planted here and help every season after. Each heirloom ever earned also makes your garden 10% richer.</p>
+        <div class="stat wide"><span class="label">🧅 Heirloom bulbs</span><span class="value" id="v-heir">0</span></div>
+        <div id="shop-perks" class="shop"></div>
+      </div>
+
+      <div id="panel-log" class="panel hidden">
+        <ol id="log" class="log"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Pretend guilders only. No real money, ever. <button id="btn-reset" class="link">Start over</button></footer>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-buttons" class="modal-buttons"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
