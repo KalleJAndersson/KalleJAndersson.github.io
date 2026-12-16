@@ -53,7 +53,8 @@
     "ferry-tales",
     "the-wind-trade",
     "bread-and-circuses",
-    "mossbrook-snail-derby"
+    "mossbrook-snail-derby",
+    "flapjack-weather"
   ],
   "games": [
     {
@@ -577,6 +578,23 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T13:00:00Z"
+    },
+    {
+      "id": "flapjack-weather",
+      "title": "Flapjack Weather",
+      "url": "https://kallejandersson.github.io/flapjacks/",
+      "releaseDate": "2026-12-16",
+      "description": "Casual pancake stacker made for phones. A pan swings above the plate: tap to flip a pancake out while the wind pushes it sideways, so you watch the windsock and aim into the gust. Dead-centre landings are syrup-glued Perfects (three in a row earn extra batter); lean too far and the stack topples. Daily weather (sunny, breezy, gusty, drizzle, snow, a squall every 4th day), stack each order before the batter runs out, and spend tips on pans and syrup between breakfasts. Serve 10 breakfasts to win.",
+      "status": "Playable",
+      "priority": "",
+      "categories": [
+        "Skill / action",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T17:00:00Z"
     }
   ]
 }
