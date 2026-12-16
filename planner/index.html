@@ -66,7 +66,8 @@
         <option value="rating">Best rated first</option>
         <option value="title">A to Z</option>
         <option value="comments">Most comments</option>
-        <option value="newest">Newest first</option>
+        <option value="released">Newest release first</option>
+        <option value="newest">Recently added</option>
       </select>
       <label class="check member-only"><input type="checkbox" id="f-unrated"> Only games I haven't rated</label>
     </section>
@@ -87,6 +88,7 @@
       <label>Title <input name="title" required maxlength="120"></label>
       <label>Link to play <input name="url" type="url" placeholder="https://"></label>
       <label>Description <textarea name="description" rows="3" maxlength="2000"></textarea></label>
+      <label>Release date <input name="releaseDate" type="date"></label>
       <div class="grid2">
         <label>Priority <select name="priority" id="add-priority"></select></label>
         <label>Status <select name="status" id="add-status"></select></label>

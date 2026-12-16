@@ -127,6 +127,7 @@ body.guest .member-only { display: none !important; }
 .prio-2 { background: #fff6cc; color: #7a6400; }
 .prio-3 { background: #e8ebef; color: #4d5866; }
 .status { font-size: .75rem; padding: 2px 8px; border-radius: 6px; background: #e3eeea; color: var(--accent); white-space: nowrap; }
+.released { font-size: .75rem; color: var(--muted); white-space: nowrap; align-self: center; }
 
 .stars { display: inline-flex; gap: 2px; }
 .stars button {
