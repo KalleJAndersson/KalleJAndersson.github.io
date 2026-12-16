@@ -18,8 +18,28 @@ test('seed file has the original nine games (and any newer ones) with valid cate
     assert.ok(/^https:\/\/kallejandersson\.github\.io\/[a-z-]+\/$/.test(g.url), g.url);
     g.categories.forEach(c => assert.ok(seed.categories.includes(c), c));
     assert.ok(seed.statuses.includes(g.status));
+    assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(g.releaseDate), g.id + ' needs a release date');
   });
   assert.strictEqual(new Set(seed.games.map(g => g.id)).size, N);
+});
+
+test('release dates: default to the day added, editable, validated, sortable', () => {
+  assert.strictEqual(S.cleanDate('2026-12-15'), '2026-12-15');
+  assert.strictEqual(S.cleanDate(' 2026-02-28 '), '2026-02-28');
+  ['2026-02-30', '2026-13-01', '15/12/2026', '', null, 't'].forEach(x => assert.strictEqual(S.cleanDate(x), ''));
+  let d = S.addGame({ title: 'Dated' }, 'a', '2027-01-03T09:00:00Z').apply(seed);
+  assert.strictEqual(S.findGame(d, 'dated').releaseDate, '2027-01-03');
+  d = S.addGame({ title: 'Chosen', releaseDate: '2026-11-01' }, 'a', '2027-01-03T09:00:00Z').apply(d);
+  assert.strictEqual(S.findGame(d, 'chosen').releaseDate, '2026-11-01');
+  d = S.addGame({ title: 'Unknown', releaseDate: '' }, 'a', '2027-01-03T09:00:00Z').apply(d);
+  assert.strictEqual(S.findGame(d, 'unknown').releaseDate, '');
+  d = S.editGame('chosen', { releaseDate: '2026-10-31' }).apply(d);
+  assert.strictEqual(S.findGame(d, 'chosen').releaseDate, '2026-10-31');
+  d = S.editGame('chosen', { releaseDate: 'nonsense' }).apply(d);
+  assert.strictEqual(S.findGame(d, 'chosen').releaseDate, '');
+  const order = S.query(d, {}, 'released').map(g => g.id);
+  assert.strictEqual(order[0], 'dated');
+  assert.deepStrictEqual(order.slice(-2).sort(), ['chosen', 'unknown']);
 });
 
 test('ranking: move above, move to place, new and removed games', () => {

@@ -27,6 +27,7 @@
       g.description = g.description || '';
       g.url = g.url || '';
       g.priority = g.priority || '';
+      g.releaseDate = cleanDate(g.releaseDate);
     });
     // The shared ranking lists every game id exactly once, best first.
     var ids = d.games.map(function (g) { return g.id; });
@@ -59,6 +60,14 @@
 
   function cleanText(s, max) {
     return String(s == null ? '' : s).trim().slice(0, max || 2000);
+  }
+
+  // A release date is a plain calendar day, "YYYY-MM-DD", or '' when unknown.
+  function cleanDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s == null ? '' : s).trim());
+    if (!m) return '';
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? m[0] : '';
   }
 
   // ---- Stats -------------------------------------------------------------
@@ -96,6 +105,7 @@
         id: id,
         title: title,
         url: cleanText(fields.url, 500),
+        releaseDate: 'releaseDate' in fields ? cleanDate(fields.releaseDate) : String(now || '').slice(0, 10),
         description: cleanText(fields.description, 2000),
         status: cleanText(fields.status, 60) || (d.statuses[0] || ''),
         priority: cleanText(fields.priority, 60),
@@ -123,6 +133,7 @@
         if (!g.thumbnail) delete g.thumbnail;
       }
       if ('description' in fields) g.description = cleanText(fields.description, 2000);
+      if ('releaseDate' in fields) g.releaseDate = cleanDate(fields.releaseDate);
       if ('status' in fields) g.status = cleanText(fields.status, 60);
       if ('priority' in fields) g.priority = cleanText(fields.priority, 60);
     });
@@ -261,6 +272,10 @@
       priority: function (a, b) { return prio(a) - prio(b) || byRank(a, b); },
       title: byTitle,
       comments: function (a, b) { return b.comments.length - a.comments.length || byTitle(a, b); },
+      released: function (a, b) {
+        if (!a.releaseDate !== !b.releaseDate) return a.releaseDate ? -1 : 1;
+        return b.releaseDate.localeCompare(a.releaseDate) || byTitle(a, b);
+      },
       newest: function (a, b) { return String(b.addedAt || '').localeCompare(String(a.addedAt || '')) || byTitle(a, b); },
       rating: function (a, b) {
         var x = average(a), y = average(b);
@@ -275,7 +290,7 @@
 
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
-    empty: empty, normalize: normalize, slug: slug, findGame: findGame,
+    empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, findGame: findGame,
     average: average, ratingCount: ratingCount, rankOf: rankOf, query: query,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
