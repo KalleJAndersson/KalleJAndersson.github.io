@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#f3dfc1">
+  <title>Pleat &amp; Steam</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="top">
+      <div class="pill"><span class="k">Day</span><b id="vDay">1</b></div>
+      <div class="pill goal"><span class="k">Today's goal</span><b id="vGoal">17</b></div>
+      <div class="pill coin"><span class="k">Coins</span><b id="vCoins">0</b></div>
+      <button id="muteBtn" class="icon" title="Sound">♪</button>
+    </header>
+
+    <section id="ticket">
+      <canvas id="ticketIcon" width="128" height="128"></canvas>
+      <div class="tx">
+        <div class="who" id="tWho">Order for table 1</div>
+        <div class="what" id="tWhat">Three-corner</div>
+        <div class="fill"><span id="tChip" class="chip"></span><span id="tFilling">Pork &amp; ginger</span></div>
+      </div>
+      <div id="basket" aria-label="Steamer basket"></div>
+    </section>
+
+    <main id="board">
+      <canvas id="view"></canvas>
+    </main>
+
+    <div id="hint">Hold the right bowl to spoon in filling</div>
+
+    <footer id="controls">
+      <div id="bowls"></div>
+      <div id="pinchBar" class="hidden">
+        <button id="undoBtn">Undo pinch</button>
+        <div id="pinchCount">0 / 3</div>
+      </div>
+    </footer>
+
+    <!-- title -->
+    <div id="title" class="screen">
+      <div class="card">
+        <h1>Pleat <em>&amp;</em> Steam</h1>
+        <p class="tag">A little dumpling stall. Fill, fold, steam.</p>
+        <ol class="how">
+          <li><b>Hold</b> the bowl the ticket asks for. Let go when the filling sits in the green band.</li>
+          <li><b>Tap the edge</b> of the wrapper to pinch it. Space your pinches evenly to match the shape.</li>
+          <li>Fill the basket, then it <b>steams</b>. Neat folds come out perfect. Overfilled or gappy ones burst.</li>
+          <li>Earn the day's goal, then spend coins at the market.</li>
+        </ol>
+        <button id="startBtn" class="big">Open the stall</button>
+        <p id="bestLine" class="small"></p>
+      </div>
+    </div>
+
+    <!-- day result + market -->
+    <div id="result" class="screen hidden">
+      <div class="card">
+        <h2 id="rTitle">Day 1 done!</h2>
+        <div id="rLines"></div>
+        <div id="rTotal"></div>
+        <div id="wonBanner" class="hidden">Word is out: yours is the best dumpling stall in town! Keep going as long as you like.</div>
+        <div id="market">
+          <h3>Morning market <span class="coinTag">Coins: <b id="mCoins">0</b></span></h3>
+          <div id="offers"></div>
+          <div id="owned"></div>
+        </div>
+        <button id="nextBtn" class="big">Open tomorrow</button>
+      </div>
+    </div>
+
+    <!-- game over -->
+    <div id="over" class="screen hidden">
+      <div class="card">
+        <h2>The steamer goes cold</h2>
+        <p id="overText"></p>
+        <button id="againBtn" class="big">Start a new stall</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
