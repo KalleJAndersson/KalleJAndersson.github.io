@@ -19,8 +19,26 @@ test('seed file has the original nine games (and any newer ones) with valid cate
     g.categories.forEach(c => assert.ok(seed.categories.includes(c), c));
     assert.ok(seed.statuses.includes(g.status));
     assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(g.releaseDate), g.id + ' needs a release date');
+    assert.ok(g.mobile === 'yes' || g.mobile === 'no', g.id + ' needs mobile: "yes" or "no"');
   });
   assert.strictEqual(new Set(seed.games.map(g => g.id)).size, N);
+});
+
+test('mobile tag: yes, no or not checked; editable and filterable', () => {
+  assert.strictEqual(S.cleanMobile('yes'), 'yes');
+  assert.strictEqual(S.cleanMobile(true), 'yes');
+  assert.strictEqual(S.cleanMobile(false), 'no');
+  ['', null, undefined, 'maybe'].forEach(x => assert.strictEqual(S.cleanMobile(x), ''));
+  let d = S.addGame({ title: 'Phone Fun', mobile: 'yes' }, 'a', '2027-01-03T09:00:00Z').apply(seed);
+  d = S.addGame({ title: 'Unchecked' }, 'a', '2027-01-03T09:00:00Z').apply(d);
+  assert.strictEqual(S.findGame(d, 'phone-fun').mobile, 'yes');
+  assert.strictEqual(S.findGame(d, 'unchecked').mobile, '');
+  d = S.editGame('phone-fun', { mobile: 'no' }).apply(d);
+  assert.strictEqual(S.findGame(d, 'phone-fun').mobile, 'no');
+  const yes = S.query(d, { mobile: 'yes' }).map(g => g.id);
+  const no = S.query(d, { mobile: 'no' }).map(g => g.id);
+  assert.ok(no.includes('phone-fun') && !yes.includes('phone-fun') && !yes.includes('unchecked') && !no.includes('unchecked'));
+  assert.strictEqual(yes.length + no.length + 1, d.games.length);
 });
 
 test('release dates: default to the day added, editable, validated, sortable', () => {

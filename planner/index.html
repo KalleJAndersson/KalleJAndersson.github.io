@@ -62,6 +62,11 @@
       <select id="f-category" aria-label="Category"></select>
       <select id="f-priority" aria-label="Priority" class="member-only"></select>
       <select id="f-status" aria-label="Status"></select>
+      <select id="f-mobile" aria-label="Phone">
+        <option value="">Phone and computer</option>
+        <option value="yes">📱 Mobile friendly</option>
+        <option value="no">🖥️ Desktop only</option>
+      </select>
       <select id="f-sort" aria-label="Sort" class="member-only">
         <option value="rank">Shared ranking</option>
         <option value="priority">Priority</option>
@@ -95,6 +100,13 @@
         <label>Priority <select name="priority" id="add-priority"></select></label>
         <label>Status <select name="status" id="add-status"></select></label>
       </div>
+      <label>On a phone
+        <select name="mobile" id="add-mobile">
+          <option value="">Not checked</option>
+          <option value="yes">📱 Mobile friendly</option>
+          <option value="no">🖥️ Desktop only</option>
+        </select>
+      </label>
       <fieldset><legend>Categories</legend><div class="chips" id="add-cats"></div></fieldset>
       <div class="row end">
         <button class="btn ghost" type="button" data-close>Cancel</button>

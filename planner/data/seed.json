@@ -71,6 +71,7 @@
       "description": "Ship of Theseus voyage game: keep your ship sailing by replacing it plank by plank. Is it still the same ship?",
       "status": "Playable",
       "priority": "",
+      "mobile": "no",
       "categories": [
         "Strategy",
         "Simulation"
@@ -88,6 +89,7 @@
       "description": "Idle game built on the rice-and-chessboard legend: one grain on the first square, doubling every square.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Idle / incremental"
       ],
@@ -104,6 +106,7 @@
       "description": "Body-tuning sim: stack habits, food, sleep and supplements to optimise your body without breaking it.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Simulation",
         "Strategy"
@@ -121,6 +124,7 @@
       "description": "Pluck cotton candy to fit through a changing bin hole. Fewer points the more you remove, perk shop between rounds.",
       "status": "Playable",
       "priority": "",
+      "mobile": "no",
       "categories": [
         "Skill / action"
       ],
@@ -137,6 +141,7 @@
       "description": "Memorise a maze from above, then run it in first person from memory. Wrong move? Monster. 10 themed levels plus endless.",
       "status": "Playable",
       "priority": "",
+      "mobile": "no",
       "categories": [
         "Puzzle",
         "Skill / action"
@@ -154,6 +159,7 @@
       "description": "Hidden-character search: find Dermot (teal bucket hat, ginger beard, red tea mug) in busy scenes before the points run out.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Cozy"
@@ -171,6 +177,7 @@
       "description": "Odd-one-out party game in Swedish. The majority vote decides which one goes, then argue about it.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Party"
       ],
@@ -187,6 +194,7 @@
       "description": "Sheep farmer incremental: shear sheep, turn wool into yarn, fabric and clothes, chase fashion trends and IPO your way to $100B.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Idle / incremental",
         "Simulation"
@@ -204,6 +212,7 @@
       "description": "Cozy fossil hunt: follow the detector, then dig carefully with spade, scraper and brush to fill your collector's book.",
       "status": "Playable",
       "priority": "",
+      "mobile": "no",
       "categories": [
         "Cozy",
         "Puzzle"
@@ -221,6 +230,7 @@
       "description": "A fictional liner is sinking at night: wake the passengers, close watertight doors, run the pumps and lower the lifeboats to save as many people as you can before she goes down.",
       "status": "Playable",
       "priority": "",
+      "mobile": "no",
       "categories": [
         "Strategy",
         "Simulation"
@@ -238,6 +248,7 @@
       "description": "See the vault with the lights on for 3 seconds (guards, timed lasers, sweeping cameras, which pedestal holds the real loot), then sneak through it in the dark from memory. 8 vaults.",
       "status": "Playable",
       "priority": "",
+      "mobile": "no",
       "categories": [
         "Puzzle",
         "Skill / action"
@@ -255,6 +266,7 @@
       "description": "Bridges for ants: build trusses from twigs, pine needles and spider silk so the colony reaches the sugar, then watch them march (or parachute) across. 10 jobs, stars for budget.",
       "status": "Playable",
       "priority": "",
+      "mobile": "no",
       "categories": [
         "Puzzle",
         "Simulation"
@@ -272,6 +284,7 @@
       "description": "Fake-news detective puzzle for all ages: spend limited leads checking sources, writers, photos, other reports and quotes, then expose the one made-up story with evidence. 10 cases, all outlets invented.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Puzzle"
       ],
@@ -288,6 +301,7 @@
       "description": "Power grid balancing puzzle: place solar, wind and batteries against a weather and demand forecast so the town never blacks out and the power line never overloads. 10 levels, stars for building cheap.",
       "status": "Playable",
       "priority": "",
+      "mobile": "no",
       "categories": [
         "Puzzle",
         "Strategy"
@@ -305,6 +319,7 @@
       "description": "Cozy but tense lighthouse keeper game: aim the beam through the storm so ships find their bearings and spot the rocks, sound the foghorn, and light up survivors for the lifeboat.",
       "status": "Playable",
       "priority": "",
+      "mobile": "no",
       "categories": [
         "Cozy",
         "Skill / action"
@@ -322,6 +337,7 @@
       "description": "Recycling sorter puzzle: drag trash from a conveyor belt into the right bin while the city's rules get stricter every shift (greasy paper, rinsing, deposit, take-apart, clear vs coloured glass).",
       "status": "Playable",
       "priority": "",
+      "mobile": "no",
       "categories": [
         "Puzzle",
         "Skill / action"
@@ -339,6 +355,7 @@
       "description": "Password-strength puzzle: crack 6 careless fictional locks (popular passwords, pet + year, keyboard walks, leaked passwords, security questions), then build 4 vaults that beat the guessing bots and type them from memory.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Puzzle"
       ],
@@ -355,6 +372,7 @@
       "description": "Food-web puzzle with an idle layer: bring back plants, insects, birds, deer and wolves in the right order so every species thrives (each reserve has one solution). Rewilded reserves grow biodiversity points that buy land, upgrades and endless wild lands.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Idle / incremental"
@@ -372,6 +390,7 @@
       "description": "Cozy sandcastle vs. tide: dig moats, pile and pat walls and stamp bucket towers at low tide, then shore them up as the tide rises to sunset. Synthesized surf and seagulls, a postcard scrapbook and shell jar; each day the tide comes in a little higher.",
       "status": "Playable",
       "priority": "",
+      "mobile": "no",
       "categories": [
         "Cozy",
         "Simulation"
@@ -389,6 +408,7 @@
       "description": "Alchemy puzzle-idle: discover recipes by combining elements in a cauldron (grimoire riddles, wrong guesses cost the ingredients), then hire apprentices to brew known recipes into an idle potion factory. Goal: the Philosopher's Stone.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Idle / incremental"
@@ -406,6 +426,7 @@
       "description": "Supply chain routing puzzle: draw routes for container ships through one-ship-a-day canals, straits and rail links, then sail day by day. Storms, droughts and a freighter wedged in a canal close lanes; breaking news pauses the voyage so you can reroute. Every ship must make its due day; stars for cost vs par. 10 levels.",
       "status": "Playable",
       "priority": "",
+      "mobile": "no",
       "categories": [
         "Puzzle",
         "Strategy"
@@ -423,6 +444,7 @@
       "description": "Cozy idle game on the Tower of Hanoi legend: temple monks move 64 golden discs, 2^64 − 1 moves, and the world ends (and begins again) when they finish. The tower shows the real solution state; hire novices up to the Hands of Brahma, each new disc rings a bell and drops a golden leaf for temple grounds (tea house, koi pond, moon gate). Pet the cat, greet pilgrims. ~75 min first tower, new-world prestige.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Idle / incremental",
         "Cozy"
@@ -440,6 +462,7 @@
       "description": "Cozy idle game about Archimedes' real attempt to count the sand of the universe. Scoop and count sand on a lamp-lit beach at Syracuse, fill his ladder of spheres from a poppy seed to the fixed stars (10^63 grains), and name new orders of numbers when counting runs out of words. Helpers, thinkers, Eureka-style discoveries, letters to King Gelon, day and night, soft wave sounds. First run about 40-70 min, then new editions at x3.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Idle / incremental",
         "Cozy"
@@ -457,6 +480,7 @@
       "description": "Cozy mobile logic puzzle on the Eight Queens puzzle (Bezzel 1848, 92 answers): place fountains that never splash each other. Three gardens, 32 levels: the classic court, rose beds (one per row/column/bed, no touching) and yew hedges that stop the spray. Daily bed with streaks, the Book of 92 to collect every 8x8 answer, and a palace garden that grows with seeds (cat, swans, beehives, Grand Fountain). One-thumb portrait play.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Cozy"
@@ -474,6 +498,7 @@
       "description": "Cozy logic puzzle for phones, built on the Chinese legend of the Lo Shu: a turtle rose from the flooding river Luo with a magic square on its shell. Set number stones so every row, column and diagonal makes the same sum. 40 shells in 5 chapters (3x3, 4x4, ripple > clues, yin/yang odd-even dots, hidden sums), each with exactly one answer. Every star grows a lotus that restores the flooded valley (15 places, idle tea basket), plus a daily shell with streaks, a turtle that gives hints, and endless wandering shells. Tap or drag, one thumb.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Cozy"
@@ -491,6 +516,7 @@
       "description": "Cozy mobile logic puzzle about Euler's real Seven Bridges of Königsberg riddle. As the town's lamplighter you cross bridges to light their lanterns, each exactly once. 26 snowy towns in 5 districts: walks home to the inn, the real (impossible) Königsberg where you write to Euler, building and closing bridges, ferries and one-way locks. Euler's letters teach the counting rule. Strollers tip while you're away, 15 town decorations, a daily walk with streak, endless evening strolls.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Cozy"
@@ -508,6 +534,7 @@
       "description": "Cozy sliding-stone puzzle for phones (portrait, one thumb). Old Daedalus comes home to Crete: slide the crumbled labyrinth's stones so Ariadne's red thread reaches Asterion, the gentle, lonely bull-headed boy at its heart. Lamplight flows along joined corridors; stars for reaching him, lighting every lamp and par, golden thread for the optimal count. 30 rooms in 5 wings (bronze-bolted stones, two gaps, a honey cake to carry), room of the day with streak and keepsakes, endless night rooms. Olives rebuild Crete: olive grove that grows while away, 12 buildings, harbour boat, owl visits.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Cozy"
@@ -525,6 +552,7 @@
       "description": "Cozy river-crossing puzzle made for phones (portrait, one thumb). Ferry the wolf, the goat and the cabbage (Alcuin's riddle from about 800 AD), then foxes and hens, Grandpa and the twins with a weight limit, a lonely puppy and shy chicks. 24 puzzles in four seasons, stars for par, free hints from a solver, no fail state. A new daily crossing with streaks, and gifts that build a riverside village (bakery, mill, tea house, stone bridge) which keeps making gifts while you are away.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Cozy"
@@ -542,6 +570,7 @@
       "description": "Betting incremental set in the Dutch tulip mania (Haarlem, winter 1636, pretend guilders only). Grow a garden, and at every auction bell wager on five real 1630s bulbs (Gouda to Semper Augustus): Rise or Fall, with leverage up to 25x. The fever lifts prices and payouts until the market breaks: rise bets are wiped, fall bets pay big, paper guilders lose two thirds. Bank at the Wisselbank and retire in time for heirloom bulbs, spend them in the Hortus, and grow the Black Tulip to finish (about 1.5 to 2 hours).",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Idle / incremental",
         "Strategy"
@@ -559,6 +588,7 @@
       "description": "Incremental betting game at the Circus Maximus (play money only). Back one of the four chariot factions and run its stable: you know your horses' true form, the bookmakers learn it race by race, so every upgrade opens a window of good odds. Felix the tout brings gossip, let-it-ride streaks multiply, and the betting scribe bets while you are away. Climb from Plebeian to Equestrian and Senator (the real Roman census) to Consul, then buy the Empire at the Praetorian auction of AD 193 and found ever richer dynasties.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Idle / incremental",
         "Strategy"
@@ -576,6 +606,7 @@
       "description": "Cozy betting incremental made for phones (pretend seeds only, no real money). Village snails race every few seconds and you bet seeds; the frog bookie prices odds from speed alone and keeps a cut, so blind betting slowly loses. Learn each snail's favourite weather and mood (Form Book, Snail Whisperer, the Old Tortoise's star) to beat him. Race and breed your own snails for purses and idle income, buy licenses up eight meets from the Puddle Dash (bets up to 250) to the Moonlight Derby (quadrillions), and hold a Festival of Shells to prestige. About an hour to the Moonlight Derby.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Idle / incremental",
         "Cozy"
@@ -593,6 +624,7 @@
       "description": "Cozy ice cream stand made for phones, in the spirit of Cotton Candy Toss. Each guest shows their dream cone; a scooper swings over the cone like a pendulum and tapping a flavor tub drops the scoop right where it is. Stack the order straight: a wonky scoop slides further as it melts and splats. Neat, right and quick cones earn tips. Seven-day summer week with new flavors, 1-3 stars a day and stand upgrades (waffle cone, steady scooper, freezer fan) between days, then endless.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Skill / action",
         "Cozy"
@@ -610,6 +642,7 @@
       "description": "Casual bubble wrap rhythm game made for phones. Parcels bump along a post office belt to a beat; when a bubble glows, tap it as its ring closes to soak up the bump and keep the fragile thing inside (a teapot, eggs, a goldfish) safe. Three misses and it breaks. Five parcels a day, about a minute; get three there whole to clear it, no game over. Stars buy perks like Soft Hands or Slow Belt, and the break room has a free sheet to pop. Seven days, then endless.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Skill / action",
         "Cozy"
@@ -627,6 +660,7 @@
       "description": "Casual pancake stacker made for phones. A pan swings above the plate: tap to flip a pancake out while the wind pushes it sideways, so you watch the windsock and aim into the gust. Dead-centre landings are syrup-glued Perfects (three in a row earn extra batter); lean too far and the stack topples. Daily weather (sunny, breezy, gusty, drizzle, snow, a squall every 4th day), stack each order before the batter runs out, and spend tips on pans and syrup between breakfasts. Serve 10 breakfasts to win.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Skill / action",
         "Cozy"
@@ -644,6 +678,7 @@
       "description": "Cozy phone-first packing game. Drag lumpy fruit from the basket into a glass jar, where it drops straight down like gentle Tetris; gaps under fruit become air bubbles, and the fuller the jar when the gingham lid comes down, the sweeter the jam. Ten jars of different shapes to win the County Fair, then endless. Farm stall between jars with Sugar Syrup, Lazy Lid, Masher, Spoon and more.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Cozy"
@@ -661,6 +696,7 @@
       "description": "Cozy memory game made for phones. Socks lie rolled up in the laundry basket: unroll two, and a matching pair jumps up and gets pegged on the washing line. Get every pair up before the rain cloud reaches the sun. From Tuesday many socks are near-twins that differ in one thing (colour, heel, pattern or length), and from Wednesday gusts roll socks around. One sock a day never has a partner: clear the day to add it to your Lost Sock Collection (24 silly names). Stars, clothespins and three powers (Sun, Peek, Sock dog), Monday to Sunday then slightly faster weeks. No game over.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Cozy"
@@ -678,6 +714,7 @@
       "description": "Cozy window-cleaning guessing game made for phones. Swipe a squeegee over a foggy, muddy window to peek at who lives inside, then tap the right resident from three neighbours who look almost the same (hat, hair, glasses, mouth, shirt, pet or wall picture differ). Few swipes and each runs dry, so wipe only where it matters; fewer swipes and a quick guess score more, and wait too long and they wave hello. Eight streets (two night shifts) then endless, with a bucket shop between streets.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Puzzle",
         "Cozy"
@@ -695,6 +732,7 @@
       "description": "Calm, tactile dumpling-folding game made for phones. Hold the bowl the order ticket asks for and let go when the filling sits in the green band, then tap the wrapper's edge to pinch it into shape: three-corner, four-corner, half-moon (fold, then pleat the curve) and a spinning little purse you pleat in rhythm. The finished dumpling is drawn from your real pinches, so even folds look neat. Steam the basket at the end of each day: overfilled or gappy dumplings burst. Reach the day's coin goal and buy small kitchen upgrades at the morning market; beat day 10 to be the best stall in town.",
       "status": "Playable",
       "priority": "",
+      "mobile": "yes",
       "categories": [
         "Cozy",
         "Skill / action",
