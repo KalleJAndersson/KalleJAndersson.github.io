@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#ffe3ec">
+  <title>Two Scoops, Please!</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="topbar" class="hidden">
+      <div class="stat"><span class="k">Day</span><span id="hDay">1</span></div>
+      <div class="stat"><span class="k">Guest</span><span id="hGuest">1/5</span></div>
+      <div class="stat goal"><span class="k">Goal</span><div id="goalBar"><div id="goalFill"></div><span id="goalText">0 / 20</span></div></div>
+      <div class="stat coin"><span class="k">Coins</span><span id="hCoins">0</span></div>
+      <button id="muteBtn" class="icon" title="Sound (M)" aria-label="Sound">♪</button>
+    </div>
+
+    <canvas id="view" width="540" height="760"></canvas>
+
+    <div id="controls" class="hidden">
+      <div id="tubs"></div>
+      <div class="row">
+        <button id="binBtn" title="Start the cone over (B)">🗑 Start over</button>
+        <button id="serveBtn" title="Hand it over now (Space)">Hand it over</button>
+      </div>
+    </div>
+
+    <div id="title" class="screen">
+      <div class="card">
+        <h1>Two Scoops, <em>Please!</em></h1>
+        <p class="tag">A tiny ice cream stand by the beach.</p>
+        <ul class="how">
+          <li>Each guest shows you their dream cone, <b>bottom scoop first</b>.</li>
+          <li>The scooper swings over the cone. <b>Tap a tub</b> to drop that flavor right where the scooper is.</li>
+          <li>Drop each scoop <b>straight on top</b> of the last one. A wonky scoop leans more as it melts, and too wonky means <b>splat</b>.</li>
+          <li>The cone goes to the guest as soon as it's done. Right, neat and quick earns tips.</li>
+          <li>After closing time, spend your coins on stand upgrades.</li>
+        </ul>
+        <button id="startBtn" class="big">Open the stand</button>
+        <button id="newRunBtn" class="small hidden">Start a new summer</button>
+        <p id="bestLine" class="small"></p>
+      </div>
+    </div>
+
+    <div id="shop" class="screen hidden">
+      <div class="card">
+        <h2 id="shopTitle">Closing time!</h2>
+        <div id="starsRow"></div>
+        <div id="payout"></div>
+        <div id="weekBanner" class="hidden">That's a whole summer week! The stand stays open as long as you like.</div>
+        <h3>Stand upgrades <span class="coinTag">Coins: <b id="sCoins">0</b></span></h3>
+        <div id="shopItems"></div>
+        <button id="nextBtn" class="big">Open day 2</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
