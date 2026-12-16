@@ -1,8 +1,9 @@
 /*
  * Balance sim: a bot that rotates/places the candy, plucks exactly what
  * sticks out (a perfect player with no time pressure) and throws.
- * Run: node cottoncandy/tools/sim.js [runs]
+ * Run: node cottoncandy/tools/sim.js [runs] [rounds] [perk,perk,...]
  * Prints average points per throw by round next to the round quota.
+ * Pass perks (e.g. wideBins,snugHug,squishy) to see how a built-up run does.
  */
 'use strict';
 var CC = require('../js/rules.js');
@@ -31,12 +32,14 @@ function botThrow(state, sloppiness) {
 }
 
 var runs = +process.argv[2] || 40;
-var rounds = 12;
+var rounds = +process.argv[3] || 12;
+var perks = (process.argv[4] || '').split(',').filter(Boolean);
 var bossSum = {}, bossN = {}, sums = [], counts = [], splats = 0, throws = 0;
 for (var run = 0; run < runs; run++) {
   for (var round = 1; round <= rounds; round++) {
     var st = CC.newRun(run * 977 + round);
     st.round = round - 1;
+    st.perks = perks.slice();
     CC.startRound(st);
     st.throwsLeft = 99; st.quota = 1e12; // just measure
     for (var t = 0; t < 3; t++) {
@@ -48,10 +51,11 @@ for (var run = 0; run < runs; run++) {
     }
   }
 }
-console.log('round  avg/throw  3 throws  quota  quota/(3*avg)');
+var nThrows = CC.T.baseThrows + (perks.indexOf('extraArm') >= 0 ? 1 : 0);
+console.log('round  avg/throw  ' + nThrows + ' throws  quota  quota/(' + nThrows + '*avg)');
 for (var r = 1; r <= rounds; r++) {
-  var avg = sums[r] / counts[r];
-  console.log(String(r).padStart(5), avg.toFixed(0).padStart(10), (avg * 3).toFixed(0).padStart(9), String(CC.quota(r, r % 4 === 0)).padStart(6), (CC.quota(r, r % 4 === 0) / (3 * avg)).toFixed(2).padStart(10));
+  var avg = sums[r] / counts[r], q = CC.quota(r, CC.bossPreview(r));
+  console.log(String(r).padStart(5), avg.toFixed(0).padStart(10), (avg * nThrows).toFixed(0).padStart(9), String(q).padStart(6), (q / (nThrows * avg)).toFixed(2).padStart(10));
 }
 console.log('bot splat rate', (splats / throws).toFixed(3));
 Object.keys(bossSum).forEach(function (b) { console.log('boss', b, 'avg/throw', (bossSum[b] / bossN[b]).toFixed(0)); });
