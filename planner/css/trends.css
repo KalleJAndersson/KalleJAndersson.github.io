@@ -114,3 +114,12 @@ details.mech[open] summary .what::after { content: ""; }
 .idea-head { margin-top: 10px; }
 .ideas { margin: 4px 0 0; padding-left: 18px; font-size: .88rem; }
 .ideas li { margin: 3px 0; line-height: 1.4; }
+.mech-card h4 { margin-bottom: 4px; }
+.mech-card p { margin: 4px 0; }
+.mech-card .risk { color: #8a5a00; }
+.adtag { font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; vertical-align: middle; }
+.ad-good { background: #e3efe9; color: var(--accent); }
+.ad-careful { background: #fbeedd; color: #8a5a00; }
+.ad-no { background: #f6e1df; color: var(--danger); }
+#ads-filter { flex-wrap: wrap; }
+#ads-legend { margin-top: -8px; }
