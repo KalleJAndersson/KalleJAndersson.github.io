@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#3b2a4a">
+  <title>The Dyer's Vat</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-pane="vat">
+  <header class="top">
+    <div class="brand">
+      <h1>The Dyer's Vat</h1>
+      <div class="muted"><b id="found">0</b> / <span id="total">0</span> shades found</div>
+    </div>
+    <div class="wallet">
+      <div id="gold" class="gold">0 g</div>
+      <div id="income" class="muted">0 g / min</div>
+    </div>
+    <button id="btn-help" class="small ghost" aria-label="How to play">?</button>
+  </header>
+
+  <main class="layout">
+    <section class="pane" id="pane-vat">
+      <div class="vat-wrap">
+        <canvas id="vat" width="360" height="200"></canvas>
+        <div id="vat-label" class="vat-label">Pour two or more dyes, then dye a bolt.</div>
+      </div>
+      <div id="slots" class="slots"></div>
+      <div id="warn" class="warn" hidden>You tried this mix before. It made a rag.</div>
+      <div class="row">
+        <button id="btn-dye" class="primary">Dye a bolt</button>
+        <button id="btn-empty" class="ghost">Empty</button>
+      </div>
+      <h2>Dyestuffs <span class="muted small-t">tap + to gather, tap a jar to pour</span></h2>
+      <div id="base" class="jars"></div>
+      <h2>Your shades <span class="muted small-t">tap to pour</span></h2>
+      <div id="shelf" class="jars"></div>
+    </section>
+
+    <section class="pane" id="pane-house">
+      <div id="trend" class="trend"></div>
+      <h2>Dyers</h2>
+      <div id="dyers"></div>
+      <button id="btn-hire" class="primary wide">Hire a dyer</button>
+      <h2>Fields</h2>
+      <div id="fields"></div>
+      <h2>Market</h2>
+      <div id="market"></div>
+      <h2>Workshop</h2>
+      <div id="upgrades"></div>
+    </section>
+
+    <section class="pane" id="pane-book">
+      <h2>Pattern book</h2>
+      <p class="muted">A riddle appears once you know every dye in it. Count the parts: proportions matter.</p>
+      <div id="book"></div>
+      <p class="muted foot">Saved on this device. <button id="btn-reset" class="small ghost">Start over</button></p>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-tab="vat">🪣<span>Vat</span></button>
+    <button data-tab="house">🧶<span>Dye house</span></button>
+    <button data-tab="book">📖<span>Pattern book</span><b id="book-badge" hidden></b></button>
+  </nav>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <div id="modal" class="modal" hidden>
+    <div class="card">
+      <div id="modal-body"></div>
+      <button id="modal-close" class="primary">OK</button>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
