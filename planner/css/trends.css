@@ -106,3 +106,11 @@ details.mech[open] summary .what::after { content: ""; }
   .persona .head svg { width: 76px; height: 76px; }
 }
 .trends h4 { margin: 0 0 6px; font-size: .98rem; }
+.mech-view { display: flex; gap: 6px; margin-bottom: 18px; }
+.mech-view button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.game-mech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+.game-mech h4 .gchip { font-size: .95rem; font-weight: 600; padding: 3px 11px; }
+.mchip { background: #e3efe9; color: var(--accent); border-radius: 999px; padding: 2px 9px; font-size: .78rem; }
+.idea-head { margin-top: 10px; }
+.ideas { margin: 4px 0 0; padding-left: 18px; font-size: .88rem; }
+.ideas li { margin: 3px 0; line-height: 1.4; }
