@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#24493f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Morning Brook</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <h1>Morning Brook</h1>
+        <div class="sub" id="v-day">Daily puzzle</div>
+      </div>
+      <div class="streak" title="Days in a row"><span>🔥</span><b id="v-streak">0</b></div>
+    </header>
+
+    <div class="bar">
+      <span>⏱ <b id="v-time">0:00</b></span>
+      <span>Taps <b id="v-taps">0</b></span>
+    </div>
+
+    <div class="board-wrap">
+      <div id="board" class="board" aria-label="Stream tiles"></div>
+      <div id="cover" class="cover">
+        <p class="lead">Turn the stones so the spring waters <b>every</b> tile, with no stream running into a bank.</p>
+        <p class="small">Same puzzle for everyone today. Fastest time wins, fewer taps breaks a tie.</p>
+        <label class="name-row">Your name
+          <input id="in-name" maxlength="12" autocomplete="nickname" placeholder="e.g. Kalle">
+        </label>
+        <button id="btn-start" class="big">Start today's brook</button>
+        <div id="invite" class="invite hidden"></div>
+      </div>
+    </div>
+
+    <section id="done" class="card hidden">
+      <h2 id="v-result">Solved!</h2>
+      <p id="v-result-sub" class="small"></p>
+      <button id="btn-share" class="big">Share with friends</button>
+      <p id="v-shared" class="small hidden">Copied. Paste it in your group chat.</p>
+      <p class="small" id="v-next"></p>
+    </section>
+
+    <section class="card">
+      <h2>Today's friends</h2>
+      <ol id="board-list" class="ranks"></ol>
+      <p id="v-empty" class="small">No friend results yet. When a friend shares their link, open it or paste their message here.</p>
+      <details>
+        <summary>Paste a friend's message</summary>
+        <textarea id="in-paste" rows="3" placeholder="Paste the whole message with the link"></textarea>
+        <button id="btn-paste">Add results</button>
+        <span id="v-paste" class="small"></span>
+      </details>
+    </section>
+
+    <p class="foot small">Best streak <b id="v-best">0</b> · Days played <b id="v-played">0</b> · A new brook every midnight</p>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
