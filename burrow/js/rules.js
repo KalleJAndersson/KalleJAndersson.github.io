@@ -11,6 +11,8 @@
 
   var COLS = 4, ROWS = 5, PREP_WEEKS = 12, DAYS = 6, SEASONS = 16, AP = 3, INCOME = 120;
   var MAX_SKILL = 2, LEARN_AT = 4;
+  var CASH = 10; // prices are shown ×10 so they look like real money
+  function cash(v) { return '$' + Math.round(v * CASH).toLocaleString('en-US'); }
   var SEASON_NAMES = ['Spring', 'Summer', 'Autumn', 'Winter'];
 
   // ---------- random ----------
@@ -114,7 +116,7 @@
     var m = member(st, id);
     if (!m || id === 0) return null;
     st.crew = st.crew.filter(function (q) { return q.id !== id; });
-    st.left.push({ name: m.name, face: m.face, why: why, fam: m.fam });
+    st.left.push({ name: m.name, face: m.face, why: why, fam: m.fam, age: m.age, look: m.look });
     return m;
   }
   function skillLvl(st, skill) {
@@ -298,7 +300,7 @@
     work: function (st) {
       if (st.ap < 1) return err('No time left this week.');
       st.ap--; st.money += 180;
-      return okr('💼 Overtime: +$180.');
+      return okr('💼 Overtime: +' + cash(180) + '.');
     }
   };
   function act(st, name, a) {
@@ -759,7 +761,7 @@
     if (need.skill && !skillLvl(st, need.skill)) return { ok: false, why: 'Needs a ' + D.SKILLS[need.skill].icon + ' ' + D.SKILLS[need.skill].name.toLowerCase() };
     if (need.kid && !st.crew.some(function (m) { return m.age === 'kid'; })) return { ok: false, why: 'Needs a kid' };
     if (need.pet && !st.pets) return { ok: false, why: 'Needs a pet' };
-    if (need.money && st.money < need.money) return { ok: false, why: 'Needs $' + need.money };
+    if (need.money && st.money < need.money) return { ok: false, why: 'Needs ' + cash(need.money) };
     var keys = ['food', 'water', 'fuel', 'meds', 'parts', 'seeds'];
     for (var i = 0; i < keys.length; i++) if (need[keys[i]] && st[keys[i]] < need[keys[i]]) return { ok: false, why: 'Needs ' + need[keys[i]] + ' ' + keys[i] };
     return { ok: true, why: '' };
@@ -793,7 +795,7 @@
       if (fx[k]) { st[k] = Math.max(0, st[k] + fx[k]); out.push((fx[k] > 0 ? '+' : '') + fx[k] + ' ' + k); }
     });
     if (st.phase !== 'prep') { st.food = Math.min(st.food, foodCap(st)); st.water = Math.min(st.water, waterCap(st)); }
-    if (fx.money) { st.money = Math.max(0, st.money + fx.money); out.push((fx.money > 0 ? '+$' : '-$') + Math.abs(fx.money)); }
+    if (fx.money) { st.money = Math.max(0, st.money + fx.money); out.push((fx.money > 0 ? '+' : '-') + cash(Math.abs(fx.money))); }
     if (fx.health) { allHealth(st, hp(fx.health)); out.push('❤️ ' + (fx.health > 0 ? '+' : '') + hp(fx.health) + ' all'); }
     if (fx.mood) { allMood(st, fx.mood); out.push('🙂 ' + (fx.mood > 0 ? '+' : '') + fx.mood + ' all'); }
     if (fx.rel) { allRel(st, fx.rel); out.push('🤝 ' + (fx.rel > 0 ? '+' : '') + fx.rel + ' friendship'); }
@@ -802,6 +804,7 @@
     if (fx.comm) { st.comm += fx.comm; out.push('🏘️ +' + fx.comm + ' community'); }
     if (fx.pet) { st.pets += fx.pet; out.push('🐾 +1 pet'); }
     if (fx.roompiano) st.piano = 1;
+    if (fx.decor) { st.decor = st.decor || []; if (st.decor.indexOf(fx.decor) < 0) { st.decor.push(fx.decor); out.push('🏠 New in the bunker'); } }
     if (fx.hy) { var y = you(st); y.health = clamp(y.health + fx.hy, 0, 100); out.push(y.name + ' ❤️ ' + fx.hy); }
     if (a) {
       if (fx.a) { a.mood = clamp(a.mood + fx.a, 0, 100); out.push(a.name + ' 🙂 ' + (fx.a > 0 ? '+' : '') + fx.a); }
@@ -953,7 +956,7 @@
 
   var api = {
     D: D, COLS: COLS, ROWS: ROWS, PREP_WEEKS: PREP_WEEKS, DAYS: DAYS, SEASONS: SEASONS, AP: AP,
-    rand: rand, hash: hash, newRun: newRun, act: act, endWeek: endWeek, nextDay: nextDay, nextSeason: nextSeason,
+    rand: rand, hash: hash, cash: cash, CASH: CASH, newRun: newRun, act: act, endWeek: endWeek, nextDay: nextDay, nextSeason: nextSeason,
     setJob: setJob, jobOk: jobOk, setTarget: setTarget, choose: choose, current: current, needOk: needOk,
     site: site, disaster: disaster, member: member, you: you, rel: rel, compat: compat, trust: trust, harmony: harmony, avg: avg,
     canDig: canDig, count: count, has: has, built: built, foodCap: foodCap, waterCap: waterCap, beds: beds, powerOk: powerOk,

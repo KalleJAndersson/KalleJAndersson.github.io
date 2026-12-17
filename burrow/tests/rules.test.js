@@ -8,7 +8,7 @@ var passed = 0;
 function test(name, fn) { fn(); passed++; console.log('ok -', name); }
 
 var FX = ['food', 'water', 'fuel', 'meds', 'parts', 'seeds', 'money', 'health', 'mood', 'rel', 'trust', 'kind', 'comm', 'pet', 'roompiano',
-  'hy', 'a', 'b', 'ab', 'ta', 'tb', 'ha', 'learnA', 'leaveA', 'hurt', 'brk', 'fix', 'join', 'joinKind', 'roll', 'win', 'lose', 't'];
+  'hy', 'a', 'b', 'ab', 'ta', 'tb', 'ha', 'learnA', 'leaveA', 'decor', 'hurt', 'brk', 'fix', 'join', 'joinKind', 'roll', 'win', 'lose', 't'];
 var NEED = ['room', 'power', 'skill', 'kid', 'pet', 'money', 'food', 'water', 'fuel', 'meds', 'parts', 'seeds'];
 function allEvents() {
   var out = [];
