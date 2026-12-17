@@ -14,6 +14,14 @@ so the folder can be wrapped as-is with Electron or NW.js for Steam later. Saves
 `localStorage`; a desktop build can define `window.AlchemyStorage` (see `js/storage.js`)
 to save to a file instead.
 
+## Guided start
+
+New players get a picture strip (gather, mix, new recipe, helpers, the Stone) and then a hands-on
+tour in `js/guide.js`: a spotlight and a bouncing hand point at the next thing to tap (gather fire,
+fire and water into the pot, brew, riddles, sell, a brazier, hire and place a helper). Each step
+waits for the real action; on phones it first points at the right bottom tab. Gold goals show as a
+small progress chip. Progress is saved (`alembicWorks2.guide.v1`); "How to play" can replay it.
+
 ## How it plays
 
 - **Discover (the puzzle).** Drop two ingredients in the cauldron and brew. A right guess
