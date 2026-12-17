@@ -23,15 +23,16 @@
 
   /* ---------- save ---------- */
   var KEY = 'antbridge.v1';
-  var save = { stars: {}, builds: {}, seen: {} };
-  try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); save.stars = o.stars || {}; save.builds = o.builds || {}; save.seen = o.seen || {}; } } catch (e) { /* fresh start */ }
+  var save = { stars: {}, builds: {}, seen: {}, duels: 0 };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); save.stars = o.stars || {}; save.builds = o.builds || {}; save.seen = o.seen || {}; save.duels = o.duels || 0; } } catch (e) { /* fresh start */ }
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
-  function unlocked(i) { return i === 0 || (save.stars[TT.LEVELS[i - 1].id] || 0) > 0; }
+  function unlocked(i) { return i === 0 || (save.stars[TT.LEVELS[i - 1].id] || 0) > 0 || (S.challenge && S.challenge.li === i); }
+  function newPlayer() { return !Object.keys(save.stars).some(function (k) { return save.stars[k] > 0; }); }
 
   /* ---------- state ---------- */
   var S = {
     mode: 'title', li: 0, level: null, build: null, undo: [], mat: 'twig', erase: false,
-    sim: null, fast: false, drag: null, hover: null, debris: [], bubbles: [], shake: 0, doneAt: -1, homeCount: 0, t: 0
+    sim: null, fast: false, drag: null, ghost: false, challenge: TT.parseChallenge(location.hash), hover: null, debris: [], bubbles: [], shake: 0, doneAt: -1, homeCount: 0, t: 0
   };
 
   function rnd(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -213,7 +214,9 @@
       var hi = TT.beamAt(b, S.hover.rx, S.hover.ry, 10);
       if (hi >= 0) { var bm2 = b.beams[hi], p2 = b.nodes[bm2.a], q2 = b.nodes[bm2.b]; c.strokeStyle = 'rgba(220,40,30,.8)'; c.lineWidth = 10; c.lineCap = 'round'; c.beginPath(); c.moveTo(p2.x, p2.y); c.lineTo(q2.x, q2.y); c.stroke(); }
     }
+    if (S.ghost) drawGhost(c);
     b.nodes.forEach(function (n) { if (n.fixed) drawPin(c, n.x, n.y, n.role); else drawJoint(c, n.x, n.y); });
+    if (S.ghost && !S.drag) drawGhostHand(c);
     // drag preview
     if (S.drag) {
       var d = S.drag, chk = d.check;
@@ -227,6 +230,35 @@
       c.strokeStyle = on ? 'rgba(40,120,40,.9)' : 'rgba(60,40,20,.35)'; c.lineWidth = 2;
       c.beginPath(); c.arc(hx, hy, on ? 9 : 5, 0, Math.PI * 2); c.stroke();
     }
+  }
+  /* The blueprint: dotted beams to trace on the first jobs, and a hand that shows the next drag. */
+  function drawGhost(c) {
+    var bp = TT.BLUEPRINTS[S.level.id], next = TT.nextBlueprint(S.level.id, S.build);
+    c.save(); c.lineCap = 'round';
+    bp.forEach(function (sg, i) {
+      if (TT.hasBeamAt(S.build, sg[1], sg[2], sg[3], sg[4])) return;
+      var isNext = next && next.i === i, pulse = 0.5 + 0.5 * Math.sin(S.t * 5);
+      var w = sg[0] === 'twig' ? 7 : 4;
+      c.setLineDash(sg[0] === 'twig' ? [10, 8] : [6, 7]); c.lineDashOffset = -S.t * 18;
+      c.globalAlpha = isNext ? 0.5 + 0.4 * pulse : 0.4;
+      c.strokeStyle = 'rgba(255,250,235,.9)'; c.lineWidth = w + 3;
+      c.beginPath(); c.moveTo(sg[1], sg[2]); c.lineTo(sg[3], sg[4]); c.stroke();
+      c.strokeStyle = M[sg[0]].color; c.lineWidth = w;
+      c.beginPath(); c.moveTo(sg[1], sg[2]); c.lineTo(sg[3], sg[4]); c.stroke();
+    });
+    c.restore();
+  }
+  function drawGhostHand(c) {
+    var n = TT.nextBlueprint(S.level.id, S.build);
+    if (!n || n.stuck) return;
+    var cyc = (S.t % 2.2) / 2.2, k = Math.min(1, Math.max(0, (cyc - 0.15) / 0.6)), e = k * k * (3 - 2 * k);
+    var x = n.ax + (n.bx - n.ax) * e, y = n.ay + (n.by - n.ay) * e;
+    c.save();
+    c.globalAlpha = cyc > 0.9 ? (1 - cyc) * 10 : 1;
+    c.fillStyle = 'rgba(255,216,107,.55)'; c.beginPath(); c.arc(n.ax, n.ay, 11 + 4 * Math.sin(S.t * 6), 0, Math.PI * 2); c.fill();
+    c.font = '44px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top';
+    c.fillText('👆', x + 4, y + 2);
+    c.restore();
   }
   function label(c, x, y, text, col) {
     c.font = 'bold 12px Trebuchet MS, sans-serif'; var w = c.measureText(text).width + 12;
@@ -317,6 +349,13 @@
     $('par').textContent = 'Third star at ' + lv.par + ' or less';
     Array.prototype.forEach.call(document.querySelectorAll('.mat'), function (b) { b.classList.toggle('on', !S.erase && b.dataset.mat === S.mat); });
     $('eraseBtn').classList.toggle('on', S.erase);
+    var nb = S.ghost && S.mode === 'build' ? TT.nextBlueprint(lv.id, S.build) : null;
+    Array.prototype.forEach.call(document.querySelectorAll('.mat'), function (b) { b.classList.toggle('nudge', !!nb && !S.erase && b.dataset.mat === nb.mat && S.mat !== nb.mat); });
+    $('goBtn').classList.toggle('nudge', S.ghost && !nb && S.build.beams.length > 0);
+    var ch = S.challenge && S.challenge.level === lv.id ? S.challenge : null;
+    show($('challengeTag'), !!ch);
+    if (ch) $('challengeTag').textContent = '🏆 Beat ' + ch.crumbs + ' crumbs';
+    show($('touchHelp'), !S.ghost);
     $('undoBtn').disabled = !S.undo.length;
     var building = S.mode === 'build';
     show($('buildBar'), building); show($('runBar'), !building);
@@ -348,17 +387,30 @@
       if (unlocked(i)) card.addEventListener('click', function () { SND.unlock(); openLevel(i); });
       grid.appendChild(card);
     });
-    $('starTotal').textContent = total + ' / ' + TT.LEVELS.length * 3 + ' ★';
+    $('starTotal').textContent = total + ' / ' + TT.LEVELS.length * 3 + ' ★' + (save.duels ? '  ·  🏆 ' + save.duels + ' friend challenge' + (save.duels > 1 ? 's' : '') + ' won' : '');
     setScreen('levels');
   }
   function openLevel(i) {
     S.li = i; S.level = TT.LEVELS[i];
     S.build = save.builds[S.level.id] ? TT.deserialize(S.level, save.builds[S.level.id]) : TT.newBuild(S.level);
     S.undo = []; S.mat = S.level.materials[0]; S.erase = false; S.sim = null; S.fast = false;
+    S.ghost = !!TT.BLUEPRINTS[S.level.id] && !(save.stars[S.level.id] > 0);
     buildMatButtons(); setScreen('build'); refreshHud();
     $('introTitle').textContent = 'Job ' + (i + 1) + ': ' + S.level.name;
-    $('introText').textContent = S.level.intro;
+    $('introText').textContent = S.ghost ? 'Follow the dotted lines.' : S.level.intro;
+    $('introPics').innerHTML = introPics(S.level);
+    if (S.ghost && i === 0) { tip('Drag from the red pin to the other red pin', 6); return; } // the hand shows it, no card
     show($('intro'), true); drawForeman();
+  }
+  function introPics(lv) {
+    var kinds = { a: 0, c: 0, b: 0 }, out = [];
+    lv.ants.forEach(function (k) { kinds[k]++; });
+    out.push('<span>🐜 × ' + lv.ants.length + '</span>');
+    if (kinds.c) out.push('<span>🍞 ' + kinds.c + ' carry crumbs</span>');
+    if (kinds.b) out.push('<span>🪲 beetle</span>');
+    lv.materials.forEach(function (id) { out.push('<span><i style="background:' + M[id].color + (id === 'silk' ? ';outline:1px solid #8a9aa8' : '') + '"></i>' + M[id].name + '</span>'); });
+    out.push('<span>⭐ ≤ ' + lv.par + ' crumbs</span>');
+    return out.join('');
   }
   function storeBuild() { save.builds[S.level.id] = TT.serialize(S.build); persist(); }
   function pushUndo() { S.undo.push(TT.serialize(S.build)); if (S.undo.length > 80) S.undo.shift(); }
@@ -393,6 +445,18 @@
       else lines.push('Only ' + c + ' crumbs. The accountant ant is weeping with joy.');
     }
     $('resText').textContent = lines.join(' ');
+    var ch = S.challenge && S.challenge.level === lv.id ? S.challenge : null, rc = $('resChallenge');
+    rc.className = ''; show(rc, !!ch);
+    if (ch) {
+      var v = TT.challengeVerdict(ch, r, c);
+      if (v === 'won') { rc.textContent = '🏆 You beat your friend! ' + c + ' crumbs vs ' + ch.crumbs + '.'; rc.className = 'won'; save.duels++; S.challenge = null; persist(); history.replaceState(null, '', location.pathname + location.search); }
+      else if (v === 'tie') rc.textContent = '🤝 A tie: ' + c + ' crumbs each. One crumb less wins!';
+      else if (v === 'lost') rc.textContent = '🏆 Your friend did it for ' + ch.crumbs + '. You spent ' + c + '. Try cheaper!';
+      else rc.textContent = '🏆 Your friend did it for ' + ch.crumbs + ' crumbs. Keep going!';
+    }
+    show($('resShare'), r.pass);
+    $('resShare').textContent = '📨 Challenge a friend';
+    S.lastRun = { r: r, c: c, st: st };
     var hasNext = S.li + 1 < TT.LEVELS.length;
     $('resNext').disabled = !(r.pass || unlocked(S.li + 1)) || !hasNext;
     $('resNext').textContent = hasNext ? 'Next job' : 'All jobs done!';
@@ -540,6 +604,10 @@
       tip('Start a beam on a red pin or a joint.'); SND.bad(); return;
     }
     var n = S.build.nodes[ni];
+    if (S.ghost) {
+      var nb = TT.nextBlueprint(S.level.id, S.build);
+      if (nb && nb.ax === n.x && nb.ay === n.y && nb.mat !== S.mat) { S.mat = nb.mat; refreshHud(); tip(M[nb.mat].name + ' picked for you', 2); }
+    }
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
     S.drag = { ax: n.x, ay: n.y, touch: touchMode };
     updateDrag(p);
@@ -563,6 +631,7 @@
       pushUndo();
       TT.addBeam(S.build, S.level, d.ax, d.ay, chk.b.x, chk.b.y, S.mat);
       storeBuild(); SND.place(S.mat); refreshHud();
+      if (S.ghost && !TT.nextBlueprint(S.level.id, S.build)) tip('Bridge done! Press Go!', 4);
     } else if (chk.reason) { tip(chk.reason); SND.bad(); }
   });
 
@@ -582,11 +651,16 @@
     } else if (S.mode === 'result') {
       if (k === ' ' || k === 'escape') { e.preventDefault(); backToBuild(); }
       else if (k === 'enter' && !$('resNext').disabled) $('resNext').click();
-    } else if (S.mode === 'title' && (k === ' ' || k === 'enter')) openLevels();
+    } else if (S.mode === 'title' && (k === ' ' || k === 'enter')) $('playBtn').click();
   });
 
   /* ---------- buttons ---------- */
-  $('playBtn').addEventListener('click', function () { SND.unlock(); openLevels(); });
+  $('playBtn').addEventListener('click', function () {
+    SND.unlock();
+    if (S.challenge) openLevel(S.challenge.li);
+    else if (newPlayer()) openLevel(0);
+    else openLevels();
+  });
   $('backTitle').addEventListener('click', function () { S.level = null; setScreen('title'); });
   $('menuBtn').addEventListener('click', function () { S.sim = null; openLevels(); });
   $('eraseBtn').addEventListener('click', function () { S.erase = !S.erase; refreshHud(); if (S.erase) tip(window.PHONE && PHONE.is ? 'Tap a beam to remove it.' : 'Click a beam to remove it. Right-click works too.'); });
@@ -597,10 +671,38 @@
   $('fastBtn').addEventListener('click', function () { S.fast = !S.fast; refreshHud(); });
   $('introOk').addEventListener('click', function () { show($('intro'), false); });
   $('resEdit').addEventListener('click', backToBuild);
+  $('resShare').addEventListener('click', function () {
+    var L = S.lastRun; if (!L) return;
+    var url = location.origin + location.pathname;
+    var text = TT.shareText(S.level, S.li, L.r, L.c, L.st, url), btn = this;
+    function copied() { btn.textContent = '✅ Link copied, send it to a friend!'; }
+    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(copied, function () { window.prompt('Copy this', text); });
+    else window.prompt('Copy this', text);
+  });
   $('resNext').addEventListener('click', function () { if (S.li + 1 < TT.LEVELS.length) openLevel(S.li + 1); });
   Array.prototype.forEach.call(document.querySelectorAll('.muteBtn'), function (b) { b.addEventListener('click', function () { SND.unlock(); SND.toggle(); refreshMute(); }); });
 
-  resize(); refreshMute();
+  /* the three little pictures on the title card */
+  function titlePics() {
+    var lv = TT.LEVELS[0], pics = [$('pic1'), $('pic2'), $('pic3')];
+    pics.forEach(function (cv, k) {
+      var c = cv.getContext('2d'), s = 2; cv.width = 120 * s; cv.height = 70 * s; c.setTransform(s, 0, 0, s, 0, 0);
+      c.fillStyle = '#a9a49a'; c.fillRect(0, 42, 46, 28); c.fillRect(74, 42, 46, 28);
+      c.fillStyle = '#c7c2b6'; c.fillRect(0, 42, 46, 4); c.fillRect(74, 42, 46, 4);
+      if (k === 0) { c.setLineDash([5, 4]); c.strokeStyle = '#8a5a2b'; c.lineWidth = 4; c.beginPath(); c.moveTo(46, 42); c.lineTo(74, 42); c.stroke(); c.setLineDash([]); c.font = '22px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.fillText('👆', 72, 66); }
+      else drawBeam(c, 46, 42, 74, 42, 'twig');
+      drawPin(c, 46, 42, 'start'); drawPin(c, 74, 42, 'end');
+      if (k === 1) { c.fillStyle = '#f2b33d'; c.strokeStyle = '#8a5a10'; c.lineWidth = 2; roundRect(c, 38, 6, 44, 22, 8); c.fill(); c.stroke(); c.fillStyle = '#2f2a22'; c.font = 'bold 13px Trebuchet MS, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Go!', 60, 17); }
+      if (k === 2) {
+        c.fillStyle = '#fffdf6'; c.strokeStyle = '#c9c2b2'; c.lineWidth = 1; c.fillRect(96, 24, 18, 18); c.strokeRect(96, 24, 18, 18);
+        [20, 54, 84].forEach(function (x, j) { drawAnt(c, x, 42, 0, j === 1 ? 'c' : 'a', j, 1.1); });
+      }
+    });
+    if (S.challenge) { var cl = $('challengeIn'); cl.textContent = '🏆 A friend built ' + TT.LEVELS[S.challenge.li].name + ' for ' + S.challenge.crumbs + ' crumbs. Can you beat it?'; show(cl, true); $('playBtn').textContent = 'Take the challenge'; }
+  }
+
+  resize(); refreshMute(); titlePics();
   requestAnimationFrame(frame);
   window.__tinyTruss = { S: S, openLevel: openLevel, startRun: startRun, save: save }; // for automated checks
 })();

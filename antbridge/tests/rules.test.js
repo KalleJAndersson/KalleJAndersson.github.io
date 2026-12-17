@@ -122,4 +122,44 @@ test('the simulation is deterministic', function () {
   assert.strictEqual(a.time, c.time); assert.strictEqual(a.peak, c.peak);
 });
 
+test('blueprints can be traced in order and give a 3-star bridge', function () {
+  Object.keys(TT.BLUEPRINTS).forEach(function (id) {
+    var lv = level(id), b = TT.newBuild(lv), n, steps = 0;
+    while ((n = TT.nextBlueprint(id, b)) && steps < 50) {
+      assert(!n.stuck, id + ' blueprint segment ' + n.i + ' starts nowhere');
+      var c = TT.addBeam(b, lv, n.ax, n.ay, n.bx, n.by, n.mat);
+      assert(c.ok, id + ' blueprint segment ' + n.i + ': ' + c.reason);
+      steps++;
+    }
+    assert.strictEqual(steps, TT.BLUEPRINTS[id].length);
+    var res = TT.runHeadless(lv, b);
+    assert.strictEqual(res.stars, 3, id + ' blueprint gives ' + res.stars + ' stars');
+  });
+});
+
+test('blueprint skips beams the player already built, in either direction', function () {
+  var lv = level('puddle'), b = TT.newBuild(lv);
+  TT.addBeam(b, lv, 480, 340, 400, 340, 'twig'); // can't start mid-air
+  assert.strictEqual(TT.nextBlueprint('puddle', b).i, 0);
+  TT.addBeam(b, lv, 400, 340, 480, 340, 'twig');
+  assert.strictEqual(TT.nextBlueprint('puddle', b).i, 1);
+  assert.strictEqual(TT.nextBlueprint('stem', b), null);
+});
+
+test('friend challenge links round-trip and reject junk', function () {
+  assert.strictEqual(TT.challengeHash('gutter', 61.6), '#c=gutter.62');
+  assert.deepStrictEqual(TT.parseChallenge('#c=gutter.62'), { level: 'gutter', li: 2, crumbs: 62 });
+  assert.strictEqual(TT.parseChallenge('#c=nope.5'), null);
+  assert.strictEqual(TT.parseChallenge('#c=crack.0'), null);
+  assert.strictEqual(TT.parseChallenge('#c=crack.999'), null); // over budget
+  assert.strictEqual(TT.parseChallenge(''), null);
+  var ch = { crumbs: 50 };
+  assert.strictEqual(TT.challengeVerdict(ch, { pass: true }, 40), 'won');
+  assert.strictEqual(TT.challengeVerdict(ch, { pass: true }, 50), 'tie');
+  assert.strictEqual(TT.challengeVerdict(ch, { pass: true }, 60), 'lost');
+  assert.strictEqual(TT.challengeVerdict(ch, { pass: false }, 10), 'fail');
+  var txt = TT.shareText(level('gutter'), 2, { home: 7, total: 8 }, 62, 2, 'https://x/antbridge/');
+  assert(/★★☆ · 62 crumbs/.test(txt) && /🐜{7}🪂/u.test(txt) && /#c=gutter\.62$/.test(txt), txt);
+});
+
 console.log(passed + ' tests passed');

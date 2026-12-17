@@ -26,6 +26,21 @@ Each job has a crumb budget and a number of travellers who must arrive (plus the
 Stars: 1 for passing, 1 for getting everyone home, 1 for spending par or less. Your stars and the bridge you built
 for each job are saved in `localStorage`.
 
+## Easy start
+
+The title card shows the game in three little pictures (drag a twig, press Go!, ants get the sugar). A new
+player's **Play** goes straight to job 1, where a hand drags along a dotted twig from pin to pin, and Go! pulses
+when the bridge is done. Jobs 1-3 show a dotted **blueprint** (`TT.BLUEPRINTS` in `rules.js`) until you have
+passed them once: the next beam to build glows, the hand shows the drag, and starting a drag on it picks the right
+material for you. Every job's intro card has a picture row (travellers, materials, crumbs for the third star).
+
+## Challenge a friend
+
+After any passed job, **📨 Challenge a friend** shares a short result (stars, crumbs, 🐜 home / 🪂 parachuted)
+with a link like `antbridge/#c=gutter.62`. Opening it goes straight to that job (even if it is still locked) with
+a "🏆 Beat 62 crumbs" tag; passing it for fewer crumbs wins, and the job board counts challenges won. No server:
+everything is in the link (`TT.parseChallenge`, `TT.challengeVerdict`, `TT.shareText`).
+
 ## Jobs
 
 1. The Crack 2. Puddle Jump 3. The Gutter 4. Pebble Stop 5. Silk Road 6. Crumb Delivery (ants carrying crumbs weigh

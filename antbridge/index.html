@@ -16,9 +16,14 @@
     <div id="title" class="screen">
       <h1>Tiny <em>Truss</em> Co.</h1>
       <p class="tag">Bridges for ants. Built to ant code.</p>
-      <p class="how">The colony has found sugar on the other side. Drag twigs, pine needles and spider silk between pins to
-        build a bridge, then press <b>Go!</b> and watch the ants march. Triangles hold, wobbly chains don't, and every beam
-        costs crumbs.</p>
+      <div class="strip" data-qs-keep aria-label="How to play: drag twigs from pin to pin, press Go, the ants walk to the sugar">
+        <div class="step"><canvas id="pic1" width="120" height="70"></canvas><b>Drag twigs</b></div>
+        <i>&#10140;</i>
+        <div class="step"><canvas id="pic2" width="120" height="70"></canvas><b>Press Go!</b></div>
+        <i>&#10140;</i>
+        <div class="step goal"><canvas id="pic3" width="120" height="70"></canvas><b>Ants get sugar</b></div>
+      </div>
+      <div id="challengeIn" class="pill hidden"></div>
       <div class="row">
         <button id="playBtn" class="big">Play</button>
         <button class="muteBtn icon" title="Sound (M)">&#9834;</button>
@@ -41,6 +46,7 @@
         <button id="menuBtn" title="Job board (Esc)">&#9776;</button>
         <div class="lvl"><b id="lvlName"></b><small id="lvlInfo"></small></div>
         <div id="money"><span id="crumbs"></span><small id="par"></small></div>
+        <div id="challengeTag" class="hidden" title="A friend's challenge: pass the job for fewer crumbs"></div>
         <div class="spacer"></div>
         <button class="muteBtn icon" title="Sound (M)">&#9834;</button>
       </div>
@@ -65,7 +71,7 @@
     <!-- foreman's speech -->
     <div id="intro" class="card hidden">
       <div class="foreman"><canvas id="foremanPic" width="90" height="90"></canvas></div>
-      <div><b id="introTitle"></b><p id="introText"></p>
+      <div><b id="introTitle"></b><div id="introPics"></div><p id="introText"></p>
         <button id="introOk">Got it</button></div>
     </div>
 
@@ -73,11 +79,13 @@
     <div id="result" class="card hidden">
       <h2 id="resTitle"></h2>
       <div id="resStars"></div>
+      <p id="resChallenge" class="hidden"></p>
       <p id="resText"></p>
       <div class="row">
         <button id="resEdit">Tweak bridge</button>
         <button id="resNext" class="big">Next job</button>
       </div>
+      <button id="resShare" class="share hidden">&#128232; Challenge a friend</button>
     </div>
   </div>
 
