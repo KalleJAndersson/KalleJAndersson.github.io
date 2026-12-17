@@ -1,0 +1,40 @@
+/* Beta test page: timeline, game cards, questionnaire. Builds on trends.css. */
+.timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 4px 0 8px; }
+.tl-step { text-decoration: none; color: var(--ink); display: block; border-top: 4px solid var(--accent); }
+.tl-step:hover { border-color: #c9c3b8; border-top-color: var(--accent); }
+.tl-step .big { font-size: 1.6rem; display: block; }
+.tl-step b { display: block; margin: 2px 0; }
+
+.beta-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.beta-game { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.beta-game img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--chip); }
+.beta-game .body { padding: 12px 14px 14px; }
+.beta-game h4 { display: flex; gap: 8px; align-items: baseline; }
+.beta-game .num { color: var(--accent); font-weight: 700; }
+.beta-game .tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+.beta-game .ask { margin: 8px 0 0; padding-left: 18px; font-size: .88rem; }
+.beta-game .ask li { margin: 3px 0; }
+.later { padding-left: 18px; }
+.later li { margin: 5px 0; }
+
+.stage { margin-bottom: 26px; }
+.stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  padding-bottom: 6px; border-bottom: 2px solid var(--line); margin-bottom: 8px; }
+.stage-head h3 { margin: 0; font-size: 1.12rem; }
+.stage .when { margin: 0 0 10px; }
+.qs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.q { padding: 10px 14px; }
+.q .qtext { font-weight: 600; }
+.q .qtype { font-size: .72rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: #e3efe9; color: var(--accent); margin-left: 6px; white-space: nowrap; }
+.q .opts { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
+.q .opt { border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; font-size: .8rem; }
+.q .why { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+.q .why::before { content: "💡 "; }
+.copied { color: var(--accent); font-size: .85rem; }
+
+ol.run li { margin: 8px 0; line-height: 1.45; }
+
+@media print {
+  .topbar .btn, .tabs, .stage-head button { display: none; }
+  .pane[hidden] { display: block !important; }
+}
