@@ -12,7 +12,9 @@
     <!-- playing -->
     <div id="play" class="hidden">
       <div id="topbar">
+        <button id="homeBtn" class="icon" title="Menu">⌂</button>
         <div id="where"><b id="hStreet">Maple Lane</b><span id="hWin">Window 1 of 4</span></div>
+        <div id="ropes" class="pill hidden" title="Ropes left"></div>
         <div class="pill" title="Score">★ <b id="hScore">0</b></div>
         <div class="pill coin" title="Coins">● <b id="hCoins">0</b></div>
         <button id="muteBtn" class="icon" title="Sound">♪</button>
@@ -20,18 +22,23 @@
       <div id="glassWrap">
         <canvas id="glass"></canvas>
         <div id="waveBar"><div id="waveFill"></div><span id="waveText">Waves in 18 s</span></div>
+        <div id="rivalBar" class="hidden"><div id="rivalFill"></div><span id="rivalText"></span></div>
         <div id="toast" class="hidden"></div>
-        <div id="result" class="hidden">
-          <div id="resText"></div>
-          <button id="nextBtn" class="big">Next window</button>
-        </div>
       </div>
       <div id="tools">
         <div id="sponges"></div>
+        <span id="combo" class="hidden"></span>
+        <span id="hazards"></span>
         <button id="earBtn" class="icon hidden" title="Nosy neighbour">👂</button>
       </div>
       <p id="ask">Who lives here? Wipe a peek, then tap them.</p>
       <div id="cards"></div>
+      <div id="storyPanel" class="hidden">
+        <div id="spVerdict"></div>
+        <div id="spAsk" class="sq"></div>
+        <div id="spChoices"></div>
+        <button id="nextBtn" class="big">Next window</button>
+      </div>
     </div>
 
     <!-- title -->
@@ -41,10 +48,18 @@
       <ul class="how">
         <li><b>Swipe</b> the dirty window to wipe a peek. You only get a few swipes, and each one runs dry.</li>
         <li>Three neighbours could live here. Spot what tells them apart, then <b>tap</b> the right one.</li>
-        <li>Fewer swipes and a quick guess score more. Wait too long and they open up to wave hello.</li>
+        <li>Then guess <b>what's going on</b> in there. The less you wiped, the bigger the bonus.</li>
+        <li>Long, clean swipes build a <b>combo</b>. Watch out for pigeons, rain and Gus across the street.</li>
       </ul>
       <button id="startBtn" class="big">Grab the squeegee</button>
       <button id="contBtn" class="hidden">Continue on <span id="contStreet"></span></button>
+      <div class="modes" data-qs-keep>
+        <button id="dailyBtn" class="mode">📅 Daily window</button>
+        <p id="dailyLine" class="small"></p>
+        <button id="dailyShare" class="mini hidden">📤 Share today's result</button>
+        <button id="towerBtn" class="mode">🏙️ Tower climbs</button>
+        <a id="partyBtn" class="mode" href="party.html">🎉 Party: big screen + phones</a>
+      </div>
       <p id="bestLine" class="small"></p>
     </div>
 
@@ -56,11 +71,32 @@
       <h3>The bucket shop <span class="coinTag">● <b id="sCoins">0</b></span></h3>
       <div id="shopItems"></div>
       <button id="streetBtn" class="big">Next street</button>
+      <p id="nextNews" class="small"></p>
+    </div>
+
+    <!-- tower list -->
+    <div id="towers" class="screen hidden">
+      <h2>🏙️ Tower climbs</h2>
+      <p class="small" data-qs-keep>Ride the gondola up one floor at a time. A miss snaps one of your 3 ropes. The top floor is the Penthouse: four look-alikes and every hazard at once.</p>
+      <div id="towerItems"></div>
+      <button id="towerBack">⌂ Back</button>
+    </div>
+
+    <!-- tower / daily end -->
+    <div id="end" class="screen hidden">
+      <h2 id="endTitle"></h2>
+      <div id="endBig"></div>
+      <p id="endText"></p>
+      <button id="endShare" class="hidden">📤 Share</button>
+      <button id="endAgain" class="big">Again</button>
+      <button id="endHome" onclick="location.reload()">⌂ Menu</button>
     </div>
   </div>
+  <script src="../shared/daily.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/draw.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/glass.js"></script>
   <script src="js/game.js"></script>
 <script src="../shared/leaderboard.js" defer></script>
 <script src="../js/quickstart.js" defer></script>

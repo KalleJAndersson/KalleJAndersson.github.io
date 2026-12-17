@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#7cc6e8">
+  <title>Squeaky Peek Party</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/party.css">
+</head>
+<body class="party">
+  <!-- ---------- start ---------- -->
+  <section id="home" class="pp">
+    <h1>Squeaky <em>Peek</em><br><span class="tag">Party 🎉</span></h1>
+    <canvas id="homeArt" class="art"></canvas>
+    <button id="btnHost" class="big">📺 Host on this screen</button>
+    <button id="btnJoin" class="big alt">📱 Join with my phone</button>
+    <p class="how" data-qs-keep>One screen hosts. Everyone joins on their phone. Take turns cleaning the window on your phone while the others guess who lives there. Clean just enough!</p>
+    <a class="back" href="./">← Squeaky Peek</a>
+  </section>
+
+  <!-- ---------- host ---------- -->
+  <section id="hLobby" class="pp wide hidden">
+    <h1>Squeaky <em>Peek</em> <span class="tag">Party</span></h1>
+    <div class="lobby">
+      <div class="joinbox">
+        <div class="lbl">Join on your phone</div>
+        <div id="hUrl" class="url"></div>
+        <div class="lbl">Room code</div>
+        <div id="hCode" class="code">····</div>
+        <div id="hQr" class="qr"></div>
+      </div>
+      <div class="playersBox">
+        <div class="lbl">Players <span id="hCount">0</span>/8</div>
+        <div id="hPlayers" class="players"></div>
+        <div class="laps">Everyone cleans
+          <button class="lap on" data-laps="1">once</button><button class="lap" data-laps="2">twice</button>
+        </div>
+        <button id="hStart" class="big" disabled>▶ Start</button>
+        <p id="hStatus" class="small">Opening the room…</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="hGame" class="hidden">
+    <div id="hLeft"><canvas id="hGlass"></canvas><div id="hCount3" class="count hidden">3</div></div>
+    <div id="hSide">
+      <div id="hRound" class="small"></div>
+      <div id="hPhase" class="phase"></div>
+      <div id="hTimer" class="timer"><i></i><span></span></div>
+      <div id="hSwipes" class="small"></div>
+      <div id="hCards" class="minicards"></div>
+      <div id="hList" class="plist"></div>
+      <button id="hNext" class="big hidden">Next round ▶</button>
+      <button id="hSkip" class="mini hidden">End round</button>
+    </div>
+  </section>
+
+  <section id="hEnd" class="pp wide hidden">
+    <h1>🏆 Results</h1>
+    <div id="hPodium" class="podium"></div>
+    <div id="hAwards" class="awards"></div>
+    <div class="rowBtns">
+      <button id="hShare">📤 Share</button>
+      <button id="hAgain" class="big">Play again</button>
+    </div>
+  </section>
+
+  <!-- ---------- phone ---------- -->
+  <section id="pJoin" class="pp hidden">
+    <h2>📱 Join the party</h2>
+    <label class="lbl" for="pCode">Room code</label>
+    <input id="pCode" class="codein" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD">
+    <label class="lbl" for="pName">Your name</label>
+    <input id="pName" class="namein" maxlength="12" autocomplete="nickname" placeholder="Name">
+    <button id="pGo" class="big">Join ▶</button>
+    <p id="pErr" class="err"></p>
+  </section>
+
+  <section id="pMsg" class="pp hidden">
+    <div id="pMsgIcon" class="icon">🎉</div>
+    <h2 id="pMsgTitle">You're in!</h2>
+    <p id="pMsgText">Look at the big screen.</p>
+  </section>
+
+  <section id="pClean" class="hidden">
+    <div class="phead"><b>🧽 You're the cleaner!</b> Show who lives here. Fewer swipes = more points.</div>
+    <div id="pSecret" class="minicards"></div>
+    <div id="pGlassWrap"><canvas id="pGlass"></canvas></div>
+    <div class="pfoot"><div id="pSponges"></div><span id="pTime"></span></div>
+  </section>
+
+  <section id="pGuess" class="hidden">
+    <div class="phead"><b id="pGuessWho"></b> Watch the big screen, then tap who lives there.</div>
+    <div id="pTimer" class="timer"><i></i><span></span></div>
+    <div id="pCards" class="bigcards"></div>
+    <p id="pLocked" class="small"></p>
+  </section>
+
+  <div id="ptoast" class="hidden"></div>
+
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/glass.js"></script>
+  <script src="js/party-rules.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/party.js"></script>
+  <script src="../js/quickstart.js" defer></script>
+</body>
+</html>

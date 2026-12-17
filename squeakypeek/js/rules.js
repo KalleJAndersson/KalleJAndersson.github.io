@@ -53,6 +53,21 @@
     pet: [0.04, 0.96, 0.30, 1.26],
     wall: [0.70, 0.10, 0.94, 0.34]
   };
+  // What the resident is up to. Drawn in its own corner of the room (STORY_REGION),
+  // guessed after the resident for a bonus that is bigger the less glass you wiped.
+  var STORIES = [
+    { id: 'cake', text: 'Sneaking cake', emoji: '🍰' },
+    { id: 'piano', text: 'A cat on the piano', emoji: '🎹' },
+    { id: 'knit', text: 'Knitting a giant scarf', emoji: '🧶' },
+    { id: 'paint', text: 'Painting a masterpiece', emoji: '🎨' },
+    { id: 'disco', text: 'Disco for one', emoji: '🪩' },
+    { id: 'books', text: 'Building a book tower', emoji: '📚' },
+    { id: 'teddy', text: 'Tea party for teddies', emoji: '🧸' },
+    { id: 'present', text: 'Wrapping a secret present', emoji: '🎁' },
+    { id: 'tomato', text: 'Talking to the tomatoes', emoji: '🍅' },
+    { id: 'tuba', text: 'Tuba practice', emoji: '🎺' }
+  ];
+  var STORY_REGION = [0.70, 0.74, 0.99, 1.24];
   var NAMES_A = ['Mrs', 'Mr', 'Nana', 'Grandpa', 'Auntie', 'Uncle', 'Dr', 'Captain', 'Little', 'Madame', 'Sir', 'Miss'];
   var NAMES_B = ['Pickle', 'Bramble', 'Waffle', 'Fig', 'Teacup', 'Crumpet', 'Noodle', 'Puddle', 'Marmalade',
     'Biscuit', 'Thimble', 'Pebble', 'Muffin', 'Clover', 'Dumpling', 'Sprout', 'Button', 'Toffee', 'Wiggles', 'Plum'];
@@ -86,23 +101,83 @@
 
   // ---------------------------------------------------------------- streets
 
+  // Hazards: pigeons = how many drop a splat of mud, rain = cells of fog that creep
+  // back per second, rival = share of the wave clock after which the window cleaner
+  // across the street has peeked first (beat them for a bonus).
   var STREETS = [
     { name: 'Maple Lane', windows: 4, wave: 18, strokes: 7, diff: 2, mud: 0, night: false },
-    { name: 'Puddle Row', windows: 5, wave: 17, strokes: 7, diff: 2, mud: 0.1, night: false },
-    { name: 'Kettle Court', windows: 5, wave: 16, strokes: 7, diff: 2, mud: 0.2, night: false },
-    { name: 'Biscuit Hill', windows: 5, wave: 15, strokes: 6, diff: 1, mud: 0.3, night: false },
-    { name: 'Lantern Way', windows: 6, wave: 14, strokes: 6, diff: 1, mud: 0.35, night: true },
-    { name: 'Gull Harbour', windows: 6, wave: 13, strokes: 5, diff: 1, mud: 0.4, night: false },
-    { name: 'Clocktower Square', windows: 6, wave: 12, strokes: 5, diff: 1, mud: 0.45, night: false },
-    { name: 'Moonbeam Mews', windows: 7, wave: 12, strokes: 5, diff: 1, mud: 0.5, night: true }
+    { name: 'Puddle Row', windows: 5, wave: 17, strokes: 7, diff: 2, mud: 0.1, night: false, pigeons: 1 },
+    { name: 'Kettle Court', windows: 5, wave: 16, strokes: 7, diff: 2, mud: 0.2, night: false, rain: 2 },
+    { name: 'Biscuit Hill', windows: 5, wave: 15, strokes: 6, diff: 1, mud: 0.3, night: false, rival: 0.6 },
+    { name: 'Lantern Way', windows: 6, wave: 14, strokes: 6, diff: 1, mud: 0.35, night: true, pigeons: 1 },
+    { name: 'Gull Harbour', windows: 6, wave: 13, strokes: 5, diff: 1, mud: 0.4, night: false, pigeons: 2, rain: 3 },
+    { name: 'Clocktower Square', windows: 6, wave: 12, strokes: 5, diff: 1, mud: 0.45, night: false, rain: 3, rival: 0.55 },
+    { name: 'Moonbeam Mews', windows: 7, wave: 12, strokes: 5, diff: 1, mud: 0.5, night: true, pigeons: 1, rain: 3, rival: 0.55 }
   ];
   function streetDef(i) {
     if (i < STREETS.length) return STREETS[i];
     var extra = i - STREETS.length + 1;       // endless: a little harder each time
     return {
       name: 'Endless Avenue No. ' + extra, windows: 7, wave: Math.max(8, 12 - extra * 0.5),
-      strokes: 5, diff: 1, mud: Math.min(0.7, 0.5 + extra * 0.04), night: extra % 2 === 1, endless: true
+      strokes: 5, diff: 1, mud: Math.min(0.7, 0.5 + extra * 0.04), night: extra % 2 === 1, endless: true,
+      pigeons: 1 + (extra % 2), rain: Math.min(6, 3 + extra * 0.5), rival: 0.55
     };
+  }
+
+  // ---------------------------------------------------------------- tower climbs
+
+  // Ride the gondola up, one window per floor. Miss or get waved at and you lose
+  // a rope; lose all three and you slide back down. The top floor is a boss window
+  // with four look-alikes and every hazard at once.
+  var TOWERS = [
+    { name: 'Gull Tower', floors: 8 },
+    { name: 'Clockwork Heights', floors: 10 },
+    { name: 'Moonrise Spire', floors: 12, night: true }
+  ];
+  var ROPES = 3;
+  function towerDef(n) {
+    var t = TOWERS[Math.min(n, TOWERS.length - 1)];
+    return { name: t.name, windows: t.floors, tower: n, night: !!t.night, wave: 16, strokes: 6, diff: 1, mud: 0.3 };
+  }
+  function towerFloor(n, f) {
+    var t = TOWERS[Math.min(n, TOWERS.length - 1)], last = t.floors - 1, p = f / last;
+    if (f === last) {
+      return { name: 'The Penthouse', boss: true, cards: 4, windows: t.floors, tower: n, night: !!t.night,
+        wave: 22, strokes: 7, diff: 1, mud: 0.5 + 0.08 * n, pigeons: 2, rain: 3, rival: 0.65 };
+    }
+    return {
+      name: 'Floor ' + (f + 1), windows: t.floors, tower: n, night: !!t.night,
+      wave: Math.round(17 - 4 * p - n), strokes: p < 0.5 ? 7 : 6, diff: 1, mud: Math.min(0.6, 0.15 + 0.35 * p + 0.08 * n),
+      pigeons: p > 0.25 ? 1 + (n > 1 ? 1 : 0) : 0, rain: p > 0.5 ? 2 + n : 0, rival: p > 0.35 ? 0.6 : 0
+    };
+  }
+
+  // ---------------------------------------------------------------- daily window
+
+  // One window a day, the same for everyone. Only your first try counts.
+  function dailyDef(seed) {
+    var r = rng(seed * 31 + 7);
+    return { name: 'Daily window', windows: 1, daily: true, wave: 16, strokes: 7, diff: 1,
+      mud: Math.round((0.2 + 0.25 * r()) * 100) / 100, night: r() < 0.25,
+      pigeons: r() < 0.6 ? 1 : 0, rain: r() < 0.5 ? 2 : 0, rival: 0.6 };
+  }
+  var DAILY_MAX_SWIPES = 9;
+  // Leaderboard score: fewest swipes first, then the quickest guess. 0 = wrong.
+  function dailyScore(done) {
+    if (!done || done.result !== 'right') return 0;
+    return (DAILY_MAX_SWIPES + 1 - done.used) * 1000 + Math.min(999, Math.round((done.timeLeft || 0) * 10));
+  }
+  function dailyFromScore(score) {
+    if (!score) return null;
+    return { used: DAILY_MAX_SWIPES + 1 - Math.floor(score / 1000), secs: (score % 1000) / 10 };
+  }
+
+  // ---------------------------------------------------------------- party window
+
+  // Party: one window, no clock of its own (the host runs the round timer), no hazards,
+  // so the cleaner's phone and the big screen stay in step from the same swipes.
+  function partyDef() {
+    return { name: 'Party', windows: 1, party: true, wave: 9999, strokes: 8, diff: 1, mud: 0.25, night: false };
   }
 
   // ---------------------------------------------------------------- shop
@@ -141,8 +216,8 @@
     return { seed: seed >>> 0, street: 0, coins: 0, score: 0, up: {}, stars: [], st: null, win: null };
   }
 
-  function startStreet(s) {
-    var def = streetDef(s.street);
+  function startStreet(s, defOverride) {
+    var def = defOverride || (s.tower ? towerDef(s.tower.n) : streetDef(s.street));
     s.st = { def: def, index: 0, results: [], r: rng(s.seed * 7919 + s.street * 104729 + 1) };
     startWindow(s);
   }
@@ -164,17 +239,23 @@
     return g;
   }
 
+  function windowDef(s) {
+    var def = s.st.def;
+    return def.tower !== undefined ? towerFloor(def.tower, s.st.index) : def;
+  }
+
   function startWindow(s) {
-    var st = s.st, def = st.def, r = st.r;
+    var st = s.st, def = windowDef(s), r = st.r, nCards = def.cards || 3;
     var target = makeResident(r);
-    var avoid = [];
-    var d1 = makeDecoy(r, target, def.diff, avoid);
-    avoid = avoid.concat(diffKeys(target, d1));
-    var d2 = makeDecoy(r, target, def.diff, avoid);
-    var looks = [target, d1, d2];
-    // three different names, then shuffle the order of the cards
+    var avoid = [], looks = [target];
+    for (var d = 1; d < nCards; d++) {
+      var dec = makeDecoy(r, target, def.diff, avoid);
+      avoid = avoid.concat(diffKeys(target, dec));
+      looks.push(dec);
+    }
+    // different names, then shuffle the order of the cards
     var names = [];
-    while (names.length < 3) {
+    while (names.length < nCards) {
       var n = r.pick(NAMES_A) + ' ' + r.pick(NAMES_B);
       if (names.indexOf(n) < 0) names.push(n);
     }
@@ -182,34 +263,96 @@
     for (var i = cards.length - 1; i > 0; i--) {
       var j = r.int(i + 1), t = cards[i]; cards[i] = cards[j]; cards[j] = t;
     }
+    var grime = makeGrime(r, def.mud);
+    // the story, and two others to choose from
+    var story = r.int(STORIES.length), choices = [story];
+    while (choices.length < 3) { var c = r.int(STORIES.length); if (choices.indexOf(c) < 0) choices.push(c); }
+    for (var k = 2; k > 0; k--) { var m = r.int(k + 1), tt = choices[k]; choices[k] = choices[m]; choices[m] = tt; }
+    var wave = def.wave + 3 * level(s, 'snooze');
+    var hr = rng(r.int(2147483647) + 1);    // hazards get their own dice, so timing never shifts later windows
+    var pig = [];
+    for (var p = 0; p < (def.pigeons || 0); p++) pig.push(wave * hr.range(0.22, 0.7));
+    pig.sort(function (a, b) { return a - b; });
     s.win = {
+      def: def,
       cards: cards,
       answer: cards.findIndex(function (c) { return c.real; }),
-      grime: makeGrime(r, def.mud),
-      strokes: def.strokes + level(s, 'sponge'),
+      grime: grime,
+      story: story,
+      storyChoices: choices,
+      strokes: (def.strokes || 6) + level(s, 'sponge'),
       used: 0,
-      wave: def.wave + 3 * level(s, 'snooze'),
+      wave: wave,
       time: 0,
       swiping: false,
       swipeLeft: 0,
       gossipUsed: false,
       touched: {},           // cell -> swipe number that last wiped it
-      done: null              // null | { result: 'right' | 'wrong' | 'waved', points, coins, guess }
+      ver: 0,                // bumps whenever the grime changes (for redraws)
+      hr: hr,
+      pigeonAt: pig,
+      rain: def.rain || 0, rainAcc: 0,
+      rivalAt: def.rival ? def.rival * wave : 0, rivalDone: false,
+      combo: 0, bestCombo: 0, swFresh: 0, swWaste: 0,
+      events: [],            // pigeon / rival / refog, drained by the screen
+      done: null              // null | { result: 'right' | 'wrong' | 'waved', points, coins, guess, ... }
     };
   }
 
   function timeLeft(s) { return Math.max(0, s.win.wave - s.win.time); }
 
-  // Advance the wave clock. Returns true when the resident just waved.
+  // Advance the wave clock and the hazards. Returns true when the resident just waved.
   function tick(s, dt) {
     var w = s.win;
     if (!w || w.done) return false;
     w.time += dt;
+    while (w.pigeonAt.length && w.pigeonAt[0] <= w.time) { w.pigeonAt.shift(); pigeonDrop(s); }
+    if (w.rain) {
+      w.rainAcc += dt * w.rain;
+      while (w.rainAcc >= 1) { w.rainAcc -= 1; refog(s); }
+    }
+    if (w.rivalAt && !w.rivalDone && w.time >= w.rivalAt) {
+      w.rivalDone = true;
+      w.events.push({ type: 'rival' });
+    }
     if (w.time >= w.wave) {
       finish(s, 'waved', -1);
       return true;
     }
     return false;
+  }
+
+  // A pigeon drops a splat of mud, preferably on a telling spot you already cleaned.
+  function pigeonDrop(s) {
+    var w = s.win, hr = w.hr, keys = telling(s);
+    var cleaned = keys.filter(function (k) { return regionClean(s, k) > 0.3; });
+    var key = (cleaned.length ? cleaned : keys)[hr.int((cleaned.length ? cleaned : keys).length)];
+    var rg = REGIONS[key], cx = hr.range(rg[0], rg[2]) / CELL, cy = hr.range(rg[1], rg[3]) / CELL, rad = 2.4;
+    for (var y = Math.floor(cy - rad); y <= Math.ceil(cy + rad); y++) {
+      for (var x = Math.floor(cx - rad); x <= Math.ceil(cx + rad); x++) {
+        if (x < 0 || y < 0 || x >= COLS || y >= ROWS) continue;
+        var dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+        if (dx * dx + dy * dy <= rad * rad) w.grime[y * COLS + x] = 2;
+      }
+    }
+    w.ver++;
+    w.events.push({ type: 'pigeon', key: key, x: cx * CELL, y: cy * CELL });
+    return key;
+  }
+
+  // Rain: fog creeps back onto one clean cell that borders grime.
+  function refog(s) {
+    var w = s.win, g = w.grime, hr = w.hr;
+    for (var tries = 0; tries < 12; tries++) {
+      var i = hr.int(g.length);
+      if (g[i]) continue;
+      var x = i % COLS, y = (i - x) / COLS;
+      if ((x > 0 && g[i - 1]) || (x < COLS - 1 && g[i + 1]) || (y > 0 && g[i - COLS]) || (y < ROWS - 1 && g[i + COLS])) {
+        g[i] = 1; w.ver++;
+        return i;
+      }
+    }
+    return -1;
   }
 
   // ---------------------------------------------------------------- wiping
@@ -220,11 +363,21 @@
     w.swiping = true;
     w.used++;
     w.swipeLeft = swipeLength(s);
+    w.swFresh = 0; w.swWaste = 0;
     return true;
   }
 
+  // A long swipe that mostly clears new grime keeps the combo going; scrubbing
+  // over clean glass breaks it. Returns { good, combo } (null if not swiping).
   function endSwipe(s) {
-    if (s.win) s.win.swiping = false;
+    var w = s.win;
+    if (!w || !w.swiping) return null;
+    w.swiping = false;
+    var ran = swipeLength(s) - w.swipeLeft, all = w.swFresh + w.swWaste;
+    var good = ran >= COMBO_MIN_RUN && all > 0 && w.swFresh / all >= COMBO_FRESH;
+    w.combo = good ? w.combo + 1 : 0;
+    w.bestCombo = Math.max(w.bestCombo, w.combo);
+    return { good: good, combo: w.combo };
   }
 
   // Wipe from (x0, y0) to (x1, y1). Only the length the swipe still has gets wiped.
@@ -255,11 +408,13 @@
           if (w.touched[i] === w.used) continue;
           w.touched[i] = w.used;
           var before = w.grime[i];
+          if (before) w.swFresh++; else w.swWaste++;
           w.grime[i] = Math.max(0, before - pow);
           cleared += before - w.grime[i];
         }
       }
     }
+    if (cleared) w.ver++;
     return cleared;
   }
 
@@ -305,25 +460,53 @@
   // ---------------------------------------------------------------- guessing / scoring
 
   var BASE_POINTS = 100, POINTS_PER_SWIPE = 40, POINTS_PER_SECOND = 5;
+  var COMBO_POINTS = 25, COMBO_MIN_RUN = 0.45, COMBO_FRESH = 0.7, RIVAL_BONUS = 60;
+  var STORY_MAX = 150, STORY_MIN = 20;
 
   function guess(s, i) {
     var w = s.win;
-    if (!w || w.done || i < 0 || i > 2) return null;
+    if (!w || w.done || i < 0 || i >= w.cards.length) return null;
     return finish(s, i === w.answer ? 'right' : 'wrong', i);
   }
 
   function finish(s, result, guessIdx) {
-    var w = s.win, spare = w.strokes - w.used, points = 0, coins = 0;
+    var w = s.win, spare = w.strokes - w.used, points = 0, coins = 0, combo = 0, rival = false;
+    endSwipe(s);
     if (result === 'right') {
-      points = BASE_POINTS + POINTS_PER_SWIPE * spare + Math.round(POINTS_PER_SECOND * timeLeft(s));
-      coins = 2 + spare;
+      combo = w.bestCombo;
+      rival = !!w.rivalAt && !w.rivalDone;
+      points = BASE_POINTS + POINTS_PER_SWIPE * spare + Math.round(POINTS_PER_SECOND * timeLeft(s)) +
+        COMBO_POINTS * combo + (rival ? RIVAL_BONUS : 0);
+      coins = 2 + spare + (rival ? 1 : 0);
     }
-    w.swiping = false;
-    w.done = { result: result, points: points, coins: coins, guess: guessIdx, spare: spare, used: w.used };
+    w.done = { result: result, points: points, coins: coins, guess: guessIdx, spare: spare, used: w.used,
+      timeLeft: timeLeft(s), clean: cleanShare(s), combo: combo, rivalBeat: rival, story: null };
     s.score += points;
     s.coins += coins;
     s.st.results.push(w.done);
+    if (s.tower && result !== 'right') s.tower.ropes = Math.max(0, s.tower.ropes - 1);
     return w.done;
+  }
+
+  // After the resident: what's going on in there? Pays more the less glass you wiped.
+  function storyBonus(clean) { return Math.max(STORY_MIN, Math.round(STORY_MAX * (1 - clean))); }
+  function guessStory(s, i) {
+    var w = s.win;
+    if (!w || !w.done || w.done.result === 'waved' || w.done.story || i < 0 || i > 2) return null;
+    var right = w.storyChoices[i] === w.story, bonus = right ? storyBonus(w.done.clean) : 0;
+    w.done.story = { right: right, bonus: bonus, guess: i };
+    w.done.points += bonus;
+    s.score += bonus;
+    if (right) { w.done.coins += 1; s.coins += 1; }
+    return w.done.story;
+  }
+
+  // Tower: true once every rope is gone.
+  function towerFailed(s) { return !!s.tower && s.tower.ropes <= 0; }
+  function newTower(seed, n) {
+    var s = newRun(seed);
+    s.tower = { n: n, ropes: ROPES };
+    return s;
   }
 
   // Move on. Returns 'window' when there is another window on this street, else 'street'.
@@ -359,7 +542,12 @@
   var SP = {
     GW: GW, GH: GH, COLS: COLS, ROWS: ROWS, CELL: CELL,
     FEATURES: FEATURES, FEATURE_KEYS: FEATURE_KEYS, REGIONS: REGIONS, STREETS: STREETS, UPGRADES: UPGRADES,
-    BASE_POINTS: BASE_POINTS, POINTS_PER_SWIPE: POINTS_PER_SWIPE,
+    STORIES: STORIES, STORY_REGION: STORY_REGION, TOWERS: TOWERS, ROPES: ROPES,
+    BASE_POINTS: BASE_POINTS, POINTS_PER_SWIPE: POINTS_PER_SWIPE, COMBO_POINTS: COMBO_POINTS, RIVAL_BONUS: RIVAL_BONUS,
+    STORY_MAX: STORY_MAX, DAILY_MAX_SWIPES: DAILY_MAX_SWIPES,
+    towerDef: towerDef, towerFloor: towerFloor, newTower: newTower, towerFailed: towerFailed, windowDef: windowDef,
+    dailyDef: dailyDef, dailyScore: dailyScore, dailyFromScore: dailyFromScore, partyDef: partyDef,
+    pigeonDrop: pigeonDrop, refog: refog, guessStory: guessStory, storyBonus: storyBonus,
     rng: rng, makeResident: makeResident, makeDecoy: makeDecoy, sameLook: sameLook, diffKeys: diffKeys,
     streetDef: streetDef, newRun: newRun, startStreet: startStreet, startWindow: startWindow,
     tick: tick, timeLeft: timeLeft, beginSwipe: beginSwipe, endSwipe: endSwipe, wipe: wipe,

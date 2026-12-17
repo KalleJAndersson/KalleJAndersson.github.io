@@ -55,7 +55,7 @@ button.icon { width: 40px; height: 40px; padding: 0; font-size: 20px; }
 #resText { font-size: 14px; margin-bottom: 6px; line-height: 1.3; }
 #resText b.big { display: block; font-size: 19px; }
 #nextBtn { font-size: 17px; padding: 7px 20px; }
-#tools { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 6px 0 2px; min-height: 46px; }
+#tools { flex-wrap: nowrap; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 6px 0 2px; min-height: 46px; }
 #sponges { display: flex; gap: 5px; align-items: center; }
 .sponge { width: 26px; height: 18px; border-radius: 6px; background: #ffd23f; border: 2px solid #d9a400; position: relative; overflow: hidden; }
 .sponge.used { background: #ccd6dd; border-color: #9aa8b2; }
@@ -97,3 +97,42 @@ h3 { margin: 14px 0 8px; }
 .item .txt b { font-size: 15px; }
 .item .lv { font-size: 12px; opacity: .7; }
 .item button { min-width: 72px; padding: 6px 8px; }
+
+/* ---------- more fun: modes, stories, rival, combo, towers ---------- */
+#topbar #homeBtn { flex: none; }
+#ropes { letter-spacing: -2px; }
+#rivalBar {
+  position: absolute; left: 50%; top: 32px; transform: translateX(-50%);
+  height: 18px; background: rgba(0,0,0,.35); border-radius: 10px; overflow: hidden; pointer-events: none;
+}
+#rivalFill { height: 100%; width: 100%; background: linear-gradient(90deg, #7ad3a8, #c6f5dc); transition: width .1s linear; }
+#rivalText { position: absolute; inset: 0; text-align: center; font-size: 11px; line-height: 18px; color: #fff; font-weight: bold; text-shadow: 0 1px 2px #0008; white-space: nowrap; }
+#rivalBar.lost #rivalFill { background: #9aa8b2; }
+#toast { top: 56px; }
+#combo { white-space: nowrap; background: #fff3b0; color: #8a5a00; border-radius: 12px; padding: 3px 9px; font-weight: bold; font-size: 14px; animation: pop .3s; }
+#hazards { font-size: 16px; white-space: nowrap; }
+@keyframes pop { 0% { transform: scale(.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+#storyQ .sq { font-size: 14px; font-weight: bold; margin-bottom: 6px; }
+.sq.ok { color: #2e7d32; } .sq.no { color: #b23c17; }
+#storyPanel { background: rgba(255,255,255,.92); color: #2b3a4a; border-radius: 14px; padding: 8px 10px 10px; margin: 6px 0 10px; text-align: center; box-shadow: 0 4px 14px #0002; }
+#spVerdict { font-size: 14px; line-height: 1.3; }
+#spVerdict b.big { display: block; font-size: 18px; }
+#spAsk { font-size: 15px; font-weight: bold; margin: 6px 0; }
+#spChoices { display: flex; flex-direction: column; gap: 6px; }
+#storyPanel #nextBtn { margin-top: 8px; }
+.chip { font-size: 15px; padding: 6px 10px; border-radius: 12px; }
+.chip.right { background: #d9f5da; border-color: #4caf50; opacity: 1; }
+.chip.wrong { background: #fde2dc; border-color: #e4572e; opacity: 1; }
+.modes { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 16px; }
+.mode {
+  display: block; width: 86%; max-width: 320px; font: inherit; font-weight: bold; font-size: 17px; text-decoration: none;
+  color: #1d3b52; background: linear-gradient(#fffdf2, #ffe9b0); border: 2px solid #e0b850; border-radius: 14px;
+  padding: 10px 14px; box-shadow: 0 3px 0 #b8902f; box-sizing: border-box; cursor: pointer;
+}
+.modes .small { margin: 0 0 4px; }
+button.mini { font-size: 13px; padding: 4px 12px; }
+#towerItems { display: grid; gap: 8px; margin: 12px 0 16px; text-align: left; }
+.item.tower.locked { opacity: .6; }
+#endBig { font-size: 40px; margin: 10px 0; color: #f2b400; text-shadow: 0 2px 0 #fff; }
+#end button { display: block; margin: 10px auto 0; }
+#endText { font-size: 16px; line-height: 1.4; }
