@@ -66,8 +66,39 @@
     'A heron lands on the dry mud and looks pleased.'
   ];
 
+
+  /* One challenge per chapter: who asks, the twist, and what happens after. */
+  var CHALLENGES = [
+    { title: 'The rising water', who: '🧑‍🌾 Old Mei, the ferrywoman',
+      ask: 'The river is rising again! The last dry stone will be under water in two minutes. Balance this shell before the water reaches it.',
+      rule: '⏱ 2 minutes',
+      done: 'The water stops at Mei\'s toes and slips back. She laughs and ties up her ferry. "Now the farmers can cross to the terraces."' },
+    { title: 'The farmer\'s count', who: '👨‍🌾 Farmer Bao',
+      ask: 'I carry every stone up the terraces by hand, so do not make me carry one twice. Set this shell with no extra shuffling.',
+      rule: '👣 Moves at most the par',
+      done: 'Bao counts the stones, then counts them again, and smiles. Water runs down the terraces in neat little steps. The tea pickers can reach the hills again.' },
+    { title: 'Before the tea cools', who: '🍵 Auntie Lan of the tea house',
+      ask: 'I have just poured the first tea of the year. Solve this big shell before it goes cold. Five minutes, no more.',
+      rule: '⏱ 5 minutes',
+      done: 'The tea is still warm when the last stone clicks into place. Lan pours you a cup and sends you to the town, where the lanterns are dark.' },
+    { title: 'The lantern festival', who: '🏮 Little Jun, the lantern boy',
+      ask: 'The festival starts tonight, but the turtle is fast asleep and cannot help. Solve this shell alone, with no hints and no extra moves.',
+      rule: '🚫 No hints · 👣 moves at most the par',
+      done: 'The lanterns light up one by one, yin and yang, white and black. Jun points up the hill: the temple doors have opened.' },
+    { title: 'The turtle\'s own shell', who: '🐢 The turtle',
+      ask: 'This is my own shell, the oldest one. The sum is hidden and I will not help you. Take ten minutes, like I did, the first time.',
+      rule: '🚫 No hints · ⏱ 10 minutes · sum hidden',
+      done: 'The turtle looks at its shell for a long time. "Balanced," it says at last. The whole valley rings with bells, and the river lies down in its bed for good.' }
+  ];
+
+  var CHALLENGE_FAIL = {
+    time: 'The time ran out. Take a breath and try again: the shell is the same, and now you know it a little.',
+    moves: 'That was more moves than the par. Try again, and think before you set a stone.',
+    hints: 'This challenge has to be solved without hints.'
+  };
+
   root.LoShuStory = {
     LEGEND: LEGEND, HOW_TO: HOW_TO, CHAPTER_INTRO: CHAPTER_INTRO, TIPS: TIPS,
-    TURTLE: TURTLE, TURTLE_GIFT: TURTLE_GIFT, SOLVED: SOLVED
+    TURTLE: TURTLE, TURTLE_GIFT: TURTLE_GIFT, SOLVED: SOLVED, CHALLENGES: CHALLENGES, CHALLENGE_FAIL: CHALLENGE_FAIL
   };
 })(this);
