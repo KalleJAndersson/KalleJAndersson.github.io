@@ -62,7 +62,8 @@
     "squeaky-peek",
     "pleat-and-steam",
     "alembic-works-2",
-    "dyers-vat"
+    "dyers-vat",
+    "spice-shelf"
   ],
   "games": [
     {
@@ -781,6 +782,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T07:00:00Z"
+    },
+    {
+      "id": "spice-shelf",
+      "title": "Spice Shelf",
+      "url": "https://kallejandersson.github.io/spiceshelf/",
+      "releaseDate": "2026-12-17",
+      "description": "Cozy sort puzzle for phones. Tap a jar, tap another, and pour paprika, turmeric, cardamom and friends between grandma's spice jars until each jar holds one spice and gets its cork lid. A new Daily jar every day, the same shelf for everyone: solve it to keep your fire streak going and share an emoji result. The Pantry has endless shelves that grow from 3 to 10 spices. Undo, Restart and a Hint that finds the next pour.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T08:00:00Z"
     }
   ]
 }
