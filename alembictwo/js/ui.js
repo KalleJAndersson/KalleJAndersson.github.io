@@ -35,7 +35,19 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2200);
   }
-  function modal(html) { $('modal-body').innerHTML = html; $('modal').classList.remove('hidden'); }
+  var modalDone = null;
+  function modal(html, ok, onOk) {
+    $('modal-body').innerHTML = html;
+    $('modal-ok').textContent = ok || 'Back to the lab';
+    modalDone = onOk || null;
+    $('modal').classList.remove('hidden');
+  }
+  function closeModal() {
+    $('modal').classList.add('hidden');
+    var f = modalDone; modalDone = null;
+    if (f) f();
+  }
+  function emit(type, data) { if (window.AlchemyGuide) window.AlchemyGuide.event(type, data); }
 
   // ---- cauldron --------------------------------------------------------
 
@@ -84,6 +96,7 @@
       }[res.reason] || 'Nothing happens.';
       return;
     }
+    emit('brew', res);
     var mixLabel = slots.map(function (id) { return A.ITEM[id].icon; }).join(' + ');
     if (res.result) {
       var it = A.ITEM[res.result];
@@ -255,6 +268,7 @@
       b.classList.toggle('active', b.getAttribute('data-pane') === p);
     });
     if (narrow.matches) window.scrollTo(0, 0);
+    emit('pane', p);
   }
   function renderMiniPot(n) {
     var icons = '';
@@ -293,6 +307,7 @@
         break;
       default: return;
     }
+    emit(a, id);
     render();
   }
 
@@ -319,6 +334,7 @@
       Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.classList.toggle('active', x === b); });
       ['grimoire', 'workshop', 'market', 'upgrades'].forEach(function (t) { $('tab-' + t).classList.toggle('hidden', t !== tab); });
       render();
+      emit('tab', tab);
     });
   });
 
@@ -329,35 +345,57 @@
 
   $('btn-brew').addEventListener('click', doBrew);
   $('btn-clear').addEventListener('click', clearPot);
-  $('modal-ok').addEventListener('click', function () { $('modal').classList.add('hidden'); });
+  $('modal-ok').addEventListener('click', closeModal);
   $('btn-help').addEventListener('click', showHelp);
   $('btn-reset').addEventListener('click', function () {
     if (!window.confirm('Start over? Your lab, gold and grimoire will be wiped.')) return;
     store.clear();
     s = A.newState(); slots = []; lastTries = []; earnedLog = [];
     renderSlots(); render();
+    showWelcome();
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.target.tagName === 'INPUT') return;
     if (!$('modal').classList.contains('hidden')) {
-      if (e.key === 'Enter' || e.key === 'Escape') $('modal').classList.add('hidden');
+      if (e.key === 'Enter' || e.key === 'Escape') closeModal();
       return;
     }
     if (e.key === 'Enter') { e.preventDefault(); doBrew(); }
     else if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); clearPot(); }
-    else if (e.key >= '1' && e.key <= '4') { A.gather(s, A.BASE[+e.key - 1]); render(); }
+    else if (e.key >= '1' && e.key <= '4') { A.gather(s, A.BASE[+e.key - 1]); emit('gather'); render(); }
   });
 
+  // The whole game as a strip of pictures: what a new player sees first.
+  var STRIP = '<div class="pic-strip" data-qs-keep>' +
+    '<div class="pic-step"><span class="pic">🔥💧</span><b>Gather</b></div><i>➜</i>' +
+    '<div class="pic-step"><span class="pic">⚗️</span><b>Mix two</b></div><i>➜</i>' +
+    '<div class="pic-step"><span class="pic">✨</span><b>New recipe</b></div><i>➜</i>' +
+    '<div class="pic-step"><span class="pic">🧑‍🔬</span><b>Helpers brew</b></div><i>➜</i>' +
+    '<div class="pic-step goal"><span class="pic">🔴</span><b>The Stone</b></div></div>';
+
+  function startGuide() { if (window.AlchemyGuide) window.AlchemyGuide.start(); }
+
+  function showWelcome() {
+    modal('<h2>⚗️ The Alembic Works 2</h2>' + STRIP +
+      '<div class="pic-line" data-qs-keep>👆 Just follow the hand.</div>', '▶ Start brewing', startGuide);
+  }
+
   function showHelp() {
-    modal('<h2>⚗️ The Alembic Works 2</h2>' +
-      '<p><b>Discover.</b> Drop two ingredients in the cauldron and brew. If it is a recipe, you learn it. ' +
-      'If not, the ingredients are lost. The <b>grimoire</b> gives a riddle for every recipe you already have the ingredients for.</p>' +
-      '<p><b>Gather.</b> Click the four elements to gather them, and buy braziers, springs, quarries and bellows to gather while you wait.</p>' +
-      '<p><b>Automate.</b> Hire apprentices in the <b>workshop</b> and put them on recipes you know. Set the finished goods to auto-sell in the <b>market</b>. ' +
-      'Deeper recipes are worth much more than what goes into them.</p>' +
-      '<p><b>Goal.</b> Find the Philosopher\'s Stone. It needs three ingredients, so you\'ll need a triple alembic first.</p>' +
+    modal('<h2>⚗️ How to play</h2>' + STRIP +
+      '<div class="pic-rows" data-qs-keep>' +
+      '<div><span>🔥 + 💧 = ♨️</span>Two in the pot, brew. Right mix = new recipe.</div>' +
+      '<div><span>🔥 + 🔥 = 💩</span>Wrong mix = sludge. The ingredients are gone.</div>' +
+      '<div><span>📖 ❓</span>Riddles in the grimoire are clues.</div>' +
+      '<div><span>🧑‍🔬 ➜ 💰</span>Hire helpers, put them on recipes, sell in the market.</div>' +
+      '<div><span>🧪🧪🧪</span>The Stone needs 3 ingredients: buy the triple alembic.</div>' +
+      '</div>' +
+      '<button class="g-replay" data-qs-keep id="btn-replay">👆 Show me again (guided start)</button>' +
       '<p class="muted">Keys: 1-4 gather, Enter brew, Esc empty the pot. The lab keeps working for up to 8 hours while the game is closed.</p>');
+    $('btn-replay').addEventListener('click', function () {
+      modalDone = null; $('modal').classList.add('hidden');
+      if (window.AlchemyGuide) window.AlchemyGuide.restart();
+    });
   }
 
   // ---- loop ------------------------------------------------------------
@@ -396,9 +434,16 @@
   offline();
   renderSlots();
   render();
-  if (fresh) showHelp();
+  if (fresh) showWelcome();   // guide.js picks up a tour in progress by itself
   requestAnimationFrame(frame);
 
   // for testing in the console
-  window.__alchemy = { state: function () { return s; } };
+  // also read by guide.js
+  window.__alchemy = {
+    state: function () { return s; },
+    slots: function () { return slots.slice(); },
+    pane: function () { return document.body.getAttribute('data-pane'); },
+    tab: function () { return tab; },
+    narrow: function () { return narrow.matches; }
+  };
 })();
