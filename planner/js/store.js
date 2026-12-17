@@ -24,6 +24,7 @@
       g.categories = Array.isArray(g.categories) ? g.categories : [];
       g.ratings = g.ratings && typeof g.ratings === 'object' ? g.ratings : {};
       g.comments = Array.isArray(g.comments) ? g.comments : [];
+      g.comments.forEach(function (c) { c.status = cleanCommentStatus(c.status); });
       g.description = g.description || '';
       g.url = g.url || '';
       g.priority = g.priority || '';
@@ -70,6 +71,19 @@
     var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
     return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? m[0] : '';
   }
+
+  // Every comment has a status: 'todo' (not implemented yet), 'done'
+  // (implemented) or 'note' (nothing to implement, e.g. "here is what I changed").
+  // Old comments without one count as 'todo'.
+  var COMMENT_STATUSES = ['todo', 'done', 'note'];
+  function cleanCommentStatus(s) { return COMMENT_STATUSES.indexOf(s) === -1 ? 'todo' : s; }
+
+  function commentCounts(game) {
+    var n = { todo: 0, done: 0, note: 0 };
+    (game.comments || []).forEach(function (c) { n[cleanCommentStatus(c.status)]++; });
+    return n;
+  }
+  function openComments(game) { return commentCounts(game).todo; }
 
   // Whether a game plays well on a phone: 'yes', 'no', or '' when nobody has checked.
   function cleanMobile(v) {
@@ -202,13 +216,32 @@
     });
   }
 
-  function addComment(id, who, text, now, commentId) {
+  // opts: { status: 'todo' | 'done' | 'note', replyTo: commentId }
+  function addComment(id, who, text, now, commentId, opts) {
     var body = cleanText(text, 2000);
+    opts = opts || {};
     return op('Comment on ' + id + ' (' + who + ')', function (d) {
       var g = findGame(d, id);
       if (!g) throw new Error('That game was removed by someone else.');
       if (!body) throw new Error('The comment is empty.');
-      g.comments.push({ id: commentId, author: who, text: body, at: now });
+      var c = { id: commentId, author: who, text: body, at: now, status: cleanCommentStatus(opts.status) };
+      if (opts.replyTo && g.comments.some(function (x) { return x.id === opts.replyTo; })) c.replyTo = opts.replyTo;
+      g.comments.push(c);
+    });
+  }
+
+  // Anyone can mark any comment as implemented, not implemented or just a note.
+  function setCommentStatus(id, commentId, status, who, now) {
+    var st = cleanCommentStatus(status);
+    return op('Mark comment on ' + id + ' as ' + st + ' (' + who + ')', function (d) {
+      var g = findGame(d, id);
+      if (!g) throw new Error('That game was removed by someone else.');
+      var c = g.comments.filter(function (c) { return c.id === commentId; })[0];
+      if (!c) throw new Error('That comment was deleted by someone else.');
+      if (c.status === st) return;
+      c.status = st;
+      c.statusBy = who;
+      c.statusAt = now;
     });
   }
 
@@ -257,8 +290,8 @@
 
   // ---- Querying ----------------------------------------------------------
 
-  // filter: { text, category, status, priority, mobile, onlyUnratedBy }
-  // sort: 'rank' | 'priority' | 'rating' | 'title' | 'comments' | 'newest'
+  // filter: { text, category, status, priority, mobile, onlyUnratedBy, openComments }
+  // sort: 'rank' | 'priority' | 'rating' | 'title' | 'comments' | 'open' | 'released' | 'newest'
   function query(data, filter, sort) {
     var d = normalize(data);
     filter = filter || {};
@@ -269,6 +302,7 @@
       if (filter.priority && g.priority !== filter.priority) return false;
       if (filter.mobile && g.mobile !== filter.mobile) return false;
       if (filter.onlyUnratedBy && g.ratings[filter.onlyUnratedBy]) return false;
+      if (filter.openComments && !openComments(g)) return false;
       if (text) {
         var hay = (g.title + ' ' + g.description + ' ' + g.categories.join(' ')).toLowerCase();
         if (hay.indexOf(text) === -1) return false;
@@ -283,6 +317,7 @@
       priority: function (a, b) { return prio(a) - prio(b) || byRank(a, b); },
       title: byTitle,
       comments: function (a, b) { return b.comments.length - a.comments.length || byTitle(a, b); },
+      open: function (a, b) { return openComments(b) - openComments(a) || byRank(a, b); },
       released: function (a, b) {
         if (!a.releaseDate !== !b.releaseDate) return a.releaseDate ? -1 : 1;
         return b.releaseDate.localeCompare(a.releaseDate) || byTitle(a, b);
@@ -306,6 +341,8 @@
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,
+    setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
+    commentCounts: commentCounts, openComments: openComments,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };
 
