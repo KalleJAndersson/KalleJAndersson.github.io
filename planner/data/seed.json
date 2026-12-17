@@ -69,7 +69,8 @@
     "loppisladan",
     "morning-brook",
     "thimble-croft",
-    "pebble-lane"
+    "pebble-lane",
+    "hedgelight"
   ],
   "games": [
     {
@@ -913,6 +914,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T09:00:00Z"
+    },
+    {
+      "id": "hedgelight",
+      "title": "Hedgelight",
+      "url": "https://kallejandersson.github.io/hedgelight/",
+      "releaseDate": "2026-12-17",
+      "description": "Bite-size survivor roguelite for phones, played with one thumb. A hedgehog carries a lantern through a three-minute night of gloom moths: slide to walk, the lantern fights by itself. Moths drop dew, dew levels you up, and each level you pick one of three upgrades (sparks, warm glow, firefly friends, ember ring and five passives). Wisp swarms, beetles, a Great Gloom Moth at 2:00 and the darkest hour before dawn. Tonight's night is the same for everyone: reach dawn to keep your streak and share an emoji result.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Skill / action",
+        "Strategy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T08:30:00Z"
     }
   ]
 }
