@@ -388,11 +388,37 @@
 
   var START_LIVES = 3;
 
+  // ---------------------------------------------------------------- party relay
+
+  /**
+   * Split a route's plan into relay legs, one per runner, as evenly as possible
+   * (earlier legs get the extra move). With more runners than moves some runners
+   * sit this maze out. `first` says who runs the first leg, so the start rotates
+   * from maze to maze. Returns [{p: runner index, from: first plan index, n: moves}].
+   */
+  function relayLegs(planLen, runners, first) {
+    var k = Math.max(1, Math.min(runners, planLen)), legs = [], from = 0;
+    var base = Math.floor(planLen / k), extra = planLen - base * k;
+    for (var i = 0; i < k; i++) {
+      var n = base + (i < extra ? 1 : 0);
+      legs.push({ p: ((first || 0) + i) % runners, from: from, n: n });
+      from += n;
+    }
+    return legs;
+  }
+
+  /** Which leg a plan index belongs to (indexes past the end count as the last leg). */
+  function legOf(legs, i) {
+    for (var j = 0; j < legs.length; j++) if (i < legs[j].from + legs[j].n) return j;
+    return legs.length - 1;
+  }
+
   root.MJ = {
     rng: rng, DX: DX, DY: DY, MOVES: MOVES, MOVE_ORDER: MOVE_ORDER, OBSTACLES: OBSTACLES,
     THEMES: THEMES, LEVELS: LEVELS, levelConfig: levelConfig, makeMaze: makeMaze,
     solve: solve, expectedPlan: expectedPlan, simulate: simulate, score: score,
-    exitsFrom: exitsFrom, isOpen: isOpen, key: key, START_LIVES: START_LIVES
+    exitsFrom: exitsFrom, isOpen: isOpen, key: key, START_LIVES: START_LIVES,
+    relayLegs: relayLegs, legOf: legOf
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.MJ;
 })(typeof window !== 'undefined' ? window : globalThis);

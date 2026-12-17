@@ -97,4 +97,24 @@ test('scoring rewards faster memorizing and flawless runs', function () {
   assert.strictEqual(late.total, late.base);
 });
 
+
+test('relay legs share the route evenly and rotate who starts', function () {
+  var legs = MJ.relayLegs(8, 3, 0);
+  assert.deepStrictEqual(legs.map(function (l) { return l.n; }), [3, 3, 2]);
+  assert.deepStrictEqual(legs.map(function (l) { return l.from; }), [0, 3, 6]);
+  assert.deepStrictEqual(MJ.relayLegs(8, 3, 1).map(function (l) { return l.p; }), [1, 2, 0]);
+  // more runners than moves: one move each, the rest sit out
+  var few = MJ.relayLegs(2, 4, 3);
+  assert.deepStrictEqual(few.map(function (l) { return [l.p, l.n]; }), [[3, 1], [0, 1]]);
+  for (var len = 1; len <= 30; len++) for (var r = 2; r <= 6; r++) {
+    var L = MJ.relayLegs(len, r, len), sum = 0;
+    L.forEach(function (l) { assert(l.n >= 1); sum += l.n; });
+    assert.strictEqual(sum, len);
+  }
+  assert.strictEqual(MJ.legOf(legs, 0), 0);
+  assert.strictEqual(MJ.legOf(legs, 2), 0);
+  assert.strictEqual(MJ.legOf(legs, 3), 1);
+  assert.strictEqual(MJ.legOf(legs, 7), 2);
+  assert.strictEqual(MJ.legOf(legs, 99), 2);
+});
 console.log(passed + ' tests passed');
