@@ -6,6 +6,7 @@
 
   var GH = window.PlannerGitHub;
   var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
+  var TABS = ['overview', 'market', 'personas', 'fit', 'mechanics'];
 
   function $(id) { return document.getElementById(id); }
 
@@ -22,6 +23,10 @@
       n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
     });
     return n;
+  }
+
+  function list(items, cls) {
+    return el('ul', { class: cls || null }, (items || []).map(function (x) { return el('li', { text: x }); }));
   }
 
   function loadConfig() {
@@ -52,10 +57,128 @@
     return s;
   }
 
-  // ---- Market --------------------------------------------------------------
+  function summary(id, points) {
+    var box = $(id);
+    box.appendChild(el('b', { text: 'In short' }));
+    box.appendChild(list(points));
+  }
+
+  // ---- Tabs ---------------------------------------------------------------
+
+  function showTab(name) {
+    if (TABS.indexOf(name) === -1) name = 'overview';
+    TABS.forEach(function (t) {
+      $('pane-' + t).hidden = t !== name;
+      document.querySelector('[data-tab="' + t + '"]').setAttribute('aria-selected', t === name ? 'true' : 'false');
+    });
+    window.scrollTo(0, 0);
+  }
+
+  // ---- Persona pictures ---------------------------------------------------
+  // A small drawn portrait from a few colours and a hair style, so personas
+  // get faces without any image files.
+
+  function color(c, fallback) { return /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : fallback; }
+
+  var avatarCount = 0;
+  function avatarSvg(av, label) {
+    av = av || {};
+    var skin = color(av.skin, '#f1c7a5'), hair = color(av.hair, '#5a4030');
+    var shirt = color(av.shirt, '#2f6f5e'), bg = color(av.bg, '#ece8e0');
+    var clip = 'avclip' + (++avatarCount);
+    var cap = '<path d="M37,52 Q36,27 60,27 Q84,27 83,52 Q78,38 60,37 Q42,38 37,52Z" fill="' + hair + '"/>';
+    var back = '', front = '';
+    switch (av.style) {
+      case 'long': back = '<rect x="35" y="40" width="50" height="50" rx="16" fill="' + hair + '"/>'; front = cap; break;
+      case 'bob': back = '<rect x="35" y="40" width="50" height="34" rx="14" fill="' + hair + '"/>'; front = cap; break;
+      case 'bun': front = '<circle cx="60" cy="25" r="10" fill="' + hair + '"/>' + cap; break;
+      case 'curly':
+        front = [[40, 46], [44, 36], [52, 30], [60, 28], [68, 30], [76, 36], [80, 46]].map(function (p) {
+          return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9" fill="' + hair + '"/>';
+        }).join(''); break;
+      case 'cap':
+        front = '<path d="M36,47 Q36,24 60,24 Q84,24 84,47Z" fill="' + hair + '"/>' +
+          '<rect x="58" y="43" width="34" height="6" rx="3" fill="' + hair + '"/>'; break;
+      default: front = cap;
+    }
+    var face =
+      '<circle cx="52" cy="54" r="2.4" fill="#2a2522"/><circle cx="68" cy="54" r="2.4" fill="#2a2522"/>' +
+      '<circle cx="47" cy="61" r="3.5" fill="#e88a8a" opacity=".35"/><circle cx="73" cy="61" r="3.5" fill="#e88a8a" opacity=".35"/>' +
+      '<path d="M53,63 Q60,69 67,63" stroke="#2a2522" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    var beard = av.beard ? '<path d="M39,56 Q41,80 60,82 Q79,80 81,56 Q76,68 60,69 Q44,68 39,56Z" fill="' + hair + '"/>' +
+      '<path d="M53,65 Q60,70 67,65" stroke="#2a2522" stroke-width="2" fill="none" stroke-linecap="round"/>' : '';
+    var glasses = av.glasses ? '<g stroke="#2a2522" stroke-width="1.8" fill="none"><circle cx="52" cy="54" r="6.5"/><circle cx="68" cy="54" r="6.5"/><path d="M58.5,54 L61.5,54"/></g>' : '';
+    return '<svg viewBox="0 0 120 120" role="img" aria-label="' + String(label || '').replace(/[<>&"]/g, '') + '">' +
+      '<clipPath id="' + clip + '"><circle cx="60" cy="60" r="60"/></clipPath>' +
+      '<circle cx="60" cy="60" r="60" fill="' + bg + '"/><g clip-path="url(#' + clip + ')">' +
+      back +
+      '<ellipse cx="60" cy="122" rx="40" ry="32" fill="' + shirt + '"/>' +
+      '<rect x="54" y="70" width="12" height="16" rx="5" fill="' + skin + '"/>' +
+      '<circle cx="38" cy="56" r="4.5" fill="' + skin + '"/><circle cx="82" cy="56" r="4.5" fill="' + skin + '"/>' +
+      '<circle cx="60" cy="54" r="22" fill="' + skin + '"/>' +
+      face + beard + glasses + front + '</g></svg>';
+  }
+
+  function avatar(p) {
+    var span = el('span');
+    span.innerHTML = avatarSvg(p.avatar, p.name);
+    return span.firstChild;
+  }
+
+  // ---- Overview -----------------------------------------------------------
+
+  function renderOverview(a) {
+    $('intro').textContent = a.intro || '';
+    var s = a.summary || {};
+    var cards = [
+      { tab: 'market', title: '📊 Market 2021–2026', points: s.market, more: 'See charts and trends' },
+      { tab: 'personas', title: '🧑 Player personas', points: s.personas, more: 'Meet the ' + (a.personas || []).length + ' players', faces: true },
+      { tab: 'fit', title: '🎯 Game fit', points: s.fit, more: 'See the table' },
+      { tab: 'mechanics', title: '🧰 Gamification toolbox', points: s.mechanics, more: 'Browse the tools' }
+    ];
+    var root = $('overview-cards');
+    cards.forEach(function (c) {
+      root.appendChild(el('a', { class: 'card ov-card', href: '#' + c.tab }, [
+        el('h3', { text: c.title }),
+        c.faces ? el('div', { class: 'ov-faces' }, (a.personas || []).map(avatar)) : null,
+        list((c.points || []).slice(0, 3)),
+        el('span', { class: 'more', text: c.more + ' →' })
+      ]));
+    });
+    var ul = $('source-list');
+    (a.sources || []).forEach(function (src) {
+      var url = safeUrl(src.url);
+      ul.appendChild(el('li', null, [url ? el('a', { href: url, target: '_blank', rel: 'noopener', text: src.title }) : src.title]));
+    });
+    if (a.updated) $('updated').textContent = 'Last updated ' + a.updated + '.';
+  }
+
+  // ---- Market -------------------------------------------------------------
+
+  function chartCard(c) {
+    var max = Math.max.apply(null, c.points.map(function (p) { return p[1]; }));
+    var rows = c.points.map(function (p) {
+      // Longest bar fills 80% of the row, so every value fits to its right.
+      var pct = max ? (p[1] / max) * 80 : 0;
+      var label = (c.approx ? '≈' : '') + fmt(p[1], c.unit);
+      return el('div', { class: 'bar-row', title: p[0] + ': ' + label }, [
+        el('span', { class: 'muted', text: p[0] }),
+        el('div', { class: 'bar-track' }, [
+          el('div', { class: 'bar', style: 'width:' + pct + '%' }),
+          el('span', { class: 'bar-val', text: label, style: 'left:' + pct + '%' })
+        ])
+      ]);
+    });
+    return el('div', { class: 'card' }, [
+      el('h4', { text: c.title }),
+      el('div', { class: 'bars', role: 'img', 'aria-label': c.title + ': ' + c.points.map(function (p) { return p[0] + ' ' + fmt(p[1], c.unit); }).join(', ') }, rows),
+      el('p', { class: 'small takeaway', text: c.takeaway }),
+      c.approx ? el('p', { class: 'muted small', text: '≈ rounded or estimated from public reports.' }) : null
+    ]);
+  }
 
   function renderMarket(a) {
-    $('intro').textContent = a.intro || '';
+    summary('sum-market', (a.summary || {}).market);
     var tiles = $('tiles');
     (a.stats || []).forEach(function (s) {
       tiles.appendChild(el('div', { class: 'card tile' }, [
@@ -64,33 +187,15 @@
         s.note ? el('div', { class: 'muted small', text: s.note }) : null
       ]));
     });
-
-    var charts = $('charts');
-    (a.charts || []).forEach(function (c) {
-      var max = Math.max.apply(null, c.points.map(function (p) { return p[1]; }));
-      var rows = c.points.map(function (p) {
-        // Longest bar fills 80% of the row, so every value fits to its right.
-        var pct = max ? (p[1] / max) * 80 : 0;
-        var label = (c.approx ? '≈' : '') + fmt(p[1], c.unit);
-        var val = el('span', { class: 'bar-val', text: label, style: 'left:' + pct + '%' });
-        return el('div', { class: 'bar-row', title: p[0] + ': ' + label + (c.unit && c.unit.length > 2 ? ' ' + c.unit : '') }, [
-          el('span', { class: 'muted', text: p[0] }),
-          el('div', { class: 'bar-track' }, [el('div', { class: 'bar', style: 'width:' + pct + '%' }), val])
-        ]);
-      });
-      charts.appendChild(el('div', { class: 'card' }, [
-        el('h3', { text: c.title }),
-        el('div', { class: 'bars', role: 'img', 'aria-label': c.title + ': ' + c.points.map(function (p) { return p[0] + ' ' + fmt(p[1], c.unit); }).join(', ') }, rows),
-        el('p', { class: 'small', text: c.takeaway }),
-        c.approx ? el('p', { class: 'muted small', text: '≈ rounded or estimated from public reports.' }) : null
-      ]));
-    });
-
-    var cards = $('trend-cards');
-    (a.trends || []).forEach(function (t) {
-      cards.appendChild(el('div', { class: 'card' }, [
-        el('h3', { text: t.title }),
-        el('ul', null, t.points.map(function (p) { return el('li', { text: p }); }))
+    var root = $('topics');
+    (a.topics || []).forEach(function (t) {
+      var charts = (a.charts || []).filter(function (c) { return c.topic === t.id; });
+      var notes = (a.trends || []).filter(function (x) { return x.topic === t.id; });
+      root.appendChild(el('div', { class: 'topic' }, [
+        el('h3', { text: t.emoji + ' ' + t.title }),
+        el('div', { class: 'topic-grid' }, notes.map(function (n) {
+          return el('div', { class: 'card' }, [el('h4', { text: n.title }), list(n.points, 'points')]);
+        }).concat(charts.map(chartCard)))
       ]));
     });
   }
@@ -112,35 +217,45 @@
   }
 
   function renderPersonas(a, games) {
-    var list = $('persona-list');
+    summary('sum-personas', (a.summary || {}).personas);
+    var root = $('persona-list');
     (a.personas || []).forEach(function (p) {
       var strong = games.filter(function (g) { return fitOf(p, g) === 2; });
       var likely = games.filter(function (g) { return fitOf(p, g) === 1; });
-      list.appendChild(el('div', { class: 'card persona' }, [
-        el('h3', { text: p.emoji + ' ' + p.name }),
-        el('div', { class: 'muted small', text: p.example }),
-        el('div', { class: 'facts' }, [
-          el('div', null, [el('b', { text: 'Wants: ' }), p.motivation]),
-          el('div', null, [el('b', { text: 'Plays: ' }), p.session]),
-          el('div', null, [el('b', { text: 'On: ' }), p.platform])
+      root.appendChild(el('div', { class: 'card persona' }, [
+        el('div', { class: 'head' }, [
+          avatar(p),
+          el('div', null, [
+            el('h3', { text: p.name }),
+            p.tagline ? el('div', { class: 'quote', text: '“' + p.tagline + '”' }) : null,
+            el('div', { class: 'muted small', text: p.example })
+          ])
         ]),
-        el('div', { class: 'lists' }, [
-          el('div', null, [el('b', { text: 'Attracted by' }), el('ul', null, p.loves.map(function (x) { return el('li', { text: x }); }))]),
-          el('div', null, [el('b', { text: 'Turned off by' }), el('ul', null, p.dislikes.map(function (x) { return el('li', { text: x }); }))])
-        ]),
-        el('b', { class: 'small', text: 'Our games they will like (guesstimate)' }),
-        el('div', { class: 'games' }, strong.map(function (g) { return gameChip(g, false); })
-          .concat(likely.slice(0, 6).map(function (g) { return gameChip(g, true); })))
+        el('div', { class: 'body' }, [
+          el('dl', { class: 'facts' }, [
+            el('dt', { text: 'Wants' }), el('dd', { text: p.motivation }),
+            el('dt', { text: 'Plays' }), el('dd', { text: p.session }),
+            el('dt', { text: 'On' }), el('dd', { text: p.platform })
+          ]),
+          el('div', { class: 'lists' }, [
+            el('div', null, [el('b', { text: 'Draws them in' }), list(p.loves, 'yes')]),
+            el('div', null, [el('b', { text: 'Drives them away' }), list(p.dislikes, 'no')])
+          ]),
+          el('b', { class: 'small', text: 'Our games they will like (guesstimate)' }),
+          el('div', { class: 'games' }, strong.map(function (g) { return gameChip(g, false); })
+            .concat(likely.slice(0, 4).map(function (g) { return gameChip(g, true); })))
+        ])
       ]));
     });
   }
 
   function renderFit(a, games) {
+    summary('sum-fit', (a.summary || {}).fit);
     var personas = a.personas || [];
     var table = $('fit-table');
     table.appendChild(el('thead', null, [el('tr', null, [el('th', { text: 'Game' })].concat(
-      personas.map(function (p) { return el('th', { title: p.name }, [p.emoji, el('br'), el('span', { class: 'small', text: p.name.replace(/^The /, '') })]); }),
-      [el('th', { text: 'Reach' })]))]));
+      personas.map(function (p) { return el('th', { title: p.name }, [avatar(p), p.name.replace(/^The /, '')]); }),
+      [el('th', { text: 'Reach', title: 'Strong fit counts 2, likely fit 1' })]))]));
     var rows = games.map(function (g) {
       var fits = personas.map(function (p) { return fitOf(p, g); });
       return { g: g, fits: fits, reach: fits.reduce(function (s, f) { return s + f; }, 0) };
@@ -148,18 +263,18 @@
     table.appendChild(el('tbody', null, rows.map(function (r) {
       return el('tr', null, [el('td', null, [gameChip(r.g, false)])].concat(
         r.fits.map(function (f, i) {
-          var p = personas[i];
           return el('td', { class: f === 2 ? 'strong' : f === 1 ? 'likely' : null,
-            title: r.g.title + ', ' + p.name + ': ' + (f === 2 ? 'strong fit' : f === 1 ? 'likely fit' : 'weak fit'),
+            title: r.g.title + ', ' + personas[i].name + ': ' + (f === 2 ? 'strong fit' : f === 1 ? 'likely fit' : 'weak fit'),
             text: f === 2 ? '●' : f === 1 ? '○' : '' });
         }),
-        [el('td', { text: String(r.reach), title: 'Strong fit counts 2, likely fit 1' })]));
+        [el('td', { text: String(r.reach) })]));
     })));
   }
 
   // ---- Mechanics ------------------------------------------------------------
 
   function renderMechanics(a, games) {
+    summary('sum-mechanics', (a.summary || {}).mechanics);
     var byId = {};
     games.forEach(function (g) { byId[g.id] = g; });
     var root = $('mech-list');
@@ -168,28 +283,23 @@
         el('h3', { text: grp.title }),
         el('div', { class: 'mech-grid' }, grp.items.map(function (m) {
           var ours = (m.games || []).map(function (id) { return byId[id]; }).filter(Boolean);
-          return el('div', { class: 'card mech' }, [
-            el('h4', { text: m.name }),
-            el('p', { text: m.what }),
-            el('p', null, [el('b', { text: 'Why it works: ' }), m.why]),
-            el('p', { class: 'risk' }, [el('b', { text: 'Watch out: ' }), m.risk]),
-            el('p', { class: 'muted small', text: 'Seen in: ' + m.examples }),
-            ours.length
-              ? el('div', { class: 'games' }, [el('span', { class: 'small', text: 'In our games: ' })].concat(ours.map(function (g) { return gameChip(g, false); })))
-              : el('p', { class: 'gap small', text: 'Not in our games yet.' })
+          return el('details', { class: 'card mech' }, [
+            el('summary', null, [
+              el('div', { class: 'name' }, [m.name, ours.length
+                ? el('span', { class: 'tag', text: 'In ' + ours.length + ' of our games' })
+                : el('span', { class: 'tag gap', text: 'Gap' })]),
+              el('div', { class: 'what', text: m.what })
+            ]),
+            el('div', { class: 'more' }, [
+              el('p', null, [el('b', { text: '✅ Why it works: ' }), m.why]),
+              el('p', { class: 'risk' }, [el('b', { text: '⚠️ Watch out: ' }), m.risk]),
+              el('p', { class: 'muted small', text: 'Seen in: ' + m.examples }),
+              ours.length ? el('div', { class: 'games' }, ours.map(function (g) { return gameChip(g, false); })) : null
+            ])
           ]);
         }))
       ]));
     });
-  }
-
-  function renderSources(a) {
-    var ul = $('source-list');
-    (a.sources || []).forEach(function (s) {
-      var url = safeUrl(s.url);
-      ul.appendChild(el('li', null, [url ? el('a', { href: url, target: '_blank', rel: 'noopener', text: s.title }) : s.title]));
-    });
-    if (a.updated) $('updated').textContent = 'Last updated ' + a.updated + '.';
   }
 
   // ---- Start ----------------------------------------------------------------
@@ -209,15 +319,15 @@
       var a = res[0].data;
       if (!a) { gate('No trends yet', 'There is no analytics.json next to the planner data in ' + cfg.owner + '/' + cfg.repo + '.', false); return; }
       var games = ((res[1].data && res[1].data.games) || []).filter(function (g) { return g && g.id && g.title; });
+      renderOverview(a);
       renderMarket(a);
       renderPersonas(a, games);
       renderFit(a, games);
       renderMechanics(a, games);
-      renderSources(a);
       $('gate').hidden = true;
       $('content').hidden = false;
-      $('tabs').hidden = false;
-      if (location.hash) { var t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+      window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });
+      showTab(location.hash.slice(1));
     }, function (err) {
       if (err.status === 401 || err.status === 403 || err.status === 404) {
         gate('Members only', 'Your saved token can\'t read ' + cfg.owner + '/' + cfg.repo + '. Sign in again on the planner.', true);

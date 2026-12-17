@@ -11,13 +11,7 @@
 <body>
   <header class="topbar">
     <h1><a class="home" href="./">Game Planner</a> · Trends</h1>
-    <nav class="topbar-actions" id="tabs" hidden>
-      <a class="btn" href="#market">Market</a>
-      <a class="btn" href="#personas">Personas</a>
-      <a class="btn" href="#fit">Game fit</a>
-      <a class="btn" href="#mechanics">Mechanics</a>
-      <a class="btn ghost" href="./">← Planner</a>
-    </nav>
+    <a class="btn ghost" href="./">← Back to planner</a>
   </header>
 
   <!-- Shown until the signed-in member's data has loaded. The analytics live in
@@ -30,40 +24,51 @@
     </section>
   </main>
 
-  <main class="trends" id="content" hidden>
-    <p class="muted" id="intro"></p>
+  <div id="content" hidden>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
+      <a role="tab" href="#overview" data-tab="overview">🏠 Overview</a>
+      <a role="tab" href="#market" data-tab="market">📊 Market</a>
+      <a role="tab" href="#personas" data-tab="personas">🧑 Personas</a>
+      <a role="tab" href="#fit" data-tab="fit">🎯 Game fit</a>
+      <a role="tab" href="#mechanics" data-tab="mechanics">🧰 Mechanics</a>
+    </nav>
 
-    <section id="market">
-      <h2>Market 2021–2026</h2>
-      <div class="tiles" id="tiles"></div>
-      <div class="charts" id="charts"></div>
-      <div class="trend-cards" id="trend-cards"></div>
-    </section>
+    <main class="trends">
+      <section class="pane" id="pane-overview" role="tabpanel">
+        <h2>Game trends, players and mechanics</h2>
+        <p class="lead" id="intro"></p>
+        <div class="overview" id="overview-cards"></div>
+        <h3 class="sub">Sources</h3>
+        <ul id="source-list" class="small"></ul>
+        <p class="muted small" id="updated"></p>
+      </section>
 
-    <section id="personas">
-      <h2>Player personas</h2>
-      <p class="muted small">Personas are made-up but typical players, built from player-motivation research and the market trends above. The games under each one are our guesstimate of who each game will attract.</p>
-      <div class="personas" id="persona-list"></div>
-    </section>
+      <section class="pane" id="pane-market" role="tabpanel" hidden>
+        <h2>📊 Market 2021–2026</h2>
+        <div class="summary" id="sum-market"></div>
+        <div class="tiles" id="tiles"></div>
+        <div id="topics"></div>
+      </section>
 
-    <section id="fit">
-      <h2>Which games fit which persona</h2>
-      <p class="muted small">● strong fit (hand-picked) · ○ likely fit (from the game's categories, so new games show up here by themselves).</p>
-      <div class="table-wrap"><table class="fit" id="fit-table"></table></div>
-    </section>
+      <section class="pane" id="pane-personas" role="tabpanel" hidden>
+        <h2>🧑 Player personas</h2>
+        <div class="summary" id="sum-personas"></div>
+        <div class="personas" id="persona-list"></div>
+      </section>
 
-    <section id="mechanics">
-      <h2>Gamification and retention toolbox</h2>
-      <p class="muted small">Tools that great games use to bring players back. "In our games" lists where we already use them; empty means it's a gap worth trying.</p>
-      <div id="mech-list"></div>
-    </section>
+      <section class="pane" id="pane-fit" role="tabpanel" hidden>
+        <h2>🎯 Which games fit which persona</h2>
+        <div class="summary" id="sum-fit"></div>
+        <div class="table-wrap"><table class="fit" id="fit-table"></table></div>
+      </section>
 
-    <section id="sources">
-      <h2>Sources</h2>
-      <ul id="source-list" class="small"></ul>
-      <p class="muted small" id="updated"></p>
-    </section>
-  </main>
+      <section class="pane" id="pane-mechanics" role="tabpanel" hidden>
+        <h2>🧰 Gamification toolbox</h2>
+        <div class="summary" id="sum-mechanics"></div>
+        <div id="mech-list"></div>
+      </section>
+    </main>
+  </div>
 
   <script src="js/github.js"></script>
   <script src="js/trends.js"></script>
