@@ -275,14 +275,22 @@
 
   function renderMechanics(a, games) {
     summary('sum-mechanics', (a.summary || {}).mechanics);
-    var byId = {};
-    games.forEach(function (g) { byId[g.id] = g; });
-    var root = $('mech-list');
+    var gm = a.gameMechanics || {};
+    var byTool = $('mech-list'), byGame = $('mech-games');
+    // Which games use / could add each tool, from the per-game lists.
+    var uses = {}, could = {};
+    games.forEach(function (g) {
+      var m = gm[g.id];
+      if (!m) return;
+      (m.uses || []).forEach(function (n) { (uses[n] = uses[n] || []).push(g); });
+      (m.ideas || []).forEach(function (i) { (could[i.mechanic] = could[i.mechanic] || []).push(g); });
+    });
+
     (a.mechanicGroups || []).forEach(function (grp) {
-      root.appendChild(el('div', { class: 'mech-group' }, [
+      byTool.appendChild(el('div', { class: 'mech-group' }, [
         el('h3', { text: grp.title }),
         el('div', { class: 'mech-grid' }, grp.items.map(function (m) {
-          var ours = (m.games || []).map(function (id) { return byId[id]; }).filter(Boolean);
+          var ours = uses[m.name] || [], next = could[m.name] || [];
           return el('details', { class: 'card mech' }, [
             el('summary', null, [
               el('div', { class: 'name' }, [m.name, ours.length
@@ -294,11 +302,42 @@
               el('p', null, [el('b', { text: '✅ Why it works: ' }), m.why]),
               el('p', { class: 'risk' }, [el('b', { text: '⚠️ Watch out: ' }), m.risk]),
               el('p', { class: 'muted small', text: 'Seen in: ' + m.examples }),
-              ours.length ? el('div', { class: 'games' }, ours.map(function (g) { return gameChip(g, false); })) : null
+              ours.length ? el('p', { class: 'small' }, [el('b', { text: 'Used in' })]) : null,
+              ours.length ? el('div', { class: 'games' }, ours.map(function (g) { return gameChip(g, false); })) : null,
+              next.length ? el('p', { class: 'small' }, [el('b', { text: '💡 Could be added to' })]) : null,
+              next.length ? el('div', { class: 'games' }, next.map(function (g) { return gameChip(g, true); })) : null
             ])
           ]);
         }))
       ]));
+    });
+
+    var list = games.filter(function (g) { return gm[g.id]; })
+      .sort(function (x, y) { return x.title.localeCompare(y.title); });
+    var missing = games.filter(function (g) { return !gm[g.id]; });
+    byGame.appendChild(el('div', { class: 'game-mech-grid' }, list.map(function (g) {
+      var m = gm[g.id];
+      return el('div', { class: 'card game-mech' }, [
+        el('h4', null, [gameChip(g, false)]),
+        el('div', { class: 'small' }, [el('b', { text: 'Uses now' })]),
+        el('div', { class: 'games' }, (m.uses || []).length
+          ? m.uses.map(function (n) { return el('span', { class: 'mchip', text: n }); })
+          : [el('span', { class: 'muted small', text: 'None of the listed tools yet' })]),
+        el('div', { class: 'small idea-head' }, [el('b', { text: '💡 Simple tools to add' })]),
+        el('ul', { class: 'ideas' }, (m.ideas || []).map(function (i) {
+          return el('li', null, [el('b', { text: i.mechanic + ': ' }), i.idea]);
+        }))
+      ]);
+    })));
+    if (missing.length) byGame.appendChild(el('p', { class: 'muted small', text: 'Not reviewed yet: ' + missing.map(function (g) { return g.title; }).join(', ') + '.' }));
+
+    var buttons = document.querySelectorAll('.mech-view button');
+    Array.prototype.forEach.call(buttons, function (b) {
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(buttons, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        byTool.hidden = b.dataset.view !== 'tool';
+        byGame.hidden = b.dataset.view !== 'game';
+      });
     });
   }
 
