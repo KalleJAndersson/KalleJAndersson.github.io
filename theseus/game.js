@@ -601,6 +601,7 @@ class VoyageScene extends Phaser.Scene {
     const earned = 36 + state.voyage * 2 + this.barrels * 6;
     state.gold += earned;
     state.log.unshift(`Voyage ${state.voyage} complete. ${this.hits} rock(s) struck, ${this.barrels} barrel(s) salvaged. You earn ${earned} gold. Salt and time have worn every part.`);
+    if (window.Leaderboard) window.Leaderboard.submit('theseus', state.voyage);
     if (originalCount() === 0 || state.voyage >= MAX_VOYAGES) this.scene.start('Ending');
     else this.scene.start('Port');
   }
