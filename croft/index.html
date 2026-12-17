@@ -51,5 +51,30 @@
   </div>
   <script src="js/rules.js"></script>
   <script src="js/game.js"></script>
+  <!-- Your own room: starts empty, play unlocks furniture, you choose where it goes -->
+  <script src="js/nook.js"></script>
+  <script>
+    Nook.mount({
+      key: 'thimblecroft-v1.room',
+      title: { en: "My cottage", sv: "Min stuga" },
+      progress: function () { var s = Nook.readSave('thimblecroft-v1'); return s && s.day; },
+      lang: function () { return 'en'; },
+      pos: {"left": "18px", "top": "80px"},
+      items: [
+      { id: 'chair', icon: '🪑', at: 0 },
+      { id: 'candle', icon: '🕯️', at: 1 },
+      { id: 'bed', icon: '🛏️', at: 2 },
+      { id: 'plant', icon: '🪴', at: 3 },
+      { id: 'basket', icon: '🧺', at: 4 },
+      { id: 'painting', icon: '🖼️', at: 6 },
+      { id: 'clock', icon: '🕰️', at: 8 },
+      { id: 'books', icon: '📚', at: 10 },
+      { id: 'teddy', icon: '🧸', at: 13 },
+      { id: 'cat', icon: '🐈', at: 16 },
+      { id: 'mirror', icon: '🪞', at: 20 },
+      { id: 'fiddle', icon: '🎻', at: 25 }
+      ]
+    });
+  </script>
 </body>
 </html>

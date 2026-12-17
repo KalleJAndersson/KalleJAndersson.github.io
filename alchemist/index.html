@@ -71,5 +71,30 @@
   <script src="js/storage.js"></script>
   <script src="js/cauldron.js"></script>
   <script src="js/ui.js"></script>
+  <!-- Your own room: starts empty, play unlocks furniture, you choose where it goes -->
+  <script src="js/nook.js"></script>
+  <script>
+    Nook.mount({
+      key: 'alembicWorks.save.v1.room',
+      title: { en: "My study", sv: "Mitt arbetsrum" },
+      progress: function () { var s = Nook.readSave('alembicWorks.save.v1'); return s && s.known ? Object.keys(s.known).filter(function (k) { return s.known[k]; }).length - 4 : 0; },
+      lang: function () { return 'en'; },
+      pos: {"left": "12px", "bottom": "12px"},
+      items: [
+      { id: 'books', icon: '📚', at: 0 },
+      { id: 'candle', icon: '🕯️', at: 1 },
+      { id: 'chair', icon: '🪑', at: 3 },
+      { id: 'flask', icon: '⚗️', at: 5 },
+      { id: 'owl', icon: '🦉', at: 7 },
+      { id: 'herbs', icon: '🌿', at: 9 },
+      { id: 'orb', icon: '🔮', at: 12 },
+      { id: 'map', icon: '🗺️', at: 15 },
+      { id: 'clock', icon: '🕰️', at: 18 },
+      { id: 'cat', icon: '🐈‍⬛', at: 21 },
+      { id: 'moon', icon: '🌙', at: 25 },
+      { id: 'crown', icon: '👑', at: 29 }
+      ]
+    });
+  </script>
 </body>
 </html>
