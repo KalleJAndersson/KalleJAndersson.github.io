@@ -106,6 +106,50 @@
   var FAIR_JARS = LEVELS.length;
   var ENDLESS_JARS = ['mason', 'tulip', 'crock', 'vase', 'tall', 'squat'];
 
+  // ---------------------------------------------------------------- level map
+
+  // Candy-Crush-style path of single jars. Side puzzles come in one at a time:
+  // order: Grandma wants N of one fruit in the jar.
+  // bees: seconds after the start when a bee lands on the jar's mouth. It
+  //   blocks two columns until you feed it the fruit it wants.
+  // snails: snails resting on the bottom. A snail crawls away when the rest of
+  //   its row is full, and leaves an empty cell to fill (or a bubble if you
+  //   covered it).
+  var MAP = [
+    { jar: 'tumbler', goal: 0.65 },
+    { jar: 'mason',   goal: 0.68 },
+    { jar: 'squat',   goal: 0.70, pods: 1 },
+    { jar: 'tall',    goal: 0.70, pods: 1 },
+    { jar: 'mason',   goal: 0.70, order: { type: 'cherry', n: 2 }, intro: 'order' },
+    { jar: 'tulip',   goal: 0.72, pods: 2, order: { type: 'apricot', n: 2 } },
+    { jar: 'mason',   goal: 0.70, bees: [8], intro: 'bee' },
+    { jar: 'squat',   goal: 0.72, bees: [6] },
+    { jar: 'tulip',   goal: 0.72, bees: [10], order: { type: 'plum', n: 2 } },
+    { jar: 'tumbler', goal: 0.68, snails: 1, intro: 'snail' },
+    { jar: 'mason',   goal: 0.72, snails: 1 },
+    { jar: 'crock',   goal: 0.72, snails: 1, bees: [8] },
+    { jar: 'tall',    goal: 0.74, pods: 1, order: { type: 'rhubarb', n: 2 } },
+    { jar: 'squat',   goal: 0.72, snails: 2 },
+    { jar: 'vase',    goal: 0.74, bees: [6, 30] },
+    { jar: 'mason',   goal: 0.74, snails: 1, order: { type: 'berry', n: 4 } },
+    { jar: 'tulip',   goal: 0.76, pods: 2, bees: [8] },
+    { jar: 'crock',   goal: 0.76, snails: 2, order: { type: 'cherry', n: 3 } },
+    { jar: 'tall',    goal: 0.76, bees: [5, 25] },
+    { jar: 'vase',    goal: 0.76, snails: 1, bees: [12], order: { type: 'pear', n: 2 } },
+    { jar: 'squat',   goal: 0.78, pods: 1, snails: 1, bees: [6] },
+    { jar: 'crock',   goal: 0.78, bees: [5, 20, 40] },
+    { jar: 'tulip',   goal: 0.78, snails: 2, order: { type: 'plum', n: 3 } },
+    { jar: 'mason',   goal: 0.80, snails: 1, bees: [5, 25] },
+    { jar: 'vase',    goal: 0.78, pods: 2, snails: 2, order: { type: 'apricot', n: 3 } },
+    { jar: 'tall',    goal: 0.80, snails: 1, bees: [8, 30], order: { type: 'cherry', n: 2 } },
+    { jar: 'crock',   goal: 0.80, pods: 2, snails: 2, bees: [10] },
+    { jar: 'tulip',   goal: 0.80, bees: [5, 20, 35], order: { type: 'strawberry', n: 2 } },
+    { jar: 'squat',   goal: 0.82, snails: 2, bees: [8], order: { type: 'fig', n: 2 } },
+    { jar: 'crock',   goal: 0.82, pods: 3, snails: 2, bees: [6, 30], order: { type: 'plum', n: 3 } }
+  ];
+  var BEE_WANTS = ['cherry', 'apricot', 'plum', 'rhubarb', 'pear', 'berry'];
+  var BEE_BONUS = 5; // seconds back on the lid for feeding a bee
+
   function levelFor(n, r) {
     if (n <= FAIR_JARS) return LEVELS[n - 1];
     return { jar: ENDLESS_JARS[r.int(ENDLESS_JARS.length)], goal: Math.min(0.86, 0.8 + (n - FAIR_JARS) * 0.01), pods: 3 };
@@ -159,6 +203,8 @@
     var total = 0, w = {};
     FRUIT_KEYS.forEach(function (k) {
       w[k] = FRUITS[k].weight * (k === 'berry' && s.perks.bush ? 2 : 1);
+      // Grandma slips the fruit she ordered into the basket more often
+      if (s.order && s.order.got < s.order.n && k === s.order.type) w[k] *= 3;
       total += w[k];
     });
     var x = s.rng() * total;
@@ -182,7 +228,7 @@
     }
     // vanilla pods: single lumps resting on the bottom, making the floor bumpy
     var placedPods = 0, tries = 0;
-    while (placedPods < level.pods && tries++ < 50) {
+    while (placedPods < (level.pods || 0) && tries++ < 50) {
       var px = r.int(def.w);
       var py = h - 1;
       while (py >= 0 && grid[py][px] !== 0) py--;
@@ -191,8 +237,21 @@
       grid[py][px] = { pod: true };
       placedPods++;
     }
+    // snails: rest on the bottom, one per column, away from the side walls
+    var snails = 0; tries = 0;
+    var used = {};
+    while (snails < (level.snails || 0) && tries++ < 80) {
+      var sx = 1 + r.int(Math.max(1, def.w - 2));
+      if (used[sx]) continue;
+      var sy = h - 1;
+      while (sy >= 0 && grid[sy][sx] !== 0) sy--;
+      if (sy < h - 2 || sy < 0) continue;
+      grid[sy][sx] = { snail: true };
+      used[sx] = true;
+      snails++;
+    }
     var cap = 0;
-    grid.forEach(function (row) { row.forEach(function (c) { if (c === 0) cap++; }); });
+    grid.forEach(function (row) { row.forEach(function (c) { if (c === 0 || (c && c.snail)) cap++; }); });
     return { key: level.jar, name: def.name, w: def.w, h: h, grid: grid, capacity: cap, goal: level.goal, filled: 0 };
   }
 
@@ -202,8 +261,15 @@
 
   function startJar(s) {
     s.jarNo++;
-    var level = levelFor(s.jarNo, s.rng);
-    s.jar = makeJar(level, s.rng);
+    var level = s.mapLevel ? MAP[s.mapLevel - 1] : levelFor(s.jarNo, s.rng);
+    s.jar = makeJar(level, s.mapLevel ? rng(7919 * s.mapLevel) : s.rng);
+    s.level = level;
+    s.order = level.order ? { type: level.order.type, n: level.order.n, got: 0 } : null;
+    s.beeQueue = (level.bees || []).slice();
+    s.bee = null;
+    s.beesFed = 0;
+    s.elapsed = 0;
+    s.events = [];
     s.tray = [];
     for (var i = 0; i < traySize(s); i++) s.tray.push(drawFruit(s));
     s.history = [];
@@ -218,8 +284,8 @@
   function cellFree(jar, x, y) {
     if (x < 0 || x >= jar.w) return false;
     if (y < 0) {
-      // above the lid line: open air over the jar's mouth
-      return jar.grid[0][x] !== -1;
+      // above the lid line: open air over the jar's mouth, unless a bee sits there
+      return jar.grid[0][x] !== -1 && !(jar.blocked && jar.blocked[x]);
     }
     if (y >= jar.h) return false;
     return jar.grid[y][x] === 0;
@@ -267,13 +333,57 @@
     var d = dropAt(s.jar, p, col);
     if (!d.ok) return d;
     d.cells.forEach(function (c) { s.jar.grid[c[1]][c[0]] = { type: p.type, id: p.id }; });
-    s.jar.filled += d.cells.length;
     s.history.push({ piece: p, slot: slot, cells: d.cells });
     s.tray[slot] = drawFruit(s);
     d.piece = p;
+    if (s.order && p.type === s.order.type && !p.mashed) { s.order.got++; d.order = true; }
+    if (s.bee && p.type === s.bee.wants && !p.mashed) {
+      d.beeFed = s.bee;
+      s.bee = null; s.jar.blocked = null; s.beesFed++;
+      s.timeLeft += BEE_BONUS; s.timeMax = Math.max(s.timeMax, s.timeLeft);
+    }
+    d.snailsFreed = freeSnails(s.jar);
+    s.jar.filled = countFilled(s.jar);
     d.full = s.jar.filled >= s.jar.capacity;
     d.stuck = !d.full && !canPlaceAny(s);
     return d;
+  }
+
+  function countFilled(jar) {
+    var n = 0;
+    jar.grid.forEach(function (row) { row.forEach(function (c) { if (c && c !== -1 && !c.snail) n++; }); });
+    return n;
+  }
+
+  /* A snail leaves once every other cell of its row is taken. */
+  function freeSnails(jar) {
+    var out = [];
+    for (var y = 0; y < jar.h; y++) for (var x = 0; x < jar.w; x++) {
+      if (!(jar.grid[y][x] && jar.grid[y][x].snail)) continue;
+      var full = true;
+      for (var k = 0; k < jar.w; k++) if (k !== x && jar.grid[y][k] === 0) full = false;
+      if (full) { jar.grid[y][x] = 0; out.push([x, y]); }
+    }
+    return out;
+  }
+
+  function snailsLeft(jar) {
+    var n = 0; jar.grid.forEach(function (row) { row.forEach(function (c) { if (c && c.snail) n++; }); }); return n;
+  }
+
+  /* A bee lands over two open columns and asks for one fruit. */
+  function spawnBee(s) {
+    var jar = s.jar, opts = [];
+    for (var x = 0; x + 1 < jar.w; x++) if (jar.grid[0][x] !== -1 && jar.grid[0][x + 1] !== -1) opts.push(x);
+    if (!opts.length) return null;
+    var c0 = opts[s.rng.int(opts.length)];
+    var wants = BEE_WANTS[s.rng.int(BEE_WANTS.length)];
+    s.bee = { cols: [c0, c0 + 1], wants: wants };
+    jar.blocked = {}; jar.blocked[c0] = true; jar.blocked[c0 + 1] = true;
+    // make sure the fruit it wants is in the basket
+    if (!s.tray.some(function (p) { return p && p.type === wants; })) s.tray[s.rng.int(s.tray.length)] = { type: wants, rot: 0, id: s.nextId++ };
+    s.events.push({ bee: s.bee });
+    return s.bee;
   }
 
   function rotate(s, slot, dir) {
@@ -296,9 +406,10 @@
     if (!s.tools.spoon || !s.history.length || s.phase !== 'jar') return false;
     var h = s.history.pop();
     h.cells.forEach(function (c) { s.jar.grid[c[1]][c[0]] = 0; });
-    s.jar.filled -= h.cells.length;
     s.tray[h.slot] = h.piece;
     s.tools.spoon--;
+    if (s.order && h.piece.type === s.order.type && !h.piece.mashed) s.order.got = Math.max(0, s.order.got - 1);
+    s.jar.filled = countFilled(s.jar);
     return true;
   }
 
@@ -336,6 +447,8 @@
 
   function tick(s, dt) {
     if (s.phase !== 'jar') return false;
+    s.elapsed = (s.elapsed || 0) + dt;
+    if (s.beeQueue && s.beeQueue.length && !s.bee && s.elapsed >= s.beeQueue[0]) { s.beeQueue.shift(); spawnBee(s); }
     s.timeLeft = Math.max(0, s.timeLeft - dt);
     return s.timeLeft <= 0;
   }
@@ -353,6 +466,8 @@
     jar.filled += syrup.length;
     var fill = jar.filled / jar.capacity;
     var stars = starsFor(fill, jar.goal);
+    var orderOk = !s.order || s.order.got >= s.order.n;
+    if (!orderOk) stars = 0;
     var passed = stars > 0;
     var coins = passed ? 3 + stars * (2 + (s.perks.recipe ? 1 : 0)) : 1;
     if (fill >= 1 - 1e-9) coins += 3;
@@ -360,15 +475,17 @@
     s.coins += coins;
     s.sweetness += sweet;
     s.stars += stars;
-    if (!passed) s.hearts--;
+    if (!passed && !s.mapLevel) s.hearts--;
     var justWon = false;
-    if (passed && s.jarNo === FAIR_JARS && !s.won) { s.won = true; justWon = true; }
+    if (passed && !s.mapLevel && s.jarNo === FAIR_JARS && !s.won) { s.won = true; justWon = true; }
     s.lastResult = {
       jarNo: s.jarNo, fill: fill, goal: jar.goal, stars: stars, passed: passed,
       coins: coins, sweetness: sweet, syrup: syrup, bubbles: bubbles(jar).length,
-      perfect: fill >= 1 - 1e-9, justWon: justWon
+      perfect: fill >= 1 - 1e-9, justWon: justWon, orderMissed: !orderOk, order: s.order, beesFed: s.beesFed
     };
-    if (s.hearts <= 0) {
+    if (s.mapLevel) {
+      s.phase = 'done';
+    } else if (s.hearts <= 0) {
       s.phase = 'over';
     } else {
       s.phase = 'shop';
@@ -422,7 +539,17 @@
     return startJar(s);
   }
 
+  /* One jar from the level map. */
+  function newLevel(n, seed) {
+    var s = newRun(seed == null ? 31337 * n : seed);
+    s.mapLevel = n;
+    s.tools = { masher: 1, spoon: 1, fresh: 1 };
+    startJar(s);
+    return s;
+  }
+
   var api = {
+    MAP: MAP, BEE_BONUS: BEE_BONUS, newLevel: newLevel, spawnBee: spawnBee, freeSnails: freeSnails, snailsLeft: snailsLeft, countFilled: countFilled,
     rng: rng, FRUITS: FRUITS, FRUIT_KEYS: FRUIT_KEYS, JARS: JARS, LEVELS: LEVELS, FAIR_JARS: FAIR_JARS,
     ITEMS: ITEMS, MAX_TOOLS: MAX_TOOLS,
     cellsOf: cellsOf, sizeOf: sizeOf, levelFor: levelFor, makeJar: makeJar,
