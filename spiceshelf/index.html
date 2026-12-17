@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#f3e3c7">
+  <title>Spice Shelf</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="top">
+      <h1>Spice <em>Shelf</em></h1>
+      <div id="streak" title="Daily streak">🔥 <b id="streakN">0</b></div>
+      <button id="muteBtn" class="icon" aria-label="Sound">♪</button>
+    </header>
+
+    <nav id="modes">
+      <button data-mode="daily" class="on">Daily jar <span id="dailyTick"></span></button>
+      <button data-mode="levels">Pantry <span id="levelN"></span></button>
+    </nav>
+
+    <div id="status"><span id="label"></span><span id="moves">0 pours</span></div>
+
+    <main id="shelf"></main>
+
+    <footer id="tools">
+      <button id="undoBtn">↶ Undo</button>
+      <button id="hintBtn">💡 Hint</button>
+      <button id="restartBtn">⟲ Restart</button>
+    </footer>
+
+    <div id="toast"></div>
+
+    <div id="win" class="screen hidden">
+      <div class="card">
+        <div class="lids">🫙🫙🫙</div>
+        <h2 id="winTitle">Shelf tidied!</h2>
+        <p id="winText"></p>
+        <pre id="shareBox"></pre>
+        <div class="row">
+          <button id="shareBtn" class="big">Share</button>
+          <button id="nextBtn" class="big">Next shelf</button>
+        </div>
+        <button id="closeWin" class="link">Close</button>
+      </div>
+    </div>
+
+    <div id="help" class="screen hidden">
+      <div class="card">
+        <h2>Tidy grandma's spice shelf</h2>
+        <p>Tap a jar, then another jar to pour. The matching spice on top pours over, as much as fits.</p>
+        <p>You can only pour onto the same spice or into an empty jar. Fill every jar with one spice to put the lids on.</p>
+        <p><b>Daily jar</b> is the same shelf for everyone today. Solve it each day to keep your 🔥 streak. <b>Pantry</b> has endless shelves that get busier.</p>
+        <button id="helpOk" class="big">Let's tidy</button>
+      </div>
+    </div>
+  </div>
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
