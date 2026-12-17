@@ -63,7 +63,10 @@
     "pleat-and-steam",
     "alembic-works-2",
     "dyers-vat",
-    "picnic-pack"
+    "picnic-pack",
+    "spice-shelf",
+    "trickle-and-bloom",
+    "loppisladan"
   ],
   "games": [
     {
@@ -800,6 +803,60 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T08:00:00Z"
+    },
+    {
+      "id": "spice-shelf",
+      "title": "Spice Shelf",
+      "url": "https://kallejandersson.github.io/spiceshelf/",
+      "releaseDate": "2026-12-17",
+      "description": "Cozy sort puzzle for phones. Tap a jar, tap another, and pour paprika, turmeric, cardamom and friends between grandma's spice jars until each jar holds one spice and gets its cork lid. A new Daily jar every day, the same shelf for everyone: solve it to keep your fire streak going and share an emoji result. The Pantry has endless shelves that grow from 3 to 10 spices. Undo, Restart and a Hint that finds the next pour.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T08:00:00Z"
+    },
+    {
+      "id": "trickle-and-bloom",
+      "title": "Trickle & Bloom",
+      "url": "https://kallejandersson.github.io/trickle/",
+      "releaseDate": "2026-12-17",
+      "description": "Cozy phone puzzle with a garden to restore. Tap pipes to turn them so water from the well reaches every flower, in 36 short levels from 3x3 to 6x7. Fewer taps earn more stars, and stars mend Granny Wren's overgrown garden one piece at a time: pull weeds, fix the bench, clear the duck pond, bring back the bees and restore the fountain. A daily bed with a shareable result and a streak brings you back each morning.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T08:00:00Z"
+    },
+    {
+      "id": "loppisladan",
+      "title": "Loppislådan",
+      "url": "https://kallejandersson.github.io/loppis/",
+      "releaseDate": "2026-12-17",
+      "description": "Daily Swedish word puzzle for phones. Sixteen flea-market finds on the table: sort them into four crates of four, each with a secret theme (the hardest is wordplay like Jul___). Four coins for wrong guesses, a \"nästan!\" when one word is off. One new puzzle a day for everyone, streaks and stats saved on the phone, and a spoiler-free fruit-emoji result to share. 31 puzzles, themed ones on Christmas Eve and New Year's Eve.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T07:40:00Z"
     }
   ]
 }
