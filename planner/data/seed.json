@@ -60,7 +60,8 @@
     "jam-jar-jumble",
     "sock-line",
     "squeaky-peek",
-    "pleat-and-steam"
+    "pleat-and-steam",
+    "alembic-works-2"
   ],
   "games": [
     {
@@ -742,6 +743,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T17:00:00Z"
+    },
+    {
+      "id": "alembic-works-2",
+      "title": "The Alembic Works 2",
+      "url": "https://kallejandersson.github.io/alembictwo/",
+      "releaseDate": "2026-12-16",
+      "description": "Copy of The Alembic Works with a phone layout: instead of one long scroll, a bottom tab bar (Shelf, Cauldron, Lab books) shows one section at a time, and the Shelf tab has its own pot and Brew button. Same alchemy puzzle-idle: discover recipes, hire apprentices, find the Philosopher's Stone. Desktop unchanged.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Idle / incremental"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-16T21:10:00Z"
     }
   ]
 }
