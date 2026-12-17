@@ -62,7 +62,8 @@
     "squeaky-peek",
     "pleat-and-steam",
     "alembic-works-2",
-    "dyers-vat"
+    "dyers-vat",
+    "loppisladan"
   ],
   "games": [
     {
@@ -781,6 +782,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T07:00:00Z"
+    },
+    {
+      "id": "loppisladan",
+      "title": "Loppislådan",
+      "url": "https://kallejandersson.github.io/loppis/",
+      "releaseDate": "2026-12-17",
+      "description": "Daily Swedish word puzzle for phones. Sixteen flea-market finds on the table: sort them into four crates of four, each with a secret theme (the hardest is wordplay like Jul___). Four coins for wrong guesses, a \"nästan!\" when one word is off. One new puzzle a day for everyone, streaks and stats saved on the phone, and a spoiler-free fruit-emoji result to share. 31 puzzles, themed ones on Christmas Eve and New Year's Eve.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T07:40:00Z"
     }
   ]
 }
