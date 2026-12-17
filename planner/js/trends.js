@@ -6,7 +6,7 @@
 
   var GH = window.PlannerGitHub;
   var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
-  var TABS = ['overview', 'market', 'personas', 'fit', 'mechanics'];
+  var TABS = ['overview', 'market', 'personas', 'fit', 'mechanics', 'money'];
 
   function $(id) { return document.getElementById(id); }
 
@@ -134,7 +134,8 @@
       { tab: 'market', title: '📊 Market 2021–2026', points: s.market, more: 'See charts and trends' },
       { tab: 'personas', title: '🧑 Player personas', points: s.personas, more: 'Meet the ' + (a.personas || []).length + ' players', faces: true },
       { tab: 'fit', title: '🎯 Game fit', points: s.fit, more: 'See the table' },
-      { tab: 'mechanics', title: '🧰 Gamification toolbox', points: s.mechanics, more: 'Browse the tools' }
+      { tab: 'mechanics', title: '🧰 Gamification toolbox', points: s.mechanics, more: 'Browse the tools' },
+      { tab: 'money', title: '💰 Microtransactions and ads', points: s.monetisation, more: 'See ideas per game' }
     ];
     var root = $('overview-cards');
     cards.forEach(function (c) {
@@ -341,6 +342,51 @@
     });
   }
 
+  // ---- Money: microtransactions and ads ----------------------------------
+
+  var AD_TAGS = { good: '📺 Ads fit', careful: '🤏 Rewarded ads only', no: '🚫 No ads' };
+
+  function renderMoney(a, games) {
+    summary('sum-money', (a.summary || {}).monetisation);
+    (a.monetisationModels || []).forEach(function (m) {
+      $('money-models').appendChild(el('div', { class: 'card mech-card' }, [
+        el('h4', { text: m.name }),
+        el('p', { class: 'small', text: m.what }),
+        el('p', { class: 'small' }, [el('b', { text: 'Fits: ' }), m.fit]),
+        el('p', { class: 'small risk' }, [el('b', { text: '⚠️ ' }), m.risk])
+      ]));
+    });
+    var mon = a.monetisation || {};
+    var list = games.filter(function (g) { return mon[g.id]; }).sort(function (x, y) { return x.title.localeCompare(y.title); });
+    var cards = list.map(function (g) {
+      var m = mon[g.id];
+      var card = el('div', { class: 'card game-mech' }, [
+        el('h4', null, [gameChip(g, false), ' ', el('span', { class: 'adtag ad-' + m.ads, text: AD_TAGS[m.ads] || m.ads })]),
+        el('div', { class: 'small' }, [el('b', { text: '💎 Could sell' })]),
+        el('ul', { class: 'ideas' }, m.items.map(function (x) { return el('li', { text: x }); })),
+        el('p', { class: 'small' }, [el('b', { text: 'Why players pay: ' }), m.why]),
+        el('p', { class: 'small muted' }, [el('b', { text: 'Ads: ' }), m.adIdea])
+      ]);
+      card.dataset.ads = m.ads;
+      return card;
+    });
+    cards.forEach(function (c) { $('money-games').appendChild(c); });
+    var legend = a.adsLegend || {};
+    $('ads-legend').textContent = Object.keys(AD_TAGS).map(function (k) { return AD_TAGS[k] + ': ' + (legend[k] || ''); }).join('  ·  ');
+    var filter = $('ads-filter');
+    var opts = [['', 'All ' + cards.length]].concat(Object.keys(AD_TAGS).map(function (k) {
+      return [k, AD_TAGS[k] + ' ' + cards.filter(function (c) { return c.dataset.ads === k; }).length];
+    }));
+    opts.forEach(function (o, i) {
+      var b = el('button', { type: 'button', class: 'btn', 'aria-pressed': i === 0 ? 'true' : 'false', text: o[1] });
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(filter.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        cards.forEach(function (c) { c.hidden = !!o[0] && c.dataset.ads !== o[0]; });
+      });
+      filter.appendChild(b);
+    });
+  }
+
   // ---- Start ----------------------------------------------------------------
 
   function start() {
@@ -363,6 +409,7 @@
       renderPersonas(a, games);
       renderFit(a, games);
       renderMechanics(a, games);
+      renderMoney(a, games);
       $('gate').hidden = true;
       $('content').hidden = false;
       window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });
