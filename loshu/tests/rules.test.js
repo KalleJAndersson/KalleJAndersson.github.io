@@ -230,4 +230,49 @@ test('grace day forgives one missed day, at most once a week', function () {
   assert.ok(R.graceOk('2026-12-31', '2026-12-26', '2027-01-02'), 'a week later it is back');
 });
 
+test('the daily race has five shells, the same for everybody, each with one answer', function () {
+  var a = [], b = [];
+  for (var i = 0; i < R.RACE_SIZE; i++) {
+    a.push(R.racePuzzle('2026-12-17', i)); b.push(R.racePuzzle('2026-12-17', i));
+    assert.strictEqual(R.countSolutions(a[i], 2, 2e6), 1, 'race shell ' + i);
+    assert.deepStrictEqual(a[i].givens, b[i].givens);
+  }
+  assert.strictEqual(a[0].n, 3); assert.strictEqual(a[4].n, 4);
+  assert.notDeepStrictEqual(R.racePuzzle('2026-12-18', 2).solution, a[2].solution);
+});
+
+test('race time adds 30 s per hint, finishing keeps the streak', function () {
+  var s = R.newState(0), key = '2026-12-17';
+  for (var i = 0; i < R.RACE_SIZE - 1; i++) assert.strictEqual(R.raceSolved(s, key, 10000, i === 1 ? 1 : 0).finished, false);
+  var r = R.raceSolved(s, key, 10000, 0);
+  assert.ok(r.finished);
+  assert.strictEqual(R.raceTotal(r.run), 50000 + R.RACE_HINT_MS);
+  assert.strictEqual(s.streak, 1);
+  assert.ok(R.raceSolved(s, key, 1, 0).already, 'one run a day');
+});
+
+test('boards sort by time, keep the best run per name, and clean names', function () {
+  var b = R.mergeBoard([{ name: 'Ada', ms: 90000 }, { name: 'Bo', ms: 60000, hints: 2 }], [{ name: 'ada', ms: 80000 }]);
+  assert.deepStrictEqual(b.map(function (e) { return e.name; }), ['ada', 'Bo']);
+  assert.strictEqual(R.cleanName('  <b>Kalle~|</b>  the great turtle fan '), 'bKalle/b the gre');
+  assert.strictEqual(R.formatTime(61000), '1:01');
+});
+
+test('every story challenge has one answer and checks its rule', function () {
+  R.CHALLENGES.forEach(function (c, i) {
+    var p = R.challengePuzzle(i);
+    assert.strictEqual(R.countSolutions(p, 2, 2e6), 1, c.id);
+    assert.strictEqual(p.ch, i);
+    var b = R.newBoard(p);
+    assert.strictEqual(R.challengeBroken(i, p, b, 0), '');
+    if (c.rule.timeSec) assert.strictEqual(R.challengeBroken(i, p, b, c.rule.timeSec * 1000 + 1), 'time');
+    if (c.rule.movesPar) { b.moves = R.parMoves(p) + 1; assert.strictEqual(R.challengeBroken(i, p, b, 0), 'moves'); b.moves = 0; }
+    if (c.rule.noHints) { b.hints = 1; assert.strictEqual(R.challengeBroken(i, p, b, 0), 'hints'); }
+  });
+  var s = R.newState(0), before = R.lotusEarned(s);
+  assert.ok(R.recordChallenge(s, 0).first);
+  assert.strictEqual(R.lotusEarned(s), before + R.CHALLENGE_LOTUS);
+  assert.ok(!R.recordChallenge(s, 0).first);
+});
+
 console.log('\n' + passed + ' tests passed');

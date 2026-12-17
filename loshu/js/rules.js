@@ -494,7 +494,7 @@
   }
 
   /* Lotus blossoms: one for every star, plus the daily shells. Spending them only unlocks places. */
-  function lotusEarned(state) { return totalStars(state) + (state.dailyLotus || 0); }
+  function lotusEarned(state) { return totalStars(state) + (state.dailyLotus || 0) + CHALLENGE_LOTUS * challengesDone(state); }
   function lotusSpent(state) {
     var s = 0; PLACES.forEach(function (p) { if (state.built[p.id]) s += p.lotus; }); return s;
   }
@@ -613,6 +613,120 @@
     return d <= 1 || graceOk(state.lastDaily, state.graceAt, todayKey) ? state.streak : 0;
   }
 
+
+  // ---------- daily race: five shells, the same for everybody ----------
+
+  var RACE_KINDS = [
+    { n: 3, nums: range(1, 1, 9), clues: [], extra: 0 },
+    { n: 3, nums: range(1, 1, 9), clues: ['gt'], keep: 1 },
+    { n: 4, nums: range(1, 1, 16), clues: [], extra: 2 },
+    { n: 4, nums: range(1, 1, 16), clues: ['parity'], keep: 6, extra: 1 },
+    { n: 4, nums: range(1, 1, 16), clues: ['gt', 'parity'], keep: 4, extra: 1 }
+  ];
+  var RACE_SIZE = RACE_KINDS.length;
+  var RACE_HINT_MS = 30000; // every hint adds 30 seconds to the race time
+
+  function raceSpec(key, i) {
+    var k = RACE_KINDS[i];
+    return { id: 'race-' + key + '-' + (i + 1), n: k.n, nums: k.nums, clues: k.clues, keep: k.keep || 0, extra: k.extra || 0,
+      seed: hashString('loshu-race:' + key + ':' + i) };
+  }
+  function racePuzzle(key, i) {
+    var spec = raceSpec(key, i), p = makePuzzle(spec);
+    p.id = spec.id;
+    return p;
+  }
+
+  /* Race time with hint penalties, the number the leaderboard sorts by. */
+  function raceTotal(e) { return (e.ms || 0) + (e.hints || 0) * RACE_HINT_MS; }
+
+  function sortBoard(list) {
+    return list.slice().sort(function (a, b) { return raceTotal(a) - raceTotal(b) || String(a.at || '').localeCompare(String(b.at || '')); });
+  }
+
+  /* Merge two boards, one row per name (the faster run wins). */
+  function mergeBoard(a, b) {
+    var by = {};
+    (a || []).concat(b || []).forEach(function (e) {
+      if (!e || !e.name) return;
+      var k = e.name.toLowerCase(), old = by[k];
+      if (!old || raceTotal(e) < raceTotal(old)) by[k] = e;
+    });
+    return sortBoard(Object.keys(by).map(function (k) { return by[k]; }));
+  }
+
+  function cleanName(s) {
+    return String(s || '').replace(/[<>&"'`~|]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  }
+
+  function formatTime(ms) {
+    var t = Math.max(0, Math.round(ms / 1000)), m = Math.floor(t / 60), sec = t % 60;
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  /* Start or continue today's race. Only time with a race shell open counts. */
+  function raceRun(state, key) {
+    if (!state.race) state.race = {};
+    if (!state.race[key]) state.race[key] = { shell: 0, ms: 0, hints: 0, done: false };
+    return state.race[key];
+  }
+
+  /* One race shell solved. Returns the finished run after the last one. */
+  function raceSolved(state, key, ms, hints) {
+    var run = raceRun(state, key);
+    if (run.done) return { finished: true, run: run, already: true };
+    run.ms += ms; run.hints += hints;
+    run.shell++;
+    if (run.shell < RACE_SIZE) return { finished: false, run: run };
+    run.done = true;
+    var daily = recordDaily(state, key, run.hints ? 2 : 3);
+    return { finished: true, run: run, daily: daily };
+  }
+
+  // ---------- story challenges: one per chapter ----------
+
+  /*
+   * Every chapter ends with a challenge shell with a twist rule, told as a
+   * small story. Beating it opens the next chapter.
+   * rule: { timeSec, movesPar (moves at most the par), noHints }
+   */
+  var CHALLENGES = [
+    { ch: 0, id: 'challenge-bank', rule: { timeSec: 120 }, spec: { n: 3, nums: range(1, 1, 9), extra: 0 } },
+    { ch: 1, id: 'challenge-terraces', rule: { movesPar: true }, spec: { n: 3, nums: range(2, 2, 9), clues: ['gt'], keep: 2 } },
+    { ch: 2, id: 'challenge-tea', rule: { timeSec: 300 }, spec: { n: 4, nums: range(1, 1, 16), extra: 2 } },
+    { ch: 3, id: 'challenge-lanterns', rule: { noHints: true, movesPar: true }, spec: { n: 4, nums: range(1, 1, 16), clues: ['parity'], keep: 6, extra: 1 } },
+    { ch: 4, id: 'challenge-temple', rule: { noHints: true, timeSec: 600 }, spec: { n: 4, nums: range(1, 1, 16), clues: ['gt', 'parity'], keep: 4, extra: 1, hideTarget: true } }
+  ];
+  var CHALLENGE_LOTUS = 5;
+
+  function challengePuzzle(i) {
+    var c = CHALLENGES[i], spec = Object.assign({ seed: hashString('loshu:' + c.id) }, c.spec);
+    var p = makePuzzle(spec);
+    p.id = c.id; p.ch = c.ch;
+    return p;
+  }
+
+  /* Has the challenge rule already been broken? Returns the reason or ''. */
+  function challengeBroken(i, puzzle, board, elapsedMs) {
+    var r = CHALLENGES[i].rule;
+    if (r.timeSec && elapsedMs > r.timeSec * 1000) return 'time';
+    if (r.movesPar && board.moves > parMoves(puzzle)) return 'moves';
+    if (r.noHints && board.hints > 0) return 'hints';
+    return '';
+  }
+
+  function recordChallenge(state, i) {
+    if (!state.challenges) state.challenges = {};
+    var first = !state.challenges[CHALLENGES[i].id];
+    state.challenges[CHALLENGES[i].id] = true;
+    var tea = first ? 40 + 20 * i : 10;
+    state.tea += tea;
+    return { first: first, tea: tea, lotus: first ? CHALLENGE_LOTUS : 0 };
+  }
+  function challengesDone(state) {
+    var n = 0; CHALLENGES.forEach(function (c) { if (state.challenges && state.challenges[c.id]) n++; }); return n;
+  }
+
   // ---------- save state ----------
 
   function newState(nowMs) {
@@ -631,6 +745,9 @@
       bestStreak: 0,
       lastDaily: null,
       graceAt: null,
+      race: {},
+      challenges: {},
+      name: '',
       boards: {},
       seenIntro: false,
       seenChapters: {},
@@ -667,6 +784,10 @@
     turtleReady: turtleReady, petTurtle: petTurtle, payHint: payHint,
     dayKey: dayKey, daysBetween: daysBetween, graceOk: graceOk, dailySpec: dailySpec, dailyPuzzle: dailyPuzzle,
     recordDaily: recordDaily, liveStreak: liveStreak,
+    RACE_SIZE: RACE_SIZE, RACE_HINT_MS: RACE_HINT_MS, raceSpec: raceSpec, racePuzzle: racePuzzle, raceTotal: raceTotal,
+    sortBoard: sortBoard, mergeBoard: mergeBoard, cleanName: cleanName, formatTime: formatTime, raceRun: raceRun, raceSolved: raceSolved,
+    CHALLENGES: CHALLENGES, CHALLENGE_LOTUS: CHALLENGE_LOTUS, challengePuzzle: challengePuzzle, challengeBroken: challengeBroken,
+    recordChallenge: recordChallenge, challengesDone: challengesDone,
     newState: newState, loadState: loadState
   };
 

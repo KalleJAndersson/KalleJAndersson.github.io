@@ -167,4 +167,57 @@ test('clearing jar ten wins the fair and endless jars keep coming', function () 
   assert.strictEqual(s.jarNo, JJ.FAIR_JARS + 2);
 });
 
+test('level map: 30 jars, side puzzles come in one at a time', function () {
+  assert.strictEqual(JJ.MAP.length, 30);
+  var first = function (k) { return JJ.MAP.findIndex(function (l) { return l[k]; }); };
+  assert.ok(first('order') < first('bees') && first('bees') < first('snails'), 'order, then bee, then snail');
+  JJ.MAP.forEach(function (l) { assert.ok(JJ.JARS[l.jar], l.jar); });
+});
+
+test('a bee blocks two columns until it gets the fruit it wants', function () {
+  var s = JJ.newLevel(7, 1);
+  JJ.tick(s, JJ.MAP[6].bees[0] + 0.1);
+  assert.ok(s.bee, 'the bee lands');
+  var c = s.bee.cols[0];
+  assert.ok(!JJ.dropAt(s.jar, { type: 'berry', rot: 0 }, c).ok, 'its columns are blocked');
+  var slot = s.tray.findIndex(function (p) { return p.type === s.bee.wants; });
+  assert.ok(slot >= 0, 'the basket has what it wants');
+  var col = s.bee.cols[1] + 1 < s.jar.w - 1 ? s.bee.cols[1] + 1 : 0, t = s.timeLeft, d;
+  for (var r = 0; r < 4 && !(d && d.ok); r++) {
+    s.tray[slot].rot = r;
+    for (var k = 0; k < s.jar.w && !(d && d.ok); k++) if (JJ.dropAt(s.jar, s.tray[slot], k).ok) d = JJ.place(s, slot, k);
+  }
+  assert.ok(d.beeFed);
+  assert.strictEqual(s.bee, null);
+  assert.ok(s.timeLeft > t);
+  assert.ok(JJ.dropAt(s.jar, { type: 'berry', rot: 0 }, c).ok, 'columns open again');
+});
+
+test('a snail leaves when the rest of its row is full', function () {
+  var s = JJ.newLevel(10, 1), jar = s.jar, sy = -1, sx = -1;
+  jar.grid.forEach(function (row, y) { row.forEach(function (c, x) { if (c && c.snail) { sy = y; sx = x; } }); });
+  assert.ok(sy >= 0);
+  assert.strictEqual(jar.filled, 0);
+  for (var x = 0; x < jar.w; x++) if (x !== sx && jar.grid[sy][x] === 0) jar.grid[sy][x] = { type: 'berry', id: 99 };
+  assert.deepStrictEqual(JJ.freeSnails(jar), [[sx, sy]]);
+  assert.strictEqual(jar.grid[sy][sx], 0);
+});
+
+test('missing Grandma\'s order fails the jar even when it is full enough', function () {
+  var s = JJ.newLevel(5, 1);
+  s.jar.grid.forEach(function (row) { row.forEach(function (c, x) { if (c === 0) row[x] = { type: 'plum', id: 1 }; }); });
+  s.jar.filled = JJ.countFilled(s.jar);
+  var r = JJ.seal(s);
+  assert.ok(r.orderMissed);
+  assert.strictEqual(r.passed, false);
+  assert.strictEqual(s.phase, 'done');
+});
+
+test('balance: the side-puzzle bot passes most map levels', function () {
+  var res = require('../tools/map-sim.js').run(20);
+  res.forEach(function (r) { assert.ok(r.pass >= 0.4, 'level ' + r.level + ' pass ' + r.pass); });
+  var avg = res.reduce(function (a, r) { return a + r.pass; }, 0) / res.length;
+  assert.ok(avg > 0.85, 'average ' + avg);
+});
+
 console.log(passed + ' tests passed');

@@ -7,15 +7,17 @@
   var R = window.LoShuRules;
   var LEVELS = window.LoShuLevels;
   var STORY = window.LoShuStory;
+  var BOARD = window.LoShuBoard;
   var Store = window.LoShuStorage;
   var A = window.LoShuAudio;
 
   var state, scene;
   var tab = 'shells';
-  var play = null;   // { puzzle, board, kind: 'level' | 'daily' | 'wander', id, okLines }
+  var play = null;   // { puzzle, board, kind: 'level' | 'race' | 'challenge' | 'wander', id, okLines, ms, t0 }
   var pick = null;   // { from: 'tray', v } or { from: 'cell', c }
   var lastFrame = 0, lastSave = 0, lastUi = 0, bubbleTimer = 0;
-  var dailyCache = {};
+  var raceCache = {}, challengeCache = {};
+  var calMonth = null; // first day of the month shown in the race calendar
 
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -72,7 +74,10 @@
   // ---------- progress helpers ----------
 
   function solvedIn(ch) { return LEVELS.filter(function (l) { return l.ch === ch && state.stars[l.id]; }).length; }
-  function chapterOpen(ch) { return ch === 0 || solvedIn(ch - 1) >= 6; }
+  function challengeDone(ch) { return !!(state.challenges && state.challenges[R.CHALLENGES[ch].id]); }
+  function challengeOpen(ch) { return chapterOpen(ch) && solvedIn(ch) >= 6; }
+  /* A chapter opens when the challenge before it is beaten (older saves keep chapters they already played). */
+  function chapterOpen(ch) { return ch === 0 || challengeDone(ch - 1) || solvedIn(ch) > 0; }
   function levelOpen(i) {
     var l = LEVELS[i];
     if (!chapterOpen(l.ch)) return false;
@@ -101,7 +106,7 @@
     var fl = R.floodLevel(state, LEVELS.length);
     $('flood-label').textContent = fl > 0 ? 'Flood ' + Math.round(fl * 100) + '%' : 'The river is calm';
     $('dot-village').classList.toggle('hidden', !buildableCount());
-    $('dot-daily').classList.toggle('hidden', !!state.daily[todayKey()]);
+    $('dot-daily').classList.toggle('hidden', !!(state.race && state.race[todayKey()] && state.race[todayKey()].done));
     scene.flood = fl;
     scene.built = state.built;
     scene.turtleReady = R.turtleReady(state, now());
@@ -156,7 +161,7 @@
       var card = el('div', 'card' + (open ? '' : ' locked'));
       var stars = LEVELS.filter(function (l) { return l.ch === ci; }).reduce(function (s, l) { return s + (state.stars[l.id] || 0); }, 0);
       card.appendChild(el('div', 'chapter-head', '<h3>' + ch.name + '</h3><span class="count">★ ' + stars + ' / 24</span>'));
-      card.appendChild(el('p', 'sub', open ? ch.place : 'Solve 6 shells of the chapter before to open it.'));
+      card.appendChild(el('p', 'sub', open ? ch.place : 'Beat the challenge of the chapter before to open it.'));
       var grid = el('div', 'shells');
       LEVELS.forEach(function (l, i) {
         if (l.ch !== ci) return;
@@ -169,6 +174,15 @@
         grid.appendChild(b);
       });
       card.appendChild(grid);
+      if (open) {
+        var C = STORY.CHALLENGES[ci], done = challengeDone(ci), can = challengeOpen(ci);
+        var cb = el('button', 'challenge-btn' + (done ? ' done' : '') + (can ? '' : ' locked'),
+          '<b>' + (done ? '✓ ' : can ? '⚔️ ' : '🔒 ') + 'Challenge: ' + C.title + '</b><small>' +
+          (can ? C.rule : 'Solve 6 shells here to meet ' + C.who.replace(/^\S+\s/, '')) + '</small>');
+        cb.disabled = !can;
+        cb.onclick = function () { A.init(); A.tap(); openChallenge(ci); };
+        card.appendChild(cb);
+      }
       page.appendChild(card);
     });
     var w = el('div', 'card');
@@ -221,39 +235,138 @@
     });
   }
 
-  function dailyFor(key) {
-    if (!dailyCache[key]) dailyCache[key] = R.dailyPuzzle(key);
-    return dailyCache[key];
+  function raceFor(key, i) {
+    var id = key + ':' + i;
+    if (!raceCache[id]) raceCache[id] = R.racePuzzle(key, i);
+    return raceCache[id];
+  }
+  function niceDay(key, opts) {
+    return new Date(key + 'T12:00:00').toLocaleDateString('en-GB', opts || { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function boardHtml(list, mine) {
+    if (!list.length) return '<p class="sub">Nobody on this board yet.</p>';
+    return '<ol class="lb">' + list.slice(0, 100).map(function (e, i) {
+      var me = mine && e.name.toLowerCase() === mine.toLowerCase();
+      return '<li class="' + (me ? 'me' : '') + '"><span class="rk">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1) + '</span><span class="nm">' + esc(e.name) +
+        '</span><span class="tm">' + R.formatTime(R.raceTotal(e)) + (e.hints ? '<small> (' + e.hints + '✦)</small>' : '') + '</span></li>';
+    }).join('') + '</ol>';
   }
 
   function renderDaily() {
     var page = $('tab-daily'); page.innerHTML = '';
-    var key = todayKey(), done = state.daily[key];
-    var card = el('div', 'card');
-    var spec = R.dailySpec(key);
+    var key = todayKey(), run = state.race && state.race[key];
     var streak = R.liveStreak(state, key);
-    card.innerHTML = '<h3>Today\'s shell</h3><p class="sub">' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + spec.label + '</p>' +
-      '<p>The turtle brings one special shell every day, the same one for everybody. Solve it to keep your streak, and the lotus grows bigger every third day in a row.</p>' +
-      '<div style="text-align:center"><div class="big-num">🔥 ' + streak + '</div><div class="sub">day streak · best ' + (state.bestStreak || 0) + '</div></div>';
+
+    // today's race
+    var card = el('div', 'card');
+    var dots = '';
+    for (var i = 0; i < R.RACE_SIZE; i++) {
+      var on = run && (run.done || i < run.shell);
+      dots += '<i class="rdot' + (on ? ' on' : '') + (run && !run.done && i === run.shell ? ' cur' : '') + '">' + (on ? '✓' : i + 1) + '</i>';
+    }
+    card.innerHTML = '<h3>🏁 Today\'s race</h3><p class="sub">' + niceDay(key) + ' · 5 shells, the same for everybody</p>' +
+      '<div class="race-dots">' + dots + '</div>' +
+      '<p class="sub">The clock runs only while a race shell is open. Hints are free, but each one adds 30 seconds. Finish all five and your name goes on today\'s board, for ever.</p>';
     var row = el('div', 'modal-buttons');
-    if (done) {
+    if (run && run.done) {
       var mid = new Date(); mid.setHours(24, 0, 0, 0);
-      row.appendChild(el('p', 'sub', 'Solved today with ' + '★★★'.slice(0, done) + '. A new shell in ' + duration(mid - Date.now()) + '.'));
+      row.appendChild(el('p', 'sub', '<b>Your time: ' + R.formatTime(R.raceTotal(run)) + '</b>' + (run.hints ? ' (incl. ' + run.hints + ' hint' + (run.hints > 1 ? 's' : '') + ')' : '') +
+        ' · new race in ' + duration(mid - Date.now())));
     } else {
-      var b = el('button', 'main', state.boards['daily-' + key] ? 'Keep going' : 'Open today\'s shell');
-      b.onclick = function () { A.init(); A.tap(); openDaily(); };
+      var b = el('button', 'main', run && (run.shell || run.cur) ? 'Go on · shell ' + (run.shell + 1) + ' of 5 · ' + R.formatTime(run.ms + (run.cur || 0)) : 'Start today\'s race');
+      b.onclick = function () { A.init(); A.tap(); openRace(); };
       row.appendChild(b);
     }
     card.appendChild(row);
-    var strip = el('div', 'streak-strip');
-    for (var d = 6; d >= 0; d--) {
-      var k = R.dayKey(new Date(Date.now() - d * 86400000));
-      var day = el('div', 'day' + (state.daily[k] ? ' done' : '') + (d === 0 ? ' today' : ''),
-        '<i>' + (state.daily[k] ? '✓' : '') + '</i>' + new Date(Date.now() - d * 86400000).toLocaleDateString('en-GB', { weekday: 'short' }));
-      strip.appendChild(day);
-    }
-    card.appendChild(strip);
+    card.appendChild(el('div', 'center', '<span class="big-num">🔥 ' + streak + '</span><div class="sub">day streak · best ' + (state.bestStreak || 0) + '</div>'));
     page.appendChild(card);
+
+    // today's board
+    var lb = el('div', 'card');
+    lb.innerHTML = '<h3>🏆 Today\'s board</h3><div class="lb-wrap"><p class="sub">Loading…</p></div>';
+    var share = el('button', 'soft', BOARD.online ? 'Share today\'s board' : 'Send the board to a friend');
+    share.onclick = function () { shareBoard(key); };
+    lb.appendChild(share);
+    if (!BOARD.online) lb.appendChild(el('p', 'sub', 'The board shows you and friends who send you their link. Open a friend\'s link and their times join yours.'));
+    page.appendChild(lb);
+    BOARD.fetchDay(key).then(function (list) { var w = lb.querySelector('.lb-wrap'); if (w) w.innerHTML = boardHtml(list, state.name); });
+
+    // calendar
+    page.appendChild(renderCalendar());
+  }
+
+  function renderCalendar() {
+    var today = todayKey();
+    if (!calMonth) { var t = new Date(); calMonth = new Date(t.getFullYear(), t.getMonth(), 1); }
+    var y = calMonth.getFullYear(), m = calMonth.getMonth();
+    var first = R.dayKey(new Date(y, m, 1)), last = R.dayKey(new Date(y, m + 1, 0));
+    var card = el('div', 'card');
+    var head = el('div', 'cal-head');
+    var prev = el('button', 'icon-btn small', '‹'), next = el('button', 'icon-btn small', '›');
+    prev.onclick = function () { calMonth = new Date(y, m - 1, 1); renderTab(); };
+    next.onclick = function () { calMonth = new Date(y, m + 1, 1); renderTab(); };
+    next.disabled = last >= today;
+    head.appendChild(prev);
+    head.appendChild(el('h3', null, '📅 ' + calMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })));
+    head.appendChild(next);
+    card.appendChild(head);
+    card.appendChild(el('p', 'sub', 'Every day keeps its own board. Tap a day to see who raced. 👑 = you are on that board for ever.'));
+    var grid = el('div', 'cal');
+    ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].forEach(function (d) { grid.appendChild(el('span', 'cal-wd', d)); });
+    var lead = (new Date(y, m, 1).getDay() + 6) % 7;
+    for (var i = 0; i < lead; i++) grid.appendChild(el('span', 'cal-pad'));
+    var cells = {};
+    for (var d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+      (function (k, d) {
+        var mine = state.race && state.race[k] && state.race[k].done;
+        var b = el('button', 'cal-day' + (k === today ? ' today' : '') + (mine ? ' mine' : '') + (k > today ? ' future' : ''),
+          '<b>' + d + '</b><small>' + (mine ? '👑' : '') + '</small>');
+        b.disabled = k > today;
+        b.onclick = function () { A.tap(); showDayBoard(k); };
+        cells[k] = b;
+        grid.appendChild(b);
+      })(R.dayKey(new Date(y, m, d)), d);
+    }
+    card.appendChild(grid);
+    BOARD.counts(first, last).then(function (c) {
+      Object.keys(c).forEach(function (k) {
+        if (cells[k] && c[k]) cells[k].querySelector('small').innerHTML = (state.race && state.race[k] && state.race[k].done ? '👑' : '') + '<em>' + c[k] + '</em>';
+      });
+    });
+    var immortal = Object.keys(state.race || {}).filter(function (k) { return state.race[k].done; }).length;
+    card.appendChild(el('p', 'sub center', '👑 You are immortal on <b>' + immortal + '</b> day' + (immortal === 1 ? '' : 's') + '.'));
+    return card;
+  }
+
+  function showDayBoard(key) {
+    modal('🏆 ' + niceDay(key), '<div id="day-board"><p class="sub">Loading…</p></div>', [{ text: 'Close' }]);
+    BOARD.fetchDay(key).then(function (list) {
+      var w = $('day-board'); if (w) w.innerHTML = boardHtml(list, state.name);
+    });
+  }
+
+  function shareBoard(key) {
+    var url = BOARD.online ? location.origin + location.pathname : BOARD.shareLink(key);
+    var run = state.race && state.race[key];
+    var text = 'The River Turtle race ' + key + (run && run.done ? ': I did it in ' + R.formatTime(R.raceTotal(run)) + '. Beat me!' : '');
+    if (navigator.share) { navigator.share({ title: 'The River Turtle', text: text, url: url }).catch(function () {}); return; }
+    var done = function () { toast('Link copied. Paste it to a friend.'); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(done, function () { prompt('Copy this link', url); });
+    else prompt('Copy this link', url);
+  }
+
+  function askName(then) {
+    modal('Your name on the board', '<p>Your time goes on today\'s board and stays there for ever. What should it say?</p>' +
+      '<input id="name-in" class="name-in" maxlength="16" autocomplete="nickname" placeholder="Name" value="' + esc(state.name || '') + '">', [
+      { text: 'Put me on the board', fn: function () {
+        var n = R.cleanName($('name-in').value);
+        if (!n) { askName(then); return; }
+        state.name = n; save(); then();
+      } }
+    ]);
+    setTimeout(function () { var i = $('name-in'); if (i) i.focus(); }, 50);
   }
 
   function renderLegend() {
@@ -309,9 +422,51 @@
     }
   }
 
-  function openDaily() {
-    var key = todayKey(), p = dailyFor(key);
-    startPlay({ puzzle: p, kind: 'daily', id: p.id, key: key, name: 'Today\'s shell' });
+  function openRace() {
+    var key = todayKey(), run = R.raceRun(state, key);
+    if (run.done) { setTab('daily'); return; }
+    var p = raceFor(key, run.shell);
+    startPlay({ puzzle: p, kind: 'race', id: p.id, key: key, shell: run.shell, ms: run.cur || 0, name: '🏁 Race · shell ' + (run.shell + 1) + ' of ' + R.RACE_SIZE });
+  }
+
+  function openChallenge(i) {
+    var C = STORY.CHALLENGES[i];
+    modal('⚔️ ' + C.title, '<p class="who">' + C.who + '</p><p>"' + C.ask + '"</p><p class="rule">' + C.rule + '</p>', [
+      { text: 'Not now', main: false },
+      { text: 'Accept', fn: function () {
+        if (!challengeCache[i]) challengeCache[i] = R.challengePuzzle(i);
+        startPlay({ puzzle: challengeCache[i], kind: 'challenge', idx: i, id: R.CHALLENGES[i].id, name: '⚔️ ' + C.title, ms: 0 });
+      } }
+    ]);
+  }
+
+  /* Add the time since the last tick to the shell's clock. */
+  function flushClock() {
+    if (!play || play.t0 == null) return;
+    var t = now(); play.ms += t - play.t0; play.t0 = t;
+  }
+  function timed() { return play && (play.kind === 'race' || play.kind === 'challenge'); }
+  function renderClock() {
+    if (!timed()) return;
+    flushClock();
+    var c = $('play-clock'); if (!c) return;
+    if (play.kind === 'challenge') {
+      var r = R.CHALLENGES[play.idx].rule;
+      c.textContent = r.timeSec ? '⏱ ' + R.formatTime(Math.max(0, r.timeSec * 1000 - play.ms)) + ' left' : '⏱ ' + R.formatTime(play.ms);
+      c.classList.toggle('hurry', !!r.timeSec && r.timeSec * 1000 - play.ms < 20000);
+      if (!play.done && R.challengeBroken(play.idx, play.puzzle, play.board, play.ms) === 'time') challengeFail('time');
+    } else {
+      var run = state.race[play.key];
+      c.textContent = '⏱ ' + R.formatTime(run.ms + play.ms + (run.hints + play.board.hints) * R.RACE_HINT_MS);
+    }
+  }
+  function challengeFail(why) {
+    play.done = true; A.wrong(); buzz([60, 40, 60]);
+    var i = play.idx;
+    modal('Not this time', '<p>' + STORY.CHALLENGE_FAIL[why] + '</p>', [
+      { text: 'Back', main: false, fn: closePlay },
+      { text: 'Try again', fn: function () { startPlay({ puzzle: play.puzzle, kind: 'challenge', idx: i, id: play.id, name: play.name, ms: 0 }); } }
+    ]);
   }
 
   function openWander(size) {
@@ -329,7 +484,9 @@
 
   function startPlay(opts) {
     play = opts;
-    play.board = opts.kind === 'wander' ? R.newBoard(opts.puzzle) : restoreBoard(opts.puzzle, opts.id);
+    play.board = opts.kind === 'wander' || opts.kind === 'challenge' ? R.newBoard(opts.puzzle) : restoreBoard(opts.puzzle, opts.id);
+    play.ms = opts.ms || 0;
+    play.t0 = timed() ? now() : null;
     play.done = R.isSolved(opts.puzzle, play.board);
     play.okLines = R.lineStatus(opts.puzzle, play.board).map(function (s) { return s.ok; });
     pick = null;
@@ -338,8 +495,9 @@
     document.body.style.overflow = 'hidden';
     $('play-name').textContent = opts.name;
     var p = opts.puzzle;
-    $('play-target').innerHTML = p.hideTarget ? 'Every line adds up to <b>?</b>' : 'Every line adds up to <b>' + R.magicSum(p) + '</b>';
-    var tip = tipFor(p, opts);
+    $('play-target').innerHTML = (p.hideTarget ? 'Every line adds up to <b>?</b>' : 'Every line adds up to <b>' + R.magicSum(p) + '</b>') +
+      (timed() ? ' <span id="play-clock" class="clock"></span>' : '');
+    var tip = opts.kind === 'challenge' ? STORY.CHALLENGES[opts.idx].rule : tipFor(p, opts);
     $('play-tip').textContent = tip || '';
     $('play-tip').classList.toggle('hidden', !tip);
     renderBoard();
@@ -361,6 +519,10 @@
   }
 
   function closePlay() {
+    if (play && play.kind === 'race' && !play.done) {
+      flushClock();
+      state.race[play.key].cur = play.ms;
+    }
     save();
     play = null; pick = null;
     $('play').classList.add('hidden');
@@ -463,10 +625,12 @@
     var par = R.parMoves(p);
     $('play-moves').innerHTML = b.moves + ' moves<br><span style="opacity:.75">' + (b.moves <= par ? '★ ≤ ' + par : 'par ' + par) + '</span>';
     var tokens = state.hintTokens;
-    $('hint-label').textContent = tokens ? 'Hint · ' + tokens + ' ✦' : 'Hint · ' + R.HINT_TEA + ' 🍵';
+    $('hint-label').textContent = play.kind === 'race' ? 'Hint · +30 s' : tokens ? 'Hint · ' + tokens + ' ✦' : 'Hint · ' + R.HINT_TEA + ' 🍵';
+    var noHints = play.kind === 'challenge' && R.CHALLENGES[play.idx].rule.noHints;
     $('btn-undo').disabled = !b.history.length || play.done;
     $('btn-clear').disabled = play.done;
-    $('btn-hint').disabled = play.done;
+    $('btn-hint').disabled = play.done || noHints;
+    renderClock();
   }
 
   function allSame(status) {
@@ -614,6 +778,7 @@
     play.okLines = st.map(function (s) { return s.ok; });
     if (newly && !p.hideTarget) setTimeout(function () { A.line(); }, 120);
     if (R.isSolved(p, b)) { solved(); return; }
+    if (play.kind === 'challenge' && R.challengeBroken(play.idx, p, b, 0) === 'moves') { renderBoard(); challengeFail('moves'); return; }
     if (!R.trayOf(p, b).length) toast('Not quite. Find a line that does not add up and swap a stone.');
     renderBoard();
     if (now() - lastSave > 2000) save();
@@ -624,6 +789,13 @@
   function useHint() {
     if (!play || play.done) return;
     A.init();
+    if (play.kind === 'race') {
+      modal('Ask the turtle?', '<p>In the race hints are free, but each one adds <b>30 seconds</b> to your time.</p>', [
+        { text: 'Not yet', main: false },
+        { text: 'Use a hint', fn: function () { giveHint(); } }
+      ]);
+      return;
+    }
     var cost = state.hintTokens > 0 ? '1 turtle gift ✦' : R.HINT_TEA + ' tea 🍵';
     if (state.hintTokens <= 0 && state.tea < R.HINT_TEA) {
       modal('No hints in your pocket', '<p>A hint costs ' + R.HINT_TEA + ' tea, and you have ' + fmt(state.tea) + '. Collect the tea basket, or tap the turtle in the river: every four hours it has a gift.</p>');
@@ -634,18 +806,22 @@
       {
         text: 'Use a hint', fn: function () {
           if (!R.payHint(state)) return;
-          var c = R.hint(play.puzzle, play.board);
-          if (c >= 0) {
-            A.stone(rankOf(play.puzzle.solution[c])); A.turtle();
-            pick = null;
-            afterChange(c, null);
-            var e = document.querySelector('[data-cell="' + c + '"]');
-            if (e) e.classList.add('shake');
-          }
-          save(); renderTop();
+          giveHint();
         }
       }
     ]);
+  }
+
+  function giveHint() {
+    var c = R.hint(play.puzzle, play.board);
+    if (c >= 0) {
+      A.stone(rankOf(play.puzzle.solution[c])); A.turtle();
+      pick = null;
+      afterChange(c, null);
+      var e = document.querySelector('[data-cell="' + c + '"]');
+      if (e) e.classList.add('shake');
+    }
+    save(); renderTop();
   }
 
   // ---------- solved ----------
@@ -670,10 +846,38 @@
       var ni = nextLevelIndex();
       buttons.push({ text: 'Back to the valley', main: false, fn: closePlay });
       if (ni >= 0) buttons.push({ text: 'Next shell', fn: function () { save(); openLevel(ni); } });
-    } else if (play.kind === 'daily') {
-      var d = R.recordDaily(state, play.key, stars);
+    } else if (play.kind === 'race') {
+      flushClock(); play.t0 = null;
+      var rr = R.raceSolved(state, play.key, play.ms, b.hints);
+      state.race[play.key].cur = 0;
       delete state.boards[play.id];
-      reward = d.already ? 'Already solved today' : '+' + d.lotus + ' 🪷 · +' + d.tea + ' 🍵 · 🔥 ' + d.streak + ' day' + (d.streak === 1 ? '' : 's');
+      why = [];
+      if (!rr.finished) {
+        reward = 'Shell ' + rr.run.shell + ' of ' + R.RACE_SIZE + ' · ⏱ ' + R.formatTime(R.raceTotal(rr.run));
+        buttons.push({ text: 'Pause', main: false, fn: closePlay });
+        buttons.push({ text: 'Next shell', fn: function () { save(); openRace(); } });
+      } else {
+        var d = rr.daily || {};
+        reward = '🏁 ' + R.formatTime(R.raceTotal(rr.run)) + (d.already === false ? ' · +' + d.lotus + ' 🪷 · +' + d.tea + ' 🍵 · 🔥 ' + d.streak : '');
+        var key = play.key;
+        buttons.push({ text: 'See the board', fn: function () {
+          var post = function () {
+            BOARD.submit(key, { name: state.name, ms: rr.run.ms, hints: rr.run.hints }).then(function (ok) {
+              if (!ok) toast('Could not reach the online board. Your time is saved here.');
+              closePlay(); setTab('daily');
+            });
+          };
+          if (state.name) post(); else askName(post);
+        } });
+      }
+    } else if (play.kind === 'challenge') {
+      flushClock(); play.t0 = null;
+      var ci = play.idx, cr = R.recordChallenge(state, ci), C = STORY.CHALLENGES[ci];
+      why = ['⏱ ' + R.formatTime(play.ms), b.moves + ' moves'];
+      reward = (cr.lotus ? '+' + cr.lotus + ' 🪷 · ' : '') + '+' + cr.tea + ' 🍵';
+      html = '<p class="who">' + C.who + '</p><p style="font-style:italic">' + C.done + '</p>';
+      if (cr.first && ci + 1 < R.CHAPTERS.length) html += '<p class="why">🔓 ' + R.CHAPTERS[ci + 1].name + ' is open.</p>';
+      if (cr.first && ci + 1 === R.CHAPTERS.length) html += '<p class="why">🐢 The story is done. The daily race and wandering shells go on for ever.</p>';
       buttons.push({ text: 'Back to the valley', fn: closePlay });
     } else {
       var tea = 6 + 4 * stars;
@@ -686,7 +890,8 @@
     html += '<p style="text-align:center;font-style:italic">' + pickOne(STORY.SOLVED) + (p.hideTarget ? ' Every line made ' + R.magicSum(p) + '.' : '') + '</p>';
     if (buildableCount() > buildBefore || (buildableCount() && play.kind !== 'wander')) html += '<p class="why">🏮 Something in the village can be restored.</p>';
     save(); renderTop();
-    setTimeout(function () { modal(play && play.kind === 'daily' ? 'Today\'s shell is calm' : 'The shell is balanced', html, buttons); }, 900);
+    var title = play.kind === 'challenge' ? '⚔️ Challenge beaten!' : play.kind === 'race' ? (buttons.length === 1 ? '🏁 Race finished!' : 'Shell balanced') : 'The shell is balanced';
+    setTimeout(function () { modal(title, html, buttons); }, 900);
   }
 
   // ---------- welcome back ----------
@@ -707,7 +912,7 @@
     var away = now() - (state.lastSeen || now());
     if (away > 20 * 60000 && state.basket >= 1) {
       var lines = '<p>You were away for ' + duration(away) + '. The tea pickers filled the basket with <b>' + fmt(state.basket) + '</b> tea.</p>';
-      if (!state.daily[todayKey()]) lines += '<p>🌅 Today\'s shell is waiting' + (R.liveStreak(state, todayKey()) ? ', and your 🔥 ' + state.streak + '-day streak with it.' : '.') + '</p>';
+      if (!state.daily[todayKey()]) lines += '<p>🏁 Today\'s race is waiting' + (R.liveStreak(state, todayKey()) ? ', and your 🔥 ' + state.streak + '-day streak with it.' : '.') + '</p>';
       if (R.turtleReady(state, now())) lines += '<p>✦ The turtle has a gift for you. Tap it in the river.</p>';
       modal('Welcome back', lines, [{ text: 'Collect the tea', fn: collectBasket }]);
     }
@@ -722,6 +927,7 @@
     A.update(scene.flood > 0.3 ? (scene.flood - 0.3) / 0.7 : 0);
     if (now() - lastUi > 1000) {
       lastUi = now();
+      if (play && !play.done) renderClock();
       R.tick(state, now());
       if (!play) renderTop();
     }
@@ -758,7 +964,10 @@
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', function () { if (drag && drag.ghost) drag.ghost.remove(); drag = null; });
     window.addEventListener('resize', function () { scene.resize(); if (play) renderBoard(); });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) save(); else { R.tick(state, now()); renderAll(); } });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { if (timed()) { flushClock(); play.t0 = null; if (play.kind === 'race') state.race[play.key].cur = play.ms; } save(); }
+      else { if (timed() && !play.done) play.t0 = now(); R.tick(state, now()); renderAll(); }
+    });
     window.addEventListener('pagehide', save);
     document.addEventListener('keydown', function (e) {
       if (!play) return;
@@ -766,8 +975,10 @@
       if ((e.ctrlKey || e.metaKey) && e.key === 'z') $('btn-undo').click();
     });
 
+    var shared = BOARD.mergeFromHash(location.hash);
     renderAll();
     welcome();
+    if (shared && state.seenIntro) { history.replaceState(null, '', location.pathname + location.search); setTab('daily'); showDayBoard(shared); }
     requestAnimationFrame(frame);
 
     // test hook: ?play=<level id> opens a level directly

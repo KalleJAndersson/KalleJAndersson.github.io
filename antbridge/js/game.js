@@ -7,6 +7,9 @@
   var stage = document.getElementById('stage'), canvas = document.getElementById('view'), ctx = canvas.getContext('2d');
   var scale = 1, pxr = 1;
   function $(id) { return document.getElementById(id); }
+  // touch: bigger grab radius and a magnifier, since a finger covers the beam end
+  var touchMode = false;
+  function grabRadius() { return touchMode ? 30 : 14; }
   function show(el, on) { el.classList.toggle('hidden', !on); }
 
   function resize() {
@@ -467,6 +470,32 @@
     ctx.drawImage(background(S.level), 0, 0, W, H);
     if (S.mode === 'build') drawBuild(ctx); else if (S.sim) drawSim(ctx);
     ctx.restore();
+    if (S.mode === 'build' && S.drag && S.drag.touch && S.drag.check) drawLoupe();
+  }
+
+  /* A round magnifier in the top corner away from the finger, showing the beam's end. */
+  var loupe = document.createElement('canvas');
+  function drawLoupe() {
+    var d = S.drag, ex = d.check.b.x, ey = d.check.b.y;
+    var R = 78, zoom = 2.2, half = R / zoom;
+    var left = (d.fx != null ? d.fx : ex) > W / 2;
+    var cx = left ? R + 14 : W - R - 14, cy = R + 64;
+    var sz = Math.round(R * 2 * pxr);
+    if (loupe.width !== sz) { loupe.width = sz; loupe.height = sz; }
+    var lc = loupe.getContext('2d');
+    lc.setTransform(1, 0, 0, 1, 0, 0);
+    lc.clearRect(0, 0, sz, sz);
+    lc.drawImage(canvas, (ex - half) * pxr, (ey - half) * pxr, half * 2 * pxr, half * 2 * pxr, 0, 0, sz, sz);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.closePath();
+    ctx.fillStyle = '#e9dcc0'; ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.drawImage(loupe, cx - R, cy - R, R * 2, R * 2);
+    ctx.restore();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#6d5434'; ctx.stroke();
+    ctx.strokeStyle = d.check.ok ? 'rgba(40,110,40,.9)' : 'rgba(200,40,30,.9)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - 12, cy); ctx.lineTo(cx + 12, cy); ctx.moveTo(cx, cy - 12); ctx.lineTo(cx, cy + 12); ctx.stroke();
+    ctx.restore();
   }
 
   /* ---------- input ---------- */
@@ -486,12 +515,12 @@
     return { x: ax, y: ay };
   }
   function nearestNode(px, py) {
-    var best = -1, bd = 14;
+    var best = -1, bd = grabRadius();
     S.build.nodes.forEach(function (n, i) { var d = Math.hypot(n.x - px, n.y - py); if (d < bd) { bd = d; best = i; } });
     return best;
   }
   function eraseAt(p) {
-    var hi = TT.beamAt(S.build, p.rx, p.ry, 10);
+    var hi = TT.beamAt(S.build, p.rx, p.ry, touchMode ? 22 : 10);
     if (hi < 0) return false;
     pushUndo(); TT.removeBeam(S.build, hi); storeBuild(); SND.erase(); refreshHud();
     return true;
@@ -499,15 +528,20 @@
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   canvas.addEventListener('pointerdown', function (e) {
     SND.unlock();
+    touchMode = e.pointerType === 'touch' || e.pointerType === 'pen';
     if (S.mode !== 'build') return;
     show($('intro'), false);
     var p = worldPos(e);
     if (e.button === 2 || S.erase) { eraseAt(p); return; }
     var ni = nearestNode(p.rx, p.ry);
-    if (ni < 0) { tip('Start a beam on a red pin or a joint.'); SND.bad(); return; }
+    if (ni < 0) {
+      // a tap on a beam (finger, no erase mode) offers to remove it
+      if (touchMode && TT.beamAt(S.build, p.rx, p.ry, 22) >= 0) { tip('To remove a beam, tap ✖ Erase, then the beam.'); return; }
+      tip('Start a beam on a red pin or a joint.'); SND.bad(); return;
+    }
     var n = S.build.nodes[ni];
-    canvas.setPointerCapture(e.pointerId);
-    S.drag = { ax: n.x, ay: n.y };
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
+    S.drag = { ax: n.x, ay: n.y, touch: touchMode };
     updateDrag(p);
   });
   function updateDrag(p) {
@@ -515,7 +549,8 @@
     d.check = TT.checkBeam(S.build, S.level, d.ax, d.ay, t.x, t.y, S.mat);
   }
   canvas.addEventListener('pointermove', function (e) {
-    var p = worldPos(e); S.hover = p;
+    var p = worldPos(e); S.hover = e.pointerType === 'touch' ? null : p;
+    if (S.drag) S.drag.fx = p.rx;
     if (S.drag) updateDrag(p);
     if (S.mode === 'build' && e.buttons === 2) eraseAt(p);
   });
@@ -554,7 +589,7 @@
   $('playBtn').addEventListener('click', function () { SND.unlock(); openLevels(); });
   $('backTitle').addEventListener('click', function () { S.level = null; setScreen('title'); });
   $('menuBtn').addEventListener('click', function () { S.sim = null; openLevels(); });
-  $('eraseBtn').addEventListener('click', function () { S.erase = !S.erase; refreshHud(); if (S.erase) tip('Click a beam to remove it. Right-click works too.'); });
+  $('eraseBtn').addEventListener('click', function () { S.erase = !S.erase; refreshHud(); if (S.erase) tip(window.PHONE && PHONE.is ? 'Tap a beam to remove it.' : 'Click a beam to remove it. Right-click works too.'); });
   $('undoBtn').addEventListener('click', undo);
   $('clearBtn').addEventListener('click', function () { if (!S.build.beams.length) return; pushUndo(); S.build = TT.newBuild(S.level); storeBuild(); SND.erase(); refreshHud(); tip('Cleared. Undo brings it back.'); });
   $('goBtn').addEventListener('click', startRun);

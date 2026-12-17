@@ -41,3 +41,11 @@ for each job are saved in `localStorage`.
 - `tests/rules.test.js`: `node antbridge/tests/rules.test.js` (no dependencies). Checks that every job is
   solvable within par, that naive bridges collapse, the placement rules, saving, and that the simulation is
   deterministic.
+
+## On a phone
+
+Hold the phone sideways (a card asks you to turn it, with a fullscreen button on Android).
+`js/phone.js` marks touch phones, and the phone CSS makes the bars, buttons and cards
+bigger. With a finger the grab radius for pins and joints is twice as big, a tap on a beam
+in Erase mode has more slack, and while you drag a beam a round magnifier in the top
+corner (away from your finger) shows exactly where its end will land.

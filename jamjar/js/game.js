@@ -21,6 +21,18 @@
   var shelf = [];            // colours of jars made this run
   var best = 0;
   try { best = +localStorage.getItem('jj.best') || 0; } catch (e) { /* ignore */ }
+  var mapSave = { stars: {} };   // best stars per map level
+  try { mapSave = JSON.parse(localStorage.getItem('jj.map')) || mapSave; } catch (e) { /* ignore */ }
+  function saveMap() { try { localStorage.setItem('jj.map', JSON.stringify(mapSave)); } catch (e) { /* ignore */ } }
+  function mapUnlocked() { var n = 1; while (n < JJ.MAP.length && mapSave.stars[n]) n++; return n; }
+
+  var FRUIT_ICON = { berry: '🫐', cherry: '🍒', apricot: '🍑', rhubarb: '🌱', plum: '🟣', pear: '🍐', fig: '🟤', strawberry: '🍓' };
+  function fruitLabel(t) { return FRUIT_ICON[t] + ' ' + JJ.FRUITS[t].name; }
+  var SIDE_TEXT = {
+    order: { ic: '👵', name: 'Grandma\'s order', text: 'Grandma wants some of one fruit in this jar. Fill the order and the goal line, or the jam does not count.' },
+    bee: { ic: '🐝', name: 'Bees', text: 'A bee lands on the jar and blocks two columns. Feed it the fruit it asks for (drop it anywhere) and it buzzes off, with 5 seconds back on the lid.' },
+    snail: { ic: '🐌', name: 'Snails', text: 'A snail naps at the bottom. Fill the rest of its row and it crawls away, leaving a gap to fill. Do not cover it, or the gap turns into a bubble.' }
+  };
 
   // ------------------------------------------------------------ layout
 
@@ -288,6 +300,10 @@
     for (y = 0; y < jar.h; y++) for (x = 0; x < jar.w; x++) {
       var cell = jar.grid[y][x];
       if (!cell || cell === -1) continue;
+      if (cell.snail) {
+        drawSnail(L.jx + x * c, L.jy + y * c, c, now);
+        continue;
+      }
       if (cell.pod) {
         ctx.fillStyle = '#4a2a14';
         ctx.beginPath(); ctx.ellipse(L.jx + x * c + c / 2, L.jy + y * c + c * 0.7, c * 0.4, c * 0.12, 0.2, 0, 6.3); ctx.fill();
@@ -335,6 +351,49 @@
     ctx.fillStyle = 'rgba(170,215,228,0.95)';
     rrOn(ctx, L.jx - gw * 1.3, L.jy - gw * 1.1, L.jw + gw * 2.6, gw * 1.3, gw * 0.5); ctx.fill();
     ctx.restore();
+  }
+
+  function drawSnail(x, y, c, now) {
+    var wig = Math.sin(now / 400) * c * 0.03;
+    ctx.fillStyle = '#c8b28a';
+    ctx.beginPath(); ctx.ellipse(x + c * 0.5 + wig, y + c * 0.82, c * 0.42, c * 0.13, 0, 0, 6.3); ctx.fill();
+    ctx.fillStyle = '#b07040';
+    ctx.beginPath(); ctx.arc(x + c * 0.45, y + c * 0.55, c * 0.3, 0, 6.3); ctx.fill();
+    ctx.strokeStyle = '#f2c48a'; ctx.lineWidth = Math.max(1.5, c * 0.06);
+    ctx.beginPath();
+    for (var a = 0; a < 12; a += 0.3) { var rr2 = c * 0.025 * a; ctx.lineTo(x + c * 0.45 + Math.cos(a) * rr2, y + c * 0.55 + Math.sin(a) * rr2); }
+    ctx.stroke();
+    ctx.strokeStyle = '#8a7350'; ctx.lineWidth = Math.max(1, c * 0.04);
+    ctx.beginPath(); ctx.moveTo(x + c * 0.82, y + c * 0.75); ctx.lineTo(x + c * 0.9 + wig, y + c * 0.45); ctx.stroke();
+    ctx.fillStyle = '#4a3020'; ctx.beginPath(); ctx.arc(x + c * 0.9 + wig, y + c * 0.44, c * 0.05, 0, 6.3); ctx.fill();
+  }
+
+  function drawBee(now) {
+    if (!S.bee) return;
+    var c = L.cell, cols = S.bee.cols;
+    var cx = L.jx + (cols[0] + 1) * c, cy = L.jy - c * 0.55 + Math.sin(now / 180) * c * 0.08;
+    // the blocked mouth
+    ctx.fillStyle = 'rgba(240,190,40,0.18)';
+    ctx.fillRect(L.jx + cols[0] * c, L.jy - c * 1.2, c * 2, c * 1.2);
+    // wings
+    var flap = Math.abs(Math.sin(now / 40));
+    ctx.fillStyle = 'rgba(230,245,255,0.85)'; ctx.strokeStyle = 'rgba(120,160,190,0.8)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(cx - c * 0.15, cy - c * 0.3, c * 0.22, c * 0.32 * (0.6 + flap * 0.4), -0.4, 0, 6.3); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx + c * 0.15, cy - c * 0.3, c * 0.22, c * 0.32 * (0.6 + flap * 0.4), 0.4, 0, 6.3); ctx.fill(); ctx.stroke();
+    // body with stripes
+    ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, c * 0.5, c * 0.32, 0, 0, 6.3); ctx.clip();
+    ctx.fillStyle = '#f5c518'; ctx.fillRect(cx - c * 0.5, cy - c * 0.4, c, c * 0.8);
+    ctx.fillStyle = '#2b2118';
+    for (var i = -1; i <= 1; i++) ctx.fillRect(cx + i * c * 0.26 - c * 0.06, cy - c * 0.4, c * 0.12, c * 0.8);
+    ctx.restore();
+    ctx.fillStyle = '#2b2118'; ctx.beginPath(); ctx.arc(cx + c * 0.48, cy, c * 0.16, 0, 6.3); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx + c * 0.52, cy - c * 0.04, c * 0.05, 0, 6.3); ctx.fill();
+    // speech bubble with the fruit it wants
+    var bx = cx + c * 0.95, by = cy - c * 0.65, bw = c * 0.95;
+    ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#e0a800'; ctx.lineWidth = 2;
+    rrOn(ctx, bx - bw / 2, by - bw / 2, bw, bw, bw * 0.3); ctx.fill(); ctx.stroke();
+    var mini = JJ.cellsOf({ type: S.bee.wants, rot: 0 }), sz = JJ.sizeOf(mini), mc = bw * 0.7 / Math.max(sz.w, sz.h);
+    drawFruit(S.bee.wants, mini, bx - sz.w * mc / 2, by - sz.h * mc / 2, mc, null);
   }
 
   function goalRowFor(jar) {
@@ -483,7 +542,7 @@
     ctx.strokeStyle = '#d9895b'; ctx.lineWidth = 3; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#4a2a1c'; ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(r.passed ? jamName(S.jar) : 'Too runny…', 0, -h / 2 + 22);
+    ctx.fillText(r.passed ? jamName(S.jar) : r.orderMissed ? 'Grandma\'s order is missing' : 'Too runny…', 0, -h / 2 + 22);
     ctx.font = 'bold 28px sans-serif';
     for (var i = 0; i < 3; i++) {
       ctx.fillStyle = i < r.stars && sealAnim.t > 1.4 + i * 0.25 ? '#f0a800' : '#e6d6c4';
@@ -512,6 +571,10 @@
     if (S && S.jar && L) {
       if (mode === 'play') {
         if (JJ.tick(S, dt)) startSeal('time');
+        while (S.events && S.events.length) {
+          var ev = S.events.shift();
+          if (ev.bee) { toast('🐝 A bee! Feed it ' + fruitLabel(ev.bee.wants) + ' to shoo it', 3000); if (SFX.buzz) SFX.buzz(); else SFX.pick(); }
+        }
         var sec = Math.ceil(S.timeLeft);
         if (S.timeLeft < 10 && sec !== lastTick) { lastTick = sec; SFX.tick(); }
       }
@@ -532,6 +595,7 @@
       drawJar(now);
       drawFalling(dt);
       drawLid(now);
+      drawBee(now);
       drawTray(now);
       drawDrag();
       drawParticles(dt);
@@ -550,11 +614,21 @@
   function updateHud() {
     var t = Math.ceil(S.timeLeft);
     var fill = S.jar.filled / S.jar.capacity;
-    var key = [S.jarNo, S.hearts, S.coins, t, S.jar.filled, S.tools.masher, S.tools.spoon, S.tools.fresh, S.history.length, armed, mode].join('|');
+    var key = [S.jarNo, S.hearts, S.coins, t, S.jar.filled, S.tools.masher, S.tools.spoon, S.tools.fresh, S.history.length, armed, mode,
+      S.bee ? S.bee.wants : '', S.order ? S.order.got : '', JJ.snailsLeft(S.jar)].join('|');
     if (key === hudCache) return;
     hudCache = key;
-    $('hJar').textContent = (S.jarNo > JJ.FAIR_JARS ? 'Endless jar ' : 'Jar ') + S.jarNo + (S.jarNo <= JJ.FAIR_JARS ? ' / ' + JJ.FAIR_JARS : '') + ' · ' + S.jar.name;
+    $('hJar').textContent = S.mapLevel ? 'Level ' + S.mapLevel + ' · ' + S.jar.name
+      : (S.jarNo > JJ.FAIR_JARS ? 'Endless jar ' : 'Jar ') + S.jarNo + (S.jarNo <= JJ.FAIR_JARS ? ' / ' + JJ.FAIR_JARS : '') + ' · ' + S.jar.name;
     $('hHearts').textContent = '♥'.repeat(Math.max(0, S.hearts));
+    $('hHearts').classList.toggle('hidden', !!S.mapLevel);
+    $('hCoins').classList.toggle('hidden', !!S.mapLevel);
+    var tasks = [];
+    if (S.order) tasks.push('<span class="task' + (S.order.got >= S.order.n ? ' done' : '') + '">👵 ' + FRUIT_ICON[S.order.type] + ' ' + Math.min(S.order.got, S.order.n) + '/' + S.order.n + '</span>');
+    if (S.bee) tasks.push('<span class="task bee">🐝 wants ' + fruitLabel(S.bee.wants) + '</span>');
+    var sn = JJ.snailsLeft(S.jar);
+    if (sn) tasks.push('<span class="task">🐌 ' + sn + ' napping</span>');
+    $('tasks').innerHTML = tasks.join('');
     $('hCoins').textContent = S.coins;
     $('lidFill').style.width = (S.timeLeft / S.timeMax * 100) + '%';
     $('lidFill').classList.toggle('late', S.timeLeft < 10);
@@ -631,6 +705,10 @@
     if (!res.ok) return;
     falling.push({ id: res.piece.id, type: res.piece.type, cells: res.cells.map(function (q) { return [q[0] - t.col, q[1] - res.row]; }),
       x: L.jx + t.col * L.cell, y: Math.min(t.top, L.jy + res.row * L.cell), ty: L.jy + res.row * L.cell, v: 0 });
+    if (res.beeFed) { toast('🐝 Yum! The bee buzzes off · +' + JJ.BEE_BONUS + 's', 2200); SFX.coin(); }
+    else if (res.snailsFreed && res.snailsFreed.length) { toast('🐌 The snail wakes up and crawls away', 2200); SFX.spoon(); }
+    else if (res.order && S.order.got === S.order.n) { toast('👵 Grandma\'s order is in the jar!', 2000); SFX.coin(); }
+    hudCache = '';
     if (res.full) { setTimeout(function () { startSeal('full'); }, 350); }
     else if (res.stuck) { setTimeout(function () { if (mode === 'play' && !JJ.canPlaceAny(S)) startSeal('stuck'); }, 450); }
   }
@@ -691,6 +769,7 @@
   }
 
   function showShop() {
+    if (S.mapLevel) { showLevelDone(); return; }
     var r = S.lastResult, name = r.passed ? jamName(S.jar) : 'Runny jam';
     saveBest();
     if (S.phase === 'over') { showOver(name); return; }
@@ -768,15 +847,126 @@
     sealAnim = null; falling = []; wobble = {}; drag = null; armed = null;
     lastTick = 0;
     layout(); bg = null; hudCache = '';
-    if (S.jarNo === 1) toast('Drag fruit into the jar · tap to turn it', 3200);
+    if (S.mapLevel) toast('Level ' + S.mapLevel + ': fill it to ' + Math.round(S.jar.goal * 100) + '%', 2200);
+    else if (S.jarNo === 1) toast('Drag fruit into the jar · tap to turn it', 3200);
     else if (S.jar.goal) toast(S.jar.name + ': fill it to ' + Math.round(S.jar.goal * 100) + '%', 2200);
   }
+
+  // ------------------------------------------------------------ level map
+
+  function sidesOf(lv) {
+    var out = [];
+    if (lv.order) out.push('order');
+    if (lv.bees) out.push('bee');
+    if (lv.snails) out.push('snail');
+    return out;
+  }
+
+  function showMap() {
+    mode = 'map';
+    ['title', 'over', 'shop', 'lvl'].forEach(function (id) { $(id).classList.add('hidden'); });
+    $('hud').classList.add('hidden'); $('tools').classList.add('hidden');
+    $('map').classList.remove('hidden');
+    var path = $('path'); path.innerHTML = '';
+    var W = path.clientWidth || 360, gap = 96, n = JJ.MAP.length, H = n * gap + 120;
+    var open = mapUnlocked(), total = 0;
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var y = H - 70 - i * gap, x = W / 2 + Math.sin(i * 0.9) * W * 0.3;
+      pts.push([x, y]);
+    }
+    var svg = '<svg id="pathSvg" width="' + W + '" height="' + H + '"><path d="M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L') +
+      '" fill="none" stroke="#fff6dc" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 22"/></svg>';
+    path.innerHTML = '<div style="position:relative;height:' + H + 'px">' + svg + '</div>';
+    var inner = path.firstChild;
+    JJ.MAP.forEach(function (lv, i) {
+      var k = i + 1, st = mapSave.stars[k] || 0;
+      total += st;
+      var b = document.createElement('button');
+      b.className = 'node' + (st ? ' done' : '') + (k > open ? ' locked' : '') + (k === open && !st ? ' current' : '');
+      b.style.left = pts[i][0] + 'px'; b.style.top = pts[i][1] + 'px';
+      var sides = sidesOf(lv).map(function (sd) { return SIDE_TEXT[sd].ic; }).join('');
+      b.innerHTML = (k > open ? '🔒' : k) + (sides && k <= open ? '<span class="ic">' + sides + '</span>' : '') +
+        (st ? '<span class="st">' + '★★★'.slice(0, st) + '<span class="off">' + '★★★'.slice(st) + '</span></span>' : '');
+      b.disabled = k > open;
+      b.addEventListener('click', function () { SFX.unlock(); SFX.pick(); showLevelIntro(k); });
+      inner.appendChild(b);
+    });
+    $('mapStars').textContent = '★ ' + total + ' / ' + n * 3;
+    var cur = pts[Math.min(open, n) - 1];
+    path.scrollTop = Math.max(0, cur[1] - path.clientHeight * 0.6);
+  }
+
+  function showLevelIntro(k) {
+    var lv = JJ.MAP[k - 1];
+    $('lvlTitle').textContent = 'Level ' + k + ' · ' + JJ.JARS[lv.jar].name;
+    var html = '<p>Fill it to <b>' + Math.round(lv.goal * 100) + '%</b> before the lid comes down.</p>';
+    if (lv.pods) html += '<div class="side"><span class="ic">🌿</span><div><b>Vanilla pods</b><br>' + lv.pods + ' at the bottom make the floor bumpy.</div></div>';
+    sidesOf(lv).forEach(function (sd) {
+      var t = SIDE_TEXT[sd], extra = '';
+      if (sd === 'order') extra = ' This time: <b>' + lv.order.n + ' × ' + fruitLabel(lv.order.type) + '</b>.';
+      if (sd === 'bee') extra = ' ' + lv.bees.length + ' bee' + (lv.bees.length > 1 ? 's' : '') + ' today.';
+      if (sd === 'snail') extra = ' ' + lv.snails + ' snail' + (lv.snails > 1 ? 's' : '') + ' today.';
+      html += '<div class="side' + (lv.intro === sd ? ' new' : '') + '"><span class="ic">' + t.ic + '</span><div><b>' + (lv.intro === sd ? 'New! ' : '') + t.name + '</b><br>' + t.text + extra + '</div></div>';
+    });
+    var st = mapSave.stars[k] || 0;
+    if (st) html += '<p class="small">Your best: ' + '★★★'.slice(0, st) + '</p>';
+    $('lvlBody').innerHTML = html;
+    lvlButtons([['Back', showMap], ['Play', function () { startLevel(k); }, true]]);
+    $('lvl').classList.remove('hidden');
+  }
+
+  function lvlButtons(list) {
+    var row = $('lvlBtns'); row.innerHTML = '';
+    list.forEach(function (b) {
+      var e = document.createElement('button');
+      e.textContent = b[0]; if (b[2]) e.className = 'big';
+      e.addEventListener('click', function () { SFX.unlock(); b[1](); });
+      row.appendChild(e);
+    });
+  }
+
+  function startLevel(k) {
+    S = JJ.newLevel(k, (Math.random() * 1e9) >>> 0);
+    shelf = [];
+    ['title', 'over', 'shop', 'map', 'lvl'].forEach(function (id) { $(id).classList.add('hidden'); });
+    $('hud').classList.remove('hidden');
+    $('tools').classList.remove('hidden');
+    resize();
+    beginJar();
+  }
+
+  function showLevelDone() {
+    mode = 'lvldone';
+    var r = S.lastResult, k = S.mapLevel;
+    var before = mapSave.stars[k] || 0;
+    if (r.stars > before) { mapSave.stars[k] = r.stars; saveMap(); }
+    var stars = '';
+    for (var i = 0; i < 3; i++) stars += i < r.stars ? '★' : '<span class="off">★</span>';
+    $('lvlTitle').textContent = r.passed ? 'Level ' + k + ' done!' : 'Not quite…';
+    var why = r.passed ? jamName(S.jar) + ', ' + Math.round(r.fill * 100) + '% full.'
+      : r.orderMissed ? 'Grandma wanted ' + r.order.n + ' × ' + fruitLabel(r.order.type) + ' and got ' + r.order.got + '.'
+      : 'Only ' + Math.round(r.fill * 100) + '% full, the line was ' + Math.round(r.goal * 100) + '%.';
+    var extra = [];
+    if (r.beesFed) extra.push('🐝 ' + r.beesFed + ' bee' + (r.beesFed > 1 ? 's' : '') + ' fed');
+    if (r.bubbles) extra.push(r.bubbles + ' air bubble' + (r.bubbles > 1 ? 's' : ''));
+    $('lvlBody').innerHTML = '<div class="lvl-stars">' + stars + '</div><p>' + why + '</p>' + (extra.length ? '<p class="small">' + extra.join(' · ') + '</p>' : '') +
+      (r.passed && k === JJ.MAP.length ? '<p><b>That was the last jar on the path. Blue ribbon!</b></p>' : '');
+    var btns = [['Map', showMap], ['Again', function () { startLevel(k); }, !r.passed]];
+    if (r.passed && k < JJ.MAP.length) btns.push(['Next', function () { showLevelIntro(k + 1); }, true]);
+    lvlButtons(btns);
+    $('lvl').classList.remove('hidden');
+    if (r.passed && k === JJ.MAP.length) SFX.fanfare();
+  }
+
+  $('mapBtn').addEventListener('click', function () { SFX.unlock(); showMap(); });
+  $('mapHome').addEventListener('click', function () { $('map').classList.add('hidden'); $('title').classList.remove('hidden'); mode = 'title'; });
 
   function startRun() {
     S = JJ.newRun((Math.random() * 1e9) >>> 0);
     shelf = [];
     JJ.startJar(S);
-    ['title', 'over', 'shop'].forEach(function (id) { $(id).classList.add('hidden'); });
+    ['title', 'over', 'shop', 'map', 'lvl'].forEach(function (id) { $(id).classList.add('hidden'); });
     $('hud').classList.remove('hidden');
     $('tools').classList.remove('hidden');
     resize();
@@ -791,5 +981,5 @@
   requestAnimationFrame(frame);
 
   // for screenshots and debugging
-  window.JJGame = { state: function () { return S; }, start: startRun, layout: function () { return L; } };
+  window.JJGame = { state: function () { return S; }, start: startRun, layout: function () { return L; }, level: startLevel, map: showMap };
 })();

@@ -23,6 +23,22 @@ synthesized.
   Lazy Lid, Blueberry Bush, Grandma's Recipe, Bigger Basket) and tools (Masher squashes a
   fruit into a single lump, Spoon lifts the last fruit out, Fresh Basket swaps the fruit).
 
+## Fruit path (level map)
+
+The main mode is a Candy-Crush-style path of 30 single jars, each with its own goal and
+1 to 3 stars, saved on the phone. New side puzzles arrive one at a time:
+
+- **Grandma's order** (from level 5): a number of one fruit must go in the jar, or it does
+  not count. The ordered fruit turns up more often until the order is filled.
+- **Bees** (from level 7): a bee lands on the jar's mouth and blocks two columns. Drop the
+  fruit it asks for anywhere and it buzzes off, giving 5 seconds back on the lid.
+- **Snails** (from level 10): a snail naps at the bottom. Fill the rest of its row and it
+  crawls away, leaving a cell to fill. Cover it first and that cell becomes a bubble.
+
+The old ten-jar run with the farm stall is still there as **County Fair (endless)**.
+`node jamjar/tools/map-sim.js 100` plays every map level with a bot that minds the side
+puzzles and prints the pass rate per level.
+
 ## Files
 
 - `js/rules.js` all rules, no DOM (global `JJ`, or `require` in Node)

@@ -19,6 +19,7 @@
       </div>
       <div id="lidBar"><div id="lidFill"></div><div id="lidText">Lid closes in 60s</div></div>
       <div id="goalLine"></div>
+      <div id="tasks"></div>
     </header>
 
     <canvas id="view"></canvas>
@@ -42,7 +43,9 @@
           <li>Gaps under fruit become air bubbles. A fuller jar makes sweeter jam.</li>
           <li>Fill each jar to the line before the lid closes. Ten jars win the County Fair.</li>
         </ul>
-        <button id="startBtn" class="big">Start cooking</button>
+        <button id="mapBtn" class="big">🍓 Fruit path</button>
+        <p class="small">30 jars in a row, with bees, snails and Grandma's orders.</p>
+        <button id="startBtn">🎪 County Fair (endless)</button>
         <p id="bestLine" class="small"></p>
       </div>
     </section>
@@ -60,6 +63,21 @@
           <button id="nextBtn" class="big">Next jar</button>
         </div>
         <p id="nextInfo" class="small"></p>
+      </div>
+    </section>
+
+    <!-- level map -->
+    <section id="map" class="screen hidden">
+      <div class="map-top"><button id="mapHome" class="icon">‹</button><b>Fruit path</b><span id="mapStars"></span></div>
+      <div id="path"></div>
+    </section>
+
+    <!-- level card: before and after a map jar -->
+    <section id="lvl" class="screen hidden">
+      <div class="card big">
+        <h2 id="lvlTitle"></h2>
+        <div id="lvlBody"></div>
+        <div class="btnrow" id="lvlBtns"></div>
       </div>
     </section>
 
