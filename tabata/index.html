@@ -173,6 +173,34 @@
   #run .phase, #run .time, #run .next, #run .remain, #run .pill, #run .donebox p {
     text-shadow: 0 2px 12px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.35);
   }
+  /* Cheers ("hejarop") popping up on screen */
+  .cheer {
+    position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 96px); z-index: 2;
+    width: 92%; text-align: center; pointer-events: none;
+    font-size: clamp(1.4rem, 6.4vw, 2.6rem); font-weight: 900; line-height: 1.15; color: #fff;
+    text-shadow: 0 2px 14px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.4);
+    opacity: 0; transform: translate(-50%, 0);
+  }
+  #run.work .cheer { color: #F9B800; }
+  .cheer.show { animation: cheerpop 3.2s ease-out forwards; }
+  @keyframes cheerpop {
+    0%   { opacity: 0; transform: translate(-50%, 12px) scale(.6); }
+    10%  { opacity: 1; transform: translate(-50%, 0) scale(1.12); }
+    18%  { transform: translate(-50%, 0) scale(1); }
+    80%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -16px) scale(1); }
+  }
+  .namefield {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 10px;
+    background: #1f2024; border-radius: 14px; padding: 8px 8px 8px 14px; font-size: .95rem;
+  }
+  .namefield input {
+    flex: 1; min-width: 0; height: 36px; border: 0; border-radius: 10px; padding: 0 12px;
+    background: #2a2b30; color: #fff; font: inherit; font-weight: 700; -webkit-user-select: text; user-select: text;
+  }
+  .namefield input:focus { outline: 2px solid #22c55e; }
+  .namefield.off { opacity: .45; }
+
   /* Gold details while working */
   #run.work .phase { color: var(--accent); }
   #run.work .bar i { background: var(--accent); }
@@ -227,6 +255,7 @@
     .bar { height: 8px; }
     .main { flex-direction: row; align-items: stretch; gap: 16px; }
     #run::before { background-size: auto 80vh; }
+    .cheer { top: calc(env(safe-area-inset-top) + 10px); width: 56%; font-size: 6vh; }
     .phase { font-size: 10vh; }
     .time { font-size: min(58vh, 30vw); line-height: .92; }
     .time.long { font-size: min(42vh, 19vw); }
@@ -313,6 +342,7 @@
 
 <!-- ============ RUN ============ -->
 <section id="run" class="hidden">
+  <div class="cheer" id="cheer" aria-live="polite"></div>
   <div class="topline">
     <span class="pill" id="setInfo">Set 1/1</span>
     <span class="pill" id="roundInfo">Rond 1/8</span>
@@ -383,7 +413,8 @@
     { k: 'beep',    label: '🔔 Pip' },
     { k: 'voice',   label: '🗣️ Röst' },
     { k: 'vibrate', label: '📳 Vibration' },
-    { k: 'awake',   label: '🔆 Håll skärmen vaken' }
+    { k: 'awake',   label: '🔆 Håll skärmen vaken' },
+    { k: 'cheer',   label: '📣 Hejarop' }
   ];
 
   function load(key, def) {
@@ -393,7 +424,7 @@
   function store(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
 
   var cfg = load('tabata-cfg', PRESETS[0].c);
-  var opt = load('tabata-opt', { beep: true, voice: true, vibrate: true, awake: true });
+  var opt = load('tabata-opt', { beep: true, voice: true, vibrate: true, awake: true, cheer: true, name: 'Johan' });
   var favs;
   try { favs = JSON.parse(localStorage.getItem('tabata-favs')) || []; } catch (e) { favs = []; }
 
@@ -573,9 +604,66 @@
         if (t.k === 'awake') { if (opt.awake) keepAwake(); else releaseAwake(); }
         if (t.k === 'beep' && opt.beep) { unlockAudio(); beep(880, .12); }
         if (t.k === 'voice' && opt.voice) say('Röst på');
+        if (t.k === 'cheer' && opt.cheer) { unlockAudio(); cheerSound(false); say(pickCheer('work')); }
       };
       box.appendChild(b);
     });
+    var nf = document.createElement('label');
+    nf.className = 'namefield' + (opt.cheer ? '' : ' off');
+    nf.innerHTML = '<span>📣 Heja på</span><input id="cheerName" maxlength="20" autocomplete="off" placeholder="Namn">';
+    var inp = nf.querySelector('input');
+    inp.value = opt.name || '';
+    inp.addEventListener('input', function () { opt.name = inp.value.trim(); store('tabata-opt', opt); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') inp.blur(); });
+    box.appendChild(nf);
+  }
+
+  /* ---------------- Cheers (hejarop) ---------------- */
+  var CHEERS = {
+    work: [
+      'Kom igen {n}!', 'Forza {n}!', 'Daje {n}!', 'Andiamo {n}, andiamo!', 'Du äger det här, {n}!',
+      'Grinta, {n}! Ge inte upp!', 'Tryck på {n}, du är en maskin!', 'Starkt {n}! Håll tempot!',
+      'Bravo {n}! Fortsätt så!', 'Hela Olimpico hejar på dig, {n}!', 'Det är nu det avgörs, {n}!',
+      'Snyggt {n}, en rep till!', 'Smärta är tillfällig, {n}. Ära är för evigt!', '{n}, du är ostoppbar!',
+      'Vamos {n}!', 'Mamma mia {n}, vilken kraft!', 'Forza Roma, forza {n}!', 'Inga genvägar {n}, kör!',
+      'Det här är ditt pass, {n}!', 'Du är starkare än du tror, {n}!'
+    ],
+    last: [
+      'Sista ronden {n}, töm tanken!', 'Nu ger du allt, {n}!', 'Sista ryck {n}, daje!', 'Nästan i mål {n}, forza!'
+    ],
+    rest: [
+      'Andas {n}, bra jobbat!', 'Snyggt där, {n}!', 'Vila upp dig {n}, snart kör vi igen.',
+      'Bra kämpat {n}!', 'Perfetto, {n}!', 'Ta ett djupt andetag, {n}.', 'Grymt {n}, ladda om!'
+    ],
+    finish: [
+      'Klart! Grande {n}, du är en legend!', 'Klart! Bravissimo {n}!', 'Klart! Campione {n}, bra jobbat!',
+      'Klart! Hela stadion står upp för dig, {n}!'
+    ]
+  };
+  var cheerBags = {};
+  function pickCheer(kind) {
+    var bag = cheerBags[kind];
+    if (!bag || !bag.length) {
+      bag = cheerBags[kind] = CHEERS[kind].slice();
+      for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+    }
+    var name = (opt.name || '').trim() || 'kämpe';
+    return bag.pop().replace(/\{n\}/g, name);
+  }
+  var cheerTimer = 0;
+  function showCheer(text) {
+    var el = $('cheer');
+    el.textContent = text;
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    clearTimeout(cheerTimer);
+    cheerTimer = setTimeout(function () { el.classList.remove('show'); }, 3300);
+  }
+  function cheer(kind) {
+    if (!opt.cheer) return;
+    var text = pickCheer(kind);
+    showCheer(text);
+    say(text);
+    cheerSound(kind === 'finish', kind === 'rest');
   }
 
   function changed() {
@@ -619,6 +707,90 @@
     o.connect(g); g.connect(ac.destination);
     o.start(t); o.stop(t + dur + 0.02);
   }
+  /* Stadium sounds, synthesised: crowd roar, whistles, claps and an air horn */
+  var noiseBuf = null;
+  function noiseBuffer() {
+    if (!noiseBuf) {
+      noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return noiseBuf;
+  }
+  function env(g, t, vol, attack, dur, release) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + attack);
+    g.gain.setValueAtTime(vol, t + Math.max(attack, dur - release));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+  function crowd(dur, vol, delay) {
+    var t = ac.currentTime + (delay || 0);
+    var src = ac.createBufferSource(); src.buffer = noiseBuffer(); src.loop = true;
+    src.playbackRate.value = 0.9 + Math.random() * 0.2;
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 850; bp.Q.value = 0.55;
+    var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+    var g = ac.createGain(); env(g, t, vol, 0.45, dur, 0.9);
+    var trem = ac.createGain(); trem.gain.value = 1;
+    var lfo = ac.createOscillator(), lg = ac.createGain();
+    lfo.frequency.value = 5 + Math.random() * 3; lg.gain.value = 0.3;
+    lfo.connect(lg); lg.connect(trem.gain);
+    src.connect(bp); bp.connect(lp); lp.connect(trem); trem.connect(g); g.connect(ac.destination);
+    src.start(t); src.stop(t + dur + 0.1); lfo.start(t); lfo.stop(t + dur + 0.1);
+  }
+  function whistle(delay, vol) {
+    var t = ac.currentTime + delay;
+    var o = ac.createOscillator(), g = ac.createGain(), vib = ac.createOscillator(), vg = ac.createGain();
+    o.type = 'sine';
+    var f = 2300 + Math.random() * 500;
+    o.frequency.setValueAtTime(f * 0.8, t);
+    o.frequency.exponentialRampToValueAtTime(f, t + 0.12);
+    vib.frequency.value = 22; vg.gain.value = 60; vib.connect(vg); vg.connect(o.frequency);
+    env(g, t, vol, 0.03, 0.55, 0.15);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t); o.stop(t + 0.6); vib.start(t); vib.stop(t + 0.6);
+  }
+  function claps(delay, n, gap, vol) {
+    for (var k = 0; k < n; k++) {
+      for (var j = 0; j < 4; j++) { // several hands per clap
+        var t = ac.currentTime + delay + k * gap + Math.random() * 0.025;
+        var src = ac.createBufferSource(); src.buffer = noiseBuffer();
+        var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100 + Math.random() * 900; bp.Q.value = 1.2;
+        var g = ac.createGain(); env(g, t, vol, 0.004, 0.09, 0.07);
+        src.connect(bp); bp.connect(g); g.connect(ac.destination);
+        src.start(t, Math.random() * 1.5); src.stop(t + 0.12);
+      }
+    }
+  }
+  function airhorn(delay, dur, vol) {
+    var t = ac.currentTime + delay;
+    var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1900;
+    var g = ac.createGain(); env(g, t, vol, 0.04, dur, 0.12);
+    lp.connect(g); g.connect(ac.destination);
+    [349.2, 440, 523.3].forEach(function (f) {
+      var o = ac.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f * 1.03, t);
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.08);
+      o.connect(lp); o.start(t); o.stop(t + dur + 0.05);
+    });
+  }
+  function cheerSound(big, calm) {
+    if (!opt.cheer || !ac) return;
+    try {
+      if (big) {
+        crowd(4.5, 0.32, 0); airhorn(0, 0.45, 0.09); airhorn(0.6, 0.45, 0.09); airhorn(1.2, 1.1, 0.1);
+        whistle(0.4, 0.05); whistle(1.5, 0.04); claps(2.2, 6, 0.32, 0.22);
+      } else if (calm) {
+        claps(0, 5, 0.3, 0.14);
+      } else {
+        crowd(2.6, 0.16, 0);
+        var r = Math.random();
+        if (r < 0.35) whistle(0.25, 0.045);
+        else if (r < 0.7) claps(0.15, 3, 0.28, 0.16);
+        else airhorn(0.1, 0.35, 0.06);
+      }
+    } catch (e) {}
+  }
+
   var svVoice = null;
   function pickVoice() {
     if (!('speechSynthesis' in window)) return;
@@ -691,8 +863,8 @@
   var seq = [], idx = 0, endAt = 0, pausedLeft = 0, running = false, paused = false;
   var lastSec = -1, raf = 0, iv = 0, startedAt = 0, workCfg = null;
 
-  var NAMES = { prep: 'Gör dig redo', work: 'Kör!', rest: 'Vila', setrest: 'Setvila', cool: 'Nedvarvning' };
-  var SAY = { prep: 'Gör dig redo', work: 'Kör', rest: 'Vila', setrest: 'Vila', cool: 'Nedvarvning' };
+  var NAMES = { prep: 'Gör dig redo', work: 'Andiamo!', rest: 'Vila', setrest: 'Setvila', cool: 'Nedvarvning' };
+  var SAY = { prep: 'Gör dig redo', work: 'Andiamo', rest: 'Vila', setrest: 'Vila', cool: 'Nedvarvning' };
 
   function start() {
     unlockAudio(); keepAwake();
@@ -706,6 +878,34 @@
     enter(0, performance.now());
     loop();
     iv = setInterval(tick, 200);
+  }
+
+  // Cheer schedule: fire when the ms left in the phase drops to cheerAt (pause-safe)
+  var cheerAt = -1, cheerKind = 'work', cheerMiss = 0;
+  function planCheer(p, lastWork) {
+    cheerAt = -1;
+    if (!opt.cheer) return;
+    var span = p.d * 1000, lo = 5000, hi = span - 3000; // stay clear of the start call and the 3-2-1 beeps
+    if (hi < lo) return;
+    if (p.t === 'work') {
+      cheerKind = lastWork ? 'last' : 'work';
+      if (lastWork) { cheerAt = Math.min(hi, 10000); return; }          // push in the final seconds
+      if (cheerMiss < 2 && Math.random() < 0.4) { cheerMiss++; return; } // "every now and then"
+      cheerMiss = 0;
+      cheerAt = span * (0.4 + Math.random() * 0.25);
+    } else if ((p.t === 'rest' || p.t === 'setrest') && p.d >= 8 && Math.random() < 0.4) {
+      cheerKind = 'rest'; cheerAt = span * 0.6;
+    } else return;
+    cheerAt = Math.max(lo, Math.min(hi, cheerAt));
+  }
+  function nextCheer(left) {
+    // long work intervals (EMOM, AMRAP): another cheer every 20-35 s
+    var p = seq[idx];
+    cheerAt = -1;
+    if (p.t === 'work' && p.d >= 45) {
+      var next = left - (20000 + Math.random() * 15000);
+      if (next >= 5000) cheerAt = next;
+    }
   }
 
   function enter(i, at) {
@@ -727,10 +927,12 @@
     $('setInfo').textContent = 'Set ' + s + '/' + workCfg.sets;
     $('setInfo').classList.toggle('hidden', workCfg.sets < 2);
     $('time').classList.toggle('long', p.d >= 600);
+    planCheer(p, lastWork);
     // cues
     if (p.t === 'work') {
       beep(1320, .55, 0, 'square', .3);
-      say(lastWork ? 'Sista ronden. Kör' : 'Kör');
+      say(lastWork ? (opt.cheer && opt.name ? 'Sista ronden ' + opt.name + '! Andiamo!' : 'Sista ronden. Andiamo') : 'Andiamo');
+      if (lastWork && opt.cheer) { showCheer(pickCheer('last')); cheerSound(false); }
       buzz([300]);
     } else if (p.t === 'prep') {
       say('Gör dig redo');
@@ -766,7 +968,8 @@
     $('phaseBar').style.width = '100%'; $('totalBar').style.width = '100%';
     $('doneInfo').textContent = 'Total tid ' + fmt((Date.now() - startedAt) / 1000) + ' · ' + (workCfg.rounds * workCfg.sets) + ' intervall';
     beep(784, .18, 0, 'square', .3); beep(988, .18, .2, 'square', .3); beep(1319, .6, .4, 'square', .3);
-    say('Klart! Bra jobbat!');
+    if (opt.cheer) { var fin = pickCheer('finish'); showCheer(fin); say(fin); cheerSound(true); }
+    else say('Klart! Bra jobbat!');
     buzz([200, 100, 200, 100, 400]);
   }
 
@@ -785,6 +988,7 @@
     }
     var p = seq[idx];
     var left = paused ? pausedLeft : endAt - now;
+    if (!paused && cheerAt > 0 && left <= cheerAt) { var k = cheerKind; nextCheer(left); cheer(k); }
     var sec = Math.ceil(left / 1000 - 1e-6);
     if (sec !== lastSec) {
       lastSec = sec;
@@ -841,6 +1045,7 @@
     $('pauseBtn').textContent = '❚❚';
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     $('run').classList.add('hidden');
+    $('cheer').classList.remove('show'); cheerAt = -1;
     unpaintScreen();
     $('setup').classList.remove('hidden'); $('startbar').classList.remove('hidden');
     if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
@@ -870,6 +1075,7 @@
       return;
     }
     var inRun = !$('run').classList.contains('hidden');
+    if (e.target.tagName === 'INPUT') return;
     if (!inRun) { if (e.key === 'Enter') { e.preventDefault(); start(); } return; }
     if (e.key === ' ') { e.preventDefault(); if (running) togglePause(); else start(); }
     else if (e.key === 'ArrowRight') skip(1);
