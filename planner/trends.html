@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Game trends · Game Planner</title>
+  <link rel="stylesheet" href="css/planner.css">
+  <link rel="stylesheet" href="css/trends.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1><a class="home" href="./">Game Planner</a> · Trends</h1>
+    <nav class="topbar-actions" id="tabs" hidden>
+      <a class="btn" href="#market">Market</a>
+      <a class="btn" href="#personas">Personas</a>
+      <a class="btn" href="#fit">Game fit</a>
+      <a class="btn" href="#mechanics">Mechanics</a>
+      <a class="btn ghost" href="./">← Planner</a>
+    </nav>
+  </header>
+
+  <!-- Shown until the signed-in member's data has loaded. The analytics live in
+       the private repository, so guests never receive them. -->
+  <main class="trends" id="gate">
+    <section class="card gate-card">
+      <h2 id="gate-title">Loading…</h2>
+      <p id="gate-text" class="muted"></p>
+      <p><a class="btn primary" href="./" id="gate-link" hidden>Sign in on the planner</a></p>
+    </section>
+  </main>
+
+  <main class="trends" id="content" hidden>
+    <p class="muted" id="intro"></p>
+
+    <section id="market">
+      <h2>Market 2021–2026</h2>
+      <div class="tiles" id="tiles"></div>
+      <div class="charts" id="charts"></div>
+      <div class="trend-cards" id="trend-cards"></div>
+    </section>
+
+    <section id="personas">
+      <h2>Player personas</h2>
+      <p class="muted small">Personas are made-up but typical players, built from player-motivation research and the market trends above. The games under each one are our guesstimate of who each game will attract.</p>
+      <div class="personas" id="persona-list"></div>
+    </section>
+
+    <section id="fit">
+      <h2>Which games fit which persona</h2>
+      <p class="muted small">● strong fit (hand-picked) · ○ likely fit (from the game's categories, so new games show up here by themselves).</p>
+      <div class="table-wrap"><table class="fit" id="fit-table"></table></div>
+    </section>
+
+    <section id="mechanics">
+      <h2>Gamification and retention toolbox</h2>
+      <p class="muted small">Tools that great games use to bring players back. "In our games" lists where we already use them; empty means it's a gap worth trying.</p>
+      <div id="mech-list"></div>
+    </section>
+
+    <section id="sources">
+      <h2>Sources</h2>
+      <ul id="source-list" class="small"></ul>
+      <p class="muted small" id="updated"></p>
+    </section>
+  </main>
+
+  <script src="js/github.js"></script>
+  <script src="js/trends.js"></script>
+</body>
+</html>
