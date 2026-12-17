@@ -73,7 +73,8 @@
     "hedgelight",
     "many-tomorrows",
     "burrow",
-    "find-dermot-2"
+    "find-dermot-2",
+    "squeaky-peek-party"
   ],
   "games": [
     {
@@ -990,6 +991,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T19:00:00Z"
+    },
+    {
+      "id": "squeaky-peek-party",
+      "title": "Squeaky Peek Party",
+      "url": "https://kallejandersson.github.io/peekparty/",
+      "releaseDate": "2026-12-17",
+      "description": "Personal phone party game built on Squeaky Peek, for 2-8 friends on their own phones (one phone hosts and plays). Everyone adds 1-3 photos from their own photo library and writes a question about each, like where or when it was taken or what was going on, plus the answer. Turns go round: the others wipe a dirty window on their phone to peek at the photo and type an answer; the less they wiped before a right answer, the more points. The owner marks answers right, close or wrong. Optional tap answers for kids, a story line at the reveal, podium with Mind reader, Eagle eyes, Best storyteller and So close, share results. Photos go phone to phone over WebRTC, are never uploaded or saved.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Party",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T22:00:00Z"
     }
   ]
 }

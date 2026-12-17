@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#7cc6e8">
+  <title>Squeaky Peek Party</title>
+  <link rel="stylesheet" href="../squeakypeek/css/style.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="pparty">
+  <!-- ---------- start ---------- -->
+  <section id="home" class="pp">
+    <h1>Squeaky <em>Peek</em><br><span class="tag">Party 📸</span></h1>
+    <canvas id="homeArt" class="art"></canvas>
+    <div class="steps" data-qs-keep>
+      <div><b>📸</b><span>Pick a photo</span></div>
+      <div><b>❓</b><span>Ask about it</span></div>
+      <div><b>🧽</b><span>Friends wipe</span></div>
+      <div><b>🎉</b><span>…and guess!</span></div>
+    </div>
+    <button id="btnHost" class="big">🎉 Start a party</button>
+    <button id="btnJoin" class="big alt">📱 Join a party</button>
+    <p class="safe" data-qs-keep>🔒 Photos go straight from phone to phone. Nothing is uploaded or saved.</p>
+    <details class="howto"><summary>ℹ️ How to play</summary><p class="how">2 to 8 players, each on their own phone. Everyone picks a photo or three from their own phone and asks a question about it, like where or when it was taken, or what was going on. Then you take turns: the others wipe a dirty window on their phone to peek at your photo and answer your question. The less they wipe before a right answer, the more points. You say who got it right, or close. Add 2 wrong answers to make it tap-to-answer, great for kids.</p></details>
+    <a class="back" href="../squeakypeek/">← Squeaky Peek</a>
+  </section>
+
+  <!-- ---------- join ---------- -->
+  <section id="join" class="pp hidden">
+    <h2 id="joinTitle">📱 Join the party</h2>
+    <div id="codeRow">
+      <label class="lbl" for="inCode">Room code</label>
+      <input id="inCode" class="codein" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD">
+    </div>
+    <label class="lbl" for="inName">Your name</label>
+    <input id="inName" class="namein" maxlength="12" autocomplete="nickname" placeholder="Name">
+    <button id="btnGo" class="big">Let's go ▶</button>
+    <p id="joinErr" class="err"></p>
+    <a class="back" href="./">← Back</a>
+  </section>
+
+  <!-- ---------- prepare photos (lobby) ---------- -->
+  <section id="prep" class="pp hidden">
+    <div id="roomBox" class="box hidden">
+      <div class="roomrow">
+        <div>
+          <div class="lbl">Room code</div>
+          <div id="roomCode" class="code">····</div>
+          <div id="roomUrl" class="url"></div>
+        </div>
+        <div id="roomQr" class="qr"></div>
+      </div>
+      <div id="roomStatus" class="small">Opening the room…</div>
+    </div>
+    <div class="box">
+      <div class="lbl">Players</div>
+      <div id="prepPlayers" class="players"></div>
+    </div>
+    <div class="box">
+      <div class="lbl">Your photos <span id="myCount">0</span>/3</div>
+      <div id="myPhotos" class="myphotos"></div>
+      <button id="btnAddPhoto" class="big">📸 Add a photo</button>
+      <input id="filePick" type="file" accept="image/*" class="hidden">
+    </div>
+    <button id="btnStart" class="big hidden" disabled>▶ Start</button>
+    <p id="prepHint" class="small"></p>
+  </section>
+
+  <!-- ---------- photo editor ---------- -->
+  <section id="edit" class="pp hidden">
+    <div class="editTop">
+      <img id="editImg" alt="Your photo">
+      <button id="btnRepick" class="mini">🔄 Other photo</button>
+    </div>
+    <div class="lbl">Your question</div>
+    <div id="qChips" class="chips"></div>
+    <input id="inQ" class="textin" maxlength="70" placeholder="Or write your own question">
+    <div class="lbl">The answer</div>
+    <input id="inA" class="textin" maxlength="50" placeholder="e.g. Grandma's kitchen">
+    <details id="tapBox">
+      <summary>👆 Tap answers (easier for kids): add 2 wrong ones</summary>
+      <input id="inW1" class="textin" maxlength="50" placeholder="Wrong answer 1">
+      <input id="inW2" class="textin" maxlength="50" placeholder="Wrong answer 2">
+    </details>
+    <details id="storyBox">
+      <summary>💬 The story behind it (shown at the reveal)</summary>
+      <input id="inStory" class="textin" maxlength="90" placeholder="e.g. We got lost for 3 hours">
+    </details>
+    <p id="editErr" class="err"></p>
+    <div class="rowBtns">
+      <button id="btnEditCancel">Cancel</button>
+      <button id="btnEditSave" class="big">✔ Save</button>
+    </div>
+  </section>
+
+  <!-- ---------- message ---------- -->
+  <section id="msg" class="pp hidden">
+    <div id="msgIcon" class="icon">🎉</div>
+    <h2 id="msgTitle">You're in!</h2>
+    <p id="msgText"></p>
+  </section>
+
+  <!-- ---------- peek: wipe and answer ---------- -->
+  <section id="peek" class="col hidden">
+    <div class="phead"><span id="peekWho"></span><b id="peekQ"></b></div>
+    <div id="peekTimer" class="timer"><i></i><span></span></div>
+    <div id="glassWrap"><canvas id="glass"></canvas><div id="count3" class="count hidden">3</div><div id="loading" class="loading hidden">Loading photo…</div></div>
+    <div class="pfoot"><div id="sponges"></div><span id="dirtPct"></span></div>
+    <div id="ansText" class="ansrow">
+      <input id="inGuess" class="textin" maxlength="50" placeholder="Your answer" enterkeyhint="send">
+      <button id="btnSend">Send</button>
+    </div>
+    <div id="ansChoices" class="choices hidden"></div>
+    <p id="peekLocked" class="locked hidden"></p>
+  </section>
+
+  <!-- ---------- owner: watching friends ---------- -->
+  <section id="own" class="pp hidden">
+    <div class="phead"><span>📸 Your photo!</span><b id="ownQ"></b></div>
+    <img id="ownImg" class="photo" alt="Your photo">
+    <div id="ownA" class="answer"></div>
+    <div id="ownTimer" class="timer"><i></i><span></span></div>
+    <div id="ownList" class="plist"></div>
+  </section>
+
+  <!-- ---------- owner: judge typed answers ---------- -->
+  <section id="judge" class="pp hidden">
+    <h2>Who got it?</h2>
+    <div class="small">Your answer: <b id="judgeA"></b></div>
+    <div id="judgeList" class="judgelist"></div>
+    <button id="btnReveal" class="big">🎉 Reveal</button>
+  </section>
+
+  <!-- ---------- everyone else while the owner judges ---------- -->
+  <section id="wait" class="pp hidden">
+    <div class="icon">🤔</div>
+    <h2 id="waitTitle"></h2>
+    <div id="waitList" class="plist"></div>
+    <button id="btnSkipJudge" class="mini hidden">Skip: let the game judge</button>
+  </section>
+
+  <!-- ---------- reveal ---------- -->
+  <section id="reveal" class="pp hidden">
+    <div class="phead"><span id="revWho"></span><b id="revQ"></b></div>
+    <div class="photoWrap"><img id="revImg" class="photo pop" alt="The photo"></div>
+    <div id="revA" class="answer"></div>
+    <div id="revStory" class="story"></div>
+    <div id="revList" class="plist"></div>
+    <button id="btnNext" class="big hidden">Next photo ▶</button>
+    <p id="revWait" class="small"></p>
+  </section>
+
+  <!-- ---------- end ---------- -->
+  <section id="end" class="pp hidden">
+    <h1>🏆 Results</h1>
+    <div id="podium" class="podium"></div>
+    <div id="awards" class="awards"></div>
+    <div class="rowBtns">
+      <button id="btnShare">📤 Share</button>
+      <button id="btnAgain" class="big hidden">📸 New photos, play again</button>
+    </div>
+    <p id="endWait" class="small"></p>
+  </section>
+
+  <div id="ptoast" class="hidden"></div>
+
+  <script src="../squeakypeek/vendor/peerjs.min.js"></script>
+  <script src="../squeakypeek/vendor/qrcode.js"></script>
+  <script src="../squeakypeek/js/rules.js"></script>
+  <script src="../squeakypeek/js/draw.js"></script>
+  <script src="../squeakypeek/js/audio.js"></script>
+  <script src="../squeakypeek/js/glass.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/photo.js"></script>
+  <script src="js/party.js"></script>
+  <script src="../js/quickstart.js" defer></script>
+</body>
+</html>
