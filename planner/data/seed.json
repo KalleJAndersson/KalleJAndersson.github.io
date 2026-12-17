@@ -71,7 +71,8 @@
     "thimble-croft",
     "pebble-lane",
     "hedgelight",
-    "many-tomorrows"
+    "many-tomorrows",
+    "burrow"
   ],
   "games": [
     {
@@ -951,6 +952,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T11:30:00Z"
+    },
+    {
+      "id": "burrow",
+      "title": "Burrow",
+      "url": "https://kallejandersson.github.io/burrow/",
+      "releaseDate": "2026-12-17",
+      "description": "Phone-first bunker prepper story about people, not war. Make your character (face, skill, trait) and choose to bring your family or recruit strangers, then pick one of 5 places to dig. Prep for 12 weeks (dig and design your own bunker from 18 room types, shop, recruit, train, drill, scout while rumours hint at what is coming), survive 6 days of one of 8 natural disasters, then live 16 seasons together: give everyone a job, keep food, water, power and health up, and settle arguments, friendships and doubts in social moments every week, day and season. Unhappy people stop working and leave. When it is safe, go up top and rebuild the valley with the neighbours. About an hour a run, autosaves. Daily bunker, visit streak with grace day, 15 badges, share your story.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Simulation",
+        "Strategy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T12:45:00Z"
     }
   ]
 }
