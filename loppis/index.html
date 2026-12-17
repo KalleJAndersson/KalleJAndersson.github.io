@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#7a4b33">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Dagens ordpussel: sortera sexton loppisfynd i fyra lådor. Nytt varje dag, med svit att dela.">
+  <title>Loppislådan</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <button class="icon" id="btn-help" aria-label="Hur man spelar">?</button>
+      <div class="title"><h1>Loppislådan</h1><div class="sub" id="sub"></div></div>
+      <button class="icon" id="btn-stats" aria-label="Statistik">🔥<span id="streak">0</span></button>
+    </header>
+
+    <p class="lead" id="lead">Packa sexton fynd i fyra lådor. Varje låda har ett hemligt tema.</p>
+    <div id="crates"></div>
+    <div id="table" class="table"></div>
+
+    <div class="coins" id="coins"></div>
+    <div class="actions" id="actions">
+      <button class="btn ghost" id="btn-shuffle">Blanda</button>
+      <button class="btn ghost" id="btn-clear">Rensa</button>
+      <button class="btn main" id="btn-pack" disabled>Packa lådan</button>
+    </div>
+
+    <section class="result card hidden" id="result">
+      <h2 id="res-title"></h2>
+      <pre id="res-share"></pre>
+      <button class="btn main wide" id="btn-share">Dela resultatet</button>
+      <div class="statrow" id="res-stats"></div>
+      <p class="next">Nästa låda om <b id="countdown">--:--:--</b></p>
+    </section>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <div class="modal hidden" id="help">
+    <div class="card">
+      <h2>Så spelar du</h2>
+      <p>På bordet ligger sexton loppisfynd. De hör ihop fyra och fyra: hitta temat för varje låda.</p>
+      <p>Tryck på fyra ord och sedan <b>Packa lådan</b>. Fel låda kostar ett mynt, och du har fyra. Säger säljaren <i>"nästan!"</i> är bara ett ord fel.</p>
+      <p>Lådorna är olika svåra: 🍊 lätt, 🍐, 🫐, och 🍒 klurigast. Den svåraste är ofta en ordlek, som <b>Jul___</b>.</p>
+      <p>En ny låda varje dag vid midnatt. Lös den dag efter dag för att bygga din 🔥 svit, och dela resultatet utan att avslöja orden.</p>
+      <button class="btn main wide" data-close>Nu kör vi</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="stats">
+    <div class="card">
+      <h2>Din statistik</h2>
+      <div class="statrow" id="stats-row"></div>
+      <h3>Fel per vunnen dag</h3>
+      <div id="dist"></div>
+      <button class="btn main wide" data-close>Stäng</button>
+    </div>
+  </div>
+
+  <script src="js/puzzles.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
