@@ -17,8 +17,11 @@
   var buyMult = '1';
   var shopSignature = '';
   var lastSave = 0;
+  var freshStart = false;
 
   var $ = function (id) { return document.getElementById(id); };
+  // tells the guided start (js/guide.js) what the player just did
+  function emit(type, data) { if (window.PeasantGuide) window.PeasantGuide.event(type, data); }
 
   // ---------- number formatting ----------
 
@@ -202,6 +205,7 @@
       if (!G.buy(state, item.id)) break;
       bought++;
     }
+    if (bought) emit('buy', { id: item.id });
     if (bought && item.mult && !state.flags.seen[item.id]) {
       state.flags.seen[item.id] = true;
       var ev = STORY.EVENTS[item.id];
@@ -217,6 +221,7 @@
     if (state.bows === 1) addLog(STORY.EVENTS.firstBow);
     floatText('+' + fmt(f) + ' 👑', e);
     render();
+    emit('bow');
   }
 
   function floatText(text, e) {
@@ -236,6 +241,7 @@
     var res = G.claim(state);
     if (res.ok) afterClaims([res.square]);
     render();
+    if (res.ok) emit('claim', { square: res.square });
   }
 
   function afterClaims(squares) {
@@ -348,17 +354,40 @@
 
   function closeModal() { $('modal').classList.add('hidden'); }
 
+  // The whole game as a strip of pictures: what a new player sees first.
+  var STRIP = '<div class="pic-strip" data-qs-keep>' +
+    '<div class="pic-step"><span class="pic">🙇</span><b>Bow</b></div><i>➜</i>' +
+    '<div class="pic-step"><span class="pic">👑</span><b>Favor</b></div><i>➜</i>' +
+    '<div class="pic-step"><span class="pic">♟️</span><b>Claim</b></div><i>➜</i>' +
+    '<div class="pic-step"><span class="pic">🍚</span><b>Rice ×2</b></div><i>➜</i>' +
+    '<div class="pic-step goal"><span class="pic">🤴</span><b>Square 64</b></div></div>';
+
+  function showWelcome() {
+    modal('🍚 The Peasant\'s Bargain', STRIP +
+      '<div class="pic-line" data-qs-keep>👆 Just follow the hand.</div>',
+      [{ label: '▶ Start', primary: true }]);
+  }
+
   function showMenu() {
-    modal('Menu',
-      '<p><b>How to play.</b> Bow to the king to earn favor. Claim squares to get rice. ' +
-      'Spend rice on courtiers (more favor), fields (more rice) and, later, on the kingdom itself, ' +
-      'because the king can only pay what his granary holds.</p>' +
+    modal('Menu', STRIP +
+      '<div class="pic-rows" data-qs-keep>' +
+      '<div><span>🙇 ➜ 👑</span>Bow to the king for favor.</div>' +
+      '<div><span>👑 ➜ ♟️</span>Enough favor? Claim the next square.</div>' +
+      '<div><span>🍚 ×2</span>Every square holds twice the rice.</div>' +
+      '<div><span>🗣️ 🌾</span>Buy courtiers (favor) and fields (rice).</div>' +
+      '<div><span>🏛️</span>Later: build up the kingdom so it can pay.</div>' +
+      '</div>' +
+      '<button class="g-replay" data-qs-keep id="btn-replay">👆 Show me again (guided start)</button>' +
       '<p>The game saves by itself every few seconds, and keeps going for up to 8 hours while you are away.</p>',
       [
         { label: 'Save now', action: function () { save(); addLog('Game saved.'); } },
         { label: 'Start over', action: confirmReset },
         { label: 'Back to the game', primary: true }
       ]);
+    $('btn-replay').addEventListener('click', function () {
+      closeModal();
+      if (window.PeasantGuide) window.PeasantGuide.restart();
+    });
   }
 
   function confirmReset() {
@@ -370,6 +399,7 @@
         say('A chess match? Against a rice farmer? Very well.');
         save();
         render();
+        if (window.PeasantGuide) window.PeasantGuide.restart();
       } },
       { label: 'Cancel', primary: true }
     ]);
@@ -476,6 +506,7 @@
       state = G.newState(0);
       addLog(STORY.EVENTS.welcome);
       say('A chess match? Against a rice farmer? Very well.');
+      freshStart = true;
       return;
     }
     state = loaded;
@@ -622,6 +653,7 @@
     document.querySelectorAll('.tab').forEach(function (t) {
       t.addEventListener('click', function () {
         tab = t.dataset.tab;
+        emit('tab', { tab: tab });
         document.querySelectorAll('.tab').forEach(function (o) { o.classList.toggle('active', o === t); });
         render();
       });
@@ -648,7 +680,8 @@
   renderLog();
   render();
   setInterval(tick, 100);
+  if (freshStart) showWelcome();   // js/guide.js starts the hand after it
 
-  // Handy for testing in the browser console.
-  window.peasantsBargain = { get state() { return state; }, save: save, render: render };
+  // Handy for testing in the browser console; also read by js/guide.js.
+  window.peasantsBargain = { get state() { return state; }, get tab() { return tab; }, save: save, render: render };
 })();

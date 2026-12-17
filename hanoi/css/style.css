@@ -156,3 +156,6 @@ button.pill {
 .toast.warm { background: #fde7dc; }
 .toast.out { opacity: 0; transform: translateY(-10px); }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* guided start (../shared/guide.js): match the temple card colours */
+:root { --guide-paper: #fbf3e4; --guide-paper2: #efe1c6; --guide-ink: #3b2a22; --guide-muted: #84705e; --guide-frame: #e2b24f; --guide-goal: #b2432f; }

@@ -387,3 +387,6 @@ button.bow {
 .trophies { list-style: none; padding: 0; max-height: 50vh; overflow: auto; }
 .trophies li { padding: 4px 0; border-bottom: 1px solid rgba(0,0,0,0.08); }
 .trophies li.not { opacity: 0.5; }
+
+/* guided start (../shared/guide.js): match the parchment and gold */
+:root { --guide-paper: #f4ead2; --guide-paper2: #e6d6b0; --guide-ink: #3a2a1a; --guide-muted: #7a6650; --guide-frame: #c9a13b; --guide-goal: #9e2b25; }
