@@ -172,7 +172,7 @@ test('query filters and sorts', () => {
   d = S.rate('biostack', 'anna', 3, 't').apply(d);
   const byRating = S.query(d, {}, 'rating').map(g => g.id);
   assert.deepStrictEqual(byRating.slice(0, 2), ['udda-ut', 'biostack']);
-  assert.deepStrictEqual(S.query(d, { category: 'Party' }).map(g => g.id), ['udda-ut']);
+  assert.deepStrictEqual(S.query(d, { category: 'Party' }).map(g => g.id).sort(), ['find-dermot-2', 'udda-ut']);
   assert.strictEqual(S.query(d, { onlyUnratedBy: 'anna' }).length, N - 2);
   assert.deepStrictEqual(S.query(d, { text: 'dermot' }).map(g => g.id).slice(0, 1), ['find-dermot']);
   const titles = S.query(d, {}, 'title').map(g => g.title);
