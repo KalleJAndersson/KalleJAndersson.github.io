@@ -2,15 +2,46 @@
 <html lang="sv">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1a55">
   <title>Udda Ut – fyra saker, en ska bort</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/party.css">
 </head>
 <body>
-  <main id="app" aria-live="polite"></main>
+  <!-- ---------- startmeny ---------- -->
+  <section id="home" class="home hidden">
+    <h1 class="logo">Udda <span class="o">U</span>t</h1>
+    <div class="demo" aria-hidden="true">
+      <span style="background:#e21b3c">🍎</span><span style="background:#1368ce">🍌</span><span style="background:#d89e00">🍓</span><span class="odd" style="background:#26890c">🥕</span>
+    </div>
+    <p class="tag" data-qs-keep>Fyra saker. En ska bort. Vilken?</p>
+    <div class="choices">
+      <button id="go-host" class="pbig red"><span class="ic">📺</span><span><b>Starta party</b><small>på tv:n eller datorn</small></span></button>
+      <button id="go-join" class="pbig blue"><span class="ic">📱</span><span><b>Gå med</b><small>med din mobil</small></span></button>
+      <button id="go-solo" class="pbig yellow"><span class="ic">🔁</span><span><b>En enhet</b><small>skicka runt mobilen</small></span></button>
+    </div>
+  </section>
+
+  <!-- ---------- partyt (värd och mobil ritas här) ---------- -->
+  <main id="party" class="party hidden" aria-live="polite"></main>
+
+  <!-- ---------- en enhet (originalspelet) ---------- -->
+  <main id="app" class="hidden" aria-live="polite"></main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="vendor/qrcode.js"></script>
   <script src="js/sets.js"></script>
   <script src="js/rules.js"></script>
+  <script src="js/party-rules.js"></script>
+  <script src="js/net.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/party-ui.js"></script>
+  <script src="js/host.js"></script>
+  <script src="js/phone.js"></script>
+  <script src="js/start.js"></script>
 <script src="../js/quickstart.js" defer></script>
 </body>
 </html>

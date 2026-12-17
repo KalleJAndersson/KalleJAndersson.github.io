@@ -1,14 +1,34 @@
 # Udda Ut
 
-Ett sällskapsspel för alla åldrar: fyra saker visas, alla väljer vilken som ska bort,
-och det som flest väljer räknas som rätt. Sedan diskuterar man hur man tänkte.
+Ett sällskapsspel för alla åldrar: fyra saker visas, alla väljer vilken som ska bort.
 
-- **Skicka runt**: alla röstar i hemlighet på samma enhet. Röstar du med majoriteten får du 1 poäng.
-  Vid oavgjort får alla på de ledande sakerna poäng, och ni kan rösta om.
-- **Peka samtidigt**: för stora grupper. Spelledaren räknar in rösterna.
-- Efter varje omgång kan gruppen ge 1 bonuspoäng till den bästa motiveringen.
+## 📺 Party (storskärm + mobiler, som Kahoot)
+En dator eller tv startar partyt och visar rumskod + QR-kod. Alla går med på sin mobil
+(2–12 spelare), väljer namn och ett djur, och röstar med fyra stora färgknappar (▲◆●■).
 
-Filer: `js/sets.js` (kortlekar, lätt att fylla på), `js/rules.js` (regler utan DOM),
-`js/main.js` (gränssnitt). Inget nätverk eller CDN, så mappen kan packas i Electron/NW.js.
+Spellägen:
+- **🐑 Flocken**: rösta som flest. 600 p + upp till 400 för fart.
+- **👑 Domaren**: en i taget bestämmer i hemlighet, de andra gissar. Domaren får 250 p per
+  person som läste hen rätt (bara 250 om alla gjorde det, för då var det för lätt).
+- **🦄 Enstöring**: 1000 p om ingen annan valde samma. Var ingen ensam får minsta gruppen 500.
+- **🤝 Enas!**: varje mobil får en sak att försvara i 40 s, sedan röstar alla. Bara om ALLA väljer
+  samma blir det 400 p var, +300 om din sak klarade sig. Ett nytt försök per omgång.
+- **🎲 Mix**: lägena byter varje omgång.
 
-Tester: `node udda-ut/tests/rules.test.js`
+Efter varje omgång visas staplar, vem som valde vad, en diskussionsfråga och en ⭐-bonus (+200)
+till bästa motiveringen. Slutet har pall, utmärkelser (🐑 Flockdjuret, 🦄 Enstöringen,
+🔮 Tankeläsaren, 🗣️ Bästa snacket, ⚡ Snabbast) och Dela.
+
+Anslutning: WebRTC direkt mellan enheterna. PeerJS gratis publika broker (0.peerjs.com) används
+bara för att hitta varandra (samma upplägg som Find Dermot 2). Ingen databas, inga konton.
+Lokalt test: kör en PeerJS-server på port 9000 och öppna `?peer=127.0.0.1:9000`.
+
+## 🔁 En enhet
+Originalläget: **Skicka runt** (alla röstar i hemlighet på samma mobil) eller **Peka samtidigt**
+(spelledaren räknar in rösterna). Direktlänk: `#en-enhet`.
+
+Filer: `js/sets.js` (kortlekar), `js/rules.js` (en enhet), `js/party-rules.js` (party, utan DOM),
+`js/host.js`, `js/phone.js`, `js/party-ui.js`, `js/net.js`, `js/start.js` (startmeny), `js/main.js`.
+`vendor/` har PeerJS och qrcode-generator (MIT).
+
+Tester: `node udda-ut/tests/rules.test.js` och `node udda-ut/tests/party.test.js`
