@@ -61,6 +61,7 @@
       tone(70, 40, 1.0, 'sawtooth', 0.4);
     },
     creep: function () { tone(110, 104, 0.8, 'sawtooth', 0.06); tone(117, 111, 0.8, 'sawtooth', 0.06); },
+    baton: function () { tone(880, 1320, 0.12, 'triangle', 0.18); tone(1320, 1760, 0.14, 'triangle', 0.16, 0.12); },
     win: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, f, 0.22, 'triangle', 0.2, i * 0.1); }); },
     toggle: function () {
       muted = !muted;

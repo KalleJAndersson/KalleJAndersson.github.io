@@ -33,6 +33,7 @@
 
       <!-- phase 1b: planning from memory -->
       <div id="planBar" class="bar hidden">
+        <div id="legBar" class="hidden"></div>
         <div id="planChips"></div>
         <div id="moveBtns"></div>
         <div class="row">
@@ -46,9 +47,11 @@
 
       <!-- phase 2: the run -->
       <div id="runBar" class="bar slim hidden">
+        <div id="legRun" class="hidden"></div>
         <div id="runChips"></div>
       </div>
       <div id="flash"></div>
+      <div id="baton"></div>
     </div>
 
     <!-- title -->
@@ -57,11 +60,28 @@
       <p class="tag">Look. Remember. Run. Don't take a wrong turn.</p>
       <div class="col">
         <button id="startBtn" class="big">Start running</button>
+        <button id="partyBtn">🎉 Party relay</button>
         <button id="levelsBtn">Choose level</button>
         <button id="howBtn">How to play</button>
       </div>
       <div id="levelGrid" class="hidden"></div>
       <p class="small" id="bestLine"></p>
+    </div>
+
+    <!-- party relay setup: one device, a team of runners -->
+    <div id="party" class="screen hidden">
+      <h2>🎉 Party relay</h2>
+      <p class="tag">👀 Look together &nbsp;·&nbsp; 🧠 each runner plans a leg &nbsp;·&nbsp; 🏃 run it as a relay</p>
+      <div id="runners"></div>
+      <div class="row">
+        <button id="addRunner">+ Runner</button>
+        <button id="removeRunner">− Runner</button>
+      </div>
+      <div class="col">
+        <button id="partyGo" class="big go">Start the relay</button>
+        <button id="partyBack">Back</button>
+      </div>
+      <p class="small" id="partyBest"></p>
     </div>
 
     <!-- how to play -->

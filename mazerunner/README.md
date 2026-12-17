@@ -44,6 +44,15 @@ extra obstacle slots.
 
 Keys: ← → ↑ turns, Space jump, ↓ duck, C climb, W wait, Backspace undo, Enter go, P peek, M mute.
 
+## Party relay
+
+Co-op mode for 2 to 6 players on one device (title screen, "🎉 Party relay").
+The team looks at the maze together, then the route's moves are split into legs, one per
+runner (`MJ.relayLegs`), and each runner plans their own leg in turn ("Pass to ..."). The run
+plays as a relay with a baton handoff after each runner's last move. The team shares the lives;
+a failed run shows whose leg it was. The first leg rotates each maze. Team best is saved apart
+from the solo best (which feeds the friend leaderboard).
+
 ## Files
 
 - `js/rules.js`: maze generation, levels, themes, the run simulation and scoring. No DOM.
