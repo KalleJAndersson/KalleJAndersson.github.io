@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#3e5a4a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="A daily cozy whodunit. Chat with chatty neighbours, catch the one who lies. A fresh case every day, with streaks.">
+  <title>Gossip on Pebble Lane</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <button class="icon" id="btn-help" aria-label="How to play">?</button>
+      <div class="title"><h1>Pebble Lane</h1><div class="sub" id="sub"></div></div>
+      <button class="icon" id="btn-stats" aria-label="Streak and stats">🔥<span id="streak">0</span></button>
+    </header>
+
+    <div class="case card" id="case"></div>
+    <div class="cast" id="cast"></div>
+
+    <section class="chat card">
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <div class="row">
+      <button class="btn ghost" id="btn-notes">📒 Notebook <span id="nclues">0</span></button>
+      <span class="hunches" id="hunches"></span>
+    </div>
+
+    <section class="result card hidden" id="result">
+      <h2 id="res-title"></h2>
+      <p id="res-text"></p>
+      <pre id="res-share"></pre>
+      <button class="btn main wide" id="btn-share">Share result</button>
+      <button class="btn ghost wide" id="btn-more">Another case (just for fun)</button>
+      <p class="next">Next daily case in <b id="countdown">--:--:--</b></p>
+    </section>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <div class="modal hidden" id="welcome">
+    <div class="card">
+      <h2>Welcome to Pebble Lane</h2>
+      <p>Every day something goes missing on the lane, and the neighbours can't wait to tell you about it. What should they call you?</p>
+      <input id="name" maxlength="16" placeholder="Your name" autocomplete="off">
+      <button class="btn main wide" id="btn-name">Start sleuthing</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="help">
+    <div class="card">
+      <h2>How to play</h2>
+      <p>Something went missing. Four neighbours were each somewhere different on the lane at the time, and the one who took it was at the scene.</p>
+      <p><b>Everyone tells the truth except the culprit</b>, who lies about everything. Tap a neighbour and chat: ask where they were, who they saw, or just gossip.</p>
+      <p>Find the story that doesn't fit, then accuse. You have <b>two hunches</b>. Fewer questions is a better score.</p>
+      <p>A new case every day at midnight, the same for everyone. Solve days in a row for a 🔥 streak. The neighbours remember you.</p>
+      <button class="btn main wide" data-close>Got it</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="notes">
+    <div class="card">
+      <h2>📒 Notebook</h2>
+      <p class="hint" id="notes-case"></p>
+      <ul id="notes-list"></ul>
+      <p class="hint">One of them lies about everything. The other three tell only the truth.</p>
+      <button class="btn main wide" data-close>Close</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="stats">
+    <div class="card">
+      <h2>Your record</h2>
+      <div class="statrow" id="stats-row"></div>
+      <button class="btn ghost wide" id="btn-rename">Change my name</button>
+      <button class="btn main wide" data-close>Close</button>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/talk.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

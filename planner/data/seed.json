@@ -68,7 +68,8 @@
     "trickle-and-bloom",
     "loppisladan",
     "morning-brook",
-    "thimble-croft"
+    "thimble-croft",
+    "pebble-lane"
   ],
   "games": [
     {
@@ -889,6 +890,24 @@
       "categories": [
         "Cozy",
         "Simulation"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T09:00:00Z"
+    },
+    {
+      "id": "pebble-lane",
+      "title": "Gossip on Pebble Lane",
+      "url": "https://kallejandersson.github.io/pebblelane/",
+      "releaseDate": "2026-12-17",
+      "description": "Daily cozy whodunit with chatty neighbours. Something goes missing on the lane; chat with four characters who each have their own voice and remember you (your name, your streak, yesterday's culprit, wrong accusations). Everyone tells the truth except the culprit, who lies about everything. Cases are generated fresh and checked by a solver so there is exactly one answer; the daily case is the same for everyone, with streaks and share text, plus endless just-for-fun cases. AI feel with no AI service: all scripted.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Cozy"
       ],
       "ratings": {},
       "comments": [],
