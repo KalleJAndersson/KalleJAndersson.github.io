@@ -18,6 +18,13 @@
     -webkit-user-select: none; user-select: none;
     overscroll-behavior: none;
   }
+  /* Fixed, centred, heavily dimmed background image (pseudo-elements: works in iOS Safari, unlike background-attachment: fixed) */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -2;
+    background: #8d001c url("bakgrund.jpg") center / contain no-repeat;
+  }
+  body::after { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(12, 12, 14, .82); }
+  @media (orientation: portrait) { body::before { background-size: auto 66vh; } }
   button { font: inherit; color: inherit; border: 0; cursor: pointer; }
   .hidden { display: none !important; }
 
@@ -44,7 +51,7 @@
   .chip.active { border-color: #22c55e; background: #14301f; }
   .chip .x { margin-left: 8px; color: #f87171; font-weight: 700; }
 
-  .rows { background: #1a1b1e; border-radius: 18px; overflow: hidden; }
+  .rows { background: rgba(26,27,30,.93); border-radius: 18px; overflow: hidden; }
   .row {
     display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px;
     border-bottom: 1px solid #26272b;
@@ -55,17 +62,61 @@
   .row .lbl b { display: block; font-size: 1rem; }
   .row .lbl small { color: #8b8b93; font-size: .78rem; }
   .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-  .step {
-    width: 44px; height: 44px; border-radius: 12px; background: #2a2b30; font-size: 1.5rem; font-weight: 700;
-    display: grid; place-items: center; touch-action: manipulation;
-  }
-  .step:active { background: #3a3b42; }
   .val {
-    width: 78px; height: 44px; text-align: center; font-size: 1.35rem; font-weight: 800;
-    background: transparent; color: #fff; border: 0; border-radius: 10px;
-    font-variant-numeric: tabular-nums; -webkit-user-select: text; user-select: text;
+    min-width: 96px; height: 44px; padding: 0 14px; border-radius: 12px; background: #2a2b30;
+    font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; touch-action: manipulation;
   }
-  .val:focus { outline: 2px solid #22c55e; background: #111214; }
+  .val:active { background: #3a3b42; }
+
+  /* ---------- Wheel picker (bottom sheet) ---------- */
+  .sheet-bg {
+    position: fixed; inset: 0; z-index: 49; background: rgba(0,0,0,.55);
+    opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s;
+  }
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; max-width: 560px; margin: 0 auto;
+    background: #1c1c1f; border-radius: 20px 20px 0 0;
+    padding: 0 16px calc(env(safe-area-inset-bottom) + 18px);
+    transform: translateY(105%); visibility: hidden;
+    transition: transform .34s cubic-bezier(.2,.85,.25,1), visibility .34s;
+    box-shadow: 0 -10px 40px rgba(0,0,0,.5);
+  }
+  .sheet-bg.open { opacity: 1; visibility: visible; }
+  .sheet.open { transform: none; visibility: visible; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; height: 56px; border-bottom: 1px solid #2c2c31; margin: 0 -16px; padding: 0 8px; }
+  .sheet-head b { font-size: 1.05rem; }
+  .sheet-head button { background: none; padding: 10px 12px; font-size: 1.05rem; color: #a1a1aa; min-width: 80px; }
+  .sheet-head button.ok { color: #22c55e; font-weight: 800; text-align: right; }
+  .sheet-head button:first-child { text-align: left; }
+  .wheels {
+    position: relative; display: flex; justify-content: center; gap: 4px; height: 220px; margin-top: 8px;
+    -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+            mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  }
+  .wband { position: absolute; left: 0; right: 0; top: 90px; height: 40px; border-radius: 10px; background: rgba(255,255,255,.09); pointer-events: none; }
+  .wcol { position: relative; display: flex; align-items: center; }
+  .wscroll {
+    width: 86px; height: 220px; overflow-y: scroll; overscroll-behavior: contain;
+    scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    perspective: 400px;
+  }
+  .wscroll::-webkit-scrollbar { display: none; }
+  .wpad { height: 90px; }
+  .witem {
+    height: 40px; line-height: 40px; text-align: right; padding-right: 10px;
+    font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    scroll-snap-align: center; cursor: pointer;
+    transform-origin: 50% 50%; will-change: transform, opacity;
+  }
+  .wunit { width: 64px; font-size: 1.05rem; font-weight: 700; color: #d4d4d8; padding-left: 2px; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .wheels { height: 160px; margin-top: 4px; }
+    .wscroll { height: 160px; }
+    .wpad { height: 60px; }
+    .wband { top: 60px; }
+    .sheet { padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+    .sheet-head { height: 48px; }
+  }
 
   .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .tog {
@@ -82,7 +133,7 @@
   .startbar {
     position: fixed; left: 0; right: 0; bottom: 0;
     padding: 12px 16px calc(env(safe-area-inset-bottom) + 14px);
-    background: linear-gradient(transparent, #111214 30%);
+    background: linear-gradient(rgba(14,14,16,0), rgba(14,14,16,.97) 30%);
   }
   .startbar > div { max-width: 560px; margin: 0 auto; }
   .total { text-align: center; color: #a1a1aa; font-size: .9rem; margin-bottom: 8px; }
@@ -97,14 +148,14 @@
   #run {
     position: fixed; inset: 0; display: flex; flex-direction: column;
     padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px);
-    background: var(--bg, #111214); transition: background .35s;
+    background: var(--bg, rgba(14,14,16,.6)); transition: background .35s;
   }
-  #run.prep    { --bg: #b45309; --fg: #fff7ed; }
-  #run.work    { --bg: #15803d; --fg: #f0fdf4; }
-  #run.rest    { --bg: #b91c1c; --fg: #fef2f2; }
-  #run.setrest { --bg: #1d4ed8; --fg: #eff6ff; }
-  #run.cool    { --bg: #6d28d9; --fg: #f5f3ff; }
-  #run.done    { --bg: #111214; --fg: #fff; }
+  #run.prep    { --bg: rgba(180,83,9,.9); --fg: #fff7ed; }
+  #run.work    { --bg: rgba(21,128,61,.9); --fg: #f0fdf4; }
+  #run.rest    { --bg: rgba(185,28,28,.9); --fg: #fef2f2; }
+  #run.setrest { --bg: rgba(29,78,216,.9); --fg: #eff6ff; }
+  #run.cool    { --bg: rgba(109,40,217,.9); --fg: #f5f3ff; }
+  #run.done    { --bg: rgba(14,14,16,.6); --fg: #fff; }
   #run.paused .time { opacity: .45; }
   #run { color: var(--fg, #fff); }
 
@@ -227,6 +278,17 @@
   </div>
 </div>
 
+<!-- ============ WHEEL PICKER ============ -->
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+  <div class="sheet-head">
+    <button id="pkCancel">Avbryt</button>
+    <b id="pkTitle">Arbete</b>
+    <button class="ok" id="pkOk">Klar</button>
+  </div>
+  <div class="wheels" id="wheels"></div>
+</div>
+
 <!-- ============ RUN ============ -->
 <section id="run" class="hidden">
   <div class="topline">
@@ -319,15 +381,6 @@
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
     return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x;
   }
-  function parseTime(str) {
-    str = String(str).trim().replace(',', '.');
-    if (!str) return NaN;
-    if (str.indexOf(':') >= 0) {
-      var p = str.split(':');
-      return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
-    }
-    return Math.round(parseFloat(str));
-  }
   function same(a, b) { return FIELDS.every(function (f) { return a[f.k] === b[f.k]; }); }
 
   /* ---------------- Sequence ---------------- */
@@ -387,42 +440,105 @@
       row.innerHTML =
         '<span class="dot" style="background:' + f.color + '"></span>' +
         '<span class="lbl"><b>' + f.label + '</b><small>' + f.hint + '</small></span>' +
-        '<button class="step" data-d="-1" aria-label="Minska">−</button>' +
-        '<input class="val" inputmode="' + (f.type === 'time' ? 'text' : 'numeric') + '" aria-label="' + f.label + '">' +
-        '<button class="step" data-d="1" aria-label="Öka">+</button>';
-      var input = row.querySelector('input');
-      input.addEventListener('focus', function () { input.select(); });
-      input.addEventListener('change', function () {
-        var v = f.type === 'time' ? parseTime(input.value) : parseInt(input.value, 10);
-        if (!isNaN(v)) cfg[f.k] = clamp(v, f);
-        changed();
-      });
-      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') input.blur(); });
-      row.querySelectorAll('.step').forEach(function (b) { holdRepeat(b, function () { bump(f, +b.dataset.d); }); });
+        '<button class="val" aria-label="Ändra ' + f.label + '"></button>';
+      row.querySelector('.val').onclick = function () { openPicker(f); };
       box.appendChild(row);
     });
   }
   function clamp(v, f) { return Math.max(f.min, Math.min(MAX[f.type], v)); }
-  function bump(f, dir) {
-    var v = cfg[f.k], st = f.step;
-    if (f.type === 'time') {
-      if (v >= 600) st = 60; else if (v >= 120) st = 15;
-      if (dir < 0 && v > 120 && v - st < 120) st = v - 120;
-      v = dir > 0 ? Math.floor(v / st) * st + st : Math.ceil(v / st) * st - st;
-    } else v += dir;
-    cfg[f.k] = clamp(v, f);
-    changed();
-  }
-  function holdRepeat(btn, fn) {
-    var t1, t2;
-    function stop() { clearTimeout(t1); clearInterval(t2); }
-    btn.addEventListener('pointerdown', function (e) {
-      e.preventDefault(); fn();
-      t1 = setTimeout(function () { t2 = setInterval(fn, 90); }, 420);
+  /* ---------------- Wheel picker ---------------- */
+  var ITEM_H = 40, picker = null;
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function makeWheel(min, max, value, unit, label) {
+    var col = document.createElement('div'); col.className = 'wcol';
+    var sc = document.createElement('div'); sc.className = 'wscroll';
+    sc.setAttribute('role', 'listbox'); sc.setAttribute('aria-label', unit);
+    var html = '<div class="wpad"></div>';
+    for (var i = min; i <= max; i++) html += '<div class="witem" data-i="' + (i - min) + '">' + label(i) + '</div>';
+    sc.innerHTML = html + '<div class="wpad"></div>';
+    col.appendChild(sc);
+    var u = document.createElement('span'); u.className = 'wunit'; u.textContent = unit;
+    col.appendChild(u);
+    var items = sc.querySelectorAll('.witem'), raf = 0;
+
+    function index() { return Math.max(0, Math.min(max - min, Math.round(sc.scrollTop / ITEM_H))); }
+    function paint() {
+      raf = 0;
+      var pos = sc.scrollTop / ITEM_H, from = Math.max(0, Math.floor(pos) - 4), to = Math.min(items.length - 1, Math.ceil(pos) + 4);
+      for (var j = from; j <= to; j++) {
+        var d = Math.max(-3, Math.min(3, j - pos)), a = Math.abs(d);
+        items[j].style.transform = 'rotateX(' + (-d * 20) + 'deg) scale(' + (1 - a * 0.06) + ')';
+        items[j].style.opacity = String(Math.max(0.2, 1 - a * 0.28));
+        items[j].style.color = a < 0.5 ? '#fff' : '#a1a1aa';
+      }
+    }
+    sc.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+    sc.addEventListener('click', function (e) {
+      var it = e.target.closest('.witem');
+      if (it) sc.scrollTo({ top: +it.dataset.i * ITEM_H, behavior: 'smooth' });
     });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { btn.addEventListener(ev, stop); });
-    btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    sc.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        sc.scrollTo({ top: (index() + (e.key === 'ArrowDown' ? 1 : -1)) * ITEM_H, behavior: 'smooth' });
+      }
+    });
+    sc.tabIndex = 0;
+    return {
+      el: col,
+      get: function () { return min + index(); },
+      set: function (v) { sc.scrollTop = (Math.max(min, Math.min(max, v)) - min) * ITEM_H; paint(); }
+    };
   }
+
+  function openPicker(f) {
+    var box = $('wheels'); box.innerHTML = '<div class="wband"></div>';
+    var v = cfg[f.k], wheels;
+    if (f.type === 'time') {
+      wheels = [
+        makeWheel(0, 99, Math.floor(v / 60), 'min', String),
+        makeWheel(0, 59, v % 60, 'sek', pad2)
+      ];
+    } else {
+      wheels = [makeWheel(1, MAX.count, v, f.k === 'sets' ? 'set' : 'ronder', String)];
+    }
+    wheels.forEach(function (w) { box.appendChild(w.el); });
+    picker = { f: f, wheels: wheels };
+    $('pkTitle').textContent = f.label;
+    $('sheetBg').classList.add('open'); $('sheet').classList.add('open');
+    document.documentElement.style.overflow = 'hidden';
+    // Position after layout so scrollTop sticks (Safari needs the sheet visible first)
+    requestAnimationFrame(function () {
+      if (f.type === 'time') { wheels[0].set(Math.floor(v / 60)); wheels[1].set(v % 60); }
+      else wheels[0].set(v);
+      requestAnimationFrame(function () {
+        if (f.type === 'time') { wheels[0].set(Math.floor(v / 60)); wheels[1].set(v % 60); }
+        else wheels[0].set(v);
+      });
+    });
+  }
+  function closePicker(save) {
+    if (!picker) return;
+    if (save) {
+      var f = picker.f, w = picker.wheels;
+      var v = f.type === 'time' ? w[0].get() * 60 + w[1].get() : w[0].get();
+      cfg[f.k] = clamp(v, f);
+      changed();
+    }
+    picker = null;
+    $('sheetBg').classList.remove('open'); $('sheet').classList.remove('open');
+    document.documentElement.style.overflow = '';
+  }
+  $('pkOk').onclick = function () { closePicker(true); };
+  $('pkCancel').onclick = function () { closePicker(false); };
+  $('sheetBg').onclick = function () { closePicker(false); };
+  // stop the page behind from scrolling on iOS while the sheet is open
+  ['sheetBg', 'sheet'].forEach(function (id) {
+    $(id).addEventListener('touchmove', function (e) {
+      if (!e.target.closest('.wscroll')) e.preventDefault();
+    }, { passive: false });
+  });
 
   function renderToggles() {
     var box = $('toggles'); box.innerHTML = '';
@@ -444,8 +560,7 @@
     store('tabata-cfg', cfg);
     document.querySelectorAll('#rows .row').forEach(function (row) {
       var f = FIELDS.filter(function (x) { return x.k === row.dataset.k; })[0];
-      var input = row.querySelector('input');
-      if (document.activeElement !== input) input.value = f.type === 'time' ? fmt(cfg[f.k]) : cfg[f.k];
+      row.querySelector('.val').textContent = f.type === 'time' ? Math.floor(cfg[f.k] / 60) + ':' + pad2(cfg[f.k] % 60) : cfg[f.k];
       row.classList.toggle('dim', f.k === 'setRest' && cfg.sets < 2);
     });
     var seq = build(cfg);
@@ -711,7 +826,11 @@
   $('time').addEventListener('click', togglePause);
 
   document.addEventListener('keydown', function (e) {
-    if (e.target.tagName === 'INPUT') return;
+    if (picker) {
+      if (e.key === 'Enter') { e.preventDefault(); closePicker(true); }
+      else if (e.key === 'Escape') closePicker(false);
+      return;
+    }
     var inRun = !$('run').classList.contains('hidden');
     if (!inRun) { if (e.key === 'Enter') { e.preventDefault(); start(); } return; }
     if (e.key === ' ') { e.preventDefault(); if (running) togglePause(); else start(); }
