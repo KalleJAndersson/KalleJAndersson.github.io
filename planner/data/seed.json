@@ -72,7 +72,8 @@
     "pebble-lane",
     "hedgelight",
     "many-tomorrows",
-    "burrow"
+    "burrow",
+    "find-dermot-2"
   ],
   "games": [
     {
@@ -970,6 +971,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T12:45:00Z"
+    },
+    {
+      "id": "find-dermot-2",
+      "title": "Find Dermot 2: Star Spotting",
+      "url": "https://kallejandersson.github.io/find-dermot-2/",
+      "releaseDate": "2026-12-17",
+      "description": "Sequel to Find Dermot. Each level hides a different made-up celebrity in a busy scene where they are up to something silly (an action star freed the zoo penguins, a pop star is singing in the library, a TV chef bit every cake...). Spot their 4 features and the evidence in their hand, ignore the superfans dressed like them, follow the mischief trail and make the front page of The Daily Kettle. 8 stars plus a gala finale with all of them, Dermot hiding in every scene for a bonus, daily star with streak and grace day, 11 badges, share result, friend leaderboard. Phone and desktop.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Skill / action"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T19:00:00Z"
     }
   ]
 }
