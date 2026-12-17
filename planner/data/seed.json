@@ -70,7 +70,8 @@
     "morning-brook",
     "thimble-croft",
     "pebble-lane",
-    "hedgelight"
+    "hedgelight",
+    "many-tomorrows"
   ],
   "games": [
     {
@@ -932,6 +933,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T08:30:00Z"
+    },
+    {
+      "id": "many-tomorrows",
+      "title": "Many Tomorrows",
+      "url": "https://kallejandersson.github.io/tomorrows/",
+      "releaseDate": "2026-12-17",
+      "description": "Totally made-up scenario game about superintelligence and human survival. Make 7 picture-card choices in 2027 (how fast to build SI, who controls it, jobs, planet, body upgrades, space homes, meaning) and see how 300 possible worlds turn out by 2100: odds of thriving, collapse or extinction plus 13 world parameters (population, median age, biohacking, purpose, work, poverty, religion, wildlife, weather, universities, utilities, borders, life in space). Run up to three parallel timelines and compare them. Starts with an empty shelter you pick and furnish; postcards and badges unlock things for it. Daily world with streak and grace day, shareable result.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Simulation",
+        "Strategy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T11:30:00Z"
     }
   ]
 }

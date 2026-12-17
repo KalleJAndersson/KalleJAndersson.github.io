@@ -175,12 +175,16 @@
   var BELT_PAD = 44, CHUTE = 70;
   fit();
 
-  function startShift(n) {
-    S = RS.createShift(n);
+  // Daily conveyor: the endless shift with a seed for the day, the same for everyone.
+  var dailyKey = null;
+  function again(n) { startShift(n, dailyKey && DailyRun.seed('recyclingsorter', dailyKey), dailyKey); }
+  function startShift(n, seed, key) {
+    dailyKey = key || null;
+    S = RS.createShift(n, dailyKey ? seed : undefined);
     sel = null; els = {}; paused = false; finishing = false; mistakes = {};
     $('items').innerHTML = '';
     $('pause').classList.add('hidden');
-    $('hLevel').textContent = n === RS.ENDLESS ? t('endless') : t('shift') + ' ' + n;
+    $('hLevel').textContent = dailyKey ? '📅 ' + DailyRun.number(dailyKey) : n === RS.ENDLESS ? t('endless') : t('shift') + ' ' + n;
     $('coinStat').classList.toggle('hidden', !S.rules.deposit);
     $('rinseBtn').classList.toggle('hidden', !S.rules.rinse);
     $('cutBtn').classList.toggle('hidden', !S.rules.dismantle);
@@ -462,9 +466,11 @@
     var tip = s.won ? (st === 3 ? t('tipWin3') : t('tipWin')) : '';
     if (!s.won && worst) tip = t('tipFail') + reasonLabel(worst);
     $('resTip').textContent = tip;
+    $('dailyBox').innerHTML = '';
+    if (dailyKey) DailyRun.finish('recyclingsorter', dailyKey, s.score, $('dailyBox'));
     var next = $('resNext');
     if (s.won && n < RS.ENDLESS) { next.textContent = t('next'); next.onclick = function () { openLevel(n + 1); }; next.classList.remove('hidden'); }
-    else if (endless) { next.textContent = t('again'); next.onclick = function () { startShift(n); }; next.classList.remove('hidden'); }
+    else if (endless) { next.textContent = t('again'); next.onclick = function () { again(n); }; next.classList.remove('hidden'); }
     else next.classList.add('hidden');
     show('result');
   }
@@ -475,7 +481,9 @@
     for (var i = 0; i < RS.RULES.length; i++) if (RS.RULES[i].id === rule) return RS.RULES[i].title[save.lang];
     return t('stWrong');
   }
-  $('resRetry').addEventListener('click', function () { startShift(S.level); });
+  $('resRetry').addEventListener('click', function () { again(S.level); });
+  DailyRun.mount({ game: 'recyclingsorter', title: 'Sorted!', url: 'kallejandersson.github.io/recyclingsorter/',
+    after: $('levels'), btnClass: 'big', label: 'Daily conveyor', onPlay: function (seed, key) { SFX.unlock(); startShift(RS.ENDLESS, seed, key); } });
   $('resMenu').addEventListener('click', function () { applyLang(); show('title'); });
 
   /* ---------- go ---------- */

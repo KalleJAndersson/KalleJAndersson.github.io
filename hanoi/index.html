@@ -92,5 +92,31 @@
   <script src="js/audio.js"></script>
   <script src="js/scene.js"></script>
   <script src="js/ui.js"></script>
+  <!-- Your own room: starts empty, play unlocks furniture, you choose where it goes -->
+  <script src="js/nook.js"></script>
+  <script>
+    Nook.mount({
+      key: 'goldenDiscs.save.v1.room',
+      title: { en: "My cell", sv: "Min cell" },
+      progress: function () { var s = Nook.readSave('goldenDiscs.save.v1'); return s && s.disc; },
+      lang: function () { return 'en'; },
+      pos: {"left": "18px", "top": "150px"},
+      items: [
+      { id: 'cushion', icon: '🧘', at: 0 },
+      { id: 'candle', icon: '🕯️', at: 3 },
+      { id: 'tea', icon: '🍵', at: 6 },
+      { id: 'scroll', icon: '📜', at: 10 },
+      { id: 'lotus', icon: '🪷', at: 15 },
+      { id: 'bell', icon: '🔔', at: 20 },
+      { id: 'lamp', icon: '🪔', at: 26 },
+      { id: 'bamboo', icon: '🎋', at: 32 },
+      { id: 'cat', icon: '🐈', at: 38 },
+      { id: 'lantern', icon: '🏮', at: 44 },
+      { id: 'fan', icon: '🪭', at: 52 },
+      { id: 'blossom', icon: '🌸', at: 60 }
+      ]
+    });
+  </script>
+<script src="../js/quickstart.js" defer></script>
 </body>
 </html>

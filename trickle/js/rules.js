@@ -148,21 +148,34 @@
     const d = new Date(dateStr + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1);
     return d.toISOString().slice(0, 10);
   }
+  // Grace day: a streak survives one missed day, at most once a week.
+  function graceGap(a, b) {
+    var pa = String(a).split('-').map(Number), pb = String(b).split('-').map(Number);
+    return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+  }
+  function graceOk(last, graceAt, key) {
+    return !!last && graceGap(last, key) === 2 && (!graceAt || graceGap(graceAt, key) >= 7);
+  }
+
   // Record a finished daily. Returns dew earned (0 if already done today).
   function finishDaily(st, dateStr, stars) {
     const dl = st.daily;
     if (dl.last === dateStr) return 0;
-    dl.streak = dl.last === prevDay(dateStr) ? dl.streak + 1 : 1;
+    const grace = graceOk(dl.last, dl.graceAt, dateStr);
+    if (grace) dl.graceAt = dateStr;
+    dl.streak = dl.last === prevDay(dateStr) || grace ? dl.streak + 1 : 1;
     dl.last = dateStr;
     dl.bestStreak = Math.max(dl.bestStreak, dl.streak);
     const dew = stars + Math.min(3, Math.floor(dl.streak / 3));
     st.dew += dew;
     return dew;
   }
-  function streakAlive(st, today) { return st.daily.last === today || st.daily.last === prevDay(today); }
+  function streakAlive(st, today) {
+    return st.daily.last === today || st.daily.last === prevDay(today) || graceOk(st.daily.last, st.daily.graceAt, today);
+  }
 
   const api = { N, E, S, W, rng, hash, rot, rotN, bits, tapsTo, generate, watered, solved, tap, starsFor,
     LEVEL_COUNT, levelSize, level, daily, RESTORE, fresh, totalStars, spent, wallet, buy, unlocked,
-    prevDay, finishDaily, streakAlive };
+    prevDay, finishDaily, streakAlive, graceOk };
   if (typeof module !== 'undefined') module.exports = api; else root.Rules = api;
 })(this);

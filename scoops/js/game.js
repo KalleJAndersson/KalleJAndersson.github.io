@@ -97,11 +97,11 @@
   function closeDay() {
     var res = SC.endDay(run, day);
     mode = 'shop';
-    if (run.stars.length === SC.TUNING.weekDays) {
+    if (!dailyKey && run.stars.length === SC.TUNING.weekDays) {
       var ws = weekStars(run);
       try { if (ws > best()) localStorage.setItem(BEST, ws); } catch (e) { /* ignore */ }
     }
-    save();
+    if (!dailyKey) save();
     $('shopTitle').textContent = 'Closing time on day ' + day.day + '!';
     var st = '';
     for (var i = 0; i < 3; i++) st += '<span class="' + (i < res.stars ? '' : 'dim') + '">⭐</span>';
@@ -113,9 +113,16 @@
       (day.perfect ? ' ' + day.perfect + ' perfect cone' + (day.perfect > 1 ? 's' : '') + '!' : '') +
       (res.bonus ? '<br>Star bonus: <b>+' + res.bonus + '</b>' : '') +
       (day.left ? '<br>' + day.left + ' guest' + (day.left > 1 ? 's' : '') + ' got tired of waiting.' : '');
-    $('weekBanner').classList.toggle('hidden', !res.weekDone);
+    $('weekBanner').classList.toggle('hidden', !res.weekDone || !!dailyKey);
+    $('shopItems').classList.toggle('hidden', !!dailyKey);
+    $('sCoins').parentNode.parentNode.classList.toggle('hidden', !!dailyKey);
+    if (dailyKey) {
+      $('shopTitle').textContent = 'Daily orders done!';
+      DailyRun.finish('scoops', dailyKey, day.earned, $('payout'));
+    }
     var nf = SC.FLAVORS.filter(function (f) { return f.day === run.day; })[0];
     $('nextBtn').textContent = 'Open day ' + run.day + (nf ? ' (new: ' + nf.name + '!)' : '');
+    if (dailyKey) $('nextBtn').textContent = 'Back to the beach';
     renderShop();
     show('shop');
     $('controls').classList.add('hidden');
@@ -193,8 +200,18 @@
 
   $('serveBtn').addEventListener('click', doServe);
   $('binBtn').addEventListener('click', doBin);
+  // Daily orders: one seeded day-3 shift with no upgrades, the same for everyone.
+  var dailyKey = null;
+  function startDaily(seed, key) {
+    SFX.unlock();
+    dailyKey = key;
+    run = SC.newRun(seed);
+    run.day = 3;
+    startDay();
+  }
   $('startBtn').addEventListener('click', function () {
     SFX.unlock();
+    dailyKey = null;
     run = load() || SC.newRun((Date.now() % 1e9) | 0);
     startDay();
   });
@@ -202,7 +219,13 @@
     try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ }
     titleScreen();
   });
-  $('nextBtn').addEventListener('click', startDay);
+  $('nextBtn').addEventListener('click', function () {
+    if (!dailyKey) return startDay();
+    dailyKey = null; run = null;
+    titleScreen();
+  });
+  DailyRun.mount({ game: 'scoops', title: 'Two Scoops, Please!', url: 'kallejandersson.github.io/scoops/',
+    after: $('newRunBtn'), btnClass: 'big', label: 'Daily orders', onPlay: startDaily });
   $('muteBtn').addEventListener('click', function () { $('muteBtn').classList.toggle('off', SFX.toggle()); });
   $('muteBtn').classList.toggle('off', SFX.isMuted());
 

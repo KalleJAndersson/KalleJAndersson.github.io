@@ -663,12 +663,23 @@
     return { stars: stars, seeds: seeds, first: !before };
   }
 
+  // Grace day: a streak survives one missed day, at most once a week.
+  function graceGap(a, b) {
+    var pa = String(a).split('-').map(Number), pb = String(b).split('-').map(Number);
+    return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+  }
+  function graceOk(last, graceAt, key) {
+    return !!last && graceGap(last, key) === 2 && (!graceAt || graceGap(graceAt, key) >= 7);
+  }
+
   function dailyReward(streak) { return 5 + Math.min(streak - 1, 5); }
 
   function solveDaily(s, key) {
     if (s.daily.done[key]) return { seeds: 0, streak: s.daily.streak, again: true };
     var gap = s.daily.last ? daysBetween(s.daily.last, key) : 99;
-    s.daily.streak = gap === 1 ? s.daily.streak + 1 : 1;
+    var grace = graceOk(s.daily.last, s.daily.graceAt, key);
+    if (grace) s.daily.graceAt = key;
+    s.daily.streak = gap === 1 || grace ? s.daily.streak + 1 : 1;
     s.daily.best = Math.max(s.daily.best, s.daily.streak);
     s.daily.last = key;
     s.daily.done[key] = true;
@@ -682,7 +693,7 @@
   function streakAlive(s, todayKey) {
     if (!s.daily.last) return false;
     var gap = daysBetween(s.daily.last, todayKey);
-    return gap === 0 || gap === 1;
+    return gap === 0 || gap === 1 || graceOk(s.daily.last, s.daily.graceAt, todayKey);
   }
 
   // A new answer for the Book of Ninety-Two.
@@ -798,7 +809,7 @@
     allEight: allEight,
     dateKey: dateKey,
     dailyPuzzle: dailyPuzzle,
-    daysBetween: daysBetween,
+    daysBetween: daysBetween, graceOk: graceOk,
     findItem: findItem,
     newState: newState,
     addSeeds: addSeeds,

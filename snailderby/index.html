@@ -79,5 +79,31 @@
   <script src="js/audio.js"></script>
   <script src="js/scene.js"></script>
   <script src="js/ui.js"></script>
+  <!-- Your own room: starts empty, play unlocks furniture, you choose where it goes -->
+  <script src="js/nook.js"></script>
+  <script>
+    Nook.mount({
+      key: 'snailDerby.save.v1.room',
+      title: { en: "My snail shed", sv: "Mitt snigelskjul" },
+      progress: function () { var s = Nook.readSave('snailDerby.save.v1'); return s && s.stats ? s.stats.races + 10 * ((s.season || 1) - 1) : 0; },
+      lang: function () { return 'en'; },
+      pos: {"right": "56px", "top": "10px"},
+      items: [
+      { id: 'snail', icon: '🐌', at: 0 },
+      { id: 'sprout', icon: '🌱', at: 1 },
+      { id: 'berry', icon: '🍓', at: 3 },
+      { id: 'bucket', icon: '🪣', at: 6 },
+      { id: 'mushroom', icon: '🍄', at: 10 },
+      { id: 'plant', icon: '🪴', at: 15 },
+      { id: 'lettuce', icon: '🥬', at: 22 },
+      { id: 'log', icon: '🪵', at: 30 },
+      { id: 'bow', icon: '🎀', at: 40 },
+      { id: 'flower', icon: '🌼', at: 55 },
+      { id: 'trophy', icon: '🏆', at: 70 },
+      { id: 'moon', icon: '🌙', at: 90 }
+      ]
+    });
+  </script>
+<script src="../js/quickstart.js" defer></script>
 </body>
 </html>

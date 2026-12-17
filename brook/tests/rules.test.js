@@ -80,11 +80,19 @@ test('streaks grow on consecutive days and reset after a gap', function () {
   assert.strictEqual(s.streak, 2);
   assert.strictEqual(s.days['2026-12-18'].mine.sec, 40);
   assert.strictEqual(R.liveStreak(s, '2026-12-19'), 2);
-  assert.strictEqual(R.liveStreak(s, '2026-12-20'), 0);
+  assert.strictEqual(R.liveStreak(s, '2026-12-20'), 2, 'grace day');
+  assert.strictEqual(R.liveStreak(s, '2026-12-21'), 0);
   R.recordSolve(s, '2026-12-21', { name: 'K', sec: 50, taps: 20 });
   assert.strictEqual(s.streak, 1);
   assert.strictEqual(s.best, 2);
   assert.strictEqual(s.played, 3);
+});
+
+test('grace day forgives one missed day, at most once a week', function () {
+  assert.ok(R.graceOk('2026-12-31', '', '2027-01-02'), 'one missed day');
+  assert.ok(!R.graceOk('2026-12-31', '', '2027-01-03'), 'two missed days');
+  assert.ok(!R.graceOk('2026-12-31', '2026-12-28', '2027-01-02'), 'grace used this week');
+  assert.ok(R.graceOk('2026-12-31', '2026-12-26', '2027-01-02'), 'a week later it is back');
 });
 
 console.log(passed + ' tests passed');

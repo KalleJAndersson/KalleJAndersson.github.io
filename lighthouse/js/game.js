@@ -162,16 +162,23 @@
     return { aim: s.demoAim };
   }
 
+  // Daily storm: one seeded night with a fixed kit, the same for everyone.
+  var dailyKey = null, dailySeed = 0, DAILY_UPS = { lens: 1, tank: 1, gears: 1 };
+  function startDaily(seed, key) {
+    dailyKey = key; dailySeed = seed;
+    AU.unlock(); AU.sfx.click();
+    startNight(2 + seed % 5);
+  }
   function startNight(n) {
     nightIndex = n;
-    night = LP.createNight(n, save.ups, ((Date.now() / 1000) | 0) + n * 101);
+    night = dailyKey ? LP.createNight(n, DAILY_UPS, dailySeed) : LP.createNight(n, save.ups, ((Date.now() / 1000) | 0) + n * 101);
     floaters = []; parts = [];
     input.aim = null; input.turn = 0; input.horn = false;
     night.beam.a = mouse.seen ? clampAim(Math.atan2(mouse.y - L.y, mouse.x - L.x)) : -Math.PI / 2;
     AU.startAmbience();
     show('hud');
     mode = 'play';
-    $('nightName').textContent = t('night', { n: n + 1 }) + ' · ' + night.cfg.name[save.lang];
+    $('nightName').textContent = (dailyKey ? '📅 ' + DailyRun.number(dailyKey) : t('night', { n: n + 1 })) + ' · ' + night.cfg.name[save.lang];
     if (n === 0) tip('tipAim');
   }
   function clampAim(a) { if (a > Math.PI / 2) a -= Math.PI * 2; return Math.max(-Math.PI - 0.25, Math.min(0.25, a)); }
@@ -216,7 +223,24 @@
     for (var k = 0; k < 3; k++) html += k < n ? '★' : '<span class="off">★</span>';
     return html;
   }
+  function dailyLog() {
+    var sc = LP.score(night);
+    AU.stopAmbience();
+    if (sc.passed) AU.sfx.dawn(); else AU.sfx.sad();
+    $('logNum').textContent = '📅 Daily storm #' + DailyRun.number(dailyKey);
+    $('logTitle').textContent = night.cfg.name[save.lang];
+    $('logStars').innerHTML = stars(sc.stars);
+    $('logText').textContent = '⛵ ' + sc.saved + ' / ' + sc.total + (sc.rescued ? ' · 🛟 ' + sc.rescued : '');
+    DailyRun.finish('lighthouse', dailyKey, Math.round(100 * (sc.saved + 0.5 * sc.rescued)), $('dailyBox'));
+    $('shopWrap').classList.add('hidden');
+    $('retryBtn').textContent = t('replay'); $('retryBtn').className = '';
+    $('nextBtn').classList.remove('hidden'); $('nextBtn').textContent = '⌂';
+    mode = 'log';
+    show('log');
+  }
   function openLog() {
+    if (dailyKey) return dailyLog();
+    $('dailyBox').innerHTML = ''; $('shopWrap').classList.remove('hidden');
     var sc = LP.score(night);
     var won = sc.passed;
     save.coins += sc.coins;
@@ -328,10 +352,12 @@
     else if (mode === 'pause') { mode = 'play'; show('hud'); }
   }
 
-  $('playBtn').addEventListener('click', function () { AU.unlock(); AU.sfx.click(); openIntro(save.night); });
+  $('playBtn').addEventListener('click', function () { dailyKey = null; AU.unlock(); AU.sfx.click(); openIntro(save.night); });
+  DailyRun.mount({ game: 'lighthouse', title: 'Lamplight Point', url: 'kallejandersson.github.io/lighthouse/',
+    after: $('playBtn'), label: 'Daily storm', onPlay: startDaily });
   $('newBtn').addEventListener('click', function () {
     save.night = 0; save.coins = 0; save.ups = {}; save.best = {}; save.tips = {}; persist();
-    AU.unlock(); openIntro(0);
+    dailyKey = null; AU.unlock(); openIntro(0);
   });
   $('langBtn').addEventListener('click', function () { save.lang = save.lang === 'en' ? 'sv' : 'en'; persist(); applyLang(); });
   Array.prototype.forEach.call(document.querySelectorAll('.muteBtn'), function (b) { b.addEventListener('click', toggleMute); });
@@ -339,8 +365,8 @@
   $('pauseBtn').addEventListener('click', togglePause);
   $('resumeBtn').addEventListener('click', togglePause);
   $('quitBtn').addEventListener('click', toTitle);
-  $('retryBtn').addEventListener('click', function () { openIntro(nightIndex); });
-  $('nextBtn').addEventListener('click', function () { openIntro(nightIndex + 1); });
+  $('retryBtn').addEventListener('click', function () { if (dailyKey) startNight(nightIndex); else openIntro(nightIndex); });
+  $('nextBtn').addEventListener('click', function () { if (dailyKey) { dailyKey = null; toTitle(); } else openIntro(nightIndex + 1); });
 
   /* ---------- events from the rules ---------- */
   function handleEvents(s, audible) {

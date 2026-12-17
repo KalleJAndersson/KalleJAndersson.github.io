@@ -71,5 +71,31 @@
   <script src="js/storage.js"></script>
   <script src="js/pasture.js"></script>
   <script src="js/ui.js"></script>
+  <!-- Your own room: starts empty, play unlocks furniture, you choose where it goes -->
+  <script src="js/nook.js"></script>
+  <script>
+    Nook.mount({
+      key: 'fleeceToFortune.save.v1.room',
+      title: { en: "My farmhouse", sv: "Min gård" },
+      progress: function () { var s = Nook.readSave('fleeceToFortune.save.v1'); return s ? Math.log10(1 + (s.lifetime || 0) + (s.earned || 0)) : 0; },
+      lang: function () { return 'en'; },
+      pos: {"left": "36px", "top": "150px"},
+      items: [
+      { id: 'chair', icon: '🪑', at: 0 },
+      { id: 'yarn', icon: '🧶', at: 1 },
+      { id: 'bed', icon: '🛏️', at: 2 },
+      { id: 'lamb', icon: '🐑', at: 3 },
+      { id: 'thread', icon: '🧵', at: 4 },
+      { id: 'plant', icon: '🪴', at: 5 },
+      { id: 'painting', icon: '🖼️', at: 6 },
+      { id: 'clock', icon: '🕰️', at: 7 },
+      { id: 'coat', icon: '🧥', at: 8 },
+      { id: 'dog', icon: '🐕', at: 9 },
+      { id: 'tv', icon: '📺', at: 10 },
+      { id: 'gem', icon: '💎', at: 11 }
+      ]
+    });
+  </script>
+<script src="../js/quickstart.js" defer></script>
 </body>
 </html>

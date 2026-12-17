@@ -83,6 +83,9 @@
 
   function newStats() { return { played: 0, won: 0, streak: 0, best: 0, lastDay: 0, lastWonDay: 0, mistakes: [0, 0, 0, 0] }; }
 
+  // Grace day: a streak survives one missed day, at most once a week.
+  function graceOk(last, graceAt, day) { return !!last && day - last === 2 && (!graceAt || day - graceAt >= 7); }
+
   // Call once when a day's puzzle ends. A streak is days in a row solved.
   function finish(stats, day, won, mistakes) {
     if (stats.lastDay === day) return stats;
@@ -90,7 +93,9 @@
     stats.lastDay = day;
     if (won) {
       stats.won++;
-      stats.streak = stats.lastWonDay === day - 1 ? stats.streak + 1 : 1;
+      var grace = stats.streak > 0 && graceOk(stats.lastWonDay, stats.graceAt, day);
+      if (grace) stats.graceAt = day;
+      stats.streak = stats.lastWonDay === day - 1 || grace ? stats.streak + 1 : 1;
       stats.lastWonDay = day;
       stats.best = Math.max(stats.best, stats.streak);
       stats.mistakes[Math.min(3, mistakes)]++;
@@ -102,12 +107,12 @@
 
   // The streak to show today: it is broken once a whole day passes unsolved.
   function currentStreak(stats, today) {
-    return stats.lastWonDay >= today - 1 ? stats.streak : 0;
+    return stats.lastWonDay >= today - 1 || graceOk(stats.lastWonDay, stats.graceAt, today) ? stats.streak : 0;
   }
 
   var api = { START: START, COINS: COINS, EMOJI: EMOJI, dayNumber: dayNumber, parse: parse, puzzleFor: puzzleFor,
     groupOf: groupOf, newState: newState, guess: guess, shareText: shareText, newStats: newStats,
-    finish: finish, currentStreak: currentStreak, shuffle: shuffle, rng: rng };
+    finish: finish, currentStreak: currentStreak, graceOk: graceOk, shuffle: shuffle, rng: rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LoppisRules = api;
 })(this);

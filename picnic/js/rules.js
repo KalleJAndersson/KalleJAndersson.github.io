@@ -184,6 +184,15 @@
     return { best: 0, games: 0, daily: { last: '', streak: 0, bestStreak: 0, scores: {}, done: {} }, sound: true, current: null, dailyRun: null };
   }
 
+  // Grace day: a streak survives one missed day, at most once a week.
+  function graceGap(a, b) {
+    var pa = String(a).split('-').map(Number), pb = String(b).split('-').map(Number);
+    return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+  }
+  function graceOk(last, graceAt, key) {
+    return !!last && graceGap(last, key) === 2 && (!graceAt || graceGap(graceAt, key) >= 7);
+  }
+
   // Record a finished daily try. Only the first time past the target in a
   // day counts toward the streak; later tries can still raise the day's best.
   function finishDaily(s, key, score) {
@@ -191,7 +200,9 @@
     d.scores[key] = Math.max(d.scores[key] || 0, score);
     if (score < DAILY_TARGET || d.done[key]) return { streak: d.streak, newlyDone: false };
     var gap = d.last ? daysBetween(d.last, key) : 99;
-    d.streak = gap === 1 ? d.streak + 1 : 1;
+    var grace = graceOk(d.last, d.graceAt, key);
+    if (grace) d.graceAt = key;
+    d.streak = gap === 1 || grace ? d.streak + 1 : 1;
     d.bestStreak = Math.max(d.bestStreak, d.streak);
     d.last = key;
     d.done[key] = true;
@@ -201,7 +212,7 @@
   function streakAlive(s, key) {
     if (!s.daily.last) return false;
     var gap = daysBetween(s.daily.last, key);
-    return gap === 0 || gap === 1;
+    return gap === 0 || gap === 1 || graceOk(s.daily.last, s.daily.graceAt, key);
   }
   function shownStreak(s, key) { return streakAlive(s, key) ? s.daily.streak : 0; }
 
@@ -222,7 +233,7 @@
     SIZE: SIZE, DAILY_TARGET: DAILY_TARGET, FOODS: FOODS, PIECES: PIECES,
     newGame: newGame, canPlace: canPlace, fitsAnywhere: fitsAnywhere, hasMove: hasMove,
     linesAfter: linesAfter, place: place, clearPoints: clearPoints, seedOf: seedOf,
-    dateKey: dateKey, daysBetween: daysBetween, dailySeed: dailySeed, dailyNumber: dailyNumber,
+    dateKey: dateKey, daysBetween: daysBetween, graceOk: graceOk, dailySeed: dailySeed, dailyNumber: dailyNumber,
     newSave: newSave, finishDaily: finishDaily, streakAlive: streakAlive, shownStreak: shownStreak,
     stars: stars, shareText: shareText
   };

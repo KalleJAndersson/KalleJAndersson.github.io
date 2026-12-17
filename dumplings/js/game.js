@@ -683,8 +683,11 @@
     if (DG.FILLINGS[nf].unlock === S.day && S.day > 1) floater('New filling: ' + DG.FILLINGS[nf].name, CX, 72, '#b7791f', 20);
   }
 
-  function newRun() {
-    S = DG.newRun((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  // Daily order: the whole stall run is seeded by the date, the same for everyone.
+  var dailyKey = null;
+  function newRun(seed, key) {
+    dailyKey = typeof key === 'string' ? key : null;
+    S = DG.newRun(dailyKey ? seed : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
     seen = {};
     startDay();
   }
@@ -809,12 +812,18 @@
       $('overText').innerHTML = 'You ran the stall for <b>' + day + ' day' + (day === 1 ? '' : 's') + '</b> and earned <b>' + S.total + ' coins</b> in all.' +
         (S.won ? '<br>You beat day ' + DG.WIN_DAY + ': the best stall in town!' : '') +
         '<br><span class="small">Best: ' + best.day + ' days, ' + best.total + ' coins</span>';
+      if (dailyKey) DailyRun.finish('dumplings', dailyKey, S.total, $('overText'));
       show('over'); phase = 'over';
       return;
     }
     startDay();
   });
-  $('againBtn').addEventListener('click', function () { SFX.click(); newRun(); });
+  $('againBtn').addEventListener('click', function () {
+    SFX.click();
+    if (dailyKey) newRun(DailyRun.seed('dumplings', dailyKey), dailyKey); else newRun();
+  });
+  DailyRun.mount({ game: 'dumplings', title: 'Pleat & Steam', url: 'kallejandersson.github.io/dumplings/',
+    after: $('startBtn'), label: 'Daily order', onPlay: function (seed, key) { SFX.unlock(); SFX.click(); newRun(seed, key); } });
   var mute = $('muteBtn');
   function muteLook() { mute.classList.toggle('off', SFX.isMuted()); }
   mute.addEventListener('click', function () { SFX.toggle(); muteLook(); });

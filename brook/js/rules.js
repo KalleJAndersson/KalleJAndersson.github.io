@@ -170,6 +170,15 @@
   function newSave() {
     return { version: 1, name: '', streak: 0, best: 0, lastDay: '', played: 0, days: {} };
   }
+  // Grace day: a streak survives one missed day, at most once a week.
+  function graceGap(a, b) {
+    var pa = String(a).split('-').map(Number), pb = String(b).split('-').map(Number);
+    return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+  }
+  function graceOk(last, graceAt, key) {
+    return !!last && graceGap(last, key) === 2 && (!graceAt || graceGap(graceAt, key) >= 7);
+  }
+
   // days[key] = { mine: result|null, friends: [results], progress: {...} }
   function recordSolve(save, key, result) {
     var day = save.days[key] || (save.days[key] = { mine: null, friends: [] });
@@ -177,7 +186,9 @@
     if (first || better(result, day.mine)) day.mine = result;
     if (first) {
       save.played++;
-      if (save.lastDay === addDays(key, -1)) save.streak++;
+      var grace = graceOk(save.lastDay, save.graceAt, key);
+      if (grace) save.graceAt = key;
+      if (save.lastDay === addDays(key, -1) || grace) save.streak++;
       else if (save.lastDay !== key) save.streak = 1;
       save.lastDay = key;
       if (save.streak > save.best) save.best = save.streak;
@@ -186,7 +197,8 @@
   }
   // A streak is still alive if the last solve was today or yesterday.
   function liveStreak(save, today) {
-    return (save.lastDay === today || save.lastDay === addDays(today, -1)) ? save.streak : 0;
+    return (save.lastDay === today || save.lastDay === addDays(today, -1) ||
+      graceOk(save.lastDay, save.graceAt, today)) ? save.streak : 0;
   }
   // Keep the save small: drop days older than 60 days.
   function prune(save, today) {
@@ -202,7 +214,7 @@
     makePuzzle: makePuzzle, isSolved: isSolved,
     cleanName: cleanName, compare: compare, merge: merge,
     encodeShare: encodeShare, decodeShare: decodeShare, formatTime: formatTime,
-    newSave: newSave, recordSolve: recordSolve, liveStreak: liveStreak, prune: prune
+    newSave: newSave, recordSolve: recordSolve, liveStreak: liveStreak, graceOk: graceOk, prune: prune
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BrookRules = api;

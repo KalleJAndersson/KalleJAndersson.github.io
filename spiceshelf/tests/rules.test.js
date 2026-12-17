@@ -60,7 +60,8 @@ test('streak grows on consecutive days, resets after a gap', function () {
   s = SS.bumpStreak(s, '2027-01-02');
   assert.strictEqual(s.count, 3);
   assert.strictEqual(SS.liveStreak(s, '2027-01-03'), 3, 'still alive the next day');
-  assert.strictEqual(SS.liveStreak(s, '2027-01-04'), 0, 'gone after a missed day');
+  assert.strictEqual(SS.liveStreak(s, '2027-01-04'), 3, 'grace day');
+  assert.strictEqual(SS.liveStreak(s, '2027-01-05'), 0, 'gone after two missed days');
   s = SS.bumpStreak(s, '2027-01-05');
   assert.strictEqual(s.count, 1);
   assert.strictEqual(s.best, 3);
@@ -71,6 +72,13 @@ test('share text lists spices, pours and streak', function () {
   assert.ok(t.indexOf('🟥🟨') > 0);
   assert.ok(t.indexOf('31 pours, 2 undos') > 0);
   assert.ok(t.indexOf('🔥 4') > 0);
+});
+
+test('grace day forgives one missed day, at most once a week', function () {
+  assert.ok(SS.graceOk('2026-12-31', '', '2027-01-02'), 'one missed day');
+  assert.ok(!SS.graceOk('2026-12-31', '', '2027-01-03'), 'two missed days');
+  assert.ok(!SS.graceOk('2026-12-31', '2026-12-28', '2027-01-02'), 'grace used this week');
+  assert.ok(SS.graceOk('2026-12-31', '2026-12-26', '2027-01-02'), 'a week later it is back');
 });
 
 console.log(passed + ' tests passed');

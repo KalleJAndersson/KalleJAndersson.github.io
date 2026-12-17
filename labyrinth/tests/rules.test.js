@@ -161,10 +161,10 @@ test('daily streak counts consecutive days and keepsakes run out at 14', functio
   assert.strictEqual(R.finishDaily(s, '2027-01-31', lv, 9, true).olives, 0, 'once a day');
   var c = R.finishDaily(s, '2027-02-01', lv, 9, true);
   assert.strictEqual(c.streak, 3, 'month boundary');
-  var d = R.finishDaily(s, '2027-02-03', lv, 9, true);
-  assert.strictEqual(d.streak, 1, 'missed a day');
-  assert.strictEqual(R.liveStreak(s, '2027-02-04'), 1);
-  assert.strictEqual(R.liveStreak(s, '2027-02-06'), 0);
+  var d = R.finishDaily(s, '2027-02-04', lv, 9, true);
+  assert.strictEqual(d.streak, 1, 'missed two days');
+  assert.strictEqual(R.liveStreak(s, '2027-02-05'), 1);
+  assert.strictEqual(R.liveStreak(s, '2027-02-07'), 0);
 });
 
 test('every building can be afforded from story stars plus a little grove time', function () {
@@ -179,6 +179,13 @@ test('save round-trip', function () {
   var t = R.deserialize(R.serialize(s), 5);
   assert.strictEqual(t.olives, 77); assert.ok(t.built.well); assert.strictEqual(t.best.c1r1.stars, 3);
   assert.strictEqual(R.deserialize('garbage', 5), null);
+});
+
+test('grace day forgives one missed day, at most once a week', function () {
+  assert.ok(R.graceOk('2026-12-31', '', '2027-01-02'), 'one missed day');
+  assert.ok(!R.graceOk('2026-12-31', '', '2027-01-03'), 'two missed days');
+  assert.ok(!R.graceOk('2026-12-31', '2026-12-28', '2027-01-02'), 'grace used this week');
+  assert.ok(R.graceOk('2026-12-31', '2026-12-26', '2027-01-02'), 'a week later it is back');
 });
 
 console.log(passed + ' tests passed');
