@@ -69,3 +69,26 @@ button.on { background: #ffd98a; border-color: #8a5a10; box-shadow: 0 1px 0 #8a5
 #resStars { font-size: 40px; color: #e2a21f; letter-spacing: 4px; }
 #resStars i { color: #d9ccb4; font-style: normal; }
 #resText { margin: 6px 0 14px; line-height: 1.45; }
+
+/* ---------- phone (html.phone is set by js/phone.js) ----------
+   On a phone held sideways the 960x600 stage shows at about 65%, so text and
+   buttons are made bigger to stay easy to hit with a thumb. */
+.touchOnly { display: none; }
+.phone #stage { border-radius: 0; }
+.phone #title .how { font-size: 18px; max-width: 640px; }
+.phone #title h1 { font-size: 92px; }
+.phone .screen .row button { zoom: 1.4; }
+.phone #levelGrid { grid-template-columns: repeat(5, 172px); gap: 10px; }
+.phone .job canvas { width: 156px; height: 84px; }
+.phone .job b { font-size: 17px; }
+.phone .job small { font-size: 14px; }
+.phone .job .st { font-size: 20px; }
+.phone #hud .top { zoom: 1.35; }
+.phone #hud .bottom { zoom: 1.35; left: 4px; right: 4px; bottom: 4px; padding: 4px 6px; gap: 6px; }
+.phone .mat kbd, .phone #par { display: none; }
+.phone .lvl small { display: none; }
+.phone .hint { zoom: 1.35; bottom: 64px; }
+.phone .card { zoom: 1.3; }
+.phone #intro { width: 520px; }
+.phone .touchOnly.hint-touch { display: block; position: absolute; left: 50%; top: 62px; transform: translateX(-50%); zoom: 1.2;
+  background: rgba(255, 246, 223, .85); border-radius: 14px; padding: 3px 12px; font-size: 12.5px; white-space: nowrap; pointer-events: none; }
