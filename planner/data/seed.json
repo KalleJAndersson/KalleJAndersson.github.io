@@ -72,7 +72,8 @@
     "pebble-lane",
     "hedgelight",
     "many-tomorrows",
-    "burrow"
+    "burrow",
+    "find-dermot-2"
   ],
   "games": [
     {
@@ -970,6 +971,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T12:45:00Z"
+    },
+    {
+      "id": "find-dermot-2",
+      "title": "Find Dermot 2: Hide & Seek Party",
+      "url": "https://kallejandersson.github.io/find-dermot-2/",
+      "releaseDate": "2026-12-17",
+      "description": "Party sequel to Find Dermot, played Kahoot-style: one big screen hosts and everyone joins on their phone with a 4-letter room code or QR. Each round one player dresses Dermot up on their phone (hat, hair, face, glasses, clothes, something in his hands), picks one of 8 busy places and taps where he hides. Everyone else hunts for him on their own phone while the big screen shows the wanted poster, the clock and who has found him. Points for finding fast and for hiding well; everyone hides once or twice, podium with Sneakiest hider and Sharpest eyes, share results. Phones connect device to device (WebRTC), no database. 2-8 players.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Party",
+        "Puzzle"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T19:00:00Z"
     }
   ]
 }
