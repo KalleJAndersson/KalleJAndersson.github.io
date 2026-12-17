@@ -118,6 +118,31 @@
   <script src="js/rules.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/game.js"></script>
+  <!-- Your own room: starts empty, play unlocks furniture, you choose where it goes -->
+  <script src="js/nook.js"></script>
+  <script>
+    Nook.mount({
+      key: 'fossiljakt.save.v1.room',
+      title: { en: "My museum", sv: "Mitt museum" },
+      progress: function () { var s = Nook.readSave('fossiljakt.save.v1'); return s && s.col ? Object.keys(s.col).length : 0; },
+      lang: function () { var s = Nook.readSave('fossiljakt.save.v1'); return (s && s.lang) || 'sv'; },
+      pos: {"left": "12px", "bottom": "12px"},
+      items: [
+      { id: 'bone', icon: '🦴', at: 0 },
+      { id: 'rock', icon: '🪨', at: 1 },
+      { id: 'shell', icon: '🐚', at: 2 },
+      { id: 'torch', icon: '🔦', at: 3 },
+      { id: 'book', icon: '📖', at: 4 },
+      { id: 'sauropod', icon: '🦕', at: 5 },
+      { id: 'trex', icon: '🦖', at: 6 },
+      { id: 'plant', icon: '🪴', at: 8 },
+      { id: 'statue', icon: '🗿', at: 10 },
+      { id: 'mammoth', icon: '🦣', at: 12 },
+      { id: 'egg', icon: '🥚', at: 14 },
+      { id: 'vase', icon: '🏺', at: 16 }
+      ]
+    });
+  </script>
 <script src="../js/quickstart.js" defer></script>
 </body>
 </html>

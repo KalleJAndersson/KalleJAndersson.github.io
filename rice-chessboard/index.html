@@ -91,6 +91,31 @@
   <script src="js/story.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/ui.js"></script>
+  <!-- Your own room: starts empty, play unlocks furniture, you choose where it goes -->
+  <script src="js/nook.js"></script>
+  <script>
+    Nook.mount({
+      key: 'peasantsBargain.save.v1.room',
+      title: { en: "My hut", sv: "Min hydda" },
+      progress: function () { var s = Nook.readSave('peasantsBargain.save.v1'); return s && s.claimed; },
+      lang: function () { return 'en'; },
+      pos: {"left": "10px", "top": "96px"},
+      items: [
+      { id: 'mat', icon: '🪵', at: 0 },
+      { id: 'tea', icon: '🍵', at: 1 },
+      { id: 'bed', icon: '🛏️', at: 3 },
+      { id: 'rice', icon: '🍚', at: 5 },
+      { id: 'basket', icon: '🧺', at: 8 },
+      { id: 'lantern', icon: '🏮', at: 12 },
+      { id: 'hen', icon: '🐓', at: 16 },
+      { id: 'plant', icon: '🪴', at: 20 },
+      { id: 'bamboo', icon: '🎋', at: 26 },
+      { id: 'scroll', icon: '📜', at: 32 },
+      { id: 'goat', icon: '🐐', at: 40 },
+      { id: 'crown', icon: '👑', at: 50 }
+      ]
+    });
+  </script>
 <script src="../js/quickstart.js" defer></script>
 </body>
 </html>
