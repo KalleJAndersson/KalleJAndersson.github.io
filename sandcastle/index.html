@@ -60,16 +60,23 @@
 
     <div id="title" class="screen">
       <h1>Before the Tide</h1>
-      <p class="tag">Build a sandcastle on a slow summer afternoon. Then watch the sea come for a visit.</p>
+      <p class="tag">Build a sandcastle. Then the sea comes for a visit.</p>
+      <div class="strip" data-qs-keep aria-label="Make a tower, dig a moat, pile a wall, let the tide in, get a postcard">
+        <div class="tile" data-icon="tower"><b>Tower</b></div><i>&#10140;</i>
+        <div class="tile" data-icon="dig"><b>Dig</b></div><i>&#10140;</i>
+        <div class="tile" data-icon="build"><b>Wall</b></div><i>&#10140;</i>
+        <div class="tile" data-icon="tide"><b>Tide!</b></div><i>&#10140;</i>
+        <div class="tile goal" data-icon="card"><b>Postcard</b></div>
+      </div>
       <div class="col">
         <button id="playBtn" class="big"></button>
         <div class="row">
           <button id="newSummerBtn" class="hidden">Start a new summer</button>
-          <button id="scrapBtn">Scrapbook</button>
-          <button id="howBtn">How to play</button>
+          <button id="scrapBtn">&#128247; Scrapbook</button>
+          <button id="howBtn">? How to play</button>
         </div>
       </div>
-      <p class="small fine">Sound on is nice: waves, gulls and a sleepy little tune. M mutes, N turns the music off.</p>
+      <p class="small fine">&#128266; Sound on: waves, gulls and a sleepy tune</p>
     </div>
 
     <div id="postcard" class="screen hidden">
@@ -104,25 +111,34 @@
     <div id="help" class="screen hidden">
       <div class="paper">
         <h2>How to play</h2>
-        <ol>
-          <li><b>Dig</b> (2) a moat. Every bit you dig goes into your bucket.</li>
-          <li><b>Pile</b> (1) the sand into walls. Hold and drag.</li>
-          <li><b>Tower</b> (3) turns the bucket upside down. Towers only hold on the darker, damp sand.</li>
-          <li><b>Pat</b> (4) walls and towers firm. Firm sand stands steeper and lasts longer in the waves.</li>
-          <li>Tap <b>shells</b> to pick them up, then press them into your castle with <b>Shells</b> (5).</li>
-          <li>When you are happy, <b>let the tide come in</b>. You can keep patching walls while it rises.</li>
-        </ol>
-        <p class="small">Water floods in over anything lower than the waves, so a wall really keeps it out until the sea wears it down. Moats calm the waves. Each new day the tide comes in a little higher.</p>
-        <p class="small">Keys: 1-5 tools, Space lets the tide in or changes speed, M sound, N music, H help.</p>
-        <button id="closeHelpBtn" class="big">Back to the beach</button>
+        <div class="pic-rows help-rows" data-qs-keep>
+          <div><span data-icon="tower"></span><p><b>Tower</b> (3): tap the <b>darker, damp</b> sand.</p></div>
+          <div><span data-icon="dig"></span><p><b>Dig</b> (2) a moat. The sand fills your bucket.</p></div>
+          <div><span data-icon="build"></span><p><b>Pile</b> (1): drag a wall between castle and sea.</p></div>
+          <div><span data-icon="pat"></span><p><b>Pat</b> (4) it firm. Firm sand lasts longer.</p></div>
+          <div><span data-icon="shell"></span><p>Tap <b>shells</b>, press them in with <b>Shells</b> (5).</p></div>
+          <div><span data-icon="tide"></span><p><b>Let the tide in</b>, and keep patching while it rises.</p></div>
+        </div>
+        <p class="small keys">Keys: 1-5 tools, Space tide / speed, M sound, N music, H help</p>
+        <div class="row">
+          <button id="replayGuideBtn">&#128070; Show me again</button>
+          <button id="closeHelpBtn" class="big">Back to the beach</button>
+        </div>
       </div>
     </div>
+
+    <div id="guideZones" aria-hidden="true"><div id="zoneA"></div></div>
+    <div id="dayBanner" class="hidden" aria-live="polite"><span class="sunDot"></span><b id="bannerDay"></b><small>Low tide</small></div>
+    <div id="wipe" aria-hidden="true"><svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 20V8c8-6 17-6 25 0s17 6 25 0 17-6 25 0 17 6 25 0v12z" fill="#e9fbf7"/><path d="M0 20V12c8-6 17-6 25 0s17 6 25 0 17-6 25 0 17 6 25 0v8z" fill="#8fd4cc"/></svg><div class="sea"></div></div>
   </div>
 
   <script src="js/phone.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/game.js"></script>
+  <!-- Guided start: a hand and picture cards walk a new player through the first castle -->
+  <script src="../shared/guide.js"></script>
+  <script src="js/guide.js"></script>
 <script src="../shared/leaderboard.js" defer></script>
 <script src="../js/quickstart.js" defer></script>
 </body>

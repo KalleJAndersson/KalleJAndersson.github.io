@@ -29,6 +29,10 @@
   var pocket = [], pointer = { x: 48, y: 30, down: false, inside: false }, time = 0;
   var crab = null, gulls = [], clouds = [], sparkles = [], floaters = [], gullTimer = 3;
   var grass = [];
+  var dug = 0, piled = 0;   // sand dug and piled today, read by the guided start (js/guide.js)
+  // tells the guided start what the player just did
+  function emit(type, data) { if (window.TideGuide) window.TideGuide.event(type, data); }
+  function guiding() { return !!(window.TideGuide && window.TideGuide.running()); }
 
   /* ---------- precomputed sampling for the soft sand image ---------- */
   var colX0 = new Int32Array(LW), colFx = new Float32Array(LW), rowY0 = new Int32Array(LH), rowFy = new Float32Array(LH);
@@ -429,6 +433,7 @@
     hudEls.pocket.textContent = pocket.length;
     hudEls.main.textContent = st.phase === 'build' ? 'Let the tide come in' : 'Speed ×' + speed;
     hudEls.hint.textContent = hintText();
+    hudEls.hint.classList.toggle('hidden', guiding());
   }
   function hintText() {
     if (st.phase === 'build') {
@@ -451,6 +456,7 @@
     tool = name;
     var btns = document.querySelectorAll('.tool');
     for (var k = 0; k < btns.length; k++) btns[k].classList.toggle('active', btns[k].getAttribute('data-tool') === name);
+    emit('tool', { tool: name });
   }
 
   /* ---------- screens ---------- */
@@ -463,24 +469,50 @@
 
   function showTitle() {
     st = demoBeach(); crab = null; pocket = [];
-    $('playBtn').textContent = save.day > 1 ? 'Go back to the beach (day ' + save.day + ')' : 'Go to the beach';
+    $('playBtn').textContent = (save.day > 1 ? 'Back to the beach (day ' + save.day + ')' : 'Go to the beach') + ' ▶';
     $('newSummerBtn').classList.toggle('hidden', save.day <= 1);
     show('title');
   }
 
   function startDay(day, seed) {
     st = R.createBeach({ day: day, seed: seed || ((Date.now() & 0xffff) + day * 7919) });
-    pocket = []; speed = 1; acc = 0; doneTimer = -1; crab = null; floaters = [];
-    selectTool(save.day === 1 && day === 1 ? 'tower' : 'build');
+    pocket = []; speed = 1; acc = 0; doneTimer = -1; crab = null; floaters = []; dug = 0; piled = 0;
+    // no rules screen any more: a new player goes straight to the sand and the picture guide shows the way
+    var fresh = !save.seenHelp && !save.postcards.length;
+    if (!save.seenHelp) { save.seenHelp = true; persist(); }
+    selectTool(day === 1 && (fresh || save.day === 1) ? 'tower' : 'build');
     show('play');
+    if (window.TideGuide) window.TideGuide.auto(fresh);
     updateHud();
-    if (!save.seenHelp) { save.seenHelp = true; persist(); show('help'); helpBack = 'play'; }
+    dayBanner(day);
+  }
+
+  /* a big "Day 3" ribbon that drops in and fades, so every day starts with a little moment */
+  var bannerTimer = null;
+  function dayBanner(day) {
+    var b = $('dayBanner');
+    $('bannerDay').textContent = 'Day ' + day;
+    b.classList.remove('hidden', 'go'); void b.offsetWidth; b.classList.add('go');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () { b.classList.add('hidden'); }, 2600);
+  }
+
+  /* a sea-foam wave washes over the screen while the beach changes underneath */
+  var wiping = false;
+  function wave(fn) {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || wiping) { fn(); return; }
+    wiping = true;
+    var w = $('wipe'); w.classList.remove('run'); void w.offsetWidth; w.classList.add('run');
+    A.tideStart();
+    setTimeout(fn, 430);
+    setTimeout(function () { w.classList.remove('run'); wiping = false; }, 1000);
   }
 
   function tideButton() {
     if (st.phase === 'build') {
       if (!st.towers.length) { toast('Make at least one tower first (3)'); A.nope(); return; }
-      R.startTide(st); A.tideStart(); toast('Here comes the sea');
+      R.startTide(st); A.tideStart(); toast('Here comes the sea'); emit('tide');
     } else {
       speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; A.click();
     }
@@ -570,7 +602,7 @@
     if (st.phase === 'done') return;
     if (tool === 'tower') {
       var res = R.placeTower(st, g.x, g.y);
-      if (res.ok) { A.towerPlop(panOf(g.x)); floatText(res.tower.x * CS, res.tower.y * CS - 30, 'tower!'); }
+      if (res.ok) { A.towerPlop(panOf(g.x)); floatText(res.tower.x * CS, res.tower.y * CS - 30, 'tower!'); emit('tower'); }
       else { A.nope(); toast({ dry: 'Too dry up here. Towers need the darker, damp sand.', water: 'That spot is under water.', sand: 'Not enough sand. Dig a little (2).', close: 'A bit too close to another tower.', scenery: 'That is your towel.' }[res.reason]); }
       updateHud(); return;
     }
@@ -592,8 +624,8 @@
     var x = pointer.x, y = pointer.y, amount = 0;
     if (tool === 'build') {
       if (st.sand <= 0.01) { if (toastTimer <= 0) toast('Your bucket is empty. Dig (2) to fill it.'); return; }
-      amount = R.applyBuild(st, x, y, dt);
-    } else if (tool === 'dig') amount = R.applyDig(st, x, y, dt);
+      amount = R.applyBuild(st, x, y, dt); piled += amount;
+    } else if (tool === 'dig') { amount = R.applyDig(st, x, y, dt); dug += amount; }
     else if (tool === 'pat') amount = R.applyPat(st, x, y, dt);
     if (amount > 0.002) A.grain(tool, panOf(x));
   }
@@ -619,8 +651,13 @@
   function syncAudioBtns() { $('soundBtn').classList.toggle('off', !save.sound); $('musicBtn').classList.toggle('off', !save.music); }
 
   function on(id, fn) { $(id).addEventListener('click', function () { A.init(); A.click(); fn(); }); }
-  on('playBtn', function () { startDay(save.day); });
-  on('newSummerBtn', function () { save.day = 1; persist(); startDay(1); });
+  on('playBtn', function () { wave(function () { startDay(save.day); }); });
+  on('newSummerBtn', function () { save.day = 1; persist(); wave(function () { startDay(1); }); });
+  on('replayGuideBtn', function () {
+    if (screen === 'help' && helpBack === 'play') show('play');
+    else { save.day = save.day || 1; startDay(save.day); }
+    if (window.TideGuide) window.TideGuide.restart();
+  });
   on('scrapBtn', function () { showScrapbook('title'); });
   on('howBtn', function () { helpBack = 'title'; show('help'); });
   on('closeHelpBtn', function () { show(helpBack); });
@@ -693,6 +730,34 @@
     var near = Math.max(0, Math.min(1, (H - line) / (H * 0.6)));
     A.setSurf(pulse, ph < 0.3, near);
   }
+
+  /* picture tiles on the title and help screens reuse the toolbar's drawings */
+  var EXTRA_ICONS = {
+    tide: '<svg viewBox="0 0 40 40"><circle cx="29" cy="11" r="6" fill="#ffcf5a"/><path d="M3 24c5-5 9-5 14 0s9 5 14 0 6-4 6-4v16H3z" fill="#8fd4cc" stroke="#4b8f97" stroke-width="2" stroke-linejoin="round"/><path d="M3 30c5-4 9-4 14 0s9 4 14 0" fill="none" stroke="#e9fbf7" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    card: '<svg viewBox="0 0 40 40"><rect x="4" y="8" width="32" height="24" rx="2" fill="#fffaf0" stroke="#c9a36e" stroke-width="2" transform="rotate(-6 20 20)"/><rect x="8" y="12" width="15" height="12" fill="#9fdcd6" transform="rotate(-6 20 20)"/><path d="M9 24l4-5 3 3 3-4 4 6z" fill="#f0d39a" transform="rotate(-6 20 20)"/><rect x="26" y="11" width="6" height="7" fill="#ffe9d8" stroke="#e2a79a" stroke-dasharray="1.5 1" transform="rotate(-6 20 20)"/><path d="M26 25h6M26 28h5" stroke="#c9a36e" stroke-width="1.4" transform="rotate(-6 20 20)"/></svg>'
+  };
+  function iconHTML(name) {
+    if (EXTRA_ICONS[name]) return EXTRA_ICONS[name];
+    var svg = document.querySelector('.tool[data-tool="' + name + '"] svg');
+    return svg ? svg.outerHTML : '';
+  }
+  document.querySelectorAll('[data-icon]').forEach(function (el) {
+    var name = el.getAttribute('data-icon');
+    if (name === 'shell') {
+      var c = document.createElement('canvas'); c.width = 40; c.height = 40;
+      drawShell(c.getContext('2d'), 'scallop', 20, 21, 2.2, 0); el.insertBefore(c, el.firstChild);
+    } else el.insertAdjacentHTML('afterbegin', iconHTML(name));
+  });
+
+  // read by js/guide.js
+  window.__tide = {
+    state: function () { return st; },
+    screen: function () { return screen; },
+    tool: function () { return tool; },
+    dug: function () { return dug; },
+    piled: function () { return piled; },
+    CS: CS
+  };
 
   syncAudioBtns();
   drawShellToolIcon();

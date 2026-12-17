@@ -9,6 +9,10 @@ NW.js for Steam later. Art is placeholder.
 
 ## How to play
 
+The title shows the loop as five picture tiles and one big button. There is no rules screen: a new player goes
+straight to the sand and a picture guide (`js/guide.js`, on the shared `../shared/guide.js`) points a hand at each step:
+tower on the damp sand, dig a moat, pile a wall, let the tide in. "Show me again" in How to play replays it.
+
 - **Dig** (2) a moat. Everything you dig goes into your bucket.
 - **Pile** (1) sand into walls. Hold and drag.
 - **Tower** (3) flips the bucket. Towers only hold on the darker, damp sand.
