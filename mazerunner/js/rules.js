@@ -1,5 +1,5 @@
 /*
- * Mazejogger: game rules.
+ * Mind the Maze (formerly Mazejogger): game rules.
  *
  * No DOM in this file, so Node can load it for tests (tests/rules.test.js).
  * The browser loads it as a plain <script> and gets a global `MJ`.
@@ -90,7 +90,7 @@
                tip: 'The tower is full of swinging pendulums.' },
     carnival:{ name: 'Midnight Carnival', wall: '#6a1e3a', wall2: '#e8d8b0', floor: '#2a1a2a', sky: '#120818', fog: '#1e0c22', fogDist: 5.5,
                monster: { name: 'the Grinning Clown', head: '#f4f0e8', eyes: '#ff2a2a', shape: 'clown' },
-               tip: 'Every trick at once. The last two mazes.' }
+               tip: 'Every trick at once. The last four mazes.' }
   };
 
   // ---------------------------------------------------------------- levels
@@ -102,30 +102,46 @@
    * view: seconds you may look at the maze before it hides; the memory bonus
    * shrinks from full to zero over that time.
    */
-  var LEVELS = [
-    { theme: 'garden',  w: 3, h: 4, moves: ['left', 'right'], obstacles: 0, decoys: 0, dec: [2, 3],  view: 10 },
-    { theme: 'garden',  w: 4, h: 5, moves: ['left', 'right'], obstacles: 0, decoys: 0, dec: [3, 5],  view: 12 },
-    { theme: 'crypt',   w: 5, h: 5, moves: ['left', 'right', 'ahead'], obstacles: 0, decoys: 0, dec: [4, 6], view: 14 },
-    { theme: 'crypt',   w: 5, h: 6, moves: ['left', 'right', 'ahead', 'jump'], obstacles: 2, decoys: 2, dec: [4, 7], view: 16 },
-    { theme: 'sewer',   w: 6, h: 6, moves: ['left', 'right', 'ahead', 'jump', 'duck'], obstacles: 3, decoys: 3, dec: [5, 8], view: 18 },
-    { theme: 'ice',     w: 6, h: 7, moves: ['left', 'right', 'ahead', 'jump', 'duck', 'climb'], obstacles: 4, decoys: 3, dec: [6, 9], view: 20 },
-    { theme: 'manor',   w: 7, h: 7, moves: MOVE_ORDER, obstacles: 5, decoys: 4, dec: [7, 10], view: 21 },
-    { theme: 'volcano', w: 7, h: 8, moves: MOVE_ORDER, obstacles: 6, decoys: 5, dec: [8, 12], view: 22 },
-    { theme: 'abyss',   w: 8, h: 8, moves: MOVE_ORDER, obstacles: 7, decoys: 6, dec: [9, 13], view: 22 },
-    { theme: 'abyss',   w: 9, h: 9, moves: MOVE_ORDER, obstacles: 8, decoys: 7, dec: [10, 15], view: 24 },
-    // Levels 11-20 grow wider rather than taller, so the map stays readable on a sideways phone.
-    // favor: the theme's signature obstacle shows up more often than the others.
-    { theme: 'tomb',     w: 10, h: 9,  moves: MOVE_ORDER, obstacles: 9,  decoys: 8,  dec: [10, 15], view: 25, favor: 'pit' },
-    { theme: 'tomb',     w: 11, h: 9,  moves: MOVE_ORDER, obstacles: 9,  decoys: 8,  dec: [11, 16], view: 26, favor: 'pit' },
-    { theme: 'jungle',   w: 11, h: 10, moves: MOVE_ORDER, obstacles: 10, decoys: 9,  dec: [11, 17], view: 26, favor: 'beam' },
-    { theme: 'jungle',   w: 12, h: 10, moves: MOVE_ORDER, obstacles: 10, decoys: 9,  dec: [12, 17], view: 27, favor: 'beam' },
-    { theme: 'ship',     w: 12, h: 10, moves: MOVE_ORDER, obstacles: 11, decoys: 10, dec: [12, 18], view: 27, favor: 'wall' },
-    { theme: 'ship',     w: 13, h: 10, moves: MOVE_ORDER, obstacles: 11, decoys: 10, dec: [13, 18], view: 28, favor: 'wall' },
-    { theme: 'clock',    w: 13, h: 10, moves: MOVE_ORDER, obstacles: 12, decoys: 11, dec: [13, 19], view: 28, favor: 'blade' },
-    { theme: 'clock',    w: 14, h: 10, moves: MOVE_ORDER, obstacles: 12, decoys: 11, dec: [14, 19], view: 29, favor: 'blade' },
-    { theme: 'carnival', w: 14, h: 10, moves: MOVE_ORDER, obstacles: 13, decoys: 12, dec: [14, 20], view: 29 },
-    { theme: 'carnival', w: 15, h: 10, moves: MOVE_ORDER, obstacles: 14, decoys: 13, dec: [15, 21], view: 30 }
+  /*
+   * 40 levels in 10 themed worlds of 4 mazes each. The first five worlds each bring
+   * one new move (straight on, jump, duck, climb, wait) and favour its obstacle;
+   * the last five mix everything. Mazes grow wider rather than taller after 10
+   * cells, so the map stays readable on a sideways phone.
+   */
+  var WORLDS = [
+    { theme: 'garden',   adds: [] },
+    { theme: 'crypt',    adds: ['jump'],  favor: 'pit' },
+    { theme: 'jungle',   adds: ['duck'],  favor: 'beam' },
+    { theme: 'ship',     adds: ['climb'], favor: 'wall' },
+    { theme: 'clock',    adds: ['wait'],  favor: 'blade' },
+    { theme: 'ice',      adds: [] },
+    { theme: 'manor',    adds: [] },
+    { theme: 'tomb',     adds: [],        favor: 'pit' },
+    { theme: 'volcano',  adds: [] },
+    { theme: 'carnival', adds: [] }
   ];
+  var LEVELS_PER_WORLD = 4;
+  // maze size [w, h] per level
+  var SIZES = [
+    [3, 4], [4, 4], [4, 5], [5, 5],     [5, 5], [5, 6], [6, 6], [6, 6],
+    [6, 6], [6, 7], [7, 7], [7, 7],     [7, 8], [8, 8], [8, 8], [9, 8],
+    [9, 8], [9, 9], [10, 9], [10, 9],   [10, 9], [11, 9], [11, 10], [11, 10],
+    [12, 10], [12, 10], [12, 10], [13, 10], [13, 10], [13, 10], [14, 10], [14, 10],
+    [14, 10], [14, 10], [15, 10], [15, 10], [15, 10], [16, 10], [16, 10], [16, 10]
+  ];
+  var LEVELS = SIZES.map(function (wh, i) {
+    var n = i + 1, wi = Math.floor(i / LEVELS_PER_WORLD), wo = WORLDS[wi];
+    var moves = ['left', 'right'];
+    if (n >= 3) moves.push('ahead');
+    for (var j = 1; j <= wi && j < 5; j++) moves.push(WORLDS[j].adds[0]);
+    var obs = n < 5 ? 0 : Math.ceil(1 + (n - 5) * 14 / 35);
+    var lo = Math.floor(2 + (n - 1) * 0.37);
+    var lv = { theme: wo.theme, w: wh[0], h: wh[1], moves: moves, obstacles: obs,
+               decoys: n < 5 ? 0 : Math.max(1, obs - 1), dec: [lo, lo + 1 + Math.floor(n / 6)],
+               view: Math.round(10 + (n - 1) * 0.55) };
+    if (wo.favor) lv.favor = wo.favor;
+    return lv;
+  });
 
   /** Level n (1-based). Past the last one it keeps growing (endless mode). */
   function levelConfig(n) {
@@ -136,12 +152,13 @@
       return o;
     }
     var extra = n - LEVELS.length;
+    // endless also visits the two bonus themes (sewer, abyss) that have no world of their own
     var themes = ['crypt', 'sewer', 'ice', 'manor', 'volcano', 'abyss', 'tomb', 'jungle', 'ship', 'clock', 'carnival'];
     return {
       n: n, theme: themes[extra % themes.length],
-      w: Math.min(18, 15 + Math.ceil(extra / 2)), h: 10,
-      moves: MOVE_ORDER, obstacles: 14 + extra, decoys: 13 + extra,
-      dec: [15 + extra, 21 + extra * 2], view: 30
+      w: Math.min(18, 16 + Math.ceil(extra / 2)), h: 10,
+      moves: MOVE_ORDER, obstacles: 15 + extra, decoys: 14 + extra,
+      dec: [16 + extra, 22 + extra * 2], view: 32
     };
   }
 
@@ -414,6 +431,7 @@
   }
 
   root.MJ = {
+    WORLDS: WORLDS, LEVELS_PER_WORLD: LEVELS_PER_WORLD,
     rng: rng, DX: DX, DY: DY, MOVES: MOVES, MOVE_ORDER: MOVE_ORDER, OBSTACLES: OBSTACLES,
     THEMES: THEMES, LEVELS: LEVELS, levelConfig: levelConfig, makeMaze: makeMaze,
     solve: solve, expectedPlan: expectedPlan, simulate: simulate, score: score,

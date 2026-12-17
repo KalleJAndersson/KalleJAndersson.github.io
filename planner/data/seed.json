@@ -148,10 +148,10 @@
     },
     {
       "id": "mazejogger",
-      "title": "Mazejogger",
+      "title": "Mind the Maze",
       "url": "https://kallejandersson.github.io/mazerunner/",
       "releaseDate": "2026-12-15",
-      "description": "Memorise a maze from above, then run it in first person from memory. Wrong move? Monster. 10 themed levels plus endless.",
+      "description": "Memorise a maze from above, then run it in first person from memory. Wrong move? Monster. 40 levels in 10 themed worlds, endless mode and a Party relay for 2-6 players.",
       "status": "Playable",
       "priority": "",
       "mobile": "yes",
