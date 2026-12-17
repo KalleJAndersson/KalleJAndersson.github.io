@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f5d3a">
+<title>Trickle &amp; Bloom</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <section id="home" class="screen">
+    <header class="top">
+      <h1>Trickle &amp; Bloom</h1>
+      <div class="pills"><span class="pill" id="wallet">⭐ 0</span><span class="pill" id="streak">🔥 0</span></div>
+    </header>
+    <div id="scene" class="scene"></div>
+    <p id="sceneNote" class="note"></p>
+    <div class="actions">
+      <button id="playBtn" class="big">Play level 1</button>
+      <button id="dailyBtn" class="big alt">Daily bed</button>
+    </div>
+    <h2>Mend the garden</h2>
+    <ul id="shop" class="shop"></ul>
+    <h2>Levels</h2>
+    <div id="levels" class="levels"></div>
+    <p class="note small">Turn the pipes so water from the well reaches every flower. Fewer taps earn more stars, and stars mend Granny Wren's overgrown garden.</p>
+  </section>
+
+  <section id="play" class="screen hidden">
+    <header class="top">
+      <button id="backBtn" class="icon" aria-label="Back to garden">←</button>
+      <h1 id="playTitle">Level 1</h1>
+      <button id="resetBtn" class="icon" aria-label="Start over">↺</button>
+    </header>
+    <div class="hud"><span id="taps">Taps 0</span><span id="par">⭐⭐⭐ at 0</span></div>
+    <canvas id="board"></canvas>
+    <p class="note small">Tap a pipe to turn it. Water shows blue.</p>
+  </section>
+
+  <div id="win" class="modal hidden">
+    <div class="card">
+      <div id="winStars" class="stars">⭐⭐⭐</div>
+      <h2 id="winTitle">The bed is in bloom!</h2>
+      <p id="winText"></p>
+      <div class="actions">
+        <button id="shareBtn" class="alt hidden">Copy result</button>
+        <button id="nextBtn" class="big">Next</button>
+        <button id="gardenBtn" class="alt">Garden</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="js/rules.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
