@@ -172,3 +172,4 @@ body.guest .member-only { display: none !important; }
   .topbar { padding: 10px 12px; }
   .toolbar, .grid { padding-left: 12px; padding-right: 12px; }
 }
+a.btn { text-decoration: none; display: inline-block; }
