@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#111214">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tabata">
+<title>Tabata Timer</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #111214; color: #f4f4f5;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-user-select: none; user-select: none;
+    overscroll-behavior: none;
+  }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* ---------- Setup ---------- */
+  #setup {
+    max-width: 560px; margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 120px);
+  }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  h1 { margin: 0; font-size: 1.9rem; font-weight: 900; letter-spacing: .06em; }
+  h1 span { color: #22c55e; }
+  .awake { font-size: .8rem; padding: 6px 10px; border-radius: 99px; background: #1f2024; color: #a1a1aa; }
+  .awake.on { color: #86efac; background: #14301f; }
+  h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: #a1a1aa; margin: 22px 0 8px; }
+
+  .presets { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  .presets::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; background: #1f2024; border-radius: 14px; padding: 10px 14px; text-align: left;
+    border: 2px solid transparent;
+  }
+  .chip b { display: block; font-size: .95rem; }
+  .chip small { color: #a1a1aa; font-size: .78rem; }
+  .chip.active { border-color: #22c55e; background: #14301f; }
+  .chip .x { margin-left: 8px; color: #f87171; font-weight: 700; }
+
+  .rows { background: #1a1b1e; border-radius: 18px; overflow: hidden; }
+  .row {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px;
+    border-bottom: 1px solid #26272b;
+  }
+  .row:last-child { border-bottom: 0; }
+  .row.dim { opacity: .4; }
+  .row .lbl { flex: 1; }
+  .row .lbl b { display: block; font-size: 1rem; }
+  .row .lbl small { color: #8b8b93; font-size: .78rem; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .step {
+    width: 44px; height: 44px; border-radius: 12px; background: #2a2b30; font-size: 1.5rem; font-weight: 700;
+    display: grid; place-items: center; touch-action: manipulation;
+  }
+  .step:active { background: #3a3b42; }
+  .val {
+    width: 78px; height: 44px; text-align: center; font-size: 1.35rem; font-weight: 800;
+    background: transparent; color: #fff; border: 0; border-radius: 10px;
+    font-variant-numeric: tabular-nums; -webkit-user-select: text; user-select: text;
+  }
+  .val:focus { outline: 2px solid #22c55e; background: #111214; }
+
+  .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tog {
+    background: #1f2024; border-radius: 14px; padding: 12px 14px; text-align: left;
+    display: flex; align-items: center; justify-content: space-between; font-size: .95rem;
+  }
+  .tog i { width: 38px; height: 22px; border-radius: 99px; background: #3a3b42; position: relative; flex: none; transition: .2s; }
+  .tog i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: .2s; }
+  .tog.on i { background: #22c55e; }
+  .tog.on i::after { left: 19px; }
+
+  .save { margin-top: 10px; width: 100%; padding: 12px; border-radius: 14px; background: #1f2024; color: #a1a1aa; }
+
+  .startbar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    padding: 12px 16px calc(env(safe-area-inset-bottom) + 14px);
+    background: linear-gradient(transparent, #111214 30%);
+  }
+  .startbar > div { max-width: 560px; margin: 0 auto; }
+  .total { text-align: center; color: #a1a1aa; font-size: .9rem; margin-bottom: 8px; }
+  .total b { color: #fff; font-variant-numeric: tabular-nums; }
+  #startBtn {
+    width: 100%; padding: 18px; border-radius: 18px; background: #22c55e; color: #052e14;
+    font-size: 1.35rem; font-weight: 900; letter-spacing: .08em;
+  }
+  #startBtn:active { transform: scale(.98); }
+
+  /* ---------- Run ---------- */
+  #run {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px);
+    background: var(--bg, #111214); transition: background .35s;
+  }
+  #run.prep    { --bg: #b45309; --fg: #fff7ed; }
+  #run.work    { --bg: #15803d; --fg: #f0fdf4; }
+  #run.rest    { --bg: #b91c1c; --fg: #fef2f2; }
+  #run.setrest { --bg: #1d4ed8; --fg: #eff6ff; }
+  #run.cool    { --bg: #6d28d9; --fg: #f5f3ff; }
+  #run.done    { --bg: #111214; --fg: #fff; }
+  #run.paused .time { opacity: .45; }
+  #run { color: var(--fg, #fff); }
+
+  .topline { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
+  .pill { background: rgba(0,0,0,.22); border-radius: 99px; padding: 8px 14px; font-size: clamp(.9rem, 3.6vw, 1.25rem); font-variant-numeric: tabular-nums; }
+  .iconbtn { width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.22); font-size: 1.2rem; }
+  .bars { margin: 12px 0 0; }
+  .bar { height: 10px; border-radius: 99px; background: rgba(0,0,0,.25); overflow: hidden; }
+  .bar + .bar { height: 4px; margin-top: 6px; }
+  .bar i { display: block; height: 100%; width: 0; background: rgba(255,255,255,.9); border-radius: 99px; }
+
+  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 0; }
+  .phase { font-size: clamp(2rem, 11vw, 5.5rem); font-weight: 900; letter-spacing: .08em; text-transform: uppercase; line-height: 1; }
+  .time {
+    font-size: min(40vw, 46vh); font-weight: 900; line-height: .95; font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em; transition: opacity .2s;
+  }
+  .time.long { font-size: min(27vw, 40vh); }
+  .time.pulse { animation: pulse .4s ease-out; }
+  @keyframes pulse { from { transform: scale(1.08); } to { transform: scale(1); } }
+  .badge { display: inline-block; margin-top: 6px; background: rgba(0,0,0,.25); border-radius: 99px; padding: 6px 16px; font-weight: 800; font-size: clamp(1rem, 4vw, 1.5rem); }
+  .next { margin-top: 10px; opacity: .85; font-size: clamp(1rem, 4.2vw, 1.6rem); font-weight: 600; }
+  .remain { opacity: .8; font-size: clamp(.9rem, 3.6vw, 1.2rem); margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+  .controls { display: flex; gap: min(12px, 2.6vw); justify-content: center; align-items: center; }
+  .controls button { border-radius: 50%; background: rgba(0,0,0,.25); display: grid; place-items: center; }
+  .controls .sm { width: min(64px, 14vw); height: min(64px, 14vw); font-size: 1.5rem; flex: none; }
+  .controls .big { width: min(96px, 22vw); height: min(96px, 22vw); flex: none; font-size: 2.4rem; background: rgba(255,255,255,.92); color: #111; }
+  .controls .stop.armed { background: #fff; color: #b91c1c; width: auto; border-radius: 99px; padding: 0 18px; font-size: 1rem; font-weight: 800; }
+
+  .donebox .phase { font-size: clamp(3rem, 16vw, 7rem); }
+  .donebox p { font-size: 1.2rem; opacity: .8; }
+  .donebtns { display: flex; gap: 10px; justify-content: center; margin-top: 24px; flex-wrap: wrap; }
+  .donebtns button { padding: 16px 24px; border-radius: 16px; background: #22c55e; color: #052e14; font-weight: 900; font-size: 1.1rem; }
+  .donebtns button.alt { background: #2a2b30; color: #fff; }
+
+  .main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .info { display: flex; flex-direction: column; align-items: center; }
+
+  /* ---------- Landscape phone ---------- */
+  @media (orientation: landscape) and (max-height: 600px) {
+    #run {
+      padding: calc(env(safe-area-inset-top) + 8px) max(14px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 8px) max(14px, env(safe-area-inset-left));
+    }
+    .pill { padding: 5px 12px; font-size: 4.2vh; }
+    .iconbtn { width: 38px; height: 38px; font-size: 1rem; }
+    .bars { margin-top: 8px; }
+    .bar { height: 8px; }
+    .main { flex-direction: row; align-items: stretch; gap: 16px; }
+    .phase { font-size: 10vh; }
+    .time { font-size: min(58vh, 30vw); line-height: .92; }
+    .time.long { font-size: min(42vh, 19vw); }
+    .badge { margin-top: 2px; padding: 3px 12px; font-size: 4.5vh; }
+    .info { flex-direction: row; gap: 14px; align-items: baseline; margin-top: 4px; }
+    .next { margin-top: 0; font-size: 5.2vh; }
+    .remain { margin-top: 0; font-size: 4.4vh; }
+    .controls {
+      display: grid; align-content: center; justify-items: center;
+      grid-template-columns: repeat(2, 15vh); grid-auto-rows: 15vh; gap: 3vh;
+      grid-template-areas: "big big" "big big" "prev next" "stop plus";
+    }
+    .controls .sm { width: 15vh; height: 15vh; font-size: 5.5vh; min-width: 44px; min-height: 44px; }
+    .controls .big { grid-area: big; width: 30vh; height: 30vh; font-size: 11vh; }
+    #prevBtn { grid-area: prev; } #nextBtn { grid-area: next; } #stopBtn { grid-area: stop; } #plusBtn { grid-area: plus; }
+    .controls .stop.armed { font-size: 3.6vh; padding: 0 8px; }
+    .donebox .phase { font-size: 18vh; }
+    .donebtns { margin-top: 4vh; }
+    .donebtns button { padding: 12px 20px; }
+  }
+  /* Landscape setup: two columns */
+  @media (orientation: landscape) and (min-width: 700px) {
+    #setup { max-width: 1060px; display: grid; grid-template-columns: 1.15fr 1fr; column-gap: 28px; align-items: start; }
+    #setup > header, #setup > h2:first-of-type, #setup > #presets { grid-column: 1 / -1; }
+    #setup > h2:nth-of-type(2) { grid-area: 4 / 1; }
+    #setup > #rows { grid-area: 5 / 1 / span 5; }
+    #setup > h2:nth-of-type(3) { grid-area: 4 / 2; }
+    #setup > #toggles { grid-area: 5 / 2; }
+    #setup > h2:nth-of-type(4) { grid-area: 6 / 2; }
+    #setup > #favs { grid-area: 7 / 2; }
+    #setup > .save { grid-area: 8 / 2; }
+    .startbar > div { max-width: 1060px; display: flex; align-items: center; gap: 18px; }
+    .total { margin: 0; flex: 1; text-align: left; }
+    #startBtn { width: auto; flex: 0 0 340px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .startbar { padding-top: 6px; padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+    #startBtn { padding: 12px; font-size: 1.15rem; }
+    #setup { padding-bottom: 90px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  }
+  #keepAwakeVideo { position: fixed; width: 2px; height: 2px; opacity: .01; pointer-events: none; left: 0; bottom: 0; }
+</style>
+</head>
+<body>
+
+<!-- ============ SETUP ============ -->
+<section id="setup">
+  <header>
+    <h1>TABATA<span>.</span></h1>
+    <span class="awake" id="awakeBadge" title="Skärmlås">🔒 Skärmlås aktivt</span>
+  </header>
+
+  <h2>Snabbval</h2>
+  <div class="presets" id="presets"></div>
+
+  <h2>Tider</h2>
+  <div class="rows" id="rows"></div>
+
+  <h2>Signaler</h2>
+  <div class="toggles" id="toggles"></div>
+
+  <h2>Mina pass</h2>
+  <div class="presets" id="favs"></div>
+  <button class="save" id="saveFav">＋ Spara nuvarande inställningar som eget pass</button>
+</section>
+
+<div class="startbar" id="startbar">
+  <div>
+    <div class="total">Total tid <b id="totalTime">0:00</b> · <span id="totalInfo"></span></div>
+    <button id="startBtn">▶ STARTA</button>
+  </div>
+</div>
+
+<!-- ============ RUN ============ -->
+<section id="run" class="hidden">
+  <div class="topline">
+    <span class="pill" id="setInfo">Set 1/1</span>
+    <span class="pill" id="roundInfo">Rond 1/8</span>
+    <button class="iconbtn" id="fsBtn" title="Helskärm">⛶</button>
+  </div>
+  <div class="bars">
+    <div class="bar"><i id="phaseBar"></i></div>
+    <div class="bar"><i id="totalBar"></i></div>
+  </div>
+
+  <div class="main">
+  <div class="center" id="runCenter">
+    <div class="phase" id="phaseName">Gör dig redo</div>
+    <div class="time" id="time">10</div>
+    <div><span class="badge hidden" id="badge">Sista ronden!</span></div>
+    <div class="info"><span class="next" id="nextInfo"></span><span class="remain" id="remainInfo"></span></div>
+  </div>
+
+  <div class="center donebox hidden" id="doneBox">
+    <div class="phase">Klart! 💪</div>
+    <p id="doneInfo"></p>
+    <div class="donebtns">
+      <button id="againBtn">↻ Kör igen</button>
+      <button class="alt" id="backBtn">Inställningar</button>
+    </div>
+  </div>
+
+  <div class="controls" id="controls">
+    <button class="sm stop" id="stopBtn" title="Avsluta (Esc)">■</button>
+    <button class="sm" id="prevBtn" title="Föregående (←)">⏮</button>
+    <button class="big" id="pauseBtn" title="Paus (mellanslag)">❚❚</button>
+    <button class="sm" id="nextBtn" title="Hoppa över (→)">⏭</button>
+    <button class="sm" id="plusBtn" title="+10 sekunder">+10</button>
+  </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- Settings ---------------- */
+  var FIELDS = [
+    { k: 'prep',    label: 'Förberedelse',     hint: 'Nedräkning innan start', type: 'time',  step: 5, min: 0,  color: '#f59e0b' },
+    { k: 'work',    label: 'Arbete',           hint: 'Per rond',               type: 'time',  step: 5, min: 1,  color: '#22c55e' },
+    { k: 'rest',    label: 'Vila',             hint: 'Mellan ronder',          type: 'time',  step: 5, min: 0,  color: '#ef4444' },
+    { k: 'rounds',  label: 'Ronder',           hint: 'Per set',                type: 'count', step: 1, min: 1,  color: '#e4e4e7' },
+    { k: 'sets',    label: 'Set',              hint: 'Antal varv / övningar',  type: 'count', step: 1, min: 1,  color: '#e4e4e7' },
+    { k: 'setRest', label: 'Vila mellan set',  hint: 'Längre vila',            type: 'time',  step: 5, min: 0,  color: '#3b82f6' },
+    { k: 'cool',    label: 'Nedvarvning',      hint: 'Efter sista ronden',     type: 'time',  step: 15, min: 0, color: '#8b5cf6' }
+  ];
+  var MAX = { time: 99 * 60 + 59, count: 99 };
+
+  var PRESETS = [
+    { name: 'Tabata',         sub: '20/10 × 8',          c: { prep: 10, work: 20,  rest: 10, rounds: 8,  sets: 1, setRest: 60, cool: 0 } },
+    { name: 'Tabata × 4',     sub: '4 övningar, 1 min vila', c: { prep: 10, work: 20, rest: 10, rounds: 8, sets: 4, setRest: 60, cool: 0 } },
+    { name: 'EMOM 10',        sub: 'varje minut × 10',   c: { prep: 10, work: 60,  rest: 0,  rounds: 10, sets: 1, setRest: 0,  cool: 0 } },
+    { name: 'E2MOM 16',       sub: 'varannan minut × 8', c: { prep: 10, work: 120, rest: 0,  rounds: 8,  sets: 1, setRest: 0,  cool: 0 } },
+    { name: '40/20',          sub: '× 10',               c: { prep: 10, work: 40,  rest: 20, rounds: 10, sets: 1, setRest: 60, cool: 0 } },
+    { name: '30/30',          sub: '× 10',               c: { prep: 10, work: 30,  rest: 30, rounds: 10, sets: 1, setRest: 60, cool: 0 } },
+    { name: 'AMRAP 12',       sub: '12 min',             c: { prep: 10, work: 720, rest: 0,  rounds: 1,  sets: 1, setRest: 0,  cool: 0 } },
+    { name: 'AMRAP 20',       sub: '20 min',             c: { prep: 10, work: 1200, rest: 0, rounds: 1,  sets: 1, setRest: 0,  cool: 0 } },
+    { name: 'Fight Gone Bad', sub: '5 × 1 min, 3 varv',  c: { prep: 10, work: 60,  rest: 0,  rounds: 5,  sets: 3, setRest: 60, cool: 0 } },
+    { name: '50/10',          sub: '× 12',                   c: { prep: 10, work: 50,  rest: 10, rounds: 12, sets: 1, setRest: 0,  cool: 0 } }
+  ];
+
+  var TOGGLES = [
+    { k: 'beep',    label: '🔔 Pip' },
+    { k: 'voice',   label: '🗣️ Röst' },
+    { k: 'vibrate', label: '📳 Vibration' },
+    { k: 'awake',   label: '🔆 Håll skärmen vaken' }
+  ];
+
+  function load(key, def) {
+    try { var v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' ? Object.assign({}, def, v) : Object.assign({}, def); }
+    catch (e) { return Object.assign({}, def); }
+  }
+  function store(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+
+  var cfg = load('tabata-cfg', PRESETS[0].c);
+  var opt = load('tabata-opt', { beep: true, voice: true, vibrate: true, awake: true });
+  var favs;
+  try { favs = JSON.parse(localStorage.getItem('tabata-favs')) || []; } catch (e) { favs = []; }
+
+  function $(id) { return document.getElementById(id); }
+  function fmt(s) {
+    s = Math.max(0, Math.round(s));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+    return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x;
+  }
+  function parseTime(str) {
+    str = String(str).trim().replace(',', '.');
+    if (!str) return NaN;
+    if (str.indexOf(':') >= 0) {
+      var p = str.split(':');
+      return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+    }
+    return Math.round(parseFloat(str));
+  }
+  function same(a, b) { return FIELDS.every(function (f) { return a[f.k] === b[f.k]; }); }
+
+  /* ---------------- Sequence ---------------- */
+  function build(c) {
+    var s = [];
+    if (c.prep > 0) s.push({ t: 'prep', d: c.prep });
+    for (var i = 1; i <= c.sets; i++) {
+      for (var r = 1; r <= c.rounds; r++) {
+        s.push({ t: 'work', d: c.work, r: r, s: i });
+        if (c.rest > 0 && r < c.rounds) s.push({ t: 'rest', d: c.rest, r: r, s: i });
+      }
+      if (i < c.sets) {
+        if (c.setRest > 0) s.push({ t: 'setrest', d: c.setRest, s: i });
+        else if (c.rest > 0) s.push({ t: 'rest', d: c.rest, r: c.rounds, s: i });
+      }
+    }
+    if (c.cool > 0) s.push({ t: 'cool', d: c.cool });
+    return s;
+  }
+  function sum(seq, from) { var t = 0; for (var i = from || 0; i < seq.length; i++) t += seq[i].d; return t; }
+
+  /* ---------------- Setup UI ---------------- */
+  function renderPresets() {
+    var box = $('presets'); box.innerHTML = '';
+    PRESETS.forEach(function (p) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (same(cfg, p.c) ? ' active' : '');
+      b.innerHTML = '<b>' + p.name + '</b><small>' + p.sub + '</small>';
+      b.onclick = function () { cfg = Object.assign({}, p.c); changed(); };
+      box.appendChild(b);
+    });
+    var fb = $('favs'); fb.innerHTML = '';
+    if (!favs.length) {
+      fb.innerHTML = '<small style="color:#71717a;padding:4px 2px">Inga sparade pass ännu.</small>';
+    }
+    favs.forEach(function (p, i) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (same(cfg, p.c) ? ' active' : '');
+      b.innerHTML = '<b>' + esc(p.name) + '<span class="x" title="Ta bort">✕</span></b><small>' + fmt(sum(build(p.c))) + '</small>';
+      b.onclick = function (e) {
+        if (e.target.classList.contains('x')) {
+          if (confirm('Ta bort "' + p.name + '"?')) { favs.splice(i, 1); store('tabata-favs', favs); renderPresets(); }
+          return;
+        }
+        cfg = Object.assign({}, cfg, p.c); changed();
+      };
+      fb.appendChild(b);
+    });
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function renderRows() {
+    var box = $('rows'); box.innerHTML = '';
+    FIELDS.forEach(function (f) {
+      var row = document.createElement('div');
+      row.className = 'row'; row.dataset.k = f.k;
+      row.innerHTML =
+        '<span class="dot" style="background:' + f.color + '"></span>' +
+        '<span class="lbl"><b>' + f.label + '</b><small>' + f.hint + '</small></span>' +
+        '<button class="step" data-d="-1" aria-label="Minska">−</button>' +
+        '<input class="val" inputmode="' + (f.type === 'time' ? 'text' : 'numeric') + '" aria-label="' + f.label + '">' +
+        '<button class="step" data-d="1" aria-label="Öka">+</button>';
+      var input = row.querySelector('input');
+      input.addEventListener('focus', function () { input.select(); });
+      input.addEventListener('change', function () {
+        var v = f.type === 'time' ? parseTime(input.value) : parseInt(input.value, 10);
+        if (!isNaN(v)) cfg[f.k] = clamp(v, f);
+        changed();
+      });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') input.blur(); });
+      row.querySelectorAll('.step').forEach(function (b) { holdRepeat(b, function () { bump(f, +b.dataset.d); }); });
+      box.appendChild(row);
+    });
+  }
+  function clamp(v, f) { return Math.max(f.min, Math.min(MAX[f.type], v)); }
+  function bump(f, dir) {
+    var v = cfg[f.k], st = f.step;
+    if (f.type === 'time') {
+      if (v >= 600) st = 60; else if (v >= 120) st = 15;
+      if (dir < 0 && v > 120 && v - st < 120) st = v - 120;
+      v = dir > 0 ? Math.floor(v / st) * st + st : Math.ceil(v / st) * st - st;
+    } else v += dir;
+    cfg[f.k] = clamp(v, f);
+    changed();
+  }
+  function holdRepeat(btn, fn) {
+    var t1, t2;
+    function stop() { clearTimeout(t1); clearInterval(t2); }
+    btn.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); fn();
+      t1 = setTimeout(function () { t2 = setInterval(fn, 90); }, 420);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { btn.addEventListener(ev, stop); });
+    btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+
+  function renderToggles() {
+    var box = $('toggles'); box.innerHTML = '';
+    TOGGLES.forEach(function (t) {
+      var b = document.createElement('button');
+      b.className = 'tog' + (opt[t.k] ? ' on' : '');
+      b.innerHTML = '<span>' + t.label + '</span><i></i>';
+      b.onclick = function () {
+        opt[t.k] = !opt[t.k]; store('tabata-opt', opt); renderToggles();
+        if (t.k === 'awake') { if (opt.awake) keepAwake(); else releaseAwake(); }
+        if (t.k === 'beep' && opt.beep) { unlockAudio(); beep(880, .12); }
+        if (t.k === 'voice' && opt.voice) say('Röst på');
+      };
+      box.appendChild(b);
+    });
+  }
+
+  function changed() {
+    store('tabata-cfg', cfg);
+    document.querySelectorAll('#rows .row').forEach(function (row) {
+      var f = FIELDS.filter(function (x) { return x.k === row.dataset.k; })[0];
+      var input = row.querySelector('input');
+      if (document.activeElement !== input) input.value = f.type === 'time' ? fmt(cfg[f.k]) : cfg[f.k];
+      row.classList.toggle('dim', f.k === 'setRest' && cfg.sets < 2);
+    });
+    var seq = build(cfg);
+    $('totalTime').textContent = fmt(sum(seq));
+    var w = cfg.rounds * cfg.sets;
+    $('totalInfo').textContent = w + ' arbetsintervall' + (cfg.sets > 1 ? ' i ' + cfg.sets + ' set' : '');
+    renderPresets();
+  }
+
+  $('saveFav').onclick = function () {
+    var name = prompt('Namn på passet:', cfg.work + '/' + cfg.rest + ' × ' + cfg.rounds + (cfg.sets > 1 ? ' × ' + cfg.sets : ''));
+    if (!name) return;
+    favs.push({ name: name.slice(0, 30), c: Object.assign({}, cfg) });
+    store('tabata-favs', favs); renderPresets();
+  };
+
+  /* ---------------- Audio, voice, vibration ---------------- */
+  var ac = null;
+  function unlockAudio() {
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+    } catch (e) {}
+  }
+  function beep(freq, dur, delay, type, vol) {
+    if (!opt.beep || !ac) return;
+    var t = ac.currentTime + (delay || 0);
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'square'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.25, t + 0.01);
+    g.gain.setValueAtTime(vol || 0.25, t + dur - 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  var svVoice = null;
+  function pickVoice() {
+    if (!('speechSynthesis' in window)) return;
+    var vs = speechSynthesis.getVoices();
+    svVoice = vs.filter(function (v) { return /^sv/i.test(v.lang); })[0] || null;
+  }
+  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function say(text) {
+    if (!opt.voice || !('speechSynthesis' in window)) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'sv-SE'; if (svVoice) u.voice = svVoice;
+      u.rate = 1.05; u.volume = 1;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function buzz(p) { if (opt.vibrate && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
+
+  /* ---------------- Keep screen awake ---------------- */
+  var wakeLock = null, fallbackOn = false;
+  function setBadge() {
+    var on = !!wakeLock || fallbackOn;
+    var b = $('awakeBadge');
+    b.className = 'awake' + (on ? ' on' : '');
+    b.textContent = on ? '🔆 Skärmen hålls vaken' : (opt.awake ? '🔒 Tryck var som helst' : '🔒 Skärmlås aktivt');
+  }
+  function keepAwake() {
+    if (!opt.awake || document.visibilityState !== 'visible') return;
+    if ('wakeLock' in navigator) {
+      if (wakeLock) return;
+      navigator.wakeLock.request('screen').then(function (l) {
+        wakeLock = l; setBadge();
+        l.addEventListener('release', function () { wakeLock = null; setBadge(); });
+      }).catch(function () { startFallback(); });
+    } else startFallback();
+  }
+  // Fallback for browsers without the Wake Lock API: a tiny, silent, playing video.
+  var fbVideo = null, fbTimer = null;
+  function startFallback() {
+    if (fallbackOn) return;
+    try {
+      var c = document.createElement('canvas'); c.width = c.height = 2;
+      var ctx = c.getContext('2d');
+      if (!c.captureStream) return setBadge();
+      fbVideo = document.createElement('video');
+      fbVideo.id = 'keepAwakeVideo';
+      fbVideo.muted = true; fbVideo.playsInline = true; fbVideo.setAttribute('playsinline', ''); fbVideo.loop = true;
+      fbVideo.srcObject = c.captureStream(2);
+      document.body.appendChild(fbVideo);
+      var n = 0;
+      fbTimer = setInterval(function () { ctx.fillStyle = (n++ % 2) ? '#000' : '#010101'; ctx.fillRect(0, 0, 2, 2); }, 500);
+      var p = fbVideo.play();
+      if (p && p.then) p.then(function () { fallbackOn = true; setBadge(); }).catch(function () { setBadge(); });
+    } catch (e) { setBadge(); }
+  }
+  function releaseAwake() {
+    if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
+    if (fbVideo) { fbVideo.pause(); fbVideo.remove(); fbVideo = null; clearInterval(fbTimer); }
+    fallbackOn = false; setBadge();
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') { keepAwake(); if (fbVideo) fbVideo.play().catch(function () {}); tick(); }
+  });
+  // Some browsers only grant the lock after a user gesture.
+  document.addEventListener('pointerdown', function () { unlockAudio(); keepAwake(); }, true);
+  document.addEventListener('keydown', function () { unlockAudio(); keepAwake(); }, true);
+
+  /* ---------------- Timer engine ---------------- */
+  var seq = [], idx = 0, endAt = 0, pausedLeft = 0, running = false, paused = false;
+  var lastSec = -1, raf = 0, iv = 0, startedAt = 0, workCfg = null;
+
+  var NAMES = { prep: 'Gör dig redo', work: 'Kör!', rest: 'Vila', setrest: 'Setvila', cool: 'Nedvarvning' };
+  var SAY = { prep: 'Gör dig redo', work: 'Kör', rest: 'Vila', setrest: 'Vila', cool: 'Nedvarvning' };
+
+  function start() {
+    unlockAudio(); keepAwake();
+    workCfg = Object.assign({}, cfg);
+    seq = build(workCfg);
+    if (!seq.length) return;
+    $('setup').classList.add('hidden'); $('startbar').classList.add('hidden');
+    $('run').classList.remove('hidden');
+    $('doneBox').classList.add('hidden'); $('runCenter').classList.remove('hidden'); $('controls').classList.remove('hidden');
+    running = true; paused = false; startedAt = Date.now();
+    enter(0, performance.now());
+    loop();
+    iv = setInterval(tick, 200);
+  }
+
+  function enter(i, at) {
+    idx = i; lastSec = -1;
+    var p = seq[idx];
+    endAt = at + p.d * 1000;
+    $('run').className = p.t;
+    var lastWork = p.t === 'work' && p.r === workCfg.rounds && p.s === workCfg.sets && workCfg.rounds * workCfg.sets > 1;
+    var lastInSet = p.t === 'work' && p.r === workCfg.rounds && workCfg.rounds > 1 && !lastWork;
+    $('badge').classList.toggle('hidden', !(lastWork || lastInSet));
+    $('badge').textContent = lastWork ? 'Sista ronden! 🔥' : 'Sista ronden i setet';
+    $('phaseName').textContent = NAMES[p.t];
+    var nx = seq[idx + 1];
+    $('nextInfo').textContent = nx ? 'Nästa: ' + NAMES[nx.t].replace('!', '') + ' ' + fmt(nx.d) : 'Sista intervallet';
+    var r = p.r || (p.t === 'setrest' ? workCfg.rounds : p.t === 'cool' ? workCfg.rounds : 0);
+    var s = p.s || (p.t === 'cool' ? workCfg.sets : 1);
+    $('roundInfo').textContent = 'Rond ' + (r || '–') + '/' + workCfg.rounds;
+    $('setInfo').textContent = 'Set ' + s + '/' + workCfg.sets;
+    $('setInfo').classList.toggle('hidden', workCfg.sets < 2);
+    $('time').classList.toggle('long', p.d >= 600);
+    // cues
+    if (p.t === 'work') {
+      beep(1320, .55, 0, 'square', .3);
+      say(lastWork ? 'Sista ronden. Kör' : 'Kör');
+      buzz([300]);
+    } else if (p.t === 'prep') {
+      say('Gör dig redo');
+    } else {
+      beep(660, .55, 0, 'square', .3);
+      say(SAY[p.t]);
+      buzz([150, 80, 150]);
+    }
+    tick();
+  }
+
+  function finish() {
+    running = false; clearInterval(iv); cancelAnimationFrame(raf);
+    $('run').className = 'done';
+    $('runCenter').classList.add('hidden'); $('controls').classList.add('hidden');
+    $('doneBox').classList.remove('hidden');
+    $('setInfo').textContent = 'Set ' + workCfg.sets + '/' + workCfg.sets;
+    $('roundInfo').textContent = 'Rond ' + workCfg.rounds + '/' + workCfg.rounds;
+    $('phaseBar').style.width = '100%'; $('totalBar').style.width = '100%';
+    $('doneInfo').textContent = 'Total tid ' + fmt((Date.now() - startedAt) / 1000) + ' · ' + (workCfg.rounds * workCfg.sets) + ' intervall';
+    beep(784, .18, 0, 'square', .3); beep(988, .18, .2, 'square', .3); beep(1319, .6, .4, 'square', .3);
+    say('Klart! Bra jobbat!');
+    buzz([200, 100, 200, 100, 400]);
+  }
+
+  function loop() { tick(); if (running) raf = requestAnimationFrame(loop); }
+
+  function tick() {
+    if (!running) return;
+    var now = performance.now();
+    if (!paused) {
+      // advance through any phases that have ended (also catches up after the tab was hidden)
+      while (now >= endAt) {
+        if (idx + 1 >= seq.length) { finish(); return; }
+        enter(idx + 1, endAt);
+        if (!running) return;
+      }
+    }
+    var p = seq[idx];
+    var left = paused ? pausedLeft : endAt - now;
+    var sec = Math.ceil(left / 1000 - 1e-6);
+    if (sec !== lastSec) {
+      lastSec = sec;
+      var t = $('time');
+      t.textContent = p.d >= 60 || sec >= 60 ? fmt(sec) : String(sec);
+      if (!paused && sec <= 3 && sec >= 1 && p.d > 3) {
+        beep(880, .14, 0, 'square', .25);
+        t.classList.remove('pulse'); void t.offsetWidth; t.classList.add('pulse');
+      }
+      // halfway cue for long work intervals
+      if (!paused && p.t === 'work' && p.d >= 30 && sec === Math.floor(p.d / 2) && p.d % 1 === 0) beep(1100, .1, 0, 'sine', .2);
+      $('remainInfo').textContent = 'Kvar totalt ' + fmt(left / 1000 + sum(seq, idx + 1));
+    }
+    var total = sum(seq);
+    $('phaseBar').style.width = (100 * (1 - left / (p.d * 1000))).toFixed(2) + '%';
+    $('totalBar').style.width = (100 * (1 - (left / 1000 + sum(seq, idx + 1)) / total)).toFixed(2) + '%';
+  }
+
+  function togglePause() {
+    if (!running) return;
+    var now = performance.now();
+    if (paused) { endAt = now + pausedLeft; paused = false; $('pauseBtn').textContent = '❚❚'; say('Kör vidare'); }
+    else { pausedLeft = Math.max(0, endAt - now); paused = true; $('pauseBtn').textContent = '▶'; say('Paus'); }
+    $('run').classList.toggle('paused', paused);
+    lastSec = -1; tick();
+  }
+  function skip(dir) {
+    if (!running) return;
+    var now = performance.now();
+    var elapsed = seq[idx].d * 1000 - (paused ? pausedLeft : endAt - now);
+    var target = idx + dir;
+    if (dir < 0 && elapsed > 2500) target = idx; // restart current phase first
+    if (target >= seq.length) { finish(); return; }
+    target = Math.max(0, target);
+    enter(target, now);
+    if (paused) { pausedLeft = seq[idx].d * 1000; lastSec = -1; tick(); }
+  }
+  function addTime(s) {
+    if (!running) return;
+    if (paused) pausedLeft += s * 1000; else endAt += s * 1000;
+    seq[idx] = Object.assign({}, seq[idx], { d: seq[idx].d + s });
+    lastSec = -1; tick();
+  }
+  var stopArmed = 0;
+  function stop(force) {
+    var b = $('stopBtn');
+    if (running && !force && !stopArmed) {
+      b.classList.add('armed'); b.textContent = 'Avsluta?';
+      stopArmed = setTimeout(function () { stopArmed = 0; b.classList.remove('armed'); b.textContent = '■'; }, 2500);
+      return;
+    }
+    clearTimeout(stopArmed); stopArmed = 0; b.classList.remove('armed'); b.textContent = '■';
+    running = false; paused = false; clearInterval(iv); cancelAnimationFrame(raf);
+    $('pauseBtn').textContent = '❚❚';
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    $('run').classList.add('hidden');
+    $('setup').classList.remove('hidden'); $('startbar').classList.remove('hidden');
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+  }
+
+  $('startBtn').onclick = start;
+  $('pauseBtn').onclick = togglePause;
+  $('nextBtn').onclick = function () { skip(1); };
+  $('prevBtn').onclick = function () { skip(-1); };
+  $('plusBtn').onclick = function () { addTime(10); };
+  $('stopBtn').onclick = function () { stop(false); };
+  $('againBtn').onclick = start;
+  $('backBtn').onclick = function () { stop(true); };
+  $('fsBtn').onclick = function () {
+    var d = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    else if (d.requestFullscreen) d.requestFullscreen().catch(function () {});
+    else if (d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+  };
+  // Tap the big time to pause/resume
+  $('time').addEventListener('click', togglePause);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT') return;
+    var inRun = !$('run').classList.contains('hidden');
+    if (!inRun) { if (e.key === 'Enter') { e.preventDefault(); start(); } return; }
+    if (e.key === ' ') { e.preventDefault(); if (running) togglePause(); else start(); }
+    else if (e.key === 'ArrowRight') skip(1);
+    else if (e.key === 'ArrowLeft') skip(-1);
+    else if (e.key === 'Escape') stop(!running);
+    else if (e.key === '+') addTime(10);
+  });
+
+  /* ---------------- Init ---------------- */
+  renderRows(); renderToggles(); changed(); setBadge(); keepAwake();
+})();
+</script>
+</body>
+</html>
