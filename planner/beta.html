@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Beta test · Game Planner</title>
+  <link rel="stylesheet" href="css/planner.css">
+  <link rel="stylesheet" href="css/trends.css">
+  <link rel="stylesheet" href="css/beta.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1><a class="home" href="./">Game Planner</a> · Beta test</h1>
+    <a class="btn ghost" href="./">← Back to planner</a>
+  </header>
+
+  <!-- Shown until the signed-in member's data has loaded. The beta plan lives in
+       the private repository, so guests never receive it. -->
+  <main class="trends" id="gate">
+    <section class="card gate-card">
+      <h2 id="gate-title">Loading…</h2>
+      <p id="gate-text" class="muted"></p>
+      <p><a class="btn primary" href="./" id="gate-link" hidden>Sign in on the planner</a></p>
+    </section>
+  </main>
+
+  <div id="content" hidden>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
+      <a role="tab" href="#overview" data-tab="overview">🏠 Overview</a>
+      <a role="tab" href="#games" data-tab="games">📱 The 10 games</a>
+      <a role="tab" href="#questions" data-tab="questions">📝 Questions</a>
+      <a role="tab" href="#valuable" data-tab="valuable">💎 Most valuable</a>
+      <a role="tab" href="#run" data-tab="run">🚀 Run it</a>
+    </nav>
+
+    <main class="trends">
+      <section class="pane" id="pane-overview" role="tabpanel">
+        <h2>🧪 Beta test on Google Play</h2>
+        <p class="lead" id="intro"></p>
+        <div class="summary" id="sum-overview"></div>
+        <div class="timeline" id="timeline"></div>
+        <h3 class="sub">Google Play rules to plan for</h3>
+        <div class="mech-grid" id="play-rules"></div>
+        <p class="muted small" id="updated"></p>
+      </section>
+
+      <section class="pane" id="pane-games" role="tabpanel" hidden>
+        <h2>📱 The 10 games for the first beta</h2>
+        <div class="summary" id="sum-games"></div>
+        <div class="beta-games" id="game-list"></div>
+        <h3 class="sub">Waiting for a later wave</h3>
+        <ul class="later" id="later-list"></ul>
+      </section>
+
+      <section class="pane" id="pane-questions" role="tabpanel" hidden>
+        <h2>📝 The questionnaire</h2>
+        <div class="summary" id="sum-questions"></div>
+        <div id="stage-list"></div>
+      </section>
+
+      <section class="pane" id="pane-valuable" role="tabpanel" hidden>
+        <h2>💎 The most valuable input</h2>
+        <div class="summary" id="sum-valuable"></div>
+        <h3 class="sub">Measure without asking</h3>
+        <div class="mech-grid" id="measure-list"></div>
+      </section>
+
+      <section class="pane" id="pane-run" role="tabpanel" hidden>
+        <h2>🚀 How to run the test</h2>
+        <ol class="steps run" id="run-list"></ol>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/github.js"></script>
+  <script src="js/beta.js"></script>
+</body>
+</html>
