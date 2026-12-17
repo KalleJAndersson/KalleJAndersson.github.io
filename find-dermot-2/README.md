@@ -1,22 +1,29 @@
-# Find Dermot 2: Star Spotting
+# Find Dermot 2: Hide & Seek Party
 
-Sequel to [Find Dermot](../find-dermot/). Every level hides a different (made-up) celebrity
-in a busy scene where they are up to something silly. Spot them, snap the photo and make the
-front page of *The Daily Kettle*.
+A party sequel to [Find Dermot](../find-dermot/), played Kahoot-style: one big screen hosts,
+everyone joins on their phone with a 4-letter room code (or the QR code).
 
-- 8 stars, each with 4 tell-tale features and one giveaway item (the evidence).
-  Superfans copy 2-3 of the features, but never the item. The crowd shares at most one.
-- Mischief around each star (escaped penguins, floating music notes, bitten cakes, poodle paw
-  prints, rolling tins, floating ice creams, sledge tracks, rabbits) points the way.
-- Level 9, The Glitter Awards: all 8 stars at once.
-- Dermot from the first game hides in every scene for a +150 bonus.
-- Daily star (shared `../shared/daily.js`): same star and scene seed for everyone, streak with a grace day.
-- 11 badges, share button, friend leaderboard (`../shared/leaderboard.js`, reads `findDermot2.v1`).
-- Phones get a tall scene (1000x1500), wide screens a wide one (1600x1000), same area.
+Each round one player is the **hider**. On their phone they dress Dermot up (hat, hair, face,
+glasses, top, neck, trousers, something in his hands, skin), pick one of 8 places and tap where
+he hides. Everyone else gets a 3-second look at him and then hunts for him **on their own phone**
+(pinch, drag, tap). The big screen shows the wanted poster, the clock and who has found him, then
+reveals where he was.
 
-All stars are invented: original names, original looks, harmless mischief.
+- Finding: 1000 points minus 10 a second (wrong taps add 5 s), at least 100, 0 if not found in 90 s.
+- Hiding: up to 500 per player, more the longer they took, 500 for each one who never found him.
+- Everyone hides once (or twice). Podium at the end with 🙈 Sneakiest hider and 🔍 Sharpest eyes, plus Share.
+- The crowd always differs from the hidden Dermot in at least 2 ways, so there is exactly one right answer.
 
-Files: `js/rules.js` (no DOM: stars, levels, scene generation, scoring, badges),
-`js/draw.js` (everything drawn in code), `js/main.js` (screens, camera, input).
+## How phones connect
+WebRTC, device to device. PeerJS's free public broker (0.peerjs.com) only introduces the phones
+to the host (room code → peer id); game messages then go directly between devices. No database,
+no accounts, nothing stored. Works best when everyone is on the same Wi-Fi. `vendor/` holds
+PeerJS and qrcode-generator (both MIT).
+
+Local testing: run a PeerJS server (`npx peerjs --port 9000`) and open `?peer=127.0.0.1:9000`
+on the host and the phones.
+
+Files: `js/rules.js` (no DOM: looks, scenes, scoring), `js/draw.js` (all art in code),
+`js/view.js` (pan/zoom scene), `js/net.js` (connection), `js/host.js`, `js/phone.js`, `js/ui.js`.
 
 Tests: `node find-dermot-2/tests/rules.test.js`

@@ -1,7 +1,7 @@
 /* Find Dermot 2: everything is drawn in code, no image files. */
 (function (root) {
   'use strict';
-  var R = root.StarRules;
+  var R = root.PartyRules;
   var TAU = Math.PI * 2;
 
   function rr(ctx, x, y, w, h, r) {
@@ -544,7 +544,6 @@
         for (i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(x - 50 + i * 12, y - 110 + Math.abs(i - 3) * 2); ctx.lineTo(x - 52 + i * 12, y - 80); ctx.stroke(); }
         ctx.beginPath(); ctx.moveTo(x - 30, y - 100); ctx.lineTo(x - 40, y - 12); ctx.moveTo(x + 30, y - 100); ctx.lineTo(x + 34, y - 12); ctx.stroke();
         ctx.fillStyle = '#a8916a'; ctx.beginPath(); ctx.ellipse(x + 100, y - 152, 18, 10, -0.3, 0, TAU); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.fillRect(x - 70, y - 11, 40, 9); ctx.fillStyle = '#5a1f2a'; ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('1 TOE MISSING', x - 50, y - 4.5);
         ctx.fillStyle = '#7a6a5a'; circle(ctx, x + 104, y - 156, 2.5);
         ctx.lineCap = 'butt';
         break;
@@ -649,7 +648,7 @@
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x - w / 2 - 4, y - 62); ctx.lineTo(x, y - h); ctx.lineTo(x + w / 2 + 4, y - 62); ctx.fill();
         ctx.fillStyle = '#ffe08a'; ctx.fillRect(x - 40, y - 52, 26, 20); ctx.fillRect(x + 14, y - 52, 26, 20);
         ctx.fillStyle = '#f2e6c8'; ctx.fillRect(x - 34, y - 30, 68, 14);
-        ctx.fillStyle = '#a33b2a'; ctx.font = 'bold 6.5px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('WHO TOOK OUR TRAYS?!', x, y - 20);
+        ctx.fillStyle = '#a33b2a'; ctx.font = 'bold 6.5px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('HOT COCOA', x, y - 20);
         break;
       case 'pole':
         ctx.fillStyle = '#9aa3ad'; ctx.fillRect(x - 3, y - h, 6, h);
@@ -704,7 +703,7 @@
   }
 
   function drawBackground(ctx, scene) {
-    var W = scene.w, H = scene.h, lv = scene.level, top = lv.top, id = lv.id;
+    var W = scene.w, H = scene.h, lv = scene.place, top = lv.top, id = lv.id;
     var rng = R.makeRng(scene.seed ^ 0x9e3779b9), i, x, y;
     if (id === 'zoo') {
       ctx.fillStyle = '#8cc76a'; ctx.fillRect(0, 0, W, H);
@@ -771,7 +770,7 @@
       ctx.fillStyle = '#fff'; ctx.save(); ctx.translate(W * 0.7, 70); ctx.beginPath(); ctx.ellipse(0, 0, 80, 10, 0, 0, TAU); ctx.fill(); ctx.fillRect(-20, -32, 24, 64); ctx.fillRect(-78, -20, 10, 20); ctx.restore();
       ctx.fillStyle = '#1f2430'; rr(ctx, 60, 30, 260, 100, 6); ctx.fill();
       ctx.fillStyle = '#ffd400'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
-      ['GATE 4   SUNNY ISLES  BOARDING', 'GATE 5   SNOWVILLE    DELAYED', 'BELT 2   BAGS         RABBITS?'].forEach(function (l, k) { ctx.fillText(l, 72, 58 + k * 26); });
+      ['GATE 4   SUNNY ISLES  BOARDING', 'GATE 5   SNOWVILLE    DELAYED', 'BELT 2   BAGS         ON TIME'].forEach(function (l, k) { ctx.fillText(l, 72, 58 + k * 26); });
     } else if (id === 'gala') {
       var gg = ctx.createLinearGradient(0, 0, 0, H); gg.addColorStop(0, '#20123a'); gg.addColorStop(1, '#3a1f2a');
       ctx.fillStyle = gg; ctx.fillRect(0, 0, W, H);
@@ -785,7 +784,7 @@
   }
 
   function drawOverlay(ctx, scene, t) {
-    if (scene.level.id !== 'gala') return;
+    if (scene.place.id !== 'gala') return;
     var cols = ['rgba(255,80,160,0.09)', 'rgba(80,200,255,0.09)', 'rgba(255,220,80,0.09)'];
     for (var i = 0; i < 5; i++) {
       ctx.fillStyle = cols[i % 3];
@@ -835,7 +834,7 @@
     }
   }
 
-  root.StarDraw = {
+  root.PartyDraw = {
     drawPerson: drawPerson, drawProp: drawProp, drawCritter: drawCritter, drawBackground: drawBackground,
     buildDrawList: buildDrawList, drawScene: drawScene, drawPortrait: drawPortrait, star: star
   };

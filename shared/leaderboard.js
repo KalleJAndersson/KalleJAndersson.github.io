@@ -126,7 +126,6 @@
     'cottoncandy':     { unit: ['points', 'poäng'], best: function () { return N('cc.best'); }, today: dailyRun('cottoncandy') },
     'mazerunner':      { unit: ['points', 'poäng'], best: function () { var s = J('mj.save'); return s ? s.best : 0; } },
     'find-dermot':     { unit: ['points', 'poäng'], best: function () { return N('findDermot.best'); } },
-    'find-dermot-2':   { unit: ['points', 'poäng'], best: function () { var s = J('findDermot2.v1'); return s ? sum(s.levels, function (e) { return e && e.best; }) : 0; }, today: dailyRun('find-dermot-2') },
     'sheepfarmer':     { unit: ['$ in one run', '$ på en omgång'], best: function () { var s = J('fleeceToFortune.save.v1'); return s ? s.earned : 0; } },
     'fossiljakt':      { unit: ['stars', 'stjärnor'], best: function () { var s = J('fossiljakt.save.v1'); return s ? sum(s.col, function (e) { return e.best; }) : 0; } },
     'memoryheist':     { unit: ['points', 'poäng'], best: function () { var s = J('mh.progress'); return s ? sum(s.best, function (e) { return e && e.score; }) : 0; }, today: dailyRun('memoryheist') },
