@@ -559,10 +559,21 @@
     return { reward: reward, newStars: Math.max(0, stars - before), first: before === 0 };
   }
 
+  // Grace day: a streak survives one missed day, at most once a week.
+  function graceGap(a, b) {
+    var pa = String(a).split('-').map(Number), pb = String(b).split('-').map(Number);
+    return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+  }
+  function graceOk(last, graceAt, key) {
+    return !!last && graceGap(last, key) === 2 && (!graceAt || graceGap(graceAt, key) >= 7);
+  }
+
   function finishDaily(s, key) {
     if (s.daily.last === key) return { reward: 0, streak: s.daily.streak, already: true };
     var gap = s.daily.last ? daysBetween(s.daily.last, key) : 99;
-    s.daily.streak = gap === 1 ? s.daily.streak + 1 : 1;
+    var grace = graceOk(s.daily.last, s.daily.graceAt, key);
+    if (grace) s.daily.graceAt = key;
+    s.daily.streak = gap === 1 || grace ? s.daily.streak + 1 : 1;
     s.daily.best = Math.max(s.daily.best || 0, s.daily.streak);
     s.daily.last = key;
     var reward = 60 + 15 * Math.min(s.daily.streak, 10);
@@ -573,7 +584,7 @@
   function streakAlive(s, key) {
     if (!s.daily.last) return false;
     var gap = daysBetween(s.daily.last, key);
-    return gap === 0 || gap === 1;
+    return gap === 0 || gap === 1 || graceOk(s.daily.last, s.daily.graceAt, key);
   }
 
   function finishStroll(s) {
@@ -663,7 +674,7 @@
     dailyLevel: dailyLevel,
     strollLevel: strollLevel,
     dateKey: dateKey,
-    daysBetween: daysBetween,
+    daysBetween: daysBetween, graceOk: graceOk,
     newState: newState,
     totalStars: totalStars,
     solvedCount: solvedCount,

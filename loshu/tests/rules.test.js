@@ -161,8 +161,9 @@ test('daily streaks', function () {
   assert.strictEqual(s.streak, 2);
   assert.ok(R.recordDaily(s, '2026-12-15', 3).already);
   assert.strictEqual(R.liveStreak(s, '2026-12-16'), 2);
-  assert.strictEqual(R.liveStreak(s, '2026-12-17'), 0);
-  R.recordDaily(s, '2026-12-17', 2);
+  assert.strictEqual(R.liveStreak(s, '2026-12-17'), 2, 'grace day');
+  assert.strictEqual(R.liveStreak(s, '2026-12-18'), 0);
+  R.recordDaily(s, '2026-12-18', 2);
   assert.strictEqual(s.streak, 1);
   assert.strictEqual(s.bestStreak, 2);
   assert.ok(s.dailyLotus >= 9);
@@ -220,6 +221,13 @@ test('saves load back, and broken saves start fresh', function () {
   assert.strictEqual(back.tea, 42);
   assert.strictEqual(back.stars['bank-1'], 2);
   assert.strictEqual(R.loadState('{nope', 1).tea, 0);
+});
+
+test('grace day forgives one missed day, at most once a week', function () {
+  assert.ok(R.graceOk('2026-12-31', '', '2027-01-02'), 'one missed day');
+  assert.ok(!R.graceOk('2026-12-31', '', '2027-01-03'), 'two missed days');
+  assert.ok(!R.graceOk('2026-12-31', '2026-12-28', '2027-01-02'), 'grace used this week');
+  assert.ok(R.graceOk('2026-12-31', '2026-12-26', '2027-01-02'), 'a week later it is back');
 });
 
 console.log('\n' + passed + ' tests passed');

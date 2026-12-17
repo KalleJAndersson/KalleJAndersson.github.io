@@ -276,6 +276,15 @@
     return fb;
   }
 
+  // Grace day: a streak survives one missed day, at most once a week.
+  function graceGap(a, b) {
+    var pa = String(a).split('-').map(Number), pb = String(b).split('-').map(Number);
+    return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+  }
+  function graceOk(last, graceAt, key) {
+    return !!last && graceGap(last, key) === 2 && (!graceAt || graceGap(graceAt, key) >= 7);
+  }
+
   /* Records today's crossing. Streaks count days in a row. Returns { stars, gifts, streak, first }. */
   function recordDaily(save, key, crossings, usedHint) {
     var def = dailyPuzzle(key);
@@ -284,7 +293,9 @@
     var first = d.last !== key;
     var gifts = 0;
     if (first) {
-      d.streak = d.last === prevDay(key) ? d.streak + 1 : 1;
+      var grace = graceOk(d.last, d.graceAt, key);
+      if (grace) d.graceAt = key;
+      d.streak = d.last === prevDay(key) || grace ? d.streak + 1 : 1;
       d.last = key;
       d.bestStreak = Math.max(d.bestStreak, d.streak);
       gifts = 6 + 2 * Math.min(d.streak - 1, 5) + (stars === 3 ? 3 : 0);
@@ -305,6 +316,7 @@
   function currentStreak(save, todayKey) {
     var d = save.daily;
     if (d.last === todayKey || d.last === prevDay(todayKey)) return d.streak;
+    if (graceOk(d.last, d.graceAt, todayKey)) return d.streak;
     return 0;
   }
 
@@ -313,7 +325,7 @@
     newSave: newSave, load: load, levelById: levelById, totalStars: totalStars,
     chapterOpen: chapterOpen, levelOpen: levelOpen, nextLevel: nextLevel, recordWin: recordWin, meet: meet,
     building: building, canBuild: canBuild, build: build, waiting: waiting, collectAll: collectAll, builtCount: builtCount,
-    dayKey: dayKey, prevDay: prevDay, dailyPuzzle: dailyPuzzle, recordDaily: recordDaily, currentStreak: currentStreak,
+    dayKey: dayKey, prevDay: prevDay, graceOk: graceOk, dailyPuzzle: dailyPuzzle, recordDaily: recordDaily, currentStreak: currentStreak,
     randomDef: randomDef, rng: rng, hash: hash
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.FerryRules;

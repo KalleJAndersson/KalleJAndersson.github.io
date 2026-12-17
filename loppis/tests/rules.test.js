@@ -68,10 +68,18 @@ test('streak counts days solved in a row and breaks on a loss or a skipped day',
   R.finish(s, 1, true, 0); R.finish(s, 2, true, 2); R.finish(s, 2, true, 0);
   assert.strictEqual(s.streak, 2); assert.strictEqual(s.played, 2);
   assert.strictEqual(R.currentStreak(s, 3), 2);
-  assert.strictEqual(R.currentStreak(s, 4), 0);
+  assert.strictEqual(R.currentStreak(s, 4), 2, 'grace day');
+  assert.strictEqual(R.currentStreak(s, 5), 0);
   R.finish(s, 5, true, 1); assert.strictEqual(s.streak, 1);
   R.finish(s, 6, false, 4); assert.strictEqual(s.streak, 0); assert.strictEqual(s.best, 2);
   assert.deepStrictEqual(s.mistakes, [1, 1, 1, 0]);
+});
+
+test('grace day forgives one missed day, at most once a week', function () {
+  assert.ok(R.graceOk(1, 0, 3), 'one missed day');
+  assert.ok(!R.graceOk(1, 0, 4), 'two missed days');
+  assert.ok(!R.graceOk(10, 6, 12), 'grace used this week');
+  assert.ok(R.graceOk(10, 5, 12), 'a week later it is back');
 });
 
 console.log(passed + ' tests passed');

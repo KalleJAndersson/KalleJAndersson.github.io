@@ -22,6 +22,7 @@
     return null;
   }
   function save() {
+    if (dailyKey) return;   // the daily run is never saved over the real one
     try {
       var c = Object.assign({}, run); delete c.shift;
       localStorage.setItem('pp.run', JSON.stringify(c));
@@ -492,7 +493,7 @@
     lastSum = PP.endShift(run);
     save();
     $('hud').classList.add('hidden');
-    var won = lastSum.passed && day === PP.LAST_STORY_DAY;
+    var won = !dailyKey && lastSum.passed && day === PP.LAST_STORY_DAY;
     $('sumTitle').textContent = won ? 'You ran the whole week!' : lastSum.passed ? 'Day ' + day + ' cleared!' : 'Busy day!';
     $('sumParcels').innerHTML = lastSum.results.map(function (r, i) {
       return '<div class="pc' + (r.intact ? '' : ' broken') + '">' + (r.intact ? r.item.icon : '💥') + '<div class="st">' + starText(r.stars) + '</div></div>';
@@ -502,7 +503,15 @@
     if (won) line += ' From here on every day is endless mode, a little busier each time.';
     $('sumLine').textContent = line;
     $('nextBtn').textContent = lastSum.passed ? 'Start day ' + run.day : 'Try day ' + run.day + ' again';
-    setTab('shop');
+    $('tabs').classList.toggle('hidden', !!dailyKey);
+    $('dailyBox').innerHTML = '';
+    if (dailyKey) {
+      $('sumTitle').textContent = 'Daily route done!';
+      $('sumLine').textContent = lastSum.intact + ' of 5 arrived in one piece. Score ' + lastSum.score.toLocaleString('en') + '.';
+      DailyRun.finish('poppost', dailyKey, lastSum.score, $('dailyBox'));
+      $('nextBtn').textContent = 'Back to the post office';
+    }
+    setTab(dailyKey ? 'none' : 'shop');
     renderShop();
     buildSheet();
     showScreen('summary');
@@ -591,7 +600,21 @@
   // ------------------------------------------------------------ buttons
 
   $('startBtn').addEventListener('click', function () { A.unlock(); startShift(); });
-  $('nextBtn').addEventListener('click', function () { A.unlock(); startShift(); });
+  $('nextBtn').addEventListener('click', function () {
+    A.unlock();
+    if (!dailyKey) return startShift();
+    run = mainRun; dailyKey = null; mainRun = null;
+    refreshTitle(); showScreen('title');
+  });
+  // Daily route: one seeded day-3 shift with no perks, the same for everyone.
+  var dailyKey = null, mainRun = null;
+  DailyRun.mount({ game: 'poppost', title: 'Pop Post', url: 'kallejandersson.github.io/poppost/',
+    after: $('resetBtn'), btnClass: 'big', label: 'Daily route', onPlay: function (seed, key) {
+      A.unlock();
+      mainRun = run; dailyKey = key;
+      run = PP.newRun(seed); run.day = 3;
+      startShift();
+    } });
   $('resetBtn').addEventListener('click', function () {
     var best = run.best, bestDay = run.bestDay;
     run = PP.newRun((Math.random() * 1e9) >>> 0);

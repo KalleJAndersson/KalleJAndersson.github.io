@@ -42,8 +42,11 @@
     $('hud').classList.toggle('hidden', id !== null);
   }
 
-  function newRun() {
-    s = FJ.newRun((Math.random() * 1e9) >>> 0);
+  // Daily weather: the whole run is seeded by the date, the same for everyone.
+  var dailyKey = null;
+  function newRun(seed, key) {
+    dailyKey = typeof key === 'string' ? key : null;
+    s = FJ.newRun(dailyKey ? seed : (Math.random() * 1e9) >>> 0);
     startDay();
   }
 
@@ -609,6 +612,7 @@
     $('overText').innerHTML = 'You served <b>' + served + '</b> breakfast' + (served === 1 ? '' : 's') + ' in ' + s.day + ' days' +
       (s.won ? ', and beat the week! 🏆' : '.') + '<br>Perfect flips: <b>' + perfects + '</b><br>Score: <b>' + s.score + '</b>' +
       '<br><span class="small">Best: ' + best.days + ' breakfasts, ' + best.score + ' points</span>';
+    if (dailyKey) DailyRun.finish('flapjacks', dailyKey, s.score, $('overText'));
     show('over');
   }
 
@@ -619,7 +623,12 @@
     $('bestLine').textContent = best.score ? 'Best: ' + best.days + ' breakfasts served, ' + best.score + ' points' : '';
   }
   $('startBtn').addEventListener('click', function () { SFX.unlock(); SFX.click(); newRun(); });
-  $('againBtn').addEventListener('click', function () { SFX.unlock(); SFX.click(); newRun(); });
+  $('againBtn').addEventListener('click', function () {
+    SFX.unlock(); SFX.click();
+    if (dailyKey) newRun(DailyRun.seed('flapjacks', dailyKey), dailyKey); else newRun();
+  });
+  DailyRun.mount({ game: 'flapjacks', title: 'Flapjack Weather', url: 'kallejandersson.github.io/flapjacks/',
+    after: $('startBtn'), label: 'Daily weather', onPlay: function (seed, key) { SFX.unlock(); SFX.click(); newRun(seed, key); } });
 
   resize();
   showTitle();

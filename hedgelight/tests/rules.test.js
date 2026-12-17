@@ -93,7 +93,8 @@ test('daily streak counts days that reach dawn, in a row', function () {
   assert.strictEqual(s.daily.scores['2026-12-17'], 6000);
   assert.strictEqual(HL.finishDaily(s, '2026-12-18', true, 5000).streak, 2);
   assert.strictEqual(HL.shownStreak(s, '2026-12-19'), 2);
-  assert.strictEqual(HL.shownStreak(s, '2026-12-20'), 0);
+  assert.strictEqual(HL.shownStreak(s, '2026-12-20'), 2, 'grace day');
+  assert.strictEqual(HL.shownStreak(s, '2026-12-21'), 0);
   assert.strictEqual(HL.finishDaily(s, '2026-12-21', true, 5000).streak, 1);
   assert.strictEqual(s.daily.bestStreak, 2);
 });
@@ -114,6 +115,13 @@ test('balance: a careful bot usually reaches dawn, standing still never does', f
   }
   assert(wins >= 4, 'kite wins ' + wins);
   assert.strictEqual(idle, 0);
+});
+
+test('grace day forgives one missed day, at most once a week', function () {
+  assert.ok(HL.graceOk('2026-12-31', '', '2027-01-02'), 'one missed day');
+  assert.ok(!HL.graceOk('2026-12-31', '', '2027-01-03'), 'two missed days');
+  assert.ok(!HL.graceOk('2026-12-31', '2026-12-28', '2027-01-02'), 'grace used this week');
+  assert.ok(HL.graceOk('2026-12-31', '2026-12-26', '2027-01-02'), 'a week later it is back');
 });
 
 console.log(passed + ' passed');

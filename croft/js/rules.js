@@ -191,9 +191,18 @@
     };
     return { key: key, n: letterNumber(key), who: who, want: want, text: lines[who], reward: 30 };
   }
+  // Grace day: a streak survives one missed day, at most once a week.
+  function graceGap(a, b) {
+    var pa = String(a).split('-').map(Number), pb = String(b).split('-').map(Number);
+    return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+  }
+  function graceOk(last, graceAt, key) {
+    return !!last && graceGap(last, key) === 2 && (!graceAt || graceGap(graceAt, key) >= 7);
+  }
+
   function streakAlive(s, key) {
     var last = s.daily.last;
-    return !!last && (last === key || dayIndex(key) - dayIndex(last) === 1);
+    return !!last && (last === key || dayIndex(key) - dayIndex(last) === 1 || graceOk(last, s.daily.graceAt, key));
   }
   function shownStreak(s, key) { return streakAlive(s, key) ? s.daily.streak : 0; }
   function sendLetter(s, key) {
@@ -201,7 +210,9 @@
     if (s.daily.done[key]) return { ok: false, why: 'Already sent today.' };
     if (!canFill(s, L.want)) return { ok: false, why: 'Your basket is missing something.' };
     take(s, L.want);
-    s.daily.streak = streakAlive(s, key) ? s.daily.streak + 1 : 1;
+    var grace = graceOk(s.daily.last, s.daily.graceAt, key);
+    if (grace) s.daily.graceAt = key;
+    s.daily.streak = streakAlive(s, key) || grace ? s.daily.streak + 1 : 1;
     s.daily.best = Math.max(s.daily.best, s.daily.streak);
     s.daily.last = key; s.daily.done[key] = s.day;
     var bonus = Math.min(s.daily.streak, 7) * 5;
@@ -238,7 +249,7 @@
     BASE_ENERGY: BASE_ENERGY, CROPS: CROPS, CROP_IDS: CROP_IDS, DECOR: DECOR, UPGRADES: UPGRADES, FOLK: FOLK,
     dateKey: dateKey, dayIndex: dayIndex, newSave: newSave, cozy: cozy, maxEnergy: maxEnergy,
     plan: plan, ripe: ripe, tap: tap, sleep: sleep, deliver: deliver, sellAll: sellAll, canFill: canFill,
-    dailyLetter: dailyLetter, sendLetter: sendLetter, streakAlive: streakAlive, shownStreak: shownStreak,
+    dailyLetter: dailyLetter, graceOk: graceOk, sendLetter: sendLetter, streakAlive: streakAlive, shownStreak: shownStreak,
     shareText: shareText, buy: buy
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

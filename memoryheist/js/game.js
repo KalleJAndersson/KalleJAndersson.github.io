@@ -72,10 +72,14 @@
     buildMenu(); show('menu');
   }
 
-  function openBrief(i) {
-    li = i; lv = LEVELS[i]; world = null; catches = 0; flashesUsed = 0;
+  // Daily vault: one vault picked by the date, with one second less of light.
+  var dailyKey = null;
+  function openBrief(i, key) {
+    dailyKey = typeof key === 'string' ? key : null;
+    li = i; world = null; catches = 0; flashesUsed = 0;
+    lv = dailyKey ? Object.assign({}, LEVELS[i], { peek: Math.max(2, LEVELS[i].peek - 1) }) : LEVELS[i];
     mode = 'brief';
-    $('bNum').textContent = 'Vault ' + (i + 1) + ' of ' + LEVELS.length;
+    $('bNum').textContent = dailyKey ? '📅 Daily vault #' + DailyRun.number(dailyKey) : 'Vault ' + (i + 1) + ' of ' + LEVELS.length;
     $('bName').textContent = lv.name;
     $('bTip').textContent = lv.tip;
     $('bPeek').textContent = lv.peek;
@@ -99,6 +103,7 @@
     var r = $('result');
     var table = $('rTable'), stars = $('rStars');
     table.innerHTML = '';
+    $('dailyBox').innerHTML = '';
     if (world.caught) {
       $('rTitle').textContent = world.caught.kind === 'decoy' ? 'Wrong pedestal!' : 'Spotted!';
       $('rText').textContent = {
@@ -122,11 +127,12 @@
       if (catches) rows.push(['Times spotted × ' + catches, -250 * catches]);
       rows.forEach(function (rw) { table.insertAdjacentHTML('beforeend', '<tr><td>' + rw[0] + '</td><td>' + (rw[1] > 0 ? '+' : '') + rw[1] + '</td></tr>'); });
       table.insertAdjacentHTML('beforeend', '<tr class="total"><td>Score</td><td>' + sc.total + '</td></tr>');
+      if (dailyKey) DailyRun.finish('memoryheist', dailyKey, sc.total, $('dailyBox'));
       var prev = save.best[li];
-      if (!prev || sc.total > prev.score || sc.stars > prev.stars) save.best[li] = { score: Math.max(sc.total, prev ? prev.score : 0), stars: Math.max(sc.stars, prev ? prev.stars : 0) };
-      save.unlocked = Math.max(save.unlocked, Math.min(LEVELS.length, li + 2));
+      if (!dailyKey && (!prev || sc.total > prev.score || sc.stars > prev.stars)) save.best[li] = { score: Math.max(sc.total, prev ? prev.score : 0), stars: Math.max(sc.stars, prev ? prev.stars : 0) };
+      if (!dailyKey) save.unlocked = Math.max(save.unlocked, Math.min(LEVELS.length, li + 2));
       store();
-      var last = li === LEVELS.length - 1;
+      var last = !!dailyKey || li === LEVELS.length - 1;
       $('rNext').classList.remove('hidden');
       $('rNext').innerHTML = last ? 'All vaults <small>(Enter)</small>' : 'Next vault <small>(Enter)</small>';
       $('rAgain').textContent = 'Play again';
@@ -146,9 +152,13 @@
 
   function retry() {
     if (world && world.caught) { catches++; startPeek(); }
-    else openBrief(li);
+    else openBrief(li, dailyKey);
   }
-  function next() { if (li >= LEVELS.length - 1) toMenu(); else openBrief(li + 1); }
+  function next() { if (dailyKey || li >= LEVELS.length - 1) toMenu(); else openBrief(li + 1); }
+  DailyRun.mount({ game: 'memoryheist', title: 'Memory Heist', url: 'kallejandersson.github.io/memoryheist/',
+    after: $('vaults'), btnClass: 'big go', label: 'Daily vault', onPlay: function (seed, key) {
+      SFX.unlock(); SFX.click(); openBrief(seed % LEVELS.length, key);
+    } });
 
   // ------------------------------------------------------------ input
 

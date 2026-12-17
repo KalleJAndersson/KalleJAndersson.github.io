@@ -145,6 +145,9 @@
     return lines.join('\n');
   }
 
+  // Grace day: a streak survives one missed day, at most once a week.
+  function graceOk(last, graceAt, day) { return !!last && day - last === 2 && (!graceAt || day - graceAt >= 7); }
+
   function newStats() { return { played: 0, won: 0, streak: 0, best: 0, lastDay: 0, lastWonDay: 0, free: 0 }; }
   function finish(stats, day, won) {
     if (stats.lastDay === day) return stats;
@@ -152,18 +155,22 @@
     stats.lastDay = day;
     if (won) {
       stats.won++;
-      stats.streak = stats.lastWonDay === day - 1 ? stats.streak + 1 : 1;
+      var grace = stats.streak > 0 && graceOk(stats.lastWonDay, stats.graceAt, day);
+      if (grace) stats.graceAt = day;
+      stats.streak = stats.lastWonDay === day - 1 || grace ? stats.streak + 1 : 1;
       stats.lastWonDay = day;
       stats.best = Math.max(stats.best, stats.streak);
     } else stats.streak = 0;
     return stats;
   }
-  function currentStreak(stats, today) { return stats.lastWonDay >= today - 1 ? stats.streak : 0; }
+  function currentStreak(stats, today) {
+    return stats.lastWonDay >= today - 1 || graceOk(stats.lastWonDay, stats.graceAt, today) ? stats.streak : 0;
+  }
 
   var api = { START: START, HUNCHES: HUNCHES, PEOPLE: PEOPLE, PLACES: PLACES, ITEMS: ITEMS, dayNumber: dayNumber,
     rng: rng, pick: pick, shuffle: shuffle, holds: holds, solutions: solutions, suspects: suspects, makeCase: makeCase,
     dailyCase: dailyCase, newState: newState, ask: ask, questions: questions, clues: clues, accuse: accuse,
-    shareText: shareText, newStats: newStats, finish: finish, currentStreak: currentStreak };
+    shareText: shareText, newStats: newStats, graceOk: graceOk, finish: finish, currentStreak: currentStreak };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PebbleRules = api;
 })(this);

@@ -185,19 +185,30 @@
     return dateKey(d);
   }
 
+  // Grace day: a streak survives one missed day, at most once a week.
+  function graceGap(a, b) {
+    var pa = String(a).split('-').map(Number), pb = String(b).split('-').map(Number);
+    return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+  }
+  function graceOk(last, graceAt, key) {
+    return !!last && graceGap(last, key) === 2 && (!graceAt || graceGap(graceAt, key) >= 7);
+  }
+
   // streak = { count, best, last }. Returns a new object after solving
   // the daily shelf on `today`.
   function bumpStreak(streak, today) {
     streak = streak || { count: 0, best: 0, last: '' };
     if (streak.last === today) return streak;
-    var count = streak.last === prevDay(today) ? streak.count + 1 : 1;
-    return { count: count, best: Math.max(streak.best || 0, count), last: today };
+    var grace = graceOk(streak.last, streak.graceAt, today);
+    var count = streak.last === prevDay(today) || grace ? streak.count + 1 : 1;
+    return { count: count, best: Math.max(streak.best || 0, count), last: today, graceAt: grace ? today : streak.graceAt || '' };
   }
 
   // The streak as it should be shown today (0 if a day was missed).
   function liveStreak(streak, today) {
     if (!streak || !streak.last) return 0;
     if (streak.last === today || streak.last === prevDay(today)) return streak.count;
+    if (graceOk(streak.last, streak.graceAt, today)) return streak.count;
     return 0;
   }
 
@@ -215,7 +226,7 @@
     top: top, topRun: topRun, isDone: isDone, doneCount: doneCount,
     pourAmount: pourAmount, pour: pour, isSolved: isSolved, solve: solve,
     levelSpec: levelSpec, makeShelf: makeShelf, level: level, daily: daily,
-    dateKey: dateKey, prevDay: prevDay, bumpStreak: bumpStreak, liveStreak: liveStreak,
+    dateKey: dateKey, prevDay: prevDay, graceOk: graceOk, bumpStreak: bumpStreak, liveStreak: liveStreak,
     shareText: shareText
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = SS;

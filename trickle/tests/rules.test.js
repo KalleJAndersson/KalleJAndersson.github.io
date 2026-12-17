@@ -42,8 +42,13 @@ R.finishDaily(st, '2026-12-16', 2);
 R.finishDaily(st, '2026-12-17', 1); // streak 3 -> +1 bonus
 assert.strictEqual(st.daily.streak, 3);
 assert.strictEqual(st.dew, 3 + 2 + 2);
-assert.ok(R.streakAlive(st, '2026-12-18') && !R.streakAlive(st, '2026-12-19'));
+assert.ok(R.streakAlive(st, '2026-12-18') && R.streakAlive(st, '2026-12-19') && !R.streakAlive(st, '2026-12-20'));
 R.finishDaily(st, '2026-12-20', 3);
 assert.strictEqual(st.daily.streak, 1);
 assert.strictEqual(st.daily.bestStreak, 3);
+// Grace day: one missed day a week is forgiven.
+assert.ok(R.graceOk('2026-12-31', '', '2027-01-02'), 'one missed day');
+assert.ok(!R.graceOk('2026-12-31', '', '2027-01-03'), 'two missed days');
+assert.ok(!R.graceOk('2026-12-31', '2026-12-28', '2027-01-02'), 'grace used this week');
+assert.ok(R.graceOk('2026-12-31', '2026-12-26', '2027-01-02'), 'a week later it is back');
 console.log('trickle rules: all tests passed');

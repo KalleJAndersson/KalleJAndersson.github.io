@@ -580,11 +580,22 @@
     return p;
   }
 
+  // Grace day: a streak survives one missed day, at most once a week.
+  function graceGap(a, b) {
+    var pa = String(a).split('-').map(Number), pb = String(b).split('-').map(Number);
+    return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+  }
+  function graceOk(last, graceAt, key) {
+    return !!last && graceGap(last, key) === 2 && (!graceAt || graceGap(graceAt, key) >= 7);
+  }
+
   /* Solve today's shell: keeps the streak going if yesterday was solved too. */
   function recordDaily(state, key, stars) {
     if (state.daily[key]) return { already: true, lotus: 0, streak: state.streak };
     state.daily[key] = stars;
-    if (state.lastDaily && daysBetween(state.lastDaily, key) === 1) state.streak++;
+    var grace = graceOk(state.lastDaily, state.graceAt, key);
+    if (grace) state.graceAt = key;
+    if (state.lastDaily && daysBetween(state.lastDaily, key) === 1 || grace) state.streak++;
     else if (!state.lastDaily || daysBetween(state.lastDaily, key) !== 0) state.streak = 1;
     state.bestStreak = Math.max(state.bestStreak || 0, state.streak);
     state.lastDaily = key;
@@ -599,7 +610,7 @@
   function liveStreak(state, todayKey) {
     if (!state.lastDaily) return 0;
     var d = daysBetween(state.lastDaily, todayKey);
-    return d <= 1 ? state.streak : 0;
+    return d <= 1 || graceOk(state.lastDaily, state.graceAt, todayKey) ? state.streak : 0;
   }
 
   // ---------- save state ----------
@@ -619,6 +630,7 @@
       streak: 0,
       bestStreak: 0,
       lastDaily: null,
+      graceAt: null,
       boards: {},
       seenIntro: false,
       seenChapters: {},
@@ -653,7 +665,7 @@
     totalStars: totalStars, lotusEarned: lotusEarned, lotusSpent: lotusSpent,
     canBuild: canBuild, build: build, floodLevel: floodLevel, recordSolve: recordSolve,
     turtleReady: turtleReady, petTurtle: petTurtle, payHint: payHint,
-    dayKey: dayKey, daysBetween: daysBetween, dailySpec: dailySpec, dailyPuzzle: dailyPuzzle,
+    dayKey: dayKey, daysBetween: daysBetween, graceOk: graceOk, dailySpec: dailySpec, dailyPuzzle: dailyPuzzle,
     recordDaily: recordDaily, liveStreak: liveStreak,
     newState: newState, loadState: loadState
   };

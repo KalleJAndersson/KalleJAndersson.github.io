@@ -590,9 +590,11 @@
     $('hud').classList.toggle('hidden', !(mode === 'aim' || mode === 'anim'));
   }
 
-  function startRun() {
+  var dailyKey = null;     // set while playing the daily run
+  function startRun(seed, key) {
     SFX.unlock();
-    S = CC.newRun((Math.random() * 4294967295) >>> 0);
+    dailyKey = typeof key === 'string' ? key : null;
+    S = CC.newRun(dailyKey ? seed : (Math.random() * 4294967295) >>> 0);
     CC.startRound(S);
     mode = 'aim';
     spawnT = 0; ev = null; particles = []; floaters = [];
@@ -683,11 +685,14 @@
     $('overText').innerHTML = 'You reached round <b>' + S.round + '</b> with <b>' + fmt(S.roundScore) + ' / ' + fmt(S.quota) + '</b>.<br>' +
       'Total score <b>' + fmt(S.total) + '</b>' + (newBest ? ' · new best!' : ' · best ' + fmt(best)) + '<br>' +
       'Best single throw: ' + fmt(S.bestThrow);
+    if (dailyKey) DailyRun.finish('cottoncandy', dailyKey, S.total, $('overText'));
     show('over');
   }
 
-  $('startBtn').addEventListener('click', startRun);
-  $('againBtn').addEventListener('click', startRun);
+  $('startBtn').addEventListener('click', function () { startRun(); });
+  $('againBtn').addEventListener('click', function () { if (dailyKey) startRun(DailyRun.seed('cottoncandy', dailyKey), dailyKey); else startRun(); });
+  DailyRun.mount({ game: 'cottoncandy', title: 'Cotton Candy Toss', url: 'kallejandersson.github.io/cottoncandy/',
+    after: $('startBtn'), label: 'Daily candy', onPlay: startRun });
   $('bestLine').textContent = best ? 'Best total score: ' + fmt(best) : '';
 
   // expose for automated checks
