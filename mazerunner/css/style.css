@@ -109,6 +109,25 @@ h2 { margin: 0 0 6px; font-size: 34px; color: #ffd23a; }
 #card.fail { background: radial-gradient(circle at 50% 40%, rgba(70, 0, 0, .7), rgba(0, 0, 0, .9)); }
 #card.peek { background: rgba(0, 0, 0, .55); }
 
+/* ---------- party relay ---------- */
+#runners { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 720px; margin-bottom: 6px; }
+.runner { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.08); border-radius: 12px; padding: 6px 10px; border: 2px solid var(--c); }
+.runner .dot { font-size: 24px; }
+.runner input { font: inherit; font-size: 17px; width: 120px; background: transparent; border: none; border-bottom: 1px dashed rgba(255,255,255,.35); color: #fff; outline: none; }
+.tag.party { margin: 0; }
+#legBar, #legRun { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 14px; }
+.legb { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--c); background: rgba(255,255,255,.06); opacity: .55; }
+.legb.now { opacity: 1; background: var(--c); color: #111; font-weight: bold; }
+.legb.ok { opacity: .8; }
+.chip.slot { border-style: dashed; opacity: .55; }
+.chip.leg { border-bottom: 5px solid var(--c); }
+.chip.leg.slot { border-color: var(--c); }
+#baton { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); padding: 8px 22px; border-radius: 999px;
+  font-size: 24px; font-weight: bold; color: #111; background: var(--c, #ffd23a); box-shadow: 0 6px 20px rgba(0,0,0,.6);
+  opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+#baton.on { opacity: 1; }
+.cardlegs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+
 /* ---------- phone (html.phone is set by js/phone.js) ----------
    On a phone held sideways the stage is wider than the 960 px view and text and buttons are
    bigger. The desktop layout is unchanged. */
@@ -121,3 +140,5 @@ h2 { margin: 0 0 6px; font-size: 34px; color: #ffd23a; }
 /* 20 levels: on a phone use 7 columns (3 rows) so the title still fits above the grid */
 .phone #levelGrid { grid-template-columns: repeat(7, 128px); gap: 6px; }
 .phone #levelGrid button { padding: 6px 4px; }
+.phone .runner input { width: 96px; }
+.phone #baton { zoom: 1.3; }

@@ -151,7 +151,28 @@ body.guest .member-only { display: none !important; }
 .section h3 { font-size: .95rem; margin-bottom: 8px; }
 .ratings-list { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .88rem; }
 .comments { list-style: none; padding: 0; margin: 0 0 10px; display: flex; flex-direction: column; gap: 10px; }
-.comment { background: var(--bg); border-radius: 8px; padding: 8px 12px; }
+.comment { background: var(--bg); border-radius: 8px; padding: 8px 12px; border-left: 5px solid #cfc9bf; }
+.comment .by { align-items: center; }
+.comment.st-todo { background: #fff3e4; border-left-color: #e8801a; }
+.comment.st-done { background: #eaf6ec; border-left-color: #2e9a4f; }
+.comment.st-note { background: #eef2f7; border-left-color: #8a9bb0; }
+.comment.reply { margin-left: 28px; }
+.comment .cmeta { font-size: .75rem; color: var(--muted); margin-top: 4px; }
+select.cstatus { width: auto; font-size: .78rem; padding: 2px 6px; border-radius: 999px; font-weight: 600; cursor: pointer; }
+.cstatus-todo { background: #e8801a; color: #fff; border-color: #e8801a; }
+.cstatus-done { background: #2e9a4f; color: #fff; border-color: #2e9a4f; }
+.cstatus-note { background: #dfe6ef; color: #44546a; border-color: #c9d3e0; }
+select.cstatus option { background: #fff; color: var(--ink); }
+.ccount { font-size: .78rem; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+.ccount-todo { background: #fde3c6; color: #9a4b00; }
+.ccount-done { background: #d7f0dc; color: #1d6b35; }
+.ccount.zero { opacity: .45; }
+.cflag { font-size: .82rem; font-weight: 600; padding: 5px 10px; border-radius: 8px; }
+.cflag-todo { background: #fde3c6; color: #8f4500; }
+.cflag-done { background: #e2f3e5; color: #22663a; font-weight: 500; }
+.cflag-done-n { font-weight: 500; color: #22663a; }
+.game-card.has-todo { border: 2px solid #f0a65e; background: #fffaf3; }
+.open-filter { color: #9a4b00; font-weight: 600; }
 .comment .by { font-size: .8rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
 .comment p { margin: 4px 0 0; white-space: pre-wrap; line-height: 1.4; }
 .linkbtn { background: none; border: 0; color: var(--danger); cursor: pointer; font: inherit; font-size: .8rem; padding: 0; }

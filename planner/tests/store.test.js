@@ -8,7 +8,10 @@ const GH = require('../js/github.js');
 const dataDir = path.join(__dirname, '..', 'data');
 const seedFile = fs.existsSync(path.join(dataDir, 'planner.json')) ? 'planner.json' : 'seed.json';
 const seed = JSON.parse(fs.readFileSync(path.join(dataDir, seedFile), 'utf8'));
-const N = seed.games.length;   // grows as new games are added
+const N = seed.games.length;
+// The real data file holds the team's own ratings; rating tests start without them.
+const unrated = S.normalize(seed);
+unrated.games.forEach(g => { g.ratings = {}; });   // grows as new games are added
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log('ok -', name); }
 
@@ -105,7 +108,7 @@ test('ops do not mutate their input', () => {
 });
 
 test('rating, re-rating and clearing', () => {
-  let d = S.rate('udda-ut', 'anna', 4, 't1').apply(seed);
+  let d = S.rate('udda-ut', 'anna', 4, 't1').apply(unrated);
   d = S.rate('udda-ut', 'bo', 2, 't1').apply(d);
   assert.strictEqual(S.average(S.findGame(d, 'udda-ut')), 3);
   d = S.rate('udda-ut', 'anna', 5, 't2').apply(d);
@@ -123,6 +126,31 @@ test('two friends saving at once both keep their change (ops replay on latest da
   const g = S.findGame(afterB, 'fossiljakt');
   assert.strictEqual(g.ratings.anna.score, 5);
   assert.strictEqual(g.comments[0].text, 'Love the sounds');
+});
+
+test('comment status: todo by default, anyone can mark done, notes reply to a comment', () => {
+  let d = S.addComment('biostack', 'anna', 'Add sound', 't1', 'c1').apply(seed);
+  let c = S.findGame(d, 'biostack').comments.find(x => x.id === 'c1');
+  assert.strictEqual(c.status, 'todo');
+  assert.strictEqual(S.openComments(S.findGame(d, 'biostack')), 1);
+  assert.ok(S.query(d, { openComments: true }).some(g => g.id === 'biostack'));
+  d = S.setCommentStatus('biostack', 'c1', 'done', 'Claude', 't2').apply(d);
+  d = S.addComment('biostack', 'Claude', 'Added sound effects', 't2', 'c2', { status: 'note', replyTo: 'c1' }).apply(d);
+  const g = S.findGame(d, 'biostack');
+  c = g.comments.find(x => x.id === 'c1');
+  assert.deepStrictEqual([c.status, c.statusBy, c.statusAt], ['done', 'Claude', 't2']);
+  const n = g.comments.find(x => x.id === 'c2');
+  assert.deepStrictEqual([n.status, n.replyTo], ['note', 'c1']);
+  assert.deepStrictEqual(S.commentCounts(g), { todo: 0, done: 1, note: 1 });
+  assert.ok(!S.query(d, { openComments: true }).some(x => x.id === 'biostack'));
+  // Unknown status or missing replyTo target are cleaned up.
+  d = S.addComment('biostack', 'bo', 'x', 't3', 'c3', { status: 'weird', replyTo: 'nope' }).apply(d);
+  const c3 = S.findGame(d, 'biostack').comments.find(x => x.id === 'c3');
+  assert.strictEqual(c3.status, 'todo');
+  assert.ok(!('replyTo' in c3));
+  assert.throws(() => S.setCommentStatus('biostack', 'gone', 'done', 'a', 't').apply(d), /deleted/);
+  // Old comments without a status count as not implemented.
+  assert.strictEqual(S.normalize({ games: [{ id: 'x', title: 'X', comments: [{ id: 'o', text: 'hi' }] }] }).games[0].comments[0].status, 'todo');
 });
 
 test('comments: only the author can delete', () => {
@@ -168,11 +196,12 @@ test('add, edit and remove games; ids stay unique', () => {
 });
 
 test('query filters and sorts', () => {
-  let d = S.rate('udda-ut', 'anna', 5, 't').apply(seed);
+  let d = S.rate('udda-ut', 'anna', 5, 't').apply(unrated);
   d = S.rate('biostack', 'anna', 3, 't').apply(d);
   const byRating = S.query(d, {}, 'rating').map(g => g.id);
   assert.deepStrictEqual(byRating.slice(0, 2), ['udda-ut', 'biostack']);
-  assert.deepStrictEqual(S.query(d, { category: 'Party' }).map(g => g.id).sort(), ['find-dermot-2', 'udda-ut']);
+  assert.deepStrictEqual(S.query(d, { category: 'Party' }).map(g => g.id).sort(),
+    seed.games.filter(g => g.categories.includes('Party')).map(g => g.id).sort());
   assert.strictEqual(S.query(d, { onlyUnratedBy: 'anna' }).length, N - 2);
   assert.deepStrictEqual(S.query(d, { text: 'dermot' }).map(g => g.id).slice(0, 1), ['find-dermot']);
   const titles = S.query(d, {}, 'title').map(g => g.title);

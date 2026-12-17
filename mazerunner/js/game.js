@@ -37,8 +37,8 @@
   var phase = 'title';
   var KEYS = { left: '←', right: '→', ahead: '↑', jump: 'Space', duck: '↓', climb: 'C', wait: 'W' };
 
-  function newGame(level) {
-    S = { level: level, score: 0, lives: MJ.START_LIVES, seed: (Date.now() % 100000) + 1 };
+  function newGame(level, party) {
+    S = { level: level, score: 0, lives: MJ.START_LIVES, seed: (Date.now() % 100000) + 1, party: party || null };
     startLevel();
   }
 
@@ -46,6 +46,8 @@
     S.cfg = MJ.levelConfig(S.level);
     S.maze = MJ.makeMaze(S.cfg, S.seed + S.level * 31);
     S.viewTime = 0; S.fails = 0; S.plan = []; S.lastTick = 0;
+    // party relay: split the route between the runners, a new runner starts each maze
+    S.legs = S.party ? MJ.relayLegs(S.maze.plan.length, S.party.length, S.level - 1) : null;
     showIntro();
   }
 
@@ -65,7 +67,7 @@
   }
 
   function show(id) {
-    ['title', 'how', 'card'].forEach(function (s) { $(s).classList.toggle('hidden', s !== id); });
+    ['title', 'party', 'how', 'card'].forEach(function (s) { $(s).classList.toggle('hidden', s !== id); });
   }
   function bars(id) {
     ['viewBar', 'planBar', 'runBar'].forEach(function (b) { $(b).classList.toggle('hidden', b !== id); });
@@ -87,6 +89,69 @@
       d.appendChild(document.createTextNode(MJ.OBSTACLES[ob].name + ' → ' + MJ.MOVES[mv].label));
       container.appendChild(d);
     });
+  }
+
+  // ---------------------------------------------------------------- party relay
+
+  var COLORS = ['#ff6b6b', '#4dabf7', '#69db7c', '#ffd43b', '#da77f2', '#ff922b'];
+  var DOTS = ['🔴', '🔵', '🟢', '🟡', '🟣', '🟠'];
+  var names = [];
+  try { names = JSON.parse(localStorage.getItem('mj.party') || '[]'); } catch (e) { /* storage blocked */ }
+  if (!names.length) names = ['', ''];
+
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function runner(p) { return S.party[p]; }
+  function legNeed() { return S.maze.plan.length; }
+  /** Index of the leg being planned now (the first one not yet full). */
+  function planLeg() { return MJ.legOf(S.legs, S.plan.length); }
+  function legBadge(leg, cls, text) {
+    var r = runner(leg.p);
+    return '<span class="legb ' + (cls || '') + '" style="--c:' + r.color + '">' + r.dot + ' ' + esc(r.name) + (text ? ' ' + text : '') + '</span>';
+  }
+
+  function showParty() {
+    show('party');
+    var box = $('runners'); box.innerHTML = '';
+    names.forEach(function (n, i) {
+      var d = document.createElement('label'); d.className = 'runner'; d.style.setProperty('--c', COLORS[i]);
+      d.innerHTML = '<span class="dot">' + DOTS[i] + '</span>';
+      var inp = document.createElement('input'); inp.maxLength = 12; inp.value = n; inp.placeholder = 'Runner ' + (i + 1);
+      inp.oninput = function () { names[i] = inp.value; };
+      d.appendChild(inp); box.appendChild(d);
+    });
+    $('addRunner').disabled = names.length >= COLORS.length;
+    $('removeRunner').disabled = names.length <= 2;
+    $('partyBest').textContent = save.partyBest ? 'Best team score: ' + save.partyBest : '';
+  }
+  function startParty() {
+    try { localStorage.setItem('mj.party', JSON.stringify(names)); } catch (e) { /* ignore */ }
+    var team = names.map(function (n, i) {
+      return { name: (n || '').trim() || 'Runner ' + (i + 1), color: COLORS[i], dot: DOTS[i] };
+    });
+    SFX.unlock(); SFX.click(); newGame(1, team);
+  }
+
+  var batonTimer = 0;
+  function baton(p, text) {
+    var b = $('baton'), r = runner(p);
+    b.style.setProperty('--c', r.color);
+    b.textContent = text.replace('#', r.dot + ' ' + r.name);
+    b.classList.add('on');
+    clearTimeout(batonTimer);
+    batonTimer = setTimeout(function () { b.classList.remove('on'); }, 1600);
+  }
+  function hideBaton() { clearTimeout(batonTimer); $('baton').classList.remove('on'); }
+
+  /** The row of leg badges above the plan: who has planned, who is on now. */
+  function renderLegBar() {
+    var el = $('legBar');
+    el.classList.toggle('hidden', !S.legs);
+    if (!S.legs) return;
+    var now = S.plan.length >= legNeed() ? -1 : planLeg();
+    el.innerHTML = S.legs.map(function (l, j) {
+      var got = Math.max(0, Math.min(l.n, S.plan.length - l.from));
+      return legBadge(l, j === now ? 'now' : got === l.n ? 'ok' : '', got === l.n ? '✓' : got + '/' + l.n);
+    }).join('') + (now >= 0 ? '' : '<span class="small">&nbsp;All legs planned. Run!</span>');
   }
 
   // ---------------------------------------------------------------- cards
@@ -123,6 +188,10 @@
     if (cfg.n === 1) html += '<p class="small">Left and right are from your runner\'s point of view. Corners turn by themselves:<br>you only plan a move at junctions where you could go more than one way.</p>';
     if (fresh.indexOf('ahead') >= 0) html += '<p class="small">Some junctions now need you to go straight on.</p>';
     if (fresh.length && MJ.MOVES[fresh[0]].obstacle) html += '<p class="small">Every obstacle on your way needs its own move in the plan, in the order you reach it.</p>';
+    if (S.legs) {
+      html += '<div class="cardlegs">' + S.legs.map(function (l) { return legBadge(l, 'now', '· ' + l.n + (l.n === 1 ? ' move' : ' moves')); }).join('') + '</div>' +
+        '<p class="small">👀 Look together and agree who remembers which part. 🏃 Then each runner plans their own leg, in order.</p>';
+    }
     html += '<p>You can look for up to <b>' + cfg.view + ' s</b>. Hide the maze sooner for a bigger bonus.</p>';
     card(html, [['Show me the maze', startViewing]]);
   }
@@ -136,6 +205,7 @@
     legendHtml($('legend'), S.cfg);
     $('viewHint').textContent = S.plan.length
       ? 'Peeking. Your plan is kept. The maze hides at ' + hideAt.toFixed(0) + ' s.'
+      : S.legs ? 'Look together! Who remembers which part of the way out?'
       : 'Memorize the way out. The sooner you hide the maze, the more points.';
     hud();
   }
@@ -157,19 +227,42 @@
       b.onclick = function () { addMove(m); };
       mb.appendChild(b);
     });
-    renderChips($('planChips'), S.plan, -1, -1);
+    renderPlan();
+    if (S.legs && S.plan.length < legNeed()) { var l = S.legs[planLeg()]; baton(l.p, '# plans ' + l.n + (l.n === 1 ? ' move' : ' moves')); }
     hud();
   }
 
+  function renderPlan() { renderChips($('planChips'), S.plan, -1, -1); renderLegBar(); }
+
   function addMove(m) {
     if (phase !== 'plan' || S.cfg.moves.indexOf(m) < 0 || S.plan.length >= 60) return;
+    if (S.legs && S.plan.length >= legNeed()) { SFX.undo(); return; } // every leg is full
+    var before = S.legs ? planLeg() : 0;
     S.plan.push(m); SFX.click();
-    renderChips($('planChips'), S.plan, -1, -1);
+    renderPlan();
+    if (S.legs && S.plan.length < legNeed() && planLeg() !== before) {
+      // this runner's leg is full: hand the phone on
+      var l = S.legs[planLeg()]; SFX.baton();
+      baton(l.p, '📱 Pass to #');
+    }
   }
-  function undo() { if (phase === 'plan' && S.plan.length) { S.plan.pop(); SFX.undo(); renderChips($('planChips'), S.plan, -1, -1); } }
+  function undo() { if (phase === 'plan' && S.plan.length) { S.plan.pop(); SFX.undo(); renderPlan(); } }
 
   function renderChips(el, plan, cur, bad) {
     el.innerHTML = '';
+    if (S && S.legs) {
+      // party: one slot per move of the route, coloured by the runner who owns it
+      var n = Math.max(plan.length, legNeed());
+      for (var i = 0; i < n; i++) {
+        var c = document.createElement('div'), l = S.legs[MJ.legOf(S.legs, i)], m = plan[i];
+        c.className = 'chip leg' + (!m ? ' slot' : i === bad ? ' bad' : i === cur ? ' cur' : i < cur ? ' done' : '');
+        c.style.setProperty('--c', runner(l.p).color);
+        c.innerHTML = '<span class="n">' + (i + 1) + '</span>' + (m ? MJ.MOVES[m].icon : '');
+        if (m) c.title = MJ.MOVES[m].label;
+        el.appendChild(c);
+      }
+      return;
+    }
     if (!plan.length) {
       var e = document.createElement('div'); e.className = 'chip empty';
       e.textContent = 'Your plan is empty. Add one move per junction and obstacle, in order.';
@@ -190,8 +283,13 @@
   function startRun() {
     if (phase !== 'plan') return;
     if (!S.plan.length) { SFX.undo(); return; }
+    if (S.legs && S.plan.length < legNeed()) {
+      var w = S.legs[planLeg()]; SFX.undo();
+      baton(w.p, '# still has moves to plan');
+      return;
+    }
     var res = MJ.simulate(S.maze, S.plan);
-    phase = 'run'; bars('runBar');
+    phase = 'run'; bars('runBar'); hideBaton();
     renderChips($('runChips'), S.plan, -1, -1);
     // Lay the steps out on a timeline.
     var speed = 2.4 + Math.min(1.6, S.level * 0.12), t = 0, h = 0, list = [];
@@ -206,7 +304,7 @@
       if (st.k === 'turn') h = st.h1;
       t += dur;
     });
-    R = { res: res, list: list, t: 0, i: 0, cur: -1, stepDist: 0, cam: { x: S.maze.start.x + 0.5, y: S.maze.start.y + 0.5, a: -Math.PI / 2, eye: 0.5 }, done: false, fired: {} };
+    R = { res: res, list: list, t: 0, i: 0, cur: -1, leg: -1, stepDist: 0, cam: { x: S.maze.start.x + 0.5, y: S.maze.start.y + 0.5, a: -Math.PI / 2, eye: 0.5 }, done: false, fired: {} };
     SFX.unlock();
   }
 
@@ -231,6 +329,7 @@
       if (st.k === 'win') SFX.win();
       var badIdx = st.k === 'scare' ? st.step : -1;
       renderChips($('runChips'), S.plan, st.k === 'scare' ? -1 : R.cur, badIdx);
+      if (S.legs) runLeg(st);
     }
     if (st.k === 'move') {
       var fx = st.from.x + 0.5, fy = st.from.y + 0.5, tx = st.to.x + 0.5, ty = st.to.y + 0.5;
@@ -260,6 +359,19 @@
   }
   function speedSteps() { return 3.2; }
 
+  /** Party: who has the baton now. It passes right after a runner's last move. */
+  function runLeg(st) {
+    var leg = MJ.legOf(S.legs, Math.min(R.cur + 1, S.plan.length - 1));
+    if (st.k === 'scare' || st.k === 'win') leg = st.k === 'scare' ? MJ.legOf(S.legs, st.step) : R.leg;
+    var el = $('legRun'); el.classList.remove('hidden');
+    el.innerHTML = S.legs.map(function (l, j) { return legBadge(l, j === leg ? 'now' : j < leg ? 'ok' : '', j < leg || st.k === 'win' ? '✓' : j === leg ? '🏃' : ''); }).join('');
+    if (leg !== R.leg && st.k !== 'scare') {
+      if (R.leg >= 0) { SFX.baton(); baton(S.legs[leg].p, '🏃 Baton to #!'); }
+      else baton(S.legs[leg].p, '🏃 # runs first');
+      R.leg = leg;
+    }
+  }
+
   // ---------------------------------------------------------------- results
 
   function levelWon() {
@@ -267,11 +379,16 @@
     var sc = MJ.score(S.cfg, S.maze.plan.length, S.viewTime, S.fails);
     S.score += sc.total;
     if (S.level + 1 > save.unlocked) save.unlocked = Math.min(MJ.LEVELS.length, S.level + 1);
-    if (S.score > save.best) save.best = S.score;
+    if (!S.party && S.score > save.best) save.best = S.score;
     persist(); hud();
     var extra = R.res.extra > 0 ? '<p class="small">You had ' + R.res.extra + ' move' + (R.res.extra > 1 ? 's' : '') + ' left over. No harm done.</p>' : '';
     var last = S.level === MJ.LEVELS.length;
+    if (S.party) {
+      if (S.score > (save.partyBest || 0)) save.partyBest = S.score;
+      persist();
+    }
     var html = '<div class="big">' + (last ? 'You escaped every maze!' : 'Escaped!') + '</div>' +
+      (S.legs ? '<div class="cardlegs">' + S.legs.map(function (l) { return legBadge(l, 'now', '✓'); }).join('') + '</div>' : '') +
       '<table>' +
       '<tr><td>Moves in the route</td><td>' + S.maze.plan.length + '</td></tr>' +
       '<tr><td>Time looking at the maze</td><td>' + S.viewTime.toFixed(1) + ' s / ' + S.cfg.view + ' s</td></tr>' +
@@ -291,23 +408,35 @@
     var st = R.res.steps[R.res.steps.length - 1];
     S.failAt = st.at;
     var mon = MJ.THEMES[S.cfg.theme].monster.name;
+    // party: whose leg it happened on (the team shares the lives, so no blame, just where)
+    var who = '';
+    if (S.legs) {
+      var bad = S.legs[MJ.legOf(S.legs, st.step)];
+      who = '<div class="cardlegs">' + legBadge(bad, 'now', '· leg ' + (S.legs.indexOf(bad) + 1)) + '</div>';
+    }
     if (S.lives <= 0) {
-      if (S.score > save.best) save.best = S.score;
+      var team = S.party;
+      if (team) { if (S.score > (save.partyBest || 0)) save.partyBest = S.score; }
+      else if (S.score > save.best) save.best = S.score;
       persist();
-      card('<div class="reason">' + st.reason + '</div><p>' + cap(mon) + ' got you.</p>' +
-        '<div class="big">Game over</div><p>Final score <b>' + S.score + '</b> on level ' + S.level + '.<br>Best ever: ' + save.best + '</p>',
-        [['Try again', function () { newGame(1); }], ['Quit to title', toTitle]], 'fail');
+      var bestNow = team ? save.partyBest : save.best;
+      card('<div class="reason">' + st.reason + '</div>' + who + '<p>' + cap(mon) + ' got ' + (team ? 'the team' : 'you') + '.</p>' +
+        '<div class="big">Game over</div><p>' + (team ? 'Team score' : 'Final score') + ' <b>' + S.score + '</b> on level ' + S.level + '.<br>Best ever: ' + bestNow + '</p>',
+        [['Try again', function () { newGame(1, team); }], ['Quit to title', toTitle]], 'fail');
       return;
     }
     var where = st.step >= S.plan.length ? ' after your last move (the plan was too short)' : ' on move ' + (st.step + 1);
-    card('<div class="reason">' + st.reason + '</div><p>' + cap(mon) + ' got you' + where + '.</p>' +
-      '<p>You have <b>' + S.lives + '</b> ' + (S.lives === 1 ? 'life' : 'lives') + ' left. Your plan is kept so you can fix it,<br>and you get another look at the maze (the clock keeps counting).</p>',
+    card('<div class="reason">' + st.reason + '</div>' + who + '<p>' + cap(mon) + ' got ' + (S.party ? 'the team' : 'you') + where + '.</p>' +
+      '<p>' + (S.party ? 'The team has' : 'You have') + ' <b>' + S.lives + '</b> ' + (S.lives === 1 ? 'life' : 'lives') + ' left. ' +
+      (S.party ? 'The plan is kept so you can fix it together,' : 'Your plan is kept so you can fix it,') +
+      '<br>and you get another look at the maze (the clock keeps counting).</p>',
       [['Look again', startViewing]], 'fail');
   }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   function toTitle() {
-    phase = 'title'; S = null; R = null; bars(null); $('hud').classList.add('hidden');
+    phase = 'title'; S = null; R = null; bars(null); $('hud').classList.add('hidden'); hideBaton();
+    $('legRun').classList.add('hidden');
     $('levelGrid').classList.add('hidden');
     $('bestLine').textContent = save.best ? 'Best score: ' + save.best : '';
     show('title');
@@ -404,6 +533,11 @@
       h.appendChild(d);
     });
   };
+  $('partyBtn').onclick = function () { SFX.unlock(); SFX.click(); showParty(); };
+  $('addRunner').onclick = function () { if (names.length < COLORS.length) { SFX.click(); names.push(''); showParty(); } };
+  $('removeRunner').onclick = function () { if (names.length > 2) { SFX.undo(); names.pop(); showParty(); } };
+  $('partyGo').onclick = startParty;
+  $('partyBack').onclick = function () { SFX.click(); show('title'); };
   $('howBack').onclick = function () { SFX.click(); show('title'); };
   $('hideBtn').onclick = stopViewing;
   $('undoBtn').onclick = undo;
@@ -415,6 +549,7 @@
 
   window.addEventListener('keydown', function (e) {
     var k = e.key;
+    if (e.target && e.target.tagName === 'INPUT') { if (k === 'Enter') startParty(); return; } // typing a runner's name
     if (k === 'm' || k === 'M') { $('muteBtn').click(); return; }
     if (phase === 'view' && (k === 'Enter' || k === ' ')) { e.preventDefault(); stopViewing(); return; }
     if (phase === 'plan') {
@@ -430,7 +565,7 @@
   // Debug/test hook (used by the headless check, harmless in play).
   window.MJGame = {
     state: function () { return { phase: phase, S: S, R: R }; },
-    newGame: newGame, stopViewing: stopViewing, addMove: addMove, startRun: startRun,
+    newGame: newGame, startParty: startParty, stopViewing: stopViewing, addMove: addMove, startRun: startRun,
     skip: function () { if (R) R.t = 1e9; }
   };
 
