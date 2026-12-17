@@ -62,7 +62,8 @@
     "squeaky-peek",
     "pleat-and-steam",
     "alembic-works-2",
-    "dyers-vat"
+    "dyers-vat",
+    "trickle-and-bloom"
   ],
   "games": [
     {
@@ -781,6 +782,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T07:00:00Z"
+    },
+    {
+      "id": "trickle-and-bloom",
+      "title": "Trickle & Bloom",
+      "url": "https://kallejandersson.github.io/trickle/",
+      "releaseDate": "2026-12-17",
+      "description": "Cozy phone puzzle with a garden to restore. Tap pipes to turn them so water from the well reaches every flower, in 36 short levels from 3x3 to 6x7. Fewer taps earn more stars, and stars mend Granny Wren's overgrown garden one piece at a time: pull weeds, fix the bench, clear the duck pond, bring back the bees and restore the fountain. A daily bed with a shareable result and a streak brings you back each morning.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T08:00:00Z"
     }
   ]
 }
