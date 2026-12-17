@@ -209,3 +209,169 @@ button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0
   }
   .mini-pot button:first-of-type { margin-left: auto; }
 }
+
+/* ==== Alembic Works 2: classic fantasy-strategy look ====
+   Gilded frames, dark stone and leather, aged parchment, jewel colours, heraldic banner.
+   Pure CSS (no images, no fonts to download). */
+:root {
+  --bg: #15121a;
+  --panel: #2a1f1a;
+  --panel2: #3a2a20;
+  --parch: #eedcae;
+  --ink: #f3e7c9;
+  --muted: #bba987;
+  --brass: #e9c46a;
+  --gold-hi: #fff0b8;
+  --gold-lo: #8a5a14;
+  --ruby: #8e1b26;
+  --sapphire: #1d3a6e;
+  --emerald: #1f6b45;
+  --green: #4fbf6a;
+  --bad: #e0503f;
+  --line: #6b4a22;
+}
+html, body {
+  font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(233,196,106,0.18), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.35) 0 2px, transparent 2px 46px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.25) 0 2px, transparent 2px 92px),
+    linear-gradient(180deg, #2b2530, #17131b 60%, #100d13);
+  background-attachment: fixed;
+}
+h1, h2, h3, .tab, .ptab, button.big { font-variant: small-caps; letter-spacing: 0.06em; }
+h2 {
+  text-align: center; color: var(--brass); font-size: 1.2rem;
+  text-shadow: 0 2px 0 #000, 0 0 12px rgba(233,196,106,0.35);
+}
+h2::before, h2::after { content: '❖'; font-size: 0.7em; margin: 0 10px; color: var(--gold-lo); vertical-align: 2px; }
+
+/* heraldic banner header */
+.top {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.08), transparent 40%),
+    repeating-linear-gradient(90deg, #7d1520 0 40px, #8e1b26 40px 80px);
+  border-bottom: 0;
+  box-shadow: 0 2px 0 var(--gold-hi), 0 4px 0 var(--gold-lo), 0 5px 0 var(--brass), 0 10px 18px rgba(0,0,0,0.6);
+  position: relative; z-index: 3;
+}
+.top h1 { color: var(--gold-hi); text-shadow: 0 2px 0 #3a0a0e, 0 0 14px rgba(255,220,140,0.45); }
+.top .muted { color: #f0cfa0; }
+.wallet {
+  background: linear-gradient(180deg, #2a1a10, #1a100a); padding: 4px 14px; border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--gold-lo), 0 0 0 2px var(--brass), 0 0 0 3px #3a2408;
+}
+.gold { color: var(--gold-hi); text-shadow: 0 0 10px rgba(255,210,110,0.6); }
+.gold::before { content: '⛁ '; color: var(--brass); }
+.wallet .muted { color: var(--muted); }
+
+/* gilded panels */
+.col {
+  position: relative; border: 0; border-radius: 4px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,220,150,0.08), transparent 60%),
+    linear-gradient(180deg, #33251c, #241913);
+  box-shadow:
+    inset 0 0 0 1px #000, inset 0 0 30px rgba(0,0,0,0.6),
+    0 0 0 2px var(--gold-lo), 0 0 0 4px var(--brass), 0 0 0 5px var(--gold-hi), 0 0 0 7px #2a1a08,
+    0 10px 24px rgba(0,0,0,0.7);
+}
+.col::before, .col::after {
+  content: '◆'; position: absolute; top: -12px; font-size: 16px; color: var(--gold-hi);
+  text-shadow: 0 0 0 #000, 0 1px 2px #000; pointer-events: none;
+}
+.col::before { left: -9px; }
+.col::after { right: -9px; }
+.layout { gap: 26px; padding: 22px; }
+
+/* gilded buttons */
+button {
+  background: linear-gradient(180deg, var(--gold-hi), var(--brass) 45%, #b8862e 55%, var(--gold-lo));
+  color: #2a1505; border-radius: 4px; font-weight: bold;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.5), 0 0 0 1px #3a2408, 0 3px 0 #2a1805;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+}
+button:active:not(:disabled) { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.4), 0 0 0 1px #3a2408, 0 1px 0 #2a1805; }
+button.ghost {
+  background: linear-gradient(180deg, #4a4048, #2c252c); color: var(--ink); text-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 0 0 1px var(--gold-lo), 0 2px 0 #000;
+}
+button.big { border-radius: 6px; }
+#btn-brew { background: linear-gradient(180deg, #e2563f, var(--ruby) 60%, #5a0d15); color: var(--gold-hi); text-shadow: 0 1px 0 #000;
+  box-shadow: inset 0 0 0 1px rgba(255,200,150,0.4), 0 0 0 2px var(--brass), 0 0 0 3px #2a1805, 0 4px 0 #1a0a05; }
+
+/* elements: gem-cut tiles */
+.element {
+  background: linear-gradient(180deg, #2c2430, #1c1720); border-radius: 4px; border-left: 0;
+  box-shadow: inset 0 0 0 1px var(--gold-lo), inset 0 3px 0 var(--c), 0 2px 4px #000;
+}
+.gather { background: radial-gradient(ellipse at 30% 30%, rgba(255,255,255,0.1), rgba(0,0,0,0.2)); border-radius: 4px; text-shadow: none; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+.gather b { color: var(--gold-hi); }
+.tile {
+  background: linear-gradient(180deg, #3a2c38, #221a24); border-radius: 4px; text-shadow: none; color: var(--ink); font-weight: normal;
+  box-shadow: inset 0 0 0 1px var(--gold-lo), inset 0 -3px 0 var(--c), 0 2px 3px #000;
+}
+.tile-n { color: var(--gold-hi); }
+
+/* cauldron: hearth stone plinth */
+#cauldron {
+  border-radius: 6px;
+  background: radial-gradient(ellipse at 50% 85%, rgba(255,140,40,0.25), transparent 60%), linear-gradient(180deg, #1c1820, #2a222a);
+  box-shadow: inset 0 0 0 1px var(--gold-lo), inset 0 0 40px #000;
+}
+.slot.empty { border: 2px dashed var(--gold-lo); }
+.slot.full { background: radial-gradient(circle at 35% 30%, #4a3a50, #1c1520); font-weight: normal; text-shadow: none; color: var(--ink);
+  box-shadow: 0 0 0 3px var(--c), 0 0 0 5px var(--brass), 0 0 14px var(--c); }
+
+/* aged parchment */
+.message, .riddle, .modal-card {
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgba(120,70,20,0.35)),
+    linear-gradient(180deg, #f4e4b8, #e4cd94);
+  color: #3a240c; border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(120,70,20,0.5), 0 2px 6px rgba(0,0,0,0.6);
+}
+.message.good { box-shadow: inset 0 0 0 1px rgba(120,70,20,0.5), 0 0 0 2px var(--emerald), 0 0 14px rgba(79,191,106,0.5); }
+.message.bad { box-shadow: inset 0 0 0 1px rgba(120,70,20,0.5), 0 0 0 2px var(--ruby), 0 0 14px rgba(224,80,63,0.5); }
+.modal-card { box-shadow: 0 0 0 3px var(--brass), 0 0 0 5px var(--gold-lo), 0 0 0 7px #2a1805, 0 20px 50px #000; }
+.modal-card h2 { color: var(--ruby); text-shadow: none; }
+.modal-card h2::before, .modal-card h2::after { color: var(--gold-lo); }
+.riddle-text { font-size: 1.02em; }
+.riddle .muted, .modal-card .muted { color: #7a5a2c; }
+
+/* tabs: hanging banners */
+.tab { color: var(--muted); border-radius: 4px 4px 0 0; background: transparent; text-shadow: none; font-weight: normal; box-shadow: none; }
+.tab.active {
+  color: var(--gold-hi); background: linear-gradient(180deg, var(--sapphire), #11244a);
+  box-shadow: inset 0 0 0 1px var(--brass), 0 -2px 0 var(--gold-hi);
+}
+.wrow, .mrow, .urow {
+  background: linear-gradient(180deg, #3a2c24, #2a1f19); border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(233,196,106,0.25);
+}
+.urow.special { box-shadow: inset 0 0 0 1px var(--brass), 0 0 10px rgba(233,196,106,0.35); }
+.wrow.stalled { box-shadow: inset 3px 0 0 var(--bad), inset 0 0 0 1px rgba(233,196,106,0.25); }
+.chip { background: rgba(0,0,0,0.35); border-radius: 3px; }
+
+.toast {
+  background: linear-gradient(180deg, var(--sapphire), #0f2248); color: var(--gold-hi); border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--brass), 0 0 0 3px #000, 0 8px 20px #000;
+}
+
+/* phone: tab bar as a stone and gold plinth */
+@media (max-width: 1000px) {
+  .layout { gap: 16px; padding: 16px 14px; }
+  .phone-tabs {
+    background: linear-gradient(180deg, #3a3038, #1c171e); border-top: 0;
+    box-shadow: 0 -2px 0 var(--brass), 0 -3px 0 var(--gold-lo), 0 -10px 18px rgba(0,0,0,0.6);
+  }
+  .ptab { background: transparent; text-shadow: none; font-weight: normal; box-shadow: none; }
+  .ptab.active { color: var(--gold-hi); background: linear-gradient(180deg, var(--ruby), #4a0d14); box-shadow: inset 0 3px 0 var(--gold-hi); }
+  .pot-badge { background: var(--gold-hi); }
+  .mini-pot { background: linear-gradient(180deg, #2c2430, #1c1720); border-bottom: 1px solid var(--brass); border-radius: 4px 4px 0 0; }
+  .mini-slot { border-color: var(--gold-lo); }
+  .wallet { padding: 2px 10px; }
+  .top .brand { flex: 1 1 100%; }
+  .top h1 { font-size: 1.05rem; letter-spacing: 0.03em; }
+  .wallet { margin-right: auto; }
+}
