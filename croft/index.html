@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#cfe8b0">
+  <title>Thimble Croft</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="hud">
+      <div class="pill" id="dayPill"></div>
+      <div class="pill" id="coinPill"></div>
+      <button class="icon" id="soundBtn" title="Sound">♪</button>
+    </header>
+    <div class="energy"><span>⚡</span><div id="energyBar"><div id="energyFill"></div></div><b id="energyTxt"></b></div>
+
+    <section id="yard">
+      <div id="cottage">🏡</div>
+      <div id="spots"></div>
+      <div id="cozyTxt"></div>
+    </section>
+
+    <div id="gardenWrap"><div id="garden"></div><div id="toast"></div></div>
+    <p id="hint"></p>
+    <div id="seeds"></div>
+
+    <nav id="bar">
+      <button id="lettersBtn"><span>✉️</span>Letter<i id="letterDot"></i></button>
+      <button id="ordersBtn"><span>📮</span>Requests<i id="orderDot"></i></button>
+      <button id="basketBtn"><span>🧺</span><b id="basketN">0</b></button>
+      <button id="shopBtn"><span>🛒</span>Shop</button>
+      <button id="sleepBtn" class="sleep"><span>🌙</span>Sleep</button>
+    </nav>
+  </div>
+
+  <div id="sheet" class="overlay hidden">
+    <div class="panel">
+      <button class="close" id="sheetClose">✕</button>
+      <h2 id="sheetTitle"></h2>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+  <div id="morning" class="overlay hidden">
+    <div class="panel center">
+      <h2 id="mornTitle"></h2>
+      <div id="mornText"></div>
+      <button id="mornBtn" class="big">Good morning</button>
+    </div>
+  </div>
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

@@ -67,7 +67,8 @@
     "spice-shelf",
     "trickle-and-bloom",
     "loppisladan",
-    "morning-brook"
+    "morning-brook",
+    "thimble-croft"
   ],
   "games": [
     {
@@ -875,6 +876,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T08:00:00Z"
+    },
+    {
+      "id": "thimble-croft",
+      "title": "Thimble Croft",
+      "url": "https://kallejandersson.github.io/croft/",
+      "releaseDate": "2026-12-17",
+      "description": "Cozy pocket life sim made for five-minute sessions. One tap digs, plants, waters or picks; a croft day takes about a minute, then you sleep and watered crops grow. Fill neighbours' requests for coins and hearts, decorate the cottage to make it cozier (more energy each morning), and grow the garden. Every day the same letter arrives for everyone: send the basket it asks for to keep your streak.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Cozy",
+        "Simulation"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T09:00:00Z"
     }
   ]
 }
