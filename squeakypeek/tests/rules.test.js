@@ -166,4 +166,171 @@ test('streets get harder and endless keeps going', function () {
   assert(SP.streetDef(12).endless && SP.streetDef(12).wave >= 8);
 });
 
+
+// ------------------------------------------------------------ new: stories, hazards, combo, towers, daily, party
+
+test('every window has a story and three different story choices, one of them right', function () {
+  for (var seed = 1; seed <= 30; seed++) {
+    var s = SP.newRun(seed); SP.startStreet(s);
+    var w = s.win;
+    assert(w.story >= 0 && w.story < SP.STORIES.length);
+    assert.strictEqual(new Set(w.storyChoices).size, 3);
+    assert(w.storyChoices.indexOf(w.story) >= 0);
+  }
+  var r = SP.STORY_REGION;
+  assert(r[0] >= 0 && r[2] <= SP.GW && r[3] <= SP.GH);
+});
+
+test('the story bonus is bigger the less glass you wiped, and only counts once', function () {
+  assert(SP.storyBonus(0.05) > SP.storyBonus(0.5) && SP.storyBonus(0.5) > SP.storyBonus(1) - 1);
+  assert(SP.storyBonus(1) >= 20);
+  var s = SP.newRun(21); SP.startStreet(s);
+  assert.strictEqual(SP.guessStory(s, 0), null, 'not before the resident');
+  SP.guess(s, s.win.answer);
+  var before = s.score, right = s.win.storyChoices.indexOf(s.win.story);
+  var st = SP.guessStory(s, right);
+  assert(st.right && st.bonus > 100, 'barely wiped: ' + st.bonus);
+  assert.strictEqual(s.score, before + st.bonus);
+  assert.strictEqual(SP.guessStory(s, right), null);
+  SP.nextWindow(s);
+  SP.guess(s, s.win.answer);
+  var wrong = SP.guessStory(s, (s.win.storyChoices.indexOf(s.win.story) + 1) % 3);
+  assert(!wrong.right && wrong.bonus === 0);
+});
+
+test('pigeons splat mud on a telling spot, preferably one you cleaned', function () {
+  var s = SP.newRun(8); s.street = 1; SP.startStreet(s);
+  var w = s.win, k = SP.telling(s)[0], rg = SP.REGIONS[k], y = (rg[1] + rg[3]) / 2;
+  SP.beginSwipe(s);
+  for (var yy = rg[1]; yy <= rg[3]; yy += 0.03) SP.wipe(s, rg[0], yy, rg[2], yy);
+  SP.endSwipe(s);
+  var cleanBefore = SP.regionClean(s, k);
+  assert(w.pigeonAt.length === 1);
+  SP.tick(s, w.pigeonAt[0] + 0.01);
+  var ev = w.events.filter(function (e) { return e.type === 'pigeon'; });
+  assert.strictEqual(ev.length, 1);
+  assert(SP.telling(s).indexOf(ev[0].key) >= 0);
+  if (cleanBefore > 0.3 && SP.telling(s).filter(function (t) { return SP.regionClean(s, t) > 0.3; }).length === 1) {
+    assert.strictEqual(ev[0].key, k);
+  }
+  assert(w.grime.some(function (g) { return g === 2; }), 'mud on the glass');
+});
+
+test('rain lets fog creep back over clean glass that borders grime', function () {
+  var s = SP.newRun(12); s.street = 2; SP.startStreet(s);
+  var w = s.win;
+  assert(w.rain > 0);
+  SP.beginSwipe(s);
+  SP.wipe(s, 0.1, 0.6, 0.9, 0.6);
+  SP.endSwipe(s);
+  var clean0 = SP.cleanShare(s);
+  for (var i = 0; i < 40; i++) SP.tick(s, 0.25);
+  assert(SP.cleanShare(s) < clean0, 'fogged up again');
+  // clean glass far from any grime stays clean
+  var t = SP.newRun(12); t.street = 2; SP.startStreet(t);
+  for (var c = 0; c < t.win.grime.length; c++) t.win.grime[c] = 0;
+  for (var j = 0; j < 40; j++) SP.tick(t, 0.25);
+  assert.strictEqual(SP.cleanShare(t), 1);
+});
+
+test('the rival across the street: beat them for a bonus', function () {
+  var s = SP.newRun(14); s.street = 3; SP.startStreet(s);
+  var w = s.win;
+  assert(w.rivalAt > 0 && w.rivalAt < w.wave);
+  var quick = SP.guess(s, w.answer);
+  assert(quick.rivalBeat);
+  SP.nextWindow(s);
+  SP.tick(s, s.win.rivalAt + 0.1);
+  assert(s.win.rivalDone && s.win.events.some(function (e) { return e.type === 'rival'; }));
+  var slow = SP.guess(s, s.win.answer);
+  assert(!slow.rivalBeat);
+});
+
+test('long swipes over fresh grime build a combo, scrubbing breaks it', function () {
+  var s = SP.newRun(15); SP.startStreet(s);
+  var w = s.win;
+  SP.beginSwipe(s); SP.wipe(s, 0.05, 0.2, 0.95, 0.2); var a = SP.endSwipe(s);
+  assert(a.good && a.combo === 1);
+  SP.beginSwipe(s); SP.wipe(s, 0.05, 0.5, 0.95, 0.5); var b = SP.endSwipe(s);
+  assert(b.good && b.combo === 2);
+  SP.beginSwipe(s); SP.wipe(s, 0.05, 0.2, 0.95, 0.2); var c = SP.endSwipe(s);
+  assert(!c.good && c.combo === 0, 'same strip again');
+  assert.strictEqual(w.bestCombo, 2);
+  var done = SP.guess(s, w.answer);
+  assert.strictEqual(done.combo, 2);
+  assert(done.points >= SP.BASE_POINTS + 2 * SP.COMBO_POINTS);
+});
+
+test('towers: floors get harder, the top is a boss window with four look-alikes', function () {
+  SP.TOWERS.forEach(function (t, n) {
+    var first = SP.towerFloor(n, 0), boss = SP.towerFloor(n, t.floors - 1);
+    assert(boss.boss && boss.cards === 4 && boss.pigeons >= 1 && boss.rain > 0 && boss.rival > 0);
+    assert(SP.towerFloor(n, t.floors - 2).mud >= first.mud);
+    var s = SP.newTower(5, n); SP.startStreet(s);
+    s.st.index = t.floors - 1; SP.startWindow(s);
+    assert.strictEqual(s.win.cards.length, 4);
+    assert.strictEqual(new Set(s.win.cards.map(function (c) { return c.name; })).size, 4);
+    var c = s.win.cards, real = c[s.win.answer].look;
+    c.forEach(function (x) { if (!x.real) assert.strictEqual(SP.diffKeys(real, x.look).length, 1); });
+    assert.strictEqual(SP.telling(s).length, 3);
+  });
+});
+
+test('a careful player can climb every tower within the swipes', function () {
+  var worst = {};
+  for (var seed = 1; seed <= 80; seed++) {
+    SP.TOWERS.forEach(function (t, n) {
+      var s = SP.newTower(seed, n); SP.startStreet(s);
+      do {
+        assert(botSwipes(s, 0.6), 'tower ' + n + ' floor ' + s.st.index + ' seed ' + seed);
+        worst[n] = Math.max(worst[n] || 0, s.win.used);
+        SP.guess(s, s.win.answer);
+      } while (SP.nextWindow(s) === 'window');
+      assert.strictEqual(s.tower.ropes, SP.ROPES);
+    });
+  }
+  console.log('   most swipes per tower:', JSON.stringify(worst));
+});
+
+test('three misses cut every rope', function () {
+  var s = SP.newTower(3, 0); SP.startStreet(s);
+  for (var i = 0; i < 3; i++) {
+    assert(!SP.towerFailed(s));
+    SP.guess(s, (s.win.answer + 1) % s.win.cards.length);
+    SP.nextWindow(s);
+  }
+  assert(SP.towerFailed(s));
+});
+
+test('the daily window is the same for everyone and ranks fewest swipes first', function () {
+  var a = SP.newRun(777), b = SP.newRun(777);
+  SP.startStreet(a, SP.dailyDef(777)); SP.startStreet(b, SP.dailyDef(777));
+  assert.strictEqual(JSON.stringify(a.win.cards), JSON.stringify(b.win.cards));
+  assert.strictEqual(a.win.story, b.win.story);
+  var two = SP.dailyScore({ result: 'right', used: 2, timeLeft: 1 });
+  var three = SP.dailyScore({ result: 'right', used: 3, timeLeft: 15.5 });
+  assert(two > three, 'fewer swipes beat a quicker guess');
+  assert(SP.dailyScore({ result: 'right', used: 2, timeLeft: 9 }) > two);
+  assert.strictEqual(SP.dailyScore({ result: 'wrong', used: 1 }), 0);
+  assert.deepStrictEqual(SP.dailyFromScore(three), { used: 3, secs: 15.5 });
+  for (var d = 1; d < 60; d++) {
+    var s = SP.newRun(d * 101); SP.startStreet(s, SP.dailyDef(d * 101));
+    assert(botSwipes(s, 0.6), 'daily ' + d);
+    assert(s.win.used <= SP.DAILY_MAX_SWIPES);
+  }
+});
+
+test('party: the same seed and the same swipes give the same glass on every device', function () {
+  var host = SP.newRun(4242), phone = SP.newRun(4242);
+  SP.startStreet(host, SP.partyDef()); SP.startStreet(phone, SP.partyDef());
+  assert.strictEqual(JSON.stringify(host.win.cards), JSON.stringify(phone.win.cards));
+  var segs = [[0.1, 0.3, 0.8, 0.35], [0.8, 0.35, 0.2, 0.9], [0.2, 0.9, 0.9, 1.1]];
+  [host, phone].forEach(function (s) {
+    SP.beginSwipe(s); segs.forEach(function (g) { SP.wipe(s, g[0], g[1], g[2], g[3]); }); SP.endSwipe(s);
+  });
+  assert.deepStrictEqual(host.win.grime, phone.win.grime);
+  assert(!SP.tick(host, 300), 'the party clock lives on the host, not in the window');
+  assert.strictEqual(host.win.pigeonAt.length + host.win.rain + host.win.rivalAt, 0);
+});
+
 console.log(passed + ' tests passed');

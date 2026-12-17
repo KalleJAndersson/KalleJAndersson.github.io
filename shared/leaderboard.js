@@ -153,7 +153,10 @@
     'flapjacks':       { unit: ['points', 'poäng'], best: function () { var s = J('fj.best'); return s ? s.score : 0; }, today: dailyRun('flapjacks') },
     'jamjar':          { unit: ['points', 'poäng'], best: function () { return N('jj.best'); } },
     'sockline':        { unit: ['points', 'poäng'], best: function () { var s = J('sockline.save'); return s ? s.best : 0; } },
-    'squeakypeek':     { unit: ['points', 'poäng'], best: function () { return N('sp.best'); } },
+    // Daily window: today's board ranks fewest swipes (score = (10 - swipes) * 1000 + tenths of a second left),
+    // so it is kept apart from the points board and shown as swipes.
+    'squeakypeek':     { unit: ['points', 'poäng'], todayUnit: ['fewest swipes', 'minst antal drag'], todayOwn: true, best: function () { return N('sp.best'); }, today: dailyRun('squeakypeek'),
+      fmtToday: function (s) { var used = 10 - Math.floor(s / 1000); return '🧽 ' + used + ' · ' + ((s % 1000) / 10).toFixed(1) + ' s'; } },
     'dumplings':       { unit: ['coins', 'mynt'], best: function () { var s = J('pleat.best'); return s ? s.total : 0; }, today: dailyRun('dumplings') },
     'dyersvat':        { unit: ['dyes found', 'färger hittade'], best: function () { var s = J('dyersVat.save.v1'); return s ? count(s.known) : 0; } },
     'picnic':          { unit: ['points', 'poäng'], best: function () { var s = J('picnicpack-v1'); return s ? s.best : 0; }, today: own('picnicpack-v1', 'daily') },
@@ -182,7 +185,8 @@
 
   function sv() { return /^sv/i.test(doc.documentElement.lang || ''); }
   function T(en, svText) { return sv() ? svText : en; }
-  function unit() { return (R.unit || ['points', 'poäng'])[sv() ? 1 : 0]; }
+  function unit() { return ((mode === 'today' && R.todayUnit) || R.unit || ['points', 'poäng'])[sv() ? 1 : 0]; }
+  function fmt(score) { return mode === 'today' && R.fmtToday ? R.fmtToday(score) : short(score); }
   function load(game) {
     try { var s = JSON.parse(localStorage.getItem('lb.' + game)); if (s && s.entries) return s; } catch (e) { /* fresh */ }
     return fresh();
@@ -204,7 +208,7 @@
     try { today = num(R.today ? R.today(day) : 0); } catch (e) { today = 0; }
     best = Math.max(best, pending.best || 0);
     if (pending.day === day) today = Math.max(today, pending.today || 0);
-    best = Math.max(best, today);
+    if (!R.todayOwn) best = Math.max(best, today);
     var name = getName(), st = load(GAME);
     if (!name) { pending.best = best; pending.today = today; pending.day = day; refreshDot(best > 0); return; }
     var beat = record(st, name, best, today, day);
@@ -273,7 +277,7 @@
     list.forEach(function (e, i) { if (name && e.name.toLowerCase() === name.toLowerCase()) me = i; });
     var head = '🏆 ' + title() + (mode === 'today' ? T(' · today', ' · idag') : '');
     var line = me >= 0
-      ? T('I am #', 'Jag är #') + (me + 1) + T(' of ', ' av ') + list.length + ' · ' + short(list[me].score) + ' ' + unit()
+      ? T('I am #', 'Jag är #') + (me + 1) + T(' of ', ' av ') + list.length + ' · ' + fmt(list[me].score) + (R.fmtToday && mode === 'today' ? '' : ' ' + unit())
       : '';
     return head + (line ? '\n' + line : '') + '\n' + T('Beat me and add your score:', 'Slå mig och lägg till din poäng:') + '\n' + shareLink();
   }
@@ -326,7 +330,7 @@
       var li = el('li', name && e.name.toLowerCase() === name.toLowerCase() ? 'me' : '');
       li.appendChild(el('span', 'lb-r', i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1)));
       li.appendChild(el('span', 'lb-n', e.name));
-      li.appendChild(el('span', 'lb-s', short(e.score)));
+      li.appendChild(el('span', 'lb-s', fmt(e.score)));
       ol.appendChild(li);
     });
     c.appendChild(ol);

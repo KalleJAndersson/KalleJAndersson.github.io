@@ -62,4 +62,10 @@ test('every reader has a unit and a score source', function () {
   });
 });
 
+test('Squeaky Peek daily board shows swipes and stays off the points board', function () {
+  var R = L.READERS.squeakypeek;
+  assert(R.todayOwn && R.today && R.fmtToday);
+  assert.strictEqual(R.fmtToday(8073), '🧽 2 · 7.3 s');
+});
+
 console.log(passed + ' tests passed');
