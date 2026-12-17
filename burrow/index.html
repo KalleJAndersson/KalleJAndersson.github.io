@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1e1712">
+  <title>Burrow – a prepper story</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- 1. Title -->
+    <section id="title" class="screen">
+      <div class="logo">
+        <div class="sky"><span>☀️</span><span>🌲</span><span>🏡</span><span>🌲</span></div>
+        <div class="dirt"><span class="hatch">🕳️</span><span>🛏️</span><span>🥫</span><span>🌿</span></div>
+      </div>
+      <h1>Burrow</h1>
+      <div class="phases"><span>🧰<b>Prep</b></span><i>›</i><span>🌪️<b>Disaster</b></span><i>›</i><span>🌱<b>Live on</b></span></div>
+      <p class="hint">Build your bunker. Keep your people together.</p>
+      <button class="big" id="newBtn">New bunker</button>
+      <button class="ghost hidden" id="contBtn"></button>
+      <div class="titlebar">
+        <button class="ghost" id="badgeBtn">🏅 Badges</button>
+        <span class="pill" id="streakPill"></span>
+      </div>
+    </section>
+
+    <!-- 2. Make your character, crew, place and bunker -->
+    <section id="create" class="screen hidden">
+      <header class="hud">
+        <button class="icon" id="createBack">‹</button>
+        <div id="steps"></div>
+        <span class="pill" id="dailyTag"></span>
+      </header>
+      <h2 id="createQ"></h2>
+      <div id="createBody"></div>
+      <button class="big" id="createNext">Next ›</button>
+    </section>
+
+    <!-- 3. The game -->
+    <section id="game" class="screen hidden">
+      <header class="hud">
+        <div class="pill phase" id="phasePill"></div>
+        <div class="pill" id="moneyPill"></div>
+        <div id="apDots"></div>
+        <button class="icon" id="menuBtn" title="Menu">☰</button>
+      </header>
+      <div id="res"></div>
+      <div id="bunker"></div>
+      <div id="crew"></div>
+      <div id="dock"></div>
+    </section>
+
+    <!-- 4. The end -->
+    <section id="end" class="screen hidden">
+      <div id="endBody"></div>
+    </section>
+  </div>
+
+  <!-- event and social cards -->
+  <div id="card" class="overlay hidden">
+    <div class="cardbox" id="cardBox"></div>
+  </div>
+  <!-- sheets: build, shop, people, jobs, badges -->
+  <div id="sheet" class="overlay sheet hidden">
+    <div class="panel">
+      <button class="close" id="sheetClose">✕</button>
+      <h2 id="sheetTitle"></h2>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <script src="../shared/daily.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+  <script src="../js/quickstart.js" defer></script>
+</body>
+</html>
