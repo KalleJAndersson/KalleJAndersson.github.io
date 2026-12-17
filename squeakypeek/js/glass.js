@@ -136,6 +136,7 @@
 
   // After the grime changed: a sparkle the first time each telling spot is clean.
   P.checkRegions = function () {
+    if (this.o.regions === false) return;
     var w = this.S.win, self = this, fresh = 0;
     REGION_KEYS.forEach(function (k) {
       var c = cleanIn(w, region(k));
@@ -300,7 +301,8 @@
     g.save();
     g.translate(gx, gy);
     var wave = this.revealT >= 0 && this.o.waveOnReveal !== false ? Math.min(1, Math.max(0, (this.revealT - 0.3) / 0.4)) : 0;
-    SPDraw.drawRoom(g, w.cards[w.answer].look, u, { t: this.clock, night: night, wave: wave, story: SP.STORIES[w.story].id });
+    if (this.o.backdrop) this.o.backdrop(g, u, this);    // Squeaky Peek Party (/peekparty/): a player's own photo
+    else SPDraw.drawRoom(g, w.cards[w.answer].look, u, { t: this.clock, night: night, wave: wave, story: SP.STORIES[w.story].id });
     if (w.ver !== this.lastVer) this.renderGrime();
     var fade = this.revealT >= 0 ? Math.max(0, 1 - this.revealT / 0.7) : 1;
     if (fade > 0) {
