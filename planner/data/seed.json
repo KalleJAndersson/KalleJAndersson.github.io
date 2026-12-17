@@ -61,7 +61,8 @@
     "sock-line",
     "squeaky-peek",
     "pleat-and-steam",
-    "alembic-works-2"
+    "alembic-works-2",
+    "dyers-vat"
   ],
   "games": [
     {
@@ -761,6 +762,25 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-16T21:10:00Z"
+    },
+    {
+      "id": "dyers-vat",
+      "title": "The Dyer's Vat",
+      "url": "https://kallejandersson.github.io/dyersvat/",
+      "releaseDate": "2026-12-17",
+      "description": "Puzzle-idle dyeing game in the spirit of The Alembic Works, made for phones. Pour woad, madder, weld, oak gall and alum into the vat to discover 28 named shades from riddles in the pattern book. Proportions matter: madder and weld is Orange, but two madder and one weld is Scarlet. The vat shows your mix's colour, and a wrong mix makes a muddy rag. Then buy fields, hire dyers to mix the shades you know, chase the market's colour of the moment and save up for the great vat to dye the King's Banner.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Idle / incremental",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T07:00:00Z"
     }
   ]
 }
