@@ -1,0 +1,95 @@
+/* Run: node picnic/tests/rules.test.js  (no dependencies) */
+'use strict';
+var assert = require('assert');
+var PP = require('../js/rules.js');
+var sim = require('../tools/sim.js');
+var passed = 0;
+function test(name, fn) { fn(); passed++; console.log('ok -', name); }
+
+test('every piece is inside a 5x5 box, starts at 0,0 and has a food', function () {
+  PP.PIECES.forEach(function (p) {
+    assert(PP.FOODS[p.food], p.food);
+    assert(p.cells.some(function (c) { return c[0] === 0; }));
+    assert(p.cells.some(function (c) { return c[1] === 0; }));
+    p.cells.forEach(function (c) { assert(c[0] < 5 && c[1] < 5); });
+  });
+});
+
+test('the same seed deals the same picnic', function () {
+  var a = PP.newGame(PP.dailySeed('2026-12-17')), b = PP.newGame(PP.dailySeed('2026-12-17'));
+  assert.deepStrictEqual(a.tray, b.tray);
+  var c = PP.newGame(PP.dailySeed('2026-12-18'));
+  assert.notDeepStrictEqual([a.tray, a.rng], [c.tray, c.rng]);
+});
+
+test('a full row clears and scores', function () {
+  var g = PP.newGame(1);
+  for (var c = 0; c < 7; c++) g.board[c] = 'cheese';
+  g.tray = [0, 0, 0]; // blueberry, one cell
+  var r = PP.place(g, 0, 0, 7);
+  assert.strictEqual(r.lines, 1);
+  assert(g.board.every(function (v) { return !v; }));
+  assert.strictEqual(r.points, 1 + PP.clearPoints(1, 1) + 300);
+  assert.strictEqual(g.tray[0], null);
+});
+
+test('row and column together count as two lines', function () {
+  var g = PP.newGame(1);
+  for (var i = 1; i < 8; i++) { g.board[i] = 'x'; g.board[i * 8] = 'x'; }
+  g.tray = [0, 0, 0];
+  var r = PP.place(g, 0, 0, 0);
+  assert.strictEqual(r.lines, 2);
+  assert.strictEqual(r.cleared.length, 15);
+});
+
+test('cannot place outside or on top', function () {
+  var g = PP.newGame(1);
+  g.board[0] = 'x';
+  g.tray = [0, 0, 0];
+  assert.strictEqual(PP.place(g, 0, 0, 0), null);
+  assert.strictEqual(PP.place(g, 0, 8, 0), null);
+});
+
+test('a new tray is dealt when all three are used', function () {
+  var g = PP.newGame(5);
+  g.tray = [0, 0, 0];
+  PP.place(g, 0, 0, 0); PP.place(g, 1, 0, 1); PP.place(g, 2, 0, 2);
+  assert(g.tray.every(function (t) { return t !== null; }));
+});
+
+test('daily streak grows on consecutive days and restarts after a gap', function () {
+  var s = PP.newSave();
+  assert.strictEqual(PP.finishDaily(s, '2026-12-17', 500).newlyDone, false);
+  assert.strictEqual(s.daily.streak, 0);
+  PP.finishDaily(s, '2026-12-17', PP.DAILY_TARGET);
+  PP.finishDaily(s, '2026-12-17', 9999);
+  assert.strictEqual(s.daily.streak, 1);
+  assert.strictEqual(s.daily.scores['2026-12-17'], 9999);
+  PP.finishDaily(s, '2026-12-18', 2000);
+  assert.strictEqual(s.daily.streak, 2);
+  assert.strictEqual(PP.shownStreak(s, '2026-12-19'), 2);
+  assert.strictEqual(PP.shownStreak(s, '2026-12-20'), 0);
+  PP.finishDaily(s, '2026-12-21', 2000);
+  assert.strictEqual(s.daily.streak, 1);
+  assert.strictEqual(s.daily.bestStreak, 2);
+  PP.finishDaily(s, '2027-01-01', 2000); PP.finishDaily(s, '2026-12-31', 2000);
+});
+
+test('streak works across month and year ends', function () {
+  assert.strictEqual(PP.daysBetween('2026-12-31', '2027-01-01'), 1);
+  assert.strictEqual(PP.daysBetween('2027-02-28', '2027-03-01'), 1);
+  assert.strictEqual(PP.dailyNumber('2026-12-17'), 1);
+});
+
+test('share text has stars, score and streak', function () {
+  var t = PP.shareText('2026-12-18', 2600, 3, 12);
+  assert(t.indexOf('#2') > 0 && t.indexOf('⭐⭐☆') >= 0 && t.indexOf('🔥3') >= 0 && t.indexOf('2600') >= 0);
+});
+
+test('balance: careful play clears the daily target most days, random play does not', function () {
+  var careful = sim.run('careful', 10), rnd = sim.run('random', 20);
+  assert(parseInt(careful.hitTarget, 10) >= 6, JSON.stringify(careful));
+  assert(parseInt(rnd.hitTarget, 10) <= 2, JSON.stringify(rnd));
+});
+
+console.log(passed + ' tests passed');

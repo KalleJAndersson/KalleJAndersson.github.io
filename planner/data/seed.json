@@ -62,7 +62,8 @@
     "squeaky-peek",
     "pleat-and-steam",
     "alembic-works-2",
-    "dyers-vat"
+    "dyers-vat",
+    "picnic-pack"
   ],
   "games": [
     {
@@ -781,6 +782,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T07:00:00Z"
+    },
+    {
+      "id": "picnic-pack",
+      "title": "Picnic Pack",
+      "url": "https://kallejandersson.github.io/picnic/",
+      "releaseDate": "2026-12-17",
+      "description": "Cozy block puzzle for phones. Drag sandwiches, cheese, melon and pie from the basket onto a checked picnic blanket; fill a row or column and it gets packed away. Three treats per basket, no rotating, combos for clearing again and again. Today's picnic gives everyone the same treats each day: reach 1000 points to keep your streak, earn up to three stars and share an emoji result. Lazy afternoon is the endless version with a best score.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T08:00:00Z"
     }
   ]
 }

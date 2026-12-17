@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#bfe3a6">
+  <title>Picnic Pack</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <section id="home" class="screen">
+      <h1>Picnic <em>Pack</em></h1>
+      <p class="tag">Lay out the treats. Fill a row or column and it gets packed away.</p>
+      <button class="card daily" id="dailyBtn">
+        <span class="big">☀️ Today's picnic</span>
+        <span class="sub" id="dailySub"></span>
+        <span class="streak" id="streakLine"></span>
+      </button>
+      <button class="card" id="classicBtn">
+        <span class="big">🧺 Lazy afternoon</span>
+        <span class="sub" id="classicSub">Endless picnic. Play until the blanket is full.</span>
+      </button>
+      <details class="how">
+        <summary>How to play</summary>
+        <ul>
+          <li><b>Drag</b> a treat from the basket onto the blanket. Treats don't turn.</li>
+          <li>A <b>full row or column</b> is packed away and scores. Several at once score much more.</li>
+          <li>Clear on several drops in a row for a <b>combo</b>. Empty the whole blanket for +300.</li>
+          <li>When none of the three treats fits, the picnic is over.</li>
+          <li>Everyone gets the same <b>daily picnic</b>. Reach <span id="targetTxt"></span> points to keep your 🔥 streak going.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section id="play" class="screen hidden">
+      <header class="hud">
+        <button class="icon" id="homeBtn" title="Home">⌂</button>
+        <div class="scorebox"><small id="modeTxt"></small><b id="scoreTxt">0</b></div>
+        <div class="goalbox"><small id="goalLbl">Best</small><b id="goalTxt">0</b></div>
+        <button class="icon" id="soundBtn" title="Sound">♪</button>
+      </header>
+      <div id="goalBar"><div id="goalFill"></div></div>
+      <div id="boardWrap"><div id="board"></div><div id="toast"></div></div>
+      <div id="tray"></div>
+    </section>
+
+    <div id="endCard" class="overlay hidden">
+      <div class="panel">
+        <h2 id="endTitle"></h2>
+        <p id="endStars" class="stars"></p>
+        <p id="endScore" class="endscore"></p>
+        <p id="endText"></p>
+        <pre id="shareBox" class="hidden"></pre>
+        <div class="row">
+          <button id="shareBtn" class="hidden">Share result</button>
+          <button id="againBtn">Play again</button>
+          <button id="endHomeBtn" class="ghost">Home</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="ghost"></div>
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
