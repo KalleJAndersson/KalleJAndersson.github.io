@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1d1b33">
+  <title>Many Tomorrows</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- 1. Made-up notice, always first -->
+    <section id="intro" class="screen">
+      <div class="bigicon">🔮</div>
+      <h1>Many Tomorrows</h1>
+      <div class="notice">
+        <b>⚠️ Totally made up!</b>
+        <div class="trio">
+          <div><span>🎲</span>Invented numbers</div>
+          <div><span>🚫</span>Not a forecast</div>
+          <div><span>💭</span>For thinking and fun</div>
+        </div>
+        <p>A game about choices, not about what will really happen.</p>
+      </div>
+      <button class="big" id="agreeBtn">I get it 👍</button>
+    </section>
+
+    <!-- 2. Pick and dress the shelter -->
+    <section id="build" class="screen hidden">
+      <h2 id="buildTitle">Pick your shelter</h2>
+      <div id="buildBody"></div>
+    </section>
+
+    <!-- 3. Home: your shelter + today's world -->
+    <section id="home" class="screen hidden">
+      <header class="hud">
+        <div class="pill" id="nameTag"></div>
+        <div class="pill" id="streakPill"></div>
+        <button class="icon" id="soundBtn" title="Sound">🔊</button>
+      </header>
+      <div id="room"></div>
+      <p id="roomHint" class="hint"></p>
+      <div id="dayCard"></div>
+      <button class="big" id="playBtn">▶</button>
+      <nav class="bar">
+        <button id="labBtn"><span>🔀</span>Lab</button>
+        <button id="cardsBtn"><span>🖼️</span>Postcards</button>
+        <button id="badgesBtn"><span>🏅</span>Badges</button>
+        <button id="aboutBtn"><span>❔</span>About</button>
+      </nav>
+    </section>
+
+    <!-- 4. One decision at a time -->
+    <section id="decide" class="screen hidden">
+      <header class="hud">
+        <button class="icon" id="decBack">‹</button>
+        <div id="dots"></div>
+        <div class="pill">2027</div>
+      </header>
+      <div class="qicon" id="qIcon"></div>
+      <h2 id="qText"></h2>
+      <button class="info" id="qInfoBtn">ℹ️</button>
+      <p class="hint hidden" id="qInfo"></p>
+      <div id="options"></div>
+    </section>
+
+    <!-- 5. What 300 worlds look like -->
+    <section id="result" class="screen hidden">
+      <header class="hud">
+        <button class="icon" id="resHome">🏠</button>
+        <div class="pill">2100</div>
+        <div class="pill" id="resTag"></div>
+      </header>
+      <div id="resBody"></div>
+    </section>
+
+    <!-- 6. Parallel timelines -->
+    <section id="lab" class="screen hidden">
+      <header class="hud">
+        <button class="icon" id="labHome">🏠</button>
+        <div id="tabs"></div>
+        <button class="icon" id="cmpBtn" title="Compare">⚖️</button>
+      </header>
+      <div id="labBody"></div>
+    </section>
+  </div>
+
+  <div id="sheet" class="overlay hidden">
+    <div class="panel">
+      <button class="close" id="sheetClose">✕</button>
+      <h2 id="sheetTitle"></h2>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
