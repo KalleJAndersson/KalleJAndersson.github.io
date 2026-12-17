@@ -37,6 +37,7 @@
     } catch (e) { /* no audio */ }
   }
   function buzz() { if (navigator.vibrate) navigator.vibrate(12); }
+  function pic(m, size) { return window.Look ? Look.svg(m, size) : ''; }
   function moodFace(m) { return m.health < 35 ? '🤒' : m.mood > 70 ? '😊' : m.mood > 45 ? '🙂' : m.mood > 25 ? '😐' : '😟'; }
   function ageName(m) { return m.role || { kid: 'Kid', teen: 'Teen', adult: 'Adult', elder: 'Elder' }[m.age]; }
   function skillTxt(m) { return m.skill ? D.SKILLS[m.skill].icon + ' ' + D.SKILLS[m.skill].name + (m.lvl > 1 ? ' ★' : '') : '— no skill yet'; }
@@ -70,25 +71,43 @@
   on($('badgeBtn'), function () { badgeSheet(); });
 
   // ---------- create ----------
-  var COLORS = ['#e9d2a8', '#cfe3c4', '#c9dcf0', '#f2c9c4', '#e6d3f0', '#f5e6a6', '#d8d8d8', '#f0c896'];
-  var BNAMES = ['The Burrow', 'Molehill', 'Deep Pantry', 'The Den', 'Rabbit Hole', 'Snug Hollow', 'The Root Cellar', 'Hope Hole', 'Badger Hall', 'The Warren'];
+  var COLORS = ['#b9ae95', '#9aa58a', '#8f9ea8', '#b29a86', '#a8a39a', '#c2b280', '#7d8b7a', '#a6927a'];
+  var BNAMES = ['Shelter One', 'The Cellar', 'Ridge Shelter', 'Station North', 'Hollow Farm', 'Site Bravo', 'The Root Cellar', 'Fallback', 'Oak Hill Shelter', 'The Warren'];
   function startCreate(o) {
     var last = data.profile.me || {};
-    setup = { seed: o.seed, daily: o.daily || '', face: last.face || '🧑', name: last.name || pickName(), skill: last.skill || null, trait: last.trait || null,
+    setup = { seed: o.seed, daily: o.daily || '', look: last.look || { skin: Look.SKIN[1], hair: Look.HAIR[1], style: 'short', shirt: Look.SHIRT[0], beard: false }, face: '🧑', name: last.name || pickName(), skill: last.skill || null, trait: last.trait || null,
       mode: null, site: null, bname: BNAMES[o.seed % BNAMES.length], color: COLORS[o.seed % COLORS.length] };
     step = 0; renderCreate(); show('create');
   }
   function pickName() { return D.NAMES[Math.floor(Math.random() * D.NAMES.length)]; }
   var STEPS = [
     { q: 'Who are you?', ok: function () { return setup.name.trim(); }, draw: function (b) {
-      var g = el('div', 'tiles five');
-      D.YOU_FACES.forEach(function (f) { var t = el('button', 'tile face' + (setup.face === f ? ' on' : ''), '<span>' + f + '</span>'); on(t, function () { setup.face = f; renderCreate(); }); g.appendChild(t); });
-      b.appendChild(g);
+      var me = { name: setup.name, age: 'adult', look: setup.look };
+      b.appendChild(el('div', 'preview hero', pic(me, 120)));
       var nb = el('div', 'namebox'), inp = el('input'); inp.maxLength = 14; inp.value = setup.name; inp.setAttribute('aria-label', 'Your name');
       inp.addEventListener('input', function () { setup.name = inp.value; $('createNext').disabled = !setup.name.trim(); });
       var dice = el('button', 'icon', '🎲'); on(dice, function () { setup.name = pickName(); renderCreate(); });
       nb.appendChild(inp); nb.appendChild(dice); b.appendChild(nb);
-      b.appendChild(el('p', 'hint', 'You are the prepper. You make the calls.'));
+      function row(label, list, key, swatch) {
+        b.appendChild(el('div', 'sect', label));
+        var r = el('div', 'swatches');
+        list.forEach(function (v) {
+          var t = el('button', 'swatch' + (setup.look[key] === v ? ' on' : ''));
+          if (swatch) t.style.background = v;
+          else { var L2 = {}; for (var k in setup.look) L2[k] = setup.look[k]; L2.style = v; t.className += ' styl'; t.innerHTML = pic({ name: 'x', age: 'adult', look: L2 }, 40); }
+          t.setAttribute('aria-label', label);
+          on(t, function () { setup.look[key] = v; renderCreate(); });
+          r.appendChild(t);
+        });
+        b.appendChild(r);
+      }
+      row('Skin', Look.SKIN, 'skin', true);
+      row('Hair', Look.HAIR.concat(['#b9b5ae']), 'hair', true);
+      row('Hair style', Look.STYLES, 'style', false);
+      row('Clothes', Look.SHIRT, 'shirt', true);
+      var bd = el('button', 'ghost', setup.look.beard ? 'Beard: yes' : 'Beard: no');
+      on(bd, function () { setup.look.beard = !setup.look.beard; renderCreate(); });
+      b.appendChild(bd);
     } },
     { q: 'What are you good at?', ok: function () { return setup.skill; }, draw: function (b) {
       var g = el('div', 'tiles three');
@@ -114,7 +133,7 @@
     { q: 'Where will you dig?', ok: function () { return setup.site; }, draw: function (b) {
       var g = el('div', 'tiles');
       D.SITES.forEach(function (s) {
-        var t = el('button', 'tile' + (setup.site === s.id ? ' on' : ''), '<span>' + s.icon + '</span>' + s.name + '<small>' + s.desc + '<br>💰 $' + s.money + ' · ⛏️ $' + s.dig + '</small>');
+        var t = el('button', 'tile' + (setup.site === s.id ? ' on' : ''), '<span>' + s.icon + '</span>' + s.name + '<small>' + s.desc + '<br>Budget ' + BW.cash(s.money) + ' · digging ' + BW.cash(s.dig) + ' a room</small>');
         on(t, function () { setup.site = s.id; renderCreate(); }); g.appendChild(t);
       });
       b.appendChild(g);
@@ -130,8 +149,8 @@
       COLORS.forEach(function (c) { var s = el('button', 'swatch' + (setup.color === c ? ' on' : '')); s.style.background = c; s.setAttribute('aria-label', 'Colour'); on(s, function () { setup.color = c; renderCreate(); }); sw.appendChild(s); });
       b.appendChild(sw);
       var site = D.SITES.filter(function (s) { return s.id === setup.site; })[0];
-      var fam = setup.mode === 'family' ? '👩 🧒 👴' : '';
-      b.appendChild(el('div', 'preview', site.icon + ' ' + setup.face + ' ' + fam));
+      var fam = setup.mode === 'family' ? '+ family of 3' : '';
+      b.appendChild(el('div', 'preview', site.icon + ' ' + pic({ name: setup.name, age: 'adult', look: setup.look }, 44) + ' ' + fam));
       b.appendChild(el('p', 'hint', 'It starts as an empty hole. Make it yours.'));
     } }
   ];
@@ -148,9 +167,10 @@
   on($('createNext'), function () {
     if (!STEPS[step].ok()) return;
     if (step < STEPS.length - 1) { step++; renderCreate(); return; }
-    data.profile.me = { face: setup.face, name: setup.name.trim(), skill: setup.skill, trait: setup.trait };
+    data.profile.me = { look: setup.look, name: setup.name.trim(), skill: setup.skill, trait: setup.trait };
     st = BW.newRun({ seed: setup.daily ? DailyRun.seed('burrow', setup.daily) : setup.seed, daily: setup.daily, site: setup.site, mode: setup.mode,
       you: { name: setup.name.trim(), face: setup.face, skill: setup.skill, trait: setup.trait }, bunker: { name: setup.bname.trim(), color: setup.color } });
+    st.crew[0].look = setup.look; st.start = today();
     touch(); persist(); renderGame();
     toast('Tap ⛏️ to dig, + to build a room.');
   });
@@ -164,14 +184,26 @@
     renderHud(); renderRes(); renderBunker(); renderCrew(); renderDock();
     if (st.queue.length && $('card').classList.contains('hidden')) openCard();
   }
+  // ---------- calendar ----------
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dateOf(days) {
+    var d = new Date((st.start || today()) + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + days);
+    return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  }
+  function nowDate() {
+    if (st.phase === 'prep') return dateOf((st.week - 1) * 7);
+    if (st.phase === 'day') return dateOf(BW.PREP_WEEKS * 7 + st.day - 1);
+    return dateOf(BW.PREP_WEEKS * 7 + BW.DAYS + (st.season - 1) * 91);
+  }
+  function months(units) { var n = st.crew.length || 1, m = units * 3 / n; return m >= 1 ? m.toFixed(1) + ' mo' : Math.round(m * 30) + ' d'; }
   function phaseText() {
-    if (st.phase === 'prep') return '🧰 Week ' + st.week + '/' + BW.PREP_WEEKS;
-    if (st.phase === 'day') { var d = BW.disaster(st); return d.icon + ' Day ' + st.day + '/' + BW.DAYS; }
-    return (BW.surfaceOpen(st) ? '🌤️ ' : '🕳️ ') + BW.seasonName(st.season) + ' · ' + st.season + '/' + BW.SEASONS;
+    if (st.phase === 'prep') return 'PREP WK ' + st.week + '/' + BW.PREP_WEEKS + ' · ' + nowDate();
+    if (st.phase === 'day') return 'DAY ' + st.day + '/' + BW.DAYS + ' · ' + nowDate();
+    return (BW.surfaceOpen(st) ? 'SURFACE ' : 'SEALED ') + st.season + '/' + BW.SEASONS + ' · ' + BW.seasonName(st.season);
   }
   function renderHud() {
     $('phasePill').textContent = phaseText();
-    $('moneyPill').textContent = st.phase === 'prep' ? '💰 $' + st.money : '🫡 ' + avgTrust() + ' · 🤝 ' + BW.harmony(st);
+    $('moneyPill').textContent = st.phase === 'prep' ? '💰 ' + BW.cash(st.money) : '🫡 ' + avgTrust() + ' · 🤝 ' + BW.harmony(st);
     var ap = $('apDots'); ap.innerHTML = '';
     if (st.phase === 'prep') { ap.className = 'pill'; ap.textContent = '⏱'.repeat(st.ap) + '·'.repeat(BW.AP - st.ap); ap.title = 'Time left this week'; }
     else { ap.className = ''; }
@@ -189,8 +221,8 @@
     var n = st.crew.length, after = st.phase !== 'prep', p = powerInfo(), r = $('res');
     r.innerHTML = '';
     var cells = [
-      ['🥫', st.food + '<small>/' + BW.foodCap(st) + '</small>', 'Food', after && st.food < n * 2],
-      ['💧', st.water + '<small>/' + BW.waterCap(st) + '</small>', 'Water', after && st.water < n * 2],
+      ['🥫', st.food + '<small>' + months(st.food) + '</small>', 'Food: ' + st.food + ' of ' + BW.foodCap(st) + ' units, about ' + months(st.food) + ' for ' + n, after && st.food < n * 2],
+      ['💧', st.water + '<small>' + months(st.water) + '</small>', 'Water: ' + st.water + ' of ' + BW.waterCap(st) + ' units, about ' + months(st.water) + ' for ' + n, after && st.water < n * 2],
       ['⛽', st.fuel, 'Fuel', after && st.fuel < BW.count(st, 'gen')],
       ['⚡', p.make + '<small>/' + p.need + '</small>', 'Power made / needed', p.need > p.make],
       ['💊', st.meds, 'Medicine', false],
@@ -221,13 +253,13 @@
       st.cells.forEach(function (c, i) { if (idx < 0 && c.room === room) idx = i; });
       if (idx < 0) st.cells.forEach(function (c, i) { if (idx < 0 && c.room === (m.job === 'host' || m.job === 'teach' ? 'common' : 'bunks')) idx = i; });
       if (idx < 0) idx = 0;
-      (where[idx] = where[idx] || []).push(m.face);
+      (where[idx] = where[idx] || []).push('<i title="' + esc(m.name) + '"></i>');
     });
     var budget = (BW.count(st, 'gen') && st.fuel > 0 ? 3 * BW.count(st, 'gen') : 0) + (st.built.windmill ? 3 : 0);
     st.cells.forEach(function (c, i) {
       var cell = el('button', 'cell');
       if (!c.open) {
-        if (BW.canDig(st, i)) { cell.className += ' dig'; cell.innerHTML = '⛏️<small>$' + BW.site(st).dig + '</small>'; on(cell, function () { doAct('dig', { cell: i }); }); }
+        if (BW.canDig(st, i)) { cell.className += ' dig'; cell.innerHTML = '⛏️<small>DIG ' + BW.cash(BW.site(st).dig) + '</small>'; on(cell, function () { doAct('dig', { cell: i }); }); }
         else { cell.className += ' rock'; cell.innerHTML = '·'; cell.disabled = true; }
       } else if (!c.room) {
         cell.className += ' open empty';
@@ -253,7 +285,7 @@
     st.crew.forEach(function (m) {
       var warn = m.mood < 25 || m.health < 35 || (m.id && BW.trust(st, m) < -30);
       var d = el('button', 'mate' + (warn ? ' warn' : ''));
-      d.innerHTML = '<div class="mood">' + moodFace(m) + '</div><div class="f">' + m.face + '</div><div class="n">' + esc(m.name) + '</div>' +
+      d.innerHTML = '<div class="mood">' + moodFace(m) + '</div><div class="f">' + pic(m, 40) + '</div><div class="n">' + esc(m.name) + '</div>' +
         '<div class="bars"><div class="bar h"><i style="width:' + m.health + '%"></i></div><div class="bar m"><i style="width:' + m.mood + '%"></i></div></div>';
       on(d, function () { personSheet(m.id); });
       c.appendChild(d);
@@ -269,7 +301,7 @@
       }
       var acts = el('div', 'acts');
       [['build', '🏗️', 'Build'], ['shop', '🛒', 'Shop'], ['recruit', '🙋', 'Recruit'], ['train', '🎓', 'Train'],
-       ['drill', '🚨', 'Drill'], ['scout', '🔭', 'Scout'], ['work', '💼', 'Work'], ['menu', '📋', 'Story']].forEach(function (a) {
+       ['drill', '🚨', 'Drill'], ['scout', '🔭', 'Scout'], ['work', '💼', 'Work'], ['walk', '🚶', 'Walk in']].forEach(function (a) {
         var b = el('button', '', '<span>' + a[1] + '</span>' + a[2]);
         if (a[0] === 'recruit' && st.candidates.length) b.appendChild(el('i', 'dot', String(st.candidates.length)));
         if (['build', 'recruit', 'train', 'drill', 'scout', 'work'].indexOf(a[0]) >= 0 && st.ap < 1) b.disabled = true;
@@ -287,6 +319,8 @@
     } else if (st.phase === 'day') {
       var dz = BW.disaster(st);
       d.appendChild(el('div', 'rumour', '<b>' + dz.icon + '</b><span><b style="font-size:15px">' + dz.name + '</b><br>' + dz.desc + '</span>'));
+      if (dz.facts) d.appendChild(el('div', 'fieldnote', '<b>FIELD NOTE</b>' + esc(dz.facts[(st.day - 1) % dz.facts.length])));
+      var wk = el('button', 'ghost wide', '🚶 Walk inside'); on(wk, openWalk); d.appendChild(wk);
       var nd = el('button', 'big', st.day === BW.DAYS ? '🌱 The storm passes ▶' : 'Next day ▶');
       on(nd, function () { BW.nextDay(st); touch(); persist(); blip(300, 0.2); renderGame(); });
       d.appendChild(nd);
@@ -303,7 +337,7 @@
       st.crew.forEach(function (m) {
         var j = D.JOBS[m.job] || D.JOBS.rest, row = el('div', 'job' + (m.mood < 25 && m.id ? ' sulk' : ''));
         var star = m.skill && BW.defaultJob(st, m) === m.job ? ' ⭐' : '';
-        row.innerHTML = '<span class="f">' + m.face + '</span><div class="nm">' + esc(m.name) + ' ' + moodFace(m) + '<small>' + skillTxt(m) + ' · ' + D.TRAITS[m.trait].icon + ' ' + D.TRAITS[m.trait].name + '</small></div>';
+        row.innerHTML = '<span class="f">' + pic(m, 34) + '</span><div class="nm">' + esc(m.name) + ' ' + moodFace(m) + '<small>' + skillTxt(m) + ' · ' + D.TRAITS[m.trait].icon + ' ' + D.TRAITS[m.trait].name + '</small></div>';
         var jb = el('button', '', j.icon + ' ' + j.name + star);
         on(jb, function () { jobSheet(m.id); });
         row.appendChild(jb);
@@ -311,7 +345,7 @@
       });
       d.appendChild(jl);
       var acts2 = el('div', 'acts');
-      [['clues', '📋', 'Story'], ['people', '🤝', 'Friends'], ['auto', '🪄', 'Auto jobs'], ['menu', '☰', 'Menu']].forEach(function (a) {
+      [['walk', '🚶', 'Walk in'], ['people', '🤝', 'Friends'], ['auto', '🪄', 'Auto jobs'], ['clues', '📋', 'Story']].forEach(function (a) {
         var b = el('button', '', '<span>' + a[1] + '</span>' + a[2]); on(b, function () { dockAct(a[0]); }); acts2.appendChild(b);
       });
       d.appendChild(acts2);
@@ -342,9 +376,25 @@
     else if (k === 'drill' || k === 'scout' || k === 'work') doAct(k);
     else if (k === 'menu') menuSheet();
     else if (k === 'clues') storySheet();
+    else if (k === 'walk') openWalk();
     else if (k === 'people') friendsSheet();
     else if (k === 'auto') { autoJobs(); persist(); renderGame(); toast('🪄 Everyone got a job that fits.'); }
   }
+
+  // ---------- walk inside ----------
+  function openWalk() {
+    $('walk').classList.remove('hidden');
+    $('walkTitle').textContent = st.bunker.name + ' · ' + nowDate();
+    BunkerWalk.open(st, { canvas: $('walkCanvas'), caption: $('walkCaption'), map: $('walkMap'), rooms: D.ROOMS,
+      foodCap: BW.foodCap(st), waterCap: BW.waterCap(st), beds: BW.beds(st), wall: st.bunker.color, up: BW.surfaceOpen(st) });
+  }
+  function closeWalk() { BunkerWalk.close(); $('walk').classList.add('hidden'); }
+  on($('walkClose'), closeWalk);
+  [['walkL', -1], ['walkR', 1]].forEach(function (p) {
+    var b = $(p[0]);
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); BunkerWalk.hold(p[1], true); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { b.addEventListener(t, function () { BunkerWalk.hold(p[1], false); }); });
+  });
 
   // ---------- sheets ----------
   function sheet(title, fill) {
@@ -364,12 +414,12 @@
 
   function buildSheet(cell) {
     sheet('Build a room (1 ⏱)', function (b) {
-      b.appendChild(el('p', 'hint', '💰 $' + st.money + ' · ⏱ ' + st.ap + ' left this week'));
+      b.appendChild(el('p', 'hint', '💰 ' + BW.cash(st.money) + ' · ⏱ ' + st.ap + ' left this week'));
       var l = el('div', 'list');
       D.ROOM_ORDER.forEach(function (id) {
         var r = D.ROOMS[id], have = BW.count(st, id, true);
         var no = (!r.multi && have) || st.money < r.cost || st.ap < 1;
-        l.appendChild(item(r.icon, r.name + (have ? ' <small style="display:inline">· have ' + have + '</small>' : ''), r.desc + (r.power ? ' Needs ⚡1.' : ''), '$' + r.cost, function () {
+        l.appendChild(item(r.icon, r.name + (have ? ' <small style="display:inline">· have ' + have + '</small>' : ''), r.desc + (r.power ? ' Needs ⚡1.' : ''), BW.cash(r.cost), function () {
           var res = BW.act(st, 'build', { cell: cell, room: id });
           toast(res.msg, !res.ok);
           if (res.ok) { lastBuilt = cell; touch(); persist(); blip(660, 0.12); closeSheet(); renderGame(); }
@@ -383,11 +433,11 @@
       var top = el('p', 'hint', ''); b.appendChild(top);
       var l = el('div', 'list'); b.appendChild(l);
       function draw() {
-        top.innerHTML = '💰 $' + st.money + ' · 🥫 ' + st.food + '/' + BW.foodCap(st) + ' · 💧 ' + st.water + '/' + BW.waterCap(st) + '<br>Shopping takes no time.';
+        top.innerHTML = '💰 ' + BW.cash(st.money) + ' · 🥫 ' + st.food + '/' + BW.foodCap(st) + ' · 💧 ' + st.water + '/' + BW.waterCap(st) + '<br>Shopping takes no time.';
         l.innerHTML = '';
         D.SHOP.forEach(function (it) {
           var k = Object.keys(it.give)[0];
-          l.appendChild(item(it.icon, it.name, '+' + it.give[k] + ' ' + k + ' · you have ' + st[k], '$' + it.cost, function () {
+          l.appendChild(item(it.icon, it.name, (it.unit || '+' + it.give[k] + ' ' + k) + ' · have ' + st[k] + ' ' + k, BW.cash(it.cost), function () {
             var res = BW.act(st, 'shop', { item: it.id });
             toast(res.msg, !res.ok);
             if (res.ok) { touch(); persist(); blip(780, 0.06); renderRes(); renderHud(); draw(); }
@@ -399,10 +449,10 @@
   }
   function candidateCard(c) {
     var friends = [], clash = [];
-    st.crew.forEach(function (m) { var v = BW.compat(c, m); if (v > 0) friends.push(m.face); if (v < 0) clash.push(m.face); });
-    var gift = c.gift ? Object.keys(c.gift).map(function (k) { return '+' + c.gift[k] + ' ' + (k === 'money' ? '$' : k); }).join(', ') : '';
+    st.crew.forEach(function (m) { var v = BW.compat(c, m); if (v > 0) friends.push(esc(m.name)); if (v < 0) clash.push(esc(m.name)); });
+    var gift = c.gift ? Object.keys(c.gift).map(function (k) { return k === 'money' ? BW.cash(c.gift[k]) : c.gift[k] + ' ' + k; }).join(', ') : '';
     return '<b>' + esc(c.name) + '</b> · ' + ageName(c) + '<small>' + skillTxt(c) + ' · ' + D.TRAITS[c.trait].icon + ' ' + D.TRAITS[c.trait].name +
-      (gift ? '<br>🎁 Brings ' + gift : '') + (friends.length ? '<br>🙂 Likes ' + friends.join('') : '') + (clash.length ? ' 💢 Clashes with ' + clash.join('') : '') + '</small>';
+      (gift ? '<br>🎁 Brings ' + gift : '') + (friends.length ? '<br>🙂 Gets on with ' + friends.join(', ') : '') + (clash.length ? '<br>💢 Clashes with ' + clash.join(', ') : '') + '</small>';
   }
   function recruitSheet() {
     sheet('Who joins you? (1 ⏱)', function (b) {
@@ -410,7 +460,7 @@
       var l = el('div', 'list');
       if (!st.candidates.length) l.appendChild(el('p', 'hint', 'Nobody else this week.'));
       st.candidates.forEach(function (c, i) {
-        var bt = el('button', 'item', '<span>' + c.face + '</span><div>' + candidateCard(c) + '</div><b>Join</b>');
+        var bt = el('button', 'item', '<span>' + pic(c, 40) + '</span><div>' + candidateCard(c) + '</div><b>Join</b>');
         if (st.ap < 1) bt.disabled = true;
         on(bt, function () { var r = BW.act(st, 'recruit', { i: i }); toast(r.msg, !r.ok); if (r.ok) { touch(); persist(); closeSheet(); renderGame(); } });
         l.appendChild(bt);
@@ -419,17 +469,17 @@
     });
   }
   function trainSheet() {
-    sheet('Train someone ($60, 1 ⏱)', function (b) {
+    sheet('Train someone (' + BW.cash(60) + ', 1 ⏱)', function (b) {
       b.appendChild(el('p', 'hint', 'A trained person does twice the work. Experts get a ★.'));
       var l = el('div', 'list');
       st.crew.forEach(function (m) {
         if (m.age === 'kid') return;
         if (m.skill) {
-          l.appendChild(item(m.face, esc(m.name), skillTxt(m), m.lvl >= 2 ? '★' : 'Train', function () {
+          l.appendChild(item(pic(m, 36), esc(m.name), skillTxt(m), m.lvl >= 2 ? '★' : 'Train', function () {
             var r = BW.act(st, 'train', { id: m.id }); toast(r.msg, !r.ok); if (r.ok) { touch(); persist(); closeSheet(); renderGame(); }
           }, m.lvl >= 2 || st.ap < 1 || st.money < 60));
         } else {
-          var box = el('div', 'item', '<span>' + m.face + '</span><div>' + esc(m.name) + '<small>Pick a skill to learn</small></div>');
+          var box = el('div', 'item', '<span>' + pic(m, 36) + '</span><div>' + esc(m.name) + '<small>Pick a skill to learn</small></div>');
           l.appendChild(box);
           var g = el('div', 'grid3');
           Object.keys(D.SKILLS).forEach(function (k) {
@@ -471,14 +521,14 @@
       if (c.broken) b.appendChild(el('p', 'hint', '💥 Broken! Give someone the 🔧 Fix job. Repairs use 🔩 parts unless a fixer does it.'));
       if (r.power) b.appendChild(el('p', 'hint', '⚡ Needs power from a generator with fuel.'));
       var who = st.phase === 'after' ? st.crew.filter(function (m) { return ROOM_OF_JOB[m.job] === c.room; }) : [];
-      if (who.length) b.appendChild(el('p', 'hint', 'Working here: ' + who.map(function (m) { return m.face + ' ' + esc(m.name); }).join(', ')));
+      if (who.length) b.appendChild(el('p', 'hint', 'Working here: ' + who.map(function (m) { return esc(m.name); }).join(', ')));
     });
   }
   function personSheet(id) {
     var m = BW.member(st, id); if (!m) return;
     sheet(m.name, function (b) {
       var p = el('div', 'person');
-      p.innerHTML = '<div class="f">' + m.face + '</div>' + '<div class="tags"><span>' + ageName(m) + (m.id === 0 ? ' · You' : '') + '</span><span>' + skillTxt(m) + '</span><span>' +
+      p.innerHTML = '<div class="f">' + pic(m, 88) + '</div>' + '<div class="tags"><span>' + ageName(m) + (m.id === 0 ? ' · You' : '') + '</span><span>' + skillTxt(m) + '</span><span>' +
         D.TRAITS[m.trait].icon + ' ' + D.TRAITS[m.trait].name + '</span></div><p class="hint">' + D.TRAITS[m.trait].desc + '</p>';
       b.appendChild(p);
       var bars = el('div', '');
@@ -500,7 +550,7 @@
   function relRow(q, v, extra) {
     var r = el('div', 'relrow');
     var w = Math.abs(v) / 2;
-    r.innerHTML = '<span class="f">' + q.face + '</span><span class="nm">' + esc(q.name) + (extra || '') + '</span><div class="relbar"><i class="' + (v >= 0 ? 'pos' : 'neg') + '" style="width:' + w + '%"></i></div><span>' + relIcon(v) + '</span>';
+    r.innerHTML = '<span class="f">' + pic(q, 26) + '</span><span class="nm">' + esc(q.name) + (extra || '') + '</span><div class="relbar"><i class="' + (v >= 0 ? 'pos' : 'neg') + '" style="width:' + w + '%"></i></div><span>' + relIcon(v) + '</span>';
     r.title = relWord(v) + ' (' + v + ')';
     return r;
   }
@@ -514,14 +564,14 @@
       ps.forEach(function (p) {
         var r = el('div', 'relrow');
         var w = Math.abs(p[2]) / 2;
-        r.innerHTML = '<span class="f">' + p[0].face + p[1].face + '</span><span class="nm">' + esc(p[0].name) + ' & ' + esc(p[1].name) + '</span><div class="relbar"><i class="' + (p[2] >= 0 ? 'pos' : 'neg') + '" style="width:' + w + '%"></i></div><span>' + relIcon(p[2]) + '</span>';
+        r.innerHTML = '<span class="f">' + pic(p[0], 24) + pic(p[1], 24) + '</span><span class="nm">' + esc(p[0].name) + ' & ' + esc(p[1].name) + '</span><div class="relbar"><i class="' + (p[2] >= 0 ? 'pos' : 'neg') + '" style="width:' + w + '%"></i></div><span>' + relIcon(p[2]) + '</span>';
         b.appendChild(r);
       });
     });
   }
   function jobSheet(id) {
     var m = BW.member(st, id); if (!m) return;
-    sheet(m.face + ' ' + m.name + ': job this season', function (b) {
+    sheet(m.name + ': job this season', function (b) {
       b.appendChild(el('p', 'hint', skillTxt(m) + ' · ⭐ = their skill. ' + (m.jobRun >= 3 && m.job !== 'rest' ? 'Getting bored of the same job!' : '')));
       var g = el('div', 'list');
       D.JOB_ORDER.forEach(function (k) {
@@ -574,7 +624,7 @@
     sheet('📋 Your story so far', function (b) {
       var d = BW.disaster(st);
       if (st.phase !== 'prep') b.appendChild(el('p', 'hint', d.icon + ' ' + d.name + ' · ' + BW.site(st).icon + ' ' + BW.site(st).name));
-      if (st.left.length) b.appendChild(el('p', 'hint', '🎒 Left: ' + st.left.map(function (x) { return x.face + ' ' + esc(x.name); }).join(', ')));
+      if (st.left.length) b.appendChild(el('p', 'hint', '🎒 Left: ' + st.left.map(function (x) { return esc(x.name); }).join(', ')));
       var s = el('div', 'story');
       st.log.slice().reverse().forEach(function (l) { s.appendChild(el('div', '', '<em>' + esc(l.t) + '</em>' + esc(l.text))); });
       b.appendChild(s);
@@ -658,7 +708,7 @@
     box.appendChild(os);
     box.scrollTop = 0;
   }
-  function personBit(m) { return '<div class="p"><span>' + m.face + '</span>' + esc(m.name) + '<small>' + D.TRAITS[m.trait].icon + ' ' + D.TRAITS[m.trait].name + '</small></div>'; }
+  function personBit(m) { return '<div class="p"><span>' + pic(m, 64) + '</span>' + esc(m.name) + '<small>' + D.TRAITS[m.trait].icon + ' ' + D.TRAITS[m.trait].name + '</small></div>'; }
   function needText(n) {
     var has = [], uses = [];
     if (n.room) has.push(D.ROOMS[n.room].icon + ' ' + D.ROOMS[n.room].name.toLowerCase());
@@ -666,7 +716,7 @@
     if (n.skill) has.push(D.SKILLS[n.skill].icon + ' ' + D.SKILLS[n.skill].name.toLowerCase());
     var icons = { food: '🥫', water: '💧', fuel: '⛽', meds: '💊', parts: '🔩', seeds: '🌱' };
     Object.keys(icons).forEach(function (k) { if (n[k]) uses.push(n[k] + icons[k]); });
-    if (n.money) uses.push('$' + n.money);
+    if (n.money) uses.push(BW.cash(n.money));
     return { has: has.join(' '), uses: uses.join(' ') };
   }
   function answer(k) {
@@ -727,8 +777,8 @@
       '<p class="hint">' + d.icon + ' ' + d.name + ' · ' + s.icon + ' ' + s.name + ' · ' + esc(st.bunker.name) + '</p>';
     b.appendChild(top);
     if (e.why === 'sick') b.appendChild(el('p', 'hint', '🚑 You got too ill and were taken to the rescue camp. Your crew carries on without you.'));
-    b.appendChild(el('div', 'crewline', st.crew.map(function (m) { return '<span title="' + esc(m.name) + '">' + m.face + '</span>'; }).join('')));
-    if (st.left.length) b.appendChild(el('p', 'hint', '🎒 ' + st.left.map(function (x) { return x.face + ' ' + esc(x.name); }).join(', ') + ' left along the way.'));
+    b.appendChild(el('div', 'crewline', st.crew.map(function (m) { return '<span title="' + esc(m.name) + '">' + pic(m, 44) + '</span>'; }).join('')));
+    if (st.left.length) b.appendChild(el('p', 'hint', '🎒 ' + st.left.map(function (x) { return esc(x.name); }).join(', ') + ' left along the way.'));
     var names = { crew: '👥 People', health: '❤️ Health', mood: '🙂 Mood', harmony: '🤝 Harmony', community: '🏘️ Community', kindness: '🤗 Kindness', projects: '🏗️ Projects', pets: '🐾 Pets' };
     var p = el('div', 'parts');
     Object.keys(e.parts).forEach(function (k) { p.appendChild(el('div', '', '<span>' + names[k] + '</span><b>' + e.parts[k] + '</b>')); });

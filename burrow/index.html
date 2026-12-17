@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#1e1712">
+  <meta name="theme-color" content="#23251f">
   <title>Burrow – a prepper story</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -13,12 +13,25 @@
     <!-- 1. Title -->
     <section id="title" class="screen">
       <div class="logo">
-        <div class="sky"><span>☀️</span><span>🌲</span><span>🏡</span><span>🌲</span></div>
-        <div class="dirt"><span class="hatch">🕳️</span><span>🛏️</span><span>🥫</span><span>🌿</span></div>
+        <svg viewBox="0 0 320 170" role="img" aria-label="A shelter dug under a house">
+          <rect width="320" height="62" fill="#a9b3ad"/>
+          <path d="M0 58 Q60 50 120 56 T240 54 T320 57 V62 H0Z" fill="#6c7558"/>
+          <rect x="196" y="22" width="56" height="34" fill="#c9c1b0"/><path d="M190 24 L224 4 L258 24Z" fill="#6e5a4a"/><rect x="216" y="38" width="12" height="18" fill="#4b3d33"/>
+          <path d="M40 56 V30 M34 40 L40 28 L46 40" stroke="#3f4a36" stroke-width="5" fill="none"/>
+          <rect y="62" width="320" height="108" fill="#5b4a3a"/>
+          <g fill="#4c3e31"><circle cx="30" cy="90" r="3"/><circle cx="290" cy="140" r="4"/><circle cx="70" cy="150" r="3"/><circle cx="260" cy="88" r="2"/></g>
+          <rect x="86" y="56" width="14" height="6" fill="#3a3d38"/><path d="M90 62 V96 M96 62 V96 M90 70 H96 M90 78 H96 M90 86 H96" stroke="#8b8f86" stroke-width="2"/>
+          <rect x="60" y="96" width="200" height="56" rx="3" fill="#8e8c84" stroke="#6e6c66" stroke-width="4"/>
+          <rect x="66" y="102" width="60" height="44" fill="#a9a69c"/><rect x="130" y="102" width="60" height="44" fill="#a9a69c"/><rect x="194" y="102" width="60" height="44" fill="#a9a69c"/>
+          <g fill="#c7a76a"><rect x="72" y="112" width="10" height="12"/><rect x="84" y="112" width="10" height="12"/><rect x="96" y="112" width="10" height="12"/><rect x="72" y="130" width="10" height="12"/><rect x="84" y="130" width="10" height="12"/></g>
+          <rect x="140" y="110" width="40" height="34" rx="4" fill="#4f6f86"/><rect x="140" y="124" width="40" height="20" fill="#3d6aa0" opacity=".8"/>
+          <rect x="200" y="128" width="46" height="10" fill="#5b6b4e"/><rect x="200" y="122" width="14" height="8" fill="#e6e1d3"/>
+          <circle cx="160" cy="98" r="0"/><path d="M150 104 h20" stroke="#f3d27a" stroke-width="3"/>
+        </svg>
       </div>
       <h1>Burrow</h1>
-      <div class="phases"><span>🧰<b>Prep</b></span><i>›</i><span>🌪️<b>Disaster</b></span><i>›</i><span>🌱<b>Live on</b></span></div>
-      <p class="hint">Build your bunker. Keep your people together.</p>
+      <div class="phases"><span><b>1</b>Prepare<small>12 weeks</small></span><i>›</i><span><b>2</b>Disaster<small>6 days</small></span><i>›</i><span><b>3</b>Live on<small>4 years</small></span></div>
+      <p class="hint">Dig a shelter, stock it, and keep your people together when the worst happens.</p>
       <button class="big" id="newBtn">New bunker</button>
       <button class="ghost hidden" id="contBtn"></button>
       <div class="titlebar">
@@ -71,11 +84,27 @@
       <div id="sheetBody"></div>
     </div>
   </div>
+  <!-- walk inside the bunker -->
+  <section id="walk" class="overlay walk hidden" aria-label="Walk inside your bunker">
+    <header class="walkbar">
+      <span class="stencil" id="walkTitle">Inside</span>
+      <button class="close" id="walkClose" aria-label="Close">✕</button>
+    </header>
+    <canvas id="walkCanvas"></canvas>
+    <div id="walkMap"></div>
+    <div id="walkCaption"></div>
+    <div class="walkpad">
+      <button id="walkL" aria-label="Walk left">◀</button>
+      <small>Hold to walk · tap the picture to go there</small>
+      <button id="walkR" aria-label="Walk right">▶</button>
+    </div>
+  </section>
   <div id="toast"></div>
 
   <script src="../shared/daily.js"></script>
   <script src="js/data.js"></script>
   <script src="js/rules.js"></script>
+  <script src="js/walk.js"></script>
   <script src="js/game.js"></script>
   <script src="../js/quickstart.js" defer></script>
 </body>
