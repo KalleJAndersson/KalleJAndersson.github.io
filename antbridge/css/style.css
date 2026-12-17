@@ -27,7 +27,26 @@ button.on { background: #ffd98a; border-color: #8a5a10; box-shadow: 0 1px 0 #8a5
 #title h1 { font-size: 78px; margin: 0; color: #3a2a18; font-family: Georgia, "Times New Roman", serif; text-shadow: 0 3px 0 #f6dca4, 0 6px 18px rgba(0, 0, 0, .25); }
 #title h1 em { color: #b5521b; font-style: normal; }
 #title .tag { margin: -8px 0 4px; font-size: 20px; color: #5a4128; font-style: italic; }
-#title .how { max-width: 540px; text-align: center; font-size: 14px; line-height: 1.45; background: rgba(255, 250, 238, .9); padding: 10px 16px; border-radius: 12px; margin: 0; }
+
+#title .strip { display: flex; align-items: center; gap: 8px; background: rgba(255, 250, 238, .92); padding: 10px 14px; border-radius: 14px; border: 2px solid rgba(109, 84, 52, .35); }
+#title .strip > i { font-style: normal; font-size: 26px; color: #b5521b; }
+#title .step { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#title .step canvas { width: 120px; height: 70px; border-radius: 9px; background: #f6e3b9; box-shadow: inset 0 0 0 2px rgba(109, 84, 52, .3); }
+#title .step.goal canvas { box-shadow: inset 0 0 0 3px #e2a21f; }
+#title .step b { font-size: 15px; }
+#challengeIn { background: #ffe39a; border: 2px solid #8a5a10; font-size: 16px; }
+#challengeTag { background: #ffe39a; border: 2px solid #8a5a10; border-radius: 10px; padding: 4px 10px; font-weight: bold; font-size: 15px; }
+#introPics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+#introPics span { background: rgba(109, 84, 52, .1); border-radius: 8px; padding: 3px 8px; font-size: 14px; display: inline-flex; align-items: center; gap: 5px; }
+#introPics span i { display: inline-block; width: 22px; height: 6px; border-radius: 3px; }
+#resChallenge { margin: 6px 0 0; font-weight: bold; font-size: 16px; background: #fff0c4; border-radius: 10px; padding: 6px 10px; }
+#resChallenge.won { background: #d9f2c8; }
+button.share { margin-top: 12px; background: #e8f1ff; border-color: #3d5a8a; box-shadow: 0 3px 0 #3d5a8a; }
+button.nudge { animation: nudge 1.1s ease-in-out infinite; position: relative; }
+button.nudge::after { content: '👇'; position: absolute; left: 50%; top: -34px; transform: translateX(-50%); font-size: 26px; animation: bob .9s ease-in-out infinite; pointer-events: none; }
+@keyframes nudge { 50% { box-shadow: 0 0 0 6px rgba(242, 179, 61, .65), 0 3px 0 #6d5434; } }
+@keyframes bob { 50% { top: -26px; } }
+@media (prefers-reduced-motion: reduce) { button.nudge, button.nudge::after { animation: none; } }
 
 #levels { background: rgba(30, 24, 16, .55); }
 #levels h2 { color: #fff6df; font-family: Georgia, serif; font-size: 32px; margin: 0; text-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
@@ -75,8 +94,9 @@ button.on { background: #ffd98a; border-color: #8a5a10; box-shadow: 0 1px 0 #8a5
    buttons are made bigger to stay easy to hit with a thumb. */
 .touchOnly { display: none; }
 .phone #stage { border-radius: 0; }
-.phone #title .how { font-size: 18px; max-width: 640px; }
 .phone #title h1 { font-size: 92px; }
+.phone #title .strip { zoom: 1.3; }
+.phone #challengeTag { font-size: 14px; }
 .phone .screen .row button { zoom: 1.4; }
 .phone #levelGrid { grid-template-columns: repeat(5, 172px); gap: 10px; }
 .phone .job canvas { width: 156px; height: 84px; }

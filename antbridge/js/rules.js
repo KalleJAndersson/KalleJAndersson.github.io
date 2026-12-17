@@ -445,13 +445,75 @@
     return res;
   }
 
+
+  /* ---------- blueprints: dotted "trace me" bridges for the first jobs ----------
+     Each segment is [material, x1, y1, x2, y2], in the order a beginner should build them
+     (every segment starts on a pin or on a joint an earlier segment made). */
+  var BLUEPRINTS = {
+    crack: [['twig', 440, 360, 520, 360]],
+    puddle: [['twig', 400, 340, 480, 340], ['twig', 480, 340, 560, 340],
+      ['needle', 400, 420, 480, 340], ['needle', 560, 420, 480, 340]],
+    gutter: [['twig', 360, 320, 440, 320], ['twig', 440, 320, 520, 320], ['twig', 520, 320, 600, 320],
+      ['needle', 360, 320, 400, 400], ['needle', 400, 400, 440, 320], ['needle', 440, 320, 480, 400],
+      ['needle', 480, 400, 520, 320], ['needle', 520, 320, 560, 400], ['needle', 560, 400, 600, 320],
+      ['needle', 400, 400, 480, 400], ['needle', 480, 400, 560, 400],
+      ['needle', 360, 400, 400, 400], ['needle', 560, 400, 600, 400]]
+  };
+  function hasBeamAt(build, x1, y1, x2, y2) {
+    var a = findNode(build, x1, y1), b = findNode(build, x2, y2);
+    if (a < 0 || b < 0) return false;
+    return build.beams.some(function (bm) { return (bm.a === a && bm.b === b) || (bm.a === b && bm.b === a); });
+  }
+  // the next blueprint segment still to build, oriented so it starts on an existing node; null when done
+  function nextBlueprint(levelId, build) {
+    var bp = BLUEPRINTS[levelId];
+    if (!bp) return null;
+    for (var i = 0; i < bp.length; i++) {
+      var s = bp[i];
+      if (hasBeamAt(build, s[1], s[2], s[3], s[4])) continue;
+      if (findNode(build, s[1], s[2]) >= 0) return { i: i, mat: s[0], ax: s[1], ay: s[2], bx: s[3], by: s[4] };
+      if (findNode(build, s[3], s[4]) >= 0) return { i: i, mat: s[0], ax: s[3], ay: s[4], bx: s[1], by: s[2] };
+      return { i: i, mat: s[0], ax: s[1], ay: s[2], bx: s[3], by: s[4], stuck: true };
+    }
+    return null;
+  }
+
+  /* ---------- friend challenge ----------
+     A link carries a job and the crumbs a friend spent: "#c=gutter.62". No server: the friend
+     opens it, builds, and wins by passing the job for fewer crumbs. */
+  function challengeHash(levelId, crumbs) { return '#c=' + levelId + '.' + Math.round(crumbs); }
+  function parseChallenge(hash) {
+    var m = /(?:^#|[#&])c=([a-z]+)\.(\d{1,4})(?:$|&)/.exec(String(hash || ''));
+    if (!m) return null;
+    var li = -1;
+    LEVELS.forEach(function (l, i) { if (l.id === m[1]) li = i; });
+    var c = +m[2];
+    if (li < 0 || c < 1 || c > LEVELS[li].budget) return null;
+    return { level: m[1], li: li, crumbs: c };
+  }
+  // 'won' (passed, cheaper), 'tie' (passed, same), 'lost' (passed, dearer), 'fail' (didn't pass)
+  function challengeVerdict(ch, res, crumbs) {
+    if (!res.pass) return 'fail';
+    return crumbs < ch.crumbs ? 'won' : crumbs === ch.crumbs ? 'tie' : 'lost';
+  }
+  function shareText(level, li, res, crumbs, st, url) {
+    var walk = '', i;
+    for (i = 0; i < res.home; i++) walk += '🐜';
+    for (i = 0; i < res.total - res.home; i++) walk += '🪂';
+    return '🌉 Tiny Truss Co. · Job ' + (li + 1) + ': ' + level.name + '\n' +
+      '★★★'.slice(0, st) + '☆☆☆'.slice(0, 3 - st) + ' · ' + crumbs + ' crumbs\n' + walk + '\n' +
+      'Can you build it cheaper? ' + url + challengeHash(level.id, crumbs);
+  }
+
   var api = {
     W: W, H: H, GRID: GRID, GRAVITY: GRAVITY, DT: DT, MAX_CLIMB: MAX_CLIMB, KIND: KIND,
     MATERIALS: MATERIALS, MATERIAL_ORDER: MATERIAL_ORDER, LEVELS: LEVELS,
     snap: snap, insideSolid: insideSolid, solidsOf: solidsOf, anchorsOf: anchorsOf,
     newBuild: newBuild, findNode: findNode, checkBeam: checkBeam, addBeam: addBeam, removeBeam: removeBeam,
     beamAt: beamAt, beamLength: beamLength, cost: cost, serialize: serialize, deserialize: deserialize,
-    nestX: nestX, goalX: goalX, createSim: createSim, step: step, result: result, stars: stars, antPos: antPos, runHeadless: runHeadless
+    nestX: nestX, goalX: goalX, createSim: createSim, step: step, result: result, stars: stars, antPos: antPos, runHeadless: runHeadless,
+    BLUEPRINTS: BLUEPRINTS, nextBlueprint: nextBlueprint, hasBeamAt: hasBeamAt,
+    challengeHash: challengeHash, parseChallenge: parseChallenge, challengeVerdict: challengeVerdict, shareText: shareText
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TT = api;
