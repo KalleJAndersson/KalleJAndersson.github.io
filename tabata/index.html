@@ -148,22 +148,43 @@
   #run {
     position: fixed; inset: 0; display: flex; flex-direction: column;
     padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px);
-    background: var(--bg, rgba(14,14,16,.6)); transition: background .35s;
+    background: var(--bg, #1C1C1E); transition: background .35s;
+    color: #fff; isolation: isolate;
   }
-  #run.prep    { --bg: rgba(180,83,9,.9); --fg: #fff7ed; }
-  #run.work    { --bg: rgba(21,128,61,.9); --fg: #f0fdf4; }
-  #run.rest    { --bg: rgba(185,28,28,.9); --fg: #fef2f2; }
-  #run.setrest { --bg: rgba(29,78,216,.9); --fg: #eff6ff; }
-  #run.cool    { --bg: rgba(109,40,217,.9); --fg: #f5f3ff; }
-  #run.done    { --bg: rgba(14,14,16,.6); --fg: #fff; }
+  #run.prep    { --bg: #1C1C1E; --chip: rgba(255,255,255,.12); }
+  #run.cool    { --bg: #1C1C1E; --chip: rgba(255,255,255,.12); }
+  #run.work    { --bg: #8E001C; --accent: #F9B800; }
+  #run.rest    { --bg: #8A5A00; }
+  #run.setrest { --bg: #1d4ed8; }
+  #run.done    { --bg: #1C1C1E; --chip: rgba(255,255,255,.12); }
   #run.paused .time { opacity: .45; }
-  #run { color: var(--fg, #fff); }
+
+  /* Emblem: only the shield (transparent PNG), centred behind the numbers */
+  #run::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: url("emblem.png") center / auto min(62vh, 100vw) no-repeat;
+    opacity: .28;
+  }
+  /* Fill the whole screen with the phase colour, also behind Safari's bottom bar / home indicator */
+  html.running, html.running body { background: var(--phase, #1C1C1E); transition: background .35s; }
+  html.running body::before, html.running body::after { display: none; }
+
+  /* Numbers and text dominate: soft shadow behind them */
+  #run .phase, #run .time, #run .next, #run .remain, #run .pill, #run .donebox p {
+    text-shadow: 0 2px 12px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.35);
+  }
+  /* Gold details while working */
+  #run.work .phase { color: var(--accent); }
+  #run.work .bar i { background: var(--accent); }
+  #run.work .badge { background: var(--accent); color: #3d0010; text-shadow: none; }
+  #run.work .controls .big { background: var(--accent); color: #3d0010; }
+  #run.work .pill { box-shadow: inset 0 0 0 1.5px rgba(249,184,0,.55); }
 
   .topline { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
-  .pill { background: rgba(0,0,0,.22); border-radius: 99px; padding: 8px 14px; font-size: clamp(.9rem, 3.6vw, 1.25rem); font-variant-numeric: tabular-nums; }
-  .iconbtn { width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.22); font-size: 1.2rem; }
+  .pill { background: var(--chip, rgba(0,0,0,.25)); border-radius: 99px; padding: 8px 14px; font-size: clamp(.9rem, 3.6vw, 1.25rem); font-variant-numeric: tabular-nums; }
+  .iconbtn { width: 44px; height: 44px; border-radius: 50%; background: var(--chip, rgba(0,0,0,.25)); font-size: 1.2rem; }
   .bars { margin: 12px 0 0; }
-  .bar { height: 10px; border-radius: 99px; background: rgba(0,0,0,.25); overflow: hidden; }
+  .bar { height: 10px; border-radius: 99px; background: var(--chip, rgba(0,0,0,.25)); overflow: hidden; }
   .bar + .bar { height: 4px; margin-top: 6px; }
   .bar i { display: block; height: 100%; width: 0; background: rgba(255,255,255,.9); border-radius: 99px; }
 
@@ -176,12 +197,12 @@
   .time.long { font-size: min(27vw, 40vh); }
   .time.pulse { animation: pulse .4s ease-out; }
   @keyframes pulse { from { transform: scale(1.08); } to { transform: scale(1); } }
-  .badge { display: inline-block; margin-top: 6px; background: rgba(0,0,0,.25); border-radius: 99px; padding: 6px 16px; font-weight: 800; font-size: clamp(1rem, 4vw, 1.5rem); }
-  .next { margin-top: 10px; opacity: .85; font-size: clamp(1rem, 4.2vw, 1.6rem); font-weight: 600; }
-  .remain { opacity: .8; font-size: clamp(.9rem, 3.6vw, 1.2rem); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; margin-top: 6px; background: var(--chip, rgba(0,0,0,.25)); border-radius: 99px; padding: 6px 16px; font-weight: 800; font-size: clamp(1rem, 4vw, 1.5rem); }
+  .next { margin-top: 10px; opacity: .95; font-size: clamp(1rem, 4.2vw, 1.6rem); font-weight: 600; }
+  .remain { opacity: .9; font-size: clamp(.9rem, 3.6vw, 1.2rem); margin-top: 4px; font-variant-numeric: tabular-nums; }
 
   .controls { display: flex; gap: min(12px, 2.6vw); justify-content: center; align-items: center; }
-  .controls button { border-radius: 50%; background: rgba(0,0,0,.25); display: grid; place-items: center; }
+  .controls button { border-radius: 50%; background: var(--chip, rgba(0,0,0,.25)); display: grid; place-items: center; }
   .controls .sm { width: min(64px, 14vw); height: min(64px, 14vw); font-size: 1.5rem; flex: none; }
   .controls .big { width: min(96px, 22vw); height: min(96px, 22vw); flex: none; font-size: 2.4rem; background: rgba(255,255,255,.92); color: #111; }
   .controls .stop.armed { background: #fff; color: #b91c1c; width: auto; border-radius: 99px; padding: 0 18px; font-size: 1rem; font-weight: 800; }
@@ -205,6 +226,7 @@
     .bars { margin-top: 8px; }
     .bar { height: 8px; }
     .main { flex-direction: row; align-items: stretch; gap: 16px; }
+    #run::before { background-size: auto 80vh; }
     .phase { font-size: 10vh; }
     .time { font-size: min(58vh, 30vw); line-height: .92; }
     .time.long { font-size: min(42vh, 19vw); }
@@ -691,6 +713,7 @@
     var p = seq[idx];
     endAt = at + p.d * 1000;
     $('run').className = p.t;
+    paintScreen();
     var lastWork = p.t === 'work' && p.r === workCfg.rounds && p.s === workCfg.sets && workCfg.rounds * workCfg.sets > 1;
     var lastInSet = p.t === 'work' && p.r === workCfg.rounds && workCfg.rounds > 1 && !lastWork;
     $('badge').classList.toggle('hidden', !(lastWork || lastInSet));
@@ -719,9 +742,23 @@
     tick();
   }
 
+  // Copy the phase colour to <html>/<body> and the browser bar, so no black field shows at the screen edges
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  function paintScreen() {
+    var c = getComputedStyle($('run')).getPropertyValue('--bg').trim() || '#1C1C1E';
+    document.documentElement.classList.add('running');
+    document.documentElement.style.setProperty('--phase', c);
+    themeMeta.setAttribute('content', c);
+  }
+  function unpaintScreen() {
+    document.documentElement.classList.remove('running');
+    themeMeta.setAttribute('content', '#111214');
+  }
+
   function finish() {
     running = false; clearInterval(iv); cancelAnimationFrame(raf);
     $('run').className = 'done';
+    paintScreen();
     $('runCenter').classList.add('hidden'); $('controls').classList.add('hidden');
     $('doneBox').classList.remove('hidden');
     $('setInfo').textContent = 'Set ' + workCfg.sets + '/' + workCfg.sets;
@@ -804,6 +841,7 @@
     $('pauseBtn').textContent = '❚❚';
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     $('run').classList.add('hidden');
+    unpaintScreen();
     $('setup').classList.remove('hidden'); $('startbar').classList.remove('hidden');
     if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
   }
