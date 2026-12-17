@@ -1,5 +1,5 @@
 /*
- * Mazejogger: screens, input, phases and the run animation.
+ * Mind the Maze: screens, input, phases and the run animation.
  * Rules live in rules.js (MJ), drawing in render.js (MJDraw), sounds in audio.js (SFX).
  */
 (function () {
@@ -175,7 +175,9 @@
     phase = 'intro'; bars(null); $('hud').classList.remove('hidden'); hud();
     var cfg = S.cfg, th = MJ.THEMES[cfg.theme], prev = S.level > 1 ? MJ.levelConfig(S.level - 1) : { moves: [] };
     var fresh = cfg.moves.filter(function (m) { return prev.moves.indexOf(m) < 0; });
-    var html = '<div class="small">Level ' + cfg.n + (cfg.n > MJ.LEVELS.length ? ' (endless)' : '') + '</div>' +
+    var world = Math.ceil(cfg.n / MJ.LEVELS_PER_WORLD);
+    var html = '<div class="small">Level ' + cfg.n + (cfg.n > MJ.LEVELS.length ? ' (endless)'
+      : ' · world ' + world + ' of ' + MJ.WORLDS.length + ' · maze ' + ((cfg.n - 1) % MJ.LEVELS_PER_WORLD + 1) + '/' + MJ.LEVELS_PER_WORLD) + '</div>' +
       '<div class="big">' + th.name + '</div>' +
       '<p>Something lurks here: <b>' + th.monster.name + '</b>.</p>' +
       (th.tip && cfg.n <= MJ.LEVELS.length ? '<p class="small">' + th.tip + '</p>' : '');
@@ -437,7 +439,7 @@
   function toTitle() {
     phase = 'title'; S = null; R = null; bars(null); $('hud').classList.add('hidden'); hideBaton();
     $('legRun').classList.add('hidden');
-    $('levelGrid').classList.add('hidden');
+    $('levelGrid').classList.add('hidden'); $('title').classList.remove('withgrid');
     $('bestLine').textContent = save.best ? 'Best score: ' + save.best : '';
     show('title');
   }
@@ -516,12 +518,14 @@
     var g = $('levelGrid'); g.innerHTML = '';
     for (var n = 1; n <= MJ.LEVELS.length; n++) {
       var b = document.createElement('button'), th = MJ.THEMES[MJ.LEVELS[n - 1].theme];
-      b.innerHTML = 'Level ' + n + '<small>' + (n <= save.unlocked ? th.name : 'locked') + '</small>';
+      b.innerHTML = n + '<small>' + (n <= save.unlocked ? th.name : '🔒') + '</small>';
+      b.title = 'Level ' + n + ': ' + th.name;
       b.disabled = n > save.unlocked;
       b.onclick = (function (k) { return function () { SFX.unlock(); SFX.click(); newGame(k); }; })(n);
       g.appendChild(b);
     }
     g.classList.toggle('hidden');
+    $('title').classList.toggle('withgrid', !g.classList.contains('hidden'));
   };
   $('howBtn').onclick = function () {
     SFX.click(); show('how');

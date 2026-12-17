@@ -1,4 +1,6 @@
-# Mazejogger
+# Mind the Maze
+
+(Called Mazejogger until Dec 2026. The folder stays `/mazerunner/` so links and saves keep working.)
 
 Look at a maze from above, memorize the way out, plan your runner's moves from memory,
 then watch the run in first person. One wrong move and something scary is waiting.
@@ -21,26 +23,25 @@ so the folder can be wrapped as-is with Electron or NW.js for Steam later.
 Score per level = 100 × moves × level, plus a memory bonus of up to 3× that, plus 50% if flawless.
 You have 3 lives for the whole run.
 
-| Level | Theme | New |
-|---|---|---|
-| 1-2 | Hedge Garden (Scarecrow) | left / right only |
-| 3 | Old Crypt (Skeleton) | straight on |
-| 4 | Old Crypt | pit → **jump** |
-| 5 | Sewer Tunnels (Sewer Rat) | low beam → **duck** |
-| 6 | Ice Cavern (Yeti) | barricade → **climb** |
-| 7 | Haunted Manor (Ghost) | swinging blade → **wait** |
-| 8 | Volcano Core (Fire Demon) | everything, bigger |
-| 9-10 | The Abyss (Many-Eyed) | everything, biggest |
-| 11-12 | Desert Tomb (Mummy) | mostly pits, wider mazes |
-| 13-14 | Overgrown Temple (Snapvine) | mostly low vines (duck) |
-| 15-16 | Sunken Ship (Kraken) | mostly crates (climb) |
-| 17-18 | Clockwork Tower (Tin Warden) | mostly pendulums (wait) |
-| 19-20 | Midnight Carnival (Grinning Clown) | everything, the biggest named mazes |
-| 21+ | endless, rotating themes | keeps growing |
+40 levels in 10 themed worlds of 4 mazes each (`WORLDS` and `SIZES` in `js/rules.js`):
 
-From level 11 the mazes grow wider instead of taller (at most 10 cells high), so the map
-stays readable on a phone held sideways. A theme's `favor` obstacle fills about 60% of the
-extra obstacle slots.
+| Levels | World (monster) | New |
+|---|---|---|
+| 1-4 | Hedge Garden (Scarecrow) | left / right, straight on from level 3 |
+| 5-8 | Old Crypt (Skeleton) | pit → **jump** |
+| 9-12 | Overgrown Temple (Snapvine) | low vines → **duck** |
+| 13-16 | Sunken Ship (Kraken) | crates → **climb** |
+| 17-20 | Clockwork Tower (Tin Warden) | pendulum → **wait** |
+| 21-24 | Ice Cavern (Yeti) | everything mixed |
+| 25-28 | Haunted Manor (Ghost) | everything mixed |
+| 29-32 | Desert Tomb (Mummy) | mostly pits |
+| 33-36 | Volcano Core (Fire Demon) | everything, bigger |
+| 37-40 | Midnight Carnival (Grinning Clown) | everything, the biggest named mazes |
+| 41+ | endless, rotating themes (also Sewer Tunnels and The Abyss) | keeps growing |
+
+The first five worlds each bring one new move and favour its obstacle (`favor`: about 60% of
+the extra obstacle slots). Mazes grow wider instead of taller after 10 cells, so the map
+stays readable on a phone held sideways.
 
 Keys: ← → ↑ turns, Space jump, ↓ duck, C climb, W wait, Backspace undo, Enter go, P peek, M mute.
 

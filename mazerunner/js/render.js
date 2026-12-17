@@ -1,5 +1,5 @@
 /*
- * Mazejogger drawing: the top-down map, the first-person raycaster view,
+ * Mind the Maze drawing: the top-down map, the first-person raycaster view,
  * obstacles and monsters. All placeholder art is drawn in code, so the
  * folder has no image files to license or load.
  */

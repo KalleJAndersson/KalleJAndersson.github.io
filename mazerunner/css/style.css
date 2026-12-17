@@ -95,8 +95,9 @@ h2 { margin: 0 0 6px; font-size: 34px; color: #ffd23a; }
 .small { font-size: 13px; opacity: .7; }
 #how ol { text-align: left; max-width: 720px; font-size: 16px; line-height: 1.45; }
 #howObs { display: flex; gap: 16px; }
-#levelGrid { display: grid; grid-template-columns: repeat(5, 150px); gap: 8px; margin-top: 12px; }
-#levelGrid button { font-size: 14px; padding: 8px; }
+#levelGrid { display: grid; grid-template-columns: repeat(8, 104px); gap: 6px; margin-top: 8px; }
+#levelGrid button { font-size: 18px; padding: 4px 2px; line-height: 1.1; }
+#levelGrid button small { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #levelGrid button small { display: block; font-weight: normal; }
 #cardBody { max-width: 640px; font-size: 18px; line-height: 1.45; }
 #cardBody .big { font-size: 44px; font-weight: bold; color: #ffd23a; }
@@ -137,8 +138,13 @@ h2 { margin: 0 0 6px; font-size: 34px; color: #ffd23a; }
 .phone #moveBtns button .kb, .phone .bar small { display: none; }
 .phone #moveBtns button { min-width: 110px; padding-top: 10px; padding-bottom: 10px; }
 .phone .screen { zoom: 1.25; }
-/* 20 levels: on a phone use 7 columns (3 rows) so the title still fits above the grid */
-.phone #levelGrid { grid-template-columns: repeat(7, 128px); gap: 6px; }
-.phone #levelGrid button { padding: 6px 4px; }
+/* 40 levels: on a phone use 10 columns (4 rows, one row per 10 levels) so the title still fits */
+/* with the level grid open, shrink the title so all 40 levels fit */
+.phone #title.withgrid h1 { font-size: 48px; }
+.phone #title.withgrid .tag { margin-bottom: 4px; }
+.phone #title.withgrid .col { gap: 6px; }
+.phone #levelGrid { grid-template-columns: repeat(10, 80px); gap: 4px; }
+.phone #levelGrid button { padding: 3px 2px; font-size: 16px; }
+.phone #levelGrid button small { font-size: 9px; }
 .phone .runner input { width: 96px; }
 .phone #baton { zoom: 1.3; }

@@ -40,10 +40,29 @@ test('each obstacle type of a level appears on the route', function () {
   }
 });
 
+test('each new move arrives with its own world, and all moves are in play from world 5', function () {
+  ['jump', 'duck', 'climb', 'wait'].forEach(function (mv, k) {
+    var first = 0;
+    for (var n = 1; n <= MJ.LEVELS.length; n++) if (!first && MJ.levelConfig(n).moves.indexOf(mv) >= 0) first = n;
+    assert.strictEqual(first, 5 + 4 * k, mv + ' first appears on level ' + first);
+  });
+  for (var n = 17; n <= MJ.LEVELS.length; n++) assert.strictEqual(MJ.levelConfig(n).moves.length, 7);
+});
+
 test('plans get longer as levels go up', function () {
   function avg(n) { var t = 0; for (var s = 1; s <= 20; s++) t += MJ.makeMaze(MJ.levelConfig(n), s).plan.length; return t / 20; }
-  var prev = 0;
-  for (var n = 1; n <= MJ.LEVELS.length; n++) { var a = avg(n); assert(a >= prev, 'level ' + n + ' ' + a + ' < ' + prev); prev = a; }
+  // Random mazes wobble a little from level to level, so allow a small dip between two
+  // neighbours, but every world must be clearly longer than the one before.
+  var prev = 0, world = [], prevWorld = 0;
+  for (var n = 1; n <= MJ.LEVELS.length; n++) {
+    var a = avg(n); assert(a >= prev - 0.75, 'level ' + n + ' ' + a + ' < ' + prev); prev = a;
+    world.push(a);
+    if (world.length === MJ.LEVELS_PER_WORLD) {
+      var w = world.reduce(function (x, y) { return x + y; }) / world.length;
+      assert(w > prevWorld, 'world ending at level ' + n + ' ' + w + ' <= ' + prevWorld);
+      prevWorld = w; world = [];
+    }
+  }
 });
 
 test('any single wrong move gets you caught at that move', function () {
@@ -62,13 +81,21 @@ test('any single wrong move gets you caught at that move', function () {
   }
 });
 
-test('there are 20 themed levels, and every theme has a monster', function () {
-  assert.strictEqual(MJ.LEVELS.length, 20);
+test('there are 40 levels in 10 themed worlds of 4, and every theme has a monster', function () {
+  assert.strictEqual(MJ.LEVELS.length, 40);
+  assert.strictEqual(MJ.WORLDS.length, 10);
+  var seen = {};
+  MJ.LEVELS.forEach(function (c, i) {
+    var w = Math.floor(i / 4);
+    assert.strictEqual(c.theme, MJ.WORLDS[w].theme, 'level ' + (i + 1));
+    seen[c.theme] = true;
+  });
+  assert.strictEqual(Object.keys(seen).length, 10);
   MJ.LEVELS.forEach(function (c, i) { assert(MJ.THEMES[c.theme] && MJ.THEMES[c.theme].monster, 'level ' + (i + 1)); });
 });
 
 test('a theme with a favourite obstacle puts more of it on the route', function () {
-  for (var n = 11; n <= MJ.LEVELS.length; n++) {
+  for (var n = 9; n <= MJ.LEVELS.length; n++) {
     var c = MJ.levelConfig(n);
     if (!c.favor) continue;
     var fav = 0, total = 0, mv = MJ.OBSTACLES[c.favor].move;
