@@ -32,6 +32,7 @@
     var n = setup.names;
     var canStart = setup.mode === 'hands' || n.length >= UU.MIN_PLAYERS;
     return '' +
+      '<a class="back" href="./">← Meny</a>' +
       '<div class="center"><h1>Udda <span class="o">U</span>t</h1>' +
       '<p class="sub">Fyra saker. En ska bort. Men vilken? Det bestämmer ni tillsammans.</p></div>' +
       '<div class="panel"><h2>Spelare</h2>' +
@@ -243,7 +244,7 @@
 
   // Tangentbord för dator/Steam: 1–4 väljer, Enter bekräftar.
   document.addEventListener('keydown', function (e) {
-    if (e.target.tagName === 'INPUT') return;
+    if (e.target.tagName === 'INPUT' || app.classList.contains('hidden')) return;
     var n = parseInt(e.key, 10);
     if (screen === 'vote' && n >= 1 && n <= 4) { picked = n - 1; render(); }
     else if (screen === 'hands' && n >= 1 && n <= 4) { UU.setCount(g, n - 1, g.counts[n - 1] + (e.shiftKey ? -1 : 1)); render(); }
@@ -254,5 +255,6 @@
     }
   });
 
-  render();
+  // Startmenyn (start.js) visar det här läget när man väljer "En enhet".
+  window.UddaSolo = { start: function () { app.classList.remove('hidden'); render(); } };
 })();
