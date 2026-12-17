@@ -1,7 +1,8 @@
 # Morning Brook
 
 A daily logic puzzle to race your friends on. One new brook every midnight, the same for everyone.
-Turn the stones so the spring waters every tile with no stream running into a bank.
+Open every water lily: a tap flips a lily and its four neighbours between bud and bloom.
+Par is the true fewest taps (the solver tries every top-row choice and chases the rest down).
 Fastest time wins, fewer taps breaks a tie. Streaks are kept in localStorage.
 
 No server: the Share button makes a link that carries every result you know for the day

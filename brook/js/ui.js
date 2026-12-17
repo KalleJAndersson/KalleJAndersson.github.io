@@ -9,7 +9,7 @@
   var today = R.dayKey(new Date());
   var puzzle = R.makePuzzle(today);
   var day = save.days[today] || (save.days[today] = { mine: null, friends: [] });
-  var tiles, turns, taps, elapsed, running = false, lastTick = 0, els = [];
+  var cells, taps, elapsed, running = false, lastTick = 0, els = [];
 
   function load() {
     try {
@@ -46,43 +46,35 @@
 
   // ---------- board ----------
   var NS = 'http://www.w3.org/2000/svg';
-  var ENDS = { 1: [50, 0], 2: [100, 50], 4: [50, 100], 8: [0, 50] };
-  function tileSvg(mask, isSpring) {
+  function lilySvg() {
     var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 100 100');
-    var d = '';
-    [1, 2, 4, 8].forEach(function (b) { if (mask & b) d += 'M50 50L' + ENDS[b].join(' '); });
-    ['bed', 'water'].forEach(function (cls) {
-      var p = document.createElementNS(NS, 'path');
-      p.setAttribute('d', d); p.setAttribute('class', cls);
-      svg.appendChild(p);
-    });
-    var single = [1, 2, 4, 8].indexOf(mask) >= 0;
-    if (isSpring || single) {
-      var c = document.createElementNS(NS, 'circle');
-      c.setAttribute('cx', 50); c.setAttribute('cy', 50);
-      c.setAttribute('r', isSpring ? 22 : 14);
-      c.setAttribute('class', isSpring ? 'spring' : 'bud');
-      svg.appendChild(c);
-    }
+    svg.innerHTML =
+      '<path class="pad" d="M50 50 L58 8 A42 42 0 1 1 42 8 Z"/>' +
+      '<g class="bloom">' +
+      [0, 60, 120, 180, 240, 300].map(function (r) {
+        return '<ellipse cx="50" cy="32" rx="9" ry="18" transform="rotate(' + r + ' 50 50)"/>';
+      }).join('') +
+      '<circle class="heart" cx="50" cy="50" r="8"/></g>' +
+      '<ellipse class="bud" cx="50" cy="52" rx="10" ry="15"/>';
     return svg;
   }
 
   function build() {
     var p = day.progress;
-    var fresh = !p || p.tiles.length !== puzzle.start.length;
-    turns = fresh ? puzzle.start.map(function () { return 0; }) : p.turns.slice();
+    var fresh = !p || !p.cells || p.cells.length !== puzzle.start.length;
+    cells = fresh ? puzzle.start.slice() : p.cells.slice();
     taps = fresh ? 0 : p.taps;
     elapsed = fresh ? 0 : p.elapsed;
-    tiles = puzzle.start.map(function (m, i) { var t = m; for (var k = 0; k < turns[i] % 4; k++) t = R.rotate(t); return t; });
     var b = $('board');
     b.innerHTML = '';
     b.style.gridTemplateColumns = 'repeat(' + puzzle.n + ', 1fr)';
     els = puzzle.start.map(function (m, i) {
       var btn = document.createElement('button');
       btn.className = 'tile';
-      btn.setAttribute('aria-label', 'Tile ' + (i + 1));
-      btn.appendChild(tileSvg(m, i === puzzle.spring));
+      btn.setAttribute('aria-label', 'Lily ' + (i + 1));
+      btn.appendChild(lilySvg());
+      btn.style.setProperty('--tilt', ((i * 47) % 360) + 'deg');
       btn.addEventListener('pointerdown', function (e) { e.preventDefault(); tap(i); });
       b.appendChild(btn);
       return btn;
@@ -91,28 +83,25 @@
   }
 
   function paint() {
-    var wet = R.watered(puzzle, tiles);
-    els.forEach(function (el, i) {
-      el.firstChild.style.transform = 'rotate(' + turns[i] * 90 + 'deg)';
-      el.classList.toggle('wet', wet[i]);
-    });
+    els.forEach(function (el, i) { el.classList.toggle('open', !cells[i]); });
     $('v-taps').textContent = taps;
     $('v-time').textContent = R.formatTime(Math.floor(elapsed / 1000));
   }
 
   function tap(i) {
     if (!running) return;
-    tiles[i] = R.rotate(tiles[i]);
-    turns[i]++;
+    R.press(puzzle.n, cells, i);
     taps++;
     if (navigator.vibrate) navigator.vibrate(8);
+    var el = els[i];
+    el.classList.remove('ripple'); void el.offsetWidth; el.classList.add('ripple');
     paint();
-    if (R.isSolved(puzzle, tiles)) finish();
+    if (R.isSolved(puzzle, cells)) finish();
     else saveProgress();
   }
 
   function saveProgress() {
-    day.progress = { tiles: tiles.slice(), turns: turns.slice(), taps: taps, elapsed: Math.round(elapsed) };
+    day.progress = { cells: cells.slice(), taps: taps, elapsed: Math.round(elapsed) };
     store();
   }
 
@@ -144,8 +133,6 @@
     var sec = Math.max(1, Math.round(elapsed / 1000));
     R.recordSolve(save, today, { name: save.name, sec: sec, taps: taps });
     delete day.progress;
-    day.solvedTiles = tiles.slice();
-    day.solvedTurns = turns.slice();
     store();
     $('board').classList.add('solved');
     showDone();
@@ -173,7 +160,7 @@
   function shareText() {
     var m = day.mine;
     var url = location.origin + location.pathname + '#' + R.encodeShare(today, allResults());
-    return 'Morning Brook #' + R.puzzleNumber(today) + ' 🌊 ' + R.formatTime(m.sec) + ', ' + m.taps +
+    return 'Morning Brook #' + R.puzzleNumber(today) + ' 🪷 ' + R.formatTime(m.sec) + ', ' + m.taps +
       ' taps 🔥' + R.liveStreak(save, today) + '\n' + url;
   }
 
@@ -231,7 +218,7 @@
 
   build();
   if (day.mine) {
-    if (day.solvedTiles) { tiles = day.solvedTiles.slice(); turns = day.solvedTurns.slice(); }
+    cells = cells.map(function () { return 0; });
     taps = day.mine.taps; elapsed = day.mine.sec * 1000;
     paint();
     $('cover').classList.add('hidden');

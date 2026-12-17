@@ -20,35 +20,40 @@ test('the same day always gives the same puzzle', function () {
   assert.notDeepStrictEqual(R.makePuzzle('2027-02-03').start, R.makePuzzle('2027-02-04').start);
 });
 
-test('400 days: solution is solved, start is not, par matches', function () {
+test('400 days: every board is solvable, unsolved, and par is the true minimum', function () {
   days.forEach(function (key) {
     var p = R.makePuzzle(key);
     assert.strictEqual(p.n, R.sizeFor(key));
-    assert.ok(p.solution.every(function (m) { return m > 0; }), key + ' every tile has water');
-    assert.ok(R.isSolved(p, p.solution), key + ' solution solves');
     assert.ok(!R.isSolved(p, p.start), key + ' start is unsolved');
-    assert.ok(p.par >= p.n * 2, key + ' par is not trivial: ' + p.par);
-    var crossings = p.solution.filter(function (m) { return m === 15; }).length;
-    assert.ok(crossings <= 1, key + ' crossings ' + crossings);
+    assert.ok(p.par >= p.n + 2 && p.par <= p.n * 2 + 2, key + ' par ' + p.par);
   });
 });
 
-test('tapping each tile toward the solution solves it in exactly par taps', function () {
-  var p = R.makePuzzle('2026-12-20');
-  var t = p.start.slice(), taps = 0;
-  for (var i = 0; i < t.length; i++) {
-    while (t[i] !== p.solution[i]) { t[i] = R.rotate(t[i]); taps++; }
-  }
-  assert.strictEqual(taps, p.par);
-  assert.ok(R.isSolved(p, t));
+test('par is the fewest taps among all answers, and replaying one opens every lily', function () {
+  ['2026-12-21', '2026-12-22', '2026-12-28'].forEach(function (key) {
+    // Every answer is fixed by its top-row taps, so this lists all answers.
+    var p = R.makePuzzle(key), n = p.n, best = Infinity;
+    for (var mask = 0; mask < (1 << n); mask++) {
+      var c = p.start.slice(), taps = [];
+      for (var x = 0; x < n; x++) if (mask & (1 << x)) { R.press(n, c, x); taps.push(x); }
+      for (var y = 1; y < n; y++) for (x = 0; x < n; x++) if (c[(y - 1) * n + x]) { R.press(n, c, y * n + x); taps.push(y * n + x); }
+      if (R.isSolved(p, c)) {
+        best = Math.min(best, taps.length);
+        var again = p.start.slice();
+        taps.forEach(function (i) { R.press(n, again, i); });
+        assert.ok(R.isSolved(p, again));
+      }
+    }
+    assert.strictEqual(best, p.par);
+  });
 });
 
-test('a loose end makes the board unsolved', function () {
-  var p = R.makePuzzle('2026-12-21');
-  var t = p.solution.slice();
-  var k = t.findIndex(function (m) { return m !== 5 && m !== 10 && m !== 15; });
-  t[k] = R.rotate(t[k]);
-  assert.ok(!R.isSolved(p, t));
+test('tapping a pad twice puts the pond back', function () {
+  var p = R.makePuzzle('2026-12-20'), c = p.start.slice();
+  R.press(p.n, c, 0); R.press(p.n, c, 0);
+  assert.deepStrictEqual(c, p.start);
+  R.press(p.n, c, p.n + 1);
+  assert.strictEqual(c.filter(function (v, i) { return v !== p.start[i]; }).length, 5);
 });
 
 test('share links round-trip, also from a pasted chat message', function () {

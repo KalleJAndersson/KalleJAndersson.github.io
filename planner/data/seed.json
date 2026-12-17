@@ -788,7 +788,7 @@
       "title": "Morning Brook",
       "url": "https://kallejandersson.github.io/brook/",
       "releaseDate": "2026-12-17",
-      "description": "Daily logic puzzle to race your friends on. Every midnight a new brook, the same for everyone: turn the stream stones so the spring waters every tile with no stream running into a bank. Fastest time wins, fewer taps breaks a tie, and streaks count the days in a row. No server: the Share button makes a link that carries everyone's results for the day, so a group leaderboard grows as the link goes round your chat.",
+      "description": "Daily logic puzzle to race your friends on. Every midnight a new pond, the same for everyone: wake every water lily, but a tap flips the lily and its four neighbours between bud and bloom. Par is the true fewest taps. Fastest time wins, fewer taps breaks a tie, and streaks count the days in a row. No server: the Share button makes a link that carries everyone's results for the day, so a group leaderboard grows as the link goes round your chat.",
       "status": "Playable",
       "priority": "",
       "mobile": "yes",

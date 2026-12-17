@@ -2,10 +2,10 @@
  * Morning Brook: daily puzzle rules, friend results and streaks.
  *
  * Every day has one puzzle, the same for everyone, made from the date alone.
- * The board is a grid of stream tiles. Each tile has openings on some of its
- * four sides (bit mask N=1, E=2, S=4, W=8). Tap a tile to turn it a quarter
- * turn clockwise. The puzzle is solved when water from the spring reaches
- * every tile and no stream runs into a bank or off the board.
+ * The board is a pond of water lilies, some closed buds, some open. Tapping a
+ * lily pad ripples the water: it and its four neighbours flip between bud and
+ * bloom. The puzzle is solved when every lily is open. Par is the true fewest
+ * taps, worked out by the solver below.
  *
  * Friends compete without a server: a share link carries every result its
  * sender knows for that day, so the group leaderboard grows as the link is
@@ -16,13 +16,6 @@
 (function (root) {
   'use strict';
 
-  var N = 1, E = 2, S = 4, W = 8;
-  var DIRS = [
-    { bit: N, dx: 0, dy: -1, opp: S },
-    { bit: E, dx: 1, dy: 0, opp: W },
-    { bit: S, dx: 0, dy: 1, opp: N },
-    { bit: W, dx: -1, dy: 0, opp: E }
-  ];
   var FIRST_DAY = '2026-12-17';
 
   // ---------- dates ----------
@@ -59,109 +52,68 @@
     };
   }
 
-  // ---------- tiles ----------
-  function rotate(m) { return ((m << 1) | (m >> 3)) & 15; }
-  function rotateBy(m, k) { for (var i = 0; i < k; i++) m = rotate(m); return m; }
-  // Fewest clockwise quarter turns from mask a to mask b (-1 if impossible).
-  function turnsBetween(a, b) {
-    for (var k = 0; k < 4; k++) if (rotateBy(a, k) === b) return k;
-    return -1;
-  }
-
-  // Monday and Tuesday small, weekend big. 5 to 7 tiles wide fits a phone.
+  // ---------- the lily board ----------
+  // cells[i] = 1 means a closed bud, 0 an open bloom. Tapping a pad wakes or
+  // closes it and its four neighbours. Solved when every lily is open.
   function sizeFor(key) {
     var dow = parseDay(key).getDay(); // 0 = Sunday
     return [7, 5, 5, 6, 6, 6, 7][dow];
   }
 
-  // Build the day's puzzle: a random spanning tree from the spring, then scramble.
+  function press(n, cells, i) {
+    var x = i % n, y = (i / n) | 0;
+    cells[i] ^= 1;
+    if (x > 0) cells[i - 1] ^= 1;
+    if (x < n - 1) cells[i + 1] ^= 1;
+    if (y > 0) cells[i - n] ^= 1;
+    if (y < n - 1) cells[i + n] ^= 1;
+    return cells;
+  }
+
+  // Fewest taps that open every lily (-1 if it can't be done). Try every set
+  // of taps on the top row, then each row below is forced: tap under each
+  // bud that is still closed. At most 2^7 = 128 tries.
+  function fewestTaps(n, cells) {
+    var best = -1;
+    for (var mask = 0; mask < (1 << n); mask++) {
+      var c = cells.slice(), taps = 0;
+      for (var x = 0; x < n; x++) if (mask & (1 << x)) { press(n, c, x); taps++; }
+      for (var y = 1; y < n; y++) {
+        for (x = 0; x < n; x++) if (c[(y - 1) * n + x]) { press(n, c, y * n + x); taps++; }
+      }
+      var ok = true;
+      for (x = 0; x < n; x++) if (c[(n - 1) * n + x]) { ok = false; break; }
+      if (ok && (best < 0 || taps < best)) best = taps;
+    }
+    return best;
+  }
+
+  // The day's board: start from all open and tap random pads, so it is always
+  // solvable. Retry until the shortest answer is long enough to be a puzzle.
   function makePuzzle(key) {
     var n = sizeFor(key);
-    var rand = rng(hashString('morning-brook:' + key));
-    var total = n * n;
-    var sol = new Array(total).fill(0);
-    var spring = Math.floor(rand() * total);
-    var inTree = new Array(total).fill(false);
-    inTree[spring] = true;
-    // Randomised Prim: grow from a random frontier edge, which gives many branches.
-    var edges = [];
-    function pushEdges(i) {
-      var x = i % n, y = (i / n) | 0;
-      DIRS.forEach(function (d, di) {
-        var nx = x + d.dx, ny = y + d.dy;
-        if (nx >= 0 && ny >= 0 && nx < n && ny < n) edges.push([i, ny * n + nx, di]);
-      });
-    }
-    pushEdges(spring);
-    var count = 1, deferred = [];
-    while (count < total) {
-      if (!edges.length) { edges = deferred; deferred = []; }
-      var k = Math.floor(rand() * edges.length);
-      var e = edges[k];
-      edges[k] = edges[edges.length - 1];
-      edges.pop();
-      if (inTree[e[1]]) continue;
-      // Avoid four-way crossings: they never need turning and are dull.
-      var d = DIRS[e[2]];
-      var a = sol[e[0]] | d.bit;
-      if (a === 15 && edges.length) { deferred.push(e); continue; }
-      sol[e[0]] = a;
-      sol[e[1]] |= d.opp;
-      inTree[e[1]] = true;
-      count++;
-      pushEdges(e[1]);
-    }
-    // Scramble: turn each tile 0-3 times, but make sure most tiles start wrong.
-    var start = sol.map(function (m) {
-      var k = Math.floor(rand() * 4);
-      var r = rotateBy(m, k);
-      if (r === m && m !== 5 && m !== 10) r = rotateBy(m, 1 + Math.floor(rand() * 3));
-      return r;
-    });
-    var p = { key: key, n: n, spring: spring, solution: sol, start: start };
-    if (isSolved(p, start)) start[spring] = rotate(start[spring]);
-    p.par = parFor(p, start);
-    return p;
-  }
-
-  // Fewest taps from a board to the known solution.
-  function parFor(p, tiles) {
-    var sum = 0;
-    for (var i = 0; i < tiles.length; i++) sum += turnsBetween(tiles[i], p.solution[i]);
-    return sum;
-  }
-
-  // Which tiles get water from the spring (following open sides that meet).
-  function watered(p, tiles) {
-    var n = p.n, wet = new Array(tiles.length).fill(false), stack = [p.spring];
-    wet[p.spring] = true;
-    while (stack.length) {
-      var i = stack.pop(), x = i % n, y = (i / n) | 0;
-      for (var di = 0; di < 4; di++) {
-        var d = DIRS[di];
-        if (!(tiles[i] & d.bit)) continue;
-        var nx = x + d.dx, ny = y + d.dy;
-        if (nx < 0 || ny < 0 || nx >= n || ny >= n) continue;
-        var j = ny * n + nx;
-        if (!wet[j] && (tiles[j] & d.opp)) { wet[j] = true; stack.push(j); }
+    var rand = rng(hashString('morning-brook-lilies:' + key));
+    var minPar = n + 2, maxPar = n * 2 + 2;
+    for (var attempt = 0; ; attempt++) {
+      var cells = new Array(n * n).fill(0);
+      var k = minPar + Math.floor(rand() * (maxPar - minPar + 1));
+      var picked = {};
+      for (var t = 0; t < k; t++) {
+        var i = Math.floor(rand() * n * n);
+        if (picked[i]) { t--; continue; }
+        picked[i] = true;
+        press(n, cells, i);
+      }
+      var par = fewestTaps(n, cells);
+      if ((par >= minPar && par <= maxPar) || attempt > 200) {
+        return { key: key, n: n, start: cells, par: par };
       }
     }
-    return wet;
   }
 
-  function isSolved(p, tiles) {
-    var n = p.n;
-    for (var i = 0; i < tiles.length; i++) {
-      var x = i % n, y = (i / n) | 0;
-      for (var di = 0; di < 4; di++) {
-        var d = DIRS[di];
-        if (!(tiles[i] & d.bit)) continue;
-        var nx = x + d.dx, ny = y + d.dy;
-        if (nx < 0 || ny < 0 || nx >= n || ny >= n) return false;
-        if (!(tiles[ny * n + nx] & d.opp)) return false;
-      }
-    }
-    return watered(p, tiles).every(Boolean);
+  function isSolved(p, cells) {
+    for (var i = 0; i < cells.length; i++) if (cells[i]) return false;
+    return true;
   }
 
   // ---------- results and friends ----------
@@ -244,10 +196,10 @@
   }
 
   var api = {
-    N: N, E: E, S: S, W: W, FIRST_DAY: FIRST_DAY,
+    FIRST_DAY: FIRST_DAY,
     dayKey: dayKey, addDays: addDays, isDayKey: isDayKey, puzzleNumber: puzzleNumber,
-    rotate: rotate, turnsBetween: turnsBetween, sizeFor: sizeFor,
-    makePuzzle: makePuzzle, parFor: parFor, watered: watered, isSolved: isSolved,
+    sizeFor: sizeFor, press: press, fewestTaps: fewestTaps,
+    makePuzzle: makePuzzle, isSolved: isSolved,
     cleanName: cleanName, compare: compare, merge: merge,
     encodeShare: encodeShare, decodeShare: decodeShare, formatTime: formatTime,
     newSave: newSave, recordSolve: recordSolve, liveStreak: liveStreak, prune: prune
