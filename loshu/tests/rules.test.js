@@ -29,10 +29,12 @@ test('the turtle\'s tips are true: corners and the middle four of a 4x4 make the
   [0, 2, 6, 8].forEach(function (i) { assert.strictEqual(lo[i] % 2, 0, 'even in the corners'); });
 });
 
-test('40 levels in 5 chapters of 8, with unique ids', function () {
-  assert.strictEqual(LEVELS.length, 40);
+test('80 levels in 10 chapters of 8, with unique ids', function () {
+  assert.strictEqual(R.CHAPTERS.length, 10);
+  assert.strictEqual(LEVELS.length, 80);
   R.CHAPTERS.forEach(function (c, i) { assert.strictEqual(LEVELS.filter(function (l) { return l.ch === i; }).length, 8); });
-  assert.strictEqual(new Set(LEVELS.map(function (l) { return l.id; })).size, 40);
+  assert.strictEqual(new Set(LEVELS.map(function (l) { return l.id; })).size, 80);
+  LEVELS.filter(function (l) { return l.ch >= R.VALLEY_CHAPTERS; }).forEach(function (l) { assert.strictEqual(l.n, 5, l.id + ' is a 5x5 shell'); });
 });
 
 test('levels.js is up to date with the recipes in rules.js', function () {
@@ -77,6 +79,8 @@ test('ripple and dot chapters show their clues', function () {
   LEVELS.filter(function (l) { return l.ch === 1; }).forEach(function (l) { assert.ok(l.gt && l.gt.length, l.id); });
   LEVELS.filter(function (l) { return l.ch === 3; }).forEach(function (l) { assert.ok(Object.keys(l.parity || {}).length >= 5, l.id); });
   LEVELS.filter(function (l) { return l.ch === 4; }).forEach(function (l) { assert.ok(l.gt && l.gt.length, l.id); });
+  LEVELS.filter(function (l) { return l.ch === 6 || l.ch === 8 || l.ch === 9; }).forEach(function (l) { assert.ok(l.gt && l.gt.length, l.id); });
+  LEVELS.filter(function (l) { return l.ch === 7; }).forEach(function (l) { assert.ok(Object.keys(l.parity || {}).length >= 5, l.id); });
 });
 
 test('hidden-sum levels can be worked out: total of the stones divides by the side', function () {
@@ -183,9 +187,9 @@ test('tea basket fills while away, capped at 12 hours', function () {
 test('village: three-starring every level is enough to build everything with the tea earned', function () {
   var s = R.newState(0), hours = 0;
   LEVELS.forEach(function (l) { R.recordSolve(s, l.id, 3); });
-  assert.strictEqual(R.lotusEarned(s), 120);
+  assert.strictEqual(R.lotusEarned(s), 240);
   var last = R.PLACES[R.PLACES.length - 1];
-  assert.ok(last.lotus <= 120);
+  assert.ok(last.lotus <= 240);
   // Build everything as tea allows, collecting the basket every 4 hours.
   while (R.PLACES.some(function (p) { return !s.built[p.id]; }) && hours < 24 * 14) {
     R.PLACES.forEach(function (p) { R.build(s, p.id); });
@@ -193,6 +197,9 @@ test('village: three-starring every level is enough to build everything with the
   }
   assert.ok(hours < 24 * 7, 'all built after ' + hours + ' h of tea');
   assert.strictEqual(R.floodLevel(s, LEVELS.length), 0);
+  var valley = R.newState(0);
+  LEVELS.filter(function (l) { return l.ch < R.VALLEY_CHAPTERS; }).forEach(function (l) { R.recordSolve(valley, l.id, 1); });
+  assert.strictEqual(R.floodLevel(valley, 40), 0, 'the valley is calm after part one');
 });
 
 test('places unlock as lotus blossoms grow, in order', function () {
@@ -273,6 +280,57 @@ test('every story challenge has one answer and checks its rule', function () {
   assert.ok(R.recordChallenge(s, 0).first);
   assert.strictEqual(R.lotusEarned(s), before + R.CHALLENGE_LOTUS);
   assert.ok(!R.recordChallenge(s, 0).first);
+});
+
+test('5x5 squares: random ones are magic and use every stone once', function () {
+  var rand = R.rng(7);
+  for (var i = 0; i < 200; i++) {
+    var g = R.square5(rand);
+    assert.ok(R.isMagic(g, 5, 65));
+    assert.strictEqual(new Set(g).size, 25);
+  }
+  var sq = R.randomSquare(5, R.range(2, 2, 25), R.rng(3));
+  assert.ok(R.isMagic(sq, 5, 130));
+});
+
+test('streak perks unlock with the live streak and go out with it', function () {
+  var s = R.newState(0), day = function (k) { return new Date(k + 'T12:00:00').getTime(); };
+  assert.strictEqual(R.activePerks(s, day('2026-12-01')).length, 0);
+  var base = R.teaPerHour(s, day('2026-12-01'));
+  var keys = [];
+  for (var d = 1; d <= 30; d++) keys.push('2026-11-' + (d < 10 ? '0' : '') + d);
+  keys.push('2026-12-01');
+  var gotPerk = [], hints = 0;
+  keys.forEach(function (k) { var r = R.recordDaily(s, k, 3); if (r.newPerk) gotPerk.push(r.newPerk.id); hints += r.hint; });
+  assert.strictEqual(s.streak, 31);
+  assert.deepStrictEqual(gotPerk, R.STREAK_PERKS.map(function (p) { return p.id; }));
+  assert.ok(hints > 0, 'morning hints');
+  var t = day('2026-12-01');
+  assert.strictEqual(R.activePerks(s, t).length, R.STREAK_PERKS.length);
+  assert.strictEqual(R.teaPerHour(s, t), Math.round(base * 1.25));
+  assert.strictEqual(R.basketCap(s, t), Math.max(20, R.teaPerHour(s, t) * 18));
+  assert.strictEqual(R.maxTokens(s, t), R.MAX_TOKENS + 1);
+  assert.ok(R.giftMs(s, t) < R.TURTLE_GIFT_MS);
+  var res = R.recordSolve(s, 'bank-1', 3, t);
+  assert.strictEqual(res.bonusLotus, 1);
+  assert.strictEqual(res.tea, 2 * (5 + 3 * 3), 'golden shells pay double');
+  assert.strictEqual(R.recordSolve(s, 'bank-1', 3, t).bonusLotus, 0, 'bonus lotus only the first time');
+  // the streak goes out after two missed days (the saver was not used yet: it covers one)
+  assert.strictEqual(R.activePerks(s, day('2026-12-03')).length, R.STREAK_PERKS.length, 'saver keeps perks over one missed day');
+  assert.strictEqual(R.activePerks(s, day('2026-12-04')).length, 0);
+  assert.strictEqual(R.nextPerk(s, day('2026-12-04')).id, 'tea');
+});
+
+test('the streak week strip shows done, saved, missed and today', function () {
+  var s = R.newState(0);
+  R.recordDaily(s, '2026-12-10', 3);
+  R.recordDaily(s, '2026-12-11', 3);
+  R.recordDaily(s, '2026-12-13', 3); // the saver covers the 12th
+  assert.strictEqual(s.graceAt, '2026-12-13');
+  var w = R.streakWeek(s, '2026-12-14');
+  assert.deepStrictEqual(w.map(function (d) { return d.state; }), ['missed', 'missed', 'done', 'done', 'saved', 'done', 'today']);
+  assert.strictEqual(R.saverReadyOn(s), '2026-12-20');
+  assert.strictEqual(R.addDays('2026-12-31', 1), '2027-01-01');
 });
 
 console.log('\n' + passed + ' tests passed');

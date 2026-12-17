@@ -209,11 +209,33 @@
       var base = transform(LO_SHU, 3, Math.floor(rand() * 8));
       return base.map(function (v) { return sorted[v - 1]; });
     }
+    if (n === 5) return square5(rand).map(function (v) { return sorted[v - 1]; });
     for (var tries = 0; tries < 50; tries++) {
       var res = solve({ n: n, nums: sorted }, 1, { random: rand, maxNodes: 200000 });
       if (res.count) return res.solutions[0];
     }
     throw new Error('could not make a square');
+  }
+
+  /*
+   * A random 5x5 magic square of 1..25, made from two Latin squares:
+   * cell = 5 * A + B + 1, where A and B step through 0..4 along every row,
+   * column and both diagonals (each in its own shuffled order).
+   */
+  function square5(rand) {
+    var STEPS = [[1, 2], [2, 1], [1, 3], [3, 1], [2, 4], [4, 2], [3, 4], [4, 3]];
+    function perm() { return shuffle([0, 1, 2, 3, 4], rand); }
+    var a, b;
+    do {
+      a = STEPS[Math.floor(rand() * STEPS.length)];
+      b = STEPS[Math.floor(rand() * STEPS.length)];
+    } while (((a[0] * b[1] - a[1] * b[0]) % 5 + 5) % 5 === 0);
+    var pa = perm(), pb = perm(), sa = Math.floor(rand() * 5), sb = Math.floor(rand() * 5);
+    var out = [];
+    for (var r = 0; r < 5; r++) for (var c = 0; c < 5; c++) {
+      out.push(5 * pa[(a[0] * r + a[1] * c + sa) % 5] + pb[(b[0] * r + b[1] * c + sb) % 5] + 1);
+    }
+    return transform(out, 5, Math.floor(rand() * 8));
   }
 
   function gtPairs(n, solution) {
@@ -290,8 +312,14 @@
     { id: 'terraces', name: 'The Rice Terraces', place: 'Ripples show which stone is heavier' },
     { id: 'tea', name: 'The Tea Garden', place: 'Bigger shells, sixteen stones' },
     { id: 'lanterns', name: 'The Lantern Town', place: 'Yin and yang dots' },
-    { id: 'temple', name: "The Turtle's Temple", place: 'Every clue, and hidden sums' }
+    { id: 'temple', name: "The Turtle's Temple", place: 'Every clue, and hidden sums' },
+    { id: 'bamboo', name: 'The Bamboo Grove', place: 'The upper river: five by five, sum 65', upper: true },
+    { id: 'marsh', name: 'The Crane Marsh', place: 'Ripples on the big shells', upper: true },
+    { id: 'pass', name: 'The Mountain Pass', place: 'Yin and yang on twenty-five stones', upper: true },
+    { id: 'library', name: 'The Cloud Library', place: 'Strange stones and hidden sums', upper: true },
+    { id: 'spring', name: "The River's Source", place: 'The last shells: every clue at once', upper: true }
   ];
+  var VALLEY_CHAPTERS = 5; // the first part of the story: the flood in the valley
 
   /* The recipe for every shipped level. tools/build-levels.js turns these into js/levels.js. */
   function levelSpecs() {
@@ -306,6 +334,19 @@
     var templeSets = [one16, one16, range(0, 1, 16), range(3, 1, 16), one16, range(5, 5, 16), one16, range(1, 2, 16)];
     templeSets.forEach(function (nums, i) {
       specs.push({ ch: 4, n: 4, nums: nums, clues: i % 2 ? ['gt', 'parity'] : ['gt'], keep: 4, extra: i < 3 ? 1 : 0, hideTarget: i >= 4 });
+    });
+    // Part two, the upper river: 5x5 shells of 25 stones.
+    var one25 = range(1, 1, 25);
+    [7, 6, 5, 4, 3, 2, 1, 0].forEach(function (ex) { specs.push({ ch: 5, n: 5, nums: one25, extra: ex }); });
+    [4, 3, 3, 2, 2, 1, 1, 0].forEach(function (ex, i) { specs.push({ ch: 6, n: 5, nums: one25, clues: ['gt'], keep: i < 4 ? 6 : 4, extra: ex }); });
+    [4, 3, 3, 2, 2, 1, 1, 0].forEach(function (ex, i) { specs.push({ ch: 7, n: 5, nums: i < 6 ? one25 : range(2, 2, 25), clues: ['parity'], keep: i < 4 ? 10 : 7, extra: ex }); });
+    var librarySets = [range(0, 1, 25), range(2, 2, 25), range(1, 2, 25), range(3, 1, 25), range(0, 2, 25), range(4, 1, 25), range(2, 2, 25), range(1, 2, 25)];
+    librarySets.forEach(function (nums, i) {
+      specs.push({ ch: 8, n: 5, nums: nums, clues: ['gt'], keep: 4, extra: [3, 2, 2, 1, 1, 1, 0, 0][i], hideTarget: i >= 2 });
+    });
+    var springSets = [one25, one25, range(0, 1, 25), one25, range(2, 1, 25), one25, range(0, 1, 25), one25];
+    springSets.forEach(function (nums, i) {
+      specs.push({ ch: 9, n: 5, nums: nums, clues: i % 2 ? ['gt', 'parity'] : ['gt'], keep: 5, extra: i < 4 ? 2 : 1, hideTarget: i >= 4 });
     });
     specs.forEach(function (s, i) {
       var inCh = specs.filter(function (x, k) { return k < i && x.ch === s.ch; }).length;
@@ -436,7 +477,7 @@
     if (board.moves <= parMoves(puzzle)) s++;
     return s;
   }
-  function parMoves(puzzle) { return emptyCount(puzzle) + (puzzle.n === 3 ? 2 : 4); }
+  function parMoves(puzzle) { return emptyCount(puzzle) + (puzzle.n === 3 ? 2 : puzzle.n === 4 ? 4 : 6); }
 
   // ---------- the village ----------
 
@@ -455,7 +496,12 @@
     { id: 'boats', name: 'Dragon boats', icon: '🐉', lotus: 70, tea: 290, perHour: 12, text: 'Long boats with painted heads, and drummers who never tire.' },
     { id: 'market', name: 'Night market', icon: '🥟', lotus: 82, tea: 360, perHour: 14, text: 'Dumplings, kites and a man who sells crickets in tiny cages.' },
     { id: 'moongate', name: 'Moon gate', icon: '🌕', lotus: 95, tea: 440, perHour: 16, text: 'A perfect round doorway in the garden wall.' },
-    { id: 'shrine', name: "Turtle's shrine", icon: '🐢', lotus: 110, tea: 520, perHour: 20, text: 'A quiet shrine where the nine numbers are carved in stone.' }
+    { id: 'shrine', name: "Turtle's shrine", icon: '🐢', lotus: 110, tea: 520, perHour: 20, text: 'A quiet shrine where the nine numbers are carved in stone.' },
+    { id: 'bamboo', name: 'Bamboo grove', icon: '🎋', lotus: 130, tea: 620, perHour: 22, text: 'Tall green stems that click together in the wind.' },
+    { id: 'cranes', name: 'Crane marsh', icon: '🕊️', lotus: 155, tea: 740, perHour: 24, text: 'White cranes fly over the valley every evening.' },
+    { id: 'kites', name: 'Kite hill', icon: '🪁', lotus: 180, tea: 880, perHour: 26, text: 'Children fly paper kites shaped like fish and dragons.' },
+    { id: 'fishers', name: 'Cormorant fishers', icon: '🎣', lotus: 205, tea: 1040, perHour: 28, text: 'An old fisherman poles his raft along with two clever birds.' },
+    { id: 'monastery', name: 'Mountain monastery', icon: '🏯', lotus: 235, tea: 1220, perHour: 32, text: 'High on the far peak, where the river begins as a spring.' }
   ];
 
   var BASE_TEA_PER_HOUR = 2;
@@ -465,19 +511,22 @@
   var TURTLE_GIFT_MS = 4 * 3600 * 1000;
   var MAX_TOKENS = 3;
 
-  function teaPerHour(state) {
+  /* nowMs is optional everywhere below: without it, the last tick's time decides the streak perks. */
+  function teaPerHour(state, nowMs) {
     var r = BASE_TEA_PER_HOUR;
     PLACES.forEach(function (p) { if (state.built[p.id]) r += p.perHour; });
+    if (hasPerk(state, 'tea', nowMs)) r = Math.round(r * 1.25);
     return r;
   }
 
-  function basketCap(state) { return Math.max(20, teaPerHour(state) * BASKET_CAP_HOURS); }
+  function capHours(state, nowMs) { return hasPerk(state, 'basket', nowMs) ? 18 : BASKET_CAP_HOURS; }
+  function basketCap(state, nowMs) { return Math.max(20, teaPerHour(state, nowMs) * capHours(state, nowMs)); }
 
   /* Fill the tea basket for the time that passed (capped). */
   function tick(state, nowMs) {
     var dt = Math.max(0, nowMs - (state.lastTick == null ? nowMs : state.lastTick));
-    dt = Math.min(dt, OFFLINE_CAP_HOURS * 3600 * 1000);
-    state.basket = Math.min(basketCap(state), (state.basket || 0) + teaPerHour(state) * dt / 3600000);
+    dt = Math.min(dt, Math.max(OFFLINE_CAP_HOURS, capHours(state, nowMs)) * 3600 * 1000);
+    state.basket = Math.min(basketCap(state, nowMs), (state.basket || 0) + teaPerHour(state, nowMs) * dt / 3600000);
     state.lastTick = nowMs;
     return state;
   }
@@ -494,7 +543,7 @@
   }
 
   /* Lotus blossoms: one for every star, plus the daily shells. Spending them only unlocks places. */
-  function lotusEarned(state) { return totalStars(state) + (state.dailyLotus || 0) + CHALLENGE_LOTUS * challengesDone(state); }
+  function lotusEarned(state) { return totalStars(state) + (state.dailyLotus || 0) + (state.bonusLotus || 0) + CHALLENGE_LOTUS * challengesDone(state); }
   function lotusSpent(state) {
     var s = 0; PLACES.forEach(function (p) { if (state.built[p.id]) s += p.lotus; }); return s;
   }
@@ -517,19 +566,23 @@
     return Math.max(0, 1 - done / Math.max(1, levelCount || 40));
   }
 
-  function recordSolve(state, levelId, stars) {
+  function recordSolve(state, levelId, stars, nowMs) {
     var before = state.stars[levelId] || 0;
     var gain = Math.max(0, stars - before);
     if (stars > before) state.stars[levelId] = stars;
-    var tea = 5 + 3 * stars;
+    var tea = (5 + 3 * stars) * (hasPerk(state, 'gold', nowMs) ? 2 : 1);
     state.tea += tea;
-    return { newStars: gain, tea: tea, first: before === 0 };
+    var bonus = before === 0 && hasPerk(state, 'lotus', nowMs) ? 1 : 0;
+    state.bonusLotus = (state.bonusLotus || 0) + bonus;
+    return { newStars: gain, tea: tea, first: before === 0, bonusLotus: bonus };
   }
 
   // ---------- turtle and daily shell ----------
 
+  function maxTokens(state, nowMs) { return hasPerk(state, 'turtle', nowMs) ? MAX_TOKENS + 1 : MAX_TOKENS; }
+  function giftMs(state, nowMs) { return hasPerk(state, 'turtle', nowMs) ? 3 * 3600 * 1000 : TURTLE_GIFT_MS; }
   function turtleReady(state, nowMs) {
-    return state.hintTokens < MAX_TOKENS && nowMs - (state.lastTurtle || 0) >= TURTLE_GIFT_MS;
+    return state.hintTokens < maxTokens(state, nowMs) && nowMs - (state.lastTurtle || 0) >= giftMs(state, nowMs);
   }
   function petTurtle(state, nowMs) {
     if (!turtleReady(state, nowMs)) return false;
@@ -603,7 +656,10 @@
     state.dailyLotus = (state.dailyLotus || 0) + lotus;
     var tea = 20 + 5 * Math.min(10, state.streak);
     state.tea += tea;
-    return { already: false, lotus: lotus, tea: tea, streak: state.streak };
+    var hint = 0;
+    if (state.streak >= perkDays('hint') && state.hintTokens < MAX_TOKENS + 2) { state.hintTokens++; hint = 1; }
+    var perk = STREAK_PERKS.filter(function (p) { return p.days === state.streak; })[0] || null;
+    return { already: false, lotus: lotus, tea: tea, streak: state.streak, grace: grace, hint: hint, newPerk: perk };
   }
 
   /* The streak counts as alive if the last daily shell was today or yesterday. */
@@ -611,6 +667,59 @@
     if (!state.lastDaily) return 0;
     var d = daysBetween(state.lastDaily, todayKey);
     return d <= 1 || graceOk(state.lastDaily, state.graceAt, todayKey) ? state.streak : 0;
+  }
+
+  // ---------- streak perks: a live daily streak makes the valley kinder ----------
+
+  var STREAK_PERKS = [
+    { days: 2, id: 'tea', icon: '🍵', name: 'Busy pickers', text: 'Tea pickers work 25% faster.' },
+    { days: 3, id: 'hint', icon: '✦', name: 'Morning hint', text: 'Every finished race gives a free hint.' },
+    { days: 5, id: 'turtle', icon: '🐢', name: 'Friendly turtle', text: 'A turtle gift every 3 hours, and room for 4 hints.' },
+    { days: 7, id: 'basket', icon: '🧺', name: 'Big basket', text: 'The basket holds 18 hours of tea, not 12.' },
+    { days: 14, id: 'lotus', icon: '🪷', name: 'Double bloom', text: '+1 lotus for every new shell you solve.' },
+    { days: 30, id: 'gold', icon: '✨', name: 'Golden shells', text: 'Every shell pays double tea.' }
+  ];
+  function perkDays(id) { return STREAK_PERKS.filter(function (p) { return p.id === id; })[0].days; }
+
+  function streakAt(state, nowMs) {
+    var t = nowMs != null ? nowMs : state.lastTick;
+    if (t == null) return 0;
+    return liveStreak(state, dayKey(new Date(t)));
+  }
+  function hasPerk(state, id, nowMs) { return streakAt(state, nowMs) >= perkDays(id); }
+  function activePerks(state, nowMs) {
+    var s = streakAt(state, nowMs);
+    return STREAK_PERKS.filter(function (p) { return s >= p.days; });
+  }
+  function nextPerk(state, nowMs) {
+    var s = streakAt(state, nowMs);
+    return STREAK_PERKS.filter(function (p) { return s < p.days; })[0] || null;
+  }
+
+  function addDays(key, n) {
+    var p = key.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n));
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+  }
+
+  /* The streak saver (grace day): ready, or the day it is ready again. */
+  function saverReadyOn(state) {
+    if (!state.graceAt) return null;
+    var back = addDays(state.graceAt, 7);
+    return back;
+  }
+
+  /* The last seven days for the streak strip: 'done', 'saved' (the saver covered it), 'today', 'missed'. */
+  function streakWeek(state, todayKey) {
+    var out = [];
+    for (var i = 6; i >= 0; i--) {
+      var k = addDays(todayKey, -i), st;
+      if (state.daily[k]) st = 'done';
+      else if (state.graceAt && addDays(state.graceAt, -1) === k) st = 'saved';
+      else if (i === 0) st = 'today';
+      else st = 'missed';
+      out.push({ key: k, state: st });
+    }
+    return out;
   }
 
 
@@ -695,7 +804,12 @@
     { ch: 1, id: 'challenge-terraces', rule: { movesPar: true }, spec: { n: 3, nums: range(2, 2, 9), clues: ['gt'], keep: 2 } },
     { ch: 2, id: 'challenge-tea', rule: { timeSec: 300 }, spec: { n: 4, nums: range(1, 1, 16), extra: 2 } },
     { ch: 3, id: 'challenge-lanterns', rule: { noHints: true, movesPar: true }, spec: { n: 4, nums: range(1, 1, 16), clues: ['parity'], keep: 6, extra: 1 } },
-    { ch: 4, id: 'challenge-temple', rule: { noHints: true, timeSec: 600 }, spec: { n: 4, nums: range(1, 1, 16), clues: ['gt', 'parity'], keep: 4, extra: 1, hideTarget: true } }
+    { ch: 4, id: 'challenge-temple', rule: { noHints: true, timeSec: 600 }, spec: { n: 4, nums: range(1, 1, 16), clues: ['gt', 'parity'], keep: 4, extra: 1, hideTarget: true } },
+    { ch: 5, id: 'challenge-bamboo', rule: { timeSec: 480 }, spec: { n: 5, nums: range(1, 1, 25), extra: 3 } },
+    { ch: 6, id: 'challenge-marsh', rule: { movesPar: true }, spec: { n: 5, nums: range(1, 1, 25), clues: ['gt'], keep: 5, extra: 2 } },
+    { ch: 7, id: 'challenge-pass', rule: { noHints: true, timeSec: 720 }, spec: { n: 5, nums: range(1, 1, 25), clues: ['parity'], keep: 8, extra: 2 } },
+    { ch: 8, id: 'challenge-library', rule: { noHints: true, movesPar: true }, spec: { n: 5, nums: range(2, 2, 25), clues: ['gt'], keep: 5, extra: 2, hideTarget: true } },
+    { ch: 9, id: 'challenge-spring', rule: { noHints: true, timeSec: 900 }, spec: { n: 5, nums: range(1, 1, 25), clues: ['gt', 'parity'], keep: 5, extra: 2, hideTarget: true } }
   ];
   var CHALLENGE_LOTUS = 5;
 
@@ -745,6 +859,7 @@
       bestStreak: 0,
       lastDaily: null,
       graceAt: null,
+      bonusLotus: 0,
       race: {},
       challenges: {},
       name: '',
@@ -772,12 +887,14 @@
     lines: lines, magicSum: magicSum, isMagic: isMagic,
     solve: solve, countSolutions: countSolutions, transform: transform,
     randomSquare: randomSquare, makePuzzle: makePuzzle, gtPairs: gtPairs,
-    CHAPTERS: CHAPTERS, levelSpecs: levelSpecs,
+    CHAPTERS: CHAPTERS, VALLEY_CHAPTERS: VALLEY_CHAPTERS, levelSpecs: levelSpecs, square5: square5,
     newBoard: newBoard, isGiven: isGiven, trayOf: trayOf, place: place, lift: lift, swap: swap,
     undo: undo, clearBoard: clearBoard, hint: hint, lineStatus: lineStatus, brokenClues: brokenClues,
     isSolved: isSolved, starsFor: starsFor, parMoves: parMoves, emptyCount: emptyCount,
     PLACES: PLACES, HINT_TEA: HINT_TEA, TURTLE_GIFT_MS: TURTLE_GIFT_MS, MAX_TOKENS: MAX_TOKENS,
-    OFFLINE_CAP_HOURS: OFFLINE_CAP_HOURS,
+    OFFLINE_CAP_HOURS: OFFLINE_CAP_HOURS, maxTokens: maxTokens, giftMs: giftMs, capHours: capHours,
+    STREAK_PERKS: STREAK_PERKS, hasPerk: hasPerk, activePerks: activePerks, nextPerk: nextPerk, streakAt: streakAt,
+    streakWeek: streakWeek, saverReadyOn: saverReadyOn, addDays: addDays,
     teaPerHour: teaPerHour, basketCap: basketCap, tick: tick, collect: collect,
     totalStars: totalStars, lotusEarned: lotusEarned, lotusSpent: lotusSpent,
     canBuild: canBuild, build: build, floodLevel: floodLevel, recordSolve: recordSolve,

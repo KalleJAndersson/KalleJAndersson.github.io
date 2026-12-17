@@ -302,3 +302,42 @@ button:disabled { opacity: 0.45; cursor: default; }
 .cal-day.mine { background: #f6dfa4; }
 .cal-day.future { opacity: 0.35; }
 .name-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.1rem; padding: 10px; border-radius: 10px; border: 2px solid var(--paper-dark); }
+
+/* ---------- daily streak card ---------- */
+.chip-btn { cursor: pointer; }
+.streak-card { background: linear-gradient(160deg, #fff6e4, var(--paper)); }
+.streak-card.lit { box-shadow: 0 3px 0 #f0c98a, 0 8px 18px rgba(184, 69, 47, 0.28); }
+.streak-head { display: flex; align-items: center; gap: 10px; }
+.streak-head .flame { font-size: 2.2rem; filter: grayscale(1) opacity(0.5); }
+.streak-card.lit .streak-head .flame { filter: none; animation: flicker 1.6s ease-in-out infinite; }
+.streak-head .snum { font-size: 2.3rem; font-weight: bold; color: var(--red); font-variant-numeric: tabular-nums; line-height: 1; }
+.streak-head .stext { display: flex; flex-direction: column; line-height: 1.2; }
+.streak-head .stext small { color: var(--muted); font-size: 0.82rem; }
+.sweek { display: flex; justify-content: space-between; gap: 4px; margin: 10px 0 4px; }
+.sday { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sday i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; background: var(--paper-dark); font-size: 1.05rem; }
+.sday.done i { background: #ffd9a0; box-shadow: inset 0 0 0 2px #e79a3c; }
+.sday.saved i { background: #d6ecf4; box-shadow: inset 0 0 0 2px #6aa8c4; }
+.sday.today i { box-shadow: inset 0 0 0 3px var(--gold); color: var(--gold-dark); font-weight: bold; }
+.sday small { font-size: 0.7rem; color: var(--muted); }
+.snext { text-align: center; font-weight: bold; color: var(--jade-dark); font-size: 0.9rem; }
+.pchips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 8px; }
+.pchip { background: var(--paper-dark); color: var(--muted); border-radius: 999px; padding: 4px 10px; font-size: 0.8rem; }
+.pchip.on { background: var(--jade); color: #fff; }
+.streak-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.perks { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.perk { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; background: var(--paper-dark); opacity: 0.7; }
+.perk.on { background: #e3f1e8; box-shadow: inset 0 0 0 2px var(--ok); opacity: 1; }
+.perk .pdays { min-width: 42px; font-weight: bold; color: var(--red); font-size: 0.85rem; text-align: center; }
+.perk.on .pdays { color: var(--ok); font-size: 1.1rem; }
+.perk .pico2 { font-size: 1.4rem; min-width: 32px; text-align: center; }
+.perk .ptxt { display: flex; flex-direction: column; line-height: 1.25; text-align: left; }
+.perk .ptxt small { color: var(--muted); font-size: 0.8rem; }
+.streak-pop { display: flex; flex-direction: column; align-items: center; gap: 3px; margin: 8px 0; padding: 10px; border-radius: 14px; background: #fff0d6; }
+.streak-pop .flame { font-size: 2rem; animation: flicker 1.6s ease-in-out infinite; }
+.streak-pop small { color: var(--ink); }
+.streak-pop .newperk { color: var(--ok); font-weight: bold; text-align: center; }
+.part-head { display: flex; flex-direction: column; align-items: center; color: #f3e6c7; margin: 22px 0 4px; text-align: center; }
+.part-head b { font-size: 1.1rem; letter-spacing: 0.5px; }
+.part-head small { opacity: 0.8; font-size: 0.82rem; }
+@keyframes flicker { 0%, 100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.12) rotate(3deg); } }
