@@ -62,7 +62,8 @@
     "squeaky-peek",
     "pleat-and-steam",
     "alembic-works-2",
-    "dyers-vat"
+    "dyers-vat",
+    "morning-brook"
   ],
   "games": [
     {
@@ -781,6 +782,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T07:00:00Z"
+    },
+    {
+      "id": "morning-brook",
+      "title": "Morning Brook",
+      "url": "https://kallejandersson.github.io/brook/",
+      "releaseDate": "2026-12-17",
+      "description": "Daily logic puzzle to race your friends on. Every midnight a new brook, the same for everyone: turn the stream stones so the spring waters every tile with no stream running into a bank. Fastest time wins, fewer taps breaks a tie, and streaks count the days in a row. No server: the Share button makes a link that carries everyone's results for the day, so a group leaderboard grows as the link goes round your chat.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Party"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-17T08:00:00Z"
     }
   ]
 }
