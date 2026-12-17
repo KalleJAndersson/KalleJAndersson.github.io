@@ -57,7 +57,8 @@ test('streak counts solved days in a row and breaks after a missed day', functio
   R.finish(s, 1, true); R.finish(s, 2, true); R.finish(s, 2, true);
   assert.strictEqual(s.streak, 2); assert.strictEqual(s.played, 2);
   assert.strictEqual(R.currentStreak(s, 3), 2);
-  assert.strictEqual(R.currentStreak(s, 4), 0);
+  assert.strictEqual(R.currentStreak(s, 4), 2, 'grace day');
+  assert.strictEqual(R.currentStreak(s, 5), 0);
   R.finish(s, 5, true); assert.strictEqual(s.streak, 1); assert.strictEqual(s.best, 2);
   R.finish(s, 6, false); assert.strictEqual(s.streak, 0);
 });
@@ -76,6 +77,13 @@ test('clues are collected as you ask, and every voice line fills in', function (
       });
     });
   });
+});
+
+test('grace day forgives one missed day, at most once a week', function () {
+  assert.ok(R.graceOk(1, 0, 3), 'one missed day');
+  assert.ok(!R.graceOk(1, 0, 4), 'two missed days');
+  assert.ok(!R.graceOk(10, 6, 12), 'grace used this week');
+  assert.ok(R.graceOk(10, 5, 12), 'a week later it is back');
 });
 
 console.log(passed + ' tests passed');

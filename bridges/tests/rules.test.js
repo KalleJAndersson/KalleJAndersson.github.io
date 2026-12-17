@@ -237,7 +237,7 @@ test('daily streak counts days in a row and resets after a gap', function () {
   assert.ok(R.finishDaily(s, '2026-12-16').already);
   assert.strictEqual(R.finishDaily(s, '2026-12-17').streak, 2);
   assert.strictEqual(R.finishDaily(s, '2026-12-18').streak, 3);
-  assert.ok(R.streakAlive(s, '2026-12-19') && !R.streakAlive(s, '2026-12-20'));
+  assert.ok(R.streakAlive(s, '2026-12-19') && R.streakAlive(s, '2026-12-20') && !R.streakAlive(s, '2026-12-21'));
   assert.strictEqual(R.finishDaily(s, '2026-12-21').streak, 1);
   assert.strictEqual(s.daily.best, 3);
   assert.strictEqual(R.daysBetween('2026-12-31', '2027-01-01'), 1);
@@ -283,6 +283,13 @@ test('save round trip', function () {
   var t = R.deserialize(R.serialize(s));
   assert.deepStrictEqual(t, s);
   assert.deepStrictEqual(Object.keys(R.deserialize('nonsense', 7)), Object.keys(R.newState(7)));
+});
+
+test('grace day forgives one missed day, at most once a week', function () {
+  assert.ok(R.graceOk('2026-12-31', '', '2027-01-02'), 'one missed day');
+  assert.ok(!R.graceOk('2026-12-31', '', '2027-01-03'), 'two missed days');
+  assert.ok(!R.graceOk('2026-12-31', '2026-12-28', '2027-01-02'), 'grace used this week');
+  assert.ok(R.graceOk('2026-12-31', '2026-12-26', '2027-01-02'), 'a week later it is back');
 });
 
 console.log('\n' + passed + ' tests passed');

@@ -90,10 +90,11 @@ test('streak grows on following days and breaks after a missed day', function ()
   assert(!TC.sendLetter(s, '2026-12-17').ok);
   assert.strictEqual(fill('2026-12-18').streak, 2);
   assert.strictEqual(TC.shownStreak(s, '2026-12-19'), 2);
-  assert.strictEqual(TC.shownStreak(s, '2026-12-20'), 0);
-  assert.strictEqual(fill('2026-12-20').streak, 1);
+  assert.strictEqual(TC.shownStreak(s, '2026-12-20'), 2, 'grace day');
+  assert.strictEqual(TC.shownStreak(s, '2026-12-21'), 0);
+  assert.strictEqual(fill('2026-12-21').streak, 1);
   assert.strictEqual(s.daily.best, 2);
-  assert(/letter #4/.test(TC.shareText(s, '2026-12-20')));
+  assert(/letter #5/.test(TC.shareText(s, '2026-12-21')));
 });
 
 test('decor adds coziness and energy, the bigger garden keeps crops', function () {
@@ -115,6 +116,13 @@ test('balance: a greedy bot buys the whole shop in 25-80 croft days', function (
     var r = sim.run(seed, 100);
     assert(r.allAt >= 25 && r.allAt <= 80, 'seed ' + seed + ' took ' + r.allAt);
   }
+});
+
+test('grace day forgives one missed day, at most once a week', function () {
+  assert.ok(TC.graceOk('2026-12-31', '', '2027-01-02'), 'one missed day');
+  assert.ok(!TC.graceOk('2026-12-31', '', '2027-01-03'), 'two missed days');
+  assert.ok(!TC.graceOk('2026-12-31', '2026-12-28', '2027-01-02'), 'grace used this week');
+  assert.ok(TC.graceOk('2026-12-31', '2026-12-26', '2027-01-02'), 'a week later it is back');
 });
 
 console.log(passed + ' tests passed');

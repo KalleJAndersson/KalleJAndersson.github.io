@@ -68,7 +68,8 @@ test('daily streak grows on consecutive days and restarts after a gap', function
   PP.finishDaily(s, '2026-12-18', 2000);
   assert.strictEqual(s.daily.streak, 2);
   assert.strictEqual(PP.shownStreak(s, '2026-12-19'), 2);
-  assert.strictEqual(PP.shownStreak(s, '2026-12-20'), 0);
+  assert.strictEqual(PP.shownStreak(s, '2026-12-20'), 2, 'grace day');
+  assert.strictEqual(PP.shownStreak(s, '2026-12-21'), 0);
   PP.finishDaily(s, '2026-12-21', 2000);
   assert.strictEqual(s.daily.streak, 1);
   assert.strictEqual(s.daily.bestStreak, 2);
@@ -90,6 +91,13 @@ test('balance: careful play clears the daily target most days, random play does 
   var careful = sim.run('careful', 10), rnd = sim.run('random', 20);
   assert(parseInt(careful.hitTarget, 10) >= 6, JSON.stringify(careful));
   assert(parseInt(rnd.hitTarget, 10) <= 2, JSON.stringify(rnd));
+});
+
+test('grace day forgives one missed day, at most once a week', function () {
+  assert.ok(PP.graceOk('2026-12-31', '', '2027-01-02'), 'one missed day');
+  assert.ok(!PP.graceOk('2026-12-31', '', '2027-01-03'), 'two missed days');
+  assert.ok(!PP.graceOk('2026-12-31', '2026-12-28', '2027-01-02'), 'grace used this week');
+  assert.ok(PP.graceOk('2026-12-31', '2026-12-26', '2027-01-02'), 'a week later it is back');
 });
 
 console.log(passed + ' tests passed');
