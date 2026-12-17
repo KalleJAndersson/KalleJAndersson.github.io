@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#24163f">
+  <title>Find Dermot 2: Star Spotting</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <canvas id="hud-face" class="mini" width="52" height="60"></canvas>
+      <div id="hud-row" class="hidden"></div>
+      <div class="hud-info">
+        <div id="hud-level">Level 1</div>
+        <div id="hud-time">0.0s</div>
+      </div>
+    </div>
+    <div class="hud-mid"><div id="hud-points">1000</div></div>
+    <div class="hud-right">
+      <button id="btn-zoom-in" title="Zoom in (+)" aria-label="Zoom in">+</button>
+      <button id="btn-zoom-out" title="Zoom out (-)" aria-label="Zoom out">&minus;</button>
+      <button id="btn-hint" title="Show roughly where (H)">💡<small>+15s</small></button>
+      <button id="btn-quit" title="Back to the menu" aria-label="Back to the menu">✕</button>
+    </div>
+  </div>
+
+  <div id="title" class="panel">
+    <h1>Find Dermot <span>2</span></h1>
+    <p class="sub">Catch the stars misbehaving 📸</p>
+    <div id="wall" class="wall" data-qs-keep></div>
+    <button id="btn-play" class="big">▶ Play</button>
+    <div class="row-btns" data-qs-keep>
+      <button id="btn-badges" class="ghost">🏅 Badges <span id="badge-count">0/11</span></button>
+    </div>
+    <p class="fine" data-qs-keep>Every star is made up. Any resemblance is a coincidence.</p>
+  </div>
+
+  <div id="intro" class="panel hidden">
+    <div class="tag">⚠️ Caught in the act</div>
+    <div id="intro-pics" class="intro-pics"></div>
+    <h2 id="intro-name">Rex Hammerton</h2>
+    <p id="intro-crime" class="crime"></p>
+    <ul id="intro-chips" class="chips"></ul>
+    <p id="intro-note" class="note"></p>
+    <button id="btn-go" class="big">📸 Go!</button>
+  </div>
+
+  <div id="found" class="panel paper hidden">
+    <div class="masthead"><span>THE DAILY KETTLE</span><small id="paper-date"></small></div>
+    <h2 id="paper-head" class="headline"></h2>
+    <canvas id="photo" width="360" height="220"></canvas>
+    <p id="paper-sub" class="paper-sub"></p>
+    <div id="paper-stars" class="stars"></div>
+    <div id="paper-points" class="points"></div>
+    <p id="paper-extra" class="paper-extra"></p>
+    <div id="paper-daily"></div>
+    <div class="row-btns">
+      <button id="btn-share" class="ghost">📤 Share</button>
+      <button id="btn-next" class="big">Next ▶</button>
+    </div>
+  </div>
+
+  <div id="badges" class="panel hidden">
+    <h2>🏅 Badges</h2>
+    <div id="badge-list" class="badge-list"></div>
+    <button id="btn-badges-close" class="big">OK</button>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="flash"></div>
+
+  <script src="../shared/daily.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/main.js"></script>
+  <script src="../shared/leaderboard.js" defer></script>
+  <script src="../js/quickstart.js" defer></script>
+</body>
+</html>
