@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#141a33">
+  <title>Hedgelight</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="cv"></canvas>
+
+  <section id="home" class="screen">
+    <h1>Hedge<em>light</em></h1>
+    <p class="tag">A hedgehog, a lantern and one long night of gloom moths. Keep the light burning until dawn.</p>
+    <button class="card daily" id="dailyBtn">
+      <span class="big">🌙 Tonight's night</span>
+      <span class="sub" id="dailySub"></span>
+      <span class="streak" id="streakLine"></span>
+    </button>
+    <button class="card" id="freeBtn">
+      <span class="big">🎲 Any night</span>
+      <span class="sub" id="freeSub">A fresh random night. Best score is kept.</span>
+    </button>
+    <details class="how">
+      <summary>How to play</summary>
+      <ul>
+        <li><b>One thumb:</b> touch anywhere and slide to walk. Lift to stand still.</li>
+        <li>Your lantern <b>fights by itself</b>. You just stay out of reach.</li>
+        <li>Moths drop <b>dew</b> 💧. Collect it to grow and pick one of three upgrades.</li>
+        <li>A big moth comes at 2:00. Reach <b>dawn at 3:00</b> to win the night.</li>
+        <li>Everyone gets the same <b>night each day</b>. Reach dawn to keep your 🔥 streak.</li>
+      </ul>
+    </details>
+  </section>
+
+  <div id="hud" class="hidden">
+    <button class="icon" id="homeBtn" title="Give up">⌂</button>
+    <div class="mid">
+      <div id="clock">0:00</div>
+      <div class="bar"><div id="nightFill"></div><span class="sun">🌅</span></div>
+      <div class="bar xp"><div id="xpFill"></div></div>
+    </div>
+    <div id="hearts"></div>
+    <button class="icon" id="soundBtn" title="Sound">♪</button>
+  </div>
+  <div id="banner" class="hidden"></div>
+
+  <div id="pick" class="overlay hidden">
+    <div class="panel">
+      <h2>Level <span id="pickLv"></span></h2>
+      <p class="hint">Pick one</p>
+      <div id="choices"></div>
+    </div>
+  </div>
+
+  <div id="endCard" class="overlay hidden">
+    <div class="panel">
+      <h2 id="endTitle"></h2>
+      <p id="endScore" class="endscore"></p>
+      <p id="endText"></p>
+      <pre id="shareBox" class="hidden"></pre>
+      <div class="row">
+        <button id="shareBtn" class="hidden">Share result</button>
+        <button id="againBtn">Try again</button>
+        <button id="endHomeBtn" class="ghost">Home</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
