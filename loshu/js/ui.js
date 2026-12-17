@@ -97,13 +97,13 @@
     $('v-tea').textContent = fmt(state.tea);
     $('v-lotus').textContent = fmt(R.lotusEarned(state));
     $('v-streak').textContent = R.liveStreak(state, todayKey());
-    var cap = R.basketCap(state), b = state.basket;
+    var cap = R.basketCap(state, now()), b = state.basket;
     $('v-basket').textContent = fmt(b);
-    $('v-rate').textContent = 'Pickers fill ' + R.teaPerHour(state) + ' an hour · holds ' + fmt(cap);
+    $('v-rate').textContent = 'Pickers fill ' + R.teaPerHour(state, now()) + ' an hour' + (R.hasPerk(state, 'tea', now()) ? ' 🔥' : '') + ' · holds ' + fmt(cap);
     var basket = $('btn-basket');
     basket.classList.toggle('full', b >= cap * 0.5);
     basket.classList.toggle('empty', b < 1);
-    var fl = R.floodLevel(state, LEVELS.length);
+    var fl = R.floodLevel(state, LEVELS.filter(function (l) { return l.ch < R.VALLEY_CHAPTERS; }).length);
     $('flood-label').textContent = fl > 0 ? 'Flood ' + Math.round(fl * 100) + '%' : 'The river is calm';
     $('dot-village').classList.toggle('hidden', !buildableCount());
     $('dot-daily').classList.toggle('hidden', !!(state.race && state.race[todayKey()] && state.race[todayKey()].done));
@@ -131,8 +131,8 @@
       buzz([10, 40, 10]);
       save(); renderTop();
     } else {
-      var wait = R.TURTLE_GIFT_MS - (now() - state.lastTurtle);
-      var extra = state.hintTokens >= R.MAX_TOKENS ? '' : ' (next gift in ' + duration(wait) + ')';
+      var wait = R.giftMs(state, now()) - (now() - state.lastTurtle);
+      var extra = state.hintTokens >= R.maxTokens(state, now()) ? '' : ' (next gift in ' + duration(wait) + ')';
       say('"' + pickOne(STORY.TURTLE) + '"' + extra, 5200);
     }
   }
@@ -156,8 +156,13 @@
   function renderShells() {
     var page = $('tab-shells'); page.innerHTML = '';
     var next = nextLevelIndex();
+    if (solvedIn(0) >= 1) page.appendChild(streakCard(true));
     R.CHAPTERS.forEach(function (ch, ci) {
       var open = chapterOpen(ci);
+      if (ci === R.VALLEY_CHAPTERS) {
+        page.appendChild(el('div', 'part-head', '<b>⛰ Part two · The Upper River</b><small>' +
+          (open ? 'Bigger shells: five by five, twenty-five stones.' : 'Beat the temple challenge to follow the turtle upstream.') + '</small>'));
+      }
       var card = el('div', 'card' + (open ? '' : ' locked'));
       var stars = LEVELS.filter(function (l) { return l.ch === ci; }).reduce(function (s, l) { return s + (state.stars[l.id] || 0); }, 0);
       card.appendChild(el('div', 'chapter-head', '<h3>' + ch.name + '</h3><span class="count">★ ' + stars + ' / 24</span>'));
@@ -190,9 +195,9 @@
     var wOpen = solvedIn(0) >= 6;
     w.appendChild(el('p', 'sub', wOpen ? 'Endless new shells from the river, for tea. Pick a size.' : 'Solve 6 shells at the Flooded Bank first.'));
     var row = el('div', 'wander');
-    [[3, 'Small shell'], [4, 'Big shell'], [5, 'Temple shell']].forEach(function (o, k) {
+    [[3, 'Small shell'], [4, 'Big shell'], [5, 'Temple shell'], [5, 'Grand shell 5×5']].forEach(function (o, k) {
       var b = el('button', 'soft', o[1]);
-      b.disabled = !wOpen || (k === 1 && !chapterOpen(2)) || (k === 2 && !chapterOpen(4));
+      b.disabled = !wOpen || (k === 1 && !chapterOpen(2)) || (k === 2 && !chapterOpen(4)) || (k === 3 && !chapterOpen(R.VALLEY_CHAPTERS));
       b.onclick = function () { A.init(); openWander(k); };
       row.appendChild(b);
     });
@@ -235,6 +240,66 @@
     });
   }
 
+  // ---------- the daily streak card ----------
+
+  /* The streak card: flame, the last seven days, and the perk ladder. compact = the strip on the Shells page. */
+  function streakCard(compact) {
+    var key = todayKey(), streak = R.liveStreak(state, key), t = now();
+    var raceDone = !!(state.race && state.race[key] && state.race[key].done);
+    var card = el('div', 'card streak-card' + (compact ? ' compact' : '') + (streak ? ' lit' : ''));
+    var week = R.streakWeek(state, key).map(function (d) {
+      var wd = new Date(d.key + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'narrow' });
+      var ico = d.state === 'done' ? '🔥' : d.state === 'saved' ? '🛟' : d.state === 'today' ? '·' : '';
+      return '<span class="sday ' + d.state + '"><i>' + ico + '</i><small>' + wd + '</small></span>';
+    }).join('');
+    var next = R.nextPerk(state, t);
+    var nextTxt = next ? (next.days - streak) + ' more day' + (next.days - streak === 1 ? '' : 's') + ' to ' + next.icon + ' ' + next.name : 'Every perk is yours. Keep the fire going!';
+    var head = '<div class="streak-head"><span class="flame">🔥</span><span class="snum">' + streak + '</span>' +
+      '<span class="stext"><b>day streak</b><small>' + (raceDone ? '✓ Today\'s race is done' : streak ? 'Race today to keep it' : 'Finish today\'s race to start one') + '</small></span></div>';
+    card.innerHTML = head + '<div class="sweek">' + week + '</div><p class="snext">' + nextTxt + '</p>';
+    var active = R.activePerks(state, t);
+    if (compact) {
+      var chips = active.length ? active.map(function (p) { return '<span class="pchip on">' + p.icon + ' ' + p.name + '</span>'; }).join('') : '<span class="pchip">No perks yet</span>';
+      card.appendChild(el('div', 'pchips', chips));
+      var row = el('div', 'streak-btns');
+      if (!raceDone) {
+        var go = el('button', 'main', '🏁 Today\'s race');
+        go.onclick = function () { A.init(); A.tap(); openRace(); };
+        row.appendChild(go);
+      }
+      var more = el('button', 'soft', 'All perks');
+      more.onclick = function () { A.tap(); showPerks(); };
+      row.appendChild(more);
+      card.appendChild(row);
+      return card;
+    }
+    card.appendChild(el('div', 'perks', perkLadder(streak)));
+    card.appendChild(el('p', 'sub', '🛟 ' + saverText(key) + '<br>Best streak: ' + (state.bestStreak || 0) + ' days'));
+    return card;
+  }
+
+  function perkLadder(streak) {
+    return R.STREAK_PERKS.map(function (p) {
+      var on = streak >= p.days;
+      return '<div class="perk' + (on ? ' on' : '') + '"><span class="pdays">' + (on ? '✓' : '🔥' + p.days) + '</span><span class="pico2">' + p.icon +
+        '</span><span class="ptxt"><b>' + p.name + '</b><small>' + p.text + '</small></span></div>';
+    }).join('');
+  }
+
+  function saverText(key) {
+    var back = R.saverReadyOn(state);
+    if (!back || R.daysBetween(key, back) <= 0) return 'Streak saver ready: miss one day and your streak survives (once a week).';
+    return 'Streak saver used. Ready again ' + niceDay(back, { weekday: 'long' }) + '.';
+  }
+
+  function showPerks() {
+    var streak = R.liveStreak(state, todayKey());
+    modal('🔥 Streak perks', '<p>' + STORY.STREAK.how + '</p><div class="perks">' + perkLadder(streak) + '</div><p class="sub">🛟 ' + saverText(todayKey()) + '</p>', [
+      { text: 'Close', main: false },
+      { text: '🏁 Race', fn: function () { setTab('daily'); } }
+    ]);
+  }
+
   function raceFor(key, i) {
     var id = key + ':' + i;
     if (!raceCache[id]) raceCache[id] = R.racePuzzle(key, i);
@@ -257,7 +322,6 @@
   function renderDaily() {
     var page = $('tab-daily'); page.innerHTML = '';
     var key = todayKey(), run = state.race && state.race[key];
-    var streak = R.liveStreak(state, key);
 
     // today's race
     var card = el('div', 'card');
@@ -280,8 +344,8 @@
       row.appendChild(b);
     }
     card.appendChild(row);
-    card.appendChild(el('div', 'center', '<span class="big-num">🔥 ' + streak + '</span><div class="sub">day streak · best ' + (state.bestStreak || 0) + '</div>'));
     page.appendChild(card);
+    page.appendChild(streakCard(false));
 
     // today's board
     var lb = el('div', 'card');
@@ -473,13 +537,14 @@
     var kinds = [
       { n: 3, nums: R.range(1 + Math.floor(Math.random() * 5), 1 + Math.floor(Math.random() * 3), 9), clues: ['gt'], keep: 1 },
       { n: 4, nums: R.range(1, 1, 16), clues: Math.random() < 0.5 ? ['parity'] : [], keep: 4, extra: 1 },
-      { n: 4, nums: R.range(Math.floor(Math.random() * 4), 1, 16), clues: ['gt', 'parity'], keep: 4, hideTarget: Math.random() < 0.5 }
+      { n: 4, nums: R.range(Math.floor(Math.random() * 4), 1, 16), clues: ['gt', 'parity'], keep: 4, hideTarget: Math.random() < 0.5 },
+      { n: 5, nums: R.range(1, 1, 25), clues: Math.random() < 0.5 ? ['gt'] : ['parity'], keep: 6, extra: 1 }
     ];
     var spec = kinds[size];
     spec.seed = Math.floor(Math.random() * 4294967296);
     var p = R.makePuzzle(spec);
     p.id = 'wander';
-    startPlay({ puzzle: p, kind: 'wander', id: 'wander', name: ['Small', 'Big', 'Temple'][size] + ' wandering shell' });
+    startPlay({ puzzle: p, kind: 'wander', id: 'wander', name: ['Small', 'Big', 'Temple', 'Grand'][size] + ' wandering shell' });
   }
 
   function startPlay(opts) {
@@ -514,6 +579,10 @@
       if (p.ch === 2) return STORY.TIPS.four;
       if (p.ch === 3) return STORY.TIPS.parity;
       if (p.ch === 4) return STORY.TIPS.gt + ' ' + STORY.TIPS.parity;
+      if (p.ch === 5) return STORY.TIPS.five;
+      if (p.ch === 6) return STORY.TIPS.gt;
+      if (p.ch === 7) return STORY.TIPS.parity;
+      if (p.ch === 9) return STORY.TIPS.gt + ' ' + STORY.TIPS.parity;
     }
     return '';
   }
@@ -537,7 +606,7 @@
   /* Stone size in the tray, so all the stones fit in two rows. */
   function trayStone() {
     var n = play.puzzle.n;
-    return n === 3 ? { w: 52, h: 48, fs: 1.2 } : { w: 40, h: 38, fs: 0.98 };
+    return n === 3 ? { w: 52, h: 48, fs: 1.2 } : n === 4 ? { w: 40, h: 38, fs: 0.98 } : { w: 36, h: 34, fs: 0.9 };
   }
 
   function layout() {
@@ -840,9 +909,9 @@
     var reward = '', buttons = [];
     var buildBefore = buildableCount();
     if (play.kind === 'level') {
-      var res = R.recordSolve(state, play.id, stars);
+      var res = R.recordSolve(state, play.id, stars, now());
       delete state.boards[play.id];
-      reward = (res.newStars ? '+' + res.newStars + ' 🪷 · ' : '') + '+' + res.tea + ' 🍵';
+      reward = (res.newStars + res.bonusLotus ? '+' + (res.newStars + res.bonusLotus) + ' 🪷' + (res.bonusLotus ? ' (🔥 +1)' : '') + ' · ' : '') + '+' + res.tea + ' 🍵' + (R.hasPerk(state, 'gold', now()) ? ' ✨' : '');
       var ni = nextLevelIndex();
       buttons.push({ text: 'Back to the valley', main: false, fn: closePlay });
       if (ni >= 0) buttons.push({ text: 'Next shell', fn: function () { save(); openLevel(ni); } });
@@ -859,6 +928,12 @@
       } else {
         var d = rr.daily || {};
         reward = '🏁 ' + R.formatTime(R.raceTotal(rr.run)) + (d.already === false ? ' · +' + d.lotus + ' 🪷 · +' + d.tea + ' 🍵 · 🔥 ' + d.streak : '');
+        if (d.already === false) {
+          html += '<div class="streak-pop"><span class="flame">🔥</span><b>' + d.streak + ' day streak</b>' +
+            (d.grace ? '<small>🛟 Your streak saver kept it alive.</small>' : '') +
+            (d.hint ? '<small>✦ Morning hint: +1 hint</small>' : '') +
+            (d.newPerk ? '<small class="newperk">New perk! ' + d.newPerk.icon + ' ' + d.newPerk.name + ': ' + d.newPerk.text + '</small>' : '') + '</div>';
+        }
         var key = play.key;
         buttons.push({ text: 'See the board', fn: function () {
           var post = function () {
@@ -884,7 +959,7 @@
       state.tea += tea;
       reward = '+' + tea + ' 🍵';
       buttons.push({ text: 'Back', main: false, fn: closePlay });
-      buttons.push({ text: 'Another one', fn: function () { openWander(p.n === 3 ? 0 : p.hideTarget || (p.gt && p.gt.length) ? 2 : 1); } });
+      buttons.push({ text: 'Another one', fn: function () { openWander(p.n === 3 ? 0 : p.n === 5 ? 3 : p.hideTarget || (p.gt && p.gt.length) ? 2 : 1); } });
     }
     html += '<p class="reward">' + reward + '</p><p class="why">' + why.join(' · ') + '</p>';
     html += '<p style="text-align:center;font-style:italic">' + pickOne(STORY.SOLVED) + (p.hideTarget ? ' Every line made ' + R.magicSum(p) + '.' : '') + '</p>';
@@ -912,7 +987,7 @@
     var away = now() - (state.lastSeen || now());
     if (away > 20 * 60000 && state.basket >= 1) {
       var lines = '<p>You were away for ' + duration(away) + '. The tea pickers filled the basket with <b>' + fmt(state.basket) + '</b> tea.</p>';
-      if (!state.daily[todayKey()]) lines += '<p>🏁 Today\'s race is waiting' + (R.liveStreak(state, todayKey()) ? ', and your 🔥 ' + state.streak + '-day streak with it.' : '.') + '</p>';
+      if (!state.daily[todayKey()]) lines += '<p>🏁 Today\'s race is waiting' + (R.liveStreak(state, todayKey()) ? ', and your 🔥 ' + state.streak + '-day streak with it' + (R.activePerks(state, now()).length ? ' (' + R.activePerks(state, now()).map(function (p) { return p.icon; }).join(' ') + ' perks)' : '') + '.' : '.') + '</p>';
       if (R.turtleReady(state, now())) lines += '<p>✦ The turtle has a gift for you. Tap it in the river.</p>';
       modal('Welcome back', lines, [{ text: 'Collect the tea', fn: collectBasket }]);
     }
@@ -947,6 +1022,7 @@
 
     document.querySelectorAll('.nav').forEach(function (b) { b.onclick = function () { A.init(); A.tap(); setTab(b.dataset.tab); }; });
     $('btn-basket').onclick = collectBasket;
+    $('chip-streak').onclick = function () { A.init(); A.tap(); showPerks(); };
     $('scene').addEventListener('click', tapScene);
     $('btn-back').onclick = function () { A.tap(); closePlay(); };
     $('btn-undo').onclick = function () { if (play && R.undo(play.board)) { pick = null; A.lift(); afterChange(-1, null); } };

@@ -139,6 +139,9 @@
     [[0, 120], [70, 88], [140, 118], [210, 70], [300, 112], [380, 96], [450, 124], [540, 64], [620, 104], [720, 84], [720, HORIZON]].forEach(function (p) { c.lineTo(p[0], p[1]); });
     c.fill();
     if (B.pagoda) drawPagoda(c, 566, 120, shade, night, t);
+    if (B.monastery) drawMonastery(c, 210, 72, shade, night);
+    if (B.kites) drawKites(c, shade, t);
+    if (B.cranes) drawCranes(c, shade, t);
     c.fillStyle = shade([96, 128, 110]);
     c.beginPath(); c.moveTo(0, HORIZON + 6);
     [[0, 140], [90, 124], [170, 150], [250, 136], [330, 160], [420, 150], [500, 130], [600, 146], [720, 128], [720, HORIZON + 6]].forEach(function (p) { c.lineTo(p[0], p[1]); });
@@ -201,6 +204,8 @@
     if (B.lanterns) drawLanterns(c, night, t);
     if (B.dock) drawDock(c, riverAt(360, widen)[0], 360, shade, t);
     if (B.boats) drawDragonBoat(c, widen, shade, t);
+    if (B.fishers) drawFishers(c, widen, shade, t);
+    if (B.bamboo) drawBamboo(c, 676, 404, shade, t);
 
     drawTurtle(c, TURTLE.x, TURTLE.y + Math.sin(t * 1.3) * 2, shade, t, this.turtleReady);
 
@@ -401,6 +406,72 @@
     c.fillStyle = shade([120, 80, 50]); c.beginPath(); c.moveTo(bx - 22, y + 2); c.quadraticCurveTo(bx, y + 14, bx + 22, y + 2); c.fill();
     c.fillStyle = shade([60, 70, 90]); c.fillRect(bx + 4, y - 12, 4, 12);
     c.fillStyle = shade([226, 200, 130]); c.beginPath(); c.moveTo(bx - 1, y - 11); c.lineTo(bx + 6, y - 18); c.lineTo(bx + 13, y - 11); c.fill();
+  }
+
+  // ---------- the upper river places ----------
+
+  function drawMonastery(c, x, y, shade, night) {
+    c.fillStyle = shade([238, 240, 244]); // snow cap
+    c.beginPath(); c.moveTo(x - 22, y + 14); c.lineTo(x, y - 2); c.lineTo(x + 24, y + 14); c.fill();
+    c.fillStyle = shade([168, 72, 56]); c.fillRect(x - 8, y - 6, 16, 9);
+    roof(c, x, y - 6, 16, 5, shade([64, 56, 62]));
+    c.fillStyle = shade([168, 72, 56]); c.fillRect(x - 4, y - 15, 8, 6);
+    roof(c, x, y - 15, 9, 4, shade([64, 56, 62]));
+    if (night > 0.4) { c.fillStyle = 'rgba(255,205,120,' + night + ')'; c.fillRect(x - 2, y - 3, 4, 4); }
+  }
+
+  var KITES = [[640, 44, '#e2574c', 0], [470, 30, '#f1c24b', 1.7], [700, 92, '#5aa0d8', 3.1]];
+  function drawKites(c, shade, t) {
+    KITES.forEach(function (k) {
+      var x = k[0] + Math.sin(t * 0.6 + k[3]) * 10, y = k[1] + Math.cos(t * 0.8 + k[3]) * 5;
+      c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 0.8;
+      c.beginPath(); c.moveTo(x, y + 9); c.quadraticCurveTo(x - 20, y + 80, 640, 200); c.stroke();
+      c.save(); c.translate(x, y); c.rotate(Math.sin(t + k[3]) * 0.2);
+      c.fillStyle = shade(hexArr(k[2])); c.beginPath(); c.moveTo(0, -10); c.lineTo(7, 0); c.lineTo(0, 10); c.lineTo(-7, 0); c.fill();
+      c.strokeStyle = shade(hexArr(k[2]), 0.7); c.lineWidth = 1; c.beginPath(); c.moveTo(0, 10);
+      for (var i = 1; i <= 4; i++) c.lineTo(Math.sin(t * 3 + i + k[3]) * 3, 10 + i * 5);
+      c.stroke(); c.restore();
+    });
+  }
+
+  function hexArr(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+
+  function drawCranes(c, shade, t) {
+    c.strokeStyle = shade([250, 250, 246]); c.lineWidth = 1.6; c.lineCap = 'round';
+    for (var i = 0; i < 4; i++) {
+      var x = ((t * 14 + i * 26) % 900) - 90, y = 78 + i * 7 + Math.sin(t * 0.7 + i) * 4;
+      var flap = Math.sin(t * 4 + i) * 4;
+      c.beginPath(); c.moveTo(x - 9, y - flap); c.quadraticCurveTo(x - 4, y - 2, x, y); c.quadraticCurveTo(x + 4, y - 2, x + 9, y - flap); c.stroke();
+    }
+  }
+
+  function drawFishers(c, widen, shade, t) {
+    var y = 292, b = riverAt(y, widen), x = lerp(b[0], b[1], 0.3 + Math.sin(t * 0.08) * 0.12);
+    c.fillStyle = shade([150, 120, 76]); c.fillRect(x - 18, y, 36, 5);
+    c.fillStyle = shade([60, 60, 70]); c.fillRect(x - 2, y - 14, 4, 14);
+    c.fillStyle = shade([210, 180, 110]); c.beginPath(); c.moveTo(x - 7, y - 13); c.lineTo(x, y - 19); c.lineTo(x + 7, y - 13); c.fill();
+    c.strokeStyle = shade([110, 80, 50]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 2, y - 10); c.lineTo(x + 22, y + 12); c.stroke();
+    c.fillStyle = shade([30, 34, 40]);
+    [[-12, -4], [12, -4]].forEach(function (o, i) {
+      var bob = Math.sin(t * 2 + i) * 1;
+      c.beginPath(); c.ellipse(x + o[0], y + o[1] + bob, 3.5, 2.2, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(x + o[0] + 2.5, y + o[1] - 3 + bob, 1.6, 0, Math.PI * 2); c.fill();
+    });
+  }
+
+  function drawBamboo(c, x, y, shade, t) {
+    for (var i = 0; i < 7; i++) {
+      var bx = x + i * 7 - (i % 2) * 3, h = 120 + (i * 37 % 50), sway = Math.sin(t * 0.9 + i) * 3;
+      c.strokeStyle = shade([92, 150, 70], 0.85 + (i % 3) * 0.08); c.lineWidth = 3.2;
+      c.beginPath(); c.moveTo(bx, y); c.quadraticCurveTo(bx, y - h * 0.6, bx + sway, y - h); c.stroke();
+      c.strokeStyle = shade([60, 100, 50]); c.lineWidth = 1;
+      for (var n = 1; n < 5; n++) { var ny = y - h * n / 5; c.beginPath(); c.moveTo(bx - 2, ny); c.lineTo(bx + 2, ny); c.stroke(); }
+      c.fillStyle = shade([110, 170, 80]);
+      for (var l = 0; l < 3; l++) {
+        var ly = y - h + 6 + l * 16, dir = (l + i) % 2 ? 1 : -1;
+        c.beginPath(); c.ellipse(bx + sway + dir * 7, ly, 8, 2, dir * 0.5, 0, Math.PI * 2); c.fill();
+      }
+    }
   }
 
   function drawDragonBoat(c, widen, shade, t) {
