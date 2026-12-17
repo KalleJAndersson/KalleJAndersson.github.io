@@ -21,7 +21,7 @@
     pending: [],         // ops shown locally but not yet committed
     saving: false,
     openGameId: null,
-    filter: { text: '', category: '', status: '', priority: '', mobile: '', sort: 'rank', unrated: false }
+    filter: { text: '', category: '', status: '', priority: '', mobile: '', sort: 'rank', unrated: false, open: false }
   };
 
   // ---- Helpers -------------------------------------------------------------
@@ -239,13 +239,62 @@
     return avg === null ? 'No ratings' : avg.toFixed(1);
   }
 
+  // Comment status: 'todo' = not implemented yet, 'done' = implemented, 'note' = nothing to do.
+  var COMMENT_STATUS = {
+    todo: { icon: '🟠', label: 'Not implemented' },
+    done: { icon: '✅', label: 'Implemented' },
+    note: { icon: '💬', label: 'Just a note' }
+  };
+
+  function commentSummary(cc) {
+    return cc.todo + ' not implemented · ' + cc.done + ' implemented · ' + cc.note + ' notes';
+  }
+
+  // Big, coloured line on each card so open comments stand out in the overview.
+  function commentFlag(cc) {
+    if (cc.todo) {
+      return el('div', { class: 'cflag cflag-todo', title: commentSummary(cc) },
+        ['🟠 ' + cc.todo + ' comment' + (cc.todo === 1 ? '' : 's') + ' not implemented',
+          cc.done ? el('span', { class: 'cflag-done-n', text: ' · ✅ ' + cc.done }) : null]);
+    }
+    if (cc.done) {
+      return el('div', { class: 'cflag cflag-done', title: commentSummary(cc),
+        text: '✅ All comments implemented (' + cc.done + ')' });
+    }
+    return null;
+  }
+
+  function commentStatusSelect(value, onchange) {
+    var sel = el('select', { class: 'cstatus cstatus-' + value, 'aria-label': 'Comment status',
+      onchange: function () { onchange(sel.value); } });
+    Object.keys(COMMENT_STATUS).forEach(function (k) {
+      sel.appendChild(el('option', { value: k, text: COMMENT_STATUS[k].icon + ' ' + COMMENT_STATUS[k].label }));
+    });
+    sel.value = value;
+    return sel;
+  }
+
+  // Comments in time order, with replies (such as "here is what I changed")
+  // right under the comment they answer.
+  function threadComments(list) {
+    var ids = {};
+    list.forEach(function (c) { ids[c.id] = true; });
+    var out = [];
+    list.forEach(function (c) {
+      if (c.replyTo && ids[c.replyTo]) return;
+      out.push(c);
+      list.forEach(function (r) { if (r.replyTo === c.id) out.push(r); });
+    });
+    return out;
+  }
+
   function renderGrid(d) {
     var f = state.filter;
     var games = state.guest
       ? S.query(d, { text: f.text, category: f.category, status: f.status, mobile: f.mobile }, 'title')
       : S.query(d, {
         text: f.text, category: f.category, status: f.status, priority: f.priority, mobile: f.mobile,
-        onlyUnratedBy: f.unrated ? state.user.login : null
+        onlyUnratedBy: f.unrated ? state.user.login : null, openComments: f.open
       }, f.sort);
     var guest = state.guest;
     var canMove = f.sort === 'rank' && !guest;
@@ -264,8 +313,9 @@
         el('button', { type: 'button', title: 'Move down', 'aria-label': 'Move down', text: '▼', disabled: i === games.length - 1,
           onclick: stop(function () { run(S.moveGame(games[i + 1].id, g.id)); }) })
       ]) : null;
+      var cc = S.commentCounts(g);
       grid.appendChild(el('div', {
-        class: 'card game-card', tabindex: '0', role: 'button', 'aria-label': 'Open ' + g.title,
+        class: 'card game-card' + (!guest && cc.todo ? ' has-todo' : ''), tabindex: '0', role: 'button', 'aria-label': 'Open ' + g.title,
         onclick: function () { openGame(g.id); },
         onkeydown: function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); openGame(g.id); } }
       }, [
@@ -283,6 +333,7 @@
           mobileChip(g),
           g.releaseDate ? el('span', { class: 'released', title: 'Release date', text: 'Released ' + day(g.releaseDate) }) : null
         ]),
+        guest ? null : commentFlag(cc),
         g.description ? el('div', { class: 'desc', text: g.description }) : null,
         g.categories.length ? el('div', { class: 'chips' },
           g.categories.map(function (c) { return el('span', { class: 'chip', text: c }); })) : null,
@@ -290,7 +341,7 @@
           el('span', { class: 'avg' }, [el('span', { class: 'star', text: '★ ' }), starsText(avg),
             avg === null ? null : el('span', { class: 'muted', text: ' (' + S.ratingCount(g) + ')' })]),
           el('span', { text: (mine ? 'You: ' + mine.score + '★ · ' : 'Not rated by you · ') +
-            g.comments.length + ' 💬' })
+            g.comments.length + ' 💬', title: commentSummary(cc) })
         ]),
         play ? el('a', {
           class: 'btn primary play', href: play, target: '_blank', rel: 'noopener', text: '▶ Play',
@@ -366,6 +417,11 @@
       el('button', { class: 'btn', type: 'submit', text: 'Move' })
     ]);
 
+    var newStatus = el('select', { 'aria-label': 'Comment type', style: 'width:auto' }, [
+      el('option', { value: 'todo', text: '🟠 Something to do' }),
+      el('option', { value: 'note', text: '💬 Just a note' })
+    ]);
+    var cc = S.commentCounts(g);
     var commentBox = el('textarea', { id: 'comment-text', rows: 3, maxlength: 2000, placeholder: 'Write a comment…' });
     commentBox.value = draftText;
     var commentForm = el('form', {
@@ -374,9 +430,11 @@
         var text = commentBox.value;
         if (!text.trim()) return;
         commentBox.value = '';
-        run(S.addComment(g.id, me, text, nowIso(), newId()));
+        run(S.addComment(g.id, me, text, nowIso(), newId(), { status: newStatus.value }));
       }
-    }, [commentBox, el('div', { class: 'row end' }, [el('button', { class: 'btn primary', type: 'submit', text: 'Post comment' })])]);
+    }, [commentBox, el('div', { class: 'row end' }, [
+      el('label', { class: 'check muted small' }, ['Type', newStatus]),
+      el('button', { class: 'btn primary', type: 'submit', text: 'Post comment' })])]);
 
     body.appendChild(el('div', {}, [
       el('div', { class: 'dlg-head' }, [
@@ -429,15 +487,26 @@
       ]),
 
       el('div', { class: 'section' }, [
-        el('h3', { text: 'Comments (' + g.comments.length + ')' }),
-        g.comments.length ? el('ul', { class: 'comments' }, g.comments.map(function (c) {
-          return el('li', { class: 'comment' }, [
+        el('div', { class: 'row', style: 'justify-content:space-between;flex-wrap:wrap;margin-bottom:8px' }, [
+          el('h3', { text: 'Comments (' + g.comments.length + ')', style: 'margin:0' }),
+          g.comments.length ? el('div', { class: 'chips' }, [
+            el('span', { class: 'ccount ccount-todo' + (cc.todo ? '' : ' zero'), text: '🟠 ' + cc.todo + ' not implemented' }),
+            el('span', { class: 'ccount ccount-done' + (cc.done ? '' : ' zero'), text: '✅ ' + cc.done + ' implemented' })
+          ]) : null
+        ]),
+        g.comments.length ? el('ul', { class: 'comments' }, threadComments(g.comments).map(function (c) {
+          var parent = c.replyTo ? g.comments.filter(function (p) { return p.id === c.replyTo; })[0] : null;
+          return el('li', { class: 'comment st-' + c.status + (parent ? ' reply' : '') }, [
             el('div', { class: 'by' }, [
-              el('span', { text: c.author + ' · ' + when(c.at) }),
-              c.author === me ? armable(el('button', { type: 'button', class: 'linkbtn' }), 'Delete', 'Sure?',
-                function () { run(S.removeComment(g.id, c.id, me)); }) : null
+              el('span', { text: (parent ? '↳ ' : '') + c.author + ' · ' + when(c.at) }),
+              el('span', { class: 'row', style: 'gap:10px' }, [
+                c.author === me ? armable(el('button', { type: 'button', class: 'linkbtn' }), 'Delete', 'Sure?',
+                  function () { run(S.removeComment(g.id, c.id, me)); }) : null,
+                commentStatusSelect(c.status, function (v) { run(S.setCommentStatus(g.id, c.id, v, me, nowIso())); })
+              ])
             ]),
-            el('p', { text: c.text })
+            el('p', { text: c.text }),
+            c.statusBy && c.status !== 'note' ? el('div', { class: 'cmeta', text: COMMENT_STATUS[c.status].label + ' · marked by ' + c.statusBy + (c.statusAt ? ' · ' + when(c.statusAt) : '') }) : null
           ]);
         })) : null,
         commentForm
@@ -718,10 +787,11 @@
       state.filter.mobile = $('f-mobile').value;
       state.filter.sort = $('f-sort').value;
       state.filter.unrated = $('f-unrated').checked;
+      state.filter.open = $('f-open').checked;
       try { localStorage.setItem(LS_FILTER, JSON.stringify(state.filter)); } catch (e) { /* ignore */ }
       if (state.user) renderGrid(view());
     }
-    ['f-text', 'f-category', 'f-status', 'f-priority', 'f-mobile', 'f-sort', 'f-unrated'].forEach(function (id) {
+    ['f-text', 'f-category', 'f-status', 'f-priority', 'f-mobile', 'f-sort', 'f-unrated', 'f-open'].forEach(function (id) {
       $(id).addEventListener(id === 'f-text' ? 'input' : 'change', onFilter);
     });
     try {
@@ -732,6 +802,7 @@
         $('f-sort').value = state.filter.sort || 'rank';
         $('f-mobile').value = state.filter.mobile || '';
         $('f-unrated').checked = !!state.filter.unrated;
+        $('f-open').checked = !!state.filter.open;
       }
     } catch (e) { /* ignore */ }
 
