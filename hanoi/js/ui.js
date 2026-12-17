@@ -19,6 +19,8 @@
   var endingShown = false;
 
   var $ = function (id) { return document.getElementById(id); };
+  // tells the guided start (js/guide.js) what the player just did
+  function emit(type, data) { if (window.HanoiGuide) window.HanoiGuide.event(type, data); }
 
   // ---------- formatting ----------
 
@@ -121,6 +123,7 @@
     var r = R.tap(state);
     A.tock();
     onDiscs(r.discs);
+    emit('move');
   }
 
   function petCat() {
@@ -129,6 +132,7 @@
       var secs = Math.round(state.catUntil - state.time);
       A.catPurr(secs);
       toast('The cat purrs. Everyone works twice as fast for ' + secs + ' s. 🐈', 'warm');
+      emit('cat');
     }
   }
 
@@ -154,6 +158,7 @@
     var next = R.nextCrowdStep(owned);
     var row = document.createElement('button');
     row.className = 'item' + (can ? '' : ' cant');
+    row.dataset.id = h.id;
     row.disabled = !can;
     row.innerHTML =
       '<span class="icon">' + h.icon + '</span>' +
@@ -170,6 +175,7 @@
         if (state.owned[h.id] === got) addLog('The first ' + h.name + ' joins the temple. ' + h.text);
         var crowd = R.CROWD_STEPS.filter(function (c) { return c > state.owned[h.id] - got && c <= state.owned[h.id]; });
         if (crowd.length) toast(h.name + 's work twice as fast together now!', 'gold');
+        emit('buy', { id: h.id });
       }
       renderShop(true);
     };
@@ -182,6 +188,7 @@
     var can = R.canBuild(state, g.id);
     var row = document.createElement('button');
     row.className = 'item' + (built ? ' built' : can ? '' : ' cant');
+    row.dataset.id = g.id;
     row.disabled = built || !can;
     row.innerHTML =
       '<span class="icon">' + g.icon + '</span>' +
@@ -189,7 +196,7 @@
       '<span class="cost">' + (built ? 'Built' : '🍂 ' + g.leaves) + '</span>';
     row.onclick = function () {
       A.init();
-      if (R.build(state, g.id)) { A.build(); addLog('Built the ' + g.name + '. ' + g.text); toast(g.icon + ' ' + g.name + ' built', 'gold'); }
+      if (R.build(state, g.id)) { A.build(); addLog('Built the ' + g.name + '. ' + g.text); toast(g.icon + ' ' + g.name + ' built', 'gold'); emit('build', { id: g.id }); }
       renderShop(true);
     };
     return row;
@@ -308,18 +315,46 @@
     document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === t); });
     ['helpers', 'grounds', 'chronicle'].forEach(function (p) { $('panel-' + p).classList.toggle('hidden', p !== t); });
     renderShop(true);
+    emit('tab', { tab: t });
+  }
+
+  // The whole game as a strip of pictures: what a new player sees first.
+  var STRIP = '<div class="pic-strip" data-qs-keep>' +
+    '<div class="pic-step"><span class="pic">👆</span><b>Move</b></div><i>➜</i>' +
+    '<div class="pic-step"><span class="pic">🪷</span><b>Merit</b></div><i>➜</i>' +
+    '<div class="pic-step"><span class="pic">🧒🧘</span><b>Helpers</b></div><i>➜</i>' +
+    '<div class="pic-step"><span class="pic">🍂</span><b>Leaves</b></div><i>➜</i>' +
+    '<div class="pic-step goal"><span class="pic">🟡</span><b>64 discs</b></div></div>';
+
+  function showWelcome() {
+    modal('🛕 Sixty-Four Golden Discs', STRIP +
+      '<div class="pic-line" data-qs-keep>👆 Just follow the hand.</div>',
+      [{ label: '▶ Start' }]);
   }
 
   function showLegend(first) {
     modal('The legend of the golden discs',
+      STRIP +
+      '<div class="pic-rows" data-qs-keep>' +
+      '<div><span>👆 ➜ 🪷</span>Tap the temple to move discs. Every move earns merit.</div>' +
+      '<div><span>🪷 ➜ 🧒</span>Spend merit on helpers. They move discs for you.</div>' +
+      '<div><span>🟡 ➜ 🍂</span>A disc that moves for the first time drops a golden leaf.</div>' +
+      '<div><span>🍂 ➜ 🍵</span>Spend leaves on the temple grounds.</div>' +
+      '<div><span>🐈 🚶</span>Pet the cat, greet pilgrims: bonuses.</div>' +
+      '</div>' +
+      '<button class="g-replay" data-qs-keep id="btn-replay">👆 Show me again (guided start)</button>' +
       paras(STORY.LEGEND) + '<p class="small">' + STORY.ABOUT + '</p>' +
       '<p class="small">Move discs by hand, hire helpers with the merit each move earns, and spend the golden leaf every new disc drops on the temple grounds. Pet the cat when it wakes up. Pilgrims bring gifts.</p>',
       [{ label: first ? 'Begin' : 'Back to the temple' }].concat(first ? [] : [{ label: 'Start over', cls: 'small', fn: confirmReset }]));
+    $('btn-replay').onclick = function () {
+      $('modal').classList.add('hidden');
+      if (window.HanoiGuide) window.HanoiGuide.restart();
+    };
   }
 
   function confirmReset() {
     modal('Start over?', '<p>This clears your tower, your helpers and every world you have finished.</p>',
-      [{ label: 'Keep my temple', cls: 'big' }, { label: 'Yes, start over', cls: 'small', fn: function () { Store.clear(); state = R.newState(); endingShown = false; renderLog(); save(); renderShop(true); } }]);
+      [{ label: 'Keep my temple', cls: 'big' }, { label: 'Yes, start over', cls: 'small', fn: function () { Store.clear(); state = R.newState(); endingShown = false; renderLog(); save(); renderShop(true); if (window.HanoiGuide) window.HanoiGuide.restart(); } }]);
   }
 
   function init() {
@@ -370,10 +405,13 @@
     });
 
     renderShop(true);
-    if (fresh) showLegend(true);
+    if (fresh) showWelcome();   // js/guide.js starts the hand after it
     if (state.finished) endingShown = true;
     requestAnimationFrame(frame);
   }
 
   init();
+
+  // read by js/guide.js
+  window.__hanoi = { state: function () { return state; }, tab: function () { return tab; }, fresh: function () { return state.moves === 0 && state.kalpa === 0; } };
 })();
