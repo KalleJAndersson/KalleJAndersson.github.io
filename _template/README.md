@@ -1,0 +1,61 @@
+# Game starter template
+
+A ready-made folder for a new phone-first game on this site, with the shared
+parts already wired. It holds a tiny demo game ("tap the glowing tile") so you
+can see every part working; replace the demo with the real game.
+
+The folder starts with `_`, so GitHub Pages does not publish it and the planner
+thumbnails skip it. To try it, serve the site root locally
+(`npx serve .` or `python3 -m http.server`) and open `/_template/`.
+
+## Start a new game
+
+```sh
+cp -r _template mygame          # folder name = game id: lowercase a-z, 0-9, -
+```
+
+The folder name is the game's id. The save (`mygame.v1`), the daily run
+(`daily.mygame`) and the guide (`mygame.guide.v1`) all take their names from
+it, so a copy needs no renaming inside the code.
+
+Then:
+
+1. `index.html`: set the `<title>` (`Name · short tagline`), the title pictures,
+   `lang` and `data-phone`.
+2. `js/rules.js`: write the rules here, with no DOM. `tests/rules.test.js`:
+   test them (`node mygame/tests/rules.test.js`).
+3. `js/game.js`: screens, input, drawing. `css/style.css`: the look.
+4. Add the game to the planner: `data/planner.json` in Peasant-s-Bargain/vp
+   (with `releaseDate`, `mobile`, categories). That is the only planner file
+   to edit; a workflow copies it to the public planner.
+
+## What is wired
+
+| Part | File | Off for a prototype? |
+|---|---|---|
+| Phone helper (`html.phone/.portrait`, turn-your-phone card) | `js/phone.js` (own copy) | keep |
+| Folded start text ("How to play" toggle, glowing ▶) | `../js/quickstart.js` | keep |
+| Daily run, streak with grace day, Share | `../shared/daily.js` | delete script line |
+| Picture guided start (spotlight + hand) | `../shared/guide.js` + `js/guide.js` | delete both script lines |
+| 🏆 Friend leaderboard | `../shared/leaderboard.js` | delete script line |
+| Badges | `BADGES` in `js/rules.js` | leave the list empty |
+
+`game.js` checks for each shared part before using it, so deleting a
+`<!-- POLISH -->` script line in `index.html` turns that part off with no other
+change. A "prototype" keeps only the core game, phone.js and quickstart.js.
+
+## When polishing (turning a prototype into a full game)
+
+- **Leaderboard:** add one line to `READERS` in `shared/leaderboard.js`
+  (keyed by folder name), for example
+  `'mygame': { unit: ['points', 'poäng'], best: function () { var s = J('mygame.v1'); return s ? s.best : 0; }, today: dailyRun('mygame') },`
+  and run `node shared/tests/leaderboard.test.js`. Without it the 🏆 button
+  does not show.
+- **Guide:** rewrite the steps in `js/guide.js`. Each step waits for a real
+  action that `game.js` reports with `emit('...')`.
+- **Daily:** `DailyRun.mount` gives the day's seed; use only `Rules.rng(seed)`
+  for randomness so everyone gets the same run.
+- **Planner extras:** add the game's `gameMechanics` and `monetisation`
+  entries in vp `data/analytics.json`.
+- **Wide fixed-stage game:** set `data-phone="landscape"` and size the stage
+  with `PHONE.wideWidth(w, h)` (see `theseus/` or `lighthouse/`).
