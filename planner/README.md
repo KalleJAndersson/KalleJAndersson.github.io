@@ -7,8 +7,7 @@ Rank, prioritise, rate, categorise and comment on Kalle's games together.
 This folder is only the page. The data (`data/planner.json`) lives in the private
 repo `Peasant-s-Bargain/vp`, and everyone saves with their own fine-grained GitHub
 token limited to that repo, so only people with write access to `vp` can read or
-change it. `data/seed.json` holds the public game list, used for guest mode and
-until the data file exists.
+change it. The public game list for guest mode is generated in vp and served by vp-planner.
 
 The source is kept in `Peasant-s-Bargain/vp` (see `PLANNER.md` there); this is a copy.
 Tests: `node tests/store.test.js`
@@ -23,9 +22,10 @@ listed in `thumbs/skip.txt`.
 
 ## Guests
 
-Visitors without a token see the games from `data/seed.json` in read-only guest
-mode and can play them. Keep `data/seed.json` in sync with `vp/data/planner.json`
-(without ratings and comments) when adding a game.
+Visitors without a token see the games in read-only guest mode and can play them.
+The list comes from https://peasant-s-bargain.github.io/vp-planner/data/seed.json, which
+is generated from `vp/data/planner.json`, so this folder holds no game data: to add a
+game, edit only `data/planner.json` in `Peasant-s-Bargain/vp`.
 
 ## Trends page (members only)
 
