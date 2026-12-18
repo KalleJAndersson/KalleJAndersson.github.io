@@ -124,57 +124,60 @@
   function own(key, path) { return function (day) { var s = J(key), d = s && s[path]; return d && d.scores ? d.scores[day] || 0 : 0; }; }
   function stars(key, field) { return function () { var s = J(key); return s ? sum(s[field || 'stars']) : 0; }; }
 
-  // Race boards (idle games): the score is how fast a run reaches a milestone.
-  // The board keeps the highest score, so a time is stored as RACE_BASE - seconds
-  // (faster = higher) and shown as minutes:seconds. Only time with the game open
-  // and on screen counts. A run that starts above the goal (an old save) gets no
-  // time until the next new run; a value that drops means a new run started.
+  // Race boards (incremental games): the score is the total play time it took to
+  // finish the game; the shortest time wins. The board keeps the highest score, so
+  // a time is stored as RACE_BASE - seconds and shown as hh:mm:ss. Only time with
+  // the game open and on screen counts. A run is timed only if it was seen from
+  // its start (progress at most `fresh`); a save already under way when this
+  // came in gets a time on its next new run. Progress that drops = a new run.
   var RACE_BASE = 1e7;
   function raceSeconds(score) { return score > 0 ? RACE_BASE - score : 0; }
   function clock(sec) {
     sec = Math.max(0, Math.round(sec));
     var h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
-    return (h ? h + ':' + two(m) : m) + ':' + two(s);
+    return two(h) + ':' + two(m) + ':' + two(s); // hh:mm:ss
   }
-  // Advances the race for one game. st: { t, last, at, ok, best } (saved). Returns st.
-  function raceStep(st, value, goal, nowMs, visible) {
+  // Advances the race for one game. st: { t, last, at, ok, done, best } (saved). Returns st.
+  function raceStep(st, progress, done, fresh, nowMs, visible) {
     st = st && typeof st === 'object' ? st : {};
-    value = Number(value) || 0;
-    if (st.ok == null || value < (st.last || 0)) { st.ok = value < goal; st.t = 0; st.done = false; }
+    progress = Number(progress) || 0;
+    if (st.ok == null || progress < (st.last || 0)) { st.ok = progress <= fresh && !done; st.t = 0; st.done = false; }
     var dt = st.at != null ? Math.min(10, Math.max(0, (nowMs - st.at) / 1000)) : 0;
     if (visible && st.ok && !st.done) st.t = (st.t || 0) + dt;
-    if (st.ok && !st.done && value >= goal) {
+    if (st.ok && !st.done && done) {
       st.done = true;
       st.best = st.best ? Math.min(st.best, st.t) : st.t;
     }
-    st.last = value; st.at = nowMs;
+    st.last = progress; st.at = nowMs;
     return st;
   }
-  function race(game, goal, value, unit) {
+  // o: { key: save key, progress(save), done(save), fresh }
+  function race(game, o, unit) {
     return {
-      race: true, goal: goal, unit: unit,
+      race: true, unit: unit,
       best: function () {
-        var key = 'lb.race.' + game, st = J(key), v = 0;
-        try { v = value(); } catch (e) { v = 0; }
+        var key = 'lb.finish.' + game, st = J(key), save = J(o.key), p = 0, d = false;
+        try { p = save ? o.progress(save) : 0; d = !!(save && o.done(save)); } catch (e) { p = 0; d = false; }
         var visible = typeof document === 'undefined' || !document.hidden;
-        st = raceStep(st, v, goal, Date.now(), visible);
+        st = raceStep(st, p, d, o.fresh, Date.now(), visible);
         try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) { /* private mode */ }
         return st.best ? Math.max(1, RACE_BASE - Math.max(1, Math.round(st.best))) : 0;
       },
       fmtBest: function (score) { return '⏱ ' + clock(raceSeconds(score)); }
     };
   }
+  var FINISH = ['total play time to finish', 'total speltid till mål'];
 
   // unit: [english, swedish]. best(): the score now (the board keeps the highest seen).
   var READERS = {
     'theseus':         { unit: ['voyages', 'resor'] },
     'antbridge':       { unit: ['stars', 'stjärnor'], best: stars('antbridge.v1') },
-    'rice-chessboard': race('rice-chessboard', 16, function () { var s = J('peasantsBargain.save.v1'); return s ? s.claimed : 0; }, ['fastest to 16 squares', 'snabbast till 16 rutor']),
+    'rice-chessboard':  race('rice-chessboard', { key: 'peasantsBargain.save.v1', fresh: 1, progress: function (s) { return s.claimed; }, done: function (s) { return s.finished || s.claimed >= 64; } }, FINISH),
     'body-sim':        { unit: ['BioScore', 'BioScore'], best: function () { var s = J('biostack.save.v1'); return s && s.day > 0 ? s.bioScore : 0; } },
     'cottoncandy':     { unit: ['points', 'poäng'], best: function () { return N('cc.best'); }, today: dailyRun('cottoncandy') },
     'mazerunner':      { unit: ['points', 'poäng'], best: function () { var s = J('mj.save'); return s ? s.best : 0; } },
     'find-dermot':     { unit: ['points', 'poäng'], best: function () { return N('findDermot.best'); } },
-    'sheepfarmer':     race('sheepfarmer', 5e4, function () { var s = J('fleeceToFortune.save.v1'); return s ? s.earned : 0; }, ['fastest to Master weaver ($50k)', 'snabbast till Mästervävare ($50k)']),
+    'sheepfarmer':      race('sheepfarmer', { key: 'fleeceToFortune.save.v1', fresh: 100, progress: function (s) { return s.earned; }, done: function (s) { return s.earned >= 1e11; } }, FINISH),
     'fossiljakt':      { unit: ['stars', 'stjärnor'], best: function () { var s = J('fossiljakt.save.v1'); return s ? sum(s.col, function (e) { return e.best; }) : 0; } },
     'memoryheist':     { unit: ['points', 'poäng'], best: function () { var s = J('mh.progress'); return s ? sum(s.best, function (e) { return e && e.score; }) : 0; }, today: dailyRun('memoryheist') },
     'newsdetective':   { unit: ['points', 'poäng'], best: function () { var s = J('headline-detective-v1'); return s ? sum(s.best, function (e) { return e && e.points; }) : 0; } },
@@ -184,18 +187,18 @@
     'passwordvault':   { unit: ['stars', 'stjärnor'], best: stars('passwordvault-save-v1') },
     'rewilding':       { unit: ['BP earned', 'BP intjänat'], best: function () { var s = J('rewild-save-v1'); return s ? s.earned : 0; } },
     'sandcastle':      { unit: ['days', 'dagar'], best: function () { var s = J('beforeTheTide.v1'); return s ? s.bestDay : 0; } },
-    'alchemist':       { unit: ['recipes', 'recept'], best: function () { var s = J('alembicWorks.save.v1'); return s ? count(s.known) : 0; } },
-    'alembictwo':      { unit: ['recipes', 'recept'], best: function () { var s = J('alembicWorks2.save.v1'); return s ? count(s.known) : 0; } },
-    'hanoi':           { unit: ['moves', 'drag'], best: function () { var s = J('goldenDiscs.save.v1'); return s ? s.moves : 0; } },
-    'sandreckoner':    race('sandreckoner', 1e9, function () { var s = J('sandReckoner.save.v1'); return s ? s.counted : 0; }, ['fastest to a finger-breadth (1B grains)', 'snabbast till en fingerbredd (1 md korn)']),
+    'alchemist':        race('alchemist', { key: 'alembicWorks.save.v1', fresh: 0, progress: function (s) { return count(s.known) - 4; }, done: function (s) { return s.won; } }, FINISH),
+    'alembictwo':       race('alembictwo', { key: 'alembicWorks2.save.v1', fresh: 0, progress: function (s) { return count(s.known) - 4; }, done: function (s) { return s.won; } }, FINISH),
+    'hanoi':            race('hanoi', { key: 'goldenDiscs.save.v1', fresh: 100, progress: function (s) { return s.moves; }, done: function (s) { return s.finished; } }, FINISH),
+    'sandreckoner':     race('sandreckoner', { key: 'sandReckoner.save.v1', fresh: 1000, progress: function (s) { return s.counted; }, done: function (s) { return s.finished; } }, FINISH),
     'queensgarden':    { unit: ['stars', 'stjärnor'], best: stars('queensGarden.save.v1', 'solved') },
     'loshu':           { unit: ['stars', 'stjärnor'], best: stars('riverTurtle.save.v1') },
     'bridges':         { unit: ['stars', 'stjärnor'], best: stars('lamplighter.save.v1') },
     'labyrinth':       { unit: ['stars', 'stjärnor'], best: function () { var s = J('daedalus.save.v1'); return s ? sum(s.best, function (e) { return e && e.stars; }) : 0; } },
     'ferrytales':      { unit: ['stars', 'stjärnor'], best: stars('ferryTales.save.v1') },
-    'windtrade':       race('windtrade', 1000, function () { var s = J('windTrade.save.v1'); return s ? s.bestWorth : 0; }, ['fastest to 1,000 guilders', 'snabbast till 1 000 gulden']),
-    'circus':          race('circus', 1, function () { var s = J('bread-circuses-v1'); return s ? s.title : 0; }, ['fastest to Equestrian', 'snabbast till riddare']),
-    'snailderby':      race('snailderby', 1e6, function () { var s = J('snailDerby.save.v1'); return s ? s.earned : 0; }, ['fastest to a million seeds', 'snabbast till en miljon frön']),
+    'windtrade':        race('windtrade', { key: 'windTrade.save.v1', fresh: 100, progress: function (s) { return s.lifetimeEarned; }, done: function (s) { return s.won; } }, FINISH),
+    'circus':           race('circus', { key: 'bread-circuses-v1', fresh: 1000, progress: function (s) { return s.earned; }, done: function (s) { return s.title >= 4; } }, FINISH),
+    'snailderby':       race('snailderby', { key: 'snailDerby.save.v1', fresh: 100, progress: function (s) { return s.earned; }, done: function (s) { return s.won; } }, FINISH),
     'scoops':          { unit: ['points', 'poäng'], best: function () { return N('scoops.best'); }, today: dailyRun('scoops') },
     'poppost':         { unit: ['points in a day', 'poäng på en dag'], best: function () { var s = J('pp.run'); return s ? s.best : 0; }, today: dailyRun('poppost') },
     'flapjacks':       { unit: ['points', 'poäng'], best: function () { var s = J('fj.best'); return s ? s.score : 0; }, today: dailyRun('flapjacks') },
@@ -251,9 +254,9 @@
   }
   // A race game's old friend board held points, not times: start it again.
   function load(game) {
-    try { var s = JSON.parse(localStorage.getItem('lb.' + game)); if (s && s.entries && (!R.race || s.race)) return s; } catch (e) { /* fresh */ }
+    try { var s = JSON.parse(localStorage.getItem('lb.' + game)); if (s && s.entries && (!R.race || s.race === 2)) return s; } catch (e) { /* fresh */ }
     var f = fresh();
-    if (R.race) f.race = true;
+    if (R.race) f.race = 2; // 2 = finish times (1 held milestone times)
     return f;
   }
   function store(game, st) { try { localStorage.setItem('lb.' + game, JSON.stringify(st)); } catch (e) { /* private mode */ } }
@@ -375,7 +378,9 @@
   var world = { data: null, at: 0, day: '', busy: false, failUntil: 0, sentAt: 0 };
   var SEND_EVERY = 60e3; // ms between world-board sends from one page
   function hasWorld() { return !!root.Mailbox; }
-  function getSent() { try { return JSON.parse(localStorage.getItem('lb.sent.' + GAME)) || {}; } catch (e) { return {}; } }
+  // Race games keep their own record: the old one held milestone times.
+  function sentKey() { return 'lb.sent.' + GAME + (R.race ? '.finish' : ''); }
+  function getSent() { try { return JSON.parse(localStorage.getItem(sentKey())) || {}; } catch (e) { return {}; } }
 
   // Sends the player's score when it beats what the world board already has from them.
   function sendWorld(name, best, today, day) {
@@ -394,14 +399,14 @@
     world.sentAt = Date.now();
     world.busy = true;
     M.score(GAME, name, best, today, day).then(function (b) {
-      try { localStorage.setItem('lb.sent.' + GAME, JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
+      try { localStorage.setItem(sentKey(), JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
       world.data = b; world.at = Date.now(); world.day = day;
       if (ov && scope === 'world') open();
     }, function (err) {
       // Wait a minute before trying again (two if the mailbox said slow down).
       world.failUntil = Date.now() + (err && err.status === 429 ? 120e3 : 60e3);
       if (err && err.status === 400) {
-        try { localStorage.setItem('lb.sent.' + GAME, JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
+        try { localStorage.setItem(sentKey(), JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
       }
     }).then(function () { world.busy = false; });
   }
