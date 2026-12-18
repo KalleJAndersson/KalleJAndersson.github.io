@@ -303,7 +303,7 @@
     var best = list[0].points || 1;
     root.appendChild(el('div', { class: 'hall-head' }, [
       el('h2', { text: '🏆 Hall of Fame' }),
-      el('p', { class: 'hall-rule', text: 'Every game in the planner counts. Win a game and you get as many points as there are players on its world board; last place gets 1 point.' })
+      el('p', { class: 'hall-rule', text: 'Every game in the planner counts.' })
     ]));
     root.appendChild(el('div', { class: 'hall-body' }, [
       el('div', { class: 'podium' }, podium),
