@@ -33,6 +33,12 @@
     muscle: { x: 0.64, y: 0.47, label: 'Muscle' },
     fat: { x: 0.58, y: 0.80, label: 'Fat store' }
   };
+  // Narrow, tall canvases (phones): flow uses the full width, body figure bottom right.
+  var NODES_TALL = {
+    plate: { x: 0.15, y: 0.34 }, gut: { x: 0.15, y: 0.56 }, blood: { x: 0.50, y: 0.44 },
+    endo: { x: 0.50, y: 0.09 }, brain: { x: 0.15, y: 0.11 }, immune: { x: 0.15, y: 0.75 },
+    liver: { x: 0.85, y: 0.11 }, muscle: { x: 0.85, y: 0.38 }, fat: { x: 0.48, y: 0.72 }
+  };
   var EDGES = {
     intake: ['plate', 'gut'], absorb: ['gut', 'blood'], toLiver: ['blood', 'liver'],
     toMuscle: ['blood', 'muscle'], toFat: ['blood', 'fat'], fromFat: ['fat', 'blood'],
@@ -47,6 +53,10 @@
   }
 
   FlowView.prototype.pos = function (id, w) {
+    if (this.tall) {
+      var t = NODES_TALL[id];
+      return { x: 12 + t.x * (w - 24), y: t.y * this.h };
+    }
     var n = NODES[id];
     var fw = w * 0.74;
     return { x: n.x * fw + 20, y: n.y * this.h };
@@ -112,6 +122,7 @@
   FlowView.prototype.draw = function (s, dt, speedMul) {
     var f = fitCanvas(this.canvas), ctx = f.ctx, w = f.w, h = f.h;
     this.h = h;
+    this.tall = w < 560 && h > w;
     this.time += dt;
     ctx.clearRect(0, 0, w, h);
 
@@ -152,7 +163,8 @@
     this.particles = alive;
 
     this.drawNodes(ctx, s, w, h);
-    drawSilhouette(ctx, s, w * 0.78, 0, w * 0.22, h, this.time);
+    if (this.tall) drawSilhouette(ctx, s, w * 0.66, h * 0.56, w * 0.34, h * 0.38, this.time);
+    else drawSilhouette(ctx, s, w * 0.78, 0, w * 0.22, h, this.time);
   };
 
   function ring(ctx, x, y, r, frac, color, width) {
@@ -202,8 +214,13 @@
     }
     // legend
     var lx = 12, ly = h - 12;
-    [['Protein', COLORS.protein], ['Carbs', COLORS.carbs], ['Fat', COLORS.fat], ['Micros', COLORS.micro],
-      ['T signal', COLORS.testo], ['Cortisol', COLORS.cortisol]].forEach(function (it) {
+    var items = [['Protein', COLORS.protein], ['Carbs', COLORS.carbs], ['Fat', COLORS.fat], ['Micros', COLORS.micro],
+      ['T signal', COLORS.testo], ['Cortisol', COLORS.cortisol]];
+    ctx.font = '11px system-ui, sans-serif';
+    var full = items.reduce(function (a, it) { return a + ctx.measureText(it[0]).width + 26; }, 0);
+    if (full > w - 12) ly = h - 30; // two rows on narrow canvases
+    items.forEach(function (it, i) {
+      if (full > w - 12 && i === 3) { lx = 12; ly = h - 12; }
       ctx.fillStyle = it[1]; ctx.beginPath(); ctx.arc(lx + 4, ly - 4, 4, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = COLORS.muted; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left';
       ctx.fillText(it[0], lx + 11, ly);

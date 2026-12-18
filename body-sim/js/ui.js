@@ -134,6 +134,19 @@
       else if (e.key === 'n' || e.key === 'N') { setSpeed(0); advanceDay(); }
     });
     root.addEventListener('resize', drawChart);
+
+    // Phone tab bar: show one section at a time on narrow screens.
+    Array.prototype.forEach.call(doc.querySelectorAll('.ptab'), function (b) {
+      b.addEventListener('click', function () { showPane(b.dataset.pane); });
+    });
+  }
+
+  var narrow = root.matchMedia('(max-width: 1100px)');
+  function showPane(p) {
+    doc.body.setAttribute('data-pane', p);
+    doc.querySelectorAll('.ptab').forEach(function (b) { b.classList.toggle('active', b.dataset.pane === p); });
+    if (narrow.matches) root.scrollTo(0, 0);
+    if (p === 'body') drawChart();
   }
 
   function setSpeed(v) {
@@ -228,6 +241,9 @@
       sh += bar(n.name, v, 160, col, lab ? Math.round(v) : st, false);
     });
     $('storeBars').innerHTML = sh;
+
+    var canBuy = S.MODULES.filter(function (m) { return !s.modules[m.id] && s.credits >= m.cost; }).length;
+    $('modsBadge').textContent = canBuy ? canBuy : '';
 
     var ml = $('moduleList'); ml.innerHTML = '';
     S.MODULES.forEach(function (m) {
