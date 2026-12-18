@@ -173,6 +173,7 @@
     'livingbridge':    { unit: ['stars', 'stjärnor'], best: stars('livingbridge.v1'), today: dailyRun('livingbridge') }
     'halfway':         { unit: ['stars', 'stjärnor'], best: stars('halfway.v1'), today: dailyRun('halfway') }
     'oneplank':        { unit: ['stars', 'stjärnor'], best: stars('oneplank.v1'), today: own('oneplank.v1', 'daily') }
+    'gravityswap':     { unit: ['stars', 'stjärnor'], best: stars('gravitySwap.save.v1'), today: dailyRun('gravityswap') }
   };
 
   var api = {
