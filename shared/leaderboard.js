@@ -156,7 +156,7 @@
     return {
       race: true, unit: unit,
       best: function () {
-        var key = 'lb.race.' + game, st = J(key), save = J(o.key), p = 0, d = false;
+        var key = 'lb.finish.' + game, st = J(key), save = J(o.key), p = 0, d = false;
         try { p = save ? o.progress(save) : 0; d = !!(save && o.done(save)); } catch (e) { p = 0; d = false; }
         var visible = typeof document === 'undefined' || !document.hidden;
         st = raceStep(st, p, d, o.fresh, Date.now(), visible);
@@ -254,9 +254,9 @@
   }
   // A race game's old friend board held points, not times: start it again.
   function load(game) {
-    try { var s = JSON.parse(localStorage.getItem('lb.' + game)); if (s && s.entries && (!R.race || s.race)) return s; } catch (e) { /* fresh */ }
+    try { var s = JSON.parse(localStorage.getItem('lb.' + game)); if (s && s.entries && (!R.race || s.race === 2)) return s; } catch (e) { /* fresh */ }
     var f = fresh();
-    if (R.race) f.race = true;
+    if (R.race) f.race = 2; // 2 = finish times (1 held milestone times)
     return f;
   }
   function store(game, st) { try { localStorage.setItem('lb.' + game, JSON.stringify(st)); } catch (e) { /* private mode */ } }
@@ -378,7 +378,9 @@
   var world = { data: null, at: 0, day: '', busy: false, failUntil: 0, sentAt: 0 };
   var SEND_EVERY = 60e3; // ms between world-board sends from one page
   function hasWorld() { return !!root.Mailbox; }
-  function getSent() { try { return JSON.parse(localStorage.getItem('lb.sent.' + GAME)) || {}; } catch (e) { return {}; } }
+  // Race games keep their own record: the old one held milestone times.
+  function sentKey() { return 'lb.sent.' + GAME + (R.race ? '.finish' : ''); }
+  function getSent() { try { return JSON.parse(localStorage.getItem(sentKey())) || {}; } catch (e) { return {}; } }
 
   // Sends the player's score when it beats what the world board already has from them.
   function sendWorld(name, best, today, day) {
@@ -397,14 +399,14 @@
     world.sentAt = Date.now();
     world.busy = true;
     M.score(GAME, name, best, today, day).then(function (b) {
-      try { localStorage.setItem('lb.sent.' + GAME, JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
+      try { localStorage.setItem(sentKey(), JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
       world.data = b; world.at = Date.now(); world.day = day;
       if (ov && scope === 'world') open();
     }, function (err) {
       // Wait a minute before trying again (two if the mailbox said slow down).
       world.failUntil = Date.now() + (err && err.status === 429 ? 120e3 : 60e3);
       if (err && err.status === 400) {
-        try { localStorage.setItem('lb.sent.' + GAME, JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
+        try { localStorage.setItem(sentKey(), JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
       }
     }).then(function () { world.busy = false; });
   }
