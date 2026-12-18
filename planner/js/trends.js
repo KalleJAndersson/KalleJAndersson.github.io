@@ -1,12 +1,12 @@
-// Trends page for signed-in members. The analytics (data/analytics.json) and the
-// game list live in the private repository, so they are only fetched with the
+// Trends page for signed-in members. The analytics (data/analytics.json), the
+// play counts from the games (data/plays.json) and the game list live in the private repository, so they are only fetched with the
 // member's own token; guests get a sign-in prompt and no content.
 (function () {
   'use strict';
 
   var GH = window.PlannerGitHub;
   var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
-  var TABS = ['overview', 'market', 'personas', 'fit', 'mechanics', 'money'];
+  var TABS = ['overview', 'plays', 'market', 'personas', 'fit', 'mechanics', 'money'];
 
   function $(id) { return document.getElementById(id); }
 
@@ -387,6 +387,77 @@
     });
   }
 
+  // ---- Plays: counts sent by the games through the guest mailbox -----------
+  // data/plays.json: { games: { <id>: { total: [played, finished, new players], days: { <YYYY-MM-DD>: [p, f, n] } } } }
+
+  function isoDay(ms) { return new Date(ms).toISOString().slice(0, 10); }
+
+  // Sums each game's counts over the last `days` days (UTC), today included.
+  function playTotals(plays, days, nowMs) {
+    var from = isoDay(nowMs - (days - 1) * 864e5), out = {};
+    Object.keys((plays && plays.games) || {}).forEach(function (id) {
+      var t = [0, 0, 0], d = plays.games[id].days || {};
+      Object.keys(d).forEach(function (k) { if (k >= from) for (var i = 0; i < 3; i++) t[i] += d[k][i] || 0; });
+      out[id] = t;
+    });
+    return out;
+  }
+
+  function renderPlays(plays, games) {
+    var now = Date.now();
+    var root = $('plays-body');
+    if (!plays || !plays.games || !Object.keys(plays.games).length) {
+      root.appendChild(el('p', { class: 'card muted', text: 'No plays counted yet. The games send a ping when someone starts playing and when a round ends; counts show here a few seconds later.' }));
+      return;
+    }
+    var week = playTotals(plays, 7, now), month = playTotals(plays, 30, now);
+    var sum = function (o, i) { return Object.keys(o).reduce(function (s, k) { return s + o[k][i]; }, 0); };
+    var tiles = $('plays-tiles');
+    [[sum(week, 0), 'Plays, last 7 days'], [sum(month, 0), 'Plays, last 30 days'],
+      [sum(month, 1), 'Rounds finished, 30 days'], [sum(month, 2), 'New players, 30 days']].forEach(function (t) {
+      tiles.appendChild(el('div', { class: 'card tile' }, [
+        el('div', { class: 'value', text: t[0].toLocaleString('en-US') }),
+        el('div', { class: 'label', text: t[1] })
+      ]));
+    });
+
+    var points = [];
+    for (var i = 13; i >= 0; i--) {
+      var day = isoDay(now - i * 864e5), n = 0;
+      Object.keys(plays.games).forEach(function (id) { var r = (plays.games[id].days || {})[day]; n += r ? r[0] : 0; });
+      points.push([day.slice(5), n]);
+    }
+    root.appendChild(chartCard({ title: 'Plays per day, all games (last 14 days)', points: points, takeaway: 'Days are in UTC. A visitor counts once per game every 10 minutes.' }));
+
+    var byId = {};
+    games.forEach(function (g) { byId[g.id] = g; });
+    var ids = Object.keys(plays.games).filter(function (id) { return byId[id]; }).sort(function (a, b) {
+      return month[b][0] - month[a][0] || plays.games[b].total[0] - plays.games[a].total[0] || byId[a].title.localeCompare(byId[b].title);
+    });
+    var pct = function (f, p) { return p ? Math.round(Math.min(1, f / p) * 100) + '%' : '–'; };
+    var table = el('table', { class: 'fit plays' }, [
+      el('thead', null, [el('tr', null, ['Game', '7 days', '30 days', 'All time', 'Finished', 'New players'].map(function (h, i) {
+        return el('th', { text: h, title: i === 4 ? 'Rounds finished per play (all time)' : i === 5 ? 'First play on a device (all time)' : null });
+      }))]),
+      el('tbody', null, ids.map(function (id) {
+        var t = plays.games[id].total || [0, 0, 0];
+        return el('tr', null, [
+          el('td', null, [gameChip(byId[id], false)]),
+          el('td', { text: String(week[id][0]) }),
+          el('td', { text: String(month[id][0]) }),
+          el('td', { text: String(t[0]) }),
+          el('td', { text: pct(t[1], t[0]) }),
+          el('td', { text: String(t[2]) })
+        ]);
+      }))
+    ]);
+    root.appendChild(el('h3', { class: 'sub', text: 'Per game' }));
+    root.appendChild(el('div', { class: 'table-wrap' }, [table]));
+    var none = games.filter(function (g) { return !plays.games[g.id]; });
+    if (none.length) root.appendChild(el('p', { class: 'muted small', text: 'No plays yet: ' + none.map(function (g) { return g.title; }).join(', ') + '.' }));
+    if (plays.updated) root.appendChild(el('p', { class: 'muted small', text: 'Last play counted ' + plays.updated.replace('T', ' ').slice(0, 16) + ' UTC.' }));
+  }
+
   // ---- Start ----------------------------------------------------------------
 
   function start() {
@@ -400,7 +471,10 @@
     var opts = { token: token, owner: cfg.owner, repo: cfg.repo, branch: cfg.branch };
     var planner = new GH.GitHubFile(Object.assign({ path: cfg.path }, opts));
     var analytics = new GH.GitHubFile(Object.assign({ path: dir + 'analytics.json' }, opts));
-    Promise.all([analytics.load(), planner.load()]).then(function (res) {
+    // Play counts are optional: the page still works before the first game has sent any.
+    var plays = new GH.GitHubFile(Object.assign({ path: dir + 'plays.json' }, opts));
+    var playsLoad = plays.load().catch(function () { return { data: null }; });
+    Promise.all([analytics.load(), planner.load(), playsLoad]).then(function (res) {
       var a = res[0].data;
       if (!a) { gate('No trends yet', 'There is no analytics.json next to the planner data in ' + cfg.owner + '/' + cfg.repo + '.', false); return; }
       var games = ((res[1].data && res[1].data.games) || []).filter(function (g) { return g && g.id && g.title; });
@@ -410,6 +484,7 @@
       renderFit(a, games);
       renderMechanics(a, games);
       renderMoney(a, games);
+      renderPlays(res[2].data, games);
       $('gate').hidden = true;
       $('content').hidden = false;
       window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });

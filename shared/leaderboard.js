@@ -1,6 +1,11 @@
-/* Friend leaderboard, shared by every phone game on the site.
+/* Leaderboard, shared by every phone game on the site.
  *
- * There is no server. Each game's own save already holds a best score; this
+ * 🌍 Everyone (world board, since 18 Dec 2026): when the player has a name and
+ * beats their best, the score goes to the planner's guest mailbox through
+ * shared/mailbox.js, and the board shows the top 50 of everyone who plays.
+ * Without mailbox.js on the page, or offline, only the friends board shows.
+ *
+ * 👥 Friends: no server. Each game's own save already holds a best score; this
  * file reads it (the READERS table below), keeps the player's best, and shows a
  * small 🏆 button that opens the board. "Share" makes a link that carries
  * every score this phone knows for the game; opening the link (or pasting it)
@@ -11,7 +16,8 @@
  * Games with a daily run also get a "Today" tab.
  *
  * The rules part has no DOM so Node can test it.
- * Save: localStorage "lb.<game>" (entries) and "lb.name" (the player's name, shared by all games). */
+ * Save: localStorage "lb.<game>" (entries), "lb.name" (the player's name, shared by all games)
+ * and "lb.sent.<game>" (the last score sent to the world board). */
 (function (root) {
   'use strict';
 
@@ -190,6 +196,7 @@
   var GAME = (/\/([^\/]+)\/(index\.html)?$/.exec(root.location.pathname) || [])[1] || '';
   var R = READERS[GAME] || {};
   var pending = {}; // scores sent with submit() before the name is set
+  var seen = null;  // scores at the last poll, to spot the end of a round
 
   function sv() { return /^sv/i.test(doc.documentElement.lang || ''); }
   function T(en, svText) { return sv() ? svText : en; }
@@ -222,6 +229,10 @@
     var beat = record(st, name, best, today, day);
     store(GAME, st);
     refreshDot(false);
+    // A score that went up means a round just ended: count it, and tell the world board.
+    if (seen && (best > seen.best || (today > seen.today && day === seen.day)) && root.Mailbox) root.Mailbox.finished();
+    seen = { best: best, today: today, day: day };
+    sendWorld(name, best, today, day);
     if (beat) toast(T('🏆 New best! Tap 🏆 to share it.', '🏆 Nytt rekord! Tryck på 🏆 och dela.'));
   }
 
@@ -230,6 +241,7 @@
     if (game !== GAME) return;
     score = num(score);
     pending.best = Math.max(pending.best || 0, score);
+    if (root.Mailbox) root.Mailbox.finished(); // play count
     if (isToday) { pending.day = dayKey(); pending.today = Math.max(pending.today || 0, score); }
     poll();
   }
@@ -250,6 +262,7 @@
     '.lb-tabs{display:flex;gap:6px;margin:6px 0 8px}' +
     '.lb-tabs button{flex:1;border:2px solid #e4d5bd;background:#fff;border-radius:999px;padding:6px;font:600 14px system-ui,sans-serif;cursor:pointer;color:#2b2622}' +
     '.lb-tabs button.on{background:#ffcf4a;border-color:#e0a81a}' +
+    '.lb-tabs.lb-mode button{padding:4px;font-size:13px}' +
     '.lb-list{list-style:none;margin:0;padding:0}' +
     '.lb-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;margin-bottom:4px;background:#f5efe4}' +
     '.lb-list li.me{background:#ffe9a8;font-weight:700}' +
@@ -266,7 +279,7 @@
     '.lb-note{font-size:12px;opacity:.65;margin:10px 0 0;text-align:center}' +
     '.lb-toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:9200;background:#2b2622;color:#fff;border-radius:999px;padding:8px 14px;font:600 14px system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.35);pointer-events:none;transition:opacity .5s;white-space:nowrap}';
 
-  var btn = null, ov = null, mode = 'best';
+  var btn = null, ov = null, mode = 'best', scope = 'world';
   function refreshDot(on) { if (btn) btn.classList.toggle('dot', !!on); }
   function toast(text) {
     var t = el('div', 'lb-toast', text);
@@ -308,6 +321,68 @@
     return others.length;
   }
 
+  // ---------- world board (through shared/mailbox.js) ----------
+  var world = { data: null, at: 0, day: '', busy: false, failUntil: 0 };
+  function hasWorld() { return !!root.Mailbox; }
+  function getSent() { try { return JSON.parse(localStorage.getItem('lb.sent.' + GAME)) || {}; } catch (e) { return {}; } }
+
+  // Sends the player's score when it beats what the world board already has from them.
+  function sendWorld(name, best, today, day) {
+    var M = root.Mailbox;
+    if (!M || !M.live() || world.busy || Date.now() < world.failUntil) return;
+    var sent = getSent();
+    var better = best > (sent.best || 0) || (today > 0 && (sent.day !== day || today > (sent.today || 0)));
+    if (!better && sent.name === name) return;
+    if (!best && !today) return;
+    world.busy = true;
+    M.score(GAME, name, best, today, day).then(function (b) {
+      try { localStorage.setItem('lb.sent.' + GAME, JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
+      world.data = b; world.at = Date.now(); world.day = day;
+      if (ov && scope === 'world') open();
+    }, function (err) {
+      // Wait a minute before trying again (20 seconds if the mailbox said slow down).
+      world.failUntil = Date.now() + (err && err.status === 429 ? 20e3 : 60e3);
+      if (err && err.status === 400) {
+        try { localStorage.setItem('lb.sent.' + GAME, JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
+      }
+    }).then(function () { world.busy = false; });
+  }
+
+  // Fills `box` with the world board (cached for 20 seconds).
+  function showWorld(box, day, name) {
+    var draw = function (b) {
+      box.innerHTML = '';
+      var list = mode === 'today' ? (b.today && b.today.day === day ? b.today.list : []) : b.best;
+      var you = (b.you || {})[mode === 'today' ? 'today' : 'best'] || 0;
+      box.appendChild(listEl(list || [], function (e, i) { return you ? i === you - 1 : !!name && e.name.toLowerCase() === name.toLowerCase(); }));
+      if (!list || !list.length) box.appendChild(el('p', 'lb-empty', mode === 'today'
+        ? T('Nobody has a score today yet. Be the first!', 'Ingen har poäng idag än. Bli först!')
+        : T('No scores yet. Be the first on the board!', 'Inga poäng än. Bli först på listan!')));
+    };
+    if (world.data && world.day === day && Date.now() - world.at < 20e3) { draw(world.data); return; }
+    box.appendChild(el('p', 'lb-empty', T('Loading…', 'Laddar…')));
+    root.Mailbox.board(GAME, day).then(function (b) {
+      world.data = b; world.at = Date.now(); world.day = day;
+      if (box.isConnected) draw(b);
+    }, function () {
+      box.innerHTML = '';
+      box.appendChild(el('p', 'lb-empty', T('Could not reach the world board. Check your connection, or see 👥 Friends.',
+        'Kunde inte nå världslistan. Kolla uppkopplingen, eller titta på 👥 Vänner.')));
+    });
+  }
+
+  function listEl(list, isMe) {
+    var ol = el('ol', 'lb-list');
+    list.slice(0, 50).forEach(function (e, i) {
+      var li = el('li', isMe(e, i) ? 'me' : '');
+      li.appendChild(el('span', 'lb-r', i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1)));
+      li.appendChild(el('span', 'lb-n', e.name));
+      li.appendChild(el('span', 'lb-s', fmt(e.score)));
+      ol.appendChild(li);
+    });
+    return ol;
+  }
+
   function close() { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); ov = null; }
   function open() {
     close();
@@ -321,10 +396,21 @@
     x.addEventListener('click', close);
     c.appendChild(x);
     c.appendChild(el('h2', '', '🏆 ' + title()));
-    c.appendChild(el('p', 'lb-sub', T('Friends leaderboard · ', 'Topplista med vänner · ') + unit()));
+    if (!hasWorld()) scope = 'friends';
+    c.appendChild(el('p', 'lb-sub', (scope === 'world' ? T('Everyone who plays · ', 'Alla som spelar · ') : T('Friends leaderboard · ', 'Topplista med vänner · ')) + unit()));
+
+    if (hasWorld()) {
+      var scopes = el('div', 'lb-tabs');
+      [['world', T('🌍 Everyone', '🌍 Alla')], ['friends', T('👥 Friends', '👥 Vänner')]].forEach(function (m) {
+        var b = el('button', scope === m[0] ? 'on' : '', m[1]);
+        b.addEventListener('click', function () { scope = m[0]; open(); });
+        scopes.appendChild(b);
+      });
+      c.appendChild(scopes);
+    }
 
     if (R.today) {
-      var tabs = el('div', 'lb-tabs');
+      var tabs = el('div', 'lb-tabs lb-mode');
       [['best', T('Best ever', 'Bästa någonsin')], ['today', T('📅 Today', '📅 Idag')]].forEach(function (m) {
         var b = el('button', mode === m[0] ? 'on' : '', m[1]);
         b.addEventListener('click', function () { mode = m[0]; open(); });
@@ -333,18 +419,17 @@
       c.appendChild(tabs);
     } else mode = 'best';
 
-    var list = board(st, mode, day), ol = el('ol', 'lb-list');
-    list.slice(0, 50).forEach(function (e, i) {
-      var li = el('li', name && e.name.toLowerCase() === name.toLowerCase() ? 'me' : '');
-      li.appendChild(el('span', 'lb-r', i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1)));
-      li.appendChild(el('span', 'lb-n', e.name));
-      li.appendChild(el('span', 'lb-s', fmt(e.score)));
-      ol.appendChild(li);
-    });
-    c.appendChild(ol);
-    if (!list.length) c.appendChild(el('p', 'lb-empty', mode === 'today'
-      ? T('No scores today yet. Play today\'s run!', 'Inga poäng idag än. Spela dagens runda!')
-      : T('No scores yet. Play a round, then share the board with friends.', 'Inga poäng än. Spela en runda och dela listan med vänner.')));
+    if (scope === 'world') {
+      var box = el('div', 'lb-world');
+      c.appendChild(box);
+      showWorld(box, day, name);
+    } else {
+      var list = board(st, mode, day);
+      c.appendChild(listEl(list, function (e) { return !!name && e.name.toLowerCase() === name.toLowerCase(); }));
+      if (!list.length) c.appendChild(el('p', 'lb-empty', mode === 'today'
+        ? T('No scores today yet. Play today\'s run!', 'Inga poäng idag än. Spela dagens runda!')
+        : T('No scores yet. Play a round, then share the board with friends.', 'Inga poäng än. Spela en runda och dela listan med vänner.')));
+    }
 
     if (!name) {
       var row = el('div', 'lb-row');
@@ -383,8 +468,11 @@
       pl.parentNode.replaceChild(ta, pl); ta.parentNode.insertBefore(go, ta.nextSibling); ta.focus();
     });
     c.appendChild(pl);
-    c.appendChild(el('p', 'lb-note', T('Scores stay on your phone. Share the link in a group chat: everyone who opens it is added.',
-      'Poängen sparas på din telefon. Dela länken i en gruppchatt: alla som öppnar den läggs till.')));
+    c.appendChild(el('p', 'lb-note', scope === 'world'
+      ? T('With a name, your best score joins the world board. Only your name and score are shown.',
+        'Med ett namn kommer ditt bästa resultat med på världslistan. Bara namn och poäng visas.')
+      : T('Friends scores stay on your phone. Share the link in a group chat: everyone who opens it is added.',
+        'Vännernas poäng sparas på din telefon. Dela länken i en gruppchatt: alla som öppnar den läggs till.')));
     doc.body.appendChild(ov);
   }
 

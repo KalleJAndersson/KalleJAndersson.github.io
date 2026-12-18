@@ -31,6 +31,7 @@
   <div id="content" hidden>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
       <a role="tab" href="#overview" data-tab="overview">🏠 Overview</a>
+      <a role="tab" href="#plays" data-tab="plays">🎮 Plays</a>
       <a role="tab" href="#market" data-tab="market">📊 Market</a>
       <a role="tab" href="#personas" data-tab="personas">🧑 Personas</a>
       <a role="tab" href="#fit" data-tab="fit">🎯 Game fit</a>
@@ -46,6 +47,13 @@
         <h3 class="sub">Sources</h3>
         <ul id="source-list" class="small"></ul>
         <p class="muted small" id="updated"></p>
+      </section>
+
+      <section class="pane" id="pane-plays" role="tabpanel" hidden>
+        <h2>🎮 Plays from the games</h2>
+        <p class="lead">How often each game is started and finished, counted by the games themselves (no cookies, no Google Analytics, no names).</p>
+        <div class="tiles" id="plays-tiles"></div>
+        <div id="plays-body"></div>
       </section>
 
       <section class="pane" id="pane-market" role="tabpanel" hidden>

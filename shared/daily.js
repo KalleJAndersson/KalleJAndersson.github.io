@@ -81,6 +81,7 @@
   }
   // Records a finished daily run and appends the result + Share button to `into`.
   function finish(game, k, score, into) {
+    if (typeof window !== 'undefined' && window.Mailbox) window.Mailbox.finished(); // play count
     var st = load(game), r = record(st, k, Math.round(score));
     store(game, st);
     refresh(game);

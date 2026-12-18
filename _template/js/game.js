@@ -83,6 +83,7 @@
     $('dailyOut').innerHTML = '';
     if (daily && window.DailyRun) DailyRun.finish(GAME, daily, run.score, $('dailyOut'));
     if (window.Leaderboard) Leaderboard.poll();
+    if (window.Mailbox) Mailbox.finished(); // play count: a round ended
     badges();
     show('end');
     emit('end');

@@ -1,0 +1,108 @@
+/* Mailbox: the small link between the games and the planner's guest mailbox
+ * (a Cloudflare Worker, source in Peasant-s-Bargain/vp worker/guest-mailbox.js).
+ *
+ * - Play counts: sends "played" the first time someone taps or presses a key in
+ *   a game (at most once per 10 minutes per game), and "finished" when a round
+ *   ends. Members see the counts on the planner's 📈 Trends → 🎮 Plays page.
+ *   No names, no cookies; only a random visitor id that never leaves the mailbox.
+ * - World leaderboards: shared/leaderboard.js uses Mailbox.score/board.
+ *
+ * A game reports the end of a round with Mailbox.finished(). DailyRun.finish,
+ * Leaderboard.submit and a new score in the leaderboard already do it.
+ *
+ * Counts are only sent from the real site (not localhost or automated browsers),
+ * unless the page sets window.MAILBOX_FORCE = true (tests).
+ * Save: localStorage "mb.cid" (visitor id, shared with the planner's guest id),
+ * "mb.seen.<game>" (played here before), sessionStorage "mb.played.<game>". */
+(function (root) {
+  'use strict';
+
+  var URL_ = root.MAILBOX_URL || 'https://planner-mailbox.burpeesforall.workers.dev';
+  var doc = root.document, loc = root.location;
+  var GAME = (/\/([^\/]+)\/(index\.html)?$/.exec(loc.pathname) || [])[1] || '';
+  var PLAYED_EVERY = 10 * 60e3, FINISHED_EVERY = 15e3;
+
+  function ls(k, v) {
+    try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* private mode */ }
+    return null;
+  }
+  function ss(k, v) {
+    try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { /* private mode */ }
+    return null;
+  }
+
+  // One random id per device, the same one the planner uses for guest ratings.
+  function cid() {
+    var c = ls('mb.cid');
+    if (!/^[A-Za-z0-9_-]{8,40}$/.test(c || '')) {
+      try { var g = JSON.parse(ls('planner.guest') || '{}'); if (/^[A-Za-z0-9_-]{8,40}$/.test(g.cid || '')) c = g.cid; } catch (e) { /* none */ }
+      if (!/^[A-Za-z0-9_-]{8,40}$/.test(c || '')) c = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      ls('mb.cid', c);
+    }
+    return c;
+  }
+
+  function live() {
+    if (root.MAILBOX_FORCE) return true;
+    if (root.navigator && root.navigator.webdriver) return false;
+    return loc.protocol === 'https:' && !/^(localhost|127\.|\[?::1)/.test(loc.hostname);
+  }
+
+  // text/plain keeps it a "simple" request: no extra CORS round trip.
+  function post(path, body) {
+    return fetch(URL_ + path, {
+      method: 'POST', body: JSON.stringify(body), keepalive: true,
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' }
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) {
+        if (!res.ok) { var e = new Error(j.error || ('Mailbox answered ' + res.status)); e.status = res.status; throw e; }
+        return j;
+      });
+    });
+  }
+  function get(path) {
+    return fetch(URL_ + path).then(function (res) {
+      if (!res.ok) throw new Error('Mailbox answered ' + res.status);
+      return res.json();
+    });
+  }
+
+  function played() {
+    if (!GAME || !live()) return;
+    var now = Date.now(), last = Number(ss('mb.played.' + GAME)) || 0;
+    if (now - last < PLAYED_EVERY) return;
+    ss('mb.played.' + GAME, String(now));
+    var first = !ls('mb.seen.' + GAME);
+    ls('mb.seen.' + GAME, '1');
+    post('/play', { game: GAME, cid: cid(), kind: 'played', first: first }).catch(function () {});
+  }
+
+  var lastFinished = 0;
+  function finished() {
+    if (!GAME || !live()) return;
+    var now = Date.now();
+    if (now - lastFinished < FINISHED_EVERY) return;
+    lastFinished = now;
+    played(); // a round can't end without a start (also covers games that never got a tap)
+    post('/play', { game: GAME, cid: cid(), kind: 'finished' }).catch(function () {});
+  }
+
+  // World leaderboard: send a score, read a board.
+  function score(game, name, best, today, day) {
+    if (!live()) return Promise.reject(new Error('Scores are only sent from the real site.'));
+    return post('/score', { game: game, cid: cid(), name: name, best: best, today: today, day: day });
+  }
+  function board(game, day) {
+    return get('/scores?game=' + encodeURIComponent(game) + '&day=' + encodeURIComponent(day || '') + '&cid=' + encodeURIComponent(cid()));
+  }
+
+  // The first real input counts as "played" (page views from bots or link previews don't).
+  var INPUTS = ['pointerdown', 'keydown', 'touchstart'];
+  function firstInput() {
+    INPUTS.forEach(function (ev) { doc.removeEventListener(ev, firstInput, true); });
+    played();
+  }
+  INPUTS.forEach(function (ev) { doc.addEventListener(ev, firstInput, true); });
+
+  root.Mailbox = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, score: score, board: board };
+})(this);
