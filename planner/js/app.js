@@ -24,6 +24,8 @@
     saving: false,
     openGameId: null,
     guestPosts: null,    // { games: { id: { average, count, comments } } } from the guest mailbox
+    ranking: null,       // players' world ranking [{ place, name, points, games, wins, podiums }]
+    hallAll: false,      // whole ranking shown, not just the top
     filter: { text: '', category: '', status: '', priority: '', mobile: '', sort: 'rank', unrated: false, open: false }
   };
 
@@ -241,10 +243,86 @@
         'The planner file ' + state.file.path + ' does not exist yet in ' + state.file.owner + '/' + state.file.repo +
         '. It will be created the first time anyone saves' + (res.seed ? ', starting with the games shown here.' : '.');
       render();
+      loadRanking();
       if (!quiet) toast('Up to date');
     }, function (err) {
       if (!quiet) toast('Could not load: ' + err.message, true);
     });
+  }
+
+  // ---- Players' world ranking (Hall of Fame) ---------------------------------
+  // Every game's world board (data/scores.json) gives points: first place gets as
+  // many points as there are players on that board, last place gets 1.
+  // Members count it from scores.json with their token; guests ask the mailbox.
+  function loadRanking() {
+    var p;
+    if (state.file) {
+      var f = state.file;
+      var dir = f.path.indexOf('/') === -1 ? '' : f.path.replace(/\/[^/]*$/, '/');
+      var scores = new GH.GitHubFile({ token: f.token, owner: f.owner, repo: f.repo, branch: f.branch, path: dir + 'scores.json' });
+      p = scores.load().then(function (res) {
+        return S.playerRanking(res.data, view().games.map(function (g) { return g.id; }));
+      });
+    } else if (state.guest && guestApi()) {
+      p = fetch(guestApi() + '/ranking', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { return j && Array.isArray(j.players) ? j.players : null; });
+    } else {
+      p = Promise.resolve(null);
+    }
+    return p.then(function (list) { if (list) { state.ranking = list; renderHall(); } }, function () { /* keep what we had */ });
+  }
+
+  // Top 10 on a computer, top 5 on a phone so the games stay close.
+  function hallTop() { return window.matchMedia && window.matchMedia('(max-width: 560px)').matches ? 5 : 10; }
+  var MEDALS = ['🥇', '🥈', '🥉'];
+
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  function renderHall() {
+    var root = $('hall');
+    var list = state.ranking || [];
+    root.textContent = '';
+    root.hidden = !list.length;
+    if (!list.length) return;
+    var nGames = view().games.length;
+    var top = list.slice(0, 3);
+    // Podium order: 2nd, 1st, 3rd.
+    var podium = [top[1], top[0], top[2]].filter(Boolean).map(function (p) {
+      var i = list.indexOf(p);
+      return el('div', { class: 'step step-' + (i + 1) }, [
+        el('div', { class: 'who-medal', text: MEDALS[i] }),
+        el('div', { class: 'hall-name', text: p.name, title: p.name }),
+        el('div', { class: 'hall-points' }, [el('b', { text: String(p.points) }), ' pts']),
+        el('div', { class: 'hall-sub', text: plural(p.wins, 'win', 'wins') + ' · ' + plural(p.games, 'game', 'games') }),
+        el('div', { class: 'block', text: String(p.place) })
+      ]);
+    });
+    var HALL_TOP = hallTop();
+    var rest = list.slice(3, state.hallAll ? list.length : HALL_TOP);
+    var best = list[0].points || 1;
+    root.appendChild(el('div', { class: 'hall-head' }, [
+      el('h2', { text: '🏆 Hall of Fame' }),
+      el('p', { class: 'hall-rule', text: 'Every game in the planner counts. Win a game and you get as many points as there are players on its world board; last place gets 1 point.' })
+    ]));
+    root.appendChild(el('div', { class: 'hall-body' }, [
+      el('div', { class: 'podium' }, podium),
+      rest.length ? el('ol', { class: 'hall-list', start: '4' }, rest.map(function (p) {
+        return el('li', {}, [
+          el('span', { class: 'hall-place', text: '#' + p.place }),
+          el('span', { class: 'hall-name', text: p.name, title: p.name }),
+          el('span', { class: 'hall-bar' }, [el('i', { style: 'width:' + Math.max(4, Math.round(100 * p.points / best)) + '%' })]),
+          el('span', { class: 'hall-points' }, [el('b', { text: String(p.points) }), ' pts']),
+          el('span', { class: 'hall-sub', text: plural(p.wins, 'win', 'wins') + ' · ' + plural(p.games, 'game', 'games') })
+        ]);
+      })) : null
+    ]));
+    var foot = [el('span', { class: 'muted small', text: plural(list.length, 'player', 'players') + ' · ' + plural(nGames, 'game', 'games') + ' in the planner' })];
+    if (list.length > HALL_TOP) {
+      foot.push(el('button', { type: 'button', class: 'btn', text: state.hallAll ? 'Show top ' + HALL_TOP : 'Show all ' + list.length,
+        onclick: function () { state.hallAll = !state.hallAll; renderHall(); } }));
+    }
+    root.appendChild(el('div', { class: 'hall-foot' }, foot));
   }
 
   // ---- Rendering -----------------------------------------------------------
@@ -815,8 +893,11 @@
       $('guest-actions').hidden = false;
       $('planner').hidden = false;
       $('notice').hidden = true;
+      state.ranking = null;
       render();
+      renderHall();
       loadGuestPosts();
+      loadRanking();
       return true;
     });
   }
@@ -967,11 +1048,11 @@
     // Pick up friends' changes now and then, and when coming back to the tab.
     setInterval(function () {
       if (document.hidden) return;
-      if (state.file) refresh(true); else if (state.guest) loadGuestPosts();
+      if (state.file) refresh(true); else if (state.guest) { loadGuestPosts(); loadRanking(); }
     }, REFRESH_MS);
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) return;
-      if (state.file) refresh(true); else if (state.guest) loadGuestPosts();
+      if (state.file) refresh(true); else if (state.guest) { loadGuestPosts(); loadRanking(); }
     });
     window.addEventListener('beforeunload', function (e) {
       if (state.pending.length) { e.preventDefault(); e.returnValue = ''; }

@@ -196,10 +196,71 @@ table.fit thead th { background: linear-gradient(#f2f7ff, #dbe7ff); }
 table.fit tbody tr:nth-child(even) td { background: #f6f9ff; }
 table.fit tbody tr:hover td { background: #fff1f8; }
 
+/* Hall of Fame: players' world ranking above the games */
+.hall {
+  margin: 14px 20px 0; border: 2px solid #2a2470; border-radius: 8px; overflow: hidden; color: #fff;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(255,255,255,.9) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 12%, rgba(255,255,255,.8) 0 1px, transparent 2px),
+    radial-gradient(circle at 52% 70%, rgba(255,243,107,.8) 0 1px, transparent 2px),
+    radial-gradient(circle at 90% 60%, rgba(255,255,255,.7) 0 1px, transparent 2px),
+    linear-gradient(160deg, #3b1f8f 0, #5a1f9e 45%, #b0237e 100%);
+  box-shadow: 4px 4px 0 rgba(42,36,112,.35);
+}
+.hall-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding: 10px 14px 0; }
+.hall-head h2 {
+  margin: 0; font-family: var(--pixel); font-weight: normal; font-size: 1.35rem; color: #fff36b;
+  text-shadow: 2px 2px 0 #9e0b52; letter-spacing: 1px;
+}
+.hall-rule { margin: 0; font-size: .82rem; color: #e9dcff; flex: 1 1 260px; }
+.hall-body { display: flex; gap: 18px; align-items: flex-end; padding: 8px 14px 0; flex-wrap: wrap; }
+.podium { display: flex; align-items: flex-end; gap: 6px; flex: 0 0 auto; margin: 0 auto; }
+.podium .step { width: 118px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; }
+.podium .who-medal { font-size: 1.9rem; line-height: 1; filter: drop-shadow(1px 2px 0 rgba(0,0,0,.35)); }
+.podium .step-1 .who-medal { font-size: 2.5rem; animation: hall-bob 2.4s ease-in-out infinite; }
+.podium .hall-name { font-weight: bold; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 1px 1px 0 #2a2470; }
+.podium .hall-points { font-size: .85rem; color: #ffe9f5; }
+.podium .hall-points b { font-family: var(--pixel); font-weight: normal; font-size: 1.15rem; color: #fff36b; }
+.podium .hall-sub { font-size: .72rem; color: #d6c8ff; margin-bottom: 4px; }
+.podium .block {
+  width: 100%; font-family: var(--pixel); font-size: 1.6rem; color: #fff; text-shadow: 2px 2px 0 rgba(0,0,0,.3);
+  display: flex; align-items: flex-start; justify-content: center; padding-top: 4px;
+  border: 2px solid rgba(0,0,0,.25); border-bottom: 0; border-radius: 4px 4px 0 0;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.55);
+}
+.podium .step-1 .block { height: 74px; background: linear-gradient(180deg, #ffe45c, #f0a800); color: #fff; }
+.podium .step-2 .block { height: 52px; background: linear-gradient(180deg, #eef3ff, #9fb1cf); }
+.podium .step-3 .block { height: 38px; background: linear-gradient(180deg, #ffbd7a, #c46a1e); }
+.hall-list { list-style: none; margin: 0 0 10px; padding: 0; flex: 1 1 300px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hall-list li {
+  display: grid; grid-template-columns: 2.6em minmax(5em, 9em) 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 4px; padding: 3px 8px;
+}
+.hall-list .hall-place { grid-row: span 2; font-family: var(--pixel); color: #7fe3ff; }
+.hall-list .hall-name { font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hall-list .hall-bar { height: 8px; background: rgba(0,0,0,.25); border-radius: 4px; overflow: hidden; }
+.hall-list .hall-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--lime)); border-radius: 4px; }
+.hall-list .hall-points { text-align: right; font-size: .85rem; }
+.hall-list .hall-points b { font-family: var(--pixel); font-weight: normal; color: #fff36b; }
+.hall-list .hall-sub { grid-column: 2 / span 3; font-size: .72rem; color: #d6c8ff; }
+.hall-foot {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 6px 14px; background: rgba(0,0,0,.22); border-top: 1px solid rgba(255,255,255,.15);
+}
+.hall-foot .muted { color: #d6c8ff; }
+.hall-foot .btn { padding: 3px 10px; font-size: .8rem; }
+@keyframes hall-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .podium .step-1 .who-medal { animation: none; } }
+
 @media (max-width: 560px) {
   html, :root { font-size: 13.5px; }
   .topbar h1, .topbar h1 a { font-size: 1.2rem; }
   .toolbar { margin: 10px 12px 0; }
   input, select, textarea { font-size: 16px; }
   .tabs { position: static; }
+  .hall { margin: 10px 12px 0; }
+  .hall-body { padding: 8px 10px 0; }
+  .podium { gap: 4px; }
+  .podium .step { width: calc((100vw - 64px) / 3); max-width: 118px; }
+  .hall-list li { grid-template-columns: 2.4em minmax(4em, 1fr) 4em auto; }
 }

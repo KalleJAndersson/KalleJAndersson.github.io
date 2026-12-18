@@ -377,6 +377,51 @@
     return list.sort(cmp);
   }
 
+  // ---- Players' world ranking ----------------------------------------------
+  // scores: data/scores.json { games: { <id>: { best: [{ c, n, s, at, hidden? }] } }, hiddenPlayers: [cid] }.
+  // In each game's best-ever board the last player gets 1 point and the first gets as
+  // many points as there are players on that board. Equal scores share the better place.
+  // Players are told apart by visitor id; the newest name they used is shown.
+  // gameIds: only these games count (the games in the planner). Visitor ids are not returned.
+  function playerRanking(scores, gameIds) {
+    var games = (scores && scores.games) || {};
+    var banned = {};
+    (Array.isArray(scores && scores.hiddenPlayers) ? scores.hiddenPlayers : []).forEach(function (c) { banned[c] = true; });
+    var ids = Array.isArray(gameIds) ? gameIds : Object.keys(games);
+    var by = {};
+    ids.forEach(function (id) {
+      var g = games[id];
+      if (!g || !Array.isArray(g.best)) return;
+      var seen = {};
+      var list = g.best.filter(function (e) {
+        if (!e || !e.c || e.hidden || banned[e.c] || !(e.s > 0) || seen[e.c]) return false;
+        seen[e.c] = true;
+        return true;
+      }).map(function (e, i) { return { e: e, i: i }; })
+        .sort(function (a, b) { return b.e.s - a.e.s || a.i - b.i; })
+        .map(function (x) { return x.e; });
+      var n = list.length, place = 0;
+      list.forEach(function (e, i) {
+        if (i === 0 || e.s !== list[i - 1].s) place = i;
+        var p = by[e.c] = by[e.c] || { name: '', at: '', points: 0, games: 0, wins: 0, podiums: 0 };
+        if (!p.name || String(e.at || '') >= p.at) { p.name = String(e.n || ''); p.at = String(e.at || ''); }
+        p.points += n - place;
+        p.games++;
+        if (place === 0) p.wins++;
+        if (place < 3) p.podiums++;
+      });
+    });
+    var out = Object.keys(by).map(function (c) {
+      var p = by[c];
+      return { name: p.name, points: p.points, games: p.games, wins: p.wins, podiums: p.podiums };
+    }).sort(function (a, b) {
+      return b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || a.name.localeCompare(b.name);
+    });
+    // place: 1 = first; players with the same points share a place.
+    out.forEach(function (p, i) { p.place = i && p.points === out[i - 1].points ? out[i - 1].place : i + 1; });
+    return out;
+  }
+
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
@@ -387,6 +432,7 @@
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
     guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
+    playerRanking: playerRanking,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };
 
