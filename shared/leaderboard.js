@@ -134,7 +134,7 @@
   function clock(sec) {
     sec = Math.max(0, Math.round(sec));
     var h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
-    return (h ? h + ':' + two(m) : m) + ':' + two(s);
+    return two(h) + ':' + two(m) + ':' + two(s); // hh:mm:ss
   }
   // Advances the race for one game. st: { t, last, at, ok, best } (saved). Returns st.
   function raceStep(st, value, goal, nowMs, visible) {
@@ -184,9 +184,9 @@
     'passwordvault':   { unit: ['stars', 'stjärnor'], best: stars('passwordvault-save-v1') },
     'rewilding':       { unit: ['BP earned', 'BP intjänat'], best: function () { var s = J('rewild-save-v1'); return s ? s.earned : 0; } },
     'sandcastle':      { unit: ['days', 'dagar'], best: function () { var s = J('beforeTheTide.v1'); return s ? s.bestDay : 0; } },
-    'alchemist':       { unit: ['recipes', 'recept'], best: function () { var s = J('alembicWorks.save.v1'); return s ? count(s.known) : 0; } },
-    'alembictwo':      { unit: ['recipes', 'recept'], best: function () { var s = J('alembicWorks2.save.v1'); return s ? count(s.known) : 0; } },
-    'hanoi':           { unit: ['moves', 'drag'], best: function () { var s = J('goldenDiscs.save.v1'); return s ? s.moves : 0; } },
+    'alchemist':       race('alchemist', 31, function () { var s = J('alembicWorks.save.v1'); return s ? count(s.known) - 4 : 0; }, ['time to discover all 31 recipes', 'tid att hitta alla 31 recept']),
+    'alembictwo':      race('alembictwo', 31, function () { var s = J('alembicWorks2.save.v1'); return s ? count(s.known) - 4 : 0; }, ['time to discover all 31 recipes', 'tid att hitta alla 31 recept']),
+    'hanoi':           race('hanoi', 524288, function () { var s = J('goldenDiscs.save.v1'); return s ? s.moves : 0; }, ['time to move disc 20 (524,288 moves)', 'tid till skiva 20 (524 288 drag)']),
     'sandreckoner':    race('sandreckoner', 1e9, function () { var s = J('sandReckoner.save.v1'); return s ? s.counted : 0; }, ['fastest to a finger-breadth (1B grains)', 'snabbast till en fingerbredd (1 md korn)']),
     'queensgarden':    { unit: ['stars', 'stjärnor'], best: stars('queensGarden.save.v1', 'solved') },
     'loshu':           { unit: ['stars', 'stjärnor'], best: stars('riverTurtle.save.v1') },

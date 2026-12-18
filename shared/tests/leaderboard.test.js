@@ -84,11 +84,11 @@ test('race boards: time counts only on screen, below the goal, and a new run sta
   var old = L.raceStep(null, 5000, 100, 0, true);
   old = L.raceStep(old, 6000, 100, 5000, true);
   assert.ok(!old.best, 'a save already past the goal gets no time');
-  assert.strictEqual(L.clock(754), '12:34');
-  assert.strictEqual(L.clock(3725), '1:02:05');
+  assert.strictEqual(L.clock(754), '00:12:34');
+  assert.strictEqual(L.clock(3725), '01:02:05');
   assert.strictEqual(L.raceSeconds(L.RACE_BASE - 90), 90);
-  ['rice-chessboard', 'sheepfarmer', 'sandreckoner', 'windtrade', 'circus', 'snailderby'].forEach(function (g) {
-    assert.ok(L.READERS[g].race && L.READERS[g].fmtBest(L.RACE_BASE - 75) === '⏱ 1:15', g);
+  ['rice-chessboard', 'sheepfarmer', 'sandreckoner', 'windtrade', 'circus', 'snailderby', 'hanoi', 'alchemist', 'alembictwo'].forEach(function (g) {
+    assert.ok(L.READERS[g].race && L.READERS[g].fmtBest(L.RACE_BASE - 75) === '⏱ 00:01:15', g);
   });
 });
 
