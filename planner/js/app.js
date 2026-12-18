@@ -9,6 +9,7 @@
   var LS_TOKEN = 'planner.token';
   var LS_CFG = 'planner.config';
   var LS_FILTER = 'planner.filter';
+  var LS_GUEST = 'planner.guest';   // { cid, name, ratings: { gameId: score } } for guest posts
   var REFRESH_MS = 60000;
   // Starting games, used until the data file exists in the repository.
   // Optional: if the file is not there, the planner simply starts empty.
@@ -22,6 +23,7 @@
     pending: [],         // ops shown locally but not yet committed
     saving: false,
     openGameId: null,
+    guestPosts: null,    // { games: { id: { average, count, comments } } } from the guest mailbox
     filter: { text: '', category: '', status: '', priority: '', mobile: '', sort: 'rank', unrated: false, open: false }
   };
 
@@ -101,6 +103,61 @@
     t.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.hidden = true; }, isErr ? 6000 : 2200);
+  }
+
+  // ---- Guest mailbox -------------------------------------------------------
+  // Visitors without a token rate and comment through a small Cloudflare Worker
+  // (worker/guest-mailbox.js) that commits for them. Its address is "guestApi"
+  // in planner.json (and so in the public seed). Without it, guests only browse.
+
+  function guestApi() {
+    var u = (state.remote && state.remote.guestApi) || '';
+    return /^https:\/\/[^\s]+$/.test(u) ? u.replace(/\/+$/, '') : '';
+  }
+
+  function guestMe() {
+    var me = {};
+    try { me = JSON.parse(localStorage.getItem(LS_GUEST) || '{}') || {}; } catch (e) { me = {}; }
+    if (!/^[A-Za-z0-9_-]{8,40}$/.test(me.cid || '')) me.cid = 'v' + newId() + Math.random().toString(36).slice(2, 8);
+    me.name = typeof me.name === 'string' ? me.name : '';
+    me.ratings = me.ratings && typeof me.ratings === 'object' ? me.ratings : {};
+    return me;
+  }
+
+  function saveGuestMe(me) {
+    try { localStorage.setItem(LS_GUEST, JSON.stringify(me)); } catch (e) { /* private mode */ }
+  }
+
+  function loadGuestPosts() {
+    var api = guestApi();
+    if (!state.guest || !api) return Promise.resolve();
+    return fetch(api + '/posts', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (p) { if (p && p.games) { state.guestPosts = p; render(); } }, function () { /* offline: keep what we had */ });
+  }
+
+  function guestPost(path, body) {
+    var api = guestApi();
+    return fetch(api + path, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw new Error(j.error || 'The guest mailbox answered ' + r.status + '.');
+          if (j.games) state.guestPosts = { games: j.games };
+          return j;
+        });
+      }, function () { throw new Error('Could not reach the guest mailbox. Check your connection.'); });
+  }
+
+  function guestInfo(id) {
+    return (state.guestPosts && state.guestPosts.games && state.guestPosts.games[id]) || { average: null, count: 0, comments: [] };
+  }
+
+  // Small "Guests ★ 4.2 (3) · 💬 2" line for a card.
+  function guestLine(avg, count, comments) {
+    if (avg === null && !comments) return null;
+    return el('div', { class: 'guest-line', title: 'Ratings and comments from visitors without a sign-in' }, [
+      'Guests ', el('span', { class: 'star', text: '★ ' }), avg === null ? '–' : avg.toFixed(1),
+      count ? ' (' + count + ')' : '', comments ? ' · ' + comments + ' 💬' : ''
+    ]);
   }
 
   function view() {
@@ -338,6 +395,8 @@
         g.description ? el('div', { class: 'desc', text: g.description }) : null,
         g.categories.length ? el('div', { class: 'chips' },
           g.categories.map(function (c) { return el('span', { class: 'chip', text: c }); })) : null,
+        guest ? (function () { var gi = guestInfo(g.id); return guestLine(gi.average, gi.count, gi.comments.length); })()
+          : guestLine(S.guestAverage(g), S.guestRatings(g).length, S.guestComments(g).length),
         guest ? null : el('div', { class: 'meta' }, [
           el('span', { class: 'avg' }, [el('span', { class: 'star', text: '★ ' }), starsText(avg),
             avg === null ? null : el('span', { class: 'muted', text: ' (' + S.ratingCount(g) + ')' })]),
@@ -378,7 +437,7 @@
       ]));
       return;
     }
-    if (state.guest) { renderGuestGame(g, body); return; }
+    if (state.guest) { renderGuestGame(g, body, draftText, hadFocus); return; }
     var me = state.user.login;
     var mine = g.ratings[me] ? g.ratings[me].score : 0;
     var play = safeUrl(g.url);
@@ -513,6 +572,8 @@
         commentForm
       ]),
 
+      memberGuestSection(g, me),
+
       el('div', { class: 'section row', style: 'justify-content:space-between' }, [
         el('button', { class: 'btn', type: 'button', text: 'Edit title, link, date and text', onclick: function () { renderEdit(g); } }),
         armable(el('button', { class: 'btn danger', type: 'button' }), 'Remove game', 'Click again to remove',
@@ -522,8 +583,39 @@
     if (hadFocus) { var box = body.querySelector('#comment-text'); box.focus(); }
   }
 
-  // Read-only game view for guests: picture, play, description, categories.
-  function renderGuestGame(g, body) {
+  // Members see guest posts apart from their own and can hide spam.
+  function memberGuestSection(g, me) {
+    var ratings = S.guestRatings(g, true);
+    var comments = S.guestComments(g, true);
+    if (!ratings.length && !comments.length) return null;
+    var avg = S.guestAverage(g);
+    var hideBtn = function (kind, key, x) {
+      return el('button', { type: 'button', class: 'linkbtn', text: x.hidden ? 'Show' : 'Hide',
+        title: x.hidden ? 'Show this to everyone again' : 'Hide this from guests and from the guest average',
+        onclick: function () { run(S.hideGuestPost(g.id, kind, key, !x.hidden, me, nowIso())); } });
+    };
+    var hiddenNote = function (x) { return x.hidden ? el('div', { class: 'cmeta', text: 'Hidden by ' + x.hiddenBy + (x.hiddenAt ? ' · ' + when(x.hiddenAt) : '') }) : null; };
+    return el('div', { class: 'section guest-section' }, [
+      el('h3', { text: 'From guests' }),
+      el('p', { class: 'muted small', text: 'Visitors without a sign-in. Their ratings don\'t count in the team average. Hide anything that is spam or rude.' }),
+      el('div', { class: 'avg' }, [el('span', { class: 'star', text: '★ ' }),
+        avg === null ? 'No guest ratings' : avg.toFixed(1) + ' guest average from ' + S.guestRatings(g).length]),
+      ratings.length ? el('ul', { class: 'ratings-list' }, ratings.map(function (r) {
+        return el('li', { class: r.hidden ? 'hidden-post' : '' }, [r.name + ': ' + r.score + '★ ', hideBtn('rating', r.cid, r)]);
+      })) : null,
+      comments.length ? el('ul', { class: 'comments' }, comments.map(function (c) {
+        return el('li', { class: 'comment guest-comment' + (c.hidden ? ' hidden-post' : '') }, [
+          el('div', { class: 'by' }, [el('span', { text: c.name + ' (guest) · ' + when(c.at) }), hideBtn('comment', c.id, c)]),
+          el('p', { text: c.text }),
+          hiddenNote(c)
+        ]);
+      })) : null
+    ]);
+  }
+
+  // Game view for guests: picture, play, description, categories, and (when
+  // the guest mailbox is set up) a guest rating and comments.
+  function renderGuestGame(g, body, draftText, hadFocus) {
     var play = safeUrl(g.url);
     body.appendChild(el('div', {}, [
       el('div', { class: 'dlg-head' }, [
@@ -542,12 +634,76 @@
       g.description ? el('p', { text: g.description, style: 'line-height:1.5' }) : null,
       g.categories.length ? el('div', { class: 'chips' },
         g.categories.map(function (c) { return el('span', { class: 'chip', text: c }); })) : null,
+      guestApi() ? guestRateAndComment(g, draftText) : null,
       el('p', { class: 'muted small section' }, [
-        'Want to rate, rank or comment? ',
+        guestApi() ? 'In the team? ' : 'Want to rate, rank or comment? ',
         el('a', { href: '#', text: 'Sign in', onclick: function (e) { e.preventDefault(); closeGame(); showSignin(loadConfig()); } }),
         ' (for Kalle\'s friends with access).'
       ])
     ]));
+    if (hadFocus) { var box = body.querySelector('#comment-text'); if (box) box.focus(); }
+  }
+
+  function guestRateAndComment(g, draftText) {
+    var me = guestMe();
+    var info = guestInfo(g.id);
+    var mine = me.ratings[g.id] || 0;
+    var busy = false;
+    var nameInput = el('input', { maxlength: 40, placeholder: 'Your name (optional)', 'aria-label': 'Your name', autocomplete: 'nickname' });
+    nameInput.value = me.name;
+    nameInput.addEventListener('change', function () { var m = guestMe(); m.name = nameInput.value.trim(); saveGuestMe(m); });
+    // Bots fill in every field; people never see this one.
+    var trap = el('input', { name: 'website', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true', class: 'trap' });
+    var send = function (path, body, done) {
+      if (busy) return;
+      busy = true;
+      var m = guestMe();
+      m.name = nameInput.value.trim();
+      saveGuestMe(m);
+      guestPost(path, Object.assign({ game: g.id, cid: m.cid, name: m.name, website: trap.value }, body)).then(function () {
+        done(m);
+        render(true);
+      }, function (err) { toast(err.message, true); }).then(function () { busy = false; });
+    };
+    var stars = el('div', { class: 'stars', role: 'group', 'aria-label': 'Your rating' });
+    [1, 2, 3, 4, 5].forEach(function (n) {
+      stars.appendChild(el('button', {
+        type: 'button', class: n <= mine ? 'on' : '', title: n + ' of 5', text: '★', 'aria-label': n + ' of 5',
+        onclick: function () {
+          var score = n === mine ? 0 : n;
+          send('/rate', { score: score }, function (m) {
+            if (score) m.ratings[g.id] = score; else delete m.ratings[g.id];
+            saveGuestMe(m);
+            toast(score ? 'Thanks for rating!' : 'Rating cleared');
+          });
+        }
+      }));
+    });
+    var box = el('textarea', { id: 'comment-text', rows: 3, maxlength: 500, placeholder: 'What did you think? (max 500 characters)' });
+    box.value = draftText || '';
+    var form = el('form', { class: 'stack', onsubmit: function (e) {
+      e.preventDefault();
+      var text = box.value.trim();
+      if (!text) return;
+      send('/comment', { text: text }, function () { box.value = ''; toast('Comment posted'); });
+    } }, [box, trap, el('div', { class: 'row end' }, [el('button', { class: 'btn primary', type: 'submit', text: 'Post comment' })])]);
+    return el('div', { class: 'section guest-section' }, [
+      el('h3', { text: 'Rate and comment' }),
+      el('div', { class: 'row', style: 'justify-content:space-between;flex-wrap:wrap' }, [
+        el('div', { class: 'row' }, [stars, el('span', { class: 'muted small', text: mine ? 'Your rating (tap again to clear)' : 'Your rating' })]),
+        el('span', { class: 'avg' }, [el('span', { class: 'star', text: '★ ' }),
+          info.average === null ? 'No guest ratings yet' : info.average.toFixed(1) + ' from ' + info.count + ' guest' + (info.count === 1 ? '' : 's')])
+      ]),
+      el('label', { class: 'guest-name' }, ['Name', nameInput]),
+      info.comments.length ? el('ul', { class: 'comments' }, info.comments.map(function (c) {
+        return el('li', { class: 'comment guest-comment' }, [
+          el('div', { class: 'by' }, [el('span', { text: c.name + ' · ' + when(c.at) })]),
+          el('p', { text: c.text })
+        ]);
+      })) : null,
+      form,
+      el('p', { class: 'muted small', text: 'Everyone can read what you post here. Be kind; the team can hide posts.' })
+    ]);
   }
 
   function renderEdit(g) {
@@ -647,7 +803,7 @@
     return loadSeed().then(function (seed) {
       if (!seed) return false;
       var d = S.normalize(seed);
-      d.games.forEach(function (g) { g.ratings = {}; g.comments = []; g.priority = ''; });
+      d.games.forEach(function (g) { g.ratings = {}; g.comments = []; g.priority = ''; delete g.guestRatings; delete g.guestComments; });
       state.guest = true;
       state.file = null;
       state.user = { login: '' };
@@ -660,6 +816,7 @@
       $('planner').hidden = false;
       $('notice').hidden = true;
       render();
+      loadGuestPosts();
       return true;
     });
   }
@@ -808,8 +965,14 @@
     } catch (e) { /* ignore */ }
 
     // Pick up friends' changes now and then, and when coming back to the tab.
-    setInterval(function () { if (state.file && !document.hidden) refresh(true); }, REFRESH_MS);
-    document.addEventListener('visibilitychange', function () { if (state.file && !document.hidden) refresh(true); });
+    setInterval(function () {
+      if (document.hidden) return;
+      if (state.file) refresh(true); else if (state.guest) loadGuestPosts();
+    }, REFRESH_MS);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      if (state.file) refresh(true); else if (state.guest) loadGuestPosts();
+    });
     window.addEventListener('beforeunload', function (e) {
       if (state.pending.length) { e.preventDefault(); e.returnValue = ''; }
     });
