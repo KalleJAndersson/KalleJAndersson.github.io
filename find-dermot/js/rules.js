@@ -168,7 +168,21 @@
     cocoa: { w: 90, h: 80 },
     speaker: { w: 56, h: 120 },
     tower: { w: 40, h: 160 },
-    foodtruck: { w: 140, h: 80 }
+    foodtruck: { w: 140, h: 80 },
+    oak: { w: 90, h: 120 },
+    bench: { w: 60, h: 26 },
+    blanket: { w: 56, h: 30, flat: true },
+    pond: { w: 260, h: 110, flat: true },
+    pillar: { w: 28, h: 140 },
+    board: { w: 110, h: 120 },
+    kiosk: { w: 70, h: 80 },
+    enclosure: { w: 210, h: 90 },
+    bollard: { w: 16, h: 18 },
+    nets: { w: 50, h: 26 },
+    puddle: { w: 70, h: 22, flat: true },
+    phonebox: { w: 30, h: 80 },
+    carousel: { w: 190, h: 150 },
+    balloons: { w: 40, h: 110 }
   };
 
   // Person sprite footprint relative to their feet (x, y).
@@ -222,6 +236,78 @@
       hats: { none: 6, cap: 3, beanie: 2, bucket: 2, sunhat: 1, headband: 2 },
       tops: { plain: 5, twotone: 4, cardigan: 3 },
       props: { speaker: 4, tower: 3, foodtruck: 3 }
+    },
+    {
+      id: 'park',
+      name: 'Picnic in the Park',
+      blurb: 'Sunday in the park. Dermot brought a flask, a blanket and absolutely no sandwiches.',
+      count: 430,
+      decoys: 22,
+      decoyFeatures: 3,
+      walk: { y0: 150, y1: 985 },
+      hats: { none: 6, sunhat: 3, cap: 3, bucket: 2, headband: 1 },
+      tops: { plain: 6, twotone: 3, cardigan: 3 },
+      props: { pond: 1, oak: 9, bench: 8, blanket: 14 }
+    },
+    {
+      id: 'station',
+      name: 'Rush Hour Station',
+      blurb: 'The 8:15 is late again. Dermot is calmly waiting with a cup of tea while everyone rushes past.',
+      count: 460,
+      decoys: 24,
+      decoyFeatures: 3,
+      walk: { y0: 200, y1: 985 },
+      hats: { none: 8, cap: 2, beanie: 2, bucket: 2, headband: 1 },
+      tops: { plain: 6, twotone: 3, cardigan: 3 },
+      props: { pillar: 8, board: 2, bench: 6, kiosk: 2 }
+    },
+    {
+      id: 'zoo',
+      name: 'Day at the Zoo',
+      blurb: 'Dermot wants to see the penguins. Everyone else wants to see the penguins too.',
+      count: 480,
+      decoys: 26,
+      decoyFeatures: 3,
+      walk: { y0: 130, y1: 985 },
+      hats: { none: 5, sunhat: 3, cap: 4, bucket: 2, headband: 1 },
+      tops: { plain: 6, twotone: 3, cardigan: 3 },
+      props: { enclosure: 4, oak: 5, kiosk: 2, balloons: 3 }
+    },
+    {
+      id: 'harbour',
+      name: 'Harbour Walk',
+      blurb: 'Fish and chips by the water. Dermot only came for the tea stand at the end of the pier.',
+      count: 500,
+      decoys: 28,
+      decoyFeatures: 3,
+      walk: { y0: 250, y1: 985 },
+      hats: { none: 5, cap: 3, beanie: 3, bucket: 3, sunhat: 1 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 },
+      props: { nets: 8, bollard: 14, crates: 6, lamp: 6 }
+    },
+    {
+      id: 'rain',
+      name: 'Rainy High Street',
+      blurb: 'Bucket hats are suddenly very popular. Dermot was wearing his long before it rained.',
+      count: 540,
+      decoys: 32,
+      decoyFeatures: 3,
+      walk: { y0: 140, y1: 985 },
+      hats: { bucket: 6, none: 3, beanie: 3, cap: 2 },
+      tops: { plain: 5, twotone: 3, cardigan: 4 },
+      props: { puddle: 18, phonebox: 4, lamp: 8 }
+    },
+    {
+      id: 'carnival',
+      name: 'Grand Carnival',
+      blurb: 'The biggest crowd of the year. Find Dermot one last time, somewhere near the carousel.',
+      count: 600,
+      decoys: 38,
+      decoyFeatures: 3,
+      walk: { y0: 190, y1: 985 },
+      hats: { none: 5, cap: 3, beanie: 2, bucket: 3, sunhat: 2, headband: 2 },
+      tops: { plain: 5, twotone: 4, cardigan: 4 },
+      props: { carousel: 1, balloons: 5, foodtruck: 2, stall: 3 }
     }
   ];
 

@@ -75,6 +75,8 @@
   // ---------- screens ----------
   function show(id) {
     ['title', 'intro', 'found', 'end'].forEach(function (p) { $(p).classList.toggle('hidden', p !== id); });
+    // Blur the map whenever a dialog covers it, except after a find (so you see Dermot).
+    canvas.classList.toggle('veiled', id === 'title' || id === 'intro' || id === 'end');
   }
   function setHud(on) { hud.classList.toggle('hidden', !on); resize(); }
 
@@ -165,6 +167,7 @@
   var pointers = {}, drag = null, pinch = null;
 
   canvas.addEventListener('pointerdown', function (e) {
+    if (state.screen !== 'play' && state.screen !== 'found') return;
     canvas.setPointerCapture(e.pointerId);
     pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
     var ids = Object.keys(pointers);
@@ -321,6 +324,7 @@
 
   // A blurred-looking preview scene behind the title screen.
   buildLevel(0);
+  show('title');
   showBest();
   resize();
   requestAnimationFrame(frame);
