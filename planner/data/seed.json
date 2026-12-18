@@ -74,7 +74,14 @@
     "many-tomorrows",
     "burrow",
     "find-dermot-2",
-    "squeaky-peek-party"
+    "squeaky-peek-party",
+    "echo-crossing",
+    "drawbridge-rush",
+    "living-bridge",
+    "meet-me-halfway",
+    "one-plank-short",
+    "gravity-swap",
+    "ice-road"
   ],
   "games": [
     {
@@ -1009,6 +1016,133 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T22:00:00Z"
+    },
+    {
+      "id": "echo-crossing",
+      "title": "Echo Crossing",
+      "url": "https://kallejandersson.github.io/echocrossing/",
+      "releaseDate": "2026-12-18",
+      "description": "Bridge upkeep puzzle (bridge idea 5). USP: you never build the bridge, you keep it alive. Pip crosses the same rope bridge there and back again and again, and every step wears the plank Pip lands on, so wear piles up on the same planks. Between crossings you tap a plank to fix it (costs coins) and drag planks to swap them so worn ones sit where Pip won't step next. You can see the next route coming: footprints, blinking wear dots and a see-through 'echo' Pip hopping it. Gaits: walk, hop, skip, leap, heavy bag (wears 2). Planks: wood, stone (sturdy, can't move), vine (grows back). 24 levels with a hand-guided start, daily crossing with streak + grace day, 10 badges, share result, stars, friend leaderboard. A fall is a splash that rewinds the crossing, no fail state. Phone first.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-18T07:30:00Z"
+    },
+    {
+      "id": "drawbridge-rush",
+      "title": "Drawbridge Rush",
+      "url": "https://kallejandersson.github.io/drawbridge/",
+      "releaseDate": "2026-12-18",
+      "description": "Phone-first bridge operator game, one of the seven bridge games. You don't build the bridge, you run it: ships sail down the river and trains cross on the railway, taking turns. Tap a bridge to lift, swing or fold it open for a ship, tap again to bring it down for the train, then tap once more while the lock ring is green for a Perfect lock. Trains only cross a locked bridge, ships need it all the way up, and nobody likes waiting (three grumbles ends the shift). Three bridge types with their own timing: lift, slow swing, and fast fold bridges that only lock when you tap. 12 shifts in 4 towns going up to three bridges at once, combos for smooth crossings, stars, a helper hand on the first shifts. Daily shift the same for everyone with streak and grace day, 11 badges, share result, friend leaderboard.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Skill / action",
+        "Puzzle"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-18T07:30:00Z"
+    },
+    {
+      "id": "living-bridge",
+      "title": "Living Bridge",
+      "url": "https://kallejandersson.github.io/livingbridge/",
+      "releaseDate": "2026-12-18",
+      "description": "Bridge-building where time is the building material. Grow a bridge from roots and vines over in-game days: each tap of the sun grows every bud one step, and a vine gets one ring thicker every two days, so the older the bridge, the stronger. Steer buds round rocks, snip hungry wild shoots that steal the sun, drink dew drops to thicken everything grown so far, then ring the bell so the traveller (ladybird to bear, 1-3 rings needed) can cross before they arrive. Stars for crossing, an extra ring to spare and ringing early. 15 ravines, seeded daily ravine with streak and grace day, 10 badges, share result, friend leaderboard, picture guided start, and an Elder Bridge that grows a ring for every real day you play and unlocks blossoms, lanterns, fireflies and a nest. Phone first.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Cozy",
+        "Strategy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-18T07:30:00Z"
+    },
+    {
+      "id": "meet-me-halfway",
+      "title": "Meet Me Halfway",
+      "url": "https://kallejandersson.github.io/halfway/",
+      "releaseDate": "2026-12-18",
+      "description": "Two-player blind bridge building (bridge idea 7, 'Two-Player Tug'). Each friend builds half a bridge from their own cliff while the other half hides in the fog. When the fog lifts, plank roads at the same height on the middle line shake hands, one step apart they get tugged together, further apart they miss; then the kids (and a goat) try to cross. The only help is one optional shout (high / middle / low) from whoever builds first. Play two on one phone (pass and play), with a friend far away over a share link (they build the other half, then send the result back), or the daily canyon with Bo the beaver who builds one half for you (streak with grace day). 8 canyons, 3 stars each, 9 badges, share result, friend leaderboard. Physics from Tiny Truss Co., portrait phone friendly, no server.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Party",
+        "Puzzle"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-18T07:30:00Z"
+    },
+    {
+      "id": "one-plank-short",
+      "title": "One Plank Short",
+      "url": "https://kallejandersson.github.io/oneplank/",
+      "releaseDate": "2026-12-18",
+      "description": "Phone-first bridge puzzle where the twist is the bag: each bridge comes with a fixed set of planks, crates and big boxes, and every piece must be used. Leftovers cost stars (empty bag = 3 stars, one left = 2, more = 1). Drag pieces from the bag into the canyon, tap a plank to stand it up as a post, then press Walk and Pip crosses. A piece stands only if what it rests on is on both sides of its middle, so wobbly pieces glow red and tip over. You may only build in the canyon under the walkway, so spare pieces can't just be dumped on the road. 24 bridges in 3 chapters (The Brook: planks; Crate Canyon: crates and boxes; Shelf Gorge: shelves balanced on posts), first 3 with a dotted plan and a moving hand. Daily bridge that's the same for everyone (easy Monday, big weekend), streak with a grace day, 13 badges, hints, share result, friend leaderboard.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-18T07:30:00Z"
+    },
+    {
+      "id": "gravity-swap",
+      "title": "Gravity Swap",
+      "url": "https://kallejandersson.github.io/gravityswap/",
+      "releaseDate": "2026-12-18",
+      "description": "Bridge builder where the test changes direction. Sky sheep walk from island to island over your planks, and halfway through the herd gravity flips upside down or swings sideways. The sheep cling on with sticky hooves, so every beam that was pushed is now pulled: ropes (pull only) hung from above let the bridge fall up unless it is tied down too. 10 sky islands (flip, sideways, double flip, rams, uneven islands, spin cycle), plank/rod/rope, coins and par for stars. Upright phone layout with magnifier, dotted blueprints with a hand on the first islands, Daily Island (same seeded gap for everyone, streak with grace day), 11 badges, friend challenge links (#c=island.coins) and the friend leaderboard.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Simulation"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-18T07:00:00Z"
+    },
+    {
+      "id": "ice-road",
+      "title": "Ice Road",
+      "url": "https://kallejandersson.github.io/iceroad/",
+      "releaseDate": "2026-12-18",
+      "description": "Bridge builder on a frozen lake where the season is the test. You build once, then the same bridge must survive deep winter (a heavy timber truck, ice pins hold), the thaw (thin ice is gone, thick ice is weaker, a dog sled) and break-up (no ice at all, a walker). Damage carries over, so cheap ice props carry today's truck but the bridge must stand on its own by spring. Tap a season to peek at its ice while building. 10 lakes with 1-3 stars for coins, a seeded daily lake with streaks and a grace day, 12 badges, share result, friend leaderboard. Phone first: works upright or sideways, tap pin to pin or drag, magnifier under the finger, picture start with a ghost bridge and hand on the first lakes.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Simulation"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-18T08:00:00Z"
     }
   ]
 }

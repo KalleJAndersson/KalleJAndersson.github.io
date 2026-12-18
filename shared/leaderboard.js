@@ -160,6 +160,7 @@
     'dumplings':       { unit: ['coins', 'mynt'], best: function () { var s = J('pleat.best'); return s ? s.total : 0; }, today: dailyRun('dumplings') },
     'dyersvat':        { unit: ['dyes found', 'färger hittade'], best: function () { var s = J('dyersVat.save.v1'); return s ? count(s.known) : 0; } },
     'picnic':          { unit: ['points', 'poäng'], best: function () { var s = J('picnicpack-v1'); return s ? s.best : 0; }, today: own('picnicpack-v1', 'daily') },
+    'echocrossing':    { unit: ['stars', 'stjärnor'], best: stars('echocrossing.v1'), today: dailyRun('echocrossing') },
     'spiceshelf':      { unit: ['shelves sorted', 'hyllor sorterade'], best: function () { var s = J('spiceshelf.v1'); return s ? s.level - 1 : 0; } },
     'trickle':         { unit: ['stars', 'stjärnor'], best: function () { var s = J('trickle.v1'); return s ? sum(s.best) + (s.dew || 0) : 0; } },
     'loppis':          { unit: ['days solved', 'dagar lösta'], best: function () { var s = J('loppis.v1'); return s && s.stats ? s.stats.won : 0; } },
@@ -167,7 +168,14 @@
     'pebblelane':      { unit: ['cases solved', 'fall lösta'], best: function () { var s = J('pebblelane.v1'); return s && s.stats ? s.stats.won : 0; } },
     'hedgelight':      { unit: ['points', 'poäng'], best: function () { var s = J('hedgelight-v1'); return s ? s.best : 0; }, today: own('hedgelight-v1', 'daily') },
     'tomorrows':       { unit: ['badges', 'märken'], best: function () { var s = J('manytomorrows-v1'); return s ? count(s.badges) : 0; } },
-    'burrow':          { unit: ['points', 'poäng'], best: function () { var s = J('burrow-v1'); return s && s.profile ? s.profile.best : 0; }, today: dailyRun('burrow') }
+    'burrow':          { unit: ['points', 'poäng'], best: function () { var s = J('burrow-v1'); return s && s.profile ? s.profile.best : 0; }, today: dailyRun('burrow') },
+    'drawbridge':      { unit: ['stars', 'stjärnor'], todayUnit: ['points today', 'poäng idag'], todayOwn: true, best: stars('drawbridgeRush.v1'), today: dailyRun('drawbridge') },
+    'livingbridge':    { unit: ['stars', 'stjärnor'], best: stars('livingbridge.v1'), today: dailyRun('livingbridge') },
+    'halfway':         { unit: ['stars', 'stjärnor'], best: stars('halfway.v1'), today: dailyRun('halfway') },
+    'oneplank':        { unit: ['stars', 'stjärnor'], best: stars('oneplank.v1'), today: own('oneplank.v1', 'daily') },
+    'gravityswap':     { unit: ['stars', 'stjärnor'], best: stars('gravitySwap.save.v1'), today: dailyRun('gravityswap') },
+    // Ice Road: stars on the lakes; the daily lake has its own points board (1000 per season + coins left x10)
+    'iceroad':         { unit: ['stars', 'stjärnor'], todayUnit: ['daily points', 'dagspoäng'], todayOwn: true, best: function () { var s = J('iceroad.v1'); return s ? sum(s.stars) : 0; }, today: dailyRun('iceroad') }
   };
 
   var api = {

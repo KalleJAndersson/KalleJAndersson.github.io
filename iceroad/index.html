@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1d3557">
+  <title>Ice Road</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- top bar while building -->
+    <header id="top" class="hidden">
+      <button id="menuBtn" class="icon" title="Lakes">&#9776;</button>
+      <div id="lakeName"></div>
+      <div id="coins" title="Coins spent / budget"></div>
+      <button class="muteBtn icon" title="Sound">&#9834;</button>
+    </header>
+
+    <!-- the season strip: what crosses when. Tap a season to peek at its ice. -->
+    <nav id="seasons" class="hidden" aria-label="The three tests"></nav>
+
+    <main id="play">
+      <canvas id="view"></canvas>
+      <canvas id="loupe" class="hidden" width="120" height="120"></canvas>
+      <div id="tip" class="tip"></div>
+      <div id="banner" class="hidden"></div>
+    </main>
+
+    <!-- build tools -->
+    <footer id="tools" class="hidden">
+      <div id="mats"></div>
+      <button id="eraseBtn" class="tool" title="Erase (E)">&#10006;</button>
+      <button id="undoBtn" class="tool" title="Undo (Ctrl+Z)">&#8630;</button>
+      <button id="clearBtn" class="tool" title="Remove everything">&#128465;</button>
+      <button id="goBtn" class="big" title="Space">&#9654; Test</button>
+    </footer>
+    <footer id="runBar" class="hidden">
+      <div id="runInfo"></div>
+      <button id="fastBtn" class="tool" title="Faster">&#9193;</button>
+      <button id="editBtn" class="big">&#9999;&#65039; Edit</button>
+    </footer>
+
+    <!-- title -->
+    <section id="title" class="screen">
+      <h1>Ice <em>Road</em></h1>
+      <p class="tag">Build it on the ice. Keep it up all spring.</p>
+      <div class="strip" data-qs-keep aria-label="How to play: build a bridge, it is tested in winter, thaw and spring">
+        <div class="step"><canvas class="pic" data-pic="0" width="240" height="150"></canvas><b>&#10052;&#65039; Truck</b></div>
+        <i>&#10140;</i>
+        <div class="step"><canvas class="pic" data-pic="1" width="240" height="150"></canvas><b>&#127780;&#65039; Ice melts</b></div>
+        <i>&#10140;</i>
+        <div class="step goal"><canvas class="pic" data-pic="2" width="240" height="150"></canvas><b>&#127754; Still holds!</b></div>
+      </div>
+      <div class="row">
+        <button id="playBtn" class="big">Play</button>
+        <button id="badgeBtn" class="icon" title="Badges">&#127941;</button>
+        <button class="muteBtn icon" title="Sound">&#9834;</button>
+      </div>
+    </section>
+
+    <!-- lakes -->
+    <section id="lakes" class="screen hidden">
+      <h2>Lakes <span id="starTotal" class="pill"></span></h2>
+      <div id="lakeGrid"></div>
+      <div class="row"><button id="backTitle">&#8592; Back</button></div>
+    </section>
+
+    <!-- lake intro: one picture card -->
+    <div id="intro" class="card hidden">
+      <h2 id="introTitle"></h2>
+      <div id="introSeasons"></div>
+      <p id="introTip"></p>
+      <button id="introOk" class="big">Build!</button>
+    </div>
+
+    <!-- result -->
+    <div id="result" class="card hidden">
+      <h2 id="resTitle"></h2>
+      <div id="resSeasons"></div>
+      <div id="resStars"></div>
+      <p id="resText"></p>
+      <div id="resBadges"></div>
+      <div class="row">
+        <button id="resEdit">&#9999;&#65039; Fix</button>
+        <button id="resNext" class="big">Next &#9654;</button>
+      </div>
+      <button id="resShare" class="share">&#128228; Share</button>
+    </div>
+
+    <!-- badges -->
+    <div id="badges" class="card hidden">
+      <h2>&#127941; Badges</h2>
+      <div id="badgeGrid"></div>
+      <button id="badgesOk">OK</button>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+  </div>
+
+  <script src="../shared/daily.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+  <script src="../shared/leaderboard.js" defer></script>
+  <script src="../js/quickstart.js" defer></script>
+</body>
+</html>

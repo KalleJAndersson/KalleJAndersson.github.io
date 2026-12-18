@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#9fd3f0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>One Plank Short</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Home: pictures first, very little text -->
+    <section id="home" class="screen">
+      <h1 class="logo">One Plank <em>Short</em></h1>
+      <div class="strip" aria-label="Drag every plank from the bag, build the bridge, walk across">
+        <div class="pic"><canvas data-pic="bag" width="96" height="80"></canvas><span>1</span></div>
+        <div class="arrow">➜</div>
+        <div class="pic"><canvas data-pic="build" width="96" height="80"></canvas><span>2</span></div>
+        <div class="arrow">➜</div>
+        <div class="pic"><canvas data-pic="walk" width="96" height="80"></canvas><span>3</span></div>
+      </div>
+      <p class="tag">Use <b>every</b> plank in the bag.</p>
+      <button id="playBtn" class="big go">▶ <span id="playLbl">Play</span></button>
+      <button id="dailyBtn" class="card daily">
+        <span class="ic">☀️</span>
+        <span class="tx"><b id="dailyName">Daily bridge</b><small id="dailySub">Same bridge for everyone today</small></span>
+        <span class="streak" id="streakTxt"></span>
+      </button>
+      <div class="twin">
+        <button id="levelsBtn" class="card"><span class="ic">🗺️</span><span class="tx"><b>Bridges</b><small id="starsSub"></small></span></button>
+        <button id="badgesBtn" class="card"><span class="ic">🏅</span><span class="tx"><b>Badges</b><small id="badgesSub"></small></span></button>
+      </div>
+      <button id="soundBtn" class="mini">🔊</button>
+    </section>
+
+    <!-- Level map -->
+    <section id="levels" class="screen hidden">
+      <header class="bar"><button class="icon" data-home>⌂</button><h2>Bridges</h2><span class="pill" id="levelsStars"></span></header>
+      <div id="chapterList" class="scroll"></div>
+    </section>
+
+    <!-- Play -->
+    <section id="play" class="screen hidden">
+      <header class="bar">
+        <button class="icon" id="backBtn" aria-label="Back">⌂</button>
+        <h2 id="levelName">Bridge</h2>
+        <button class="icon" id="hintBtn" aria-label="Hint">💡</button>
+        <button class="icon" id="resetBtn" aria-label="Start over">↺</button>
+      </header>
+      <div id="stage"><canvas id="cv"></canvas></div>
+      <div class="foot">
+        <div id="bagCount" class="bagcount" aria-live="polite"></div>
+        <button id="walkBtn" class="big walk">🚶 Walk!</button>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <div id="result" class="overlay hidden">
+      <div class="panel">
+        <div id="resIcon" class="resicon"></div>
+        <h2 id="resTitle"></h2>
+        <div id="resStars" class="stars"></div>
+        <p id="resText"></p>
+        <pre id="shareBox" class="hidden"></pre>
+        <div class="row">
+          <button id="resNext" class="big go">Next ▶</button>
+          <button id="resRetry" class="ghost">↺ Try again</button>
+          <button id="resShare" class="ghost">📣 Share</button>
+          <button id="resHome" class="ghost">⌂</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <div id="badges" class="overlay hidden">
+      <div class="panel wide">
+        <h2>🏅 Badges</h2>
+        <div id="badgeGrid" class="badgegrid"></div>
+        <div class="row"><button class="ghost" id="badgesClose">Close</button></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/game.js"></script>
+  <script src="../shared/leaderboard.js" defer></script>
+  <script src="../js/quickstart.js" defer></script>
+</body>
+</html>
