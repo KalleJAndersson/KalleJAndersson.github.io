@@ -124,16 +124,57 @@
   function own(key, path) { return function (day) { var s = J(key), d = s && s[path]; return d && d.scores ? d.scores[day] || 0 : 0; }; }
   function stars(key, field) { return function () { var s = J(key); return s ? sum(s[field || 'stars']) : 0; }; }
 
+  // Race boards (idle games): the score is how fast a run reaches a milestone.
+  // The board keeps the highest score, so a time is stored as RACE_BASE - seconds
+  // (faster = higher) and shown as minutes:seconds. Only time with the game open
+  // and on screen counts. A run that starts above the goal (an old save) gets no
+  // time until the next new run; a value that drops means a new run started.
+  var RACE_BASE = 1e7;
+  function raceSeconds(score) { return score > 0 ? RACE_BASE - score : 0; }
+  function clock(sec) {
+    sec = Math.max(0, Math.round(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
+    return (h ? h + ':' + two(m) : m) + ':' + two(s);
+  }
+  // Advances the race for one game. st: { t, last, at, ok, best } (saved). Returns st.
+  function raceStep(st, value, goal, nowMs, visible) {
+    st = st && typeof st === 'object' ? st : {};
+    value = Number(value) || 0;
+    if (st.ok == null || value < (st.last || 0)) { st.ok = value < goal; st.t = 0; st.done = false; }
+    var dt = st.at != null ? Math.min(10, Math.max(0, (nowMs - st.at) / 1000)) : 0;
+    if (visible && st.ok && !st.done) st.t = (st.t || 0) + dt;
+    if (st.ok && !st.done && value >= goal) {
+      st.done = true;
+      st.best = st.best ? Math.min(st.best, st.t) : st.t;
+    }
+    st.last = value; st.at = nowMs;
+    return st;
+  }
+  function race(game, goal, value, unit) {
+    return {
+      race: true, goal: goal, unit: unit,
+      best: function () {
+        var key = 'lb.race.' + game, st = J(key), v = 0;
+        try { v = value(); } catch (e) { v = 0; }
+        var visible = typeof document === 'undefined' || !document.hidden;
+        st = raceStep(st, v, goal, Date.now(), visible);
+        try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) { /* private mode */ }
+        return st.best ? Math.max(1, RACE_BASE - Math.max(1, Math.round(st.best))) : 0;
+      },
+      fmtBest: function (score) { return '⏱ ' + clock(raceSeconds(score)); }
+    };
+  }
+
   // unit: [english, swedish]. best(): the score now (the board keeps the highest seen).
   var READERS = {
     'theseus':         { unit: ['voyages', 'resor'] },
     'antbridge':       { unit: ['stars', 'stjärnor'], best: stars('antbridge.v1') },
-    'rice-chessboard': { unit: ['squares filled', 'rutor fyllda'], best: function () { var s = J('peasantsBargain.save.v1'); return s ? s.claimed : 0; } },
+    'rice-chessboard': race('rice-chessboard', 16, function () { var s = J('peasantsBargain.save.v1'); return s ? s.claimed : 0; }, ['fastest to 16 squares', 'snabbast till 16 rutor']),
     'body-sim':        { unit: ['BioScore', 'BioScore'], best: function () { var s = J('biostack.save.v1'); return s && s.day > 0 ? s.bioScore : 0; } },
     'cottoncandy':     { unit: ['points', 'poäng'], best: function () { return N('cc.best'); }, today: dailyRun('cottoncandy') },
     'mazerunner':      { unit: ['points', 'poäng'], best: function () { var s = J('mj.save'); return s ? s.best : 0; } },
     'find-dermot':     { unit: ['points', 'poäng'], best: function () { return N('findDermot.best'); } },
-    'sheepfarmer':     { unit: ['$ in one run', '$ på en omgång'], best: function () { var s = J('fleeceToFortune.save.v1'); return s ? s.earned : 0; } },
+    'sheepfarmer':     race('sheepfarmer', 5e4, function () { var s = J('fleeceToFortune.save.v1'); return s ? s.earned : 0; }, ['fastest to Master weaver ($50k)', 'snabbast till Mästervävare ($50k)']),
     'fossiljakt':      { unit: ['stars', 'stjärnor'], best: function () { var s = J('fossiljakt.save.v1'); return s ? sum(s.col, function (e) { return e.best; }) : 0; } },
     'memoryheist':     { unit: ['points', 'poäng'], best: function () { var s = J('mh.progress'); return s ? sum(s.best, function (e) { return e && e.score; }) : 0; }, today: dailyRun('memoryheist') },
     'newsdetective':   { unit: ['points', 'poäng'], best: function () { var s = J('headline-detective-v1'); return s ? sum(s.best, function (e) { return e && e.points; }) : 0; } },
@@ -146,15 +187,15 @@
     'alchemist':       { unit: ['recipes', 'recept'], best: function () { var s = J('alembicWorks.save.v1'); return s ? count(s.known) : 0; } },
     'alembictwo':      { unit: ['recipes', 'recept'], best: function () { var s = J('alembicWorks2.save.v1'); return s ? count(s.known) : 0; } },
     'hanoi':           { unit: ['moves', 'drag'], best: function () { var s = J('goldenDiscs.save.v1'); return s ? s.moves : 0; } },
-    'sandreckoner':    { unit: ['grains counted', 'korn räknade'], best: function () { var s = J('sandReckoner.save.v1'); return s ? s.counted : 0; } },
+    'sandreckoner':    race('sandreckoner', 1e9, function () { var s = J('sandReckoner.save.v1'); return s ? s.counted : 0; }, ['fastest to a finger-breadth (1B grains)', 'snabbast till en fingerbredd (1 md korn)']),
     'queensgarden':    { unit: ['stars', 'stjärnor'], best: stars('queensGarden.save.v1', 'solved') },
     'loshu':           { unit: ['stars', 'stjärnor'], best: stars('riverTurtle.save.v1') },
     'bridges':         { unit: ['stars', 'stjärnor'], best: stars('lamplighter.save.v1') },
     'labyrinth':       { unit: ['stars', 'stjärnor'], best: function () { var s = J('daedalus.save.v1'); return s ? sum(s.best, function (e) { return e && e.stars; }) : 0; } },
     'ferrytales':      { unit: ['stars', 'stjärnor'], best: stars('ferryTales.save.v1') },
-    'windtrade':       { unit: ['best fortune', 'största förmögenhet'], best: function () { var s = J('windTrade.save.v1'); return s ? s.bestWorth : 0; } },
-    'circus':          { unit: ['coins earned', 'mynt intjänat'], best: function () { var s = J('bread-circuses-v1'); return s ? s.earned : 0; } },
-    'snailderby':      { unit: ['seeds won', 'frön vunna'], best: function () { var s = J('snailDerby.save.v1'); return s ? s.lifetime : 0; } },
+    'windtrade':       race('windtrade', 1000, function () { var s = J('windTrade.save.v1'); return s ? s.bestWorth : 0; }, ['fastest to 1,000 guilders', 'snabbast till 1 000 gulden']),
+    'circus':          race('circus', 1, function () { var s = J('bread-circuses-v1'); return s ? s.title : 0; }, ['fastest to Equestrian', 'snabbast till riddare']),
+    'snailderby':      race('snailderby', 1e6, function () { var s = J('snailDerby.save.v1'); return s ? s.earned : 0; }, ['fastest to a million seeds', 'snabbast till en miljon frön']),
     'scoops':          { unit: ['points', 'poäng'], best: function () { return N('scoops.best'); }, today: dailyRun('scoops') },
     'poppost':         { unit: ['points in a day', 'poäng på en dag'], best: function () { var s = J('pp.run'); return s ? s.best : 0; }, today: dailyRun('poppost') },
     'flapjacks':       { unit: ['points', 'poäng'], best: function () { var s = J('fj.best'); return s ? s.score : 0; }, today: dailyRun('flapjacks') },
@@ -187,7 +228,8 @@
 
   var api = {
     dayKey: dayKey, cleanName: cleanName, fresh: fresh, merge: merge, record: record, rename: rename,
-    board: board, encode: encode, decode: decode, short: short, READERS: READERS
+    board: board, encode: encode, decode: decode, short: short, READERS: READERS,
+    raceStep: raceStep, raceSeconds: raceSeconds, clock: clock, RACE_BASE: RACE_BASE
   };
 
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
@@ -202,10 +244,17 @@
   function sv() { return /^sv/i.test(doc.documentElement.lang || ''); }
   function T(en, svText) { return sv() ? svText : en; }
   function unit() { return ((mode === 'today' && R.todayUnit) || R.unit || ['points', 'poäng'])[sv() ? 1 : 0]; }
-  function fmt(score) { return mode === 'today' && R.fmtToday ? R.fmtToday(score) : short(score); }
+  function fmt(score) {
+    if (mode === 'today' && R.fmtToday) return R.fmtToday(score);
+    if (mode !== 'today' && R.fmtBest) return R.fmtBest(score);
+    return short(score);
+  }
+  // A race game's old friend board held points, not times: start it again.
   function load(game) {
-    try { var s = JSON.parse(localStorage.getItem('lb.' + game)); if (s && s.entries) return s; } catch (e) { /* fresh */ }
-    return fresh();
+    try { var s = JSON.parse(localStorage.getItem('lb.' + game)); if (s && s.entries && (!R.race || s.race)) return s; } catch (e) { /* fresh */ }
+    var f = fresh();
+    if (R.race) f.race = true;
+    return f;
   }
   function store(game, st) { try { localStorage.setItem('lb.' + game, JSON.stringify(st)); } catch (e) { /* private mode */ } }
   function getName() { try { return localStorage.getItem('lb.name') || ''; } catch (e) { return ''; } }
