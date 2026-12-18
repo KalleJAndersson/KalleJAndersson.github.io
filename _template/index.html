@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!-- TEMPLATE: set lang="sv" for a Swedish-first game (quickstart, leaderboard and
+     phone cards follow it). data-phone="portrait" asks phones to stay upright;
+     use "landscape" for a wide fixed stage, or remove it for a free layout. -->
+<html lang="en" data-phone="portrait">
+<head>
+  <meta charset="utf-8">
+  <!-- The leaderboard uses the part before " · " as the game name. -->
+  <title>Game Name · tap the glowing tiles</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#2d3b55">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Title: pictures, not paragraphs. One tap to play. -->
+  <section id="title" class="screen show">
+    <h1>Game Name</h1>
+    <div class="pics" aria-hidden="true">
+      <div class="pic"><span>✨</span><b>Watch</b></div>
+      <div class="pic"><span>👆</span><b>Tap</b></div>
+      <div class="pic"><span>🔥</span><b>Combo</b></div>
+    </div>
+    <button id="playBtn" class="big">▶ Play</button>
+    <!-- shared/daily.js puts the "📅 Daily run" button and streak line here -->
+    <p class="badgeRow" id="titleBadges"></p>
+    <button id="guideAgain" class="link">👆 Show me again</button>
+  </section>
+
+  <section id="play" class="screen">
+    <div class="hud">
+      <span id="score">0</span>
+      <span id="combo"></span>
+      <span id="time">20</span>
+    </div>
+    <div id="board" class="board"></div>
+  </section>
+
+  <section id="end" class="screen">
+    <h2 id="endTitle">Time!</h2>
+    <p class="endScore"><span id="endScore">0</span><small id="endBest"></small></p>
+    <p class="badgeRow" id="endBadges"></p>
+    <button id="againBtn" class="big">▶ Again</button>
+    <button id="homeBtn" class="link">🏠 Home</button>
+    <!-- shared/daily.js adds the daily result + Share button here -->
+    <div id="dailyOut"></div>
+  </section>
+
+  <!-- Core game -->
+  <script src="js/phone.js"></script>
+  <script src="js/rules.js"></script>
+
+  <!-- POLISH: daily run + streak with grace day + share. Delete for a prototype. -->
+  <script src="../shared/daily.js"></script>
+  <!-- POLISH: picture guided start (spotlight + hand). Delete for a prototype. -->
+  <script src="../shared/guide.js"></script>
+
+  <script src="js/game.js"></script>
+
+  <!-- POLISH: picture guide steps. Delete for a prototype. -->
+  <script src="js/guide.js"></script>
+  <!-- POLISH: 🏆 friend leaderboard. Needs a READERS entry in shared/leaderboard.js. Delete for a prototype. -->
+  <script src="../shared/leaderboard.js" defer></script>
+
+  <!-- Every game: folds long start-card text behind "How to play". -->
+  <script src="../js/quickstart.js" defer></script>
+</body>
+</html>
