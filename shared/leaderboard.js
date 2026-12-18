@@ -174,6 +174,8 @@
     'halfway':         { unit: ['stars', 'stjärnor'], best: stars('halfway.v1'), today: dailyRun('halfway') }
     'oneplank':        { unit: ['stars', 'stjärnor'], best: stars('oneplank.v1'), today: own('oneplank.v1', 'daily') }
     'gravityswap':     { unit: ['stars', 'stjärnor'], best: stars('gravitySwap.save.v1'), today: dailyRun('gravityswap') }
+    // Ice Road: stars on the lakes; the daily lake has its own points board (1000 per season + coins left x10)
+    'iceroad':         { unit: ['stars', 'stjärnor'], todayUnit: ['daily points', 'dagspoäng'], todayOwn: true, best: function () { var s = J('iceroad.v1'); return s ? sum(s.stars) : 0; }, today: dailyRun('iceroad') }
   };
 
   var api = {

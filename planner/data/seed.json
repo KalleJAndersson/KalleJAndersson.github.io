@@ -80,7 +80,8 @@
     "living-bridge",
     "meet-me-halfway",
     "one-plank-short",
-    "gravity-swap"
+    "gravity-swap",
+    "ice-road"
   ],
   "games": [
     {
@@ -1124,6 +1125,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-18T07:00:00Z"
+    },
+    {
+      "id": "ice-road",
+      "title": "Ice Road",
+      "url": "https://kallejandersson.github.io/iceroad/",
+      "releaseDate": "2026-12-18",
+      "description": "Bridge builder on a frozen lake where the season is the test. You build once, then the same bridge must survive deep winter (a heavy timber truck, ice pins hold), the thaw (thin ice is gone, thick ice is weaker, a dog sled) and break-up (no ice at all, a walker). Damage carries over, so cheap ice props carry today's truck but the bridge must stand on its own by spring. Tap a season to peek at its ice while building. 10 lakes with 1-3 stars for coins, a seeded daily lake with streaks and a grace day, 12 badges, share result, friend leaderboard. Phone first: works upright or sideways, tap pin to pin or drag, magnifier under the finger, picture start with a ghost bridge and hand on the first lakes.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Simulation"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-18T08:00:00Z"
     }
   ]
 }
