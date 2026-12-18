@@ -77,7 +77,8 @@
     "squeaky-peek-party",
     "echo-crossing",
     "drawbridge-rush",
-    "living-bridge"
+    "living-bridge",
+    "meet-me-halfway"
   ],
   "games": [
     {
@@ -1062,6 +1063,24 @@
         "Puzzle",
         "Cozy",
         "Strategy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-18T07:30:00Z"
+    },
+    {
+      "id": "meet-me-halfway",
+      "title": "Meet Me Halfway",
+      "url": "https://kallejandersson.github.io/halfway/",
+      "releaseDate": "2026-12-18",
+      "description": "Two-player blind bridge building (bridge idea 7, 'Two-Player Tug'). Each friend builds half a bridge from their own cliff while the other half hides in the fog. When the fog lifts, plank roads at the same height on the middle line shake hands, one step apart they get tugged together, further apart they miss; then the kids (and a goat) try to cross. The only help is one optional shout (high / middle / low) from whoever builds first. Play two on one phone (pass and play), with a friend far away over a share link (they build the other half, then send the result back), or the daily canyon with Bo the beaver who builds one half for you (streak with grace day). 8 canyons, 3 stars each, 9 badges, share result, friend leaderboard. Physics from Tiny Truss Co., portrait phone friendly, no server.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Party",
+        "Puzzle"
       ],
       "ratings": {},
       "comments": [],
