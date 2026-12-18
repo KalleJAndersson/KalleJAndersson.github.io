@@ -6,7 +6,12 @@ const S = require('../js/store.js');
 const GH = require('../js/github.js');
 
 const dataDir = path.join(__dirname, '..', 'data');
-const seedFile = fs.existsSync(path.join(dataDir, 'planner.json')) ? 'planner.json' : 'seed.json';
+const seedFile = ['planner.json', 'seed.json'].find(f => fs.existsSync(path.join(dataDir, f)));
+if (!seedFile) {
+  // The Pages copy has no data of its own (it reads the seed from vp-planner); the full tests run in vp.
+  console.log('ok - no data file next to this copy, store tests run in Peasant-s-Bargain/vp');
+  process.exit(0);
+}
 const seed = JSON.parse(fs.readFileSync(path.join(dataDir, seedFile), 'utf8'));
 const N = seed.games.length;
 // The real data file holds the team's own ratings; rating tests start without them.

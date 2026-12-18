@@ -12,7 +12,8 @@
   var REFRESH_MS = 60000;
   // Starting games, used until the data file exists in the repository.
   // Optional: if the file is not there, the planner simply starts empty.
-  var SEED_URL = 'data/seed.json';
+  // The public game list is generated from vp/data/planner.json and published by vp-planner.
+  var SEED_URL = 'https://peasant-s-bargain.github.io/vp-planner/data/seed.json';
 
   var state = {
     file: null,          // GitHubFile
@@ -639,7 +640,7 @@
     };
   }
 
-  // Guests see the public game list (data/seed.json next to the page) without
+  // Guests see the public game list (SEED_URL, made from planner.json) without
   // signing in. They can open and play every game but not rate, rank or comment.
   // The ratings and comments stay in the private repository.
   function startGuest() {
