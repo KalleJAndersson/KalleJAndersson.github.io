@@ -74,7 +74,8 @@
     "many-tomorrows",
     "burrow",
     "find-dermot-2",
-    "squeaky-peek-party"
+    "squeaky-peek-party",
+    "gravity-swap"
   ],
   "games": [
     {
@@ -1009,6 +1010,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T22:00:00Z"
+    },
+    {
+      "id": "gravity-swap",
+      "title": "Gravity Swap",
+      "url": "https://kallejandersson.github.io/gravityswap/",
+      "releaseDate": "2026-12-18",
+      "description": "Bridge builder where the test changes direction. Sky sheep walk from island to island over your planks, and halfway through the herd gravity flips upside down or swings sideways. The sheep cling on with sticky hooves, so every beam that was pushed is now pulled: ropes (pull only) hung from above let the bridge fall up unless it is tied down too. 10 sky islands (flip, sideways, double flip, rams, uneven islands, spin cycle), plank/rod/rope, coins and par for stars. Upright phone layout with magnifier, dotted blueprints with a hand on the first islands, Daily Island (same seeded gap for everyone, streak with grace day), 11 badges, friend challenge links (#c=island.coins) and the friend leaderboard.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Simulation"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-18T07:00:00Z"
     }
   ]
 }
