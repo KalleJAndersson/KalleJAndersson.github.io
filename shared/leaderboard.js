@@ -167,7 +167,8 @@
     'pebblelane':      { unit: ['cases solved', 'fall lösta'], best: function () { var s = J('pebblelane.v1'); return s && s.stats ? s.stats.won : 0; } },
     'hedgelight':      { unit: ['points', 'poäng'], best: function () { var s = J('hedgelight-v1'); return s ? s.best : 0; }, today: own('hedgelight-v1', 'daily') },
     'tomorrows':       { unit: ['badges', 'märken'], best: function () { var s = J('manytomorrows-v1'); return s ? count(s.badges) : 0; } },
-    'burrow':          { unit: ['points', 'poäng'], best: function () { var s = J('burrow-v1'); return s && s.profile ? s.profile.best : 0; }, today: dailyRun('burrow') }
+    'burrow':          { unit: ['points', 'poäng'], best: function () { var s = J('burrow-v1'); return s && s.profile ? s.profile.best : 0; }, today: dailyRun('burrow') },
+    'livingbridge':    { unit: ['stars', 'stjärnor'], best: stars('livingbridge.v1'), today: dailyRun('livingbridge') }
   };
 
   var api = {
