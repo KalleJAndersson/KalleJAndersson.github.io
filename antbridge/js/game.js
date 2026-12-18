@@ -432,6 +432,8 @@
     var lv = S.level, r = TT.result(S.sim), c = TT.cost(S.build), st = TT.stars(lv, r, c);
     if (st > (save.stars[lv.id] || 0)) save.stars[lv.id] = st;
     persist();
+    if (window.Leaderboard) Leaderboard.poll();
+    if (window.Mailbox) Mailbox.finished(); // play count: a test run ended
     $('resTitle').textContent = r.pass ? (st === 3 ? 'Perfect bridge!' : 'Bridge open!') : 'Back to the drawing board';
     $('resStars').innerHTML = '★'.repeat(st) + '<i>' + '★'.repeat(3 - st) + '</i>';
     var lines = [r.home + ' of ' + r.total + ' made it to the sugar.'];

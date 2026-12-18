@@ -127,6 +127,7 @@
   // unit: [english, swedish]. best(): the score now (the board keeps the highest seen).
   var READERS = {
     'theseus':         { unit: ['voyages', 'resor'] },
+    'antbridge':       { unit: ['stars', 'stjärnor'], best: stars('antbridge.v1') },
     'rice-chessboard': { unit: ['squares filled', 'rutor fyllda'], best: function () { var s = J('peasantsBargain.save.v1'); return s ? s.claimed : 0; } },
     'body-sim':        { unit: ['BioScore', 'BioScore'], best: function () { var s = J('biostack.save.v1'); return s && s.day > 0 ? s.bioScore : 0; } },
     'cottoncandy':     { unit: ['points', 'poäng'], best: function () { return N('cc.best'); }, today: dailyRun('cottoncandy') },
