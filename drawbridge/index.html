@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#3f7f4a">
+  <title>Drawbridge Rush</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="cv"></canvas>
+
+  <section id="home" class="screen">
+    <h1>Drawbridge <em>Rush</em></h1>
+    <div class="strip" aria-label="How to play in three pictures">
+      <div class="pic"><span class="em">⛵</span><span class="arrow">👆</span><b>Up</b></div>
+      <div class="pic"><span class="em">🚂</span><span class="arrow">👆</span><b>Down</b></div>
+      <div class="pic lockpic"><span class="em">🔒</span><span class="arrow">👆</span><b>Click!</b></div>
+    </div>
+    <button class="card play" id="playBtn">
+      <span class="big" id="playBig">▶ Play</span>
+      <span class="sub" id="playSub"></span>
+    </button>
+    <button class="card daily" id="dailyBtn">
+      <span class="big" id="dailyBig">📅 Today's shift</span>
+      <span class="sub" id="dailySub"></span>
+      <span class="streak" id="streakLine"></span>
+    </button>
+    <div id="levels"></div>
+    <div class="row small">
+      <button id="badgesBtn" class="ghost">🏅 Badges <span id="badgeCount"></span></button>
+      <button id="soundHome" class="ghost">🔊</button>
+    </div>
+    <details class="how">
+      <summary>How to play</summary>
+      <ul>
+        <li><b>Tap a bridge</b> to lift it for ships ⛵, tap again to lower it for trains 🚂.</li>
+        <li>When it comes down, tap once more while the ring is <b>green</b>: a Perfect lock 🔒. Fold bridges 🪗 only lock when you tap.</li>
+        <li>Trains only cross a <b>locked</b> bridge. Ships need it <b>all the way up</b>. Canoes and ducks slip under.</li>
+        <li>Nobody likes waiting. Three grumbles 😠 and the shift is over.</li>
+        <li>Smooth crossings in a row build a combo. Everyone gets the same <b>shift each day</b>; finish it to keep your 🔥 streak.</li>
+      </ul>
+    </details>
+  </section>
+
+  <div id="hud" class="hidden">
+    <button class="icon" id="homeBtn" title="Home">⌂</button>
+    <div class="mid">
+      <div class="top"><span id="score">0</span><span id="combo"></span></div>
+      <div class="bar"><div id="timeFill"></div><span class="end">🏁</span></div>
+    </div>
+    <div id="hearts"></div>
+    <button class="icon" id="soundBtn" title="Sound">🔊</button>
+  </div>
+  <div id="banner" class="hidden"></div>
+
+  <div id="endCard" class="overlay hidden">
+    <div class="panel">
+      <div id="endStars" class="stars"></div>
+      <h2 id="endTitle"></h2>
+      <p id="endScore" class="endscore"></p>
+      <p id="endText" class="small"></p>
+      <div id="endBadges"></div>
+      <p id="endDaily" class="small"></p>
+      <div class="row">
+        <button id="nextBtn">Next ▶</button>
+        <button id="againBtn">↻ Again</button>
+        <button id="shareBtn">📤 Share</button>
+        <button id="endHomeBtn" class="ghost">⌂</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="badgeCard" class="overlay hidden">
+    <div class="panel">
+      <h2>Badges</h2>
+      <div id="badgeGrid"></div>
+      <div class="row"><button id="badgeClose">OK</button></div>
+    </div>
+  </div>
+
+  <script src="../shared/daily.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+<script src="../shared/leaderboard.js" defer data-lb-y="13%"></script>
+<script src="../js/quickstart.js" defer></script>
+</body>
+</html>
