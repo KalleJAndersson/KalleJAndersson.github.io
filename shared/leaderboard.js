@@ -372,7 +372,8 @@
   }
 
   // ---------- world board (through shared/mailbox.js) ----------
-  var world = { data: null, at: 0, day: '', busy: false, failUntil: 0 };
+  var world = { data: null, at: 0, day: '', busy: false, failUntil: 0, sentAt: 0 };
+  var SEND_EVERY = 60e3; // ms between world-board sends from one page
   function hasWorld() { return !!root.Mailbox; }
   function getSent() { try { return JSON.parse(localStorage.getItem('lb.sent.' + GAME)) || {}; } catch (e) { return {}; } }
 
@@ -384,14 +385,21 @@
     var better = best > (sent.best || 0) || (today > 0 && (sent.day !== day || today > (sent.today || 0)));
     if (!better && sent.name === name) return;
     if (!best && !today) return;
+    // Idle games raise the score every few seconds. Sending each rise used up the
+    // mailbox's limit per address, which then refused scores from every other game
+    // on the same phone. So: at most one send a minute, plus one when the page is
+    // hidden or closed (poll runs then), which carries the latest score.
+    var hidden = !!(doc && doc.hidden);
+    if (!hidden && Date.now() - world.sentAt < SEND_EVERY) return;
+    world.sentAt = Date.now();
     world.busy = true;
     M.score(GAME, name, best, today, day).then(function (b) {
       try { localStorage.setItem('lb.sent.' + GAME, JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
       world.data = b; world.at = Date.now(); world.day = day;
       if (ov && scope === 'world') open();
     }, function (err) {
-      // Wait a minute before trying again (20 seconds if the mailbox said slow down).
-      world.failUntil = Date.now() + (err && err.status === 429 ? 20e3 : 60e3);
+      // Wait a minute before trying again (two if the mailbox said slow down).
+      world.failUntil = Date.now() + (err && err.status === 429 ? 120e3 : 60e3);
       if (err && err.status === 400) {
         try { localStorage.setItem('lb.sent.' + GAME, JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
       }
@@ -436,6 +444,7 @@
   function close() { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); ov = null; }
   function open() {
     close();
+    world.sentAt = 0; // opening the board sends the latest score right away
     poll();
     var day = dayKey(), st = load(GAME), name = getName();
     ov = el('div', 'lb-ov');
