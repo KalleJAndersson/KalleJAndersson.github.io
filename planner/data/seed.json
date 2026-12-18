@@ -74,7 +74,8 @@
     "many-tomorrows",
     "burrow",
     "find-dermot-2",
-    "squeaky-peek-party"
+    "squeaky-peek-party",
+    "living-bridge"
   ],
   "games": [
     {
@@ -1009,6 +1010,25 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T22:00:00Z"
+    },
+    {
+      "id": "living-bridge",
+      "title": "Living Bridge",
+      "url": "https://kallejandersson.github.io/livingbridge/",
+      "releaseDate": "2026-12-18",
+      "description": "Bridge-building where time is the building material. Grow a bridge from roots and vines over in-game days: each tap of the sun grows every bud one step, and a vine gets one ring thicker every two days, so the older the bridge, the stronger. Steer buds round rocks, snip hungry wild shoots that steal the sun, drink dew drops to thicken everything grown so far, then ring the bell so the traveller (ladybird to bear, 1-3 rings needed) can cross before they arrive. Stars for crossing, an extra ring to spare and ringing early. 15 ravines, seeded daily ravine with streak and grace day, 10 badges, share result, friend leaderboard, picture guided start, and an Elder Bridge that grows a ring for every real day you play and unlocks blossoms, lanterns, fireflies and a nest. Phone first.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Cozy",
+        "Strategy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-18T07:30:00Z"
     }
   ]
 }
