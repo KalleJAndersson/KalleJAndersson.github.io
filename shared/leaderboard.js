@@ -170,6 +170,7 @@
     'tomorrows':       { unit: ['badges', 'märken'], best: function () { var s = J('manytomorrows-v1'); return s ? count(s.badges) : 0; } },
     'burrow':          { unit: ['points', 'poäng'], best: function () { var s = J('burrow-v1'); return s && s.profile ? s.profile.best : 0; }, today: dailyRun('burrow') },
     'drawbridge':      { unit: ['stars', 'stjärnor'], todayUnit: ['points today', 'poäng idag'], todayOwn: true, best: stars('drawbridgeRush.v1'), today: dailyRun('drawbridge') }
+    'livingbridge':    { unit: ['stars', 'stjärnor'], best: stars('livingbridge.v1'), today: dailyRun('livingbridge') }
   };
 
   var api = {
