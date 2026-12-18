@@ -229,4 +229,27 @@ test('base64 round-trips Swedish characters and emoji', () => {
   assert.strictEqual(Buffer.from(GH.toBase64(text), 'base64').toString('utf8'), text);
 });
 
+test('guest posts: separate average, members can hide and show them', () => {
+  const d0 = S.normalize(seed);
+  const id = d0.games[0].id;
+  d0.games[0].ratings = { a: { score: 2, at: 'x' } };
+  d0.games[0].guestRatings = { v1abcdefgh: { name: 'Ann', score: 5, at: 'x' }, v2abcdefgh: { name: 'Bo', score: 3, at: 'x' } };
+  d0.games[0].guestComments = [{ id: 'g1', cid: 'v1abcdefgh', name: 'Ann', text: 'Fun!', at: 'x' }];
+  let g = S.findGame(S.normalize(d0), id);
+  assert.strictEqual(S.average(g), 2, 'guest ratings never count in the team average');
+  assert.strictEqual(S.guestAverage(g), 4);
+  assert.strictEqual(S.guestComments(g).length, 1);
+  let d = S.hideGuestPost(id, 'rating', 'v1abcdefgh', true, 'kalle', 'now').apply(d0);
+  d = S.hideGuestPost(id, 'comment', 'g1', true, 'kalle', 'now').apply(d);
+  g = S.findGame(d, id);
+  assert.strictEqual(S.guestAverage(g), 3);
+  assert.strictEqual(S.guestComments(g).length, 0);
+  assert.strictEqual(S.guestComments(g, true)[0].hiddenBy, 'kalle');
+  d = S.hideGuestPost(id, 'comment', 'g1', false, 'kalle', 'now').apply(d);
+  assert.strictEqual(S.guestComments(S.findGame(d, id)).length, 1);
+  assert.ok(!('hiddenBy' in S.guestComments(S.findGame(d, id))[0]));
+  assert.throws(() => S.hideGuestPost(id, 'comment', 'nope', true, 'k', 'n').apply(d), /gone/);
+  assert.strictEqual(S.guestAverage(S.findGame(S.normalize(seed), id)), null);
+});
+
 console.log(passed + ' tests passed');

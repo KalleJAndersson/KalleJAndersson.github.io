@@ -107,6 +107,49 @@
 
   function ratingCount(game) { return Object.keys(game.ratings || {}).length; }
 
+  // ---- Guest posts ---------------------------------------------------------
+  // Visitors without a token rate and comment through the guest mailbox
+  // (worker/guest-mailbox.js), which stores them apart from the team's own:
+  //   game.guestRatings  { <visitor id>: { name, score, at, hidden? } }
+  //   game.guestComments [ { id, cid, name, text, at, hidden? } ]
+  // Guest ratings never count in the team's average. Members can hide a post.
+
+  function guestRatings(game, withHidden) {
+    var r = game.guestRatings && typeof game.guestRatings === 'object' ? game.guestRatings : {};
+    return Object.keys(r).map(function (cid) { return Object.assign({ cid: cid }, r[cid]); })
+      .filter(function (x) { return withHidden || !x.hidden; });
+  }
+
+  function guestComments(game, withHidden) {
+    return (Array.isArray(game.guestComments) ? game.guestComments : [])
+      .filter(function (c) { return withHidden || !c.hidden; });
+  }
+
+  // Average of the visible guest ratings, or null.
+  function guestAverage(game) {
+    var list = guestRatings(game);
+    if (!list.length) return null;
+    return list.reduce(function (a, r) { return a + r.score; }, 0) / list.length;
+  }
+
+  function setHidden(x, hidden, who, now) {
+    if (hidden) { x.hidden = true; x.hiddenBy = who; x.hiddenAt = now; }
+    else { delete x.hidden; delete x.hiddenBy; delete x.hiddenAt; }
+  }
+
+  // kind: 'comment' (key = comment id) or 'rating' (key = visitor id).
+  function hideGuestPost(id, kind, key, hidden, who, now) {
+    return op((hidden ? 'Hide' : 'Show') + ' guest ' + kind + ' on ' + id + ' (' + who + ')', function (d) {
+      var g = findGame(d, id);
+      if (!g) throw new Error('That game was removed by someone else.');
+      var x = kind === 'rating'
+        ? (g.guestRatings || {})[key]
+        : guestComments(g, true).filter(function (c) { return c.id === key; })[0];
+      if (!x) throw new Error('That guest post is gone.');
+      setHidden(x, hidden, who, now);
+    });
+  }
+
   // ---- Ops ---------------------------------------------------------------
   // Each op builder returns { message, apply(data) -> data }.
   // apply throws an Error with a friendly message when the op can't be done.
@@ -343,6 +386,7 @@
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
+    guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };
 
