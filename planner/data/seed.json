@@ -74,7 +74,8 @@
     "many-tomorrows",
     "burrow",
     "find-dermot-2",
-    "squeaky-peek-party"
+    "squeaky-peek-party",
+    "echo-crossing"
   ],
   "games": [
     {
@@ -1009,6 +1010,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T22:00:00Z"
+    },
+    {
+      "id": "echo-crossing",
+      "title": "Echo Crossing",
+      "url": "https://kallejandersson.github.io/echocrossing/",
+      "releaseDate": "2026-12-18",
+      "description": "Bridge upkeep puzzle (bridge idea 5). USP: you never build the bridge, you keep it alive. Pip crosses the same rope bridge there and back again and again, and every step wears the plank Pip lands on, so wear piles up on the same planks. Between crossings you tap a plank to fix it (costs coins) and drag planks to swap them so worn ones sit where Pip won't step next. You can see the next route coming: footprints, blinking wear dots and a see-through 'echo' Pip hopping it. Gaits: walk, hop, skip, leap, heavy bag (wears 2). Planks: wood, stone (sturdy, can't move), vine (grows back). 24 levels with a hand-guided start, daily crossing with streak + grace day, 10 badges, share result, stars, friend leaderboard. A fall is a splash that rewinds the crossing, no fail state. Phone first.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-18T07:30:00Z"
     }
   ]
 }
