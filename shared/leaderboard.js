@@ -172,6 +172,7 @@
     'drawbridge':      { unit: ['stars', 'stjärnor'], todayUnit: ['points today', 'poäng idag'], todayOwn: true, best: stars('drawbridgeRush.v1'), today: dailyRun('drawbridge') }
     'livingbridge':    { unit: ['stars', 'stjärnor'], best: stars('livingbridge.v1'), today: dailyRun('livingbridge') }
     'halfway':         { unit: ['stars', 'stjärnor'], best: stars('halfway.v1'), today: dailyRun('halfway') }
+    'oneplank':        { unit: ['stars', 'stjärnor'], best: stars('oneplank.v1'), today: own('oneplank.v1', 'daily') }
   };
 
   var api = {
