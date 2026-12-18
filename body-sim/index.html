@@ -6,7 +6,7 @@
   <title>BIOSTACK: a body-tuning sim game (pilot)</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-pane="body">
   <!-- Start screen -->
   <div id="splash" class="overlay">
     <div class="modal">
@@ -57,7 +57,7 @@
 
   <main class="layout">
     <!-- Protocol (player inputs) -->
-    <section class="panel protocol">
+    <section class="panel protocol" data-pane="plan">
       <h3>Protocol</h3>
       <div class="tabs" id="protoTabs">
         <button data-tab="fuel" class="active">Fuel</button>
@@ -86,7 +86,7 @@
         <p class="hint">Caffeine boosts energy but hurts sleep quality. Magnesium helps sleep quality in this game.</p>
       </div>
       <div class="tab-body" data-tab="training" hidden>
-        <p class="hint">Click a day to cycle Rest, Strength, Cardio, HIIT.</p>
+        <p class="hint">Tap a day to cycle Rest, Strength, Cardio, HIIT.</p>
         <div id="weekPlan" class="week-plan"></div>
         <div id="volumeSlider"></div>
         <div class="legend-train">
@@ -98,7 +98,7 @@
     </section>
 
     <!-- Body view -->
-    <section class="panel center">
+    <section class="panel center" data-pane="body">
       <div class="canvas-wrap"><canvas id="flowCanvas"></canvas></div>
       <div class="chart-head">
         <div class="tabs small" id="chartTabs">
@@ -112,18 +112,30 @@
     </section>
 
     <!-- Systems readout, modules and log -->
-    <section class="panel systems">
+    <section class="panel systems" data-pane="stats">
+      <div class="sys-part" data-part="stats">
       <h3>Systems</h3>
       <div id="bodyComp" class="body-comp"></div>
       <div id="systemBars"></div>
       <h3>Nutrient stores</h3>
       <div id="storeBars" class="store-grid"></div>
+      </div>
+      <div class="sys-part" data-part="mods">
       <h3>Automation modules</h3>
       <div id="moduleList"></div>
       <h3>Log</h3>
       <ul id="log" class="log"></ul>
+      </div>
     </section>
   </main>
+
+  <!-- Phone: one section at a time instead of one long scroll -->
+  <nav class="phone-tabs" aria-label="Sections">
+    <button data-pane="body" class="ptab active"><span>🫀</span>Body</button>
+    <button data-pane="plan" class="ptab"><span>🎛️</span>Plan</button>
+    <button data-pane="stats" class="ptab"><span>📊</span>Stats</button>
+    <button data-pane="mods" class="ptab"><span>🧩</span>Mods <b id="modsBadge" class="ptab-badge"></b></button>
+  </nav>
 
   <footer class="footer">
     BIOSTACK pilot. A game with invented numbers. Not health, nutrition or medical advice.
