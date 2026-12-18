@@ -81,7 +81,7 @@ test('hit test: clicking Dermot works, clicking away does not', function () {
 });
 test('hint circle always contains Dermot', function () {
   for (var seed = 1; seed < 300; seed++) {
-    var sc = R.generateScene(seed % 4, seed), h = R.hintCircle(sc, R.makeRng(seed));
+    var sc = R.generateScene(seed % R.LEVELS.length, seed), h = R.hintCircle(sc, R.makeRng(seed));
     assert.ok(Math.hypot(h.x - sc.dermot.x, h.y - (sc.dermot.y - 24)) <= h.r, 'seed ' + seed);
   }
 });

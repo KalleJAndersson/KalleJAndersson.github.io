@@ -8,7 +8,8 @@ A hidden-character search game. Dermot Clemenger has wandered into a crowd. Spot
 
 Open `index.html` (no build, no server, no external files). On the live site: `/find-dermot/`.
 
-- 4 levels: Sunny Beach, Market Day, Winter Fair, Festival Night. Crowds get bigger and lookalikes get closer (they share 2, then 3, of his 4 features).
+- 10 levels: Sunny Beach, Market Day, Winter Fair, Festival Night, Picnic in the Park, Rush Hour Station, Day at the Zoo, Harbour Walk, Rainy High Street, Grand Carnival. Crowds grow from 150 to 600 and lookalikes get closer (they share 2, then 3, of his 4 features).
+- The map is blurred while the level card is open, so nobody can search before pressing Go.
 - Each level starts at 1000 points and loses 8 per second, down to a floor of 100.
 - Wrong click: +5 seconds. Hint (dims everything outside a circle around him): +15 seconds.
 - Scroll / pinch to zoom, drag to pan, `+` `-` keys to zoom, `H` for a hint, `Enter` for buttons.
