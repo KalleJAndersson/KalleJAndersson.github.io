@@ -68,4 +68,28 @@ test('Squeaky Peek daily board shows swipes and stays off the points board', fun
   assert.strictEqual(R.fmtToday(8073), '🧽 2 · 7.3 s');
 });
 
+test('race boards: time counts only on screen, below the goal, and a new run starts over', function () {
+  var st = L.raceStep(null, 0, 100, 0, true);
+  st = L.raceStep(st, 10, 100, 5000, true);      // +5 s
+  st = L.raceStep(st, 20, 100, 9000, false);     // hidden: no time
+  st = L.raceStep(st, 30, 100, 60000, true);     // a long gap counts at most 10 s
+  assert.strictEqual(st.t, 15);
+  st = L.raceStep(st, 150, 100, 64000, true);    // goal reached at 19 s
+  assert.strictEqual(st.best, 19);
+  st = L.raceStep(st, 500, 100, 70000, true);
+  assert.strictEqual(st.best, 19, 'time stops at the goal');
+  st = L.raceStep(st, 0, 100, 71000, true);      // value dropped: new run
+  st = L.raceStep(st, 200, 100, 74000, true);
+  assert.strictEqual(st.best, 4, 'a faster run wins (the new run counts from the last check)');
+  var old = L.raceStep(null, 5000, 100, 0, true);
+  old = L.raceStep(old, 6000, 100, 5000, true);
+  assert.ok(!old.best, 'a save already past the goal gets no time');
+  assert.strictEqual(L.clock(754), '12:34');
+  assert.strictEqual(L.clock(3725), '1:02:05');
+  assert.strictEqual(L.raceSeconds(L.RACE_BASE - 90), 90);
+  ['rice-chessboard', 'sheepfarmer', 'sandreckoner', 'windtrade', 'circus', 'snailderby'].forEach(function (g) {
+    assert.ok(L.READERS[g].race && L.READERS[g].fmtBest(L.RACE_BASE - 75) === '⏱ 1:15', g);
+  });
+});
+
 console.log(passed + ' tests passed');
