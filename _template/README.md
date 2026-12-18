@@ -37,12 +37,18 @@ Then:
 | Folded start text ("How to play" toggle, glowing ▶) | `../js/quickstart.js` | keep |
 | Daily run, streak with grace day, Share | `../shared/daily.js` | delete script line |
 | Picture guided start (spotlight + hand) | `../shared/guide.js` + `js/guide.js` | delete both script lines |
-| 🏆 Friend leaderboard | `../shared/leaderboard.js` | delete script line |
+| 🏆 Leaderboard: 🌍 world board + 👥 friends links | `../shared/leaderboard.js` | delete script line |
+| Play counts ("played" / "finished" for the planner's Trends) | `../shared/mailbox.js` | keep |
 | Badges | `BADGES` in `js/rules.js` | leave the list empty |
 
 `game.js` checks for each shared part before using it, so deleting a
 `<!-- POLISH -->` script line in `index.html` turns that part off with no other
-change. A "prototype" keeps only the core game, phone.js and quickstart.js.
+change. A "prototype" keeps only the core game, phone.js, quickstart.js and mailbox.js.
+
+**Play counts:** `mailbox.js` sends "played" on the first tap and "finished"
+when `game.js` calls `Mailbox.finished()` at the end of a round (DailyRun.finish
+and Leaderboard.submit also count). Members see them in the planner under
+📈 Trends → 🎮 Plays. Nothing is sent from localhost.
 
 ## When polishing (turning a prototype into a full game)
 
@@ -50,7 +56,8 @@ change. A "prototype" keeps only the core game, phone.js and quickstart.js.
   (keyed by folder name), for example
   `'mygame': { unit: ['points', 'poäng'], best: function () { var s = J('mygame.v1'); return s ? s.best : 0; }, today: dailyRun('mygame') },`
   and run `node shared/tests/leaderboard.test.js`. Without it the 🏆 button
-  does not show.
+  does not show. The board then has 🌍 Everyone (scores of all players, saved
+  through the guest mailbox) and 👥 Friends (share links).
 - **Guide:** rewrite the steps in `js/guide.js`. Each step waits for a real
   action that `game.js` reports with `emit('...')`.
 - **Daily:** `DailyRun.mount` gives the day's seed; use only `Rules.rng(seed)`
