@@ -74,7 +74,8 @@
     "many-tomorrows",
     "burrow",
     "find-dermot-2",
-    "squeaky-peek-party"
+    "squeaky-peek-party",
+    "one-plank-short"
   ],
   "games": [
     {
@@ -1009,6 +1010,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T22:00:00Z"
+    },
+    {
+      "id": "one-plank-short",
+      "title": "One Plank Short",
+      "url": "https://kallejandersson.github.io/oneplank/",
+      "releaseDate": "2026-12-18",
+      "description": "Phone-first bridge puzzle where the twist is the bag: each bridge comes with a fixed set of planks, crates and big boxes, and every piece must be used. Leftovers cost stars (empty bag = 3 stars, one left = 2, more = 1). Drag pieces from the bag into the canyon, tap a plank to stand it up as a post, then press Walk and Pip crosses. A piece stands only if what it rests on is on both sides of its middle, so wobbly pieces glow red and tip over. You may only build in the canyon under the walkway, so spare pieces can't just be dumped on the road. 24 bridges in 3 chapters (The Brook: planks; Crate Canyon: crates and boxes; Shelf Gorge: shelves balanced on posts), first 3 with a dotted plan and a moving hand. Daily bridge that's the same for everyone (easy Monday, big weekend), streak with a grace day, 13 badges, hints, share result, friend leaderboard.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Puzzle",
+        "Cozy"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-18T07:30:00Z"
     }
   ]
 }
