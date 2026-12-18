@@ -74,7 +74,8 @@
     "many-tomorrows",
     "burrow",
     "find-dermot-2",
-    "squeaky-peek-party"
+    "squeaky-peek-party",
+    "drawbridge-rush"
   ],
   "games": [
     {
@@ -1009,6 +1010,24 @@
       "comments": [],
       "addedBy": "KalleJAndersson",
       "addedAt": "2026-12-17T22:00:00Z"
+    },
+    {
+      "id": "drawbridge-rush",
+      "title": "Drawbridge Rush",
+      "url": "https://kallejandersson.github.io/drawbridge/",
+      "releaseDate": "2026-12-18",
+      "description": "Phone-first bridge operator game, one of the seven bridge games. You don't build the bridge, you run it: ships sail down the river and trains cross on the railway, taking turns. Tap a bridge to lift, swing or fold it open for a ship, tap again to bring it down for the train, then tap once more while the lock ring is green for a Perfect lock. Trains only cross a locked bridge, ships need it all the way up, and nobody likes waiting (three grumbles ends the shift). Three bridge types with their own timing: lift, slow swing, and fast fold bridges that only lock when you tap. 12 shifts in 4 towns going up to three bridges at once, combos for smooth crossings, stars, a helper hand on the first shifts. Daily shift the same for everyone with streak and grace day, 11 badges, share result, friend leaderboard.",
+      "status": "Playable",
+      "priority": "",
+      "mobile": "yes",
+      "categories": [
+        "Skill / action",
+        "Puzzle"
+      ],
+      "ratings": {},
+      "comments": [],
+      "addedBy": "KalleJAndersson",
+      "addedAt": "2026-12-18T07:30:00Z"
     }
   ]
 }
