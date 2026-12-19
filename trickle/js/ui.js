@@ -70,9 +70,16 @@
     layout(); hud(); draw();
   }
   function layout() {
+    // Fit the whole board on screen: as wide as the column allows, but never
+    // taller than the space left under the header (minus room for the tip line
+    // and the trophy button), so big boards don't need scrolling on phones.
+    cv.style.width = '100%';
     const wpx = cv.clientWidth || 360;
-    cell = Math.floor(wpx / p.w);
+    const top = cv.getBoundingClientRect().top + window.scrollY;
+    const hpx = Math.max(160, window.innerHeight - top - 90);
+    cell = Math.max(28, Math.floor(Math.min(wpx / p.w, hpx / p.h)));
     const dpr = window.devicePixelRatio || 1;
+    cv.style.width = cell * p.w + 'px';
     cv.style.height = cell * p.h + 'px';
     cv.width = cell * p.w * dpr; cv.height = cell * p.h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -155,7 +162,9 @@
       () => { $('shareBtn').textContent = 'Copied!'; }, () => { prompt('Copy your result:', t); });
   };
   function home() { $('play').classList.add('hidden'); $('home').classList.remove('hidden'); renderHome(); }
-  window.addEventListener('resize', () => { if (p && !$('play').classList.contains('hidden')) { layout(); draw(); } });
+  const relayout = () => { if (p && !$('play').classList.contains('hidden')) { layout(); draw(); } };
+  window.addEventListener('resize', relayout);
+  window.addEventListener('orientationchange', () => setTimeout(relayout, 150));
 
   // Tiny Web Audio sounds: a soft click per tap and a chime on success.
   let ac;
