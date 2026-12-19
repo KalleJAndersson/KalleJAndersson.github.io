@@ -422,6 +422,24 @@
     return out;
   }
 
+  // ---- Most played games ----------------------------------------------------
+  // plays: data/plays.json { games: { <id>: { total: [played, finished, new players] } } }.
+  // Every game starts at PLAYS_START plays (the three seeded players on each board),
+  // then each "played" ping adds one. gameIds: the games in the planner, all listed.
+  var PLAYS_START = 3;
+  function mostPlayed(plays, gameIds) {
+    var games = (plays && plays.games) || {};
+    var ids = Array.isArray(gameIds) ? gameIds : Object.keys(games);
+    var seen = {};
+    var out = ids.filter(function (id) { if (seen[id]) return false; seen[id] = true; return true; }).map(function (id, i) {
+      var t = games[id] && Array.isArray(games[id].total) ? games[id].total : [];
+      var n = Number(t[0]);
+      return { id: id, plays: PLAYS_START + (n > 0 ? Math.floor(n) : 0), i: i };
+    }).sort(function (a, b) { return b.plays - a.plays || a.i - b.i; });
+    out.forEach(function (g, i) { g.place = i && g.plays === out[i - 1].plays ? out[i - 1].place : i + 1; delete g.i; });
+    return out;
+  }
+
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
@@ -432,7 +450,7 @@
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
     guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
-    playerRanking: playerRanking,
+    playerRanking: playerRanking, mostPlayed: mostPlayed, PLAYS_START: PLAYS_START,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };
 
