@@ -2,7 +2,7 @@
 <html lang="en" data-phone="portrait">
 <head>
   <meta charset="utf-8">
-  <title>Sneeze Rocket · ACHOO across the library</title>
+  <title>Germ Rocket · ACHOO where you really shouldn't</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,21 +11,24 @@
 </head>
 <body>
   <section id="title" class="screen show">
-    <h1>Sneeze<br>Rocket</h1>
+    <h1>Germ<br>Rocket 🦠</h1>
     <div class="pics" aria-hidden="true">
       <div class="pic"><span>👇</span><b>Hold: ah… ah…</b></div>
       <div class="pic"><span>🤧</span><b>Let go!</b></div>
-      <div class="pic"><span>🧻</span><b>Tap: boost</b></div>
+      <div class="pic"><span>🌶️</span><b>Tap: boost</b></div>
     </div>
     <button id="playBtn" class="big">▶ Play</button>
     <p class="best" id="titleBest"></p>
+    <div id="rooms" class="rooms" aria-label="Rooms"></div>
+    <p class="coins" id="coins"></p>
+    <div id="shop" class="shop" aria-label="Upgrades"></div>
   </section>
 
   <section id="play" class="screen">
     <canvas id="stage"></canvas>
     <div class="hud">
+      <button id="backBtn" aria-label="Home">☰</button>
       <span id="score">0</span>
-      <span id="combo"></span>
       <span id="tissues">🧻🧻🧻</span>
     </div>
   </section>
@@ -34,8 +37,10 @@
     <h2 id="endTitle">Bless you!</h2>
     <p class="quip" id="endQuip"></p>
     <p class="endScore"><span id="endScore">0</span><small id="endBest"></small></p>
+    <p class="coins" id="endCoins"></p>
+    <p class="quip" id="endOpened"></p>
     <button id="againBtn" class="big">▶ Again</button>
-    <button id="homeBtn" class="link">🏠 Home</button>
+    <button id="homeBtn" class="big alt">🛒 Rooms &amp; upgrades</button>
   </section>
 
   <script src="js/phone.js"></script>
