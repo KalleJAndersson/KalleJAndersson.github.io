@@ -230,7 +230,6 @@
     // Stupid prototypes (19 Dec)
     'whoflops':        { unit: ['stars', 'stjärnor'], best: stars('whoflops.v1') },
     'yeetteeth':       { unit: ['stars', 'stjärnor'], best: stars('yeetteeth.v1') },
-    'nodoff':          { unit: ['points', 'poäng'], best: function () { var s = J('nodoff.v1'); return s ? s.best : 0; } },
     'sneezerocket':    { unit: ['points', 'poäng'], best: function () { var s = J('sneezerocket.v1'); return s ? s.best : 0; } }
   };
 

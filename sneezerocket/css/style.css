@@ -43,3 +43,19 @@ h2 { margin: 0; font-size: 1.9rem; }
 
 @media (prefers-reduced-motion: reduce) { .pic span { animation: none; } }
 .hud span:not(:empty) { background: rgba(0,0,0,.35); border-radius: 10px; padding: 2px 10px; }
+
+/* Germ Rocket: rooms and upgrades on the title screen */
+.rooms { display: grid; grid-template-columns: repeat(5, 62px); gap: 6px; }
+.rooms button { height: 70px; border: 0; border-radius: 14px; background: rgba(255,255,255,.12); padding: 4px 2px; line-height: 1.1; }
+.rooms button span { display: block; font-size: 1.6rem; }
+.rooms button small { display: block; font-size: .65rem; opacity: .85; }
+.rooms button.on { background: var(--accent); color: #2b2622; box-shadow: 0 3px 0 #b8860b; }
+.rooms button:disabled { opacity: .45; }
+.coins { margin: 0; font-weight: 800; font-size: 1.1rem; }
+.shop { display: flex; gap: 8px; }
+.shop button { width: 104px; min-height: 76px; border: 0; border-radius: 14px; background: rgba(255,255,255,.12); padding: 6px 4px; line-height: 1.15; font-size: .8rem; }
+.shop button b { display: block; font-size: 1.4rem; }
+.shop button i { display: block; font-style: normal; font-weight: 800; color: var(--accent); }
+.shop button:disabled { opacity: .5; }
+.shop button.max i { color: #8fd3ff; }
+.screen#title { gap: 10px; }

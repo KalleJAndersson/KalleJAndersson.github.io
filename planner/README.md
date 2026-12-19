@@ -1,4 +1,4 @@
-# Game Planner
+# VB Arcade
 
 Live at https://peasant-s-bargain.github.io/vp-planner/ (main copy) and
 https://kallejandersson.github.io/planner/ (this copy).
