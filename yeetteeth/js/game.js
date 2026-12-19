@@ -81,6 +81,7 @@
     phase = 'done';
     R.finishLevel(save, n, throws);
     store();
+    if (window.Leaderboard) Leaderboard.poll();
     if (window.Mailbox) Mailbox.finished();
     if (navigator.vibrate) navigator.vibrate([20, 40, 30]);
     shout = { text: 'PLOP! 🎉', x: shot.x, y: lv.tgt.y - 40, at: clock };

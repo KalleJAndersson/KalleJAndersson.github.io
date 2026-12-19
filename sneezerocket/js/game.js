@@ -87,6 +87,7 @@
   function end() {
     var isBest = R.finishRun(save, run);
     store();
+    if (window.Leaderboard) Leaderboard.poll();
     if (window.Mailbox) Mailbox.finished();
     var m = R.metres(run);
     $('endTitle').textContent = run.auto ? 'Held it too long!' : m > 60 ? 'Bless you!!' : 'Bless you.';
