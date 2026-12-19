@@ -4846,7 +4846,9 @@
         const questsDone = () => REGULAR().filter(id => Q[id].state === 'done' || Q[id].replay).length;
         const boltsSpent = () => UPGRADES.reduce((n, u) => n + garage.lv[u.id], 0) + (garage.volvo ? 10 : 0) + (garage.digger ? 20 : 0)
             + CAR_UPGRADES.reduce((n, u) => n + garage.vlv[u.id] * u.cost, 0) + DIG_UPGRADES.reduce((n, u) => n + garage.dlv[u.id] * u.cost, 0) + GIFTS.reduce((n, g) => n + (garage.gifts[g.id] ? g.cost : 0), 0)
-            + CLOTHES.reduce((n, k) => n + (garage.clothes[k.id] ? k.cost : 0), 0) + (garage.shades ? 2 : 0) + (garage.sport ? SPORT_COST : 0);
+            + CLOTHES.reduce((n, k) => n + (garage.clothes[k.id] ? k.cost : 0), 0) + (garage.shades ? 2 : 0) + (garage.sport ? SPORT_COST : 0) + (garage.bluebox ? BLUEBOX_COST : 0);
+        // the big blue present with the silver bow: 5 🔩, unlocked after 20 prestationer
+        const BLUEBOX_COST = 5, BLUEBOX_ACH = 20;
         // Volvo upgrades (2 🔩 per star) and presents for the family (5 🔩 each)
         const CAR_UPGRADES = [
             { id: 'motor', icon: '🔥', name: 'V8-motor', desc: 'högre toppfart', max: 3, cost: 2 },
@@ -4980,18 +4982,152 @@
                 { label: '🧢 Kepsar & hattar', fn: () => openClothes(null, 'caps') },
                 { label: '🎩 Roliga hattar', fn: () => openClothes(null, 'fun') },
                 { label: '🕶️ Glasögon', fn: () => openClothes(null, 'eyes') },
+                garage.bluebox ? { label: '🎁 Det blå paketet ✅ (öppna igen!)', fn: () => { closeDialog(); blueBoxParty(); } }
+                    : stats.ach.length >= BLUEBOX_ACH ? { label: '🎁 Det blå paketet (' + BLUEBOX_COST + ' 🔩)', fn: buyBlueBox }
+                    : { label: '🔒 Det blå paketet (' + BLUEBOX_ACH + ' 🏅)', fn: () => openShop('Det blå paketet med silverrosetten? 🎁 Det får du köpa när du klarat ' + BLUEBOX_ACH + ' prestationer. Du har ' + stats.ach.length + ' 🏅 – tryck T så ser du vilka som är kvar!') },
                 { label: '👋 Hej då!', fn: null },
             ], 'shop');
         }
+        function buyBlueBox() {
+            if (stats.ach.length < BLUEBOX_ACH) return openShop();
+            if (boltsLeft() < BLUEBOX_COST) return openShop('Det blå paketet kostar ' + BLUEBOX_COST + ' 🔩 och du har ' + boltsLeft() + '. Klara uppdrag och slå rekord! 🎁');
+            garage.bluebox = true;
+            save();
+            closeDialog();
+            blueBoxParty();
+        }
+        // full-screen party: the blue present shakes, the lid pops and fireworks fill the screen
+        function blueBoxParty() {
+            const ov = document.createElement('div');
+            ov.style.cssText = 'position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 60%,#1b2a6b,#070a1f 75%);cursor:pointer;touch-action:none;font-family:inherit';
+            const cv = document.createElement('canvas');
+            cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+            const txt = document.createElement('div');
+            txt.style.cssText = 'position:absolute;left:0;right:0;top:6%;text-align:center;color:#fff;font-family:"Luckiest Guy",sans-serif;pointer-events:none;opacity:0;transform:scale(.3);transition:opacity .5s,transform .6s cubic-bezier(.2,1.6,.4,1);text-shadow:0 4px 0 #1f3fd0,0 0 24px rgba(255,255,255,.6)';
+            txt.innerHTML = '<div style="font-size:min(15vw,110px);color:#ffd400">GRATTIS JACK!</div><div style="font-size:min(6vw,40px);margin-top:8px">Det blå paketet är ditt! 🎁✨</div><div style="font-size:min(4.5vw,26px);margin-top:8px;color:#cfe0ff">' + stats.ach.length + ' prestationer – du är en riktig mästare! 🏅</div>';
+            const hint = document.createElement('div');
+            hint.style.cssText = 'position:absolute;left:0;right:0;bottom:4%;text-align:center;color:#cfe0ff;font-weight:bold;font-size:min(4vw,20px);opacity:0;transition:opacity .5s;pointer-events:none';
+            hint.textContent = (touchMode ? 'Tryck' : 'Klicka eller tryck Space') + ' för att fortsätta';
+            ov.append(cv, txt, hint);
+            document.body.appendChild(ov);
+            const o = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+            let W = 0, H = 0;
+            const fit = () => { W = window.innerWidth; H = window.innerHeight; cv.width = W * dpr; cv.height = H * dpr; o.setTransform(dpr, 0, 0, dpr, 0, 0); };
+            fit(); window.addEventListener('resize', fit);
+            const COLS = ['#ff4d6d', '#ffd400', '#4dc3ff', '#8be05a', '#ff7ab8', '#b38cff', '#ffffff', '#c9ccd4'];
+            const rockets = [], sparks = [];
+            let t = 0, last = performance.now(), nextRocket = 1.3, opened = false, done = false;
+            const burst = (x, y, col, n, sp) => {
+                for (let i = 0; i < n; i++) {
+                    const a = i / n * Math.PI * 2 + Math.random() * .2, v = sp * (.55 + Math.random() * .5);
+                    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.2 + Math.random() * .8, max: 2, col: i % 5 ? col : '#fff', r: 2 + Math.random() * 2.5 });
+                }
+            };
+            const launch = () => {
+                rockets.push({ x: W * (.1 + Math.random() * .8), y: H + 10, vx: (Math.random() - .5) * 60, vy: -H * (.95 + Math.random() * .45), fuse: .7 + Math.random() * .5, col: COLS[Math.floor(Math.random() * COLS.length)] });
+                tone(300 + Math.random() * 200, .35, 'sine', .04, 900);
+            };
+            function drawBox(cx, cy, s, lidY, lidRot) {
+                const bw = s * 1.5, bh = s * .85;
+                // shadow
+                o.fillStyle = 'rgba(0,0,0,.35)'; o.beginPath(); o.ellipse(cx, cy + bh / 2 + 6, bw * .58, s * .08, 0, 0, Math.PI * 2); o.fill();
+                // box body: deep royal blue
+                let g = o.createLinearGradient(cx - bw / 2, 0, cx + bw / 2, 0);
+                g.addColorStop(0, '#1a2fb8'); g.addColorStop(.55, '#2546e0'); g.addColorStop(1, '#1626a0');
+                o.fillStyle = g; o.fillRect(cx - bw / 2, cy - bh / 2, bw, bh);
+                // silver ribbon down the front
+                const rib = s * .09;
+                g = o.createLinearGradient(cx - rib, 0, cx + rib, 0);
+                g.addColorStop(0, '#9da3ad'); g.addColorStop(.5, '#f2f4f7'); g.addColorStop(1, '#a9aeb8');
+                o.fillStyle = g; o.fillRect(cx - rib / 2 + s * .12, cy - bh / 2, rib, bh);
+                // lid
+                o.save(); o.translate(cx, cy - bh / 2 - lidY); o.rotate(lidRot);
+                const lw = bw * 1.06, lh = s * .2;
+                g = o.createLinearGradient(-lw / 2, 0, lw / 2, 0);
+                g.addColorStop(0, '#1f38c9'); g.addColorStop(.5, '#2f52ee'); g.addColorStop(1, '#1a2fb0');
+                o.fillStyle = g; o.fillRect(-lw / 2, -lh, lw, lh);
+                o.fillStyle = '#c9ccd4'; o.fillRect(-rib / 2 + s * .12, -lh, rib, lh);
+                // silver curly bow
+                o.strokeStyle = '#dfe3ea'; o.lineWidth = s * .05; o.lineCap = 'round';
+                for (let i = 0; i < 7; i++) {
+                    const a = -Math.PI / 2 + (i - 3) * .42;
+                    o.beginPath(); o.ellipse(s * .12 + Math.cos(a) * s * .17, -lh + Math.sin(a) * s * .17, s * .17, s * .07, a, 0, Math.PI * 2); o.stroke();
+                }
+                o.strokeStyle = '#a9aeb8'; o.lineWidth = s * .025;
+                o.beginPath(); o.moveTo(s * .12, -lh); o.quadraticCurveTo(s * .45, -lh + s * .05, s * .5, -lh + s * .25); o.stroke();
+                o.restore();
+                // glow from inside once opened
+                if (lidY > 4) {
+                    g = o.createRadialGradient(cx, cy - bh / 2, 0, cx, cy - bh / 2, s * 1.3);
+                    g.addColorStop(0, 'rgba(255,240,150,.55)'); g.addColorStop(1, 'rgba(255,240,150,0)');
+                    o.fillStyle = g; o.fillRect(cx - s * 1.5, cy - bh / 2 - s * 1.3, s * 3, s * 1.3);
+                }
+            }
+            function frame(now) {
+                if (done) return;
+                const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
+                o.clearRect(0, 0, W, H);
+                const s = Math.min(W, H) * .26, cx = W / 2, cy = H * .72;
+                if (!opened && t >= 1.2) {
+                    opened = true;
+                    burst(cx, cy - s * .5, '#ffd400', 90, Math.min(W, H) * .6);
+                    burst(cx, cy - s * .5, '#4dc3ff', 60, Math.min(W, H) * .4);
+                    [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .18, 'square', .07, null, i * .08));
+                    noise(.4, .15);
+                    txt.style.opacity = 1; txt.style.transform = 'scale(1)';
+                    setTimeout(() => { hint.style.opacity = 1; }, 1200);
+                }
+                // the box: shakes, then the lid flies up and away
+                const shake = opened ? 0 : Math.sin(t * 40) * t * 6, lt = Math.max(0, t - 1.2);
+                drawBox(cx + shake, cy, s, opened ? Math.min(H, lt * lt * 900 + lt * 500) : 0, opened ? lt * 3 : shake * .01);
+                if (t > 1.2 && (nextRocket -= dt) <= 0) { launch(); if (Math.random() < .4) launch(); nextRocket = .25 + Math.random() * .35; }
+                for (let i = rockets.length - 1; i >= 0; i--) {
+                    const r = rockets[i];
+                    r.x += r.vx * dt; r.y += r.vy * dt; r.vy += H * .6 * dt; r.fuse -= dt;
+                    o.fillStyle = '#fff6c9'; o.beginPath(); o.arc(r.x, r.y, 3, 0, Math.PI * 2); o.fill();
+                    sparks.push({ x: r.x, y: r.y, vx: (Math.random() - .5) * 30, vy: 40, life: .4, max: .5, col: '#ffcf70', r: 1.5 });
+                    if (r.fuse <= 0) {
+                        rockets.splice(i, 1);
+                        burst(r.x, r.y, r.col, 50 + Math.floor(Math.random() * 30), Math.min(W, H) * (.25 + Math.random() * .2));
+                        noise(.3, .1); tone(100 + Math.random() * 80, .4, 'sine', .09, 40);
+                    }
+                }
+                o.globalCompositeOperation = 'lighter';
+                for (let i = sparks.length - 1; i >= 0; i--) {
+                    const p = sparks[i];
+                    p.life -= dt; if (p.life <= 0) { sparks.splice(i, 1); continue; }
+                    p.vx *= 1 - 1.2 * dt; p.vy = p.vy * (1 - 1.2 * dt) + 140 * dt;
+                    p.x += p.vx * dt; p.y += p.vy * dt;
+                    o.globalAlpha = Math.min(1, p.life / p.max * 1.6);
+                    o.fillStyle = p.col; o.beginPath(); o.arc(p.x, p.y, p.r, 0, Math.PI * 2); o.fill();
+                }
+                o.globalAlpha = 1; o.globalCompositeOperation = 'source-over';
+                requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+            const close = e => {
+                if (e) { e.preventDefault(); e.stopPropagation(); }
+                if (t < 2) return;
+                done = true;
+                ov.remove();
+                window.removeEventListener('resize', fit);
+                window.removeEventListener('keydown', onKey, true);
+                openShop('Tack för att du handlade, Jack! 🎁💙 Du har ' + boltsLeft() + ' 🔩 kvar.');
+            };
+            const onKey = e => { e.preventDefault(); e.stopPropagation(); if (e.type === 'keydown' && [' ', 'Enter', 'Escape', 'e', 'E'].includes(e.key)) close(); };
+            window.addEventListener('keydown', onKey, true);
+            ov.addEventListener('pointerdown', close);
+        }
         // three shelves (max 9 choices each, so the number keys reach them all); the mirror shows Jack
         let closetPage = 'caps';
-        const CLOSET_TITLE = { caps: 'Kepsar & hattar! 🧢', fun: 'Roliga hattar! 🎩🦄🐔', eyes: 'Glasögon! 😎 Cykelglasögonen är butikens dyraste grej.' };
+        const CLOSET_TITLE = { caps: 'Kepsar & hattar! 🧢', fun: 'Roliga hattar! 🎩🦄🐔', eyes: 'Glasögon! 😎' };
         function openClothes(msg, page) {
             if (page) closetPage = page;
             const opts = closetPage === 'eyes' ? [
                 { label: '😎 Solglasögon' + (garage.shades ? (garage.shadesOn ? ' ✅ på (ta av)' : ' (ta på)') : ' (2 🔩)'), fn: buyShades, tryOn: { eyes: garage.shadesOn ? null : 'sun', name: garage.shadesOn ? 'Utan glasögon' : 'Solglasögon' } },
-                { label: '🕶️ Cykelglasögon' + (garage.sport ? (garage.sportOn ? ' ✅ på (ta av)' : ' (ta på)') : ' (' + SPORT_COST + ' 🔩)'), fn: buySport, tryOn: { eyes: garage.sportOn ? null : 'sport', name: garage.sportOn ? 'Utan glasögon' : 'Cykelglasögon' } },
-            ] : CLOTHES.filter(k => (k.page || 'caps') === closetPage).map(k => ({ label: k.icon + ' ' + k.name + (garage.wear === k.id ? ' ✅ på' : (!k.cost || garage.clothes[k.id]) ? ' (ta på)' : ' (' + k.cost + ' 🔩)'), fn: () => buyClothes(k), tryOn: { wear: k.id, name: k.name } }));
+                // the cycling glasses are no longer sold (the blue present took their place) – old owners keep theirs
+                ...(garage.sport ? [{ label: '🕶️ Cykelglasögon' + (garage.sportOn ? ' ✅ på (ta av)' : ' (ta på)'), fn: buySport, tryOn: { eyes: garage.sportOn ? null : 'sport', name: garage.sportOn ? 'Utan glasögon' : 'Cykelglasögon' } }] : []),
+            ] :CLOTHES.filter(k => (k.page || 'caps') === closetPage).map(k => ({ label: k.icon + ' ' + k.name + (garage.wear === k.id ? ' ✅ på' : (!k.cost || garage.clothes[k.id]) ? ' (ta på)' : ' (' + k.cost + ' 🔩)'), fn: () => buyClothes(k), tryOn: { wear: k.id, name: k.name } }));
             opts.push({ label: '↩️ Tillbaka', fn: () => openShop() });
             openDialog([msg || CLOSET_TITLE[closetPage] + ' Spegeln visar hur du ser ut' + (touchMode ? '' : ' – peka på något för att prova') + '. Du har ' + boltsLeft() + ' 🔩.'], null, opts, 'shop');
             elDlg.classList.add('closet');
@@ -10226,7 +10362,7 @@
                 if (d.bestLap && !(d.records && d.records.lap)) records.lap = d.bestLap;
                 if (d.records) Object.assign(records, d.records);
                 if (d.stats) { Object.assign(stats, d.stats); stats.crashed = Object.assign({}, d.stats.crashed); stats.ach = (d.stats.ach || []).slice(); stats.shoes = (d.stats.shoes || []).slice(); }
-                if (d.garage) { Object.assign(garage.lv, d.garage.lv || {}); garage.paint = d.garage.paint || 0; garage.bonus = d.garage.bonus || 0; garage.volvo = !!d.garage.volvo; garage.digger = !!d.garage.digger; Object.assign(garage.vlv, d.garage.vlv || {}); Object.assign(garage.dlv, d.garage.dlv || {}); garage.gifts = Object.assign({}, d.garage.gifts); garage.clothes = Object.assign({}, d.garage.clothes); garage.wear = d.garage.wear || 'black'; garage.shades = !!d.garage.shades; garage.shadesOn = garage.shades && d.garage.shadesOn !== false; garage.sport = !!d.garage.sport; garage.sportOn = garage.sport && !!d.garage.sportOn; if (garage.sportOn) garage.shadesOn = false; }
+                if (d.garage) { Object.assign(garage.lv, d.garage.lv || {}); garage.paint = d.garage.paint || 0; garage.bonus = d.garage.bonus || 0; garage.volvo = !!d.garage.volvo; garage.digger = !!d.garage.digger; Object.assign(garage.vlv, d.garage.vlv || {}); Object.assign(garage.dlv, d.garage.dlv || {}); garage.gifts = Object.assign({}, d.garage.gifts); garage.clothes = Object.assign({}, d.garage.clothes); garage.wear = d.garage.wear || 'black'; garage.shades = !!d.garage.shades; garage.shadesOn = garage.shades && d.garage.shadesOn !== false; garage.sport = !!d.garage.sport; garage.sportOn = garage.sport && !!d.garage.sportOn; if (garage.sportOn) garage.shadesOn = false; garage.bluebox = !!d.garage.bluebox; }
                 applyUpgrades();
                 fuel = fuelMax;
             } catch (e) { /* ignore broken saves */ }
