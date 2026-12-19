@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-phone="portrait">
+<head>
+  <meta charset="utf-8">
+  <title>Who Flops First · pick who wipes out first</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#3a2a5e">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <section id="title" class="screen show">
+    <h1>Who Flops<br>First?</h1>
+    <div class="pics" aria-hidden="true">
+      <div class="pic"><span>👀</span><b>Look</b></div>
+      <div class="pic"><span>👆</span><b>Pick one</b></div>
+      <div class="pic"><span>🍌</span><b>Flop!</b></div>
+    </div>
+    <button id="playBtn" class="big">▶ Play</button>
+    <p class="best" id="titleStars"></p>
+    <div id="levels" class="levels" aria-label="Levels"></div>
+  </section>
+
+  <section id="play" class="screen">
+    <canvas id="stage"></canvas>
+    <div class="hud">
+      <button id="backBtn" aria-label="Levels">☰</button>
+      <span id="ask"></span>
+      <span id="lvl"></span>
+    </div>
+    <div id="result" class="result">
+      <h2 id="resTitle"></h2>
+      <p class="quip" id="resQuip"></p>
+      <button id="nextBtn" class="big">▶ Next</button>
+      <button id="retryBtn" class="big alt">↻ Try again</button>
+    </div>
+  </section>
+
+  <section id="end" class="screen">
+    <h2>🏆 All 30 flops called!</h2>
+    <p class="endScore"><span id="endStars">0</span><small>⭐ first-try calls</small></p>
+    <p class="quip">You are now a certified Flopologist.</p>
+    <button id="homeBtn" class="big">🏠 Levels</button>
+  </section>
+
+  <script src="js/phone.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+  <script src="../js/quickstart.js" defer></script>
+  <script src="../shared/mailbox.js" defer></script>
+</body>
+</html>
