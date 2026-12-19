@@ -2266,12 +2266,14 @@
             const act = QUEST_IDS.find(id => Q[id].state === 'active');
             if (act && act !== 'cake') abortQuest(act);
             REGULAR().forEach(id => { if (id !== 'cake' && Q[id].state !== 'active') { Q[id].state = 'done'; Q[id].replay = false; } });
+            // tick off every prestation too (quietly – no 40 popups)
+            ACH.forEach(a => { if (stats.ach.indexOf(a[0]) < 0) stats.ach.push(a[0]); });
             save();
             const p = player();
             confetti(p.x, p.y, 160); shake = Math.max(shake, 8);
             pop(p.x, p.y - 90, 'JACK-KODEN! 🎉', '#ffd400', 48);
             [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .16, 'square', .08, null, i * .09));
-            setTimeout(() => { const pp = player(); pop(pp.x, pp.y - 40, 'Alla uppdrag klara – utom tårtan! 🎂 Prata med Evelina.', '#fff', 26); confetti(pp.x, pp.y, 80); }, 1000);
+            setTimeout(() => { const pp = player(); pop(pp.x, pp.y - 40, 'Alla uppdrag och prestationer klara – utom tårtan! 🎂 Prata med Evelina.', '#fff', 26); confetti(pp.x, pp.y, 80); }, 1000);
         }
         function cheatBult() {
             garage.bonus = (garage.bonus || 0) + 10;
