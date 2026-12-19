@@ -26,6 +26,8 @@
     guestPosts: null,    // { games: { id: { average, count, comments } } } from the guest mailbox
     ranking: null,       // players' world ranking [{ place, name, points, games, wins, podiums }]
     hallAll: false,      // whole ranking shown, not just the top
+    played: null,        // most played games [{ id, plays, place }], every game starts at 3
+    hallTab: 'players',  // phone: which half of the Hall of Fame shows
     filter: { text: '', category: '', status: '', priority: '', mobile: '', sort: 'rank', unrated: false, open: false }
   };
 
@@ -256,21 +258,30 @@
   // Members count it from scores.json with their token; guests ask the mailbox.
   function loadRanking() {
     var p;
+    var ids = function () { return view().games.map(function (g) { return g.id; }); };
     if (state.file) {
       var f = state.file;
       var dir = f.path.indexOf('/') === -1 ? '' : f.path.replace(/\/[^/]*$/, '/');
-      var scores = new GH.GitHubFile({ token: f.token, owner: f.owner, repo: f.repo, branch: f.branch, path: dir + 'scores.json' });
-      p = scores.load().then(function (res) {
-        return S.playerRanking(res.data, view().games.map(function (g) { return g.id; }));
+      var stats = function (name) {
+        return new GH.GitHubFile({ token: f.token, owner: f.owner, repo: f.repo, branch: f.branch, path: dir + name }).load();
+      };
+      p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; })]).then(function (res) {
+        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()) };
       });
     } else if (state.guest && guestApi()) {
       p = fetch(guestApi() + '/ranking', { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) { return j && Array.isArray(j.players) ? j.players : null; });
+        .then(function (j) {
+          if (!j || !Array.isArray(j.players)) return null;
+          // An older mailbox sends no games: count every game from 3 so the list still shows.
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()) };
+        });
     } else {
       p = Promise.resolve(null);
     }
-    return p.then(function (list) { if (list) { state.ranking = list; renderHall(); } }, function () { /* keep what we had */ });
+    return p.then(function (r) {
+      if (r) { state.ranking = r.players; state.played = r.games; renderHall(); }
+    }, function () { /* keep what we had */ });
   }
 
   // Top 10 on a computer, top 5 on a phone so the games stay close.
@@ -279,13 +290,20 @@
 
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
+  // Narrow screens show players or most played, one at a time (keep in step with css/retro.css).
+  function hallTabs() { return !!(window.matchMedia && window.matchMedia('(max-width: 1000px)').matches); }
+
   function renderHall() {
     var root = $('hall');
     var list = state.ranking || [];
+    var d = view();
+    var titles = {};
+    d.games.forEach(function (g) { titles[g.id] = g.title; });
+    var played = (state.played || []).filter(function (g) { return titles[g.id]; });
     root.textContent = '';
-    root.hidden = !list.length;
-    if (!list.length) return;
-    var nGames = view().games.length;
+    root.hidden = !list.length && !played.length;
+    if (root.hidden) return;
+    var nGames = d.games.length;
     var top = list.slice(0, 3);
     // Podium order: 2nd, 1st, 3rd.
     var podium = [top[1], top[0], top[2]].filter(Boolean).map(function (p) {
@@ -300,14 +318,37 @@
     });
     var HALL_TOP = hallTop();
     var rest = list.slice(3, state.hallAll ? list.length : HALL_TOP);
-    var best = list[0].points || 1;
+    var best = list.length ? list[0].points || 1 : 1;
+    var phone = hallTabs();
+    var tab = phone ? state.hallTab : '';
+    var tabBtn = function (key, label) {
+      return el('button', { type: 'button', class: 'hall-tab' + (state.hallTab === key ? ' on' : ''), 'aria-pressed': String(state.hallTab === key), text: label,
+        onclick: function () { state.hallTab = key; renderHall(); } });
+    };
+    root.className = 'hall' + (tab ? ' hall-tab-' + tab : '');
     root.appendChild(el('div', { class: 'hall-head' }, [
       el('h2', { text: '🏆 Hall of Fame' }),
-      el('p', { class: 'hall-rule', text: 'Every game in the planner counts.' })
+      el('p', { class: 'hall-rule', text: 'Every game in the planner counts.' }),
+      el('div', { class: 'hall-tabs', role: 'group', 'aria-label': 'Show' }, [tabBtn('players', 'Players'), tabBtn('games', 'Most played')])
     ]));
-    root.appendChild(el('div', { class: 'hall-body' }, [
-      el('div', { class: 'podium' }, podium),
-      rest.length ? el('ol', { class: 'hall-list', start: '4' }, rest.map(function (p) {
+    // Most played: as many as fit beside the players (or, on a phone, in the players' space).
+    var bestPlays = played.length ? played[0].plays : 1;
+    var gameRows = played.slice(0, state.hallAll ? played.length : 10).map(function (g) {
+      return el('li', {}, [
+        el('span', { class: 'hall-place', text: '#' + g.place }),
+        el('button', { type: 'button', class: 'hall-game', text: titles[g.id], title: titles[g.id], onclick: function () { openGame(g.id); } }),
+        el('span', { class: 'hall-bar' }, [el('i', { style: 'width:' + Math.max(4, Math.round(100 * g.plays / bestPlays)) + '%' })]),
+        el('span', { class: 'hall-plays' }, [el('b', { text: String(g.plays) }), ' ▶'])
+      ]);
+    });
+    var gamesList = el('ol', { class: 'hall-list hall-games', 'aria-label': 'Most played games' }, gameRows);
+    var gamesCol = played.length ? el('div', { class: 'hall-col hall-col-games' }, [
+      el('h3', { class: 'hall-col-title', text: '🎮 Most played', title: 'Times started. Every game starts at ' + S.PLAYS_START + '.' }),
+      gamesList
+    ]) : null;
+    var body = el('div', { class: 'hall-body' }, [
+      list.length ? el('div', { class: 'podium' }, podium) : null,
+      rest.length ? el('ol', { class: 'hall-list hall-players', start: '4' }, rest.map(function (p) {
         return el('li', {}, [
           el('span', { class: 'hall-place', text: '#' + p.place }),
           el('span', { class: 'hall-name', text: p.name, title: p.name }),
@@ -315,14 +356,48 @@
           el('span', { class: 'hall-points' }, [el('b', { text: String(p.points) }), ' pts']),
           el('span', { class: 'hall-sub', text: plural(p.wins, 'win', 'wins') + ' · ' + plural(p.games, 'game', 'games') })
         ]);
-      })) : null
-    ]));
+      })) : null,
+      gamesCol
+    ]);
+    root.appendChild(body);
     var foot = [el('span', { class: 'muted small', text: plural(list.length, 'player', 'players') + ' · ' + plural(nGames, 'game', 'games') + ' in the planner' })];
-    if (list.length > HALL_TOP) {
-      foot.push(el('button', { type: 'button', class: 'btn', text: state.hallAll ? 'Show top ' + HALL_TOP : 'Show all ' + list.length,
+    if (list.length > HALL_TOP || played.length > gameRows.length || state.hallAll) {
+      foot.push(el('button', { type: 'button', class: 'btn', text: state.hallAll ? 'Show less' : 'Show all',
         onclick: function () { state.hallAll = !state.hallAll; renderHall(); } }));
     }
     root.appendChild(el('div', { class: 'hall-foot' }, foot));
+    if (gamesCol && !state.hallAll) fitGames(root, body, gamesCol, gamesList, foot, phone);
+  }
+
+  var hallResize = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(hallResize);
+    hallResize = setTimeout(function () { if (!$('hall').hidden) renderHall(); }, 200);
+  });
+
+  // The Hall of Fame keeps its size: the most played list drops rows until it is no
+  // taller than the players beside it (on a narrow screen: than the players' tab).
+  function fitGames(root, body, gamesCol, gamesList, foot, phone) {
+    var room;
+    if (phone) {
+      root.classList.remove('hall-tab-games');
+      root.classList.add('hall-tab-players');
+      room = body.offsetHeight;
+      root.className = 'hall hall-tab-' + state.hallTab;
+      if (!room) return;
+      body.style.minHeight = room + 'px';
+    } else {
+      room = 0;
+      Array.prototype.forEach.call(body.children, function (c) { if (c !== gamesCol) room = Math.max(room, c.offsetHeight); });
+      if (!room || gamesCol.offsetTop > body.children[0].offsetTop + 20) return; // wrapped under: nothing to sit beside
+    }
+    var limit = phone ? room - 8 : room;
+    while (gamesList.children.length > 3 && gamesCol.offsetHeight > limit) gamesList.removeChild(gamesList.lastChild);
+    var shown = gamesList.children.length, all = (state.played || []).length;
+    if (shown < all && !root.querySelector('.hall-foot .btn')) {
+      root.querySelector('.hall-foot').appendChild(el('button', { type: 'button', class: 'btn', text: 'Show all',
+        onclick: function () { state.hallAll = true; renderHall(); } }));
+    }
   }
 
   // ---- Rendering -----------------------------------------------------------
@@ -893,7 +968,7 @@
       $('guest-actions').hidden = false;
       $('planner').hidden = false;
       $('notice').hidden = true;
-      state.ranking = null;
+      state.ranking = null; state.played = null;
       render();
       renderHall();
       loadGuestPosts();
