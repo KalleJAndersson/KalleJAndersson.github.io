@@ -573,6 +573,12 @@
     if (!$('dlg-game').open) $('dlg-game').showModal();
   }
 
+  // The game dialog's close button. It sits first in the dialog and sticks to
+  // the top right corner, so it stays in view on a phone while scrolling.
+  function closeX() {
+    return el('button', { class: 'btn dlg-x', type: 'button', text: '✕', 'aria-label': 'Close', title: 'Close', onclick: closeGame });
+  }
+
   function renderGame(d) {
     state.gameDirty = false;
     var g = S.findGame(d, state.openGameId);
@@ -649,6 +655,7 @@
       el('label', { class: 'check muted small' }, ['Type', newStatus]),
       el('button', { class: 'btn primary', type: 'submit', text: 'Post comment' })])]);
 
+    body.appendChild(closeX());
     body.appendChild(el('div', {}, [
       el('div', { class: 'dlg-head' }, [
         el('div', { class: 'stack', style: 'gap:6px' }, [
@@ -660,7 +667,6 @@
             g.addedBy ? el('span', { text: 'Added by ' + g.addedBy }) : null
           ])
         ]),
-        el('button', { class: 'btn ghost', type: 'button', text: '✕', 'aria-label': 'Close', onclick: closeGame })
       ]),
       thumbEl(g, play, true),
       g.description ? el('p', { text: g.description, style: 'line-height:1.5' }) : null,
@@ -770,6 +776,7 @@
   // the guest mailbox is set up) a guest rating and comments.
   function renderGuestGame(g, body, draftText, hadFocus) {
     var play = safeUrl(g.url);
+    body.appendChild(closeX());
     body.appendChild(el('div', {}, [
       el('div', { class: 'dlg-head' }, [
         el('div', { class: 'stack', style: 'gap:6px' }, [
@@ -781,7 +788,6 @@
             g.releaseDate ? el('span', { text: 'Released ' + day(g.releaseDate) }) : null
           ])
         ]),
-        el('button', { class: 'btn ghost', type: 'button', text: '✕', 'aria-label': 'Close', onclick: closeGame })
       ]),
       thumbEl(g, play, true),
       g.description ? el('p', { text: g.description, style: 'line-height:1.5' }) : null,
