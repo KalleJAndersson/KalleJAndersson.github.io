@@ -46,7 +46,7 @@ h2 { margin: 0; font-size: 1.9rem; }
 /* Who Flops First */
 .levels { display: grid; grid-template-columns: repeat(6, 46px); gap: 8px; }
 .levels button { height: 46px; border: 0; border-radius: 12px; background: rgba(255,255,255,.14); font-weight: 800; font-size: 1rem; position: relative; }
-.levels button.star::after { content: '⭐'; position: absolute; top: -6px; right: -4px; font-size: .7rem; }
+.levels button[data-stars]::after { content: attr(data-stars); position: absolute; bottom: -7px; left: 0; right: 0; font-size: .55rem; letter-spacing: -1px; }
 .levels button:disabled { opacity: .35; }
 .levels button.next { background: var(--accent); color: #2b2622; }
 #ask { font-size: 1.15rem; }
