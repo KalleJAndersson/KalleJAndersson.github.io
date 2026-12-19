@@ -301,3 +301,19 @@ table.fit tbody tr:hover td { background: #fff1f8; }
   .podium .step { width: calc((100vw - 64px) / 3); max-width: 118px; }
   .hall-list li { grid-template-columns: 2.4em minmax(4em, 1fr) 4em auto; }
 }
+
+/* Game dialog close button: big, round and always in the top right corner,
+   even on a phone and while scrolling. Nothing in the dialog may push the
+   page sideways. */
+.dlg.wide { overflow-x: hidden; }
+.dlg-head > .stack { flex: 1; min-width: 0; }
+.dlg h2 { overflow-wrap: anywhere; }
+.dlg-x {
+  position: sticky; top: 0; float: right; z-index: 3;
+  width: 44px; height: 44px; padding: 0; margin: 0 0 6px 10px;
+  border-radius: 50%; font-size: 1.3rem; line-height: 1; font-weight: bold;
+  color: #fff; background: linear-gradient(180deg, #ff7fbf, #d6337f);
+  border: 2px solid #fff; box-shadow: 0 0 0 2px #b0245f, 2px 3px 0 rgba(0,0,0,.25);
+  cursor: pointer;
+}
+.dlg-x:hover, .dlg-x:focus-visible { filter: brightness(1.1); }
