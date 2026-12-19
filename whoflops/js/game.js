@@ -80,6 +80,7 @@
     var right = R.guess(level, picked);
     R.finishLevel(save, level, right, firstTry);
     store();
+    if (window.Leaderboard) Leaderboard.poll();
     if (window.Mailbox) Mailbox.finished();
     var who = level.lanes[level.answer].who;
     $('resTitle').textContent = right ? (firstTry ? '⭐ Called it!' : '✅ Called it!') : '❌ Nope!';

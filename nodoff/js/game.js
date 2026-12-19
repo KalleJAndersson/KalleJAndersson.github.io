@@ -72,6 +72,7 @@
   function end() {
     var isBest = R.finishRun(save, run);
     store();
+    if (window.Leaderboard) Leaderboard.poll();
     if (window.Mailbox) Mailbox.finished();
     var who = R.STRANGERS[run.stranger];
     if (run.reason === 'landed') {
