@@ -1,5 +1,5 @@
 # Takes a screenshot of any new game folder and saves it to planner/thumbs/,
-# so the Game Planner shows a picture of every game.
+# so the VB Arcade shows a picture of every game.
 name: Planner thumbnails
 
 on:
