@@ -50,3 +50,11 @@ a real player reading riddles should take around an hour.
 - `tests/rules.test.js`: `node alchemist/tests/rules.test.js` (recipe graph, brewing,
   apprentices, saves, and a balance check that the bot wins in 25-75 minutes).
 - `tools/sim.js`: `node alchemist/tools/sim.js` prints the bot's milestones.
+
+## Pixel-art look (20 Dec)
+
+Kalle asked for pixel art. `css/pixel.css` + `js/pixel.js` reskin the game:
+- Fonts: Pixelify Sans (body) and Press Start 2P (titles), vendored in `fonts/` (SIL OFL, licences beside them).
+- Every emoji is redrawn as a 16x16 sprite and scaled up with `image-rendering: pixelated` (MutationObserver, cached data URLs).
+- The cauldron is drawn full size off screen, shrunk 3x and snapped to a 16-colour palette (`PixelPot`).
+- Hard pixel frames and bevelled buttons, 16-colour palette, dithered floor. `?pixel=0` shows the old look.
