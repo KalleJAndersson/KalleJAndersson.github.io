@@ -27,3 +27,17 @@ Files: `js/rules.js` (no DOM: looks, scenes, scoring), `js/draw.js` (all art in 
 `js/view.js` (pan/zoom scene), `js/net.js` (connection), `js/host.js`, `js/phone.js`, `js/ui.js`.
 
 Tests: `node find-dermot-2/tests/rules.test.js`
+
+## Playtest with several phones (20 Dec)
+`tools/playtest.js` plays a whole party in headless Chromium: one host and four phones over a
+local PeerJS server (setup steps at the top of the file). It joins by room link, hides, seeks
+(with a wrong tap first), lets one seeker run out so the host ends the round, reloads a phone
+between rounds and closes the hider's phone while they are dressing.
+
+What the first run found and what changed:
+- A phone that is closed or switched off often never closes its connection, so the host kept
+  waiting for a hider who was gone and the game hung. Phones now send a heartbeat every 2 s and
+  the host counts a phone as gone after 8 s of silence, then skips that hider's turn.
+- The host's side panel now also has **Skip this hider** while someone is dressing up, for a
+  player who wanders off with their phone still on.
+- A reloaded phone comes back as the same player (it keeps its id for the tab), checked.
