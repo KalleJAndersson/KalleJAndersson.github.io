@@ -178,7 +178,7 @@
 
   function vLobby() {
     var url = joinUrl(S.code);
-    var modes = ['mix', 'flock', 'judge', 'lone', 'agree', 'clue', 'egg'].map(function (id) {
+    var modes = ['mix', 'flock', 'judge', 'lone', 'clue', 'egg'].map(function (id) {
       var m = UP.MODES[id];
       return '<button class="mode m-' + id + (S.mode === id ? ' on' : '') + '" data-mode="' + id + '">' +
         '<span class="mi">' + m.icon + '</span><b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';

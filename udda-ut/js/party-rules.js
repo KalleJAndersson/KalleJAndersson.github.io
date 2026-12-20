@@ -38,7 +38,7 @@
     mix: { id: 'mix', icon: '🎲', name: 'Mix', short: 'Slumpat läge varje gång', long: 'Varje omgång lottas ett nytt läge. Ingen vet vad som kommer!' }
   };
   // Lägen som Mix lottar mellan (aldrig samma två gånger i rad).
-  var MIX_ORDER = ['flock', 'judge', 'lone', 'agree', 'clue', 'egg'];
+  var MIX_ORDER = ['flock', 'judge', 'lone', 'clue', 'egg'];   // 🤝 Enas! togs bort ur spelet (Kalles kommentar 20 dec); reglerna finns kvar
   // Färg + form per ruta, så även små barn kan svara med färg eller form.
   var TILES = [
     { color: '#ff6f61', shape: '★' },

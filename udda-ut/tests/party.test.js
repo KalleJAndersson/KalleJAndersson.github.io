@@ -20,6 +20,7 @@ test('mix draws random modes, never the same twice in a row, and uses them all',
   var seen = {}, rand = UP.makeRng(9), prev = null;
   for (var r = 0; r < 200; r++) { var m = UP.modeFor('mix', r, rand, prev); assert.notStrictEqual(m, prev); seen[m] = true; prev = m; }
   assert.deepStrictEqual(Object.keys(seen).sort(), UP.MIX_ORDER.slice().sort());
+  assert.strictEqual(UP.MIX_ORDER.indexOf('agree'), -1);   // Enas! is out of the game (Kalle, 20 Dec)
   var a = UP.plan({ sets: SETS, rounds: 10, mode: 'mix', pids: P, seed: 1 }).map(function (r) { return r.mode; }).join();
   var b = UP.plan({ sets: SETS, rounds: 10, mode: 'mix', pids: P, seed: 2 }).map(function (r) { return r.mode; }).join();
   assert.notStrictEqual(a, b);
