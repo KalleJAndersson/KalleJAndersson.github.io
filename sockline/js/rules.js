@@ -79,16 +79,36 @@
     { name: 'Sunday', pairs: 11, odd: 1, note: 'The whole family washed their socks.' }
   ];
 
+  // 20 Dec (Kalle: "more levels, and more things happening when you answer wrong, like the
+  // socks swapping places"). Every week is a season with its own mischief after a wrong pair:
+  //   kitten: bats two rolled-up socks into each other's places
+  //   magpie: a row of rolled-up socks hops one place along
+  //   thunder: the rain cloud jumps 2 seconds closer
+  // Baskets also grow a pair a week (one extra pair from week 2, the basket holds 25).
+  var SEASONS = [
+    { name: 'Spring wash', icon: '🌸', mischief: [], note: 'From Thursday a kitten pounces on your slips.' },
+    { name: 'Kitten week', icon: '🐈', mischief: ['kitten'], note: 'Every wrong pair, the kitten swaps two socks.' },
+    { name: 'Magpie week', icon: '🐦', mischief: ['magpie'], note: 'Every wrong pair, the magpie hops a row along.' },
+    { name: 'Storm week', icon: '⛈️', mischief: ['thunder', 'kitten'], note: 'Wrong pairs bring thunder (and the kitten).' },
+    { name: 'Chaos week', icon: '🌀', mischief: ['kitten', 'magpie', 'thunder'], note: 'Anything can happen after a wrong pair.' }
+  ];
+  function season(week) { return SEASONS[Math.min(week, SEASONS.length) - 1]; }
+
   function dayInfo(week, day) {
     var d = DAYS[day];
     var hard = week - 1;                          // 0 in week 1
+    var se = season(week);
     return {
       name: d.name, note: d.note,
-      pairs: d.pairs, odd: d.odd,
+      season: se.name, seasonIcon: se.icon, seasonNote: se.note,
+      // week 1: only slips (memory mistakes) from Thursday, and only the kitten
+      mischief: week === 1 ? (day >= 3 ? ['kitten'] : []) : se.mischief,
+      mischiefOnSlipOnly: week === 1,
+      pairs: d.pairs + Math.min(1, hard), odd: d.odd,
       lookalike: Math.min(0.85, [0, 0.25, 0.35, 0.5, 0.5, 0.55, 0.6][day] + 0.15 * hard),
       gusts: day >= 2 || hard > 0,
       gustEvery: Math.max(7, 14 - day - 2 * hard),
-      rainTime: Math.round((25 + 7 * d.pairs) * Math.max(0.7, Math.pow(0.92, hard)))
+      rainTime: Math.round((25 + 7 * (d.pairs + Math.min(1, hard))) * Math.max(0.7, Math.pow(0.92, hard)))
     };
   }
 
@@ -187,7 +207,39 @@
     var slip = pa != null && pa !== b && seenAtStart(s, pa, b);
     s.misses++;
     if (slip) { s.slips++; s.streak = 0; }
-    return { type: 'mismatch', ids: [a, b], slip: slip };
+    var ev2 = { type: 'mismatch', ids: [a, b], slip: slip };
+    if (s.info.mischief.length && (slip || !s.info.mischiefOnSlipOnly)) ev2.mischief = mischief(s, [a, b]);
+    return ev2;
+  }
+
+  /** Something naughty happens after a wrong pair (see SEASONS). Changes s.cells / s.rainTime. */
+  function mischief(s, upIds) {
+    var kinds = s.info.mischief, kind = kinds[s.r.int(kinds.length)];
+    var free = [];
+    for (var c = 0; c < s.cells.length; c++) {
+      var id = s.cells[c];
+      if (!s.done[id] && upIds.indexOf(id) < 0) free.push(c);
+    }
+    if (kind === 'thunder') { s.rainTime = Math.max(s.time + 5, s.rainTime - 2); return { type: 'thunder', secs: 2 }; }
+    if (kind === 'magpie') {
+      // the row with the most rolled-up socks hops one place to the right (the last one wraps round)
+      var cols = gridCols(s.cells.length), rows = {}, best = null;
+      free.forEach(function (c) { var r = Math.floor(c / cols); (rows[r] = rows[r] || []).push(c); });
+      Object.keys(rows).forEach(function (r) { if (rows[r].length >= 2 && (!best || rows[r].length > best.length)) best = rows[r]; });
+      if (best) {
+        var ids = best.map(function (c) { return s.cells[c]; });
+        var moves = [];
+        best.forEach(function (c, k) { var to = best[(k + 1) % best.length]; s.cells[to] = ids[k]; moves.push([c, to]); });
+        return { type: 'magpie', moves: moves };
+      }
+      kind = 'kitten';
+    }
+    if (free.length < 2) return null;
+    var i = s.r.int(free.length), j = s.r.int(free.length - 1);
+    if (j >= i) j++;
+    var a = free[i], b = free[j], t = s.cells[a];
+    s.cells[a] = s.cells[b]; s.cells[b] = t;
+    return { type: 'kitten', moves: [[a, b], [b, a]] };
   }
 
   function seenAtStart(s, id, justTurned) { return id !== justTurned && !!s.seen[id]; }
@@ -364,7 +416,7 @@
 
   var SL = {
     rng: rng, COLORS: COLORS, ACCENTS: ACCENTS, PATTERNS: PATTERNS, LENGTHS: LENGTHS,
-    DAYS: DAYS, POWERS: POWERS, MAX_POWER: MAX_POWER, LOST_SOCKS: LOST_SOCKS,
+    DAYS: DAYS, SEASONS: SEASONS, season: season, mischief: mischief, POWERS: POWERS, MAX_POWER: MAX_POWER, LOST_SOCKS: LOST_SOCKS,
     lookKey: lookKey, lookalike: lookalike, dayInfo: dayInfo, gridCols: gridCols, makeSocks: makeSocks,
     newDay: newDay, flip: flip, rollBack: rollBack, tick: tick, gust: gust, partnerOf: partnerOf,
     pairsLeft: pairsLeft, usePower: usePower, dayResult: dayResult, matchPoints: matchPoints,

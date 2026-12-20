@@ -120,6 +120,7 @@
         SFX.plop();
         crumbs(ev.x, top, '#d89a45', 5);
         if (ev.glued) floater(ev.x, top + 4, 'Sticky!', '#b0631b');
+        else if (ev.pts > 10) floater(ev.x, top + 4, '+' + ev.pts + ' tall!', '#7a5a2a');
       } else if (ev.type === 'perfect') {
         SFX.perfect(ev.streak);
         syrupSplash(ev.x, top);
@@ -553,6 +554,8 @@
     $('shopTitle').textContent = rd.ended === 'served' ? 'Breakfast served! 🥞' : 'A short stack… 💔';
     $('payout').innerHTML = rd.payout.map(function (p) {
       return '<div class="line"><span>' + p[0] + '</span><b>+' + p[1] + ' 🪙</b></div>';
+    }).join('') + (rd.bonuses || []).map(function (b) {
+      return '<div class="line"><span>🏗️ ' + b[0] + '</span><b>+' + b[1] + ' pts</b></div>';
     }).join('') + '<div class="line"><span>Score</span><b>' + s.score + '</b></div>';
     $('wonBanner').classList.toggle('hidden', !(s.won && s.day === FJ.DAYS_TO_WIN));
     var nw = FJ.WEATHER[s.nextWeather];

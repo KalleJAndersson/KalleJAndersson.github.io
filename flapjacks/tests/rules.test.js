@@ -158,4 +158,14 @@ test('balance: wind-ignoring tapping fails early, careful play usually beats the
   assert(masher <= N / 3, 'masher wins ' + masher + '/' + N);
 });
 
+test('taller towers pay more and served towers earn style points', function () {
+  assert.strictEqual(FJ.heightBonus(3), 0);
+  assert.strictEqual(FJ.heightBonus(10), 30);
+  var clean = { stack: new Array(8), lost: 0, toppled: 0, perfects: 8, maxLean: 0.8, bestStreak: 8 };
+  var names = FJ.towerBonuses({}, clean).map(function (b) { return b[0]; });
+  assert.deepStrictEqual(names, ['Clean tower', 'All-syrup tower', 'Daredevil lean', 'Streak of 8']);
+  var messy = { stack: new Array(8), lost: 2, toppled: 0, perfects: 1, maxLean: 0.2, bestStreak: 1 };
+  assert.strictEqual(FJ.towerBonuses({}, messy).length, 0);
+});
+
 console.log('\n' + passed + ' tests passed');

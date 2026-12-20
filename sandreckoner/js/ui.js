@@ -143,6 +143,7 @@
             ' (×' + fmt(sp.mult) + '). <em>A letter for King Gelon is ready.</em>');
         }
         addLog('Filled ' + sp.place + '.');
+        if (state.spheres < R.SPHERES.length) setTimeout(askRiddle, 4500);
         state.seen.lettersUnread = (state.seen.lettersUnread || 0) + 1;
       } else if (e.type === 'order') {
         Audio.fanfare(4);
@@ -179,9 +180,85 @@
 
   // ---------- actions ----------
 
+  // ---------- hooks: rhythm, beach finds, riddles ----------
+
+  // Scooping in a steady beat (quicker than every 0.8 s) builds rhythm, up to ×3.
+  var rhythm = 0, lastScoop = 0;
+  function rhythmMult() { return 1 + 0.2 * Math.min(10, rhythm); }
+
+  var findTimer = 45 + Math.random() * 30, findLeft = 0, findNow = null;
+  function spawnFind() {
+    findNow = R.pickFind();
+    var el = $('find');
+    el.textContent = findNow.icon;
+    el.title = findNow.name;
+    el.style.left = (12 + Math.random() * 70) + '%';
+    el.style.top = (62 + Math.random() * 22) + '%';
+    el.classList.remove('hidden');
+    findLeft = 12;
+  }
+  function takeFind() {
+    if (!findNow) return;
+    Audio.unlock();
+    var f = findNow, got = R.claimFind(state, f.id);
+    findNow = null; $('find').classList.add('hidden');
+    Audio.fanfare(3);
+    var bits = got.grains ? '+' + fmt(got.grains) + ' grains' : got.insight ? '💡 +' + fmt(got.insight) : f.text;
+    Scene.burst(480, 380, f.icon + ' ' + bits, true);
+    toast('<strong>' + f.icon + ' ' + f.name + '!</strong> ' + f.text);
+    addLog(f.icon + ' ' + f.name + ' on the beach.');
+    handleEvents();
+    render();
+  }
+
+  var riddleClock = 0, riddleQueued = false;
+  function askRiddle() {
+    if (!$('modal').classList.contains('hidden')) { riddleQueued = true; return; }
+    riddleQueued = false; riddleClock = 0;
+    var i = R.nextRiddle(state), rd = R.RIDDLES[i], st = state.riddles.streak;
+    modal('Archimedes asks', '<p class="riddle-q">' + rd.q + '</p>' +
+      '<p class="explain">Right answers earn insight' + (st ? ', and your streak of ' + st + ' makes it more' : '') + '.</p>',
+      rd.a.map(function (txt, c) {
+        return { label: txt, fn: function () {
+          var res = R.answerRiddle(state, i, c);
+          if (res.right) Audio.fanfare(4);
+          setTimeout(function () {
+            modal(res.right ? 'Quite right!' : 'Not quite', '<p>' + (res.right ? '💡 +' + fmt(res.insight) + ' insight.' + (state.riddles.streak > 1 ? ' Streak: ' + state.riddles.streak + ' 🔥' : '') + '</p>' : '<p>The answer is <b>' + rd.a[rd.right] + '</b>.</p>') +
+              '<p class="explain">' + rd.why + '</p>', [{ label: 'Back to the sand', primary: true }]);
+          }, 50);
+          render();
+        } };
+      }));
+  }
+
+  function renderLadder() {
+    var box = $('ladder'), n = R.SPHERES.length, prog = sphereProgress();
+    if (box.children.length !== n) {
+      box.innerHTML = '';
+      R.SPHERES.forEach(function (sp, i) {
+        var d = document.createElement('span');
+        d.className = 'rung';
+        d.title = sp.name;
+        var size = 8 + i * 2.2;
+        d.style.width = d.style.height = size + 'px';
+        box.appendChild(d);
+      });
+    }
+    for (var i = 0; i < n; i++) {
+      var c = box.children[i];
+      c.classList.toggle('full', i < state.spheres);
+      c.classList.toggle('now', i === state.spheres);
+      if (i === state.spheres) c.style.background = 'conic-gradient(var(--gold) ' + (prog * 360).toFixed(0) + 'deg, rgba(255,255,255,.6) 0)';
+      else c.style.background = '';
+    }
+  }
+
   function doScoop(x, y) {
     Audio.unlock();
-    var got = R.scoop(state);
+    var t = performance.now();
+    if (t - lastScoop < 800) rhythm = Math.min(10, rhythm + 1); else rhythm = Math.max(0, rhythm - 3);
+    lastScoop = t;
+    var got = R.scoop(state, rhythmMult());
     Audio.scoop();
     if (x === undefined) { x = 560 + Math.random() * 80; y = 430; }
     Scene.burst(x, y, got > 0 ? '+' + fmt(got) : 'full!', false);
@@ -247,7 +324,12 @@
       (alt(state.grains) ? ' · ' + alt(state.grains) : '');
     $('v-insight').textContent = fmt(state.insight);
     $('v-insight-sub').textContent = '+' + fmt(ips) + ' per second';
-    $('scoop-amt').textContent = '+' + fmt(R.grainsPerScoop(state));
+    $('scoop-amt').textContent = '+' + fmt(R.grainsPerScoop(state) * rhythmMult());
+    $('rhythm').textContent = rhythm >= 2 ? '🥁 ×' + rhythmMult().toFixed(1) : '';
+    var b = state.boosts, chip = $('boost-chip');
+    var txt = (b.crab > 0 ? '🦀 helpers ×5 · ' + Math.ceil(b.crab) + 's ' : '') + (b.eureka > 0 ? '⚡ Eureka ×3 · ' + Math.ceil(b.eureka) + 's' : '');
+    chip.textContent = txt; chip.classList.toggle('hidden', !txt);
+    renderLadder();
     $('ponder-amt').textContent = '+' + fmt(R.insightPerPonder(state));
 
     var cap = R.cap(state);
@@ -492,6 +574,7 @@
       doScoop(p.x, p.y);
     });
     $('btn-scoop').onclick = function () { doScoop(); };
+    $('find').onclick = takeFind;
     $('btn-ponder').onclick = doPonder;
     $('btn-cap-name').onclick = doNameOrder;
     $('btn-menu').onclick = openMenu;
@@ -564,6 +647,12 @@
     handleEvents();
     momentClock += dt;
     if (momentClock > 40) { momentClock = 0; moment(); }
+    // a find every minute or so; it washes away after 12 s
+    if (findNow) { findLeft -= dt; if (findLeft <= 0) { findNow = null; $('find').classList.add('hidden'); } }
+    else if (!state.finished && state.scoops > 5) { findTimer -= dt; if (findTimer <= 0) { findTimer = 50 + Math.random() * 50; spawnFind(); } }
+    // a riddle every four minutes of play (from the first sphere on)
+    if (state.spheres > 0 && !state.finished) { riddleClock += dt; if (riddleClock > 240 || (riddleQueued && $('modal').classList.contains('hidden'))) askRiddle(); }
+    if (rhythm > 0 && performance.now() - lastScoop > 1500) rhythm = 0;
     render();
     save(false);
   }
@@ -582,7 +671,9 @@
   // Exposed for testing in the browser console.
   window.SandGame = {
     get state() { return state; },
-    set state(s) { state = s; panelSig = ''; render(); }
+    set state(s) { state = s; panelSig = ''; render(); },
+    askRiddle: function () { askRiddle(); },
+    spawnFind: function () { spawnFind(); }
   };
 
   start();

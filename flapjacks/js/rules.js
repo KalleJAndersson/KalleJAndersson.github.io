@@ -189,7 +189,7 @@
       stack: [],
       falling: null,
       reload: 0,
-      landed: 0, perfects: 0, streak: 0, bestStreak: 0, lost: 0, toppled: 0,
+      landed: 0, perfects: 0, streak: 0, bestStreak: 0, lost: 0, toppled: 0, maxLean: 0,
       glueNext: false,
       ended: null,
       events: []
@@ -295,7 +295,8 @@
       rd.glueNext = false;
       rd.landed++; rd.perfects++; rd.streak++;
       if (rd.streak > rd.bestStreak) rd.bestStreak = rd.streak;
-      var pts = 25 * Math.min(rd.streak, 5);
+      // taller towers pay more: every layer adds to what a flip is worth
+      var pts = 25 * Math.min(rd.streak, 5) + heightBonus(rd.stack.length);
       s.score += pts;
       rd.events.push({ type: 'perfect', x: sup.x, streak: rd.streak, pts: pts });
       if (rd.streak % 3 === 0) {
@@ -312,9 +313,12 @@
         rd.glueNext = false;
         rd.stack.push({ x: sup.x + off, w: f.w, glued: glued, perfect: false });
         rd.landed++; rd.streak = 0;
-        s.score += 10;
-        rd.events.push({ type: 'land', x: sup.x + off, glued: glued });
+        var lp = 10 + heightBonus(rd.stack.length);
+        s.score += lp;
+        var lean = wobble(rd);
+        rd.events.push({ type: 'land', x: sup.x + off, glued: glued, pts: lp });
         var k = findTopple(rd);
+        if (k < 0 && lean > rd.maxLean) rd.maxLean = lean;
         if (k >= 0) {
           var gone = rd.stack.splice(k);
           rd.toppled += gone.length;
@@ -323,6 +327,23 @@
       }
     }
     checkEnd(s);
+  }
+
+  /** Extra points for each layer above the 4th: 5 per layer, so a 20-high tower's top flip is worth +80. */
+  function heightBonus(h) { return Math.max(0, h - 4) * 5; }
+
+  /**
+   * Style points for a served tower, shown on the order card.
+   * Clean stack (nothing spilled or toppled), all-syrup tower (every pancake a perfect),
+   * daredevil lean (stood while leaning past 70% of the tipping point), long perfect streak.
+   */
+  function towerBonuses(s, rd) {
+    var b = [], h = rd.stack.length;
+    if (!rd.lost && !rd.toppled) b.push(['Clean tower', 20 * h]);
+    if (rd.perfects >= h && h > 0) b.push(['All-syrup tower', 40 * h]);
+    if (rd.maxLean >= 0.7) b.push(['Daredevil lean', Math.round(300 * rd.maxLean)]);
+    if (rd.bestStreak >= 6) b.push(['Streak of ' + rd.bestStreak, 25 * rd.bestStreak]);
+    return b;
   }
 
   function checkEnd(s) {
@@ -342,7 +363,10 @@
       if (WEATHER[rd.weather].boss) pay.push(['Squall bonus', 3]);
       if (rd.batter > 0) pay.push(['Spare batter ×' + rd.batter, rd.batter]);
       s.score += 50 * s.day;
+      rd.bonuses = towerBonuses(s, rd);
+      rd.bonuses.forEach(function (b) { s.score += b[1]; });
     } else {
+      rd.bonuses = [];
       s.hearts--;
       pay.push(['Short stack (tip anyway)', 1]);
     }
@@ -466,7 +490,7 @@
     rng: rng, weatherFor: weatherFor, makeGusts: makeGusts, gustAt: gustAt, windAt: windAt,
     newRun: newRun, startRound: startRound, orderSize: orderSize, panX: panX, topY: topY, support: support,
     canDrop: canDrop, drop: drop, predict: predict, step: step, takeEvents: takeEvents,
-    findTopple: findTopple, wobble: wobble, perkCount: perkCount,
+    findTopple: findTopple, wobble: wobble, heightBonus: heightBonus, towerBonuses: towerBonuses, perkCount: perkCount,
     rollOffers: rollOffers, canBuy: canBuy, buy: buy, sellPerk: sellPerk, reroll: reroll, usePower: usePower,
     showsShadow: showsShadow
   };

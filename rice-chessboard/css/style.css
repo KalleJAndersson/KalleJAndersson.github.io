@@ -390,3 +390,13 @@ button.bow {
 
 /* guided start (../shared/guide.js): match the parchment and gold */
 :root { --guide-paper: #f4ead2; --guide-paper2: #e6d6b0; --guide-ink: #3a2a1a; --guide-muted: #7a6650; --guide-frame: #c9a13b; --guide-goal: #9e2b25; }
+
+/* Patrons tab (20 Dec) */
+.req-count:not(:empty) { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--gold); color: #fff; font-size: 12px; line-height: 18px; }
+.item.request { cursor: default; }
+.req-buttons { display: flex; gap: 4px; align-items: center; }
+.req-buttons .grant { font-weight: bold; white-space: nowrap; }
+.req-buttons .grant:disabled { opacity: .5; }
+.patron-row { display: flex; justify-content: space-around; margin-top: 8px; padding: 6px; border-top: 1px dashed var(--paper-dark); }
+.patron { display: flex; flex-direction: column; align-items: center; font-size: 24px; cursor: help; }
+.patron small { font-size: 11px; letter-spacing: 1px; color: var(--gold); }

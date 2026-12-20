@@ -38,6 +38,8 @@
     clunk: function () { noise(0.12, 0.25, 0, 180); tone(110, 0.12, 'square', 0.08); },
     perfect: function () { noise(0.08, 0.2, 0, 220); tone(880, 0.12, 'triangle', 0.12, 0.03); tone(1320, 0.2, 'triangle', 0.1, 0.1); },
     bell: function () { tone(1250, 0.25, 'triangle', 0.06); tone(1250, 0.25, 'triangle', 0.06, 0.28); },
+    whistle: function () { tone(1500, 0.18, 'sine', 0.09); tone(1900, 0.35, 'sine', 0.08, 0.16); tone(1500, 0.18, 'sine', 0.06, 0.5); },
+    rush: function () { for (var i = 0; i < 6; i++) tone(i % 2 ? 660 : 880, 0.12, 'square', 0.06, i * 0.13); },
     horn: function () { tone(150, 0.5, 'sawtooth', 0.05); tone(225, 0.5, 'sawtooth', 0.03); },
     cross: function (n) { tone(600 + Math.min(n, 20) * 30, 0.1, 'sine', 0.1); },
     grump: function () { tone(180, 0.35, 'sawtooth', 0.08, 0, 90); },

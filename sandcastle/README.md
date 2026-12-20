@@ -18,7 +18,7 @@ tower on the damp sand, dig a moat, pile a wall, let the tide in. "Show me again
 - **Tower** (3) flips the bucket. Towers only hold on the darker, damp sand.
 - **Pat** (4) sand firm. Firm sand stands steeper and lasts longer in the waves.
 - Tap **shells** that wash up to pick them up, and press them into the castle with **Shells** (5).
-- **Let the tide come in** (Space). During the tide Space changes speed (x1, x2, x4). M mutes, N turns music off.
+- **Let the tide come in** (Space). During the tide Space changes speed (x2, x4, x8; it starts at x2, and high water and the ebb always run at least x4). Tools are bigger and faster since 20 Dec and you start with a fuller bucket. M mutes, N turns music off.
 
 Every new day the tide comes in a little higher and the waves get a little bigger. Postcards, the shell jar, the day you
 reached and sound settings are saved in `localStorage`.

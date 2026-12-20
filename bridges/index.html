@@ -72,6 +72,7 @@
       <canvas id="board" aria-label="The town and its bridges"></canvas>
     </div>
     <div id="walk-msg" class="walk-msg" aria-live="polite"></div>
+    <div id="walk-notation" class="walk-notation"></div>
 
     <div id="setup-bar" class="setup-bar hidden">
       <span id="setup-text"></span>
@@ -82,6 +83,7 @@
       <button id="btn-undo" class="tool"><span>↶</span>Undo</button>
       <button id="btn-restart" class="tool"><span>⟲</span>Restart</button>
       <button id="btn-count" class="tool hidden"><span>📖</span>Count</button>
+      <button id="btn-graph" class="tool"><span>📐</span>Graph</button>
       <button id="btn-hint" class="tool"><span>💡</span>Hint</button>
       <button id="btn-claim" class="tool claim hidden"><span>✉️</span>Can't be done</button>
     </div>
@@ -104,6 +106,9 @@
   <script src="js/render.js"></script>
   <script src="js/town.js"></script>
   <script src="js/ui.js"></script>
+  <div id="guide-spot" class="guide-spot" aria-hidden="true"></div>
+  <script src="../shared/guide.js"></script>
+  <script src="js/guide.js"></script>
 <script src="../shared/leaderboard.js" defer></script>
 <script src="../js/quickstart.js" defer></script>
 <script src="../shared/mailbox.js" defer></script>

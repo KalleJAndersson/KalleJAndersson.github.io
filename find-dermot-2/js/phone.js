@@ -9,6 +9,7 @@
   var roundKey = '';
   var look = null, place = null, pos = null, flip = false, hidScene = null;
   var seek = null;         // { scene, start, penalty, wrong, done }
+  var pingTimer = 0;
 
   function pidOf() {
     var k = 'fd2.pid', v = '';
@@ -58,7 +59,14 @@
     if (net) net.close();
     var opened = false;
     net = root.Net.join(code, {
-      open: function () { opened = true; net.send({ t: 'hello', pid: pidOf(), name: name, color: color }); },
+      open: function () {
+        opened = true; net.send({ t: 'hello', pid: pidOf(), name: name, color: color });
+        // heartbeat: a phone that is switched off or closed never says goodbye, so the host
+        // counts it as gone when the pings stop (found in a 4-phone playtest, 20 Dec)
+        clearInterval(pingTimer);
+        var mine = net;
+        pingTimer = setInterval(function () { if (net === mine) net.send({ t: 'ping' }); else clearInterval(pingTimer); }, 2000);
+      },
       message: function (m) { onMessage(m); },
       closed: function () {
         msg('🔌', 'Lost the connection', 'Tap to join again.', null, '<button class="big" id="p-rejoin">Rejoin</button>');

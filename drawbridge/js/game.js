@@ -191,7 +191,7 @@
   var TRAIN_COLS = [['#d0402a', '#f0c060'], ['#2a6fd0', '#e8e8e8'], ['#2f9a5a', '#f6d38a'], ['#7a3fb0', '#f0b0d0']];
   function drawTrain(tr, g) {
     var b = g.bridges[tr.b], y = b.y + (tr.dir > 0 ? -8 : 8), L = DR.TRAIN.len;
-    var front = tr.dir > 0 ? tr.s : W - tr.s, cols = TRAIN_COLS[tr.id % 4];
+    var front = tr.dir > 0 ? tr.s : W - tr.s, cols = tr.express ? ['#e8a400', '#ffd23a'] : TRAIN_COLS[tr.id % 4];
     var carL = L / 3;
     for (var c = 0; c < 3; c++) {
       var x0 = tr.dir > 0 ? front - (c + 1) * carL + 1 : front + c * carL + 1;
@@ -202,15 +202,21 @@
         cx.fillStyle = '#ffe9a0'; cx.beginPath(); cx.arc(tr.dir > 0 ? x0 + carL - 4 : x0 + 1, y, 2.2, 0, 7); cx.fill();
       } else { cx.fillStyle = 'rgba(255,255,255,.5)'; for (var wdw = 0; wdw < 3; wdw++) cx.fillRect(x0 + 4 + wdw * 8, y - 3, 5, 6); }
     }
+    if (tr.express) {
+      // golden express: speed lines behind it
+      cx.strokeStyle = 'rgba(255,230,120,.8)'; cx.lineWidth = 1.5;
+      var tail = tr.dir > 0 ? front - L : front + L;
+      for (var sl = -1; sl <= 1; sl++) { cx.beginPath(); cx.moveTo(tail, y + sl * 4); cx.lineTo(tail - tr.dir * (14 + 6 * Math.abs(sl)), y + sl * 4); cx.stroke(); }
+    }
     if (tr.s < 0) {
       // arriving soon: an arrow at the edge of the screen
       var ex = tr.dir > 0 ? Math.max(viewLeft(), -30) + 16 : Math.min(viewRight(), W + 30) - 16;
       var t = 1 - Math.min(1, -tr.s / 250);
       cx.fillStyle = 'rgba(255,255,255,.9)'; cx.beginPath(); cx.arc(ex, y, 13, 0, 7); cx.fill();
       cx.strokeStyle = '#d0402a'; cx.lineWidth = 3; cx.beginPath(); cx.arc(ex, y, 13, -Math.PI / 2, -Math.PI / 2 + t * 6.283); cx.stroke();
-      cx.font = '14px system-ui, "Apple Color Emoji", sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('🚂', ex, y + 1);
+      cx.font = '14px system-ui, "Apple Color Emoji", sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(tr.express ? '🚄' : '🚂', ex, y + 1);
     }
-    if (tr.waitT > 0.6) patience(tr.dir > 0 ? front - 10 : front + 10, y - 16, tr.waitT / DR.TRAIN.patience, tr.grumped);
+    if (tr.waitT > 0.6) patience(tr.dir > 0 ? front - 10 : front + 10, y - 16, tr.waitT / DR.trainK(tr).patience, tr.grumped);
   }
 
   function drawShip(sh) {
@@ -296,6 +302,12 @@
     if (g.cfg.night) {
       cx.fillStyle = 'rgba(10,16,48,.25)'; cx.fillRect(viewLeft(), viewTop(), viewRight() - viewLeft(), viewBottom() - viewTop());
     }
+    if (DR.rushHour(g) && !g.over) {
+      // Rush hour: a pulsing warm glow round the edges
+      var pulse = 0.22 + 0.12 * Math.sin(time * 6), vw = viewRight() - viewLeft(), vh = viewBottom() - viewTop();
+      cx.strokeStyle = 'rgba(255,90,40,' + pulse * 2 + ')'; cx.lineWidth = 14;
+      cx.strokeRect(viewLeft() + 7, viewTop() + 7, vw - 14, vh - 14);
+    }
     if (g === st && hintOn) drawHand(g, time);
     if (g === st) drawFloats(dt);
   }
@@ -310,11 +322,12 @@
         if (e.perfect) { Sfx.perfect(); floats.push({ x: 300, y: b.y - 60, text: 'Perfect! +50', col: '#7dffa0', t: 0, big: true }); S.perfectLocks = (S.perfectLocks || 0) + 1; }
         else Sfx.clunk();
       } else if (e.type === 'wait') Sfx.nope();
-      else if (e.type === 'bell') Sfx.bell();
+      else if (e.type === 'bell') { if (e.express) { Sfx.whistle(); floats.push({ x: MID, y: b.y - 40, text: '🚄 Express! Don\'t stop it', col: '#ffd84a', t: 0, big: true }); } else Sfx.bell(); }
+      else if (e.type === 'rush') { Sfx.rush(); banner('⏰ RUSH HOUR!<br><span class="newb">Everything pays double</span>', 2000); }
       else if (e.type === 'ship') Sfx.horn();
       else if (e.type === 'cross') {
         Sfx.cross(e.combo);
-        floats.push({ x: e.x, y: e.y - 26, text: '+' + e.pts, col: e.smooth ? '#ffe46a' : '#ddd', t: 0 });
+        floats.push({ x: e.x, y: e.y - 26, text: (e.express && e.smooth ? '🚄 ' : '') + '+' + e.pts + (e.rush ? ' ×2' : ''), col: e.smooth ? (e.express ? '#ffd84a' : '#ffe46a') : '#ddd', t: 0, big: e.express && e.smooth });
       } else if (e.type === 'grump') {
         Sfx.grump(); shake = 0.4;
         floats.push({ x: e.x, y: e.y - 20, text: '😠 -❤️', t: 0, big: true });
@@ -326,7 +339,7 @@
   // ---------- HUD ----------
   function hud() {
     $('score').textContent = st.score.toLocaleString('en');
-    $('combo').textContent = st.combo >= 2 ? ' ⚡x' + st.combo : '';
+    $('combo').textContent = (st.combo >= 2 ? ' ⚡x' + st.combo : '') + (DR.rushHour(st) && !st.over ? ' ⏰×2' : '');
     $('timeFill').style.width = Math.min(100, st.t / st.time * 100) + '%';
     $('hearts').textContent = '❤️'.repeat(Math.max(0, st.hearts)) + '🤍'.repeat(3 - Math.max(0, st.hearts));
   }
@@ -373,6 +386,7 @@
     var stars = DR.stars(st), idx = levelIdx + 1, extra = '', streak = 0;
     S.shifts = (S.shifts || 0) + 1;
     S.bestScore = Math.max(S.bestScore || 0, st.score);
+    S.expressSmooth = (S.expressSmooth || 0) + (st.expressSmooth || 0);
     if (!dailyKey) {
       S.stars[idx] = Math.max(S.stars[idx] || 0, stars);
       S.best[idx] = Math.max(S.best[idx] || 0, st.score);

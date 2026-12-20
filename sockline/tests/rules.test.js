@@ -19,7 +19,7 @@ test('every day has exact pairs, odd socks with no twin, and no two pairs alike'
     SL.DAYS.forEach(function (d, day) {
       for (var seed = 1; seed < 40; seed++) {
         var s = SL.newDay(w, day, seed);
-        assert.strictEqual(s.socks.length, d.pairs * 2 + d.odd);
+        assert.strictEqual(s.socks.length, s.info.pairs * 2 + d.odd);
         assert.strictEqual(s.cells.length, s.socks.length);
         var byKey = {};
         s.socks.forEach(function (k) { var key = SL.lookKey(k.look); (byKey[key] = byKey[key] || []).push(k); });
@@ -167,3 +167,23 @@ test('balance: a perfect-memory bot gets 3 stars and a forgetful one usually cle
 });
 
 console.log(passed + ' tests passed');
+
+test('wrong pairs bring mischief from week 2 (kitten swaps keep every sock)', function () {
+  var s = SL.newDay(2, 0, 7), seen = {};
+  for (var t = 0; t < 30 && !s.over; t++) {
+    var a = null, b = null;
+    for (var i = 0; i < s.socks.length && b === null; i++) for (var j = i + 1; j < s.socks.length; j++) {
+      if (!s.done[i] && !s.done[j] && (s.socks[i].pair < 0 || s.socks[i].pair !== s.socks[j].pair)) { a = i; b = j; break; }
+    }
+    if (a === null) break;
+    var before = s.cells.slice().sort().join();
+    SL.flip(s, s.cells.indexOf(a)); var ev = SL.flip(s, s.cells.indexOf(b));
+    if (ev && ev.mischief) seen[ev.mischief.type] = true;
+    assert.strictEqual(s.cells.slice().sort().join(), before, 'no sock lost');
+    SL.rollBack(s);
+  }
+  assert.ok(seen.kitten, 'kitten seen');
+  assert.ok(SL.dayInfo(1, 0).mischief.length === 0, 'Monday week 1 is calm');
+  assert.deepStrictEqual(SL.dayInfo(5, 0).mischief, ['kitten', 'magpie', 'thunder']);
+  assert.ok(SL.dayInfo(9, 6).pairs <= 12);
+});

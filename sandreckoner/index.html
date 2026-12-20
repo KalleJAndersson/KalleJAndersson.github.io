@@ -25,6 +25,8 @@
       <div class="scene-wrap">
         <canvas id="scene" width="960" height="560" aria-label="The beach at Syracuse. Click to scoop sand."></canvas>
         <div id="moment" class="moment"></div>
+        <button id="find" class="find hidden" title="Tap it before the tide takes it"></button>
+        <div id="boost-chip" class="boost-chip hidden"></div>
         <div id="cap-banner" class="cap-banner hidden">
           <strong>Archimedes has no name for a bigger number yet.</strong>
           <span id="cap-text"></span>
@@ -39,6 +41,7 @@
           <span id="sphere-step" class="sphere-step">1 / 11</span>
         </div>
         <div class="bar"><div id="sphere-bar" class="bar-fill"></div></div>
+        <div id="ladder" class="ladder" aria-label="Archimedes' ladder of spheres"></div>
         <div class="sphere-foot">
           <span id="sphere-count"></span>
           <span id="sphere-eta"></span>
@@ -46,7 +49,7 @@
       </div>
 
       <div class="actions">
-        <button id="btn-scoop" class="big scoop">🫳 Scoop and count <small id="scoop-amt"></small></button>
+        <button id="btn-scoop" class="big scoop">🫳 Scoop and count <small id="scoop-amt"></small><span id="rhythm" class="rhythm"></span></button>
         <button id="btn-ponder" class="big ponder">💭 Ponder <small id="ponder-amt"></small></button>
       </div>
     </section>

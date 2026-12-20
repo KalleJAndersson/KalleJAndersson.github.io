@@ -97,7 +97,11 @@
     A.letter();
     state.lettersRead[l.id] = true;
     save();
-    modal(l.title, '<p class="from">From ' + esc(l.from) + '</p><div class="letter">' + esc(l.text) + '</div>', [{ label: 'Fold the letter away', cls: 'big quiet' }]);
+    // a brand-new lamplighter goes straight from the welcome letter to the first town (with the guide)
+    var fresh = l.id === 'welcome' && !Object.keys(state.stars || {}).length;
+    modal(l.title, '<p class="from">From ' + esc(l.from) + '</p><div class="letter">' + esc(l.text) + '</div>',
+      fresh ? [{ label: '🏮 Light the first lantern', fn: function () { A.init(); startLevel(D.LEVELS[0], 'level'); } }, { label: 'Fold the letter away', cls: 'big quiet' }]
+        : [{ label: 'Fold the letter away', cls: 'big quiet' }]);
     renderLetters();
   }
 
@@ -284,6 +288,7 @@
       run: { hints: 0, undos: 0, restarts: 0, wrongClaims: 0 },
       hintItem: null, hintLand: null,
       showCount: false,
+      graph: graphPref(),
       finished: false,
       stuckShown: false,
       prevItem: null
@@ -291,10 +296,12 @@
     if (cur.phase === 'walk') cur.walk = R.newWalk(level, {});
     $('walk-district').textContent = districtName(level);
     $('walk-name').textContent = level.name;
-    board.setView(makeView());
+    boardView = makeView();
+    board.setView(boardView);
     board.resize();
     refreshWalk();
     say(level.intro || defaultIntro(level));
+    if (window.KGuide && mode === 'level' && level === D.LEVELS[0]) window.KGuide.auto(true);
   }
 
   function defaultIntro(level) {
@@ -350,8 +357,103 @@
         return R.degrees(cur.phase === 'walk' ? cur.walk.g : R.makeGraph(cur.level, { built: cur.built, closed: cur.closed }));
       },
       get hintItem() { return cur.hintItem; },
-      get hintLand() { return cur.hintLand; }
+      get hintLand() { return cur.hintLand; },
+      extra: function (ctx, h) { if (cur && cur.graph) drawGraph(ctx, h); }
     };
+  }
+
+  // ---------- Euler's view: the town as a graph (20 Dec, Kalle: "even more nerdy") ----------
+
+  // Euler named the four lands of Königsberg A, B, C and D and wrote a walk as the lands it
+  // passes through. We do the same.
+  function letterOf(id) {
+    var ns = cur.level.nodes;
+    for (var i = 0; i < ns.length; i++) if (ns[i].id === id) return String.fromCharCode(65 + i);
+    return '?';
+  }
+  function vertexAt(n) {
+    if (n.kind !== 'bank') return { x: n.x, y: n.y };
+    var p = Render.standPoint(cur.level, n.id, null);
+    return { x: 50, y: p.y + (n.side === 'top' ? -3 : 3) };
+  }
+  function currentGraph() {
+    return cur.phase === 'walk' && cur.walk ? cur.walk.g : R.makeGraph(cur.level, { built: cur.built, closed: cur.closed });
+  }
+  function drawGraph(ctx, h) {
+    var lvl = cur.level, X = h.X, Y = h.Y, U = h.U, view = board.layoutOf();
+    ctx.save();
+    ctx.fillStyle = 'rgba(8, 12, 28, 0.78)';
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    // faint grid paper
+    ctx.strokeStyle = 'rgba(140, 170, 230, 0.10)'; ctx.lineWidth = 1;
+    for (var gx = 0; gx <= 100; gx += 5) { ctx.beginPath(); ctx.moveTo(X(gx), Y(0)); ctx.lineTo(X(gx), Y(140)); ctx.stroke(); }
+    for (var gy = 0; gy <= 140; gy += 5) { ctx.beginPath(); ctx.moveTo(X(0), Y(gy)); ctx.lineTo(X(100), Y(gy)); ctx.stroke(); }
+    var pos = {}; lvl.nodes.forEach(function (n) { pos[n.id] = vertexAt(n); });
+    var pairCount = {}, pairSeen = {};
+    var items = view.items.filter(function (it) { var st = makeViewState(it); return st && st !== 'closed' && st !== 'ghost'; });
+    items.forEach(function (it) { var k = [it.a, it.b].sort().join('|'); pairCount[k] = (pairCount[k] || 0) + 1; });
+    var g = currentGraph(), deg = R.degrees(g), odd = 0;
+    var moving = cur.walk && cur.walk.at !== null ? R.moves(cur.walk) : [];
+    items.forEach(function (it) {
+      var k = [it.a, it.b].sort().join('|'), n = pairCount[k], j = pairSeen[k] = (pairSeen[k] || 0) + 1;
+      var a = pos[it.a], b = pos[it.b];
+      var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, L = Math.sqrt(dx * dx + dy * dy) || 1;
+      var bend = (j - (n + 1) / 2) * 9 * (it.a < it.b ? 1 : -1);
+      var cx = mx - dy / L * bend, cy = my + dx / L * bend;
+      var st = makeViewState(it), gi = gIndexOf(it), lit = st === 'lit', next = gi >= 0 && moving.indexOf(gi) >= 0;
+      ctx.strokeStyle = lit ? '#f4c55a' : next ? 'rgba(160, 230, 255, 0.95)' : 'rgba(220, 225, 240, 0.55)';
+      ctx.lineWidth = U(lit ? 1.1 : 0.8);
+      ctx.setLineDash(it.kind === 'ferry' ? [U(1.5), U(1.5)] : []);
+      ctx.beginPath(); ctx.moveTo(X(a.x), Y(a.y)); ctx.quadraticCurveTo(X(cx), Y(cy), X(b.x), Y(b.y)); ctx.stroke();
+      ctx.setLineDash([]);
+      if (it.kind === 'oneway') {
+        // arrow head at the middle of the curve, pointing a -> b
+        var qx = 0.25 * a.x + 0.5 * cx + 0.25 * b.x, qy = 0.25 * a.y + 0.5 * cy + 0.25 * b.y;
+        var tx = b.x - a.x, ty = b.y - a.y, tl = Math.sqrt(tx * tx + ty * ty) || 1; tx /= tl; ty /= tl;
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.beginPath(); ctx.moveTo(X(qx + tx * 2.2), Y(qy + ty * 2.2));
+        ctx.lineTo(X(qx - tx * 1.6 - ty * 1.6), Y(qy - ty * 1.6 + tx * 1.6)); ctx.lineTo(X(qx - tx * 1.6 + ty * 1.6), Y(qy - ty * 1.6 - tx * 1.6)); ctx.fill();
+      }
+    });
+    lvl.nodes.forEach(function (n) {
+      var p = pos[n.id], d = deg[n.id] || 0, isOdd = d % 2 === 1;
+      if (isOdd) odd++;
+      ctx.fillStyle = isOdd ? '#e8735a' : '#5fbf86';
+      ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), U(4.2), 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = U(0.6);
+      ctx.strokeStyle = cur.walk && cur.walk.at === n.id ? '#fff' : 'rgba(0,0,0,.5)'; ctx.stroke();
+      ctx.fillStyle = '#10142a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = 'bold ' + Math.max(11, U(4)) + 'px Georgia, serif';
+      ctx.fillText(letterOf(n.id), X(p.x), Y(p.y) + 1);
+      ctx.fillStyle = '#e9eefc'; ctx.font = Math.max(9, U(2.6)) + 'px Georgia, serif';
+      ctx.fillText('deg ' + d, X(p.x), Y(p.y + 6.6));
+    });
+    // legend
+    ctx.fillStyle = 'rgba(233, 238, 252, 0.92)'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.font = Math.max(10, U(2.9)) + 'px Georgia, serif';
+    var V = lvl.nodes.length, E = items.filter(function (it) { return it.kind !== 'ferry'; }).length;
+    ctx.fillText('Euler\'s view   V = ' + V + ' lands   E = ' + E + ' bridges   odd vertices: ' + odd, X(2), Y(1.5));
+    ctx.fillText(odd === 0 ? 'All even: a closed walk (a circuit) exists.' : odd === 2 ? 'Two odd: a walk exists, from one odd land to the other.' : 'More than two odd: no walk can light every bridge once.', X(2), Y(5.5));
+    ctx.restore();
+  }
+  // the bridge state as the board draws it (makeView's state(), without building a new view)
+  function makeViewState(it) { return boardView ? boardView.state(it) : null; }
+  var boardView = null;
+
+  function toggleGraph() {
+    if (!cur) return;
+    cur.graph = !cur.graph;
+    try { localStorage.setItem('lamplighter.graph', cur.graph ? '1' : '0'); } catch (e) { /* ignore */ }
+    A.init();
+    if (window.KGuide) window.KGuide.event('graph');
+    refreshWalk();
+  }
+
+  function graphPref() { try { return localStorage.getItem('lamplighter.graph') === '1'; } catch (e) { return false; } }
+
+  function notation() {
+    if (!cur || !cur.walk || cur.walk.start === null) return '';
+    return cur.walk.lands.map(letterOf).join('');
   }
 
   var sayTimer = null;
@@ -391,6 +493,9 @@
     $('btn-count').classList.toggle('hidden', !countOk);
     $('btn-count').classList.toggle('on', cur.showCount);
     $('btn-undo').disabled = setup ? (cur.built.length + cur.closed.length === 0) : !(cur.walk && cur.walk.start !== null);
+    $('btn-graph').classList.toggle('on', !!cur.graph);
+    var nt = notation();
+    $('walk-notation').textContent = nt ? 'Euler would write your walk as ' + nt : '';
   }
 
   function onBoardTap(ev) {
@@ -416,6 +521,7 @@
       }
       cur.prevItem = null;
       A.place(); haptic(10);
+      if (window.KGuide) window.KGuide.event('start');
       say('Starting at ' + land.name + '. Tap a bridge to cross it.');
       refreshWalk();
       return;
@@ -472,7 +578,7 @@
     board.walkAcross(it, from, {
       prevItem: prev,
       onMid: function () { if (cur) cur.pendingKey = null; A.lantern(litNow); refreshWalk(); },
-      onDone: function () { afterCross(); }
+      onDone: function () { afterCross(); if (window.KGuide) window.KGuide.event('cross'); }
     });
     say('');
   }
@@ -655,7 +761,11 @@
       '<li class="' + (run.undos || run.restarts || run.wrongClaims ? 'miss' : '') + '">' + (run.undos || run.restarts || run.wrongClaims ? '☆ Took a step back' : '★ A clean walk, no going back') + '</li></ul>';
     var starHtml = '<div class="big-stars">' + [0, 1, 2].map(function (i) { return '<span class="' + (i < n ? '' : 'off') + '">🏮</span>'; }).join('') + '</div>';
     var title = byClaim ? 'Euler agrees!' : 'Every bridge is lit';
-    var body = starHtml + notes;
+    var gD = R.degrees(currentGraph()), oddN = lvl.nodes.filter(function (nd) { return (gD[nd.id] || 0) % 2 === 1; }).length;
+    var nerd = '<p class="nerd">' + (byClaim ? '' : '📐 In Euler\'s notation: <b>' + esc(notation()) + '</b><br>') +
+      'V = ' + lvl.nodes.length + ', E = ' + currentGraph().edges.filter(function (e) { return e.kind !== 'ferry'; }).length + ', odd vertices = ' + oddN +
+      (byClaim ? '' : (cur.walk.start === cur.walk.at ? ' · a circuit (it ends where it began)' : ' · an open trail from ' + letterOf(cur.walk.start) + ' to ' + letterOf(cur.walk.at))) + '</p>';
+    var body = starHtml + notes + nerd;
     var buttons = [];
     if (cur.mode === 'level') {
       var openBefore = [];
@@ -742,6 +852,25 @@
 
   // ---------- loop ----------
 
+  // for the guided start (js/guide.js): where things are on screen
+  window.KBridges = {
+    screen: function () { return screen; },
+    modalOpen: function () { return !$('modal').classList.contains('hidden'); },
+    walk: function () { return cur && cur.walk; },
+    level: function () { return cur && cur.level; },
+    // client point of a land (where the lamplighter stands) and of a bridge you can cross next
+    landPoint: function () {
+      if (!cur) return null;
+      var id = cur.level.start || cur.level.nodes[0].id, p = Render.standPoint(cur.level, id, null);
+      return board.toClient(p.x, p.y - 2);
+    },
+    nextBridgePoint: function () {
+      if (!cur || !cur.walk || cur.walk.at === null) return null;
+      var mv = R.moves(cur.walk); if (!mv.length) return null;
+      var it = itemOfG(mv[0]); return board.toClient(it.mid.x, it.mid.y);
+    }
+  };
+
   function frame(t) {
     A.update();
     if (screen === 'town') townBoard.draw(t); else board.draw(t);
@@ -777,6 +906,7 @@
     $('btn-restart').onclick = restart;
     $('btn-hint').onclick = hint;
     $('btn-count').onclick = toggleCount;
+    $('btn-graph').onclick = toggleGraph;
     $('btn-claim').onclick = claim;
     $('btn-go').onclick = goWalking;
     $('btn-settings').onclick = settings;

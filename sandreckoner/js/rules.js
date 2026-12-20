@@ -127,6 +127,9 @@
       playSeconds: 0,
       finished: false,
       finishedAt: 0,
+      boosts: { crab: 0, eureka: 0 },
+      finds: 0,
+      riddles: { asked: [], right: 0, streak: 0, best: 0 },
       events: []
     };
     HELPERS.concat(THINKERS).forEach(function (it) { s.owned[it.id] = 0; });
@@ -159,7 +162,80 @@
   function grainsPerSecond(s) {
     var base = 0;
     HELPERS.forEach(function (h) { base += h.rate * s.owned[h.id]; });
-    return base * unitMult(s) * discMult(s, 'helpers') * editionMult(s);
+    return base * unitMult(s) * discMult(s, 'helpers') * editionMult(s) * boostMult(s, 'grain');
+  }
+
+  // ----- hooks (20 Dec, Kalle: "story is good but needs better design and more hooks") -----
+
+  // Beach finds pop up every minute or so; tap one before the tide takes it.
+  var FINDS = [
+    { id: 'shell',  icon: '🐚', name: 'A glinting shell',          text: 'A minute of counting, all at once.', weight: 4 },
+    { id: 'scroll', icon: '📜', name: 'A scroll from Alexandria',  text: 'Eratosthenes writes back. Ninety seconds of insight.', weight: 3 },
+    { id: 'crab',   icon: '🦀', name: 'A crab with an amphora',    text: 'It digs like mad: helpers count ×5 for 20 seconds.', weight: 2 },
+    { id: 'eureka', icon: '⚡', name: 'Eureka!',                   text: 'Everything ×3 for 15 seconds.', weight: 1 }
+  ];
+
+  // Archimedes' riddles: right answers pay insight and build a streak.
+  var RIDDLES = [
+    { q: 'A sphere 100 times wider holds how much more sand?', a: ['100 times', '10,000 times', 'a million times'], right: 2, why: 'Sand fills volume, and volume grows with the cube: 100 × 100 × 100.' },
+    { q: 'How much is Archimedes\' "myriad"?', a: ['100', '10,000', '1,000,000'], right: 1, why: 'The Greeks named numbers up to a myriad, 10,000. Everything after that was his idea.' },
+    { q: 'A myriad myriads is…', a: ['10⁶', '10⁸', '10¹⁶'], right: 1, why: '10,000 × 10,000 = 100,000,000: the end of the first order.' },
+    { q: 'Side by side, how many poppy seeds make a finger-breadth?', a: ['4', '40', '400'], right: 1, why: 'Archimedes says not more than 40. He always rounds the safe way, so his total is never too small.' },
+    { q: '10⁸ × 10⁸ = ?', a: ['10¹⁶', '10⁶⁴', '2 × 10⁸'], right: 0, why: 'Multiply powers of ten by adding the exponents. Archimedes proved exactly this rule in The Sand Reckoner.' },
+    { q: 'Which is bigger: 2¹⁰ or 10³?', a: ['2¹⁰', '10³', 'they are equal'], right: 0, why: '2¹⁰ is 1,024, just over a thousand. That is why a kilobyte is almost a thousand bytes.' },
+    { q: 'Who said the Sun, not the Earth, sits in the middle?', a: ['Aristarchus', 'Ptolemy', 'King Gelon'], right: 0, why: 'Aristarchus of Samos, 1,800 years before Copernicus. Archimedes used his huge cosmos to be safe.' },
+    { q: 'A universe packed with sand holds fewer grains than…', a: ['10²³', '10⁶³', '10¹⁰⁰'], right: 1, why: 'Archimedes\' answer: less than a thousand myriad units of the eighth order, about 10⁶³.' },
+    { q: 'A sphere fits snugly in a cylinder. What share of the cylinder does it fill?', a: ['1/2', '2/3', '3/4'], right: 1, why: 'Two thirds. Archimedes was so proud of it that he asked for it on his tomb.' },
+    { q: 'Archimedes trapped π between 3 10/71 and…', a: ['3 1/7', '3 1/8', '3 1/10'], right: 0, why: '3 1/7 = 22/7. He got there with polygons of 96 sides.' },
+    { q: 'Double a sphere\'s width. Its sand goes up…', a: ['2 times', '4 times', '8 times'], right: 2, why: '2 × 2 × 2 = 8. Width, depth and height all double.' },
+    { q: 'How many digits does 10⁶³ have?', a: ['63', '64', '65'], right: 1, why: 'A 1 and 63 zeros: 64 digits. (10 has two digits.)' },
+    { q: 'How long is a stadion, the Greek racetrack?', a: ['about 18 m', 'about 185 m', 'about 1.8 km'], right: 1, why: 'Around 600 feet, roughly 185 metres. The Olympic sprint was one stadion.' },
+    { q: 'Counting one grain a second, how long to reach a myriad myriads?', a: ['about 3 days', 'about 3 years', 'about 3 centuries'], right: 1, why: '100,000,000 seconds is a little over 3 years. Without sleep.' },
+    { q: 'Archimedes\' "orders" go up by a factor of…', a: ['ten', 'a myriad', 'a myriad myriads'], right: 2, why: 'Each order starts where the last ended: steps of 10⁸.' },
+    { q: 'Earth is about 40,000 km around. Archimedes\' safe guess was…', a: ['smaller', 'about the same', 'ten times bigger'], right: 2, why: 'He took ten times the usual estimate. Overshooting only made his point stronger.' }
+  ];
+
+  function boostMult(s, kind) {
+    var b = s.boosts || {};
+    return (kind === 'grain' && b.crab > 0 ? 5 : 1) * (b.eureka > 0 ? 3 : 1);
+  }
+
+  function pickFind(rand) {
+    rand = rand || Math.random;
+    var total = FINDS.reduce(function (a, f) { return a + f.weight; }, 0), x = rand() * total;
+    for (var i = 0; i < FINDS.length; i++) { x -= FINDS[i].weight; if (x < 0) return FINDS[i]; }
+    return FINDS[0];
+  }
+
+  /** Tap a find. Returns { grains, insight } it gave right away. */
+  function claimFind(s, id) {
+    var out = { grains: 0, insight: 0 };
+    s.finds += 1;
+    if (id === 'shell') out.grains = addGrains(s, Math.max(60 * grainsPerSecond(s), 20 * grainsPerScoop(s)));
+    else if (id === 'scroll') { out.insight = Math.max(90 * insightPerSecond(s), 10 * insightPerPonder(s)); s.insight += out.insight; }
+    else if (id === 'crab') s.boosts.crab = 20;
+    else if (id === 'eureka') s.boosts.eureka = 15;
+    return out;
+  }
+
+  /** The next riddle not asked yet (they come round again once all are used). */
+  function nextRiddle(s) {
+    var r = s.riddles;
+    if (r.asked.length >= RIDDLES.length) r.asked = [];
+    for (var i = 0; i < RIDDLES.length; i++) if (r.asked.indexOf(i) < 0) return i;
+    return 0;
+  }
+
+  /** Answer riddle i with choice c. Returns { right, insight }. */
+  function answerRiddle(s, i, c) {
+    var r = s.riddles, ok = RIDDLES[i].right === c, gain = 0;
+    if (r.asked.indexOf(i) < 0) r.asked.push(i);
+    if (ok) {
+      r.right += 1; r.streak += 1; r.best = Math.max(r.best, r.streak);
+      gain = Math.max(25, 120 * insightPerSecond(s), 15 * insightPerPonder(s)) * (1 + 0.25 * Math.min(r.streak - 1, 8));
+      s.insight += gain;
+    } else r.streak = 0;
+    return { right: ok, insight: gain };
   }
 
   function grainsPerScoop(s) {
@@ -169,7 +245,7 @@
   function insightPerSecond(s) {
     var base = 0;
     THINKERS.forEach(function (t) { base += t.rate * s.owned[t.id]; });
-    return base * (1 + s.spheres) * discMult(s, 'insight') * editionMult(s);
+    return base * (1 + s.spheres) * discMult(s, 'insight') * editionMult(s) * boostMult(s, 'insight');
   }
 
   function insightPerPonder(s) {
@@ -273,9 +349,10 @@
     return g;
   }
 
-  function scoop(s) {
+  // rhythm: the UI passes a bonus (up to ×3) for scooping in a steady beat
+  function scoop(s, rhythm) {
     s.scoops += 1;
-    return addGrains(s, grainsPerScoop(s));
+    return addGrains(s, grainsPerScoop(s) * (rhythm || 1));
   }
 
   function ponder(s) {
@@ -290,6 +367,7 @@
     s.playSeconds += seconds;
     addGrains(s, grainsPerSecond(s) * seconds);
     s.insight += insightPerSecond(s) * seconds;
+    if (s.boosts) { s.boosts.crab = Math.max(0, s.boosts.crab - seconds); s.boosts.eureka = Math.max(0, s.boosts.eureka - seconds); }
   }
 
   // ----- prestige -----
@@ -365,6 +443,7 @@
     now = now || Date.now();
     var elapsed = Math.max(0, (now - s.lastTick) / 1000);
     var applied = Math.min(elapsed, OFFLINE_CAP_SECONDS);
+    if (applied > 1 && s.boosts) { s.boosts.crab = 0; s.boosts.eureka = 0; } // boosts don't run while you're away
     var steps = 100;
     for (var i = 0; i < steps; i++) advance(s, applied / steps);
     s.lastTick = now;
@@ -376,6 +455,13 @@
     MAX_ORDER: MAX_ORDER,
     EDITION_MULT: EDITION_MULT,
     SPHERES: SPHERES,
+    FINDS: FINDS,
+    RIDDLES: RIDDLES,
+    pickFind: pickFind,
+    claimFind: claimFind,
+    nextRiddle: nextRiddle,
+    answerRiddle: answerRiddle,
+    boostMult: boostMult,
     HELPERS: HELPERS,
     THINKERS: THINKERS,
     DISCOVERIES: DISCOVERIES,

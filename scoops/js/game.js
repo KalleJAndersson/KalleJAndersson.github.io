@@ -86,8 +86,10 @@
     SC.flavorsForDay(run.day).forEach(function (id, i) {
       var f = SC.FLAVOR[id];
       var b = document.createElement('button');
-      b.className = 'tub';
+      b.className = 'tub' + (id === 'chocolate' ? ' darktub' : '');
       b.dataset.flavor = id;
+      b.style.setProperty('--fl', f.color);
+      b.style.setProperty('--fd', f.dark);
       b.innerHTML = '<span class="blob" style="background:' + f.color + '"></span>' + f.name + '<span class="key">' + (i + 1) + '</span>';
       b.addEventListener('pointerdown', function (e) { e.preventDefault(); tapTub(id); });
       box.appendChild(b);
@@ -104,7 +106,7 @@
     if (!dailyKey) save();
     $('shopTitle').textContent = 'Closing time on day ' + day.day + '!';
     var st = '';
-    for (var i = 0; i < 3; i++) st += '<span class="' + (i < res.stars ? '' : 'dim') + '">⭐</span>';
+    for (var i = 0; i < 3; i++) st += '<span class="' + (i < res.stars ? 'pop' : 'dim') + '" style="animation-delay:' + (0.75 + i * 0.25) + 's">⭐</span>';
     $('starsRow').innerHTML = st;
     var faces = { delighted: '😍', happy: '😊', meh: '😐', grumpy: '😠' };
     var log = day.log.map(function (l) { return '<span title="' + l.name + '">' + (l.left ? '🚶' : faces[l.mood]) + '</span>'; }).join('');
@@ -126,7 +128,8 @@
     renderShop();
     show('shop');
     $('controls').classList.add('hidden');
-    SFX.yay();
+    SFX.drum();
+    for (var k = 0; k < res.stars; k++) setTimeout(SFX.sparkle, 800 + k * 250);
   }
 
   function renderShop() {
@@ -162,6 +165,7 @@
     if (day.cone.stack.length >= c.order.length) return;
     var res = SC.drop(run, day, id);
     if (!res.ok) return;
+    SFX.note(SC.FLAVORS.map(function (f) { return f.id; }).indexOf(id));
     SFX.scoop();
     var st = day.cone.stack;
     if (res.fell) {
@@ -169,7 +173,7 @@
       SFX.splat();
     } else {
       st[st.length - 1].anim = 1;
-      setTimeout(function () { SFX.plop(st.length); }, 120);
+      setTimeout(function () { SFX.plop(st.length); sprinkleBurst(stackX(st[st.length - 1].x || 0), scoopY(st.length - 1)); }, 120);
     }
   }
 
@@ -183,8 +187,8 @@
     var say = { delighted: ['Perfect!', 'Wow!', 'Dreamy!'], happy: ['Yum!', 'Thanks!', 'Lovely!'], meh: ['Hmm...', 'Close enough.'], grumpy: ["That's not mine!", 'Huh?'] }[gr.mood];
     bubble = { text: say[Math.floor(Math.random() * say.length)], t: 1.4, mood: gr.mood };
     floatText('+' + gr.pay, W / 2, scooperY(), '#c07a00');
-    if (gr.perfect) floatText('Perfect cone!', W / 2, scooperY() - 40, '#e0587f');
-    if (gr.mood === 'delighted' || gr.mood === 'happy') SFX.yay(); else SFX.hmm();
+    if (gr.perfect) { floatText('Perfect cone!', W / 2, scooperY() - 40, '#e0587f'); confetti(W / 2, scooperY()); setTimeout(SFX.sparkle, 350); }
+    if (gr.mood === 'delighted') SFX.cheer(); else if (gr.mood === 'happy') SFX.yay(); else SFX.hmm();
     if (gr.pay) setTimeout(SFX.coin, 250);
     pause = 0.9;
     autoServe = -1;
@@ -198,6 +202,8 @@
     autoServe = -1;
   }
 
+  // every button answers with a little pop
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (b && !b.classList.contains('tub')) SFX.pop(); });
   $('serveBtn').addEventListener('click', doServe);
   $('binBtn').addEventListener('click', doBin);
   // Daily orders: one seeded day-3 shift with no upgrades, the same for everyone.
@@ -266,6 +272,20 @@
     day.cone.fallen = [];
   }
 
+  var RAINBOW = ['#ff4f8b', '#ffb000', '#3ccf6e', '#2f9bff', '#a66bff', '#ff7a2f'];
+  function sprinkleBurst(x, y) {
+    for (var i = 0; i < 8; i++) {
+      var a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 80;
+      parts.push({ kind: 'confetti', x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.6, c: RAINBOW[i % 6], rot: a });
+    }
+  }
+  function confetti(x, y) {
+    for (var i = 0; i < 40; i++) {
+      var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, v = 160 + Math.random() * 220;
+      parts.push({ kind: 'confetti', x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.4, c: RAINBOW[i % 6], rot: a });
+    }
+  }
+
   function floatText(text, x, y, color) {
     parts.push({ kind: 'text', text: text, x: x, y: y, color: color, life: 1.3 });
   }
@@ -279,6 +299,8 @@
         if (p.y > ground) { p.kind = 'puddle'; p.y = ground; p.life = 2.5; SFX.splat(); }
       } else if (p.kind === 'text') {
         p.y -= 40 * dt;
+      } else if (p.kind === 'confetti') {
+        p.vy += 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += dt * 8;
       }
     });
     parts = parts.filter(function (p) { return p.life > 0; });
@@ -318,6 +340,19 @@
         g.fillRect(p[0] * r, p[1] * r, r * 0.09, r * 0.07);
       });
     }
+    // a little face, so every scoop is a character (worried when it melts)
+    var m = melt || 0;
+    g.fillStyle = '#3b2430';
+    g.beginPath(); g.arc(-r * 0.28, -r * 0.18, r * 0.09, 0, Math.PI * 2); g.arc(r * 0.28, -r * 0.18, r * 0.09, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fff';
+    g.beginPath(); g.arc(-r * 0.25, -r * 0.21, r * 0.035, 0, Math.PI * 2); g.arc(r * 0.31, -r * 0.21, r * 0.035, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#3b2430'; g.lineWidth = Math.max(1.5, r * 0.06); g.lineCap = 'round';
+    g.beginPath();
+    if (m > 0.6) g.arc(0, r * 0.12, r * 0.13, Math.PI * 1.15, Math.PI * 1.85);
+    else g.arc(0, -r * 0.05, r * 0.15, Math.PI * 0.15, Math.PI * 0.85);
+    g.stroke();
+    g.fillStyle = 'rgba(255,90,120,.35)';
+    g.beginPath(); g.arc(-r * 0.48, 0, r * 0.1, 0, Math.PI * 2); g.arc(r * 0.48, 0, r * 0.1, 0, Math.PI * 2); g.fill();
     // drips as it melts
     if (melt > 0.25) {
       g.fillStyle = f.color;
@@ -413,12 +448,16 @@
     sky.addColorStop(0.51, '#fff1cf'); sky.addColorStop(1, '#ffe2a8');
     g.fillStyle = sky; g.fillRect(0, 0, W, H);
     // sun
-    g.fillStyle = 'rgba(255,214,102,.9)';
+    g.fillStyle = 'rgba(255,200,40,.95)';
     g.beginPath(); g.arc(470, 70, 34, 0, Math.PI * 2); g.fill();
+    // a smiling sun
+    g.strokeStyle = '#c77800'; g.lineWidth = 3; g.lineCap = 'round';
+    g.beginPath(); g.arc(470, 72, 14, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+    g.fillStyle = '#c77800'; g.beginPath(); g.arc(461, 63, 3, 0, Math.PI * 2); g.arc(479, 63, 3, 0, Math.PI * 2); g.fill();
     // awning
     var aw = 0;
     for (var x = 0; x < W; x += 54) {
-      g.fillStyle = (aw++ % 2) ? '#fff' : '#ff9ab8';
+      g.fillStyle = (aw % 2) ? '#fff' : ['#ff5c93', '#ffb000', '#3ccf6e', '#2f9bff', '#a66bff'][(aw >> 1) % 5]; aw++;
       g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 54, 0); g.lineTo(x + 54, 22); g.arc(x + 27, 22, 27, 0, Math.PI); g.closePath(); g.fill();
     }
     // counter
@@ -531,7 +570,10 @@
 
     parts.forEach(function (p) {
       if (p.kind === 'scoop') drawScoop(p.flavor, p.x, p.y, R, p.melt, p.rot);
-      else if (p.kind === 'text') {
+      else if (p.kind === 'confetti') {
+        g.save(); g.globalAlpha = Math.min(1, p.life * 2); g.translate(p.x, p.y); g.rotate(p.rot);
+        g.fillStyle = p.c; g.fillRect(-5, -2, 10, 4); g.restore();
+      } else if (p.kind === 'text') {
         g.globalAlpha = Math.min(1, p.life * 1.5);
         g.fillStyle = p.color; g.font = 'bold 28px "Trebuchet MS", sans-serif'; g.textAlign = 'center';
         g.strokeStyle = '#fff'; g.lineWidth = 5; g.strokeText(p.text, p.x, p.y); g.fillText(p.text, p.x, p.y);

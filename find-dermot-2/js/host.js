@@ -40,13 +40,21 @@
         if (S.phase !== 'lobby' && S.phase !== 'end') S.order.push(pid); // late joiners hide at the end
         U.sound.join();
       }
-      p.name = name; p.online = true; p.conn = conn; conn.pid = pid;
+      p.name = name; p.online = true; p.conn = conn; conn.pid = pid; p.seen = Date.now();
       net.send(conn, { t: 'welcome', pid: pid });
       render(); broadcast();
       return;
     }
     var me = S.players[conn.pid];
     if (!me) return;
+    if (me.conn === conn) {
+      me.seen = Date.now();
+      if (m.t === 'ping') {
+        me.pings = true;
+        if (!me.online) { me.online = true; render(); broadcast(); }
+        return;
+      }
+    }
     if (m.t === 'hide' && S.phase === 'dress' && conn.pid === S.hider) {
       var look = R.cleanLook(m.look), place = R.placeById(m.place).id;
       var scene = R.generateScene(place, S.seed, look, null);
@@ -152,7 +160,8 @@
     var hider = S.players[S.hider];
     $('h-round').textContent = 'Round ' + (S.round + 1) + ' of ' + S.order.length;
     $('h-next').classList.toggle('hidden', ph !== 'reveal');
-    $('h-skip').classList.toggle('hidden', ph !== 'seek');
+    $('h-skip').classList.toggle('hidden', ph !== 'seek' && ph !== 'dress');
+    $('h-skip').textContent = ph === 'dress' ? 'Skip this hider' : 'End round';
     $('h-next').textContent = S.round + 1 >= S.order.length ? '🏆 See results' : 'Next round ▶';
     var lst = $('h-list'); lst.innerHTML = '';
     if (ph === 'dress') {
@@ -203,8 +212,20 @@
     $('h-table').innerHTML = tb + '</table>';
   }
 
+  // A phone that dies or closes its tab often never closes the connection, so players whose
+  // heartbeat stops for 8 s count as gone (only phones that send pings; older pages don't).
+  var GONE_MS = 8000;
+  function checkGone() {
+    var now = Date.now(), changed = false;
+    playerList().forEach(function (p) {
+      if (p.online && p.pings && now - (p.seen || 0) > GONE_MS) { p.online = false; changed = true; }
+    });
+    if (changed) { render(); broadcast(); }
+  }
+
   function tick() {
     if (!S) return;
+    checkGone();
     if (S.phase === 'seek') {
       var left = S.startAt - Date.now();
       if (left > 0) { $('h-timer').textContent = 'Starting in ' + Math.ceil(left / 1000) + '…'; $('h-bar').firstChild.style.width = '100%'; }
@@ -267,7 +288,10 @@
     });
     $('h-start').onclick = startGame;
     $('h-next').onclick = nextRound;
-    $('h-skip').onclick = reveal;
+    $('h-skip').onclick = function () {
+      if (S.phase === 'dress') { U.toast('Skipped ' + (S.players[S.hider] || {}).name + '\'s turn'); nextRound(); }
+      else if (S.phase === 'seek') reveal();
+    };
     $('h-again').onclick = startGame;
     $('h-share').onclick = function () {
       var st = S.final, text = '🙈🔍 Find Dermot 2 party results\n';

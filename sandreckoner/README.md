@@ -11,6 +11,10 @@ Play it at `/sandreckoner/` on the site, or open `index.html` locally (no build 
 - Filling a sphere teaches your helpers to count in a bigger unit, which multiplies all counting, and brings a letter to King Gelon.
 - Counting stops at the largest number you can name. Spend insight to name the next **order** (10^8, 10^16, ... 10^64).
 - Spend grains on **helpers** (grains per second) and **thinkers** (insight per second). Spend insight on **discoveries** (Eureka, the lever, pi, the screw, sphere and cylinder...).
+- **Rhythm**: scoop in a steady beat (faster than every 0.8 s) and each scoop is worth up to ×3.
+- **Beach finds** wash up every minute or so; tap one within 12 seconds: 🐚 a glinting shell (a minute of counting), 📜 a scroll from Alexandria (insight), 🦀 a crab with an amphora (helpers ×5 for 20 s) or ⚡ Eureka (everything ×3 for 15 s).
+- **Archimedes asks**: after every sphere, and every four minutes, a riddle with three answers (sphere volumes, powers of ten, π, Aristarchus...). Right answers pay insight and build a streak; each answer explains why.
+- The **ladder** under the progress bar shows all eleven spheres growing in size, with the one you are filling as a pie.
 - A day turns into a lamp-lit night every five minutes. The sea plays soft waves (Web Audio, no files).
 - After the last sphere you can write a new edition: everything restarts with all income ×3 per edition.
 - The game saves to `localStorage` and catches up on up to 8 hours away.

@@ -100,6 +100,17 @@
   }
   var unlockAll = /[?&]all\b/.test(location.search);
 
+  // 20 Dec: picture title, four happy bins catching items that hop off a mini belt
+  (function titleArt() {
+    var box = $('titleArt'); if (!box) return;
+    var pairs = [['paper', 'newspaper'], ['plastic', 'shampoo'], ['glass', 'jar'], ['metal', 'can']];
+    box.innerHTML = pairs.map(function (p, i) {
+      var bin = RS.BINS[p[0]], item = RSArt.SVG[p[1]] ? p[1] : 'newspaper';
+      return '<span class="tb" style="--d:' + (i * 0.6) + 's">' + (bin ? RSArt.binSvg(bin.color) : '') +
+        '<span class="hop">' + RSArt.itemSvg(item, false) + '</span></span>';
+    }).join('');
+  })();
+
   function buildLevels() {
     var box = $('levels'); box.innerHTML = '';
     var top = unlockedUpTo();
@@ -108,7 +119,8 @@
       b.className = 'lvl' + (endless ? ' endless' : '');
       b.disabled = !open;
       var st = save.stars[n] || 0;
-      b.innerHTML = '<b>' + (endless ? '∞' : n) + '</b><small>' +
+      var icon = endless ? '' : (examplesFor(n)[0] || null);
+      b.innerHTML = '<span class="lvl-ic">' + (icon ? icon.querySelector('svg').outerHTML : '') + '</span><b>' + (endless ? '∞' : n) + '</b><small>' +
         (endless ? t('endlessSub') : RS.newRule(n).title[save.lang]) + '</small><span class="st">' +
         (endless ? (save.best ? t('stBest') + ' ' + save.best : '') : '★★★'.slice(0, st) + '<span style="opacity:.25">' + '★★★'.slice(st) + '</span>') + '</span>';
       b.addEventListener('click', openLevel.bind(null, n));
@@ -261,6 +273,9 @@
       el.classList.toggle('late', item.x > 0.78);
     });
     Object.keys(els).forEach(function (uid) { if (!seen[uid]) { els[uid].remove(); delete els[uid]; } });
+    $('play').style.setProperty('--belt-s', (0.62 / Math.max(0.01, RS.speedOf(S) / 0.06)).toFixed(2) + 's');
+    $('play').classList.toggle('combo', S.combo >= 5);
+    $('play').classList.toggle('paused-belt', paused || S.over);
     var act = $('actions');
     act.style.visibility = cur && (S.rules.rinse || S.rules.dismantle) ? 'visible' : 'hidden';
     if (cur) place(act, xToPx(cur.x));
@@ -302,6 +317,7 @@
     var res = RS.sort(S, uid, bin);
     if (!res) return;
     if (res.ok) {
+      burst(bin, res.points);
       SFX.right(S.combo);
       if (res.coin) SFX.coin();
       flashBin(bin, res.coin ? 'coin' : true);
@@ -315,6 +331,30 @@
     }
     if (sel === uid) sel = null;
     hud();
+  }
+
+  // 20 Dec: confetti and a "+points" floater over the bin on a right sort
+  var CONF = ['#ff5d73', '#ffc23d', '#4cc96f', '#3fa7f5', '#b06cf0'];
+  function burst(bin, pts) {
+    var el = document.querySelector('.bin[data-bin="' + bin + '"]');
+    if (!el) return;
+    var r = el.getBoundingClientRect(), sr = $('stage').getBoundingClientRect();
+    var cx = (r.left - sr.left + r.width / 2) / scale, cy = (r.top - sr.top + r.height * 0.3) / scale;
+    for (var i = 0; i < 12; i++) {
+      var c = document.createElement('i'); c.className = 'confetti';
+      var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, d = 40 + Math.random() * 50;
+      c.style.left = cx + 'px'; c.style.top = cy + 'px'; c.style.background = CONF[i % CONF.length];
+      c.style.setProperty('--dx', Math.cos(a) * d + 'px'); c.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      c.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      $('stage').appendChild(c);
+      setTimeout(c.remove.bind(c), 800);
+    }
+    if (pts) {
+      var f = document.createElement('b'); f.className = 'plus'; f.textContent = '+' + pts;
+      f.style.left = cx + 'px'; f.style.top = cy + 'px';
+      $('stage').appendChild(f);
+      setTimeout(f.remove.bind(f), 900);
+    }
   }
 
   function sortSel(bin) {

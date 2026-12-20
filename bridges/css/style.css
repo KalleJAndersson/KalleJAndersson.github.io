@@ -183,3 +183,8 @@ button.big.quiet { background: var(--card-dark); box-shadow: 0 3px 0 #a99677; }
   .screen.walk { max-width: 620px; }
   .town-head h1 { font-size: 1.6rem; }
 }
+
+/* 20 Dec: Euler's notation under the board, graph button, guide spot */
+.walk-notation { text-align: center; font-family: Georgia, serif; font-size: .9rem; letter-spacing: 1px; color: #f4c55a; min-height: 1.2em; padding: 0 12px; }
+.nerd { font-size: .9rem; line-height: 1.5; }
+.guide-spot { position: fixed; pointer-events: none; border-radius: 50%; }

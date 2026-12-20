@@ -17,6 +17,8 @@ Play it at `/bridges/` on the site, or open `index.html` locally (no build step,
 - **The town you come home to**: Königsberg's seven bridges light up as you progress. Strollers enjoy the lit bridges and leave thaler, even while you are away (up to 12 hours). Spend them on 15 things for the town: pretzel bakery, chestnut cart, skating on the Pregel, market stalls, carol singers, a great fir tree, fireworks, a bridge cat to pet, and more.
 - **Tonight's walk**: a new town every day, the same for everyone, with a streak bonus.
 - **Evening strolls**: endless small random towns.
+- **Guided start** (20 Dec): a new player goes from the welcome letter straight into the first town, where a picture guide (`js/guide.js`, on the shared `../shared/guide.js`) points a hand at a land, then at a glowing bridge, then at the Graph button.
+- **Euler's view** (📐 Graph): the town turns into a graph on grid paper. Lands become lettered vertices (A, B, C... as Euler named them) coloured by odd or even degree, bridges become edges (lit ones gold, the ones you can take next blue, ferries dashed, one-way bridges with arrows), with V, E, the odd-vertex count and what it means. Under the board your walk is written in Euler's own notation (like ABDC), and the finish card names it a circuit or an open trail.
 - **Letters from Mr Euler** arrive as you go and explain the maths in plain words.
 
 ## Files

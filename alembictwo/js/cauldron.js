@@ -6,8 +6,10 @@
   'use strict';
 
   function Cauldron(canvas) {
-    this.c = canvas;
-    this.g = canvas.getContext('2d');
+    // pixel look: draw full size off screen, then shrink 3x onto the page canvas (see js/pixel.js)
+    this.px = root.PixelPot ? root.PixelPot(canvas, 3) : null;
+    this.c = this.px ? this.px.canvas : canvas;
+    this.g = this.c.getContext('2d');
     this.color = '#5a7d5a';
     this.target = '#5a7d5a';
     this.bubbles = [];
@@ -113,6 +115,7 @@
       g.fillStyle = 'rgba(255,240,200,' + (this.flash * 0.35) + ')';
       g.fillRect(0, 0, W, H);
     }
+    if (this.px) this.px.blit();
   };
 
   root.Cauldron = Cauldron;

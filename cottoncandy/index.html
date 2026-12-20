@@ -46,9 +46,12 @@
         <li>Squeeze it through the bin hole. Every throw gets a new hole shape.</li>
         <li>Fluff that goes in scores. The snugger the fit, the bigger the multiplier. Bits that stick out too far mean <b>SPLAT</b>.</li>
         <li>The candy melts while you think. Reach the quota in 3 throws, then spend your coins at the stall.</li>
-        <li>Beat the 12 rounds of the Sugar Fair, then the 10 rounds of the Night Fair.</li>
+        <li><b>Candy Path</b>: 60 levels on a map, 3 throws each, up to ⭐⭐⭐. <b>Fair run</b>: 22 rounds with a candy stall between them.</li>
       </ul>
-      <button id="startBtn" class="big">Spin some candy</button>
+      <div class="row startRow">
+        <button id="pathBtn" class="big">🗺️ Candy Path <span id="pathTag" class="btnTag"></span></button>
+        <button id="startBtn" class="big alt">🎪 Fair run</button>
+      </div>
       <p id="bestLine" class="small"></p>
     </div>
 
@@ -67,6 +70,24 @@
       </div>
     </div>
 
+    <!-- Candy Path map: 60 levels on a winding path, scrolls sideways -->
+    <div id="map" class="screen hidden">
+      <div class="mapTop"><button id="mapBack" class="icon" title="Back">⌂</button><h2>Candy Path</h2><span id="mapStars" class="mapStars"></span></div>
+      <div id="mapScroll"><div id="mapPath"></div></div>
+    </div>
+
+    <!-- Candy Path level result -->
+    <div id="pathEnd" class="screen hidden">
+      <h2 id="peTitle">Level cleared!</h2>
+      <div id="peStars" class="peStars"></div>
+      <p id="peText"></p>
+      <div class="row">
+        <button id="peMap" class="big alt">🗺️ Map</button>
+        <button id="peRetry" class="big alt">↻ Retry</button>
+        <button id="peNext" class="big">Next ▶</button>
+      </div>
+    </div>
+
     <!-- game over -->
     <div id="over" class="screen hidden">
       <h2>Out of throws</h2>
@@ -77,6 +98,7 @@
 
   <script src="js/phone.js"></script>
   <script src="js/rules.js"></script>
+  <script src="js/path.js"></script>
   <script src="js/audio.js"></script>
   <script src="../shared/daily.js"></script>
   <script src="js/game.js"></script>

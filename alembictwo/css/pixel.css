@@ -1,0 +1,83 @@
+/* Pixel-art skin (20 Dec, Kalle: "pixelart"). Loaded after style.css; only active with html.pixel (js/pixel.js). */
+@font-face { font-family: 'Pixelify Sans'; src: url(../fonts/pixelify-sans-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Pixelify Sans'; src: url(../fonts/pixelify-sans-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Press Start 2P'; src: url(../fonts/press-start-2p-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+
+html.pixel {
+  --px-ink: #140c1c; --px-wine: #442434; --px-navy: #30346d; --px-stone: #4e4a4e; --px-rust: #854c30;
+  --px-moss: #346524; --px-red: #d04648; --px-grey: #757161; --px-sky: #597dce; --px-amber: #d27d2c;
+  --px-steel: #8595a1; --px-leaf: #6daa2c; --px-skin: #d2aa99; --px-teal: #6dc2ca; --px-gold: #dad45e; --px-bone: #deeed6;
+  --bg: var(--px-ink); --panel: var(--px-wine); --panel2: #55303f; --parch: var(--px-bone); --ink: var(--px-bone);
+  --muted: var(--px-skin); --brass: var(--px-gold); --green: var(--px-leaf); --bad: var(--px-red); --line: var(--px-stone);
+}
+html.pixel, html.pixel body {
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 16px;
+  -webkit-font-smoothing: none; font-smooth: never;
+  /* 4x4 dither on the night-blue floor */
+  background: var(--px-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23140c1c'/%3E%3Crect width='2' height='2' fill='%231e1630'/%3E%3Crect x='4' y='4' width='2' height='2' fill='%231e1630'/%3E%3C/svg%3E");
+  image-rendering: pixelated;
+}
+html.pixel * { border-radius: 0 !important; text-shadow: none; }
+html.pixel h1, html.pixel h2, html.pixel h3, html.pixel .gold, html.pixel .tab, html.pixel .ptab, html.pixel button.big {
+  font-family: 'Press Start 2P', monospace; font-variant: normal; letter-spacing: 0; text-transform: none;
+}
+html.pixel h1 { font-size: 15px !important; line-height: 1.5; color: var(--px-gold) !important; text-shadow: 2px 2px 0 var(--px-rust) !important; }
+html.pixel h2 { font-size: 11px; line-height: 1.6; color: var(--px-gold); text-shadow: 2px 2px 0 var(--px-ink) !important; }
+html.pixel h2::before, html.pixel h2::after { content: none !important; }
+html.pixel h3 { font-size: 10px; color: var(--px-gold); }
+html.pixel .gold { font-size: 16px !important; color: var(--px-gold) !important; }
+
+/* panels: stepped pixel frame (two-tone bevel, hard outline) */
+html.pixel .col, html.pixel .top, html.pixel .modal-card, html.pixel .message, html.pixel .riddle,
+html.pixel .element, html.pixel .tile, html.pixel .wrow, html.pixel .mrow, html.pixel .urow, html.pixel .wallet, html.pixel .toast {
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: 0 0 0 2px var(--px-ink), inset 2px 2px 0 rgba(255,255,255,.18), inset -2px -2px 0 rgba(0,0,0,.35), 4px 4px 0 rgba(0,0,0,.45) !important;
+}
+html.pixel .col::before, html.pixel .col::after { display: none !important; }
+html.pixel .top { background: var(--px-wine) !important; }
+html.pixel .col { background: #2a1a2b !important; }
+html.pixel .element, html.pixel .tile { background: var(--px-navy) !important; }
+html.pixel .tile:hover, html.pixel .element:hover { background: var(--px-sky) !important; }
+html.pixel .riddle, html.pixel .message, html.pixel .modal-card { background: var(--px-bone) !important; color: var(--px-ink) !important; }
+html.pixel .riddle-text { font-style: normal; font-size: 16px; }
+html.pixel .riddle .muted, html.pixel .modal-card .muted, html.pixel .message .muted { color: var(--px-grey) !important; }
+html.pixel .modal-card h2 { color: var(--px-red); text-shadow: none !important; }
+html.pixel .wrow, html.pixel .mrow, html.pixel .urow { background: #3a2638 !important; }
+html.pixel .chip { background: var(--px-stone) !important; color: var(--px-bone) !important; }
+html.pixel .tab { background: var(--px-stone) !important; color: var(--px-bone) !important; font-size: 9px; padding: 8px 6px;
+  box-shadow: 0 0 0 2px var(--px-ink) !important; }
+html.pixel .tab.active { background: var(--px-gold) !important; color: var(--px-ink) !important; }
+
+/* buttons: chunky 2-pixel bevel, press moves the whole button */
+html.pixel button {
+  font-family: 'Pixelify Sans', monospace; font-weight: 700;
+  background: var(--px-gold) !important; color: var(--px-ink) !important; border: 0 !important;
+  box-shadow: 0 0 0 2px var(--px-ink), inset -3px -3px 0 var(--px-amber), inset 3px 3px 0 #f4f0a0 !important;
+  filter: none !important;
+}
+html.pixel button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 2px var(--px-ink), inset 3px 3px 0 var(--px-amber) !important; }
+html.pixel button.ghost { background: var(--px-stone) !important; color: var(--px-bone) !important;
+  box-shadow: 0 0 0 2px var(--px-ink), inset -3px -3px 0 #2e2a2e, inset 3px 3px 0 var(--px-grey) !important; }
+html.pixel #btn-brew { background: var(--px-red) !important; color: var(--px-bone) !important;
+  box-shadow: 0 0 0 2px var(--px-ink), inset -3px -3px 0 #8a2a2c, inset 3px 3px 0 #f08080 !important; }
+html.pixel button.big { font-size: 12px; padding: 14px 18px; }
+html.pixel kbd { background: rgba(0,0,0,.25); font-family: 'Pixelify Sans', monospace; }
+
+/* cauldron + slots */
+html.pixel #cauldron { image-rendering: pixelated; image-rendering: crisp-edges; background: #2a1a2b !important;
+  box-shadow: 0 0 0 2px var(--px-ink), inset 0 0 0 2px var(--px-stone) !important; border: 0 !important; }
+html.pixel .slot { border: 0 !important; box-shadow: 0 0 0 2px var(--px-ink), inset 0 0 0 2px var(--px-stone) !important; background: #2a1a2b !important; }
+html.pixel .slot.empty { background: repeating-linear-gradient(45deg, #2a1a2b 0 4px, #33213a 4px 8px) !important; }
+html.pixel .slot.full { background: var(--px-navy) !important; }
+
+/* emoji sprites from js/pixel.js */
+img.px-emoji { width: 1.15em; height: 1.15em; vertical-align: -0.2em; image-rendering: pixelated; image-rendering: crisp-edges; display: inline-block; }
+html.pixel .big-icon img.px-emoji, html.pixel .tile-icon img.px-emoji, html.pixel .slot-icon img.px-emoji, html.pixel .pic img.px-emoji, html.pixel .g-pic img.px-emoji { width: 1em; height: 1em; }
+html.pixel .toast { background: var(--px-ink) !important; color: var(--px-gold) !important; }
+html.pixel .gather { background: var(--px-navy) !important; color: var(--px-bone) !important;
+  box-shadow: inset -3px -3px 0 #1e2148, inset 3px 3px 0 var(--px-sky) !important; }
+html.pixel .gather:hover { background: var(--px-sky) !important; }
+html.pixel .gather b, html.pixel .gather small { color: var(--px-bone) !important; }
+html.pixel .el-info small { color: var(--px-skin) !important; }

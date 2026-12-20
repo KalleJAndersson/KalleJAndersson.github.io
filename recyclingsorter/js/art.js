@@ -72,10 +72,20 @@
   }
 
   // a simple wheelie bin in the bin's colour
+  // 20 Dec: friendly bins with a face and a lid that opens (CSS: .bin.hot / .bin.ok .lid)
   function binSvg(color) {
-    return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14h48l-3 6H11z" fill="' + color + '" stroke="#1b1b1b" stroke-width="2"/>' +
+    return '<svg viewBox="0 -8 64 72" aria-hidden="true">' +
       '<path d="M12 20h40l-4 36H16z" fill="' + color + '" stroke="#1b1b1b" stroke-width="2"/>' +
-      '<path d="M22 28v22M32 28v22M42 28v22" stroke="rgba(0,0,0,.25)" stroke-width="3"/>' +
+      '<path d="M14 22h36l-.6 5H14.6z" fill="rgba(0,0,0,.18)"/>' +
+      '<path d="M18 24l3 29" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/>' +
+      '<g class="face"><ellipse cx="25" cy="34" rx="4" ry="5" fill="#fff" stroke="#1b1b1b" stroke-width="1.5"/>' +
+      '<ellipse cx="39" cy="34" rx="4" ry="5" fill="#fff" stroke="#1b1b1b" stroke-width="1.5"/>' +
+      '<circle class="pupil" cx="26" cy="35" r="2.2" fill="#1b1b1b"/><circle class="pupil" cx="40" cy="35" r="2.2" fill="#1b1b1b"/>' +
+      '<path class="smile" d="M25 44q7 6 14 0" fill="none" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round"/>' +
+      '<path class="frown" d="M25 47q7-5 14 0" fill="none" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="19" cy="42" r="2.5" fill="#ff8a8a" opacity=".55"/><circle cx="45" cy="42" r="2.5" fill="#ff8a8a" opacity=".55"/></g>' +
+      '<g class="lid"><path d="M8 14h48l-3 6H11z" fill="' + color + '" stroke="#1b1b1b" stroke-width="2"/>' +
+      '<rect x="26" y="9" width="12" height="5" rx="2" fill="' + color + '" stroke="#1b1b1b" stroke-width="2"/></g>' +
       '<circle cx="18" cy="58" r="4" fill="#222"/><circle cx="46" cy="58" r="4" fill="#222"/></svg>';
   }
 
