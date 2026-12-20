@@ -1,10 +1,12 @@
 # Thimble Croft
 
-Cozy pocket life sim for phones, made for five-minute sessions. A croft day is about a minute:
+Cozy pocket life sim for phones, made for five-minute sessions. Picture title (▶ Play / ▶ Day N) and a
+picture guided start (`js/guide.js`, shared `../shared/guide.js`, key `croft.guide.v1`). A croft day is about a minute:
 dig, plant, water and pick with single taps, then sleep and watch it grow.
 
 - **Garden**: one tap does the right thing (grass → dig, soil → plant the chosen seed, thirsty → water, ripe → pick).
-  Only watered crops grow overnight; rain waters everything. Strawberries keep fruiting.
+  Only watered crops grow overnight; rain waters everything. Strawberries keep fruiting (the plant stays, ♻ on the seed packet).
+  The copper can waters every thirsty plant with one tap.
 - **Requests**: four neighbours post requests that pay far more than the stall and give hearts.
 - **Decorate**: coins buy decorations that appear around the cottage. Cozy points give more energy each morning.
   Tools and land: boots, copper can, 5×5 and 6×6 garden.

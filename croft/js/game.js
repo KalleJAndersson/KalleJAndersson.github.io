@@ -70,7 +70,8 @@
     }
     s.tiles.forEach(function (t, i) {
       var d = g.children[i], ripe = t.t === 'crop' && TC.ripe(t);
-      d.className = 'tile ' + t.t + (t.wet && !ripe ? ' wet' : '') + (ripe ? ' ripe' : '') + (t.t === 'crop' && !ripe && t.age === 0 ? ' small' : '');
+      d.className = 'tile ' + t.t + (t.wet && !ripe ? ' wet' : '') + (ripe ? ' ripe' : '') + (t.t === 'crop' && !ripe && t.age === 0 ? ' small' : '') +
+        (t.t === 'crop' && !ripe && !t.wet ? ' dry' : '') + (t.grown && !ripe ? ' bush' : '');
       d.textContent = tileIcon(t);
     });
   }
@@ -90,11 +91,13 @@
     TC.CROP_IDS.forEach(function (id) {
       var c = TC.CROPS[id], b = document.createElement('button');
       b.className = 'seed' + (s.seedSel === id ? ' on' : '') + (s.coins < c.seed ? ' poor' : '');
-      b.innerHTML = '<b>' + c.icon + '</b>' + c.seed + '🪙 · ' + c.grow + 'd';
+      b.style.setProperty('--band', BAND[id] || '#8fc66a');
+      b.innerHTML = '<b>' + c.icon + '</b>' + c.seed + '🪙 · ' + c.grow + 'd' + (c.regrow ? '<i>♻ regrows</i>' : '');
       b.addEventListener('click', function () { s.seedSel = id; store(); drawSeeds(); hint(); });
       box.appendChild(b);
     });
   }
+  var BAND = { carrot: '#f39a3c', lettuce: '#8fc66a', strawberry: '#e5534b', sunflower: '#f6c44f', corn: '#e9cf5a', pumpkin: '#e07a2e' };
   function basketCount() { var n = 0; for (var id in s.basket) n += s.basket[id]; return n; }
   function drawHud() {
     var w = s.weather === 'rain' ? '🌧️' : '☀️';
@@ -112,7 +115,7 @@
   }
   function hint() {
     var ripe = s.tiles.filter(TC.ripe).length, dry = s.tiles.filter(function (t) { return t.t === 'crop' && !t.wet && !TC.ripe(t); }).length;
-    var msg = ripe ? 'Tap the bobbing crops to pick them.' : dry ? dry + ' thirsty plant' + (dry > 1 ? 's' : '') + '. Tap to water.' :
+    var msg = ripe ? 'Tap the bobbing crops to pick them.' : dry ? dry + ' thirsty plant' + (dry > 1 ? 's' : '') + (s.upg.can ? '. Tap one: the copper can waters them all.' : '. Tap to water.') :
       s.energy < 1 ? 'You\'re worn out. Sleep to grow your garden.' :
       'Tap grass to dig, soil to plant ' + TC.CROPS[s.seedSel].name.toLowerCase() + '.';
     $('hint').textContent = msg;
@@ -123,12 +126,44 @@
   function onTap(i, el) {
     var r = TC.tap(s, i);
     if (!r.ok) { SND.no(); toast(r.why); return; }
+    var crop = r.crop, before = r.act === 'water' && r.all ? wetMap() : null;
     if (r.act === 'dig') { SND.dig(); buzz(15); }
     if (r.act === 'plant') { SND.plant(); floatAt(el, '-' + TC.CROPS[s.seedSel].seed + '🪙'); }
-    if (r.act === 'water') { SND.water(); floatAt(el, '💧'); }
-    if (r.act === 'pick') { SND.pick(); buzz(20); floatAt(el, '+1 ' + TC.CROPS[r.crop].icon); }
+    if (r.act === 'water') { SND.water(); if (!r.all) floatAt(el, '💧'); }
+    if (r.act === 'pick') {
+      SND.pick(); buzz(20); floatAt(el, '+1 ' + TC.CROPS[crop].icon);
+      if (r.regrow && !s.seenRegrow) { s.seenRegrow = true; toast('The ' + TC.CROPS[crop].name.toLowerCase() + ' plant stays and fruits again in ' + r.regrow + ' days.'); }
+    }
     store(); draw();
+    if (before) { // copper can: a splash on every plant it watered
+      Array.prototype.forEach.call($('garden').children, function (d, i) { if (before[i]) floatAt(d, '💧'); });
+      if (r.all > 1) toast('🪣 Watered ' + r.all + ' plants');
+    }
+    emit(r.act);
   }
+
+  function wetMap() { // which tiles the copper can is about to water (read after the tap, so: now wet, drawn dry)
+    return Array.prototype.map.call($('garden').children, function (d, i) { return d.classList.contains('dry') && s.tiles[i].wet; });
+  }
+
+  // ---------- guide hook (js/guide.js listens) ----------
+  function emit(type) { if (window.CroftGuide) window.CroftGuide.event(type); }
+
+  // ---------- title ----------
+  var onTitle = true;
+  function showTitle() {
+    onTitle = true; closeSheet();
+    var fresh = s.day === 1 && s.stats.picked === 0;
+    $('playBtn').textContent = fresh ? '▶ Play' : '▶ Day ' + s.day;
+    var bits = [];
+    if (!fresh) bits.push('🪙 ' + s.coins, '🏡 cozy ' + TC.cozy(s));
+    var st = TC.shownStreak(s, today());
+    if (st) bits.push('🔥 ' + st);
+    if (!fresh && !s.daily.done[today()]) bits.push('✉️ a letter is waiting');
+    $('titleNote').textContent = bits.join('  ·  ');
+    $('title').classList.remove('gone');
+  }
+  function play() { onTitle = false; $('title').classList.add('gone'); draw(); drawYard(); emit('start'); }
 
   // ---------- panels ----------
   function sheet(title, html) {
@@ -228,6 +263,7 @@
       r.news.map(function (n) { return '<p>' + n + '</p>'; }).join('') +
       (!s.daily.done[today()] ? '<p>✉️ Today\'s letter is still waiting.</p>' : '');
     $('morning').classList.remove('hidden');
+    emit('sleep');
   }
 
   // ---------- wiring ----------
@@ -243,9 +279,20 @@
   var confirmDry = false;
   $('sheetClose').onclick = closeSheet;
   $('sheet').addEventListener('click', function (e) { if (e.target.id === 'sheet') closeSheet(); });
-  $('mornBtn').onclick = function () { $('morning').classList.add('hidden'); };
+  $('mornBtn').onclick = function () { $('morning').classList.add('hidden'); emit('morning'); };
   $('soundBtn').onclick = function () { s.sound = !s.sound; store(); drawHud(); };
+  $('homeBtn').onclick = showTitle;
+  $('playBtn').onclick = function () {
+    play();
+    if (!s.daily.done[today()] && s.stats.picked > 0) setTimeout(function () { toast('✉️ A letter came today!'); }, 600);
+  };
 
-  draw(); drawYard();
-  if (!s.daily.done[today()] && s.stats.picked > 0) setTimeout(function () { toast('✉️ A letter came today!'); }, 600);
+  draw(); drawYard(); showTitle();
+
+  // What js/guide.js needs to know about the game.
+  window.__game = {
+    onTitle: function () { return onTitle; },
+    isNew: function () { return s.day === 1 && s.stats.picked === 0; },
+    panelOpen: function () { return !$('sheet').classList.contains('hidden') || !$('morning').classList.contains('hidden'); }
+  };
 })();

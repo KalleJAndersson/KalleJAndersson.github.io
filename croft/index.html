@@ -8,15 +8,45 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Title: a picture of the croft, not paragraphs. One tap to play. -->
+  <section id="title">
+    <div class="scene" aria-hidden="true">
+      <div class="sun"></div>
+      <div class="cloud c1"></div><div class="cloud c2"></div>
+      <div class="hill h1"></div><div class="hill h2"></div>
+      <div class="home">🏡</div>
+      <div class="fence"></div>
+      <div class="rows">
+        <span>🥕</span><span>🍓</span><span>🌻</span><span>🥬</span><span>🎃</span><span>🌽</span>
+      </div>
+    </div>
+    <div class="titleCard">
+      <h1>Thimble Croft</h1>
+      <div class="pics" aria-hidden="true">
+        <div class="pic"><span>🌱</span><b>Plant</b></div>
+        <div class="pic"><span>💧</span><b>Water</b></div>
+        <div class="pic"><span>🌙</span><b>Sleep</b></div>
+        <div class="pic"><span>🧺</span><b>Pick</b></div>
+      </div>
+      <button id="playBtn" class="play">▶ Play</button>
+      <p id="titleNote"></p>
+      <button id="guideAgain" class="link">👆 Show me again</button>
+    </div>
+  </section>
+
   <div id="app">
     <header class="hud">
       <div class="pill" id="dayPill"></div>
       <div class="pill" id="coinPill"></div>
       <button class="icon" id="soundBtn" title="Sound">♪</button>
+      <button class="icon" id="homeBtn" title="Back to the start">⌂</button>
     </header>
     <div class="energy"><span>⚡</span><div id="energyBar"><div id="energyFill"></div></div><b id="energyTxt"></b></div>
 
     <section id="yard">
+      <div class="ysun"></div>
+      <div class="ycloud"></div>
+      <div class="yhill"></div>
       <div id="cottage">🏡</div>
       <div id="spots"></div>
       <div id="cozyTxt"></div>
@@ -51,6 +81,9 @@
   </div>
   <script src="js/rules.js"></script>
   <script src="js/game.js"></script>
+  <!-- Picture guided start (spotlight + hand) -->
+  <script src="../shared/guide.js"></script>
+  <script src="js/guide.js"></script>
   <!-- Your own room: starts empty, play unlocks furniture, you choose where it goes -->
   <script src="js/nook.js"></script>
   <script>
