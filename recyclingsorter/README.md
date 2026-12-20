@@ -43,3 +43,12 @@ English by default, Swedish via the button on the title screen.
 - Tests: `node recyclingsorter/tests/rules.test.js`. They check that every item's bin exists on its level, that each new
   rule changes the answer for at least one item, that a perfect bot clears every shift with three stars, and that a bot
   that ignores new rules fails the later shifts.
+
+## 20 Dec: calmer pace and more visual appeal
+
+Kalle: "already level 5 gets challenging fast, needs more visual appeal".
+- Pace: shifts 5-11 are slower with more contamination slack (5 and 8, which add rinse and take apart, the most),
+  and every shift warms up from 75% speed to full speed by half its quota (`warm()` in js/rules.js).
+- Look: bins with faces whose lids open when you aim at them and gulp on a right sort (frown on a wrong one),
+  confetti and "+points" over the bin, a moving belt that scrolls at the belt's speed, wobbling items, a fly over landfill,
+  a sorting-hall backdrop, a glowing HUD on a 5+ combo, a picture title (bins catching hopping items) and item icons on the shift cards.

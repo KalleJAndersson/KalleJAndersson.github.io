@@ -130,17 +130,19 @@
   /* ---------- levels ---------- */
   // speed: belt lengths per second. gap: seconds between new items. quota: items to sort. maxDirt: contamination limit.
   var LEVELS = [
+    // 20 Dec (Kalle: "already level 5 gets very hard fast"): calmer from shift 5 on, extra slack on the
+    // shifts that add a new action (5 rinse, 8 take apart), and every shift warms up (see warm()).
     { quota: 12, speed: 0.060, gap: 2.4, maxDirt: 6 },
-    { quota: 14, speed: 0.064, gap: 2.2, maxDirt: 6 },
-    { quota: 15, speed: 0.068, gap: 2.1, maxDirt: 6 },
-    { quota: 16, speed: 0.070, gap: 2.0, maxDirt: 6 },
-    { quota: 16, speed: 0.068, gap: 2.1, maxDirt: 6 },
-    { quota: 18, speed: 0.072, gap: 1.9, maxDirt: 6 },
-    { quota: 18, speed: 0.074, gap: 1.9, maxDirt: 6 },
-    { quota: 18, speed: 0.070, gap: 2.0, maxDirt: 6 },
-    { quota: 20, speed: 0.076, gap: 1.8, maxDirt: 6 },
-    { quota: 20, speed: 0.078, gap: 1.8, maxDirt: 6 },
-    { quota: 24, speed: 0.082, gap: 1.7, maxDirt: 8 }
+    { quota: 14, speed: 0.062, gap: 2.3, maxDirt: 6 },
+    { quota: 15, speed: 0.064, gap: 2.3, maxDirt: 6 },
+    { quota: 16, speed: 0.066, gap: 2.2, maxDirt: 6 },
+    { quota: 16, speed: 0.054, gap: 2.7, maxDirt: 8 },
+    { quota: 18, speed: 0.060, gap: 2.4, maxDirt: 7 },
+    { quota: 18, speed: 0.062, gap: 2.4, maxDirt: 7 },
+    { quota: 18, speed: 0.056, gap: 2.6, maxDirt: 8 },
+    { quota: 20, speed: 0.064, gap: 2.3, maxDirt: 7 },
+    { quota: 20, speed: 0.066, gap: 2.2, maxDirt: 7 },
+    { quota: 24, speed: 0.070, gap: 2.1, maxDirt: 8 }
   ];
   var ENDLESS = LEVELS.length + 1; // level number of the endless shift
 
@@ -267,12 +269,17 @@
     }
   }
 
+  // warm-up: a shift starts at 75% speed and reaches full speed halfway through the quota
+  function warm(s) {
+    if (s.conf.endless) return 1;
+    return 0.75 + 0.25 * Math.min(1, (s.sorted + s.missed) / (s.conf.quota * 0.5));
+  }
   function speedOf(s) {
-    if (!s.conf.endless) return s.conf.speed;
+    if (!s.conf.endless) return s.conf.speed * warm(s);
     return s.conf.speed * (1 + Math.min(1.2, s.sorted / 60));
   }
   function gapOf(s) {
-    if (!s.conf.endless) return s.conf.gap;
+    if (!s.conf.endless) return s.conf.gap / warm(s);
     return s.conf.gap / (1 + Math.min(1.2, s.sorted / 60));
   }
 
@@ -386,7 +393,7 @@
   }
 
   var api = {
-    rng: rng, BINS: BINS, BIN_ORDER: BIN_ORDER, ITEMS: ITEMS, RULES: RULES, LEVELS: LEVELS, ENDLESS: ENDLESS,
+    rng: rng, speedOf: speedOf, BINS: BINS, BIN_ORDER: BIN_ORDER, ITEMS: ITEMS, RULES: RULES, LEVELS: LEVELS, ENDLESS: ENDLESS,
     levelConf: levelConf, rulesFor: rulesFor, newRule: newRule, binsFor: binsFor, poolFor: poolFor,
     binFor: binFor, prepNeeded: prepNeeded, judge: judge, touchedBy: touchedBy,
     createShift: createShift, step: step, sort: sort, rinse: rinse, dismantle: dismantle,

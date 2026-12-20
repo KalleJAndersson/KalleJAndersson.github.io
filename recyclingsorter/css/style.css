@@ -171,3 +171,77 @@ kbd { font-family: inherit; font-size: 10px; background: #dfe9e3; border: 1px so
 .portrait .bin svg { max-width: 54px; }
 .portrait .bin b { font-size: 12.5px; min-height: 0; }
 .portrait .bin kbd { display: none; }
+
+/* ---------- 20 Dec: more visual appeal (Kalle: "needs more visual appeal") ---------- */
+/* sorting hall backdrop: sky through tall windows, brick wall, pipes */
+#stage { background:
+  linear-gradient(180deg, rgba(255,255,255,0) 0 62%, #7fb79c 62% 63%, #9cc9b2 63%),
+  repeating-linear-gradient(90deg, transparent 0 110px, rgba(46,91,71,.18) 110px 118px),
+  linear-gradient(#bfe6ff, #dff3ea 55%, #a9d3c0); }
+#play::before { content: ""; position: absolute; left: 0; right: 0; top: 54px; height: 18px; z-index: 0;
+  background: linear-gradient(#7d8b86, #5d6b66); box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+.portrait #play::before { top: 96px; height: 8px; }
+
+/* moving belt: the stripes scroll at the belt's speed (--belt-s from game.js) */
+#beltBand { background: repeating-linear-gradient(90deg, #5b5b5b 0 18px, #444 18px 36px); background-size: 36px 100%;
+  animation: beltRun var(--belt-s, .6s) linear infinite; box-shadow: inset 0 4px 0 rgba(255,255,255,.12), 0 6px 0 #2a2a2a, 0 10px 12px rgba(0,0,0,.25); }
+@keyframes beltRun { to { background-position: 36px 0; } }
+.portrait #beltBand { background: repeating-linear-gradient(180deg, #5b5b5b 0 18px, #444 18px 36px); background-size: 100% 36px; animation-name: beltRunV; }
+@keyframes beltRunV { to { background-position: 0 36px; } }
+#play.paused-belt #beltBand { animation-play-state: paused; }
+#chute { background: repeating-linear-gradient(135deg, #3b3b3b 0 10px, #333 10px 20px); }
+#chute::before { content: "🪰"; position: absolute; left: 50%; top: 22px; font-size: 16px; animation: fly 2.4s ease-in-out infinite; }
+@keyframes fly { 0%, 100% { transform: translate(-14px, 0); } 25% { transform: translate(6px, -8px); } 50% { transform: translate(12px, 4px); } 75% { transform: translate(-4px, 8px); } }
+
+/* items wobble on the belt */
+.item svg { animation: wob 1.1s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+@keyframes wob { from { rotate: -4deg; } to { rotate: 4deg; } }
+.item.sel svg { animation-duration: .35s; }
+.item.late svg { animation: wob .18s ease-in-out infinite alternate; filter: drop-shadow(0 0 6px #ff6b5b); }
+
+/* bins: colourful cards with a face; lid opens while you hover/drag over and gulps on a right sort */
+.bin { background: linear-gradient(#ffffffd9, #eef8f2d9); border: 2px solid #2e5b4733; box-shadow: 0 3px 0 #2e5b4740; transition: transform .12s; }
+.bin .lid { transform-box: fill-box; transform-origin: 0% 100%; transition: transform .15s; }
+.bin .frown { display: none; }
+.bin .pupil { transition: transform .2s; }
+.bin.hot .lid, .bin.ok .lid { transform: rotate(-32deg) translateY(-2px); }
+.bin.hot .pupil { transform: translateY(-1.5px); }
+.bin.no .smile { display: none; }
+.bin.no .frown { display: inline; }
+.bin.ok svg { animation: gulp .35s; }
+@keyframes gulp { 40% { transform: scale(1.12, .9); } 70% { transform: scale(.95, 1.06); } }
+
+/* confetti + points floater (game.js burst) */
+.confetti { position: absolute; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; z-index: 20;
+  animation: conf .75s cubic-bezier(.2,.7,.4,1) forwards; }
+@keyframes conf { to { transform: translate(var(--dx), calc(var(--dy) + 40px)) rotate(var(--rot)); opacity: 0; } }
+.plus { position: absolute; transform: translate(-50%, -50%); font-size: 22px; color: #1f7a43; pointer-events: none; z-index: 21;
+  text-shadow: 0 2px 0 #fff, 0 0 6px #fff; animation: plusUp .9s ease-out forwards; }
+@keyframes plusUp { 0% { transform: translate(-50%, -20%) scale(.6); } 20% { transform: translate(-50%, -60%) scale(1.15); } 100% { transform: translate(-50%, -160%); opacity: 0; } }
+
+/* combo streak: the hud glows */
+#play.combo #hud { background: linear-gradient(90deg, #2e5b47, #3f8a5f, #2e5b47); background-size: 200% 100%; animation: comboGlow 1.2s linear infinite; }
+#play.combo #hCombo::after { content: " 🔥"; }
+@keyframes comboGlow { to { background-position: 200% 0; } }
+
+/* title: picture of happy bins catching hopping items, icons on level cards */
+#titleArt { flex-shrink: 0; display: flex; gap: 14px; justify-content: center; height: 96px; margin-bottom: -10px; }
+#titleArt .tb { position: relative; width: 72px; }
+#titleArt .tb > svg { width: 72px; height: 81px; position: absolute; bottom: 0; }
+#titleArt .tb .lid { transform-box: fill-box; transform-origin: 0% 100%; animation: lidPop 2.4s var(--d) ease-in-out infinite; }
+#titleArt .tb .frown { display: none; }
+#titleArt .hop { position: absolute; left: 50%; bottom: 30px; width: 40px; height: 40px; margin-left: -20px; animation: hop 2.4s var(--d) ease-in infinite; opacity: 0; }
+#titleArt .hop svg { width: 40px; height: 40px; }
+@keyframes hop { 0% { transform: translate(-60px, -10px) rotate(-30deg); opacity: 0; } 10% { opacity: 1; } 35% { transform: translate(-20px, -60px) rotate(60deg); opacity: 1; }
+  55% { transform: translate(0, 0) rotate(120deg) scale(.7); opacity: 0; } 100% { opacity: 0; } }
+@keyframes lidPop { 0%, 30%, 70%, 100% { transform: none; } 40%, 55% { transform: rotate(-35deg); } }
+.lvl { position: relative; overflow: hidden; }
+.lvl-ic { height: 30px; display: block; }
+.lvl-ic svg { width: 30px; height: 30px; }
+.lvl:disabled .lvl-ic { filter: grayscale(1); opacity: .4; }
+.lvl:not(:disabled):hover .lvl-ic svg { animation: wob .3s ease-in-out infinite alternate; }
+.portrait #titleArt { height: 84px; gap: 8px; }
+.portrait #titleArt .tb { width: 62px; }
+.portrait #titleArt .tb > svg { width: 62px; height: 70px; }
+.portrait .lvl-ic, .portrait .lvl-ic svg { height: 26px; width: 26px; }
+@media (prefers-reduced-motion: reduce) { .item svg, #beltBand, #titleArt *, #chute::before { animation: none !important; } }
