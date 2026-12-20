@@ -166,10 +166,13 @@
 
   // The ranking is set automatically from ratings and plays (S.autoRank), so it is
   // worked out here every time rather than saved.
+  // Guests don't see the team's ratings, so they keep the order in the public seed,
+  // which tools/make-seed.js works out the same way from all ratings and plays.
   function view() {
-    return S.autoRank(state.pending.reduce(function (d, op) {
+    var d = state.pending.reduce(function (d, op) {
       try { return op.apply(d); } catch (e) { return d; }
-    }, S.normalize(state.remote)), state.played);
+    }, S.normalize(state.remote));
+    return state.guest ? d : S.autoRank(d, state.played);
   }
 
   // Two clicks to confirm destructive buttons, without browser pop-ups.
@@ -508,7 +511,7 @@
   function renderGrid(d) {
     var f = state.filter;
     var games = state.guest
-      ? S.query(d, { text: f.text, category: f.category, status: f.status, mobile: f.mobile }, 'title')
+      ? S.query(d, { text: f.text, category: f.category, status: f.status, mobile: f.mobile }, 'rank')
       : S.query(d, {
         text: f.text, category: f.category, status: f.status, priority: f.priority, mobile: f.mobile,
         onlyUnratedBy: f.unrated ? state.user.login : null, openComments: f.open
@@ -529,7 +532,7 @@
         thumbEl(g, play),
         el('div', { class: 'meta' }, [
           el('div', { class: 'title-row' }, [
-            guest ? null : el('span', { class: 'rank', title: 'Place in the ranking, set from ratings and plays', text: '#' + S.rankOf(d, g.id) }),
+            el('span', { class: 'rank', title: 'Place in the ranking, set from ratings and plays', text: '#' + S.rankOf(d, g.id) }),
             el('h3', { text: g.title })
           ])
         ]),
