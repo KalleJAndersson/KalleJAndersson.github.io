@@ -30,7 +30,7 @@
   };
   var UPGRADES = {
     boots: { name: 'Sturdy boots', icon: '🥾', cost: 50,  note: 'Digging a new bed costs 1 energy, not 2.' },
-    can:   { name: 'Copper can',   icon: '🪣', cost: 90,  note: 'Watering costs no energy.' },
+    can:   { name: 'Copper can',   icon: '🪣', cost: 90,  note: 'One tap waters every thirsty plant, for free.' },
     plot5: { name: 'Bigger garden', icon: '🧱', cost: 120, note: 'Garden grows to 5 × 5.' },
     plot6: { name: 'Biggest garden', icon: '🏡', cost: 320, note: 'Garden grows to 6 × 6.', needs: 'plot5' }
   };
@@ -109,14 +109,21 @@
     s.energy -= p.cost;
     if (p.act === 'dig') s.tiles[i] = { t: 'soil' };
     else if (p.act === 'plant') { s.coins -= p.price; s.tiles[i] = { t: 'crop', c: s.seedSel, age: 0, wet: s.weather === 'rain' }; }
-    else if (p.act === 'water') tile.wet = true;
+    else if (p.act === 'water') {
+      if (!s.upg.can) tile.wet = true;
+      else { // the copper can waters the whole garden in one go
+        var n = 0;
+        s.tiles.forEach(function (t) { if (t.t === 'crop' && !t.wet && !ripe(t)) { t.wet = true; n++; } });
+        return { ok: true, act: 'water', all: n };
+      }
+    }
     else if (p.act === 'pick') {
       var crop = CROPS[tile.c];
       s.basket[tile.c] = (s.basket[tile.c] || 0) + 1;
       s.stats.picked++;
       if (crop.regrow) { tile.grown = true; tile.age = 0; tile.wet = s.weather === 'rain'; }
       else s.tiles[i] = { t: 'soil' };
-      return { ok: true, act: 'pick', crop: tile.c };
+      return { ok: true, act: 'pick', crop: tile.c, regrow: crop.regrow };
     }
     return { ok: true, act: p.act };
   }

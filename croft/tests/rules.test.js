@@ -49,6 +49,24 @@ test('strawberries stay planted and ripen again', function () {
   assert.strictEqual(TC.plan(s, 5).act, 'water');
 });
 
+test('the copper can waters every thirsty plant with one tap', function () {
+  var s = TC.newSave(1);
+  [5, 6, 9].forEach(function (i) { s.tiles[i] = { t: 'crop', c: 'carrot', age: 0, wet: false }; });
+  s.tiles[10] = { t: 'crop', c: 'carrot', age: 2, wet: false }; // ripe, not watered
+  s.upg.can = true;
+  var e = s.energy, r = TC.tap(s, 5);
+  assert(r.ok && r.act === 'water' && r.all === 3);
+  assert(s.tiles[5].wet && s.tiles[6].wet && s.tiles[9].wet && !s.tiles[10].wet);
+  assert.strictEqual(s.energy, e);
+});
+
+test('without the can, watering is one plant at a time', function () {
+  var s = TC.newSave(1);
+  [5, 6].forEach(function (i) { s.tiles[i] = { t: 'crop', c: 'carrot', age: 0, wet: false }; });
+  TC.tap(s, 5);
+  assert(s.tiles[5].wet && !s.tiles[6].wet);
+});
+
 test('rain waters every crop', function () {
   var s = TC.newSave(1);
   TC.tap(s, 5);
