@@ -145,9 +145,28 @@
     { id: 'refuse',   icon: '🙅', name: 'A Bargain Is a Bargain', text: 'Refuse the king\'s sack of rice.', test: function (s) { return s.offersSeen.sack === 1; } },
     { id: 'rematch',  icon: '♞', name: 'Checkmate, Again',     text: 'Win the rematch.',                    test: function (s) { return !!s.flags.wonRematch; } },
     { id: 'mercy',    icon: '🕊️', name: 'Merciful',            text: 'Take the crown early.',               test: function (s) { return !!s.mercy; } },
+    { id: 'patron',   icon: '🎭', name: 'Patron\'s Darling',   text: 'Reach full standing with a patron.',  test: function (s) { return PATRONS.some(function (p) { return (s.patrons || {})[p.id] >= PATRON_MAX; }); } },
     { id: 'dynasty',  icon: '🏯', name: 'Founder',             text: 'Found a new dynasty.',                test: function (s) { return s.legacy >= 1; } },
     { id: 'dynasty3', icon: '📜', name: 'Old Family',          text: 'Reach the fourth dynasty.',           test: function (s) { return s.legacy >= 3; } }
   ];
+
+  // Patrons (20 Dec, Kalle: "a bit too linear"). From square 4 three court requests are open at a
+  // time. Each costs rice or favor (so it competes with fields and with the next square) and raises
+  // your standing with one patron; every standing level is a lasting bonus for this dynasty. Which
+  // patrons you back is your build: favor, rice, cheaper squares, bigger harvests or mighty bows.
+  var PATRONS = [
+    { id: 'queen',      icon: '👸', name: 'The Queen',      mod: 'favor',     per: 1.15, text: '+15% favor',
+      asks: ['A rice cake for the princess\'s birthday', 'Silk cushions for the throne room', 'A garden party for the court ladies'] },
+    { id: 'merchant',   icon: '🧑‍💼', name: 'The Merchant',   mod: 'grain',     per: 1.2,  text: '+20% rice',
+      asks: ['A loan for a new spice ship', 'Rice for the river market', 'A bribe for the toll keeper'] },
+    { id: 'astronomer', icon: '🔭', name: 'The Astronomer', mod: 'favorCost', per: 0.93, text: 'squares need 7% less favor',
+      asks: ['A new lens for the tower', 'Candles for counting stars', 'Ink to map the comet'] },
+    { id: 'general',    icon: '🛡️', name: 'The General',    mod: 'harvest',   per: 1.25, text: '+25% royal harvest',
+      asks: ['Rations for the border fort', 'New boots for the guard', 'Rice for the war elephants'] },
+    { id: 'jester',     icon: '🤹', name: 'The Jester',     mod: 'bow',       per: 1.4,  text: 'bows +40%',
+      asks: ['A bell for his hat', 'A pie to throw at the treasurer', 'A pet monkey (do not ask)'] }
+  ];
+  var PATRON_MAX = 5, PATRON_SQUARE = 4, REQUEST_EVERY = 75, REQUEST_SLOTS = 3;
 
   var COST_GROWTH = 1.15;
   var AUTO_CLAIM_SQUARE = 16;
@@ -188,7 +207,10 @@
       heirlooms: (heirlooms || []).slice(),
       king: king || 'laughing',
       offer: null,
-      offersSeen: {}
+      offersSeen: {},
+      patrons: {},
+      requests: [],
+      reqClock: 0
     };
     var k = findIn(KINGS, s.king) || KINGS[0];
     var sources = [k].concat(s.heirlooms.map(function (id) { return findIn(HEIRLOOMS, id); }).filter(Boolean));
@@ -364,6 +386,61 @@
     return got;
   }
 
+  // ----- patrons -----
+
+  function findPatron(id) { return findIn(PATRONS, id); }
+  function patronsOpen(s) { return s.claimed >= PATRON_SQUARE || s.legacy > 0; }
+
+  /** A new request from a patron who is not maxed and not already asking. */
+  function newRequest(s, rand) {
+    rand = rand || Math.random;
+    var asking = s.requests.map(function (r) { return r.patron; });
+    var free = PATRONS.filter(function (p) { return (s.patrons[p.id] || 0) < PATRON_MAX && asking.indexOf(p.id) < 0; });
+    if (!free.length) return null;
+    var p = free[Math.floor(rand() * free.length)];
+    var level = s.patrons[p.id] || 0;
+    var res = rand() < 0.5 ? 'grain' : 'favor';
+    // about a minute (more for higher standing) of what you make now
+    var secs = 60 * (1 + 0.6 * level);
+    var rate = res === 'grain' ? grainPerSecond(s) : favorPerSecond(s);
+    var cost = Math.ceil(Math.max(res === 'grain' ? 150 : 40, rate * secs) * (1 + 0.5 * level));
+    var r = { patron: p.id, res: res, cost: cost, ask: p.asks[Math.floor(rand() * p.asks.length)] };
+    s.requests.push(r);
+    return r;
+  }
+
+  function tickRequests(s, seconds, rand) {
+    if (!patronsOpen(s) || s.finished) return;
+    if (!s.requests.length && !s.reqClock) { while (s.requests.length < REQUEST_SLOTS && newRequest(s, rand)) { /* fill */ } return; }
+    if (s.requests.length >= REQUEST_SLOTS) { s.reqClock = 0; return; }
+    s.reqClock += seconds;
+    while (s.reqClock >= REQUEST_EVERY && s.requests.length < REQUEST_SLOTS) {
+      s.reqClock -= REQUEST_EVERY;
+      if (!newRequest(s, rand)) break;
+    }
+  }
+
+  /** Grant request i. Returns the patron's new standing, or 0 if it can't be paid. */
+  function grantRequest(s, i) {
+    var r = s.requests[i];
+    if (!r || s[r.res] < r.cost) return 0;
+    var p = findPatron(r.patron);
+    s[r.res] -= r.cost;
+    s.patrons[p.id] = (s.patrons[p.id] || 0) + 1;
+    s.mods[p.mod] *= p.per;
+    s.requests.splice(i, 1);
+    s.reqClock = Math.max(s.reqClock, 1);
+    return s.patrons[p.id];
+  }
+
+  /** Turn a request down: it goes away and a new one comes sooner. */
+  function dismissRequest(s, i) {
+    if (!s.requests[i]) return false;
+    s.requests.splice(i, 1);
+    s.reqClock = Math.max(s.reqClock, REQUEST_EVERY / 2);
+    return true;
+  }
+
   function advance(s, seconds) {
     if (seconds <= 0) return;
     // A boost that runs out part way through: play the boosted part first.
@@ -371,6 +448,7 @@
       return s.boosts[k] > 0 ? s.boosts[k] : Infinity;
     }));
     if (left < seconds) { advance(s, left); advance(s, seconds - left); return; }
+    tickRequests(s, seconds);
     var g = grainPerSecond(s) * seconds;
     s.grain += g;
     s.totalGrainEarned += g;
@@ -490,6 +568,14 @@
 
   var api = {
     SQUARES: SQUARES,
+    PATRONS: PATRONS,
+    PATRON_MAX: PATRON_MAX,
+    findPatron: findPatron,
+    patronsOpen: patronsOpen,
+    newRequest: newRequest,
+    tickRequests: tickRequests,
+    grantRequest: grantRequest,
+    dismissRequest: dismissRequest,
     COURTIERS: COURTIERS,
     FIELDS: FIELDS,
     WORKS: WORKS,

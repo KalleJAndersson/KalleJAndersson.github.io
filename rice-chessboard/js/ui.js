@@ -126,7 +126,8 @@
   var HINTS = {
     court: 'Courtiers earn royal favor every second. The king fills a square only when he is in a good enough mood.',
     fields: 'Your own paddies. They grow a little rice every second, even when the king is sulking.',
-    kingdom: 'The king can only pay what is in his granary. Make his realm richer, so he can keep paying you.'
+    kingdom: 'The king can only pay what is in his granary. Make his realm richer, so he can keep paying you.',
+    patrons: 'Court requests. Grant the ones you like: each raises your standing with that patron for a lasting bonus. Turn down the rest.'
   };
 
   function revealedItems() {
@@ -159,7 +160,52 @@
     return { count: Math.max(count, 1), cost: total, ok: count > 0 };
   }
 
+  // ---------- patrons (choices instead of one straight line) ----------
+
+  function buildPatrons() {
+    var shop = $('shop');
+    shop.innerHTML = '';
+    var reqs = state.requests;
+    if (!reqs.length) shop.insertAdjacentHTML('beforeend', '<p class="tab-hint">No requests right now. Another one comes along soon.</p>');
+    reqs.forEach(function (r, i) {
+      var p = G.findPatron(r.patron), lvl = state.patrons[p.id] || 0;
+      var row = document.createElement('div');
+      row.className = 'item request';
+      row.innerHTML = '<span class="icon">' + p.icon + '</span>' +
+        '<span class="info"><span class="name">' + p.name + ' asks</span>' +
+        '<span class="desc">' + r.ask + '</span>' +
+        '<span class="rate">Standing ' + lvl + ' → ' + (lvl + 1) + ': ' + p.text + '</span></span>' +
+        '<span class="req-buttons"><button class="grant">' + (r.res === 'grain' ? '🍚 ' : '👑 ') + fmt(r.cost) + '</button>' +
+        '<button class="no small" title="Turn it down">✕</button></span>';
+      row.querySelector('.grant').addEventListener('click', function () { grant(i); });
+      row.querySelector('.no').addEventListener('click', function () { G.dismissRequest(state, i); shopSignature = ''; render(); });
+      shop.appendChild(row);
+    });
+    var st = document.createElement('div');
+    st.className = 'patron-row';
+    st.innerHTML = G.PATRONS.map(function (p) {
+      var l = state.patrons[p.id] || 0, pips = '';
+      for (var k = 0; k < G.PATRON_MAX; k++) pips += k < l ? '●' : '○';
+      return '<span class="patron" title="' + p.name + ': ' + p.text + ' per standing">' + p.icon + '<small>' + pips + '</small></span>';
+    }).join('');
+    shop.appendChild(st);
+    $('tab-hint').textContent = HINTS.patrons;
+  }
+
+  function grant(i) {
+    var r = state.requests[i];
+    var lvl = G.grantRequest(state, i);
+    if (!lvl) { say('You cannot pay for that yet.'); return; }
+    var p = G.findPatron(r.patron);
+    addLog(p.icon + ' You granted ' + p.name.replace('The ', 'the ') + ': ' + r.ask.toLowerCase() + '. Standing ' + lvl + ' (' + p.text + ').');
+    if (lvl >= G.PATRON_MAX) say(p.name + ' will speak for you at every feast. A clever peasant has friends.');
+    emit('patron', { id: p.id });
+    shopSignature = '';
+    render();
+  }
+
   function buildShop() {
+    if (tab === 'patrons') { buildPatrons(); return; }
     var shop = $('shop');
     shop.innerHTML = '';
     revealedItems().forEach(function (item) {
@@ -179,6 +225,13 @@
   }
 
   function renderShop() {
+    if (tab === 'patrons') {
+      var psig = 'p:' + JSON.stringify(state.requests) + JSON.stringify(state.patrons);
+      if (psig !== shopSignature) { shopSignature = psig; buildShop(); }
+      var btns = $('shop').querySelectorAll('.grant');
+      state.requests.forEach(function (r, i) { if (btns[i]) btns[i].disabled = state[r.res] < r.cost; });
+      return;
+    }
     var sig = tab + ':' + revealedItems().map(function (i) { return i.id; }).join(',');
     if (sig !== shopSignature) { shopSignature = sig; buildShop(); }
     var rows = $('shop').children;
@@ -312,6 +365,14 @@
     }
 
     $('tab-kingdom').classList.toggle('hidden', !state.flags.works);
+    var pOpen = G.patronsOpen(state);
+    $('tab-patrons').classList.toggle('hidden', !pOpen);
+    var affordable = state.requests.filter(function (r) { return state[r.res] >= r.cost; }).length;
+    $('req-count').textContent = pOpen && affordable ? affordable : '';
+    if (pOpen && !state.flags.seen.patrons) {
+      state.flags.seen.patrons = true;
+      addLog('🎭 Word of your bargain spreads through the palace. The Queen, the Merchant, the Astronomer, the General and the Jester all want something from you. See the Patrons tab.');
+    }
     var autoOk = G.autoClaimUnlocked(state);
     $('auto-wrap').classList.toggle('hidden', !autoOk);
     $('auto-claim').checked = !!state.flags.autoClaim;
