@@ -144,4 +144,17 @@ test('relay legs share the route evenly and rotate who starts', function () {
   assert.strictEqual(MJ.legOf(legs, 7), 2);
   assert.strictEqual(MJ.legOf(legs, 99), 2);
 });
+test('tall mazes (phone held upright) escape and need about as many moves as the wide ones', function () {
+  for (var n = 1; n <= MJ.LEVELS.length + 2; n++) {
+    var c = MJ.levelConfig(n), t = MJ.tallConfig(c), wide = 0, tall = 0;
+    assert(t.w <= t.h, 'level ' + n + ' is not wider than tall');
+    for (var s = 1; s <= 12; s++) {
+      var m = MJ.makeMaze(t, s);
+      assert(MJ.simulate(m, m.plan).ok, 'tall level ' + n + ' seed ' + s + ' escapes');
+      m.plan.forEach(function (mv) { assert(c.moves.indexOf(mv) >= 0, 'tall level ' + n + ' uses ' + mv); });
+      tall += m.plan.length; wide += MJ.makeMaze(c, s).plan.length;
+    }
+    assert(Math.abs(tall - wide) <= Math.max(6, wide * 0.15), 'level ' + n + ': tall ' + tall + ' vs wide ' + wide);
+  }
+});
 console.log(passed + ' tests passed');

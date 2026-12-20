@@ -43,6 +43,14 @@ The first five worlds each bring one new move and favour its obstacle (`favor`: 
 the extra obstacle slots). Mazes grow wider instead of taller after 10 cells, so the map
 stays readable on a phone held sideways.
 
+## On a phone
+
+Played upright, the game uses the whole screen (`html.phone.portrait` in `css/style.css`,
+`fit()` in `js/game.js`): mazes are tall instead of wide (`MJ.tallConfig`, same route length),
+the moves are big thumb buttons (left, straight, right on top), you can swipe ← ↑ → on the hidden
+maze to plan turns, and Android phones buzz on moves and on the scare. Held sideways, the stage
+grows wider so the map and the run fill the screen.
+
 Keys: ← → ↑ turns, Space jump, ↓ duck, C climb, W wait, Backspace undo, Enter go, P peek, M mute.
 
 ## Party relay

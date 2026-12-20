@@ -162,6 +162,18 @@
     };
   }
 
+  /**
+   * The same level, but as a tall maze (width and height swapped) for a phone held
+   * upright. Route length and number of decisions stay about the same (see the test).
+   */
+  function tallConfig(cfg) {
+    if (cfg.w <= cfg.h) return cfg;
+    var o = {};
+    for (var k in cfg) o[k] = cfg[k];
+    o.w = cfg.h; o.h = cfg.w; o.tall = true;
+    return o;
+  }
+
   // ---------------------------------------------------------------- maze
 
   function carve(cw, ch, r) {
@@ -433,7 +445,7 @@
   root.MJ = {
     WORLDS: WORLDS, LEVELS_PER_WORLD: LEVELS_PER_WORLD,
     rng: rng, DX: DX, DY: DY, MOVES: MOVES, MOVE_ORDER: MOVE_ORDER, OBSTACLES: OBSTACLES,
-    THEMES: THEMES, LEVELS: LEVELS, levelConfig: levelConfig, makeMaze: makeMaze,
+    THEMES: THEMES, LEVELS: LEVELS, levelConfig: levelConfig, tallConfig: tallConfig, makeMaze: makeMaze,
     solve: solve, expectedPlan: expectedPlan, simulate: simulate, score: score,
     exitsFrom: exitsFrom, isOpen: isOpen, key: key, START_LIVES: START_LIVES,
     relayLegs: relayLegs, legOf: legOf
