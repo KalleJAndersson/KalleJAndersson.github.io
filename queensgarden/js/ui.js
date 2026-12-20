@@ -34,6 +34,10 @@
   var board = new root.QueensBoard.Board($('board'), {
     onTap: onTap, onLong: onLong, onDragStart: onDragStart, onDrag: onDrag
   });
+  var legend = new root.QueensLegend.Legend({ el: $('legend'), onPlay: function () { A.init(); playNext(); } });
+  var titleOn = true;
+  var guideHook = null;   // set by js/guide.js
+  function guideEvent(type, data) { if (guideHook) guideHook(type, data); }
   var lineTimer = 0, lineIdx = Math.floor(Math.random() * S.CHATTER.length);
 
   function save() { state.lastSeen = Date.now(); root.QueensStorage.save(R.serialize(state)); }
@@ -79,14 +83,17 @@
 
   function show(name) {
     screen = name;
-    ['garden', 'puzzles', 'book', 'play'].forEach(function (s) { $('screen-' + s).classList.toggle('hidden', s !== name); });
+    hideTitle();
+    ['garden', 'puzzles', 'book', 'legend', 'play'].forEach(function (s) { $('screen-' + s).classList.toggle('hidden', s !== name); });
     doc.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.screen === name); });
     $('nav').classList.toggle('hidden', name === 'play');
     $('btn-back').classList.toggle('hidden', name !== 'play');
+    $('btn-home').classList.toggle('hidden', name === 'play');
     if (name !== 'play') {
       $('top-title').textContent = "The Queen's Garden";
-      $('top-sub').textContent = name === 'book' ? 'Every way to fill the Queen’s own lawn' : name === 'puzzles' ? 'Three gardens, one rule: stay dry' : 'Fountains that never splash each other';
+      $('top-sub').textContent = name === 'book' ? 'Every way to fill the Queen’s own lawn' : name === 'puzzles' ? 'Three gardens, one rule: stay dry' : name === 'legend' ? 'The true story, from 1848 to today' : 'Fountains that never splash each other';
     }
+    if (name === 'legend') legend.resize();
     if (name === 'garden') renderGarden();
     if (name === 'puzzles') renderPuzzles();
     if (name === 'book') renderBook();
@@ -115,6 +122,8 @@
     $('book-sub').textContent = bookOpen() ? state.found.length + ' of 92 drawn' : 'Opens at the Queen’s lawn';
     renderHoney();
     renderShop();
+    var built = R.ITEMS.filter(function (it) { return state.owned[it.id]; }).length;
+    $('built').textContent = '🏗️ ' + built + ' / ' + R.ITEMS.length;
   }
 
   function renderHoney() {
@@ -139,10 +148,16 @@
       if (!owned) {
         b.disabled = !R.canBuy(state, it.id);
         if (it.id === 'cat' && !state.owned.bench) { b.disabled = true; b.textContent = 'Needs a bench'; }
-        b.addEventListener('click', function () { buyItem(it.id); });
+        b.addEventListener('click', function (e) { e.stopPropagation(); buyItem(it.id); });
         if (!nextItem) nextItem = it;
       }
       row.appendChild(b);
+      if (!owned) row.addEventListener('click', function () {
+        if (garden.isBuilding()) return;
+        garden.preview(it.id);
+        say('📍 The ' + it.name.toLowerCase() + ' would go just there.');
+        root.scrollTo({ top: 0, behavior: 'smooth' });
+      });
       shop.appendChild(row);
     });
     var hint = $('shop-next');
@@ -158,11 +173,16 @@
     A.buy();
     haptic(30);
     var it = R.findItem(id);
-    toast(it.icon + ' ' + it.name + ' added to the garden');
     save();
     renderGarden();
     root.scrollTo({ top: 0, behavior: 'smooth' });
-    say(gardenerLineFor(id));
+    garden.build(id);
+    say('🔨 Building the ' + it.name.toLowerCase() + '…');
+    setTimeout(function () {
+      A.bloom(6); haptic([20, 40, 60]);
+      toast(it.icon + ' ' + it.name + ' is built!');
+      say(gardenerLineFor(id));
+    }, 1150);
   }
 
   function gardenerLineFor(id) {
@@ -237,11 +257,75 @@
 
   // ----- playing a bed -----
 
+  function playNext() {
+    var nx = nextLevel();
+    if (nx) startLevel(nx); else if (dailyOpen()) startDaily(); else show('book');
+  }
+
+  // ----- the start screen -----
+
+  var hero = new root.QueensBoard.Board($('hero'), {
+    onTap: function () { A.init(); playNext(); }, onLong: function () {}, onDragStart: function () {}, onDrag: function () {}
+  });
+  var HERO_ANSWER = [0, 2, 4, 1, 3];   // a 5x5 answer, row -> column
+  var heroP = R.makePuzzle({ mode: 'classic', n: 5 });
+  var heroT = 0, heroStep = -1;
+  // what the little demo does, second by second
+  var HERO_FILM = [
+    [0.6, [0]], [1.3, [0, 7]], [2.0, [0, 7, 12]], [2.9, [0, 7]], [3.4, [0, 7, 14]],
+    [4.1, [0, 7, 14, 16]], [4.8, [0, 7, 14, 16, 23]]
+  ];
+  void HERO_ANSWER;
+  function heroFrame(dt) {
+    heroT += dt;
+    if (heroT > 8.6) { heroT = 0; heroStep = -1; hero.setPuzzle(heroP); hero.setView(heroView([])); }
+    var step = -1;
+    for (var i = 0; i < HERO_FILM.length; i++) if (heroT >= HERO_FILM[i][0]) step = i;
+    if (step !== heroStep) {
+      heroStep = step;
+      var f = step >= 0 ? HERO_FILM[step][1] : [];
+      hero.setView(heroView(f));
+      if (step === HERO_FILM.length - 1) hero.bloom();
+    }
+    hero.draw(dt);
+  }
+  function heroView(f) {
+    return { fountains: f, marks: [], wet: R.wetCells(heroP, f), conflicts: R.conflicts(heroP, f).filter(function (c) { return c[0] !== c[1]; }), hint: -1, dots: true };
+  }
+
+  function showTitle() {
+    titleOn = true;
+    screen = 'title';
+    $('screen-title').classList.remove('hidden');
+    doc.body.classList.add('on-title');
+    var next = nextLevel();
+    var started = Object.keys(state.solved).length > 0;
+    $('btn-start').innerHTML = (started ? '▶ Continue' : '▶ Play') + (next ? '<small>' + PUZZLES[next].name + '</small>' : '<small>Daily bed</small>');
+    var tk = todayKey();
+    var d = $('t-daily');
+    d.disabled = !dailyOpen();
+    d.classList.toggle('lit', dailyOpen() && !state.daily.done[tk]);
+    d.innerHTML = '<span>🌼</span>' + (dailyOpen() && state.daily.streak ? '🔥 ' + state.daily.streak : 'Daily');
+    $('t-book').disabled = !bookOpen();
+    $('t-book').innerHTML = '<span>📖</span>' + (bookOpen() ? state.found.length + ' / 92' : 'Book');
+    hero.setPuzzle(heroP);
+    hero.setView(heroView([]));
+    heroT = 0; heroStep = -1;
+    root.scrollTo(0, 0);
+  }
+  function hideTitle() {
+    if (!titleOn) return;
+    titleOn = false;
+    $('screen-title').classList.add('hidden');
+    doc.body.classList.remove('on-title');
+  }
+
   function startLevel(id) {
     var p = PUZZLES[id];
     var saved = state.boards[id];
     openPlay({ kind: 'level', id: id, p: p, title: p.name, sub: CHAPTERS[p.chapter].name + ' · ' + (p.index + 1) + ' of ' + CHAPTERS[p.chapter].levels.length, saved: saved });
     var intro = S.CHAPTER_INTRO[CHAPTERS[p.chapter].id];
+    if (p.chapter === 0) state.seenChapters[0] = true;   // the picture guide teaches the first garden
     if (p.index === 0 && !state.solved[id] && !state.seenChapters[p.chapter]) {
       
       state.seenChapters[p.chapter] = true;
@@ -273,6 +357,7 @@
     play.done = false;
     play.drag = false;
     show('play');
+    guideEvent('open', { id: cfg.id });
     $('top-title').textContent = cfg.title;
     $('top-sub').textContent = cfg.sub;
     $('rule').textContent = ruleText(cfg.p);
@@ -306,6 +391,7 @@
       play.fountains.push(cell);
       var bad = R.conflicts(p, play.fountains).some(function (pr) { return pr[0] === cell || pr[1] === cell; });
       if (bad) { A.splash(); haptic([20, 40, 20]); } else { A.place(Math.floor(cell / p.n)); haptic(10); }
+      guideEvent('place', { cell: cell, bad: bad });
     }
     play.hintCell = -1;
     refresh(true);
@@ -425,6 +511,7 @@
 
   function solved() {
     play.done = true;
+    guideEvent('solved', { id: play.id });
     board.bloom();
     A.bloom(play.p.n);
     haptic([30, 60, 30, 60, 80]);
@@ -435,7 +522,7 @@
       var res = R.solveLevel(state, play.id, play.hints);
       var extra = '';
       // The Queen's own lawn also goes in the book.
-      if (play.id === 'court-7') extra = bookNote(R.recordAnswer(state, play.fountains));
+      if (play.id === 'court-7') extra = '<p class="legend-note">📜 You just solved Max Bezzel’s puzzle from 1848! Franz Nauck found 92 answers. Yours is the first drawing in your Book of 92.</p>' + bookNote(R.recordAnswer(state, play.fountains));
       body = starsHtml(res.stars) + (res.seeds ? '<p class="reward">+' + res.seeds + ' 🌱 seeds</p>' : '<p class="reward">Already bloomed</p>') + '<p style="text-align:center"><i>' + line + '</i></p>' + extra;
       var nx = nextLevel();
       if (nx) buttons.push({ text: 'Next bed ›', primary: true, fn: function () { startLevel(nx); } });
@@ -492,9 +579,6 @@
   }
   function closeModal() { $('modal').classList.add('hidden'); }
 
-  function showLegend() {
-    modal('The legend', S.LEGEND.map(function (t) { return '<p>' + t + '</p>'; }).join(''), [{ text: 'Back to the garden', primary: true }]);
-  }
 
   function showSettings() {
     var st = state.settings;
@@ -533,11 +617,13 @@
     if (!play) return show('garden');
     show(play.kind === 'book' ? 'book' : play.kind === 'daily' ? 'garden' : 'puzzles');
   });
-  $('btn-continue').addEventListener('click', function () {
-    A.init();
-    var nx = nextLevel();
-    if (nx) startLevel(nx); else if (dailyOpen()) startDaily();
-  });
+  $('btn-continue').addEventListener('click', function () { A.init(); playNext(); });
+  $('btn-start').addEventListener('click', function () { A.init(); playNext(); });
+  $('t-garden').addEventListener('click', function () { A.init(); show('garden'); });
+  $('t-legend').addEventListener('click', function () { A.init(); show('legend'); });
+  $('t-daily').addEventListener('click', function () { A.init(); startDaily(); });
+  $('t-book').addEventListener('click', function () { A.init(); show('book'); });
+  $('btn-home').addEventListener('click', function () { showTitle(); });
   $('btn-daily').addEventListener('click', function () { A.init(); startDaily(); });
   $('btn-book').addEventListener('click', function () { A.init(); show('book'); });
   $('btn-book-play').addEventListener('click', function () { A.init(); startBook(); });
@@ -546,7 +632,7 @@
   $('btn-hint').addEventListener('click', giveHint);
   $('btn-tool').addEventListener('click', function () { setTool(play && play.tool === 'fountain' ? 'pebble' : 'fountain'); });
   $('chk-dots').addEventListener('change', function (e) { state.settings.dots = e.target.checked; save(); if (play) refresh(false); });
-  $('btn-legend').addEventListener('click', showLegend);
+  $('btn-guide').addEventListener('click', function () { if (root.QueensGuide) { root.QueensGuide.restart(); startLevel(ORDER[0]); } });
   $('btn-settings').addEventListener('click', showSettings);
   $('gardener').addEventListener('click', function () { lineIdx = (lineIdx + 1) % S.CHATTER.length; say(S.CHATTER[lineIdx]); });
   $('btn-honey').addEventListener('click', function () {
@@ -566,7 +652,7 @@
       save(); bumpSeeds(); renderShop();
     }
   });
-  root.addEventListener('resize', function () { garden.resize(); board.resize(); });
+  root.addEventListener('resize', function () { garden.resize(); board.resize(); hero.resize(); legend.resize(); });
   doc.addEventListener('visibilitychange', function () {
     if (doc.hidden) { save(); return; }
     var w = R.welcomeBack(state, Date.now());
@@ -591,6 +677,8 @@
       if (state.owned.beehive && Math.floor(state.honey) >= 1 && $('btn-honey').classList.contains('hidden')) renderHoney();
     }
     if (screen === 'play') board.draw(dt);
+    if (screen === 'title') heroFrame(dt);
+    if (screen === 'legend') legend.draw(dt);
     A.update(hour);
     saveTimer += dt;
     if (saveTimer > 15) { saveTimer = 0; save(); }
@@ -601,23 +689,37 @@
 
   A.setSound(state.settings.sound);
   A.setMusic(state.settings.music);
+  garden.shown = Object.keys(state.solved).length + Object.keys(state.daily.done).length;
   show('garden');
   say(state.seenIntro ? S.CHATTER[lineIdx] : S.INTRO[0]);
-  if (!state.seenIntro) {
-    modal('The Queen’s Garden', S.INTRO.map(function (t) { return '<p>' + t + '</p>'; }).join(''), [
-      { text: 'Start planting', primary: true, fn: function () { A.init(); state.seenIntro = true; save(); startLevel(ORDER[0]); } },
-      { text: 'The legend first', fn: function () { state.seenIntro = true; save(); showLegend(); } }
-    ]);
-  } else {
+  showTitle();
+  (function welcomeToasts() {
     var msgs = [];
-    if (welcome.dew) msgs.push('☀️ Morning dew on the lawn: +' + welcome.dew + ' seeds.');
-    if (state.owned.beehive && state.honey >= 1) msgs.push('🍯 The bees made ' + Math.floor(state.honey) + ' seed' + (Math.floor(state.honey) === 1 ? '' : 's') + ' of honey while you were away. Tap the jar to collect it.');
+    if (welcome.dew) msgs.push('☀️ Morning dew: +' + welcome.dew + ' 🌱');
+    if (state.owned.beehive && state.honey >= 1) msgs.push('🍯 Honey is waiting in the garden');
     var tk = todayKey();
-    if (dailyOpen() && !state.daily.done[tk]) msgs.push(R.streakAlive(state, tk) ? '🔥 Today’s bed keeps your ' + state.daily.streak + '-day streak going.' : '🌼 A new daily bed has grown overnight.');
-    if (msgs.length && (welcome.dew || welcome.hours > 1)) {
-      modal('Welcome back', msgs.map(function (m) { return '<p>' + m + '</p>'; }).join(''), [{ text: 'Into the garden', primary: true, fn: function () { A.init(); } }]);
-    }
-  }
+    if (dailyOpen() && !state.daily.done[tk] && welcome.hours > 1) msgs.push(R.streakAlive(state, tk) ? '🔥 Today’s bed keeps your streak' : '🌼 A new daily bed has grown');
+    msgs.forEach(function (m, i) { setTimeout(function () { toast(m); }, 600 + i * 900); });
+  })();
+  state.seenIntro = true;
   save();
   root.requestAnimationFrame(frame);
+
+  // what js/guide.js needs to see
+  root.__qg = {
+    screen: function () { return screen; },
+    play: function () { return play; },
+    modalOpen: function () { return !$('modal').classList.contains('hidden'); },
+    hint: function () { return play ? R.hint(play.p, play.fountains) : null; },
+    spot: function (cell) {
+      if (!play || cell < 0) return null;
+      var n = play.p.n, size = $('board').clientWidth, pad = Math.round(size * 0.035), cs = (size - pad * 2) / n;
+      var sp = $('cell-spot');
+      sp.style.left = (pad + (cell % n) * cs) + 'px'; sp.style.top = (pad + Math.floor(cell / n) * cs) + 'px';
+      sp.style.width = cs + 'px'; sp.style.height = cs + 'px';
+      return '#cell-spot';
+    },
+    onEvent: function (fn) { guideHook = fn; },
+    isNew: function () { return !Object.keys(state.solved).length; }
+  };
 })(this);

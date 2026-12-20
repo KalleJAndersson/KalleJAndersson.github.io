@@ -1,18 +1,48 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-qs="off">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#2f4a3a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>The Queen's Garden</title>
+  <title>The Queen's Garden · fountains that never splash</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Start: pictures, not paragraphs. One tap to play. -->
+  <section id="screen-title" class="title-screen">
+    <div class="t-inner">
+      <div class="t-crown" aria-hidden="true">
+        <svg viewBox="0 0 64 40"><path d="M6 34 L4 10 L18 22 L32 4 L46 22 L60 10 L58 34 Z" fill="#e8c26a" stroke="#8a6420" stroke-width="2.5" stroke-linejoin="round"/><rect x="6" y="32" width="52" height="6" rx="2" fill="#d1a64a" stroke="#8a6420" stroke-width="2"/><circle cx="4" cy="9" r="3.5" fill="#d9667e"/><circle cx="32" cy="4" r="4" fill="#6fb2e4"/><circle cx="60" cy="9" r="3.5" fill="#d9667e"/></svg>
+      </div>
+      <h1 class="t-name">The Queen&rsquo;s Garden</h1>
+      <p class="t-tag">Fountains that never splash each other</p>
+      <div class="t-hero"><canvas id="hero" aria-label="A little lawn filling up with fountains"></canvas></div>
+      <div class="t-strip" aria-label="Tap a square for a fountain. Its spray wets its row, column and diagonals. No fountain in another's spray. The bed blooms.">
+        <div class="t-tile"><svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="6" fill="#96c474"/><path d="M17.3 4v40M30.6 4v40M4 17.3h40M4 30.6h40" stroke="#6e9c56" stroke-width="1"/><circle cx="24" cy="24" r="6" fill="#e7e1d3"/><circle cx="24" cy="24" r="4.2" fill="#6fb2e4"/><text x="34" y="46" font-size="18">👆</text></svg><b>Tap</b></div>
+        <i>›</i>
+        <div class="t-tile"><svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="6" fill="#96c474"/><g fill="#6fb2e4" opacity=".85"><circle cx="10" cy="24" r="2.4"/><circle cx="17" cy="24" r="2.4"/><circle cx="31" cy="24" r="2.4"/><circle cx="38" cy="24" r="2.4"/><circle cx="24" cy="10" r="2.4"/><circle cx="24" cy="17" r="2.4"/><circle cx="24" cy="31" r="2.4"/><circle cx="24" cy="38" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="17.5" cy="17.5" r="2.4"/><circle cx="30.5" cy="30.5" r="2.4"/><circle cx="36" cy="36" r="2.4"/><circle cx="36" cy="12" r="2.4"/><circle cx="30.5" cy="17.5" r="2.4"/><circle cx="17.5" cy="30.5" r="2.4"/><circle cx="12" cy="36" r="2.4"/></g><circle cx="24" cy="24" r="5.5" fill="#e7e1d3"/><circle cx="24" cy="24" r="3.8" fill="#6fb2e4"/></svg><b>Spray</b></div>
+        <i>›</i>
+        <div class="t-tile"><svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="6" fill="#96c474"/><path d="M13 22 Q24 8 35 22" fill="none" stroke="#e8784a" stroke-width="2.5" stroke-dasharray="3 3"/><circle cx="13" cy="26" r="5.5" fill="#e7e1d3" stroke="#e8784a" stroke-width="1.5"/><circle cx="13" cy="26" r="3.6" fill="#e8a080"/><circle cx="35" cy="26" r="5.5" fill="#e7e1d3" stroke="#e8784a" stroke-width="1.5"/><circle cx="35" cy="26" r="3.6" fill="#e8a080"/><path d="M18 34l12 8M30 34l-12 8" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/></svg><b>No splash</b></div>
+        <i>›</i>
+        <div class="t-tile goal"><svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="6" fill="#96c474"/><g><circle cx="14" cy="14" r="3" fill="#e86f8c"/><circle cx="34" cy="12" r="3" fill="#b48be0"/><circle cx="12" cy="34" r="3" fill="#f4c95d"/><circle cx="36" cy="36" r="3" fill="#f2a1b5"/><circle cx="24" cy="38" r="3" fill="#e86f8c"/><circle cx="38" cy="24" r="3" fill="#f4c95d"/></g><circle cx="24" cy="22" r="6" fill="#e7e1d3"/><circle cx="24" cy="22" r="4.2" fill="#6fb2e4"/><path d="M24 15v-7M21 10l3-3 3 3" stroke="#b5dcf5" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b>Bloom!</b></div>
+      </div>
+      <button id="btn-start" class="big glow">▶ Play</button>
+      <div class="t-row">
+        <button id="t-garden" class="t-btn"><span>🏡</span>Garden</button>
+        <button id="t-legend" class="t-btn"><span>📜</span>Legend</button>
+        <button id="t-daily" class="t-btn"><span>🌼</span>Daily</button>
+        <button id="t-book" class="t-btn"><span>📖</span>Book</button>
+      </div>
+      <p class="t-fine">♪ Sound on: water, birds and a music box</p>
+    </div>
+  </section>
+
   <div class="app">
     <header class="top">
       <button id="btn-back" class="icon-btn hidden" aria-label="Back">‹</button>
+      <button id="btn-home" class="icon-btn home" aria-label="Start screen">👑</button>
       <div class="top-title">
         <h1 id="top-title">The Queen's Garden</h1>
         <div id="top-sub" class="top-sub">Fountains that never splash each other</div>
@@ -41,13 +71,18 @@
           <span class="cb-text"><b>Book of 92</b><small id="book-sub">0 of 92 drawn</small></span>
         </button>
       </div>
-      <h2 class="section">Garden shop</h2>
+      <h2 class="section">Build your garden <span id="built" class="built"></span></h2>
       <p id="shop-next" class="muted small-text"></p>
       <div id="shop" class="shop"></div>
       <footer class="foot">
-        <button id="btn-legend" class="link">The legend</button> ·
+        <button id="btn-guide" class="link">👆 Show me again</button> ·
         <button id="btn-settings" class="link">Settings</button>
       </footer>
+    </section>
+
+    <!-- The legend, as a picture book -->
+    <section id="screen-legend" class="screen hidden">
+      <div id="legend"></div>
     </section>
 
     <!-- Puzzle list -->
@@ -69,7 +104,7 @@
         <span id="count" class="count">⛲ 0 / 8</span>
         <span id="say" class="say"></span>
       </div>
-      <div class="board-wrap"><canvas id="board" aria-label="Puzzle board"></canvas></div>
+      <div class="board-wrap"><canvas id="board" aria-label="Puzzle board"></canvas><div id="cell-spot" aria-hidden="true"></div></div>
       <div class="tools">
         <button id="btn-undo" class="tool"><span>↶</span><small>Undo</small></button>
         <button id="btn-tool" class="tool"><span id="tool-icon">⛲</span><small id="tool-label">Fountain</small></button>
@@ -83,6 +118,7 @@
       <button class="nav-btn active" data-screen="garden"><span>🏡</span>Garden</button>
       <button class="nav-btn" data-screen="puzzles"><span>🧩</span>Puzzles</button>
       <button class="nav-btn" data-screen="book"><span>📖</span>Book</button>
+      <button class="nav-btn" data-screen="legend"><span>📜</span>Legend</button>
     </nav>
   </div>
 
@@ -102,7 +138,10 @@
   <script src="js/audio.js"></script>
   <script src="js/garden.js"></script>
   <script src="js/board.js"></script>
+  <script src="js/legend.js"></script>
   <script src="js/ui.js"></script>
+  <script src="../shared/guide.js"></script>
+  <script src="js/guide.js"></script>
 <script src="../shared/leaderboard.js" defer></script>
 <script src="../js/quickstart.js" defer></script>
 <script src="../shared/mailbox.js" defer></script>

@@ -62,8 +62,93 @@
     this.robin = null;      // {x, y} when the robin is in the garden
     this.robinHop = 0;
     this.drops = [];
+    this.fx = [];           // build dust, sparkles and petals
+    this.building = null;   // { id, age } while a new thing is being built
+    this.previewing = null; // { id, age } "this goes here"
+    this.shown = -1;        // blooms already on show (new ones sprout)
+    this.sprout = {};       // slot -> age of its sprout
     this.resize();
   }
+
+  // Where each thing you can buy stands: [x, y at its base, grows?]
+  var SPOT = {
+    bench: [56, 264, 1], cat: [52, 254, 0], arch: [W / 2, 172, 1], lanterns: [W / 2, 200, 0],
+    birdbath: [300, 186, 1], beehive: [48, 174, 1], hedgehog: [323, 278, 1], swans: [296, 152, 1],
+    peacock: [60, 176, 1], gazebo: [322, 140, 1], sundial: [W / 2, 274, 1], orangery: [47, 122, 1],
+    maze: [318, 118, 1], grand: [W / 2, 220, 1]
+  };
+  var BUILD_TIME = 3.2;
+
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function easeBack(k) { var s = 2.2; k -= 1; return k * k * ((s + 1) * k + s) + 1; }
+
+  // Start the build moment for a thing just bought: the view leans in, dust
+  // puffs, the thing grows out of the ground with a bounce, sparkles burst.
+  Garden.prototype.build = function (id) {
+    if (!SPOT[id]) return;
+    this.building = { id: id, age: 0, burst: false };
+    this.previewing = null;
+    var sp = SPOT[id];
+    for (var i = 0; i < 14; i++) {
+      var a = Math.random() * Math.PI * 2;
+      this.fx.push({ kind: 'dust', x: sp[0] + Math.cos(a) * 8, y: sp[1] - 2, vx: Math.cos(a) * (12 + Math.random() * 18), vy: -6 - Math.random() * 10, r: 3 + Math.random() * 3, life: 0.9 + Math.random() * 0.5, age: 0 });
+    }
+  };
+
+  // Show where a thing would go before it is bought.
+  Garden.prototype.preview = function (id) { if (SPOT[id]) this.previewing = { id: id, age: 0 }; };
+  Garden.prototype.isBuilding = function () { return !!this.building; };
+
+  Garden.prototype.burst = function (x, y) {
+    var cols = ['#ffe08a', '#fff6d0', '#f2a1b5', '#e86f8c', '#b48be0'];
+    for (var i = 0; i < 26; i++) {
+      var a = Math.random() * Math.PI * 2, sp = 30 + Math.random() * 60;
+      this.fx.push({ kind: i % 3 ? 'spark' : 'petal', x: x, y: y - 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, r: 2 + Math.random() * 2.5, col: cols[i % cols.length], life: 1 + Math.random() * 0.8, age: 0, spin: Math.random() * 6 });
+    }
+  };
+
+  // Draw a bought thing, growing it if it is the one being built.
+  Garden.prototype.grow = function (c, id, fn) {
+    var b = this.building;
+    if (!b || b.id !== id) { fn(); return; }
+    var sp = SPOT[id];
+    var k = clamp01((b.age - 0.35) / 0.8);
+    if (k <= 0) return;
+    c.save();
+    if (sp[2]) {
+      var g = easeBack(k);
+      c.translate(sp[0], sp[1]);
+      c.scale(Math.max(0.01, 0.6 + 0.4 * g), Math.max(0.01, g));
+      c.translate(-sp[0], -sp[1]);
+    } else c.globalAlpha = k;
+    fn();
+    c.restore();
+  };
+
+  Garden.prototype.drawFx = function (c, dt) {
+    for (var i = this.fx.length - 1; i >= 0; i--) {
+      var f = this.fx[i];
+      f.age += dt;
+      if (f.age >= f.life) { this.fx.splice(i, 1); continue; }
+      var k = f.age / f.life;
+      if (f.kind === 'dust') {
+        f.vx *= 0.94; f.vy *= 0.94; f.x += f.vx * dt; f.y += f.vy * dt;
+        c.fillStyle = 'rgba(214,196,160,' + (0.7 * (1 - k)) + ')';
+        c.beginPath(); c.arc(f.x, f.y, f.r * (1 + k * 1.6), 0, 7); c.fill();
+      } else {
+        f.vy += 70 * dt; f.vx *= 0.98; f.x += f.vx * dt; f.y += f.vy * dt;
+        c.save(); c.translate(f.x, f.y); c.rotate(f.spin + f.age * 6);
+        c.globalAlpha = 1 - k * k;
+        c.fillStyle = f.col;
+        if (f.kind === 'spark') {
+          var r = f.r * 1.4;
+          c.beginPath(); c.moveTo(0, -r); c.lineTo(r * 0.3, -r * 0.3); c.lineTo(r, 0); c.lineTo(r * 0.3, r * 0.3);
+          c.lineTo(0, r); c.lineTo(-r * 0.3, r * 0.3); c.lineTo(-r, 0); c.lineTo(-r * 0.3, -r * 0.3); c.fill();
+        } else { ellipse(c, 0, 0, f.r, f.r * 0.55); c.fill(); }
+        c.restore();
+      }
+    }
+  };
 
   Garden.prototype.resize = function () {
     var dpr = Math.min(3, root.devicePixelRatio || 1);
@@ -86,6 +171,21 @@
     this.t += dt;
     var t = this.t;
     c.setTransform(this.dpr * this.scale, 0, 0, this.dpr * this.scale, 0, 0);
+    // the view leans in on something being built
+    var b = this.building;
+    if (b) {
+      b.age += dt;
+      if (b.age > 1.1 && !b.burst) { b.burst = true; this.burst(SPOT[b.id][0], SPOT[b.id][1]); }
+      if (b.age > BUILD_TIME) this.building = b = null;
+    }
+    if (b) {
+      var zk = Math.sin(clamp01(b.age / BUILD_TIME) * Math.PI);
+      var z = 1 + 0.55 * Math.min(1, zk * 1.6);
+      var fx = SPOT[b.id][0], fy = SPOT[b.id][1] - 20;
+      var ox = Math.max(0, Math.min(W - W / z, fx - W / z / 2));
+      var oy = Math.max(0, Math.min(H - H / z, fy - H / z / 2));
+      c.scale(z, z); c.translate(-ox, -oy);
+    }
     var sky = skyAt(hour);
     var night = 1 - Math.min(1, Math.max(0, (sky.light - 0.3) / 0.4));
     var own = state.owned;
@@ -145,34 +245,68 @@
     c.beginPath(); c.moveTo(0, 228); c.lineTo(W, 228); c.lineTo(W, 240); c.lineTo(0, 240); c.fill();
 
     // back row things (far away first)
-    if (own.maze) this.maze(c, shade);
-    if (own.orangery) this.orangery(c, night, shade);
-    if (own.gazebo) this.gazebo(c, shade);
-    if (own.arch) this.arch(c, shade, t);
-    if (own.beehive) this.hives(c, shade, t, night);
-    if (own.swans) this.pond(c, shade, t);
-    if (own.peacock) this.peacock(c, shade);
-    if (own.birdbath) this.birdbath(c, shade);
+    var self = this;
+    if (own.maze) this.grow(c, 'maze', function () { self.maze(c, shade); });
+    if (own.orangery) this.grow(c, 'orangery', function () { self.orangery(c, night, shade); });
+    if (own.gazebo) this.grow(c, 'gazebo', function () { self.gazebo(c, shade); });
+    if (own.arch) this.grow(c, 'arch', function () { self.arch(c, shade, t); });
+    if (own.beehive) this.grow(c, 'beehive', function () { self.hives(c, shade, t, night); });
+    if (own.swans) this.grow(c, 'swans', function () { self.pond(c, shade, t); });
+    if (own.peacock) this.grow(c, 'peacock', function () { self.peacock(c, shade); });
+    if (own.birdbath) this.grow(c, 'birdbath', function () { self.birdbath(c, shade); });
 
     // the parterre beds with flowers for every solved bed
+    if (this.shown < 0) this.shown = blooms;
+    while (this.shown < Math.min(blooms, SLOTS.length)) {
+      this.sprout[this.shown] = -0.25 * Object.keys(this.sprout).length - 0.6;
+      this.shown++;
+    }
+    for (var sk in this.sprout) {
+      this.sprout[sk] += dt;
+      if (this.sprout[sk] >= 0 && this.sprout[sk] - dt < 0) this.burst(SLOTS[sk][0], SLOTS[sk][1] + 8);
+      if (this.sprout[sk] > 1) delete this.sprout[sk];
+    }
     this.beds(c, shade, blooms, t, night);
-    this.fountain(c, shade, t, !!own.grand, dt);
-    if (own.sundial) this.sundial(c, shade, hour, sky.light);
-    if (own.lanterns) this.lanterns(c, night, t);
-    if (own.bench) this.bench(c, shade, !!own.cat, t);
-    if (own.hedgehog) this.hedgehog(c, shade, t, night);
+    var grandNow = !!own.grand && !(b && b.id === 'grand' && b.age < 0.9);
+    this.fountain(c, shade, t, grandNow, dt);
+    if (own.sundial) this.grow(c, 'sundial', function () { self.sundial(c, shade, hour, sky.light); });
+    if (own.lanterns) this.grow(c, 'lanterns', function () { self.lanterns(c, night, t); });
+    if (own.bench) this.grow(c, 'bench', function () { self.bench(c, shade, !!own.cat && !(b && b.id === 'cat' && b.age < 0.9), t); });
+    if (own.hedgehog) this.grow(c, 'hedgehog', function () { self.hedgehog(c, shade, t, night); });
 
     // little life
     if (night < 0.5) this.butterflies(c, t);
     else this.fireflies(c, t, night);
 
     this.updateRobin(c, robinHere, dt, t);
+    this.drawFx(c, dt);
+    this.drawPreview(c, dt, t);
 
     // evening wash
     if (night > 0) {
       c.fillStyle = 'rgba(20,24,60,' + (night * 0.22) + ')';
       c.fillRect(0, 0, W, H);
     }
+  };
+
+  Garden.prototype.drawPreview = function (c, dt, t) {
+    var p = this.previewing;
+    if (!p) return;
+    p.age += dt;
+    if (p.age > 3) { this.previewing = null; return; }
+    var sp = SPOT[p.id], a = Math.min(1, p.age * 4, (3 - p.age) * 2);
+    c.save();
+    c.globalAlpha = a;
+    c.strokeStyle = '#ffe08a'; c.lineWidth = 2; c.setLineDash([4, 3]); c.lineDashOffset = -t * 12;
+    ellipse(c, sp[0], sp[1] - 4, 22 + Math.sin(t * 5) * 2, 9); c.stroke();
+    c.setLineDash([]);
+    c.fillStyle = 'rgba(255,224,138,0.25)'; ellipse(c, sp[0], sp[1] - 4, 22, 9); c.fill();
+    // a bobbing arrow
+    var ay = sp[1] - 40 + Math.sin(t * 6) * 4;
+    c.fillStyle = '#ffe08a'; c.strokeStyle = '#7a5a1a'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(sp[0], ay + 14); c.lineTo(sp[0] - 8, ay + 4); c.lineTo(sp[0] - 3, ay + 4); c.lineTo(sp[0] - 3, ay - 6);
+    c.lineTo(sp[0] + 3, ay - 6); c.lineTo(sp[0] + 3, ay + 4); c.lineTo(sp[0] + 8, ay + 4); c.closePath(); c.fill(); c.stroke();
+    c.restore();
   };
 
   Garden.prototype.palace = function (c, night, shade, own) {
@@ -198,6 +332,8 @@
     void own;
   };
 
+  Garden.prototype.newBlooms = function () { return Object.keys(this.sprout).length; };
+
   Garden.prototype.beds = function (c, shade, blooms, t, night) {
     // two long box-hedged beds left and right of the path
     [[24, 186, 118, 36], [W - 142, 186, 118, 36]].forEach(function (b) {
@@ -210,6 +346,16 @@
     for (var i = 0; i < n; i++) {
       var s = SLOTS[i];
       var sway = Math.sin(t * 1.5 + i) * 0.8;
+      var gk = this.sprout[i] !== undefined ? clamp01(this.sprout[i] / 0.6) : 1;
+      if (gk <= 0) continue;
+      if (gk < 1) {
+        c.save(); c.translate(s[0], s[1] + 6); c.scale(easeBack(gk) * 1.6 + 0.01, easeBack(gk) * 1.6 + 0.01); c.translate(-s[0], -s[1] - 6);
+        c.strokeStyle = shade([70, 120, 60]); c.lineWidth = 1;
+        c.beginPath(); c.moveTo(s[0], s[1] + 6); c.lineTo(s[0], s[1]); c.stroke();
+        flower(c, s[0], s[1], 3.2, FLOWER_COLOURS[s[2]]);
+        c.restore();
+        continue;
+      }
       c.strokeStyle = shade([70, 120, 60]); c.lineWidth = 1;
       c.beginPath(); c.moveTo(s[0], s[1] + 6); c.lineTo(s[0] + sway, s[1]); c.stroke();
       flower(c, s[0] + sway, s[1], 3.2, rgb(mixArr(hex(FLOWER_COLOURS[s[2]]), [40, 40, 80], night * 0.5)));
