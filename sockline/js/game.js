@@ -48,7 +48,7 @@
 
   function hud() {
     if (!run) return;
-    $('dayLabel').textContent = SL.DAYS[run.day].name + (run.week > 1 ? ' · Week ' + run.week : '');
+    $('dayLabel').textContent = SL.season(run.week).icon + ' ' + SL.DAYS[run.day].name + (run.week > 1 ? ' · Week ' + run.week : '');
     $('scoreLabel').textContent = run.score + (day ? day.score : 0);
     $('pins').textContent = run.pins;
     document.querySelectorAll('.power').forEach(function (b) {
@@ -171,6 +171,7 @@
       if (ev.slip) { SFX.slip(); toast('Slip! You had seen its partner.', 'bad'); buzz([20, 40, 20]); }
       else setTimeout(SFX.miss, 120);
       rollTimer = setTimeout(rollBack, ev.slip ? 1300 : 1000);
+      if (ev.mischief) setTimeout(playMischief.bind(null, ev.mischief), 350);
     }
     hud();
   }
@@ -223,23 +224,51 @@
   // ------------------------------------------------------------ wind and rain
 
   function animateGust(cells) {
-    var a = cellEl(cells[0]), b = cellEl(cells[1]);
-    var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-    busy[cells[0]] = busy[cells[1]] = true;
     SFX.gust();
     app.classList.add('windy');
     toast('Whoosh! The wind rolls two socks', '');
-    var dx = rb.left - ra.left, dy = rb.top - ra.top;
-    var opts = { duration: 900, easing: 'ease-in-out' };
-    a.style.zIndex = b.style.zIndex = 3;
-    a.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(' + dx / 2 + 'px,' + (dy / 2 - 30) + 'px) rotate(200deg)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(360deg)' }], opts);
-    var anim = b.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(' + -dx / 2 + 'px,' + (-dy / 2 + 30) + 'px) rotate(-200deg)' }, { transform: 'translate(' + -dx + 'px,' + -dy + 'px) rotate(-360deg)' }], opts);
+    animateMoves([[cells[0], cells[1]], [cells[1], cells[0]]], 900, function () { app.classList.remove('windy'); });
+  }
+
+  /** Roll socks from cell to cell. moves = [[from, to], ...]; the rules have already moved them. */
+  function animateMoves(moves, dur, done) {
+    var anim = null;
+    moves.forEach(function (m, k) {
+      var el = cellEl(m[0]), ra = el.getBoundingClientRect(), rb = cellEl(m[1]).getBoundingClientRect();
+      var dx = rb.left - ra.left, dy = rb.top - ra.top, lift = k % 2 ? 30 : -30, turn = k % 2 ? -1 : 1;
+      busy[m[0]] = true;
+      el.style.zIndex = 3;
+      anim = el.animate([{ transform: 'translate(0,0) rotate(0)' },
+        { transform: 'translate(' + dx / 2 + 'px,' + (dy / 2 + lift) + 'px) rotate(' + 200 * turn + 'deg)' },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + 360 * turn + 'deg)' }], { duration: dur, easing: 'ease-in-out' });
+    });
+    if (!anim) { if (done) done(); return; }
     anim.onfinish = function () {
-      paintFace(cells[0]); paintFace(cells[1]);
-      a.style.zIndex = b.style.zIndex = '';
-      delete busy[cells[0]]; delete busy[cells[1]];
-      app.classList.remove('windy');
+      moves.forEach(function (m) { paintFace(m[0]); paintFace(m[1]); cellEl(m[0]).style.zIndex = ''; delete busy[m[0]]; });
+      if (done) done();
     };
+  }
+
+  // 20 Dec: something naughty happens after a wrong pair (see SL.SEASONS)
+  function playMischief(m) {
+    if (!day || day.over) return;
+    if (m.type === 'thunder') {
+      SFX.thunder(); buzz([60, 40, 60]);
+      app.classList.add('thunder');
+      setTimeout(function () { app.classList.remove('thunder'); }, 700);
+      toast('⛈️ Thunder! The cloud jumps ' + m.secs + 's closer', 'bad');
+      skyUpdate();
+      return;
+    }
+    var who = m.type === 'kitten' ? '🐈' : '🐦';
+    if (m.type === 'kitten') { SFX.meow(); toast('🐈 The kitten swapped two socks!', 'bad'); }
+    else { SFX.caw(); toast('🐦 The magpie shuffled a row!', 'bad'); }
+    var first = cellEl(m.moves[0][0]), r = first.getBoundingClientRect(), pet = document.createElement('div');
+    pet.className = 'pet'; pet.textContent = who;
+    pet.style.left = (r.left + r.width / 2) + 'px'; pet.style.top = (r.top - 10) + 'px';
+    document.body.appendChild(pet);
+    setTimeout(function () { pet.remove(); }, 1200);
+    animateMoves(m.moves, 750);
   }
 
   function skyUpdate() {
@@ -287,9 +316,9 @@
     day = SL.startDay(run);
     save();
     var info = day.info;
-    $('introWeek').textContent = 'Week ' + run.week + (run.week > 1 ? ' · a little faster' : '');
+    $('introWeek').textContent = info.seasonIcon + ' Week ' + run.week + ' · ' + info.season;
     $('introDay').textContent = info.name;
-    $('introNote').textContent = info.note;
+    $('introNote').textContent = info.note + (info.mischief.length ? ' ' + info.seasonNote : '');
     $('introSocks').textContent = info.pairs + ' pairs + ' + (info.odd === 1 ? 'one odd sock' : info.odd + ' odd socks') + ' · rain in ' + day.rainTime + 's';
     $('introGoals').innerHTML = ['Every pair on the line', 'At most 1 slip', 'Done with a third of the time left']
       .map(function (g) { return '<li>' + g + '</li>'; }).join('');

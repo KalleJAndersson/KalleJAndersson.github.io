@@ -36,3 +36,13 @@ image or audio files: socks are drawn as SVG from their look, sounds are Web Aud
 - `tools/sim.js`: balance bot. `node sockline/tools/sim.js 200 1` plays every day of week 1
   with a perfect-memory bot and a forgetful one (forgets 25% each turn, 1 s per tap).
   Week 1: the perfect bot always gets 3 stars, the forgetful one clears 93-100% of days.
+
+## Seasons and mischief (20 Dec)
+
+Each week is a season. From week 2 a wrong pair sets off mischief while the two socks are face up:
+- 🐈 Kitten week: the kitten swaps two rolled-up socks.
+- 🐦 Magpie week: the row with the most rolled-up socks hops one place along.
+- ⛈️ Storm week: thunder pulls the rain cloud 2 s closer (or the kitten comes).
+- 🌀 Chaos week (5+): any of the three.
+Week 1 stays calm, but from Thursday the kitten pounces on slips. Baskets get one extra pair from week 2
+(the 5x5 basket holds 25 socks). Logic: `SL.SEASONS`, `SL.mischief` in js/rules.js; animation `playMischief` in js/game.js.

@@ -254,3 +254,15 @@ h3 { margin: 16px 0 8px; display: flex; gap: 14px; align-items: center; font-siz
   position: sticky; bottom: calc(-24px - env(safe-area-inset-bottom)); flex: none; width: calc(100% + 44px); margin: auto -22px calc(-24px - env(safe-area-inset-bottom));
   padding: 12px 0 calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(255,249,238,0), #fff9ee 30%);
 }
+
+/* 20 Dec: mischief after a wrong pair */
+.pet { position: fixed; z-index: 50; font-size: 44px; transform: translate(-50%, -50%); pointer-events: none;
+  animation: petDash 1.2s ease-in-out forwards; }
+@keyframes petDash {
+  0% { opacity: 0; transform: translate(-150%, -50%) scale(.6); }
+  20% { opacity: 1; transform: translate(-50%, -70%) scale(1.1); }
+  60% { opacity: 1; transform: translate(-30%, -40%) scale(1) rotate(-10deg); }
+  100% { opacity: 0; transform: translate(150%, -90%) scale(.8); }
+}
+#app.thunder { animation: flash .7s ease-out; }
+@keyframes flash { 0%, 30% { filter: brightness(1.8); } 15%, 100% { filter: none; } }
