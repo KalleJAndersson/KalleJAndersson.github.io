@@ -23,10 +23,10 @@
   var DAMP_LINE = 1.28;           // towers need damp sand: natural height below this
   var HMIN = -0.6, HMAX = 1.35;   // dig depth / pile height limits
   var TOWER_R = 2.3, TOWER_H = 1.05, TOWER_COST = 2.5, TOWER_GAP = 4.2;
-  var BUILD_R = 1.7, BUILD_RATE = 1.3;
-  var DIG_R = 1.6, DIG_RATE = 1.3;
-  var PAT_R = 1.9, PAT_RATE = 1.7;
-  var SAND_START = 15, SAND_MAX = 99.9;
+  var BUILD_R = 1.9, BUILD_RATE = 2.1;   // 20 Dec: bigger, faster tools (Kalle: "ganska segt")
+  var DIG_R = 1.8, DIG_RATE = 2.1;
+  var PAT_R = 2.1, PAT_RATE = 2.6;
+  var SAND_START = 30, SAND_MAX = 99.9;
   var K_EDGE = 0.2;     // wave wear on dry built sand at the waterline
   var K_SOAK = 0.1;     // wear on built sand under water
   var K_FILL = 0.012;   // waves slowly fill moats back in

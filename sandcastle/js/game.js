@@ -25,7 +25,7 @@
   A.setSound(save.sound); A.setMusic(save.music);
 
   /* ---------- state ---------- */
-  var st = null, screen = 'title', tool = 'build', speed = 1, acc = 0, doneTimer = -1;
+  var st = null, screen = 'title', tool = 'build', speed = 2, acc = 0, doneTimer = -1;
   var pocket = [], pointer = { x: 48, y: 30, down: false, inside: false }, time = 0;
   var crab = null, gulls = [], clouds = [], sparkles = [], floaters = [], gullTimer = 3;
   var grass = [];
@@ -476,7 +476,7 @@
 
   function startDay(day, seed) {
     st = R.createBeach({ day: day, seed: seed || ((Date.now() & 0xffff) + day * 7919) });
-    pocket = []; speed = 1; acc = 0; doneTimer = -1; crab = null; floaters = []; dug = 0; piled = 0;
+    pocket = []; speed = 2; acc = 0; doneTimer = -1; crab = null; floaters = []; dug = 0; piled = 0;
     // no rules screen any more: a new player goes straight to the sand and the picture guide shows the way
     var fresh = !save.seenHelp && !save.postcards.length;
     if (!save.seenHelp) { save.seenHelp = true; persist(); }
@@ -514,7 +514,7 @@
       if (!st.towers.length) { toast('Make at least one tower first (3)'); A.nope(); return; }
       R.startTide(st); A.tideStart(); toast('Here comes the sea'); emit('tide');
     } else {
-      speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; A.click();
+      speed = speed === 2 ? 4 : speed === 4 ? 8 : 2; A.click();
     }
     updateHud();
   }
@@ -688,9 +688,11 @@
     var dt = Math.min(0.1, (now - last) / 1000); last = now; time += dt;
     if (screen === 'play') {
       useHeldTool(dt);
-      acc += dt * speed;
+      // the slack water at the top and the ebb run at least x4 so the day never drags
+      var sp = (st.phase === 'high' || st.phase === 'ebb') ? Math.max(4, speed) : speed;
+      acc += dt * sp;
       var steps = 0;
-      while (acc >= R.DT && steps < 12) {
+      while (acc >= R.DT && steps < 16) {
         var evs = R.step(st); acc -= R.DT; steps++;
         for (var k = 0; k < evs.length; k++) handleEvent(evs[k]);
       }
