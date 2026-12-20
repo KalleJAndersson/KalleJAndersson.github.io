@@ -15,6 +15,9 @@ external assets: everything is drawn on a canvas and the sounds are synthesized.
   joint can never topple) and scores more. Three perfects in a row give +1 batter.
 - Everything above a pancake must balance over it. Lean too far and the top of the stack
   topples off; you can rebuild if you have batter left.
+- Taller towers score more: every pancake above the 4th adds +5 per layer. A served order
+  also earns style points: Clean tower (nothing spilled), All-syrup tower (all perfects),
+  Daredevil lean (it stood while leaning near the tipping point) and long perfect streaks.
 - Each breakfast has weather: sunny, breezy, gusty, drizzle (slippery), snowy (slow pan)
   and every 4th day a squall with a bigger order.
 - Running out of batter before the order is done costs a heart. Three hearts per run.
