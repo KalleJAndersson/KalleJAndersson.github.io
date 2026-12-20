@@ -118,8 +118,10 @@
 
   /** Fit the maze into the box (top .. top + H), leaving room for labels. */
   function mapLayout(m, W, H, top) {
-    var cs = Math.floor(Math.min((W - 80) / m.W, (H - 60) / m.H));
-    return { cs: cs, ox: Math.floor((W - cs * m.W) / 2), oy: Math.floor(top + (H - cs * m.H) / 2) };
+    // narrow screens (a phone held upright) only keep a thin side margin: the labels sit above and below
+    var side = W < 700 ? 16 : 80;
+    var cs = Math.floor(Math.min((W - side) / m.W, (H - (W < 700 ? 40 : 60)) / m.H));
+    return { cs: cs, ox: Math.floor((W - cs * m.W) / 2), oy: Math.floor(top + (H - cs * m.H) / 2) + (W < 700 ? 2 : 0) };
   }
 
   function drawObstacleIcon(g, kind, x, y, s) {
@@ -208,10 +210,13 @@
    * depth buffer for sprite clipping.
    */
   var PLANE = 0.72;
+  function focal(w, h) { return Math.min(h, w * 2 / 3); }
   function drawView(g, w, h, m, cam, time) {
     var th = MJ.THEMES[m.theme], tex = wallTexture(m.theme);
     var dx = Math.cos(cam.a), dy = Math.sin(cam.a), px = -dy * PLANE, py = dx * PLANE;
-    var half = h / 2, x;
+    // f: how tall a wall one block away is. It follows the width (h on the 3:2 desktop view),
+    // so a tall view on an upright phone shows more floor and sky instead of stretched walls.
+    var f = focal(w, h), half = h / 2, x;
     // sky / ceiling and floor
     var sky = g.createLinearGradient(0, 0, 0, half);
     sky.addColorStop(0, th.sky); sky.addColorStop(1, th.fog);
@@ -235,7 +240,7 @@
       var dist = side === 0 ? sdx - ddx : sdy - ddy;
       if (dist < 0.02) dist = 0.02;
       zbuf[x] = dist;
-      var lh = h / dist, top = half - (1 - cam.eye) * lh, bottom = half + cam.eye * lh;
+      var lh = f / dist, top = half - (1 - cam.eye) * lh, bottom = half + cam.eye * lh;
       if (hit === 2) {
         g.fillStyle = '#fffbe0'; g.fillRect(x, top - lh, 1, bottom - top + lh);
         continue;
@@ -248,7 +253,7 @@
       if (side === 1) { g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(x, top, 1, bottom - top); }
       if (fog > 0.02) { g.fillStyle = rgba(th.fog, fog * 0.95); g.fillRect(x, top, 1, bottom - top); }
     }
-    return { zbuf: zbuf, dx: dx, dy: dy };
+    return { zbuf: zbuf, dx: dx, dy: dy, f: f };
   }
 
   /** Project a world point (block units; z = height, 0 floor, 1 ceiling). */
@@ -256,7 +261,7 @@
     var rx = wx - cam.x, ry = wy - cam.y;
     var depth = rx * info.dx + ry * info.dy;
     var lat = rx * -info.dy + ry * info.dx;
-    return { x: w / 2 * (1 + lat / (depth * PLANE)), y: h / 2 - (wz - cam.eye) * h / depth, d: depth };
+    return { x: w / 2 * (1 + lat / (depth * PLANE)), y: h / 2 - (wz - cam.eye) * (info.f || h) / depth, d: depth };
   }
 
   function clipToDepth(g, zbuf, d, h) {

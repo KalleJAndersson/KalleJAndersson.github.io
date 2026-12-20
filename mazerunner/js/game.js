@@ -5,7 +5,9 @@
 (function () {
   'use strict';
   var MJ = window.MJ, D = window.MJDraw;
-  var W = 960, H = 640, VW = 480, VH = 320;
+  // W x H: the stage in layout pixels. 960 x 640 on a computer (scaled to fit), wider on a
+  // phone held sideways, and the whole screen on a phone held upright (see fit()).
+  var W = 960, H = 640, VW = 480, VH = 320, DPR = 1, upright = false;
 
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('view'), ctx = canvas.getContext('2d');
@@ -16,14 +18,48 @@
 
   var stage = $('stage');
   function fit() {
-    // on a phone held sideways the stage gets wider than the 960 px view, so the HUD can
-    // spread out to the sides (see phone.js and style.css)
-    var SW = window.PHONE ? PHONE.wideWidth(W, H) : W;
-    stage.style.width = SW + 'px';
-    var s = Math.min(window.innerWidth / SW, window.innerHeight / H);
-    stage.style.transform = 'scale(' + s + ') translate(-' + SW / 2 + 'px,-' + H / 2 + 'px)';
+    var ph = window.PHONE;
+    if (ph && ph.update) ph.update();
+    upright = !!(ph && ph.is && ph.portrait);
+    var dpr = window.devicePixelRatio || 1;
+    if (upright) {
+      // phone held upright: the stage is the screen itself, laid out by CSS (html.phone.portrait)
+      W = window.innerWidth; H = window.innerHeight;
+      stage.style.width = W + 'px'; stage.style.height = H + 'px';
+      stage.style.transform = 'none';
+      DPR = Math.min(2.5, dpr);
+    } else {
+      // on a phone held sideways the stage gets wider than 960 px, so the map and the run
+      // fill the screen and the HUD spreads out to the sides (see phone.js and style.css)
+      H = 640; W = ph ? ph.wideWidth(960, H) : 960;
+      stage.style.width = W + 'px'; stage.style.height = H + 'px';
+      var s = Math.min(window.innerWidth / W, window.innerHeight / H);
+      stage.style.transform = 'scale(' + s + ') translate(-' + W / 2 + 'px,-' + H / 2 + 'px)';
+      DPR = Math.min(2.5, Math.max(1, dpr * s));
+    }
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    // first-person view: about 480 x 320 pixels worth of rays, in the screen's own shape
+    VW = Math.round(Math.sqrt(153600 * W / H)); VH = Math.round(VW * H / W);
+    off.width = VW; off.height = VH;
+    layoutMap();
   }
-  window.addEventListener('resize', fit); fit();
+
+  // The box the top-down map is drawn in: between the top bar and the bar at the bottom.
+  var mapBox = { top: 60, h: 400 };
+  function layoutMap() {
+    var tb = $('topbar'), top = tb.offsetTop + tb.offsetHeight + 4, bottom = H * 0.75;
+    ['viewBar', 'planBar'].forEach(function (id) { var b = $(id); if (!b.classList.contains('hidden')) bottom = b.offsetTop - 4; });
+    if ($('hud').classList.contains('hidden')) top = 60;
+    mapBox = { top: top, h: Math.max(80, bottom - top) };
+  }
+
+  /** A short buzz on phones that have it (Android). */
+  function buzz(p) {
+    if (!(window.PHONE && PHONE.is) || !navigator.vibrate) return;
+    try { navigator.vibrate(p); } catch (e) { /* not allowed */ }
+  }
 
   // ---------------------------------------------------------------- save data
 
@@ -44,6 +80,8 @@
 
   function startLevel() {
     S.cfg = MJ.levelConfig(S.level);
+    // phone held upright: the same level as a tall maze, so the map uses the screen's height
+    if (upright) S.cfg = MJ.tallConfig(S.cfg);
     S.maze = MJ.makeMaze(S.cfg, S.seed + S.level * 31);
     S.viewTime = 0; S.fails = 0; S.plan = []; S.lastTick = 0;
     // party relay: split the route between the runners, a new runner starts each maze
@@ -72,6 +110,8 @@
   function bars(id) {
     ['viewBar', 'planBar', 'runBar'].forEach(function (b) { $(b).classList.toggle('hidden', b !== id); });
     $('hud').classList.toggle('hidden', !id && phase === 'title');
+    document.documentElement.classList.toggle('ingame', phase !== 'title');
+    layoutMap();
   }
 
   function iconCanvas(kind) {
@@ -86,7 +126,11 @@
       if (!ob) return;
       var d = document.createElement('div'); d.className = 'leg';
       d.appendChild(iconCanvas(ob));
-      d.appendChild(document.createTextNode(MJ.OBSTACLES[ob].name + ' → ' + MJ.MOVES[mv].label));
+      // the obstacle's name is left out on an upright phone, where the picture says it
+      var nm = document.createElement('span'); nm.className = 'obn'; nm.textContent = MJ.OBSTACLES[ob].name + ' ';
+      d.appendChild(nm);
+      d.appendChild(document.createTextNode('→ ' + MJ.MOVES[mv].label));
+      d.title = MJ.OBSTACLES[ob].name + ' → ' + MJ.MOVES[mv].label;
       container.appendChild(d);
     });
   }
@@ -210,6 +254,7 @@
       : S.legs ? 'Look together! Who remembers which part of the way out?'
       : 'Memorize the way out. The sooner you hide the maze, the more points.';
     hud();
+    layoutMap();
   }
 
   function stopViewing() {
@@ -223,8 +268,11 @@
   function startPlanning() {
     phase = 'plan'; show(null); bars('planBar');
     var mb = $('moveBtns'); mb.innerHTML = '';
-    S.cfg.moves.forEach(function (m) {
+    // turns in the order they point: left, straight on, right; then the obstacle moves
+    var order = ['left', 'ahead', 'right'].concat(MJ.MOVE_ORDER);
+    order.filter(function (m, i) { return S.cfg.moves.indexOf(m) >= 0 && order.indexOf(m) === i; }).forEach(function (m) {
       var mv = MJ.MOVES[m], b = document.createElement('button');
+      b.className = 'mv ' + (mv.turn !== undefined ? 'turn' : 'act');
       b.innerHTML = '<span class="ico">' + mv.icon + '</span>' + mv.label + '<span class="kb">' + KEYS[m] + '</span>';
       b.onclick = function () { addMove(m); };
       mb.appendChild(b);
@@ -234,13 +282,18 @@
     hud();
   }
 
-  function renderPlan() { renderChips($('planChips'), S.plan, -1, -1); renderLegBar(); }
+  function renderPlan() {
+    var el = $('planChips');
+    renderChips(el, S.plan, -1, -1); renderLegBar();
+    el.scrollTop = el.scrollHeight; // newest move in sight when the plan is long (phone)
+    layoutMap();
+  }
 
   function addMove(m) {
     if (phase !== 'plan' || S.cfg.moves.indexOf(m) < 0 || S.plan.length >= 60) return;
     if (S.legs && S.plan.length >= legNeed()) { SFX.undo(); return; } // every leg is full
     var before = S.legs ? planLeg() : 0;
-    S.plan.push(m); SFX.click();
+    S.plan.push(m); SFX.click(); buzz(12);
     renderPlan();
     if (S.legs && S.plan.length < legNeed() && planLeg() !== before) {
       // this runner's leg is full: hand the phone on
@@ -248,7 +301,7 @@
       baton(l.p, '📱 Pass to #');
     }
   }
-  function undo() { if (phase === 'plan' && S.plan.length) { S.plan.pop(); SFX.undo(); renderPlan(); } }
+  function undo() { if (phase === 'plan' && S.plan.length) { S.plan.pop(); SFX.undo(); buzz(6); renderPlan(); } }
 
   function renderChips(el, plan, cur, bad) {
     el.innerHTML = '';
@@ -267,7 +320,9 @@
     }
     if (!plan.length) {
       var e = document.createElement('div'); e.className = 'chip empty';
-      e.textContent = 'Your plan is empty. Add one move per junction and obstacle, in order.';
+      e.textContent = window.PHONE && PHONE.is
+        ? 'Plan one move per junction and obstacle, in order. Tip: swipe ← ↑ → on the maze to turn.'
+        : 'Your plan is empty. Add one move per junction and obstacle, in order.';
       el.appendChild(e); return;
     }
     plan.forEach(function (m, i) {
@@ -327,10 +382,12 @@
       if (st.k === 'turn') SFX.turn();
       if (st.k === 'wait') SFX.blade();
       if (st.k === 'move' && st.act) setTimeout(function (a) { return function () { (SFX[a] || SFX.click)(); }; }(st.act), 250);
-      if (st.k === 'scare') { SFX.scare(); }
-      if (st.k === 'win') SFX.win();
+      if (st.k === 'scare') { SFX.scare(); buzz([80, 40, 160]); }
+      if (st.k === 'win') { SFX.win(); buzz([20, 40, 20]); }
       var badIdx = st.k === 'scare' ? st.step : -1;
       renderChips($('runChips'), S.plan, st.k === 'scare' ? -1 : R.cur, badIdx);
+      var curChip = $('runChips').querySelector('.cur, .bad');
+      if (curChip) { var rc = $('runChips'); rc.scrollTop = Math.max(0, curChip.offsetTop - rc.offsetTop - 4); }
       if (S.legs) runLeg(st);
     }
     if (st.k === 'move') {
@@ -468,8 +525,8 @@
       drawFirstPerson(titleMaze, titleCam(), false);
       return;
     }
-    if (phase === 'view') { D.drawMap(ctx, S.maze, W, H - 60 - 84, { top: 60 }); return; }
-    if (phase === 'plan' || phase === 'intro') { D.drawMap(ctx, S.maze, W, H - 60 - 190, { top: 60, hidden: true }); return; }
+    if (phase === 'view') { D.drawMap(ctx, S.maze, W, mapBox.h, { top: mapBox.top }); return; }
+    if (phase === 'plan' || phase === 'intro') { D.drawMap(ctx, S.maze, W, mapBox.h, { top: mapBox.top, hidden: true }); return; }
     if (R) drawFirstPerson(S.maze, R.cam, true);
   }
 
@@ -493,14 +550,14 @@
       var u = Math.min(1, (R.t - e.t0) / (e.t1 - e.t0));
       var mon = MJ.THEMES[m.theme].monster;
       var approach = Math.min(1, u / 0.22);
-      var size = H * (0.18 + 0.82 * approach * approach * approach) * (u > 0.22 ? 1 + (u - 0.22) * 0.35 : 1);
+      var size = Math.min(H, W * 1.1) * (0.18 + 0.82 * approach * approach * approach) * (u > 0.22 ? 1 + (u - 0.22) * 0.35 : 1);
       ctx.save();
       ctx.fillStyle = 'rgba(0,0,0,' + Math.min(0.7, u * 2) + ')'; ctx.fillRect(0, 0, W, H);
       var shake = u > 0.2 && u < 0.75 ? 14 : 0;
       D.drawMonster(ctx, mon, W / 2 + (Math.random() - 0.5) * shake, H / 2 + 20 + (Math.random() - 0.5) * shake, size, R.t);
       if (u > 0.35) {
         ctx.font = 'bold 54px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff2a2a';
-        ctx.fillText('CAUGHT!', W / 2, 110);
+        ctx.fillText('CAUGHT!', W / 2, Math.max(110, H * 0.2));
       }
       ctx.restore();
     }
@@ -548,6 +605,20 @@
   $('clearBtn').onclick = function () { if (phase === 'plan') { S.plan = []; SFX.undo(); renderChips($('planChips'), S.plan, -1, -1); } };
   $('peekBtn').onclick = function () { if (phase === 'plan') { SFX.click(); startViewing(); } };
   $('runBtn').onclick = startRun;
+
+  // Phone: swipe on the hidden maze to plan turns (left, right, up = straight on).
+  var swipe = null;
+  canvas.addEventListener('touchstart', function (e) {
+    if (phase !== 'plan' || e.touches.length !== 1) { swipe = null; return; }
+    swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  canvas.addEventListener('touchend', function (e) {
+    if (!swipe || phase !== 'plan') return;
+    var t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y; swipe = null;
+    var min = 30;
+    if (Math.abs(dx) > Math.abs(dy) * 1.3 && Math.abs(dx) > min) addMove(dx < 0 ? 'left' : 'right');
+    else if (-dy > Math.abs(dx) * 1.3 && -dy > min) addMove('ahead');
+  }, { passive: true });
   $('muteBtn').onclick = function () { $('muteBtn').textContent = SFX.toggle() ? '×' : '♪'; };
   $('muteBtn').textContent = SFX.isMuted() ? '×' : '♪';
 
@@ -573,6 +644,9 @@
     skip: function () { if (R) R.t = 1e9; }
   };
 
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 250); });
+  fit();
   toTitle();
   requestAnimationFrame(frame);
 })();
