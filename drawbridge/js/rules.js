@@ -24,6 +24,11 @@
     fold:  { name: 'Fold bridge',  icon: '🪗', open: 0.9, close: 0.9, autoLock: Infinity }
   };
   var TRAIN = { len: 84, speed: 95, acc: 150, patience: 8, smooth: 100, waited: 40 };
+  // 20 Dec (Kalle: "needs something more"): golden express trains are faster, less patient and pay much more,
+  // and the last RUSH seconds of every shift are Rush hour: every crossing pays double.
+  var EXPRESS = { len: 84, speed: 128, acc: 190, patience: 5, smooth: 260, waited: 60 };
+  var RUSH = 20;
+  function trainK(tr) { return tr.express ? EXPRESS : TRAIN; }
   var SHIPS = {
     sail:  { len: 50, speed: 36, acc: 32, patience: 10, smooth: 150, waited: 60, tall: true },
     barge: { len: 78, speed: 27, acc: 22, patience: 11, smooth: 200, waited: 80, tall: true },
@@ -33,18 +38,18 @@
 
   // Twelve shifts. trains: seconds between trains on each line; ships: seconds between ships.
   var LEVELS = [
-    { name: 'Millpond',      bridges: ['lift'],                  time: 60, trains: [9, 13],  ships: [11, 15], barge: 0,   low: 0.25, hint: true },
-    { name: 'Millpond',      bridges: ['lift'],                  time: 70, trains: [6, 10],  ships: [8, 12],  barge: 0,   low: 0.2,  hint: true },
-    { name: 'Millpond',      bridges: ['lift'],                  time: 80, trains: [4.5, 8], ships: [7, 10],  barge: 0.25, low: 0.2 },
-    { name: 'Swan Reach',    bridges: ['swing'],                 time: 75, trains: [7, 11],  ships: [9, 13],  barge: 0.2, low: 0.2,  hint: true },
-    { name: 'Swan Reach',    bridges: ['lift', 'swing'],         time: 80, trains: [9, 14],  ships: [10, 14], barge: 0.2, low: 0.2 },
-    { name: 'Swan Reach',    bridges: ['swing', 'lift'],         time: 90, trains: [7, 11],  ships: [8, 12],  barge: 0.3, low: 0.2 },
-    { name: 'Clockwork Bay', bridges: ['fold'],                  time: 75, trains: [5, 9],   ships: [8, 12],  barge: 0.2, low: 0.2,  hint: true },
-    { name: 'Clockwork Bay', bridges: ['fold', 'lift'],          time: 90, trains: [8, 12],  ships: [9, 13],  barge: 0.3, low: 0.2 },
-    { name: 'Clockwork Bay', bridges: ['lift', 'swing', 'fold'], time: 90, trains: [11, 16], ships: [11, 15], barge: 0.3, low: 0.15 },
-    { name: 'Lantern Delta', bridges: ['swing', 'fold', 'lift'], time: 100, trains: [9, 14], ships: [10, 13], barge: 0.35, low: 0.15, night: true },
-    { name: 'Lantern Delta', bridges: ['fold', 'lift', 'fold'],  time: 100, trains: [8, 13], ships: [9, 12],  barge: 0.4, low: 0.15, night: true },
-    { name: 'Lantern Delta', bridges: ['lift', 'swing', 'fold'], time: 120, trains: [9, 14], ships: [9, 12],  barge: 0.4, low: 0.15, night: true }
+    { name: 'Millpond',      bridges: ['lift'],                  time: 60, trains: [9, 13],  ships: [11, 15], barge: 0,   express: 0, low: 0.25, hint: true },
+    { name: 'Millpond',      bridges: ['lift'],                  time: 70, trains: [6, 10],  ships: [8, 12],  barge: 0,   express: 0, low: 0.2,  hint: true },
+    { name: 'Millpond',      bridges: ['lift'],                  time: 80, trains: [4.5, 8], ships: [7, 10],  barge: 0.25, express: 0.15, low: 0.2 },
+    { name: 'Swan Reach',    bridges: ['swing'],                 time: 75, trains: [7, 11],  ships: [9, 13],  barge: 0.2, express: 0.1, low: 0.2,  hint: true },
+    { name: 'Swan Reach',    bridges: ['lift', 'swing'],         time: 80, trains: [9, 14],  ships: [10, 14], barge: 0.2, express: 0.15, low: 0.2 },
+    { name: 'Swan Reach',    bridges: ['swing', 'lift'],         time: 90, trains: [7, 11],  ships: [8, 12],  barge: 0.3, express: 0.2, low: 0.2 },
+    { name: 'Clockwork Bay', bridges: ['fold'],                  time: 75, trains: [5, 9],   ships: [8, 12],  barge: 0.2, express: 0.2, low: 0.2,  hint: true },
+    { name: 'Clockwork Bay', bridges: ['fold', 'lift'],          time: 90, trains: [8, 12],  ships: [9, 13],  barge: 0.3, express: 0.2, low: 0.2 },
+    { name: 'Clockwork Bay', bridges: ['lift', 'swing', 'fold'], time: 90, trains: [11, 16], ships: [11, 15], barge: 0.3, express: 0.25, low: 0.15 },
+    { name: 'Lantern Delta', bridges: ['swing', 'fold', 'lift'], time: 100, trains: [9, 14], ships: [10, 13], barge: 0.35, express: 0.25, low: 0.15, night: true },
+    { name: 'Lantern Delta', bridges: ['fold', 'lift', 'fold'],  time: 100, trains: [8, 13], ships: [9, 12],  barge: 0.4, express: 0.3, low: 0.15, night: true },
+    { name: 'Lantern Delta', bridges: ['lift', 'swing', 'fold'], time: 120, trains: [9, 14], ships: [9, 12],  barge: 0.4, express: 0.3, low: 0.15, night: true }
   ];
 
   var BADGES = [
@@ -56,6 +61,8 @@
     { id: 'three',   icon: '🛤️', name: 'Three at once', text: 'Win a shift with 3 bridges' },
     { id: 'stars',   icon: '⭐', name: 'Bridge master',   text: '3 stars on 6 shifts' },
     { id: 'all',     icon: '🏅', name: 'Whole river',     text: 'Win all 12 shifts' },
+    { id: 'express', icon: '🚄', name: 'On the dot',      text: '5 golden express trains through without stopping' },
+    { id: 'rush',    icon: '⏰', name: 'Rush hour hero',  text: 'Get through Rush hour with no grumbles' },
     { id: 'daily',   icon: '📅', name: 'Today\'s shift',  text: 'Finish a daily shift' },
     { id: 'streak3', icon: '🔥', name: 'Three days',      text: '3-day daily streak' },
     { id: 'streak7', icon: '🏆', name: 'Week keeper',     text: '7-day daily streak' }
@@ -85,7 +92,7 @@
     for (var i = 0; i < n; i++) b.push(kinds[Math.floor(r() * 3)]);
     var slow = n === 3 ? 3 : 0;
     return { name: 'Today\'s shift', bridges: b, time: 90, daily: true,
-      trains: [8 + slow, 12 + slow], ships: [9 + slow / 2, 13], barge: 0.3, low: 0.2, night: r() < 0.3 };
+      trains: [8 + slow, 12 + slow], ships: [9 + slow / 2, 13], barge: 0.3, express: 0.25, low: 0.2, night: r() < 0.3 };
   }
 
   // ---------- a new shift ----------
@@ -97,14 +104,14 @@
         return { type: type, y: ys[i], pos: 0, mode: 'locked', lockT: 0, pending: false, wobble: 0 };
       }),
       trains: [], ships: [], spawns: [], nextId: 1,
-      score: 0, combo: 0, bestCombo: 0, hearts: 3, perfect: 0, locks: 0,
+      score: 0, combo: 0, bestCombo: 0, hearts: 3, perfect: 0, locks: 0, expressSmooth: 0, rushGrumps: 0,
       crossed: { train: 0, ship: 0, smooth: 0 }, log: [], events: [], par: 0
     };
-    var cut = cfg.time - 10, i, t;
+    var cut = cfg.time - 10, i, t, rx = rng(((seed || 1) * 31 + 7) >>> 0);
     for (i = 0; i < st.bridges.length; i++) {
       t = 2 + r() * 4 + i * 1.7;
       while (t < cut) {
-        st.spawns.push({ at: t, kind: 'train', b: i, dir: r() < 0.5 ? 1 : -1 });
+        st.spawns.push({ at: t, kind: 'train', b: i, dir: r() < 0.5 ? 1 : -1, express: t > 8 && rx() < (cfg.express || 0) });
         t += cfg.trains[0] + r() * (cfg.trains[1] - cfg.trains[0]);
       }
     }
@@ -125,13 +132,15 @@
     var p = 0;
     st.spawns.forEach(function (s) {
       if (s.kind === 'train') {
-        if (s.at + (RIVER_R + TRAIN.len - TRAIN_SPAWN) / TRAIN.speed < st.time) p += TRAIN.smooth;
+        var TK = s.express ? EXPRESS : TRAIN, done = s.at + (RIVER_R + TK.len - TRAIN_SPAWN) / TK.speed;
+        if (done < st.time) p += TK.smooth * (done >= st.time - RUSH ? 2 : 1);
         return;
       }
       var k = SHIPS[s.kind];
       if (!k.tall) return;
       st.bridges.forEach(function (b) {
-        if (s.at + (b.y + 20 + k.len - SHIP_SPAWN) / k.speed < st.time) p += k.smooth;
+        var at = s.at + (b.y + 20 + k.len - SHIP_SPAWN) / k.speed;
+        if (at < st.time) p += k.smooth * (at >= st.time - RUSH ? 2 : 1);
       });
     });
     return p;
@@ -144,7 +153,7 @@
   function trainCommitted(st, i) {
     for (var k = 0; k < st.trains.length; k++) {
       var tr = st.trains[k];
-      if (tr.b === i && tr.s + brake(tr.v, TRAIN.acc) > STOP + 0.5 && tr.s - TRAIN.len < RIVER_R + 4) return true;
+      if (tr.b === i && tr.s + brake(tr.v, trainK(tr).acc) > STOP + 0.5 && tr.s - TRAIN.len < RIVER_R + 4) return true;
     }
     return false;
   }
@@ -189,7 +198,9 @@
     }
   }
 
-  function crossing(st, kind, smooth, base, waitedPts, x, y) {
+  function rushHour(st) { return st.t >= st.time - RUSH; }
+
+  function crossing(st, kind, smooth, base, waitedPts, x, y, express) {
     var pts;
     if (smooth) {
       st.combo++;
@@ -197,14 +208,18 @@
       pts = Math.round(base * (1 + 0.05 * Math.min(st.combo - 1, 20)));
       st.crossed.smooth++;
     } else { st.combo = 0; pts = waitedPts; }
+    var rush = rushHour(st);
+    if (rush) pts *= 2;
     st.crossed[kind]++;
+    if (express && smooth) st.expressSmooth = (st.expressSmooth || 0) + 1;
     st.score += pts;
     st.log.push((kind === 'train' ? 'T' : 'S') + (smooth ? '+' : '-'));
-    emit(st, { type: 'cross', kind: kind, smooth: smooth, pts: pts, x: x, y: y, combo: st.combo });
+    emit(st, { type: 'cross', kind: kind, smooth: smooth, pts: pts, x: x, y: y, combo: st.combo, rush: rush, express: !!express });
   }
 
   function grump(st, who, x, y) {
     st.hearts--;
+    if (rushHour(st)) st.rushGrumps = (st.rushGrumps || 0) + 1;
     st.combo = 0;
     emit(st, { type: 'grump', who: who, x: x, y: y });
     if (st.hearts <= 0) { st.over = true; st.won = false; emit(st, { type: 'over', won: false }); }
@@ -214,8 +229,10 @@
   function step(st, dt) {
     if (st.over) return;
     dt = dt || DT;
+    var wasRush = rushHour(st);
     st.t += dt;
     var i, k;
+    if (!wasRush && rushHour(st)) emit(st, { type: 'rush' });
 
     // spawn (wait if the previous vehicle is still in the way at the start)
     while (st.spawns.length && st.spawns[0].at <= st.t) {
@@ -223,7 +240,7 @@
       if (sp.kind === 'train') {
         st.trains.forEach(function (o) { if (o.b === sp.b && o.dir === sp.dir && o.s - TRAIN.len < TRAIN_SPAWN + 20) blocked = true; });
         if (blocked) { sp.at = st.t + 0.5; st.spawns.sort(function (a, b) { return a.at - b.at; }); break; }
-        st.trains.push({ id: st.nextId++, b: sp.b, dir: sp.dir, s: TRAIN_SPAWN, v: TRAIN.speed, waited: false, waitT: 0, grumped: false, warned: false });
+        st.trains.push({ id: st.nextId++, b: sp.b, dir: sp.dir, s: TRAIN_SPAWN, v: sp.express ? EXPRESS.speed : TRAIN.speed, express: !!sp.express, waited: false, waitT: 0, grumped: false, warned: false });
       } else {
         var K0 = SHIPS[sp.kind];
         st.ships.forEach(function (o) { if (SHIPS[o.kind].tall === K0.tall && o.s - SHIPS[o.kind].len < SHIP_SPAWN + 14) blocked = true; });
@@ -250,28 +267,28 @@
     st.trains.sort(function (a, b) { return b.s - a.s; });
     var lead = {};
     for (k = 0; k < st.trains.length; k++) {
-      var tr = st.trains[k], key = tr.b + ':' + tr.dir, bb = st.bridges[tr.b];
+      var tr = st.trains[k], key = tr.b + ':' + tr.dir, bb = st.bridges[tr.b], TK = trainK(tr);
       var limit = Infinity;
       var clear = bb.mode === 'locked';
-      var committed = tr.s + brake(tr.v, TRAIN.acc) > STOP + 2.5;
+      var committed = tr.s + brake(tr.v, TK.acc) > STOP + 2.5;
       if (!clear && !committed && tr.s <= STOP + 0.5) limit = STOP - tr.s;
       if (lead[key] !== undefined) limit = Math.min(limit, lead[key] - 14 - tr.s);
-      var vmax = limit === Infinity ? TRAIN.speed : Math.sqrt(2 * TRAIN.acc * Math.max(0, limit));
-      tr.v = Math.min(TRAIN.speed, tr.v + TRAIN.acc * dt, vmax);
+      var vmax = limit === Infinity ? TK.speed : Math.sqrt(2 * TK.acc * Math.max(0, limit));
+      tr.v = Math.min(TK.speed, tr.v + TK.acc * dt, vmax);
       var move = tr.v * dt;
       if (limit !== Infinity) move = Math.min(move, Math.max(0, limit));
       tr.s += move;
-      if (tr.v < TRAIN.speed * 0.35) tr.waited = true;
-      if (tr.v < TRAIN.speed * 0.12) {
+      if (tr.v < TK.speed * 0.35) tr.waited = true;
+      if (tr.v < TK.speed * 0.12) {
         tr.waitT += dt;
-        if (tr.waitT > TRAIN.patience && !tr.grumped) { tr.grumped = true; grump(st, 'train', tr.dir > 0 ? STOP : W - STOP, bb.y); }
+        if (tr.waitT > TK.patience && !tr.grumped) { tr.grumped = true; grump(st, 'train', tr.dir > 0 ? STOP : W - STOP, bb.y); }
       }
-      if (!tr.warned && tr.s > -80) { tr.warned = true; emit(st, { type: 'bell', b: tr.b }); }
-      if (!tr.done && tr.s - TRAIN.len > RIVER_R) {
+      if (!tr.warned && tr.s > -80) { tr.warned = true; emit(st, { type: 'bell', b: tr.b, express: tr.express }); }
+      if (!tr.done && tr.s - TK.len > RIVER_R) {
         tr.done = true;
-        crossing(st, 'train', !tr.waited, TRAIN.smooth, TRAIN.waited, tr.dir > 0 ? RIVER_R : RIVER_L, bb.y);
+        crossing(st, 'train', !tr.waited, TK.smooth, TK.waited, tr.dir > 0 ? RIVER_R : RIVER_L, bb.y, tr.express);
       }
-      lead[key] = tr.s - TRAIN.len;
+      lead[key] = tr.s - TK.len;
     }
     st.trains = st.trains.filter(function (t2) { return t2.s - TRAIN.len < W + 10; });
 
@@ -332,7 +349,7 @@
       st.trains.forEach(function (tr) {
         if (tr.b !== i || tr.s - TRAIN.len > RIVER_R) return;
         var d = STOP - tr.s;
-        trainEta = Math.min(trainEta, d <= 0 ? 0 : d / TRAIN.speed);
+        trainEta = Math.min(trainEta, d <= 0 ? 0 : d / trainK(tr).speed);
       });
       st.ships.forEach(function (sh) {
         var K = SHIPS[sh.kind];
@@ -380,6 +397,8 @@
     give('three', st.won && st.bridges.length === 3);
     give('stars', three >= 6);
     give('all', wins >= LEVELS.length);
+    give('express', (save.expressSmooth || 0) >= 5);
+    give('rush', st.won && st.rushGrumps === 0);
     give('daily', st.cfg.daily && st.won);
     give('streak3', (dailyStreak || 0) >= 3);
     give('streak7', (dailyStreak || 0) >= 7);
@@ -388,7 +407,7 @@
 
   var api = {
     W: W, H: H, RIVER_L: RIVER_L, RIVER_R: RIVER_R, MID: MID, DT: DT, STOP: STOP, LOCK_WIN: LOCK_WIN,
-    TYPES: TYPES, TRAIN: TRAIN, SHIPS: SHIPS, LEVELS: LEVELS, BADGES: BADGES,
+    TYPES: TYPES, TRAIN: TRAIN, EXPRESS: EXPRESS, RUSH: RUSH, trainK: trainK, rushHour: rushHour, SHIPS: SHIPS, LEVELS: LEVELS, BADGES: BADGES,
     rng: rng, hash: hash, bridgeYs: bridgeYs, dailyLevel: dailyLevel, newShift: newShift, step: step, tap: tap,
     stars: stars, suggest: suggest, shareText: shareText, newBadges: newBadges,
     trainCommitted: trainCommitted, shipCommitted: shipCommitted, shipStop: shipStop
