@@ -120,6 +120,34 @@ h3 { margin: 12px 0 8px; display: flex; gap: 20px; align-items: baseline; }
 #over { justify-content: center; text-align: center; }
 #overText { font-size: 18px; line-height: 1.6; margin-bottom: 24px; }
 
+/* ---------- Candy Path ---------- */
+.startRow, #pathEnd .row { margin-top: 0; width: auto; justify-content: center; gap: 14px; }
+button.alt { background: linear-gradient(#fff, #d9f3ff); border-color: #7fd3ff; box-shadow: 0 3px 0 #3d7fa3; }
+.btnTag { font-size: 15px; color: #c9558f; }
+#map { padding: 14px 0 0; }
+.mapTop { display: flex; align-items: center; gap: 16px; width: 100%; padding: 0 24px; }
+.mapTop h2 { margin: 0; flex: 1; }
+.mapStars { font-size: 20px; color: #ffd84d; font-weight: bold; }
+#mapScroll { flex: 1; width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+#mapPath { position: relative; height: 100%; }
+.world { position: absolute; top: 0; bottom: 0; border-left: 3px dashed rgba(255,255,255,.25); }
+.world b { position: absolute; top: 8px; left: 14px; font-size: 20px; white-space: nowrap; }
+.node { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; padding: 0; border-radius: 50%;
+  font-size: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.node.boss { width: 68px; height: 68px; margin: -34px 0 0 -34px; border-color: #ff5a5a; }
+.node.locked { background: #5a4a6a; border-color: #776688; color: #bba; box-shadow: 0 3px 0 #2a1d36; cursor: default; }
+.node.current { animation: bob 1s ease-in-out infinite; outline: 4px solid #ffd84d; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+.node .st { position: absolute; bottom: -20px; font-size: 13px; white-space: nowrap; letter-spacing: -2px; }
+.node .sh { position: absolute; top: -20px; font-size: 12px; color: #9fe8ff; white-space: nowrap; }
+#pathEnd { justify-content: center; text-align: center; }
+.peStars { font-size: 70px; letter-spacing: 6px; min-height: 90px; }
+.peStars span { display: inline-block; animation: starIn .5s cubic-bezier(.3,1.8,.5,1) both; }
+.peStars .dim { filter: grayscale(1) brightness(.5); }
+@keyframes starIn { from { transform: scale(0) rotate(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+#peText { font-size: 18px; line-height: 1.6; }
+
+
 /* ---------- phone (html.phone is set by js/phone.js) ----------
    On a phone held sideways the stage is wider than the play area, so the HUD sits out at the
    edges and text and buttons are bigger. The desktop layout is unchanged. */
@@ -144,3 +172,5 @@ h3 { margin: 12px 0 8px; display: flex; gap: 20px; align-items: baseline; }
 .phone #owned { font-size: 16px; }
 .phone #nextInfo { font-size: 17px; }
 .phone #overText { font-size: 22px; }
+.phone .node { zoom: 1.15; }
+.phone #peText { font-size: 22px; }

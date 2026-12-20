@@ -343,7 +343,9 @@
   }
 
   function afterThrow() {
-    if (S.phase === 'roundWon') {
+    if (S.path && (S.phase === 'roundWon' || S.phase === 'gameOver')) {
+      pathEnd();
+    } else if (S.phase === 'roundWon') {
       if (S.total > best) saveBest(S.total);
       openShop();
     } else if (S.phase === 'gameOver') {
@@ -535,11 +537,19 @@
 
   function syncHud() {
     if (!S) return;
-    $('hRound').textContent = S.round <= CC.T.lastRound ? S.round + '/' + CC.T.lastRound : S.round;
+    $('hRound').textContent = S.path ? 'Lv ' + S.path.n : S.round <= CC.T.lastRound ? S.round + '/' + CC.T.lastRound : S.round;
+    $('hRound').previousElementSibling.textContent = S.path ? CCPath.WORLDS[S.path.world].icon : 'Round';
+    $('hCoins').parentNode.classList.toggle('hidden', !!S.path);
     $('hThrows').textContent = S.throwsLeft;
     $('hCoins').textContent = S.coins;
     $('quotaFill').style.width = Math.min(100, S.roundScore / S.quota * 100) + '%';
     $('quotaText').textContent = fmt(S.roundScore) + ' / ' + fmt(S.quota);
+    if (S.path) {
+      // the bar runs to three stars; the text shows the next star to reach
+      var q = S.path.stars, got = CCPath.starsFor(S.path.n, S.roundScore);
+      $('quotaFill').style.width = Math.min(100, S.roundScore / q[2] * 100) + '%';
+      $('quotaText').textContent = fmt(S.roundScore) + (got < 3 ? ' / ' + fmt(q[got]) + ' ' : ' ') + '⭐'.repeat(got) + '☆'.repeat(3 - got);
+    }
     var boss = $('boss');
     if (S.boss) { boss.classList.remove('hidden'); boss.textContent = CC.BOSSES[S.boss].name + ': ' + CC.BOSSES[S.boss].desc; }
     else boss.classList.add('hidden');
@@ -586,7 +596,7 @@
   // ------------------------------------------------------------ screens
 
   function show(id) {
-    ['title', 'shop', 'over'].forEach(function (s) { $(s).classList.toggle('hidden', s !== id); });
+    ['title', 'shop', 'over', 'map', 'pathEnd'].forEach(function (s) { $(s).classList.toggle('hidden', s !== id); });
     $('hud').classList.toggle('hidden', !(mode === 'aim' || mode === 'anim'));
   }
 
@@ -688,6 +698,101 @@
     if (dailyKey) DailyRun.finish('cottoncandy', dailyKey, S.total, $('overText'));
     show('over');
   }
+
+  // ------------------------------------------------------------ Candy Path (map of 60 levels)
+
+  var prog = { stars: {}, best: {} };
+  try { var sp = JSON.parse(localStorage.getItem('cc.path') || 'null'); if (sp && sp.stars) prog = sp; } catch (e) { /* ignore */ }
+  function saveProg() { try { localStorage.setItem('cc.path', JSON.stringify(prog)); } catch (e) { /* ignore */ } }
+  var pathLevel = 1;
+
+  function pathTag() {
+    var t = CCPath.totalStars(prog);
+    $('pathTag').textContent = t ? '⭐' + t + '/' + CCPath.COUNT * 3 : '';
+  }
+
+  var STEP = 92, PAD = 70;
+  function nodeY(n, h) { return h * (0.52 + 0.27 * Math.sin(n * 0.9)); }
+  function openMap() {
+    mode = 'map';
+    show('map');
+    var box = $('mapPath'), h = $('mapScroll').clientHeight || 520;
+    box.innerHTML = '';
+    box.style.width = (PAD * 2 + STEP * (CCPath.COUNT - 1)) + 'px';
+    CCPath.WORLDS.forEach(function (w, i) {
+      var d = document.createElement('div');
+      d.className = 'world';
+      d.style.left = (i ? PAD + STEP * (i * 10 - 0.5) : 0) + 'px';
+      d.style.width = (STEP * 10) + 'px';
+      d.style.background = 'linear-gradient(180deg, ' + w.color + '33, transparent 70%)';
+      d.innerHTML = '<b>' + w.icon + ' ' + w.name + '</b>';
+      box.appendChild(d);
+    });
+    // the candy-stripe road between the nodes
+    var svg = '<svg width="' + box.style.width.replace('px', '') + '" height="' + h + '" style="position:absolute;left:0;top:0">';
+    var pts = [];
+    for (var n = 1; n <= CCPath.COUNT; n++) pts.push((PAD + STEP * (n - 1)) + ',' + nodeY(n, h).toFixed(1));
+    svg += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>';
+    svg += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#ff8cc6" stroke-width="16" stroke-dasharray="14 14" stroke-linejoin="round"/></svg>';
+    box.insertAdjacentHTML('beforeend', svg);
+    var cur = CCPath.nextLevel(prog);
+    CCPath.LEVELS.forEach(function (L) {
+      var b = document.createElement('button'), open = CCPath.unlocked(prog, L.n), st = prog.stars[L.n] || 0;
+      b.className = 'node' + (L.boss ? ' boss' : '') + (open ? '' : ' locked') + (L.n === cur ? ' current' : '');
+      b.style.left = (PAD + STEP * (L.n - 1)) + 'px';
+      b.style.top = nodeY(L.n, h) + 'px';
+      b.innerHTML = (open ? (L.boss ? '👹' : '') + L.n : '🔒') +
+        (open && st ? '<span class="st">' + '⭐'.repeat(st) + '</span>' : '') +
+        (L.shape && L.n > 1 && open ? '<span class="sh">new: ' + CC.SHAPES[L.shape].label + '</span>' : '');
+      b.title = 'Level ' + L.n + (L.boss ? ' · ' + CC.BOSSES[L.boss].name : '');
+      if (open) b.addEventListener('click', function () { SFX.click(); startPath(L.n); });
+      box.appendChild(b);
+    });
+    $('mapStars').textContent = '⭐ ' + CCPath.totalStars(prog) + ' / ' + CCPath.COUNT * 3;
+    var sc = $('mapScroll');
+    sc.scrollLeft = Math.max(0, PAD + STEP * (cur - 1) - sc.clientWidth / 2);
+  }
+
+  function startPath(n) {
+    SFX.unlock();
+    dailyKey = null;
+    pathLevel = n;
+    S = CCPath.start(n);
+    mode = 'aim';
+    spawnT = 0; ev = null; particles = []; floaters = [];
+    show(null);
+    syncHud();
+    var L = S.path, msg = 'Level ' + n;
+    if (L.boss) msg += ': ' + CC.BOSSES[L.boss].name + '!';
+    else if (L.shape && n > 1) msg += ': new hole, ' + CC.SHAPES[L.shape].label + '!';
+    else if (n === 1) msg += ': pluck the red-ringed bits!';
+    floater(msg, CX, 120, '#fff', 22);
+    if (L.gifts.length) floater('Free power' + (L.gifts.length > 1 ? 's' : '') + ': ' + L.gifts.map(function (g) { return CC.POWERS[g].name; }).join(' + '), CX, 156, '#ffd84d', 18);
+  }
+
+  function pathEnd() {
+    mode = 'pathEnd';
+    var n = S.path.n, res = CCPath.record(prog, n, S.roundScore), q = S.path.stars;
+    saveProg(); pathTag();
+    if (!res.stars) SFX.lose();
+    $('peTitle').textContent = res.stars ? 'Level ' + n + ' cleared!' : 'So close! Level ' + n;
+    var st = '';
+    for (var i = 0; i < 3; i++) st += '<span class="' + (i < res.stars ? '' : 'dim') + '" style="animation-delay:' + (0.2 + i * 0.3) + 's">⭐</span>';
+    $('peStars').innerHTML = st;
+    for (var k = 0; k < res.stars; k++) setTimeout(SFX.coin, 250 + k * 300);
+    $('peText').innerHTML = 'Score <b>' + fmt(S.roundScore) + '</b>' + (res.best > S.roundScore ? ' · best ' + fmt(res.best) : '') +
+      '<br><span class="small">⭐ ' + fmt(q[0]) + ' · ⭐⭐ ' + fmt(q[1]) + ' · ⭐⭐⭐ ' + fmt(q[2]) + '</span>' +
+      (res.stars < 3 ? '<br><span class="small">Same candy and holes every try: learn it and beat it.</span>' : '');
+    $('peNext').classList.toggle('hidden', !(res.stars || prog.stars[n]) || n >= CCPath.COUNT);
+    show('pathEnd');
+  }
+
+  $('pathBtn').addEventListener('click', function () { SFX.unlock(); openMap(); });
+  $('mapBack').addEventListener('click', function () { mode = 'title'; pathTag(); show('title'); });
+  $('peMap').addEventListener('click', openMap);
+  $('peRetry').addEventListener('click', function () { startPath(pathLevel); });
+  $('peNext').addEventListener('click', function () { startPath(pathLevel + 1); });
+  pathTag();
 
   $('startBtn').addEventListener('click', function () { startRun(); });
   $('againBtn').addEventListener('click', function () { if (dailyKey) startRun(DailyRun.seed('cottoncandy', dailyKey), dailyKey); else startRun(); });

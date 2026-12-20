@@ -694,7 +694,11 @@
     state.bestThrow = Math.max(state.bestThrow, ev.score);
     state.throwsLeft--;
     state.history.push({ round: state.round, shape: state.hole.shape, score: ev.score, fits: ev.fits });
-    if (state.roundScore >= state.quota) state.phase = 'roundWon';
+    if (state.path) {
+      // Candy Path levels always play every throw: more points, more stars
+      if (state.throwsLeft > 0) newThrow(state);
+      else state.phase = state.roundScore >= state.quota ? 'roundWon' : 'gameOver';
+    } else if (state.roundScore >= state.quota) state.phase = 'roundWon';
     else if (state.throwsLeft <= 0) state.phase = 'gameOver';
     else newThrow(state);
     return res;
@@ -778,7 +782,7 @@
   }
 
   var CC = {
-    T: T, SHAPES: SHAPES, NIGHT_FAIR: NIGHT_FAIR, isBossRound: isBossRound, bossPreview: bossPreview, windAt: windAt, PERKS: PERKS, POWERS: POWERS, BOSSES: BOSSES, MAX_PERKS: MAX_PERKS, MAX_POWERS: MAX_POWERS,
+    T: T, SHAPES: SHAPES, SHAPE_UNLOCK: SHAPE_UNLOCK, NIGHT_FAIR: NIGHT_FAIR, isBossRound: isBossRound, bossPreview: bossPreview, windAt: windAt, PERKS: PERKS, POWERS: POWERS, BOSSES: BOSSES, MAX_PERKS: MAX_PERKS, MAX_POWERS: MAX_POWERS,
     rng: rng, polyArea: polyArea, pointInPoly: pointInPoly, signedDist: signedDist,
     makeCandy: makeCandy, makeHole: makeHole, buildHole: buildHole, holeWorld: holeWorld, holeScale: holeScale,
     puffWorld: puffWorld, worldToCandy: worldToCandy, evaluate: evaluate, quota: quota, holeShare: holeShare,

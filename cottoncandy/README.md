@@ -7,6 +7,20 @@ Open `index.html` in a browser (it works from `file://` too). No build step, no 
 no external assets: the art is drawn on a canvas and the sounds are synthesized,
 so the folder can be wrapped as-is with Electron or NW.js for Steam later.
 
+## Candy Path (20 Dec)
+
+Kalle asked for more levels the Candy Crush way, so the title now opens a **Candy Path**: a map of
+60 fixed levels in six worlds (Sugar Meadow, Carousel Corner, Ferris Heights, Lantern Lane, Storm
+Pier, Grand Finale). Each level has its own seed (a retry gets the same candy and holes), three
+throws that are all played, and 1-3 stars for score. A star opens the next level. Every 5th level
+is a boss, a level that brings a new hole shape opens with it, and from level 6 levels hand out
+free powers. Progress is saved in `localStorage` (`cc.path`). The old run with the candy stall
+is still there as **Fair run**.
+
+- `js/path.js`: levels, stars, progress (no DOM). Star quotas come from `BOT`, what a careful bot
+  scores on each level; after changing rules run `node cottoncandy/tools/path-calibrate.js` and paste.
+- `tests/path.test.js`: the careful bot must get 3 stars on all 60 levels.
+
 ## How it plays
 
 - **Click** fluff to pluck it (hold and drag to pluck along a line).
