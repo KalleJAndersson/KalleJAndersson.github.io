@@ -16,7 +16,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 .stat .k { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; opacity: .65; font-weight: normal; }
 .stat.goal { flex: 1; }
 #goalBar { position: relative; width: 100%; height: 18px; border-radius: 9px; background: #f5dbe4; overflow: hidden; }
-#goalFill { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #ff9ab8, #ffc861); transition: width .3s; }
+#goalFill { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #ff4f8b, #ffb000, #3ccf6e, #2f9bff); transition: width .3s; }
 #goalText { position: relative; display: block; text-align: center; font-size: 12px; line-height: 18px; }
 .stat.coin span:last-child { color: #c07a00; }
 .icon { width: 36px; height: 36px; border-radius: 50%; background: #fff; font-size: 18px; }
@@ -34,7 +34,13 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 .tub:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(90,59,74,.18); }
 .tub .blob { width: 34px; height: 24px; border-radius: 50% 50% 40% 40%; flex: none; box-shadow: inset 0 -5px 0 rgba(0,0,0,.12); }
 .tub .key { position: absolute; top: 3px; right: 7px; font-size: 10px; opacity: .4; }
-.tub.next { outline: 3px solid #ff7aa2; }
+.tub { background: var(--fl, #fff); color: #3b2430; box-shadow: 0 4px 0 var(--fd, rgba(90,59,74,.18)); border: 3px solid #fff; font-size: 15px; }
+.tub:active { box-shadow: 0 1px 0 var(--fd, rgba(90,59,74,.18)); }
+.tub .blob { background: #fff !important; opacity: .55; }
+.tub.next { outline: 4px solid #ff3d7f; animation: nudge 1s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(-3px) scale(1.03); } }
+#starsRow .pop { display: inline-block; animation: starpop .5s cubic-bezier(.3,1.8,.5,1) both; }
+@keyframes starpop { from { transform: scale(0) rotate(-60deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .tub[disabled] { opacity: .5; }
 .row { display: flex; gap: 8px; margin-top: 8px; }
 .row button { flex: 1; height: 42px; border-radius: 12px; background: #fff; font-weight: bold; box-shadow: 0 2px 0 rgba(90,59,74,.15); }
@@ -70,3 +76,4 @@ button.small { margin: 10px auto 0; background: none; text-decoration: underline
 .up .lv { font-size: 12px; color: #e0587f; }
 .up button { min-width: 74px; height: 40px; border-radius: 12px; background: #ffc861; font-weight: bold; }
 .up button[disabled] { background: #eee; opacity: .7; }
+.tub.darktub { color: #fff; }

@@ -32,12 +32,12 @@
   // ---------------------------------------------------------------- data
 
   var FLAVORS = [
-    { id: 'vanilla',    name: 'Vanilla',    color: '#fbf0cf', dark: '#e3cf98', day: 1 },
-    { id: 'strawberry', name: 'Strawberry', color: '#f7a8bd', dark: '#de7895', day: 1 },
-    { id: 'chocolate',  name: 'Chocolate',  color: '#8a5a3c', dark: '#653d26', day: 1 },
-    { id: 'mint',       name: 'Mint',       color: '#a9e6cf', dark: '#72c4a6', day: 2 },
-    { id: 'blueberry',  name: 'Blueberry',  color: '#a9b8f2', dark: '#7c8bd6', day: 4 },
-    { id: 'mango',      name: 'Mango',      color: '#ffc861', dark: '#eaa22f', day: 6 }
+    { id: 'vanilla',    name: 'Vanilla',    color: '#fff1a8', dark: '#e8c84a', day: 1 },
+    { id: 'strawberry', name: 'Strawberry', color: '#ff6fa8', dark: '#e03d7d', day: 1 },
+    { id: 'chocolate',  name: 'Chocolate',  color: '#9a5530', dark: '#6a3418', day: 1 },
+    { id: 'mint',       name: 'Mint',       color: '#45e3b0', dark: '#1fb184', day: 2 },
+    { id: 'blueberry',  name: 'Blueberry',  color: '#6f8bff', dark: '#3f5ae0', day: 4 },
+    { id: 'mango',      name: 'Mango',      color: '#ffab1f', dark: '#f07c00', day: 6 }
   ];
   var FLAVOR = {};
   FLAVORS.forEach(function (f) { FLAVOR[f.id] = f; });

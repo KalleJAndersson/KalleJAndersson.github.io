@@ -9,6 +9,13 @@ Open `index.html` in a browser (it works from `file://` too). No build step,
 no CDN, no external assets: everything is drawn on a canvas and the sounds
 are synthesized.
 
+## Made for kids (20 Dec)
+
+Bright rainbow colors, flavor-colored tubs, scoops with little faces (worried when they
+melt), confetti and sprinkles, and more sounds: every tub plays its own xylophone note,
+scoops land with a boing that climbs as the cone grows, a slide-whistle splat, a cheer
+for a delighted guest and a drumroll before the day's stars pop in.
+
 ## How it plays
 
 - The ticket shows the cone bottom scoop first (the list reads top to bottom, like the cone).
