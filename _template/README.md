@@ -29,6 +29,12 @@ Then:
    (with `releaseDate`, `mobile`, categories). That is the only planner file
    to edit; a workflow copies it to the public planner.
 
+The home screen icon and link preview need nothing from you: after the game is
+merged, the planner-thumbnails workflow takes its screenshot and then
+`planner/tools/icons.js` draws a VB Arcade icon and link card from it and puts
+the tags between the `VB icons` comments in `index.html`. Until then the page
+shows the VB Arcade logo.
+
 ## What is wired
 
 | Part | File | Off for a prototype? |
@@ -39,6 +45,7 @@ Then:
 | Picture guided start (spotlight + hand) | `../shared/guide.js` + `js/guide.js` | delete both script lines |
 | 🏆 Leaderboard: 🌍 world board + 👥 friends links | `../shared/leaderboard.js` | delete script line |
 | Play counts ("played" / "finished" for the planner's Trends) | `../shared/mailbox.js` | keep |
+| Home screen icon + link preview (VB Arcade look) | `VB icons` tags in `index.html` | keep |
 | Badges | `BADGES` in `js/rules.js` | leave the list empty |
 
 `game.js` checks for each shared part before using it, so deleting a
