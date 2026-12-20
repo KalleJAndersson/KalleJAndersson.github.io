@@ -79,7 +79,6 @@ summary { font-weight: bold; font-size: 14px; cursor: pointer; }
 .photo.pop { animation: shine 1s ease-out; }
 @keyframes shine { 0% { filter: blur(14px) brightness(1.5) saturate(.3); transform: scale(.92); } 60% { filter: blur(0) brightness(1.1); } 100% { filter: none; transform: none; } }
 .answer { font-size: 22px; font-weight: bold; margin: 6px 0; }
-.story { font-size: 16px; font-style: italic; background: rgba(255,255,255,.7); border-radius: 12px; padding: 6px 10px; margin: 6px 0; }
 .plist { text-align: left; margin-top: 8px; }
 .prow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.85); margin-bottom: 4px; }
 .prow.off { opacity: .45; }
@@ -116,3 +115,13 @@ summary { font-weight: bold; font-size: 14px; cursor: pointer; }
   padding: 6px 12px; font-size: 15px; font-weight: bold; white-space: nowrap; pointer-events: none;
 }
 @keyframes pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+
+/* language switch, prepare-ahead button, tap-answer switch (20 Dec) */
+.pp { position: relative; }
+.lang { display: block; margin: 0 0 4px auto; font-size: 13px; padding: 4px 10px; z-index: 2; }
+.prepbtn { display: block; margin: 4px auto 0; font-size: 14px; }
+.tapbox { margin: 10px 0 4px; background: rgba(255,255,255,.7); border-radius: 14px; padding: 8px; }
+.tapswitch { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 16px; }
+.tapswitch b { background: #c9d6de; color: #2b3a4a; border-radius: 999px; padding: 2px 12px; min-width: 52px; }
+.tapswitch.on b { background: #2e9e57; color: #fff; }
+#tapFields .small { margin: 6px 0 2px; }

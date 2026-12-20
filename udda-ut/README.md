@@ -1,10 +1,12 @@
-# Udda Ut
+# Odd Duck Out (förr Udda Ut)
+
+Mappen heter fortfarande `udda-ut` så att länkar, topplistor och planner-id fungerar.
 
 Ett sällskapsspel för alla åldrar: fyra saker visas, alla väljer vilken som ska bort.
 
 ## 📺 Party (storskärm + mobiler, som Kahoot)
 En dator eller tv startar partyt och visar rumskod + QR-kod. Alla går med på sin mobil
-(2–12 spelare), väljer namn och ett djur, och röstar med fyra stora färgknappar (▲◆●■).
+(2–12 spelare), väljer namn och ett djur, och röstar på fyra kort (★♥✿◆, olika färger).
 
 Spellägen:
 - **🐑 Flocken**: rösta som flest. 600 p + upp till 400 för fart.
@@ -13,7 +15,11 @@ Spellägen:
 - **🦄 Enstöring**: 1000 p om ingen annan valde samma. Var ingen ensam får minsta gruppen 500.
 - **🤝 Enas!**: varje mobil får en sak att försvara i 40 s, sedan röstar alla. Bara om ALLA väljer
   samma blir det 400 p var, +300 om din sak klarade sig. Ett nytt försök per omgång.
-- **🎲 Mix**: lägena byter varje omgång.
+- **🔍 Ledtråden**: ledtråden (sakens `why`) visas, hitta saken. 600 p + fartbonus.
+- **🥚 Guldägget**: ett gömt ägg under en av sakerna. 800 p, 1000 om du är ensam. Ren tur.
+- **🎲 Mix**: ett slumpat läge varje omgång (aldrig samma två gånger i rad).
+
+64 kortlekar; varje party drar slumpade lekar i slumpad ordning.
 
 Efter varje omgång visas staplar, vem som valde vad, en diskussionsfråga och en ⭐-bonus (+200)
 till bästa motiveringen. Slutet har pall, utmärkelser (🐑 Flockdjuret, 🦄 Enstöringen,

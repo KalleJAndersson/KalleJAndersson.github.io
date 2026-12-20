@@ -1,5 +1,5 @@
 /*
- * Udda Ut Party: regler för partyläget (en storskärm, alla röstar på mobilen).
+ * Odd Duck Out (förr Udda Ut) Party: regler för partyläget (en storskärm, alla röstar på mobilen).
  *
  * Ingen DOM här, så Node kan köra filen i testerna (tests/party.test.js).
  * Webbläsaren får en global `UP`.
@@ -9,7 +9,9 @@
  *  judge  👑 Domaren    – en spelare i taget bestämmer i hemlighet, resten gissar.
  *  agree  🤝 Enas!      – alla får varsin sak att försvara, sedan måste alla rösta lika.
  *  lone   🦄 Enstöring  – poäng om du är ENSAM om ditt val.
- *  mix    🎲 Mix        – lägena turas om.
+ *  clue   🔍 Ledtråden  – en ledtråd visas, hitta saken den handlar om.
+ *  egg    🥚 Guldägget  – ett gömt guldägg under en av sakerna. Tur!
+ *  mix    🎲 Mix        – ett slumpat läge varje omgång.
  */
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) module.exports = factory();
@@ -23,6 +25,7 @@
   var LONE_ALONE = 1000, LONE_SMALL = 500;
   var JUDGE_PER = 250, JUDGE_MAX = 1000;
   var AGREE_ALL = 400, AGREE_KEEP = 300;
+  var EGG = 800, EGG_ALONE = 1000;   // guldägget: hittar du det får du 800 (1000 om du är ensam)
   var BONUS = 200;                   // bästa motiveringen (värden delar ut)
 
   var MODES = {
@@ -30,15 +33,18 @@
     judge: { id: 'judge', icon: '👑', name: 'Domaren', short: 'Gissa domarens val', long: 'En i taget är domare och bestämmer i hemlighet. Alla andra gissar vad domaren väljer.' },
     agree: { id: 'agree', icon: '🤝', name: 'Enas!', short: 'Försvara din sak, enas sen', long: 'Alla får varsin sak att försvara. Prata, övertyga, och rösta sedan. Bara om ALLA väljer samma blir det poäng.' },
     lone: { id: 'lone', icon: '🦄', name: 'Enstöring', short: 'Var ensam om ditt val', long: 'Poäng om ingen annan väljer samma som du. Tänk annorlunda!' },
-    mix: { id: 'mix', icon: '🎲', name: 'Mix', short: 'Alla lägen om vartannat', long: 'Lägena byter varje omgång: Flocken, Domaren, Enstöring och Enas!' }
+    clue: { id: 'clue', icon: '🔍', name: 'Ledtråden', short: 'Vilken sak gäller ledtråden?', long: 'En ledtråd visas. Hitta saken den handlar om, så fort du kan!' },
+    egg: { id: 'egg', icon: '🥚', name: 'Guldägget', short: 'Hitta det gömda ägget', long: 'Ankan har gömt ett guldägg under en av sakerna. Gissa var! Ren tur.' },
+    mix: { id: 'mix', icon: '🎲', name: 'Mix', short: 'Slumpat läge varje gång', long: 'Varje omgång lottas ett nytt läge. Ingen vet vad som kommer!' }
   };
-  var MIX_ORDER = ['flock', 'judge', 'lone', 'agree'];
-  // Kahoot-liknande färger och former, så även små barn kan svara med färg.
+  // Lägen som Mix lottar mellan (aldrig samma två gånger i rad).
+  var MIX_ORDER = ['flock', 'judge', 'lone', 'agree', 'clue', 'egg'];
+  // Färg + form per ruta, så även små barn kan svara med färg eller form.
   var TILES = [
-    { color: '#e21b3c', shape: '▲' },
-    { color: '#1368ce', shape: '◆' },
-    { color: '#d89e00', shape: '●' },
-    { color: '#26890c', shape: '■' }
+    { color: '#ff6f61', shape: '★' },
+    { color: '#8a5cf6', shape: '♥' },
+    { color: '#f5a623', shape: '✿' },
+    { color: '#20b486', shape: '◆' }
   ];
   var AVATARS = ['🦊', '🐸', '🐼', '🐙', '🦄', '🐝', '🐯', '🐧', '🦉', '🐢', '🐳', '🦖'];
   var CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -72,8 +78,13 @@
   function cleanName(s) { return String(s || '').replace(/[^0-9A-Za-zÀ-ÖØ-öø-ÿ ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12); }
   function cleanAvatar(a, i) { return AVATARS.indexOf(a) >= 0 ? a : AVATARS[(i || 0) % AVATARS.length]; }
 
-  function modeFor(mode, round) {
-    if (mode === 'mix') return MIX_ORDER[round % MIX_ORDER.length];
+  // Läget för en omgång. Mix lottar (med rand) men aldrig samma som förra.
+  function modeFor(mode, round, rand, prev) {
+    if (mode === 'mix') {
+      if (!rand) return MIX_ORDER[round % MIX_ORDER.length];
+      var pool = MIX_ORDER.filter(function (m) { return m !== prev; });
+      return pool[Math.floor(rand() * pool.length)];
+    }
     return MODES[mode] && mode !== 'mix' ? mode : 'flock';
   }
 
@@ -88,13 +99,17 @@
     var pids = opts.pids.slice();
     var judges = shuffle(pids, rand), j = 0;
     var rounds = [];
+    var prev = null;
     for (var r = 0; r < n; r++) {
-      var mode = modeFor(opts.mode, r);
+      var mode = modeFor(opts.mode, r, rand, prev);
+      prev = mode;
       rounds.push({
         set: deck[r],
         order: shuffle([0, 1, 2, 3], rand),
         mode: mode,
-        judge: mode === 'judge' ? judges[(j++) % judges.length] : null
+        judge: mode === 'judge' ? judges[(j++) % judges.length] : null,
+        clue: mode === 'clue' ? Math.floor(rand() * 4) : null,   // platsen (i visad ordning) som ledtråden gäller
+        egg: mode === 'egg' ? Math.floor(rand() * 4) : null      // platsen där guldägget ligger
       });
     }
     return rounds;
@@ -168,6 +183,17 @@
     res.leaders = leaders(res.counts);
     res.out = res.leaders.length === 1 ? res.leaders[0] : null;
 
+    if (r.mode === 'clue' || r.mode === 'egg') {
+      var spot = r.mode === 'clue' ? r.clue : r.egg;
+      res.out = spot == null ? null : spot;
+      res.spot = res.out;
+      if (spot != null) voters[spot].forEach(function (pid) { match.push(pid); });
+      match.forEach(function (pid) {
+        points[pid] = r.mode === 'clue' ? speedPoints(times[pid], limit) : (match.length === 1 ? EGG_ALONE : EGG);
+      });
+      return finish(res);
+    }
+
     if (r.mode === 'flock') {
       res.leaders.forEach(function (slot) {
         voters[slot].forEach(function (pid) { match.push(pid); points[pid] = speedPoints(times[pid], limit); });
@@ -214,6 +240,15 @@
       return 'Domaren valde ' + it(res.judgePick) + '. Berätta varför, domare!' +
         (res.match.length ? '' : ' Ingen gissade rätt den här gången.');
     }
+    if (res.mode === 'clue') {
+      if (res.spot == null) return 'Vilken sak tror du ledtråden gällde?';
+      return 'Ledtråden gällde ' + it(res.spot) + '. Kan ni hitta en ledtråd för någon av de andra?';
+    }
+    if (res.mode === 'egg') {
+      if (res.spot == null) return 'Var tror ni ägget låg?';
+      return res.match.length ? 'Ägget låg under ' + it(res.spot) + '! Hur visste ' + res.match.map(nm).join(' och ') + '?'
+        : 'Ägget låg under ' + it(res.spot) + ' och ingen hittade det! Vilken sak ska bort, tycker ni?';
+    }
     if (res.mode === 'agree') {
       return res.team ? 'Ni blev överens: ' + it(res.out) + ' ska bort! Vem övertygade er?'
         : 'Ni blev inte överens. Vem höll fast vid sin sak längst?';
@@ -258,7 +293,9 @@
       awards: {
         flock: best('flock', 2),     // 🐑 Flockdjuret: oftast med majoriteten
         lone: best('alone', 1),      // 🦄 Enstöringen: oftast ensam
-        mind: best('read', 1),       // 🔮 Tankeläsaren: oftast rätt om domaren
+        mind: best('read', 1),
+        sleuth: best('clues', 1),    // 🔍 Detektiven: flest rätt på ledtrådar
+        egg: best('eggs', 1),        // 🥚 Äggjägaren: hittade flest guldägg       // 🔮 Tankeläsaren: oftast rätt om domaren
         talk: best('bonus', 1),      // 🗣️ Bästa snacket: flest bonusstjärnor
         fast: fastest                // ⚡ Snabbast i genomsnitt
       }
@@ -268,7 +305,7 @@
   return {
     MAX_PLAYERS: MAX_PLAYERS, MIN_PLAYERS: MIN_PLAYERS, VOTE_SECS: VOTE_SECS, TALK_SECS: TALK_SECS,
     BASE: BASE, SPEED: SPEED, LONE_ALONE: LONE_ALONE, LONE_SMALL: LONE_SMALL, JUDGE_PER: JUDGE_PER, JUDGE_MAX: JUDGE_MAX,
-    AGREE_ALL: AGREE_ALL, AGREE_KEEP: AGREE_KEEP, BONUS: BONUS,
+    AGREE_ALL: AGREE_ALL, AGREE_KEEP: AGREE_KEEP, BONUS: BONUS, EGG: EGG, EGG_ALONE: EGG_ALONE,
     MODES: MODES, MIX_ORDER: MIX_ORDER, TILES: TILES, AVATARS: AVATARS,
     makeRng: makeRng, shuffle: shuffle, roomCode: roomCode, cleanCode: cleanCode, cleanName: cleanName, cleanAvatar: cleanAvatar,
     modeFor: modeFor, plan: plan, assignOwners: assignOwners, tally: tally, leaders: leaders, speedPoints: speedPoints,

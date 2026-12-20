@@ -1,7 +1,7 @@
 /*
  * Squeaky Peek Party: rules with no DOM (Node tests: tests/rules.test.js).
  * Each player brings photos from their own phone and asks a question about each
- * one (where, when, what was going on...). In a round, everyone else wipes a
+ * one (where, when, who, what...). In a round, everyone else wipes a
  * dirty window on their own phone to peek at the photo and answers. The less
  * you wiped before a right answer, the more it's worth. The photo's owner marks
  * typed answers right, close or wrong.
@@ -11,17 +11,19 @@
   else root.PhotoParty = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var MAX_PLAYERS = 8, MAX_PHOTOS = 3, LIMIT = 60, COUNTDOWN = 3, STROKES = 6;
+  var MAX_PLAYERS = 8, MAX_PHOTOS = 3, HOST_PHOTOS = 10, LIMIT = 60, COUNTDOWN = 3, STROKES = 6;
   var RIGHT_BASE = 500, RIGHT_DIRT = 500;   // right: 500 + up to 500 for glass still dirty
   var CLOSE_SHARE = 0.5;                    // close: half of that
   var OWNER_RIGHT = 200, OWNER_CLOSE = 100; // the photo's owner, per friend who got it
 
+  // Quick questions. `key` lets every phone show it in its own language (i18n.js q.<key>).
   var QUESTIONS = [
-    { icon: '📍', text: 'Where was this taken?' },
-    { icon: '📅', text: 'When was this taken?' },
-    { icon: '🤔', text: 'What was going on here?' },
-    { icon: '😂', text: 'What happened right after?' }
+    { key: 'where', icon: '📍', text: 'Where was this taken?' },
+    { key: 'when', icon: '📅', text: 'When was this taken?' },
+    { key: 'who', icon: '🙋', text: 'Who is this?' },
+    { key: 'what', icon: '🔎', text: 'What is it?' }
   ];
+  function questionKey(k) { for (var i = 0; i < QUESTIONS.length; i++) if (QUESTIONS[i].key === k) return k; return ''; }
 
   function makeRng(seed) {
     var s = (seed >>> 0) || 1;
@@ -60,7 +62,8 @@
     var t = String(s || '').toLowerCase();
     if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     return t.replace(/['’]/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(function (w) {
-      return w && ['the', 'a', 'an', 'in', 'at', 'on', 'of', 'i', 'my', 'we', 'our', 'it', 'was', 'to'].indexOf(w) < 0;
+      return w && ['the', 'a', 'an', 'in', 'at', 'on', 'of', 'i', 'my', 'we', 'our', 'it', 'was', 'to',
+        'pa', 'en', 'ett', 'min', 'mitt', 'mina', 'vi', 'var', 'det', 'hos', 'vid', 'av'].indexOf(w) < 0;
     }).join(' ');
   }
   // First guess at a typed answer, before the owner looks: same words = right,
@@ -80,9 +83,14 @@
     if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > 1500000) return null;
     var q = cleanText(m.q, 70), a = cleanText(m.a, 50);
     if (!q || !a) return null;
-    var wrong = (m.wrong || []).map(function (w) { return cleanText(w, 50); }).filter(Boolean).slice(0, 3);
-    if (wrong.length && wrong.length < 2) wrong = [];
-    return { id: cleanText(m.id, 24), q: q, a: a, wrong: wrong, story: cleanText(m.story, 90), img: img };
+    // 1, 2 or 3 wrong answers turn it into tap-to-answer; copies of the right answer are dropped.
+    var seen = [norm(a)], wrong = [];
+    (m.wrong || []).forEach(function (w) {
+      w = cleanText(w, 50);
+      var k = norm(w) || w.toLowerCase();
+      if (w && wrong.length < 3 && seen.indexOf(k) < 0) { seen.push(k); wrong.push(w); }
+    });
+    return { id: cleanText(m.id, 24), q: q, qk: questionKey(m.qk), a: a, wrong: wrong, img: img };
   }
   // Tap-to-answer: the right answer and the made-up ones, shuffled.
   function choicesFor(photo, seed) {
@@ -159,7 +167,7 @@
   }
 
   return {
-    MAX_PLAYERS: MAX_PLAYERS, MAX_PHOTOS: MAX_PHOTOS, LIMIT: LIMIT, COUNTDOWN: COUNTDOWN, STROKES: STROKES,
+    MAX_PLAYERS: MAX_PLAYERS, MAX_PHOTOS: MAX_PHOTOS, HOST_PHOTOS: HOST_PHOTOS, questionKey: questionKey, LIMIT: LIMIT, COUNTDOWN: COUNTDOWN, STROKES: STROKES,
     RIGHT_BASE: RIGHT_BASE, OWNER_RIGHT: OWNER_RIGHT, OWNER_CLOSE: OWNER_CLOSE, QUESTIONS: QUESTIONS,
     makeRng: makeRng, cleanText: cleanText, cleanName: cleanName, roomCode: roomCode, cleanCode: cleanCode,
     norm: norm, autoJudge: autoJudge, cleanPhoto: cleanPhoto, choicesFor: choicesFor, roundOrder: roundOrder,

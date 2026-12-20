@@ -1,4 +1,4 @@
-/* Udda Ut Party: en spelares mobil. Går med i rummet, visar fyra stora
+/* Odd Duck Out Party: en spelares mobil. Går med i rummet, visar fyra stora
  * färgknappar när det är dags att rösta och visar poängen efteråt. */
 (function (root) {
   'use strict';
@@ -28,7 +28,7 @@
   // ---------- gå med ----------
   function showJoin(code, err) {
     var avatar = saved('uddaut.avatar', UP.AVATARS[Math.floor(Math.random() * UP.AVATARS.length)]);
-    screen('<div class="pjoin"><a class="back" href="./">← Meny</a><h1 class="logo small">Udda <span class="o">U</span>t</h1>' +
+    screen('<div class="pjoin"><a class="back" href="./">← Meny</a><h1 class="logo small">' + U.LOGO + '</h1>' +
       '<label class="lbl" for="p-code">Rumskod</label>' +
       '<input id="p-code" class="codein" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" value="' + esc(code || saved('uddaut.code', '')) + '">' +
       '<label class="lbl" for="p-name">Ditt namn</label>' +
@@ -130,9 +130,12 @@
         flock: 'Vilken väljer FLEST?',
         judge: st.judge === me ? '👑 Du är domare! Vilken ska bort?' : 'Vad väljer ' + esc((player(st.judge) || {}).name || 'domaren') + '?',
         lone: 'Välj något som INGEN annan väljer!',
-        agree: 'Rösta! Alla måste välja samma.'
+        agree: 'Rösta! Alla måste välja samma.',
+        clue: 'Vilken sak gäller ledtråden?',
+        egg: '🦆 Var ligger guldägget?'
       }[st.mode];
       screen(header() + '<div class="theme">' + esc(st.theme) + '</div><h2 class="ask">' + ask + '</h2>' +
+        (st.mode === 'clue' && st.clue ? '<div class="clue">🔍 ”' + esc(st.clue) + '”</div>' : '') +
         '<div class="ptiles vote">' + st.items.map(function (it, i) { return U.tile(it, i, { button: true }); }).join('') + '</div>', 'm-' + st.mode);
       box.onclick = function (e) {
         var b = e.target.closest('button[data-slot]'); if (!b) return;
@@ -150,10 +153,12 @@
       var r = st.result, pts = r.points[me] || 0, icon, title, text = '';
       if (st.mode === 'agree') { icon = r.team ? '🤝' : '😬'; title = r.team ? 'Ni blev överens!' : 'Inte överens…'; }
       else if (st.mode === 'judge' && st.judge === me) { icon = '👑'; title = pts ? r.match.length + ' läste dig rätt!' : 'Ingen läste dig'; }
+      else if (pts && st.mode === 'egg') { icon = '🥚'; title = 'Du hittade guldägget!'; }
       else if (pts) { icon = '✅'; title = 'Snyggt!'; }
       else if (myVote == null) { icon = '⏰'; title = 'Hann inte svara'; }
-      else { icon = '❌'; title = { flock: 'Inte som flest', judge: 'Domaren valde annat', lone: 'Någon valde samma' }[st.mode] || 'Ingen poäng'; }
+      else { icon = '❌'; title = { flock: 'Inte som flest', judge: 'Domaren valde annat', lone: 'Någon valde samma', clue: 'Fel sak', egg: 'Inget ägg där' }[st.mode] || 'Ingen poäng'; }
       if (st.mode === 'judge' && r.judgePick != null && st.judge !== me) text = 'Domaren valde ' + st.items[r.judgePick].n + '.';
+      if ((st.mode === 'clue' || st.mode === 'egg') && r.spot != null) text = (st.mode === 'clue' ? 'Ledtråden gällde ' : 'Ägget låg under ') + st.items[r.spot].n + '.';
       if (st.mode === 'flock' && r.out != null) text = 'Flest valde ' + st.items[r.out].n + '.';
       if (pts) U.sound.good(); else U.sound.bad();
       msg(icon, title, text, '<div class="gain big">+' + pts + '</div><p class="small">' + (mine ? mine.score : 0) + ' poäng · plats ' + rank() + ' av ' + st.players.length + '</p>' +
@@ -168,6 +173,8 @@
       if (A.flock === me) aw += '<div class="award">🐑 Flockdjuret</div>';
       if (A.lone === me) aw += '<div class="award">🦄 Enstöringen</div>';
       if (A.mind === me) aw += '<div class="award">🔮 Tankeläsaren</div>';
+      if (A.sleuth === me) aw += '<div class="award">🔍 Detektiven</div>';
+      if (A.egg === me) aw += '<div class="award">🥚 Äggjägaren</div>';
       if (A.talk === me) aw += '<div class="award">🗣️ Bästa snacket</div>';
       if (A.fast === me) aw += '<div class="award">⚡ Snabbast</div>';
       var row = st.final.list[idx];

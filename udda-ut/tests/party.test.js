@@ -16,10 +16,13 @@ test('room codes and names are cleaned', function () {
   assert.strictEqual(UP.cleanAvatar('🐼', 0), '🐼');
 });
 
-test('mix cycles through every mode, fixed modes stay put', function () {
-  var seen = {};
-  for (var r = 0; r < 4; r++) seen[UP.modeFor('mix', r)] = true;
-  assert.deepStrictEqual(Object.keys(seen).sort(), ['agree', 'flock', 'judge', 'lone']);
+test('mix draws random modes, never the same twice in a row, and uses them all', function () {
+  var seen = {}, rand = UP.makeRng(9), prev = null;
+  for (var r = 0; r < 200; r++) { var m = UP.modeFor('mix', r, rand, prev); assert.notStrictEqual(m, prev); seen[m] = true; prev = m; }
+  assert.deepStrictEqual(Object.keys(seen).sort(), UP.MIX_ORDER.slice().sort());
+  var a = UP.plan({ sets: SETS, rounds: 10, mode: 'mix', pids: P, seed: 1 }).map(function (r) { return r.mode; }).join();
+  var b = UP.plan({ sets: SETS, rounds: 10, mode: 'mix', pids: P, seed: 2 }).map(function (r) { return r.mode; }).join();
+  assert.notStrictEqual(a, b);
   assert.strictEqual(UP.modeFor('lone', 3), 'lone');
   assert.strictEqual(UP.modeFor('nonsense', 0), 'flock');
 });
@@ -33,9 +36,33 @@ test('plan picks distinct sets and rotates judges fairly', function () {
   plan.forEach(function (r) { count[r.judge] = (count[r.judge] || 0) + 1; assert.deepStrictEqual(r.order.slice().sort(), [0, 1, 2, 3]); });
   assert.deepStrictEqual(Object.keys(count).sort(), ['a', 'b', 'c']);
   Object.keys(count).forEach(function (k) { assert.strictEqual(count[k], 4); });
-  var mixed = UP.plan({ sets: SETS, rounds: 4, mode: 'mix', pids: P, seed: 1 });
-  assert.deepStrictEqual(mixed.map(function (r) { return r.mode; }), UP.MIX_ORDER);
-  assert.ok(mixed[1].judge && !mixed[0].judge);
+  var mixed = UP.plan({ sets: SETS, rounds: 30, mode: 'mix', pids: P, seed: 1 });
+  mixed.forEach(function (r) {
+    assert.strictEqual(!!r.judge, r.mode === 'judge');
+    assert.strictEqual(r.clue != null, r.mode === 'clue');
+    assert.strictEqual(r.egg != null, r.mode === 'egg');
+  });
+});
+
+test('clue: right item scores with speed, the reveal points at it', function () {
+  var r = UP.scoreRound({ mode: 'clue', clue: 2, players: P, votes: { a: 2, b: 2, c: 1 }, times: { a: 0, b: 20 } });
+  assert.strictEqual(r.out, 2); assert.strictEqual(r.spot, 2);
+  assert.deepStrictEqual(r.match, ['a', 'b']);
+  assert.strictEqual(r.points.a, UP.BASE + UP.SPEED);
+  assert.strictEqual(r.points.b, UP.BASE);
+  assert.strictEqual(r.points.c, 0);
+  assert.ok(/Ledtråden/.test(UP.talkPrompt(r, {}, [{ n: 'A' }, { n: 'B' }, { n: 'C' }, { n: 'D' }], UP.makeRng(1))));
+});
+
+test('egg: finders share the egg, a lone finder gets more', function () {
+  var r = UP.scoreRound({ mode: 'egg', egg: 1, players: P, votes: { a: 1, b: 1, c: 0 } });
+  assert.strictEqual(r.points.a, UP.EGG); assert.strictEqual(r.points.c, 0);
+  var r2 = UP.scoreRound({ mode: 'egg', egg: 3, players: P, votes: { a: 3, b: 1 } });
+  assert.strictEqual(r2.points.a, UP.EGG_ALONE);
+});
+
+test('every set has a clue for each item', function () {
+  SETS.forEach(function (s) { s.items.forEach(function (it) { assert.ok(it.why && it.why.length > 3, s.theme + ' ' + it.n); }); });
 });
 
 test('owners spread items evenly', function () {
