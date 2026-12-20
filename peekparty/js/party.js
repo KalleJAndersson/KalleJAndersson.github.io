@@ -3,18 +3,21 @@
  * party (it hosts and plays too), the others join with a 4-letter code or QR.
  *
  *  prep   everyone adds 1-3 photos from their phone + a question and answer each
+ *         (the host up to 10, and can prepare them ahead of time: store.js)
  *  peek   one photo per round: everyone but its owner wipes a dirty window on
  *         their own phone to peek at it, then types (or taps) an answer
  *  judge  the owner marks typed answers right / close / wrong
- *  reveal clean photo, the answer, the story, points
+ *  reveal clean photo, the answer, points
  *  end    podium + awards
  *
  * The host phone keeps the game state. Photos travel phone -> host -> phones over
- * WebRTC (see net.js) and are only ever kept in memory.
+ * WebRTC (see net.js). Guests' photos are only kept in memory; the host's own
+ * prepared photos also sit in the host phone's IndexedDB until played.
+ * Every phone draws its own screens in its own language (i18n.js).
  */
 (function (root) {
   'use strict';
-  var R = root.PhotoParty, SP = root.SP, PH = root.PPhoto;
+  var R = root.PhotoParty, SP = root.SP, PH = root.PPhoto, I18N = root.PPi18n, T = I18N.t, STORE = root.PPStore;
   var $ = function (id) { return document.getElementById(id); };
   var SECTIONS = ['home', 'join', 'prep', 'edit', 'msg', 'peek', 'own', 'judge', 'wait', 'reveal', 'end'];
   var COLORS = ['#ff4fa3', '#3b6fd6', '#2e9e57', '#f39c12', '#8e44ad', '#17a3a0', '#d63a2f', '#6d4c33'];
@@ -67,7 +70,7 @@
     };
     if (c && H.phase !== 'prep' && H.phase !== 'end') {
       st.owner = c.owner; st.ownerName = H.players[c.owner] ? H.players[c.owner].name : '';
-      st.photoId = c.id; st.q = c.q; st.choices = c.choices; st.seed = c.seed;
+      st.photoId = c.id; st.q = c.q; st.qk = c.qk; st.choices = c.choices; st.seed = c.seed;
       st.startIn = Math.max(0, (c.startAt - Date.now()) / 1000);
       st.left = Math.max(0, (c.deadline - Date.now()) / 1000);
       st.guessers = H.guessers.slice();
@@ -75,7 +78,7 @@
       st.progress = H.progress;
       if (showAns) st.list = H.guessers.filter(function (pid) { return H.answers[pid]; }).map(function (pid) { return { pid: pid, text: H.answers[pid].text, dirt: H.answers[pid].dirt }; });
       if (H.phase === 'judge') st.auto = H.auto;
-      if (H.phase === 'reveal') { st.answer = H.photos[c.id].a; st.story = H.photos[c.id].story; st.verdicts = H.verdicts; st.result = H.result; }
+      if (H.phase === 'reveal') { st.answer = H.photos[c.id].a; st.verdicts = H.verdicts; st.result = H.result; }
     }
     return st;
   }
@@ -108,7 +111,7 @@
     if (m.t === 'photo' && H.phase === 'prep') {
       var ph = R.cleanPhoto(m);
       if (!ph || !ph.id) return;
-      if (!H.photos[ph.id] && photosOf(me.pid).length >= R.MAX_PHOTOS) return;
+      if (!H.photos[ph.id] && photosOf(me.pid).length >= (me.local ? R.HOST_PHOTOS : R.MAX_PHOTOS)) return;
       if (H.photos[ph.id] && H.photos[ph.id].owner !== me.pid) return;
       ph.owner = me.pid;
       H.photos[ph.id] = ph;
@@ -164,7 +167,7 @@
     while (H.round < H.order.length && !((H.players[H.order[H.round].owner] || {}).online && H.photos[H.order[H.round].id])) H.round++;
     if (H.round >= H.order.length || online().length < 2) { endGame(); return; }
     var o = H.order[H.round], ph = H.photos[o.id], seed = ((Math.random() * 2147483646) | 0) + 1;
-    H.cur = { owner: o.owner, id: o.id, q: ph.q, choices: R.choicesFor(ph, seed), seed: seed,
+    H.cur = { owner: o.owner, id: o.id, q: ph.q, qk: ph.qk || '', choices: R.choicesFor(ph, seed), seed: seed,
       startAt: Date.now() + R.COUNTDOWN * 1000 + 600, deadline: 0 };
     H.cur.deadline = H.cur.startAt + R.LIMIT * 1000;
     H.phase = 'peek';
@@ -233,7 +236,7 @@
       closed: onClosed,
       error: function (type) {
         if (type === 'unavailable-id' && tries < 5) { net.close(); openRoom(R.roomCode(), tries + 1, name); return; }
-        if (/network|server-error|socket/.test(type)) $('roomStatus').textContent = '⚠️ Can\'t reach the matchmaking service. Check the internet and reload.';
+        if (/network|server-error|socket/.test(type)) { P.noNet = true; $('roomStatus').textContent = T('prep.noNet'); }
       }
     });
     setInterval(function () { if (H && H.phase === 'peek') checkOver(); }, 250);
@@ -243,7 +246,12 @@
 
   var P = { pid: '', name: '', isHost: false, conn: null, st: null, screen: 'home', imgs: {}, mine: [], nextId: 1,
     view: null, S: null, pic: null, picFor: '', startLocal: 0, endLocal: 0, setupFor: '', answered: false,
-    judged: '', revealed: '', editing: null, verdicts: {} };
+    judged: '', revealed: '', editing: null, verdicts: {}, prepOnly: false, noNet: false };
+
+  function maxPhotos() { return P.isHost ? R.HOST_PHOTOS : R.MAX_PHOTOS; }
+  function qText(q, qk) { return qk ? T('q.' + qk) : q; }
+  // The host's photos are kept on the host phone, so a party can be prepared ahead.
+  function keepMine() { if (P.isHost && STORE) STORE.save(P.mine); }
 
   function myPid() {
     var id = '';
@@ -252,6 +260,7 @@
     return id;
   }
   function toHost(msg) {
+    if (P.prepOnly) return;                 // preparing ahead: no room yet
     if (P.isHost) { var copy = JSON.parse(JSON.stringify(msg)); setTimeout(function () { onMessage(LOCAL, copy); }, 0); }
     else if (P.conn) P.conn.send(msg);
   }
@@ -276,7 +285,7 @@
   }
 
   function phoneMessage(m) {
-    if (m.t === 'full') { message('😅', 'The party is full', 'Up to ' + R.MAX_PLAYERS + ' players.'); return; }
+    if (m.t === 'full') { message('😅', T('msg.full'), T('msg.fullText', R.MAX_PLAYERS)); return; }
     if (m.t === 'welcome') {
       P.code = m.code;
       P.mine.forEach(function (ph) { toHost(photoMsg(ph)); });       // after a reconnect too
@@ -289,8 +298,9 @@
     if (m.t !== 'state') return;
     var prev = P.st;
     P.st = m;
-    if (m.phase === 'prep' && prev && prev.phase === 'end') { P.mine = []; P.imgs = {}; }   // play again: new photos
+    if (m.phase === 'prep' && prev && prev.phase === 'end') { P.mine = []; P.imgs = {}; keepMine(); }   // play again: new photos (played ones leave the host's saved set)
     if (m.phase === 'prep' && prev && prev.phase !== 'prep') audio().hello();
+    if (m.phase === 'end' && P.isHost && (!prev || prev.phase !== 'end') && STORE) STORE.clear();   // prepared photos are played now
     render();
   }
 
@@ -299,7 +309,7 @@
     if (!m) return;
     if (m.phase === 'prep') { if (P.screen !== 'edit') renderPrep(); return; }
     P.editing = null;
-    if (m.phase === 'peek') { if (m.owner === P.pid) renderOwn(); else if (m.guessers.indexOf(P.pid) >= 0) renderPeek(); else message('👀', 'Next photo is yours to guess', m.ownerName + '\'s photo is on now. You join from the next one.'); return; }
+    if (m.phase === 'peek') { if (m.owner === P.pid) renderOwn(); else if (m.guessers.indexOf(P.pid) >= 0) renderPeek(); else message('👀', T('msg.nextYours'), T('msg.nextText', m.ownerName)); return; }
     if (m.phase === 'judge') { if (m.owner === P.pid) renderJudge(); else renderWait(); return; }
     if (m.phase === 'reveal') { renderReveal(); return; }
     if (m.phase === 'end') renderEnd();
@@ -307,13 +317,18 @@
 
   // ------------------------------------------------------------ prep
 
-  function photoMsg(ph) { return { t: 'photo', id: ph.id, q: ph.q, a: ph.a, wrong: ph.wrong, story: ph.story, img: ph.img }; }
+  function photoMsg(ph) { return { t: 'photo', id: ph.id, q: ph.q, qk: ph.qk || '', a: ph.a, wrong: ph.wrong, img: ph.img }; }
 
   function renderPrep() {
     show('prep');
-    var st = P.st;
-    $('roomBox').classList.toggle('hidden', !P.isHost);
-    if (P.isHost && net) $('roomStatus').textContent = net.ready ? 'Friends join at the link or with the QR code.' : 'Opening the room…';
+    var st = P.st, pre = P.prepOnly;
+    $('roomBox').classList.toggle('hidden', !P.isHost || pre);
+    $('preBox').classList.toggle('hidden', !pre);
+    $('playersBox').classList.toggle('hidden', pre);
+    $('btnPreGo').classList.toggle('hidden', !pre);
+    $('preBack').classList.toggle('hidden', !pre);
+    $('preHint').textContent = T('prep.preHint', R.HOST_PHOTOS);
+    if (P.isHost && net && !P.noNet) $('roomStatus').textContent = net.ready ? T('prep.friendsJoin') : T('prep.opening');
     var box = $('prepPlayers'); box.innerHTML = '';
     var players = st ? st.players : [];
     players.forEach(function (p) {
@@ -325,35 +340,39 @@
     P.mine.forEach(function (ph) {
       var row = el('div', 'myphoto'), im = el('img'); im.src = ph.img; im.alt = '';
       row.appendChild(im);
-      var t = el('div', 'mytext'); t.appendChild(el('b', '', ph.q)); t.appendChild(el('span', '', '→ ' + ph.a + (ph.wrong.length ? '  👆' : '')));
+      var t = el('div', 'mytext'); t.appendChild(el('b', '', qText(ph.q, ph.qk))); t.appendChild(el('span', '', '→ ' + ph.a + (ph.wrong.length ? '  👆' + ph.wrong.length : '')));
       row.appendChild(t);
       var ed = el('button', 'mini', '✏️'); ed.onclick = function () { openEditor(ph); };
       var del = el('button', 'mini', '🗑'); del.onclick = function () {
         P.mine = P.mine.filter(function (x) { return x !== ph; });
+        keepMine();
         toHost({ t: 'unphoto', id: ph.id }); renderPrep();
       };
       row.appendChild(ed); row.appendChild(del);
       list.appendChild(row);
     });
     $('myCount').textContent = P.mine.length;
-    $('btnAddPhoto').classList.toggle('hidden', P.mine.length >= R.MAX_PHOTOS);
-    $('btnAddPhoto').textContent = P.mine.length ? '📸 Add another' : '📸 Add a photo';
+    $('myMax').textContent = maxPhotos();
+    $('btnAddPhoto').classList.toggle('hidden', P.mine.length >= maxPhotos());
+    $('btnAddPhoto').textContent = P.mine.length ? T('prep.addMore') : T('prep.add');
+    if (pre) { $('btnStart').classList.add('hidden'); $('prepHint').textContent = P.mine.length ? '💾 ' + T('prep.saved') : ''; return; }
     var withPhotos = players.filter(function (p) { return p.online && p.photos; }).length, on = players.filter(function (p) { return p.online; }).length;
     var missing = players.filter(function (p) { return p.online && !p.photos; }).map(function (p) { return p.name; });
     $('btnStart').classList.toggle('hidden', !P.isHost);
     $('btnStart').disabled = !(on >= 2 && withPhotos >= 1);
     var hint = '';
-    if (on < 2) hint = 'Waiting for friends to join…';
-    else if (!P.mine.length) hint = 'Add a photo so your friends have something to guess!';
-    else if (missing.length) hint = 'Still picking: ' + missing.join(', ') + (P.isHost ? '. You can start anyway.' : '');
-    else hint = P.isHost ? 'Everyone has a photo. Press Start!' : 'All set! Waiting for the host to start.';
+    if (on < 2) hint = T('prep.waitFriends');
+    else if (!P.mine.length) hint = T('prep.addOne');
+    else if (missing.length) hint = T('prep.stillPicking', missing.join(', ')) + (P.isHost ? T('prep.startAnyway') : '');
+    else hint = P.isHost ? T('prep.allSetHost') : T('prep.allSet');
     $('prepHint').textContent = hint;
   }
 
   // ------------------------------------------------------------ editor
 
+  function tapPref() { try { return localStorage.getItem('pp.tap') === '1'; } catch (e) { return false; } }
   function openEditor(ph) {
-    P.editing = ph ? { id: ph.id, img: ph.img, q: ph.q, a: ph.a, wrong: ph.wrong.slice(), story: ph.story, old: ph } : null;
+    P.editing = ph ? { id: ph.id, img: ph.img, q: ph.q, qk: ph.qk || '', a: ph.a, wrong: ph.wrong.slice(), tap: ph.wrong.length > 0, old: ph } : null;
     if (!ph) { $('filePick').value = ''; $('filePick').click(); return; }
     fillEditor();
   }
@@ -361,39 +380,59 @@
     var e = P.editing;
     show('edit');
     $('editImg').src = e.img;
-    $('inQ').value = e.q || ''; $('inA').value = e.a || '';
-    $('inW1').value = e.wrong[0] || ''; $('inW2').value = e.wrong[1] || '';
-    $('inStory').value = e.story || '';
-    $('tapBox').open = !!e.wrong.length; $('storyBox').open = !!e.story;
+    $('inQ').value = qText(e.q, e.qk) || ''; $('inA').value = e.a || '';
+    $('inW1').value = e.wrong[0] || ''; $('inW2').value = e.wrong[1] || ''; $('inW3').value = e.wrong[2] || '';
     $('editErr').textContent = '';
+    setTap(e.tap);
     markChips();
   }
+  // Tap answers: one switch; the choice is remembered for the next photo.
+  function setTap(on) {
+    if (P.editing) P.editing.tap = on;
+    $('btnTap').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('btnTap').classList.toggle('on', on);
+    $('tapState').textContent = on ? T('edit.tapOn') : T('edit.tapOff');
+    $('tapFields').classList.toggle('hidden', !on);
+    $('inW1').placeholder = T('edit.w', 1); $('inW2').placeholder = T('edit.wOpt', 2); $('inW3').placeholder = T('edit.wOpt', 3);
+  }
+  function makeChips() {
+    var box = $('qChips'); box.innerHTML = '';
+    R.QUESTIONS.forEach(function (q) {
+      var b = el('button', 'chip', q.icon + ' ' + T('q.' + q.key)); b.dataset.k = q.key;
+      b.onclick = function () { if (P.editing) P.editing.qk = q.key; $('inQ').value = T('q.' + q.key); markChips(); };
+      box.appendChild(b);
+    });
+  }
   function markChips() {
-    [].forEach.call($('qChips').children, function (b) { b.classList.toggle('on', b.dataset.q === $('inQ').value); });
+    var e = P.editing;
+    if (e && e.qk && $('inQ').value !== T('q.' + e.qk)) e.qk = '';
+    [].forEach.call($('qChips').children, function (b) { b.classList.toggle('on', !!e && b.dataset.k === e.qk); });
   }
   function onFile() {
     var f = $('filePick').files && $('filePick').files[0];
     if (!f) return;
-    toast('📸 Getting your photo ready…', 1200);
+    toast(T('edit.getting'), 1200);
     PH.load(f).then(function (img) {
       if (P.st && P.st.phase !== 'prep') return;
       if (P.editing) { P.editing.img = img; $('editImg').src = img; return; }
-      P.editing = { id: P.pid + '-' + (P.nextId++), img: img, q: R.QUESTIONS[0].text, a: '', wrong: [], story: '', old: null };
+      var q0 = R.QUESTIONS[0];
+      P.editing = { id: P.pid + '-' + Date.now().toString(36) + (P.nextId++), img: img, q: q0.text, qk: q0.key, a: '', wrong: [], tap: tapPref(), old: null };
       fillEditor();
       setTimeout(function () { $('inA').focus(); }, 50);
-    }).catch(function () { toast('That file didn\'t work. Try another photo.', 2500); });
+    }).catch(function () { toast(T('edit.badFile'), 2500); });
   }
   function saveEditor() {
     var e = P.editing;
     var q = R.cleanText($('inQ').value, 70), a = R.cleanText($('inA').value, 50);
-    var w = [R.cleanText($('inW1').value, 50), R.cleanText($('inW2').value, 50)].filter(Boolean);
-    if (!q) { $('editErr').textContent = 'Pick or write a question.'; return; }
-    if (!a) { $('editErr').textContent = 'Write the answer, so you know who got it.'; $('inA').focus(); return; }
-    if (w.length === 1) { $('editErr').textContent = 'Add both wrong answers, or none.'; return; }
-    var ph = { id: e.id, img: e.img, q: q, a: a, wrong: w, story: R.cleanText($('inStory').value, 90) };
+    var w = e.tap ? [$('inW1').value, $('inW2').value, $('inW3').value].map(function (x) { return R.cleanText(x, 50); }).filter(Boolean) : [];
+    if (!q) { $('editErr').textContent = T('edit.needQ'); return; }
+    if (!a) { $('editErr').textContent = T('edit.needA'); $('inA').focus(); return; }
+    if (e.tap && !w.length) { $('editErr').textContent = T('edit.needW'); $('inW1').focus(); return; }
+    var ph = { id: e.id, img: e.img, q: q, qk: e.qk || '', a: a, wrong: w };
     var i = P.mine.indexOf(e.old);
     if (i >= 0) P.mine[i] = ph; else P.mine.push(ph);
     P.editing = null;
+    keepMine();
     toHost(photoMsg(ph));
     audio().pop();
     renderPrep();
@@ -411,8 +450,8 @@
       P.S = SP.newRun(m.seed); SP.startStreet(P.S, partyDef());
       P.view.setState(P.S);
       P.pic = null; P.picFor = '';
-      $('peekWho').textContent = '📸 ' + m.ownerName + '\'s photo';
-      $('peekQ').textContent = m.q;
+      $('peekWho').textContent = T('peek.photoOf', m.ownerName);
+      $('peekQ').textContent = qText(m.q, m.qk);
       $('inGuess').value = '';
       $('ansText').classList.toggle('hidden', !!m.choices);
       $('ansChoices').classList.toggle('hidden', !m.choices);
@@ -442,8 +481,8 @@
   function dirt() { return P.S ? R.dirtLeft(P.S.win.grime) : 1; }
   function answer(a, btn) {
     if (P.answered || !P.st || P.st.phase !== 'peek') return;
-    if (Date.now() < P.startLocal) { toast('Wait for it…'); return; }
-    if (a.text != null && !R.cleanText(a.text, 50)) { toast('Type an answer first'); return; }
+    if (Date.now() < P.startLocal) { toast(T('peek.wait')); return; }
+    if (a.text != null && !R.cleanText(a.text, 50)) { toast(T('peek.typeFirst')); return; }
     P.answered = true;
     P.view.release();
     a.t = 'ans'; a.dirt = Math.round(dirt() * 1000) / 1000;
@@ -451,7 +490,7 @@
     audio().pop();
     if (btn) [].forEach.call($('ansChoices').children, function (c) { c.classList.toggle(c === btn ? 'picked' : 'off', true); });
     $('inGuess').blur();
-    $('peekLocked').textContent = '🔒 Sent with ' + pct(a.dirt) + ' still dirty! Waiting for the others…';
+    $('peekLocked').textContent = T('peek.sent', pct(a.dirt));
     $('peekLocked').classList.remove('hidden');
     $('ansText').classList.add('hidden');
   }
@@ -459,7 +498,7 @@
     var w = P.S.win, box = $('sponges');
     if (box.children.length !== w.strokes) { box.innerHTML = ''; for (var i = 0; i < w.strokes; i++) box.appendChild(el('div', 'sponge')); }
     for (var j = 0; j < w.strokes; j++) box.children[j].classList.toggle('used', j < w.used);
-    $('dirtPct').textContent = pct(1 - dirt()) + ' clean';
+    $('dirtPct').textContent = T('peek.clean', pct(1 - dirt()));
     var pre = (P.startLocal - Date.now()) / 1000;
     $('count3').classList.toggle('hidden', pre <= 0);
     if (pre > 0) $('count3').textContent = Math.ceil(pre);
@@ -469,7 +508,7 @@
   function timer(t) {
     var pre = (P.startLocal - Date.now()) / 1000, left = Math.max(0, (P.endLocal - Date.now()) / 1000);
     t.querySelector('i').style.width = (100 * Math.min(1, left / R.LIMIT)) + '%';
-    t.querySelector('span').textContent = pre > 0 ? 'Get ready… ' + Math.ceil(pre) : Math.ceil(left) + ' s';
+    t.querySelector('span').textContent = pre > 0 ? T('peek.ready', Math.ceil(pre)) : T('peek.secs', Math.ceil(left));
   }
 
   // ------------------------------------------------------------ owner watches
@@ -483,7 +522,7 @@
       var mine = null;
       P.mine.forEach(function (ph) { if (ph.id === m.photoId) mine = ph; });
       $('ownImg').src = imgFor(m.photoId);
-      $('ownQ').textContent = m.q;
+      $('ownQ').textContent = qText(m.q, m.qk);
       $('ownA').textContent = mine ? '✅ ' + mine.a : '';
       audio().climb();
     }
@@ -519,7 +558,7 @@
       row.appendChild(top);
       var btns = el('div', 'jbtns');
       ['right', 'close', 'wrong'].forEach(function (v) {
-        var b = el('button', 'jb ' + v, VERDICT[v] + ' ' + { right: 'Right', close: 'Close', wrong: 'Nope' }[v]);
+        var b = el('button', 'jb ' + v, VERDICT[v] + ' ' + T('judge.' + v));
         b.onclick = function () {
           P.verdicts[a.pid] = v;
           [].forEach.call(btns.children, function (o) { o.classList.toggle('on', o === b); });
@@ -535,7 +574,7 @@
   function renderWait() {
     var m = P.st;
     show('wait');
-    $('waitTitle').textContent = m.ownerName + ' is checking the answers…';
+    $('waitTitle').textContent = T('wait.checking', m.ownerName);
     var list = $('waitList'); list.innerHTML = '';
     m.list.forEach(function (a) {
       var row = el('div', 'prow'); row.appendChild(nameTag(a.pid)); row.appendChild(el('span', 'jtext', '“' + a.text + '”'));
@@ -559,11 +598,9 @@
       else if (r.pts[P.pid]) audio().coin();
       else audio().wrong();
     }
-    $('revWho').textContent = '📸 ' + m.ownerName + '\'s photo';
-    $('revQ').textContent = m.q;
+    $('revWho').textContent = T('peek.photoOf', m.ownerName);
+    $('revQ').textContent = qText(m.q, m.qk);
     $('revA').textContent = '✅ ' + m.answer;
-    $('revStory').textContent = m.story ? '💬 ' + m.story : '';
-    $('revStory').classList.toggle('hidden', !m.story);
     var list = $('revList'); list.innerHTML = '';
     var texts = {};
     (m.list || []).forEach(function (a) { texts[a.pid] = a; });
@@ -572,21 +609,21 @@
       var row = el('div', 'prow' + (pid === P.pid ? ' me' : ''));
       row.appendChild(el('span', 'pstat v', a ? VERDICT[v] : '💤'));
       var mid = el('div', 'rmid'); mid.appendChild(nameTag(pid));
-      mid.appendChild(el('span', 'jtext', a ? '“' + a.text + '” · ' + pct(1 - a.dirt) + ' wiped' : 'no answer'));
+      mid.appendChild(el('span', 'jtext', a ? '“' + a.text + '” · ' + T('rev.wiped', pct(1 - a.dirt)) : T('rev.none')));
       row.appendChild(mid);
       row.appendChild(el('span', 'ppts', r.pts[pid] ? '+' + r.pts[pid] : ''));
       list.appendChild(row);
     });
     var ownRow = el('div', 'prow owner' + (m.owner === P.pid ? ' me' : ''));
     ownRow.appendChild(el('span', 'pstat v', '📸'));
-    var om = el('div', 'rmid'); om.appendChild(nameTag(m.owner, m.ownerName)); om.appendChild(el('span', 'jtext', 'for a photo friends could read'));
+    var om = el('div', 'rmid'); om.appendChild(nameTag(m.owner, m.ownerName)); om.appendChild(el('span', 'jtext', T('rev.owner')));
     ownRow.appendChild(om);
     ownRow.appendChild(el('span', 'ppts', r.owner ? '+' + r.owner : ''));
     list.appendChild(ownRow);
     var last = m.round + 1 >= m.rounds;
     $('btnNext').classList.toggle('hidden', !P.isHost);
-    $('btnNext').textContent = last ? 'See who won 🏆' : 'Next photo ▶';
-    $('revWait').textContent = P.isHost ? '' : 'Photo ' + (m.round + 1) + ' of ' + m.rounds + '. The host goes on.';
+    $('btnNext').textContent = last ? T('rev.last') : T('rev.next');
+    $('revWait').textContent = P.isHost ? '' : T('rev.of', m.round + 1, m.rounds);
   }
 
   // ------------------------------------------------------------ end
@@ -608,12 +645,12 @@
       var p = null; f.list.forEach(function (x) { if (x.pid === pid) p = x; });
       if (p) aw.appendChild(el('div', 'award', icon + ' ' + title + ': ' + p.name));
     }
-    award('🧠', 'Mind reader', f.mindReader);
-    award('🦅', 'Eagle eyes', f.eagleEyes);
-    award('📸', 'Best storyteller', f.storyteller);
-    award('🤏', 'So close', f.soClose);
+    award('🧠', T('aw.mind'), f.mindReader);
+    award('🦅', T('aw.eagle'), f.eagleEyes);
+    award('📸', T('aw.story'), f.storyteller);
+    award('🤏', T('aw.close'), f.soClose);
     $('btnAgain').classList.toggle('hidden', !P.isHost);
-    $('endWait').textContent = P.isHost ? '' : 'The host can start a new round with new photos.';
+    $('endWait').textContent = P.isHost ? '' : T('end.wait');
     if (P.endShown !== f) { P.endShown = f; audio().right(); }
   }
   function shareText() {
@@ -629,7 +666,7 @@
   function begin(asHost, room) {
     show('join');
     P.isHost = asHost;
-    $('joinTitle').textContent = asHost ? '🎉 Start a party' : '📱 Join the party';
+    $('joinTitle').textContent = asHost ? T('join.titleHost') : T('join.titleJoin');
     $('codeRow').classList.toggle('hidden', asHost);
     $('inCode').value = room || '';
     try { $('inName').value = localStorage.getItem('lb.name') || localStorage.getItem('pp.name') || ''; } catch (e) { /* private */ }
@@ -638,20 +675,28 @@
   function go() {
     audio().unlock();
     var name = R.cleanName($('inName').value);
-    if (!name) { $('joinErr').textContent = 'Type your name.'; return; }
+    if (!name) { $('joinErr').textContent = T('err.name'); return; }
     try { localStorage.setItem('pp.name', name); } catch (e) { /* private */ }
     P.pid = myPid(); P.name = name;
-    if (P.isHost) { openRoom(R.roomCode(), 0, name); renderPrep(); return; }
+    if (P.isHost) {
+      // The host's prepared photos come along into the new room.
+      var opened = false, openIt = function (list) {
+        if (opened) return; opened = true;
+        if (!P.mine.length && list && list.length) P.mine = list.slice(0, R.HOST_PHOTOS);
+        openRoom(R.roomCode(), 0, name); renderPrep();
+      };
+      if (STORE) { STORE.load().then(openIt); setTimeout(openIt, 1500); } else openIt([]);
+      return;
+    }
     var code = R.cleanCode($('inCode').value);
-    if (code.length !== 4) { $('joinErr').textContent = 'The room code has 4 letters.'; return; }
-    $('joinErr').textContent = 'Joining…';
+    if (code.length !== 4) { $('joinErr').textContent = T('err.code'); return; }
+    $('joinErr').textContent = T('err.joining');
     P.conn = root.Net.join(code, {
       open: function () { P.conn.send({ t: 'hello', pid: P.pid, name: name }); },
       message: phoneMessage,
-      closed: function () { message('📴', 'Disconnected', 'The party ended or the connection dropped. Reload to join again.'); },
+      closed: function () { message('📴', T('msg.gone'), T('msg.goneText')); },
       error: function (type) {
-        $('joinErr').textContent = type === 'peer-unavailable' ? 'No party with that code. Check the host\'s phone.'
-          : 'Could not connect (' + type + '). Be on the same Wi-Fi as the host.';
+        $('joinErr').textContent = type === 'peer-unavailable' ? T('err.noRoom') : T('err.conn', type);
         show('join');
       }
     });
@@ -670,11 +715,32 @@
     $('btnEditCancel').onclick = function () { P.editing = null; renderPrep(); };
     $('btnEditSave').onclick = saveEditor;
     $('inQ').addEventListener('input', markChips);
-    R.QUESTIONS.forEach(function (q) {
-      var b = el('button', 'chip', q.icon + ' ' + q.text); b.dataset.q = q.text;
-      b.onclick = function () { $('inQ').value = q.text; markChips(); };
-      $('qChips').appendChild(b);
+    $('btnTap').onclick = function () {
+      var on = !(P.editing && P.editing.tap);
+      setTap(on);
+      try { localStorage.setItem('pp.tap', on ? '1' : '0'); } catch (e) { /* private */ }
+      if (on) setTimeout(function () { $('inW1').focus(); }, 30);
+    };
+    $('btnPrepare').onclick = function () {
+      audio().unlock();
+      P.isHost = true; P.prepOnly = true; P.pid = myPid();
+      var shown = false, showIt = function (list) {
+        if (shown) return; shown = true;
+        P.mine = (list || []).slice(0, R.HOST_PHOTOS);
+        renderPrep();
+      };
+      if (STORE) { STORE.load().then(showIt); setTimeout(function () { showIt([]); }, 1500); } else showIt([]);
+    };
+    $('btnPreGo').onclick = function () { P.prepOnly = false; begin(true); };
+    [].forEach.call(document.querySelectorAll('.lang'), function (b) {
+      b.onclick = function () {
+        I18N.set(I18N.get() === 'sv' ? 'en' : 'sv');
+        makeChips();
+        if (P.screen === 'join') $('joinTitle').textContent = P.isHost ? T('join.titleHost') : T('join.titleJoin');
+      };
     });
+    I18N.apply();
+    makeChips();
     $('btnSend').onclick = function () { answer({ text: $('inGuess').value }); };
     $('inGuess').addEventListener('keydown', function (e) { if (e.key === 'Enter') answer({ text: $('inGuess').value }); });
     $('btnReveal').onclick = function () { toHost({ t: 'judge', verdicts: P.verdicts }); };
@@ -684,7 +750,7 @@
     $('btnShare').onclick = function () {
       var text = shareText();
       if (navigator.share) navigator.share({ text: text }).catch(function () {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('Copied!'); });
+      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast(T('end.copied')); });
     };
 
     P.view = new root.SPGlass($('glass'), {
@@ -697,8 +763,8 @@
         return P.st && P.st.phase === 'peek' && !P.answered && !!P.pic && Date.now() >= P.startLocal && Date.now() < P.endLocal;
       },
       onSwipeEnd: function () { toHost({ t: 'prog', dirt: Math.round(dirt() * 1000) / 1000 }); },
-      onBlocked: function () { if (P.S && P.S.win.used >= P.S.win.strokes) toast('Out of swipes! Time to answer.'); },
-      onDry: function () { toast('Ran dry. Lift and swipe again.', 1200); }
+      onBlocked: function () { if (P.S && P.S.win.used >= P.S.win.strokes) toast(T('peek.noSwipes')); },
+      onDry: function () { toast(T('peek.dry'), 1200); }
     });
     window.addEventListener('resize', function () { if (P.screen === 'peek') fitGlass(); });
     var last = performance.now();

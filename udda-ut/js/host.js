@@ -1,4 +1,4 @@
-/* Udda Ut Party: storskärmen (tv eller dator). Den kör spelet och
+/* Odd Duck Out Party: storskärmen (tv eller dator). Den kör spelet och
  * skickar läget till alla mobiler, som bara visar det och skickar sina röster. */
 (function (root) {
   'use strict';
@@ -23,6 +23,11 @@
     return r.order.map(function (i) { return { e: set.items[i].e, n: set.items[i].n }; });
   }
   function theme() { var r = cur(); return r ? SETS[r.set].theme : ''; }
+  // Ledtråden (bara i läget clue): skälet för saken på platsen r.clue.
+  function clueText() {
+    var r = cur(); if (!r || r.mode !== 'clue' || r.clue == null) return '';
+    return SETS[r.set].items[r.order[r.clue]].why || '';
+  }
   function names() { var o = {}; list().forEach(function (p) { o[p.pid] = p.name; }); return o; }
   function secsLeft() { return Math.max(0, (S.deadline - Date.now()) / 1000); }
 
@@ -34,6 +39,7 @@
       mode: r ? r.mode : null, judge: r ? r.judge : null,
       theme: inRound ? theme() : '', items: inRound && S.phase !== 'intro' ? items() : [],
       owners: r && r.mode === 'agree' ? S.owners : {},
+      clue: (S.phase === 'vote' || S.phase === 'reveal') ? clueText() : '',
       voted: Object.keys(S.votes), left: secsLeft(),
       result: S.phase === 'reveal' ? S.result : null,
       players: list().map(function (p) { return { pid: p.pid, name: p.name, avatar: p.avatar, score: p.score, online: p.online }; }),
@@ -49,7 +55,7 @@
       var p = S.players[pid];
       if (!p) {
         if (S.joinOrder.length >= UP.MAX_PLAYERS) { net.send(conn, { t: 'full' }); return; }
-        p = S.players[pid] = { pid: pid, score: 0, flock: 0, alone: 0, read: 0, bonus: 0, fast: [] };
+        p = S.players[pid] = { pid: pid, score: 0, flock: 0, alone: 0, read: 0, clues: 0, eggs: 0, bonus: 0, fast: [] };
         S.joinOrder.push(pid);
         U.sound.join();
       }
@@ -78,7 +84,7 @@
   // ---------- flöde ----------
   function startGame() {
     if (online().length < UP.MIN_PLAYERS) return;
-    list().forEach(function (p) { p.score = 0; p.flock = 0; p.alone = 0; p.read = 0; p.bonus = 0; p.fast = []; });
+    list().forEach(function (p) { p.score = 0; p.flock = 0; p.alone = 0; p.read = 0; p.clues = 0; p.eggs = 0; p.bonus = 0; p.fast = []; });
     S.plan = UP.plan({ sets: SETS, rounds: S.roundsN, mode: S.mode, pids: online().map(function (p) { return p.pid; }), seed: (Math.random() * 1e9) | 0 });
     S.round = -1; S.final = null;
     nextRound();
@@ -116,14 +122,17 @@
   }
   function reveal() {
     var r = cur();
-    var res = UP.scoreRound({ mode: r.mode, judge: r.judge, votes: S.votes, times: S.times, owners: S.owners,
+    var res = UP.scoreRound({ mode: r.mode, judge: r.judge, clue: r.clue, egg: r.egg, votes: S.votes, times: S.times, owners: S.owners,
       players: online().map(function (p) { return p.pid; }), limit: UP.VOTE_SECS });
+    res.clue = clueText();
     S.result = res;
     Object.keys(res.points).forEach(function (pid) { if (S.players[pid]) S.players[pid].score += res.points[pid]; });
     if (r.mode === 'flock') res.match.forEach(function (pid) { S.players[pid].flock++; });
     if (r.mode === 'lone') res.alone.forEach(function (pid) { S.players[pid].alone++; });
     if (r.mode === 'judge') res.match.forEach(function (pid) { S.players[pid].read++; });
-    if (r.mode !== 'agree') Object.keys(S.times).forEach(function (pid) { if (S.players[pid]) S.players[pid].fast.push(S.times[pid]); });
+    if (r.mode === 'clue') res.match.forEach(function (pid) { S.players[pid].clues++; });
+    if (r.mode === 'egg') res.match.forEach(function (pid) { S.players[pid].eggs++; });
+    if (r.mode !== 'agree' && r.mode !== 'egg') Object.keys(S.times).forEach(function (pid) { if (S.players[pid]) S.players[pid].fast.push(S.times[pid]); });
     S.prompt = UP.talkPrompt(res, names(), items());
     S.phase = 'reveal';
     U.sound.fanfare();
@@ -169,7 +178,7 @@
 
   function vLobby() {
     var url = joinUrl(S.code);
-    var modes = ['mix', 'flock', 'judge', 'lone', 'agree'].map(function (id) {
+    var modes = ['mix', 'flock', 'judge', 'lone', 'clue', 'egg'].map(function (id) {
       var m = UP.MODES[id];
       return '<button class="mode m-' + id + (S.mode === id ? ' on' : '') + '" data-mode="' + id + '">' +
         '<span class="mi">' + m.icon + '</span><b>' + esc(m.name) + '</b><small>' + esc(m.short) + '</small></button>';
@@ -178,7 +187,7 @@
       return '<span class="pchip' + (p.online ? '' : ' off') + '">' + U.avatar(p) + esc(p.name) + '</span>';
     }).join('');
     return '<div class="lobby">' +
-      '<div class="joinbox"><a class="back" href="./">← Meny</a><h1 class="logo small">Udda <span class="o">U</span>t</h1>' +
+      '<div class="joinbox"><a class="back" href="./">← Meny</a><h1 class="logo small">' + U.LOGO + '</h1>' +
         '<div class="lbl">Gå in på</div><div class="url">' + esc(url.replace(/^https?:\/\//, '').replace(/\?.*$/, '')) + '</div>' +
         '<div class="lbl">Rumskod</div><div class="code" id="h-code">' + esc(S.code) + '</div>' +
         '<div class="qr" id="h-qr"></div><div class="lbl">eller skanna med kameran</div></div>' +
@@ -187,7 +196,7 @@
         '<div class="pchips">' + (ps || '<span class="wait">Väntar på mobiler… 📱</span>') + '</div>' +
         '<div class="lbl">Spelläge</div><div class="modes">' + modes + '</div>' +
         '<p class="modelong" data-qs-keep>' + esc(UP.MODES[S.mode].long) + '</p>' +
-        '<div class="lbl">Omgångar</div><div class="seg">' + [5, 10, 15].map(function (n) {
+        '<div class="lbl">Omgångar</div><div class="seg">' + [5, 10, 15, 20].map(function (n) {
           return '<button data-rounds="' + n + '" class="' + (S.roundsN === n ? 'on' : '') + '">' + n + '</button>';
         }).join('') + '</div>' +
         '<button class="pstart" id="h-start" ' + (online().length < UP.MIN_PLAYERS ? 'disabled' : '') + '>▶ Starta</button>' +
@@ -213,9 +222,11 @@
   }
   function vVote() {
     var r = cur(), its = items();
-    var ask = { flock: 'Vilken väljer FLEST?', judge: 'Vad väljer domaren?', lone: 'Välj något som INGEN annan väljer!', agree: 'Rösta! Alla måste välja samma.' }[r.mode];
+    var ask = { flock: 'Vilken väljer FLEST?', judge: 'Vad väljer domaren?', lone: 'Välj något som INGEN annan väljer!', agree: 'Rösta! Alla måste välja samma.',
+      clue: 'Vilken sak gäller ledtråden?', egg: '🦆 Var har ankan gömt guldägget?' }[r.mode];
     return topbar() + '<div class="theme">' + esc(theme()) + '</div>' +
       (r.mode === 'judge' ? judgeLine() : '') + '<h2 class="ask">' + esc(ask) + '</h2>' +
+      (r.mode === 'clue' ? '<div class="clue">🔍 ”' + esc(clueText()) + '”</div>' : '') +
       '<div class="tiles">' + its.map(function (it, i) {
         return U.tile(it, i, { inner: r.mode === 'agree' ? '<span class="owners">' + ownersOf(i) + '</span>' : '' });
       }).join('') + '</div>' +
@@ -229,6 +240,8 @@
     else if (r.mode === 'agree') head = res.team ? '🤝 Ni blev överens!' : '😬 Inte överens…';
     else if (res.out == null) head = res.leaders.length ? 'Oavgjort!' : 'Ingen röstade';
     else head = 'Ska bort: ' + esc(its[res.out].n);
+    if (r.mode === 'clue') head = res.spot == null ? 'Ledtråden' : '🔍 Ledtråden gällde: ' + esc(its[res.spot].n);
+    if (r.mode === 'egg') head = res.spot == null ? 'Guldägget' : '🥚 Ägget låg under: ' + esc(its[res.spot].n);
     if (r.mode === 'lone') head = res.alone.length ? '🦄 Ensamma: ' + res.alone.map(function (pid) { return esc(S.players[pid].name); }).join(', ') : '🦄 Ingen var ensam!';
     var tiles = its.map(function (it, i) {
       var cls = (r.mode === 'judge' ? res.judgePick === i : res.out === i) ? 'out' : (res.counts[i] ? '' : 'dim');
@@ -249,7 +262,8 @@
     }).join('') + '</div>';
     var last = S.round + 1 >= S.plan.length;
     return topbar() + '<h2 class="ask">' + head + '</h2>' +
-      '<div class="reveal"><div><div class="tiles small">' + tiles + '</div>' +
+      (r.mode === 'clue' && res.clue ? '<div class="clue">🔍 ”' + esc(res.clue) + '”</div>' : '') +
+      '<div class="reveal m-' + r.mode + '"><div><div class="tiles small">' + tiles + '</div>' +
         '<div class="talk">💬 ' + esc(S.prompt) + '</div>' + bonus + '</div>' +
         '<ol class="board">' + board + '</ol></div>' +
       '<div class="hfoot">' + (r.mode === 'agree' && !res.team && !S.retried ? '<button class="pbtn ghost" id="h-retry">🔁 Försök igen</button>' : '<span></span>') +
@@ -263,6 +277,7 @@
     var A = st.awards, aw = '';
     function award(pid, ic, label) { if (pid && S.players[pid]) aw += '<div class="award">' + ic + ' ' + label + ': <b>' + esc(S.players[pid].name) + '</b></div>'; }
     award(A.flock, '🐑', 'Flockdjuret'); award(A.lone, '🦄', 'Enstöringen'); award(A.mind, '🔮', 'Tankeläsaren');
+    award(A.sleuth, '🔍', 'Detektiven'); award(A.egg, '🥚', 'Äggjägaren');
     award(A.talk, '🗣️', 'Bästa snacket'); award(A.fast, '⚡', 'Snabbast');
     var rest = st.list.slice(3).map(function (p, i) { return '<li>' + (i + 4) + '. ' + esc(p.avatar) + ' ' + esc(p.name) + ' <b>' + p.score + '</b></li>'; }).join('');
     return '<div class="end"><h1 class="logo small">🏆 Resultat</h1><div class="podium">' + pod + '</div>' +
@@ -325,7 +340,7 @@
   }
 
   function share() {
-    var st = S.final, text = '🍎🍌🍓🥕 Udda Ut – partyresultat\n';
+    var st = S.final, text = '🦆 Odd Duck Out – partyresultat\n';
     st.list.forEach(function (p, i) { text += (['🥇', '🥈', '🥉'][i] || (i + 1) + '.') + ' ' + p.avatar + ' ' + p.name + ' ' + p.score + '\n'; });
     text += 'https://kallejandersson.github.io/udda-ut/';
     if (navigator.share) navigator.share({ text: text }).catch(function () {});

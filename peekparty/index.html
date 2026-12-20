@@ -25,86 +25,95 @@
 <body class="pparty">
   <!-- ---------- start ---------- -->
   <section id="home" class="pp">
+    <button class="lang mini" data-t="lang.other">🇸🇪 På svenska</button>
     <h1>Squeaky <em>Peek</em><br><span class="tag">Party 📸</span></h1>
     <canvas id="homeArt" class="art"></canvas>
     <div class="steps" data-qs-keep>
-      <div><b>📸</b><span>Pick a photo</span></div>
-      <div><b>❓</b><span>Ask about it</span></div>
-      <div><b>🧽</b><span>Friends wipe</span></div>
-      <div><b>🎉</b><span>…and guess!</span></div>
+      <div><b>📸</b><span data-t="home.step1">Pick a photo</span></div>
+      <div><b>❓</b><span data-t="home.step2">Ask about it</span></div>
+      <div><b>🧽</b><span data-t="home.step3">Friends wipe</span></div>
+      <div><b>🎉</b><span data-t="home.step4">…and guess!</span></div>
     </div>
-    <button id="btnHost" class="big">🎉 Start a party</button>
-    <button id="btnJoin" class="big alt">📱 Join a party</button>
-    <p class="safe" data-qs-keep>🔒 Photos go straight from phone to phone. Nothing is uploaded or saved.</p>
-    <details class="howto"><summary>ℹ️ How to play</summary><p class="how">2 to 8 players, each on their own phone. Everyone picks a photo or three from their own phone and asks a question about it, like where or when it was taken, or what was going on. Then you take turns: the others wipe a dirty window on their phone to peek at your photo and answer your question. The less they wipe before a right answer, the more points. You say who got it right, or close. Add 2 wrong answers to make it tap-to-answer, great for kids.</p></details>
-    <a class="back" href="../squeakypeek/">← Squeaky Peek</a>
+    <button id="btnHost" class="big" data-t="home.host">🎉 Start a party</button>
+    <button id="btnJoin" class="big alt" data-t="home.join">📱 Join a party</button>
+    <button id="btnPrepare" class="mini prepbtn" data-t="home.prepare">🗂️ Prepare photos for a party</button>
+    <p class="safe" data-qs-keep data-t="home.safe">🔒 Photos go straight from phone to phone. Nothing is uploaded.</p>
+    <details class="howto"><summary data-t="home.howSum">ℹ️ How to play</summary><p class="how" data-t="home.how"></p></details>
+    <a class="back" href="../squeakypeek/" data-t="home.back">← Squeaky Peek</a>
   </section>
 
   <!-- ---------- join ---------- -->
   <section id="join" class="pp hidden">
+    <button class="lang mini" data-t="lang.other">🇸🇪 På svenska</button>
     <h2 id="joinTitle">📱 Join the party</h2>
     <div id="codeRow">
-      <label class="lbl" for="inCode">Room code</label>
+      <label class="lbl" for="inCode" data-t="join.code">Room code</label>
       <input id="inCode" class="codein" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD">
     </div>
-    <label class="lbl" for="inName">Your name</label>
-    <input id="inName" class="namein" maxlength="12" autocomplete="nickname" placeholder="Name">
-    <button id="btnGo" class="big">Let's go ▶</button>
+    <label class="lbl" for="inName" data-t="join.name">Your name</label>
+    <input id="inName" class="namein" maxlength="12" autocomplete="nickname" data-tp="join.namePh" placeholder="Name">
+    <button id="btnGo" class="big" data-t="join.go">Let's go ▶</button>
     <p id="joinErr" class="err"></p>
-    <a class="back" href="./">← Back</a>
+    <a class="back" href="./" data-t="join.back">← Back</a>
   </section>
 
-  <!-- ---------- prepare photos (lobby) ---------- -->
+  <!-- ---------- prepare photos (lobby, or ahead of time for the host) ---------- -->
   <section id="prep" class="pp hidden">
+    <div id="preBox" class="box hidden">
+      <h2 data-t="prep.preTitle">🗂️ Prepare your party</h2>
+      <p id="preHint" class="small"></p>
+    </div>
     <div id="roomBox" class="box hidden">
       <div class="roomrow">
         <div>
-          <div class="lbl">Room code</div>
+          <div class="lbl" data-t="prep.code">Room code</div>
           <div id="roomCode" class="code">····</div>
           <div id="roomUrl" class="url"></div>
         </div>
         <div id="roomQr" class="qr"></div>
       </div>
-      <div id="roomStatus" class="small">Opening the room…</div>
+      <div id="roomStatus" class="small" data-t="prep.opening">Opening the room…</div>
     </div>
-    <div class="box">
-      <div class="lbl">Players</div>
+    <div id="playersBox" class="box">
+      <div class="lbl" data-t="prep.players">Players</div>
       <div id="prepPlayers" class="players"></div>
     </div>
     <div class="box">
-      <div class="lbl">Your photos <span id="myCount">0</span>/3</div>
+      <div class="lbl"><span data-t="prep.yours">Your photos</span> <span id="myCount">0</span>/<span id="myMax">3</span></div>
       <div id="myPhotos" class="myphotos"></div>
       <button id="btnAddPhoto" class="big">📸 Add a photo</button>
       <input id="filePick" type="file" accept="image/*" class="hidden">
     </div>
-    <button id="btnStart" class="big hidden" disabled>▶ Start</button>
+    <button id="btnStart" class="big hidden" disabled data-t="prep.start">▶ Start</button>
+    <button id="btnPreGo" class="big hidden" data-t="prep.preGo">🎉 Start the party now</button>
     <p id="prepHint" class="small"></p>
+    <a id="preBack" class="back hidden" href="./" data-t="prep.preBack">← Back</a>
   </section>
 
   <!-- ---------- photo editor ---------- -->
   <section id="edit" class="pp hidden">
     <div class="editTop">
-      <img id="editImg" alt="Your photo">
-      <button id="btnRepick" class="mini">🔄 Other photo</button>
+      <img id="editImg" alt="">
+      <button id="btnRepick" class="mini" data-t="edit.repick">🔄 Other photo</button>
     </div>
-    <div class="lbl">Your question</div>
+    <div class="lbl" data-t="edit.q">Your question</div>
     <div id="qChips" class="chips"></div>
-    <input id="inQ" class="textin" maxlength="70" placeholder="Or write your own question">
-    <div class="lbl">The answer</div>
-    <input id="inA" class="textin" maxlength="50" placeholder="e.g. Grandma's kitchen">
-    <details id="tapBox">
-      <summary>👆 Tap answers (easier for kids): add 2 wrong ones</summary>
-      <input id="inW1" class="textin" maxlength="50" placeholder="Wrong answer 1">
-      <input id="inW2" class="textin" maxlength="50" placeholder="Wrong answer 2">
-    </details>
-    <details id="storyBox">
-      <summary>💬 The story behind it (shown at the reveal)</summary>
-      <input id="inStory" class="textin" maxlength="90" placeholder="e.g. We got lost for 3 hours">
-    </details>
+    <input id="inQ" class="textin" maxlength="70" data-tp="edit.qPh" placeholder="Or write your own question">
+    <div class="lbl" data-t="edit.a">The answer</div>
+    <input id="inA" class="textin" maxlength="50" data-tp="edit.aPh" placeholder="e.g. Grandma's kitchen">
+    <div id="tapBox" class="tapbox">
+      <button id="btnTap" class="tapswitch" type="button" aria-pressed="false"><span data-t="edit.tap">👆 Tap answers</span> <b id="tapState">Off</b></button>
+      <div id="tapFields" class="hidden">
+        <p class="small" data-t="edit.tapHelp">Friends tap instead of typing. Add 1, 2 or 3 wrong answers.</p>
+        <input id="inW1" class="textin" maxlength="50">
+        <input id="inW2" class="textin" maxlength="50">
+        <input id="inW3" class="textin" maxlength="50">
+      </div>
+    </div>
     <p id="editErr" class="err"></p>
     <div class="rowBtns">
-      <button id="btnEditCancel">Cancel</button>
-      <button id="btnEditSave" class="big">✔ Save</button>
+      <button id="btnEditCancel" data-t="edit.cancel">Cancel</button>
+      <button id="btnEditSave" class="big" data-t="edit.save">✔ Save</button>
     </div>
   </section>
 
@@ -119,11 +128,11 @@
   <section id="peek" class="col hidden">
     <div class="phead"><span id="peekWho"></span><b id="peekQ"></b></div>
     <div id="peekTimer" class="timer"><i></i><span></span></div>
-    <div id="glassWrap"><canvas id="glass"></canvas><div id="count3" class="count hidden">3</div><div id="loading" class="loading hidden">Loading photo…</div></div>
+    <div id="glassWrap"><canvas id="glass"></canvas><div id="count3" class="count hidden">3</div><div id="loading" class="loading hidden" data-t="peek.loading">Loading photo…</div></div>
     <div class="pfoot"><div id="sponges"></div><span id="dirtPct"></span></div>
     <div id="ansText" class="ansrow">
-      <input id="inGuess" class="textin" maxlength="50" placeholder="Your answer" enterkeyhint="send">
-      <button id="btnSend">Send</button>
+      <input id="inGuess" class="textin" maxlength="50" data-tp="peek.ansPh" placeholder="Your answer" enterkeyhint="send">
+      <button id="btnSend" data-t="peek.send">Send</button>
     </div>
     <div id="ansChoices" class="choices hidden"></div>
     <p id="peekLocked" class="locked hidden"></p>
@@ -131,7 +140,7 @@
 
   <!-- ---------- owner: watching friends ---------- -->
   <section id="own" class="pp hidden">
-    <div class="phead"><span>📸 Your photo!</span><b id="ownQ"></b></div>
+    <div class="phead"><span data-t="own.yours">📸 Your photo!</span><b id="ownQ"></b></div>
     <img id="ownImg" class="photo" alt="Your photo">
     <div id="ownA" class="answer"></div>
     <div id="ownTimer" class="timer"><i></i><span></span></div>
@@ -140,10 +149,10 @@
 
   <!-- ---------- owner: judge typed answers ---------- -->
   <section id="judge" class="pp hidden">
-    <h2>Who got it?</h2>
-    <div class="small">Your answer: <b id="judgeA"></b></div>
+    <h2 data-t="judge.title">Who got it?</h2>
+    <div class="small"><span data-t="judge.yourA">Your answer:</span> <b id="judgeA"></b></div>
     <div id="judgeList" class="judgelist"></div>
-    <button id="btnReveal" class="big">🎉 Reveal</button>
+    <button id="btnReveal" class="big" data-t="judge.reveal">🎉 Reveal</button>
   </section>
 
   <!-- ---------- everyone else while the owner judges ---------- -->
@@ -151,7 +160,7 @@
     <div class="icon">🤔</div>
     <h2 id="waitTitle"></h2>
     <div id="waitList" class="plist"></div>
-    <button id="btnSkipJudge" class="mini hidden">Skip: let the game judge</button>
+    <button id="btnSkipJudge" class="mini hidden" data-t="wait.skip">Skip: let the game judge</button>
   </section>
 
   <!-- ---------- reveal ---------- -->
@@ -159,7 +168,6 @@
     <div class="phead"><span id="revWho"></span><b id="revQ"></b></div>
     <div class="photoWrap"><img id="revImg" class="photo pop" alt="The photo"></div>
     <div id="revA" class="answer"></div>
-    <div id="revStory" class="story"></div>
     <div id="revList" class="plist"></div>
     <button id="btnNext" class="big hidden">Next photo ▶</button>
     <p id="revWait" class="small"></p>
@@ -167,12 +175,12 @@
 
   <!-- ---------- end ---------- -->
   <section id="end" class="pp hidden">
-    <h1>🏆 Results</h1>
+    <h1 data-t="end.title">🏆 Results</h1>
     <div id="podium" class="podium"></div>
     <div id="awards" class="awards"></div>
     <div class="rowBtns">
-      <button id="btnShare">📤 Share</button>
-      <button id="btnAgain" class="big hidden">📸 New photos, play again</button>
+      <button id="btnShare" data-t="end.share">📤 Share</button>
+      <button id="btnAgain" class="big hidden" data-t="end.again">📸 New photos, play again</button>
     </div>
     <p id="endWait" class="small"></p>
   </section>
@@ -186,6 +194,8 @@
   <script src="../squeakypeek/js/audio.js"></script>
   <script src="../squeakypeek/js/glass.js"></script>
   <script src="js/rules.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/store.js"></script>
   <script src="js/net.js"></script>
   <script src="js/photo.js"></script>
   <script src="js/party.js"></script>

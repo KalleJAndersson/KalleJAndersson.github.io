@@ -33,7 +33,7 @@
     var canStart = setup.mode === 'hands' || n.length >= UU.MIN_PLAYERS;
     return '' +
       '<a class="back" href="./">← Meny</a>' +
-      '<div class="center"><h1>Udda <span class="o">U</span>t</h1>' +
+      '<div class="center"><h1 class="logo solo">' + window.PartyUI.LOGO + '</h1>' +
       '<p class="sub">Fyra saker. En ska bort. Men vilken? Det bestämmer ni tillsammans.</p></div>' +
       '<div class="panel"><h2>Spelare</h2>' +
         '<form id="addForm" class="row"><input id="nameIn" type="text" maxlength="16" placeholder="Skriv ett namn" autocomplete="off">' +

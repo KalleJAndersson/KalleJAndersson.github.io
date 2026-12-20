@@ -1,4 +1,4 @@
-/* Udda Ut Party: delade hjälpare för värdskärmen och mobilerna (ljud, rutor, toast). */
+/* Odd Duck Out Party: delade hjälpare för värdskärmen och mobilerna (ljud, rutor, toast). */
 (function (root) {
   'use strict';
   var UP = root.UP;
@@ -37,7 +37,9 @@
     fanfare: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.28, 'triangle', 0.09, i * 0.13); }); }
   };
 
-  // En färgad ruta med form, emoji och namn (som en Kahoot-knapp).
+  var LOGO = '<span class="w1">Odd</span> <span class="duck">🦆</span><span class="w2">Duck</span> <span class="w3">Out</span>';
+
+  // Ett kort med färgad form-bricka, stor emoji och namn.
   function tile(it, i, opts) {
     opts = opts || {};
     var t = UP.TILES[i];
@@ -56,5 +58,5 @@
     return '<span class="mode-badge m-' + id + '">' + m.icon + ' ' + esc(m.name) + '</span>';
   }
 
-  root.PartyUI = { $: $, esc: esc, toast: toast, sound: sound, tile: tile, avatar: avatar, modeBadge: modeBadge };
+  root.PartyUI = { LOGO: LOGO, $: $, esc: esc, toast: toast, sound: sound, tile: tile, avatar: avatar, modeBadge: modeBadge };
 })(typeof self !== 'undefined' ? self : this);

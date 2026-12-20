@@ -49,17 +49,32 @@ test('round order: everyone\'s first photo before anyone\'s second, never the sa
   assert.deepStrictEqual(R.roundOrder({ a: [], b: [] }, 3), []);
 });
 
-test('photo cards are cleaned: bad images, missing answers and lone wrong answers are refused', function () {
-  var ok = R.cleanPhoto({ id: 'p1-1', q: ' Where?\n', a: 'Home', wrong: ['Work', 'School'], story: 'x'.repeat(200), img: IMG });
-  assert.strictEqual(ok.q, 'Where?'); assert.deepStrictEqual(ok.wrong, ['Work', 'School']); assert.strictEqual(ok.story.length, 90);
+test('photo cards are cleaned: bad images and missing answers are refused, 1 to 3 wrong answers kept', function () {
+  var ok = R.cleanPhoto({ id: 'p1-1', q: ' Where?\n', qk: 'where', a: 'Home', wrong: ['Work', 'School'], story: 'x'.repeat(200), img: IMG });
+  assert.strictEqual(ok.q, 'Where?'); assert.deepStrictEqual(ok.wrong, ['Work', 'School']); assert.strictEqual(ok.story, undefined);
+  assert.strictEqual(ok.qk, 'where');
+  assert.strictEqual(R.cleanPhoto({ q: 'Q', qk: 'evil', a: 'A', img: IMG }).qk, '');
   assert.strictEqual(R.cleanPhoto({ q: 'Q', a: 'A', img: 'data:image/png;base64,AAAA' }), null);
   assert.strictEqual(R.cleanPhoto({ q: 'Q', a: 'A', img: 'javascript:alert(1)' }), null);
   assert.strictEqual(R.cleanPhoto({ q: 'Q', a: '', img: IMG }), null);
-  assert.deepStrictEqual(R.cleanPhoto({ q: 'Q', a: 'A', wrong: ['only one'], img: IMG }).wrong, []);
+  assert.deepStrictEqual(R.cleanPhoto({ q: 'Q', a: 'A', wrong: ['only one'], img: IMG }).wrong, ['only one']);
+  assert.deepStrictEqual(R.cleanPhoto({ q: 'Q', a: 'A', wrong: ['b', 'c', 'd', 'e'], img: IMG }).wrong, ['b', 'c', 'd']);
+  assert.deepStrictEqual(R.cleanPhoto({ q: 'Q', a: 'Paris', wrong: ['paris', 'Rome', 'rome'], img: IMG }).wrong, ['Rome']);
   assert.strictEqual(R.cleanText('<b>hi</b>'), 'b hi /b');
 });
 
-test('tap answers hold the right one and both wrong ones; none without wrong answers', function () {
+test('quick questions: where, when, who and what', function () {
+  assert.deepStrictEqual(R.QUESTIONS.map(function (q) { return q.key; }), ['where', 'when', 'who', 'what']);
+  assert.ok(R.HOST_PHOTOS === 10 && R.MAX_PHOTOS === 3);
+});
+
+test('auto judge skips little Swedish words too', function () {
+  assert.strictEqual(R.autoJudge('Mormors kök', 'i mormors kök'), 'right');
+  assert.strictEqual(R.autoJudge('Göteborg', 'på göteborg'), 'right');
+});
+
+test('tap answers hold the right one and the wrong ones; none without wrong answers', function () {
+  assert.strictEqual(R.choicesFor({ a: 'Home', wrong: ['Work'] }, 1).length, 2);
   var c = R.choicesFor({ a: 'Home', wrong: ['Work', 'School'] }, 42);
   assert.deepStrictEqual(c.slice().sort(), ['Home', 'School', 'Work']);
   assert.strictEqual(R.choicesFor({ a: 'Home', wrong: [] }, 42), null);
