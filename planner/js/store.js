@@ -440,6 +440,56 @@
     return out;
   }
 
+  // ---- Automatic ranking -----------------------------------------------------
+  // The shared ranking is set from ratings and plays (Kalle, 20 Dec), nobody moves games by hand.
+  //   rating: every team rating and every visible guest rating counts once. The average is
+  //           pulled towards 3 stars by RANK_PRIOR_VOTES imaginary votes, so one 5-star vote
+  //           doesn't beat a game many people rated 4. Unrated games sit at 3 stars.
+  //   plays:  from mostPlayed (every game starts at PLAYS_START), on a log scale where the
+  //           least played game is 0 and the most played is 1.
+  //   score = RANK_WEIGHTS.rating * rating (0..1) + RANK_WEIGHTS.plays * plays (0..1).
+  // Ties go to more votes, then more plays, then the game added first.
+  // played: [{ id, plays }] (mostPlayed's list) or null when the plays aren't known yet.
+  var RANK_WEIGHTS = { rating: 0.6, plays: 0.4 };
+  var RANK_PRIOR_VOTES = 2;
+  var RANK_PRIOR_STARS = 3;
+
+  function rankScores(data, played) {
+    var d = normalize(data);
+    var plays = {};
+    (Array.isArray(played) ? played : []).forEach(function (p) { if (p && p.id) plays[p.id] = Number(p.plays) || 0; });
+    var rows = d.games.map(function (g, i) {
+      var scores = Object.keys(g.ratings).map(function (k) { return Number(g.ratings[k].score) || 0; })
+        .concat(guestRatings(g).map(function (r) { return Number(r.score) || 0; }))
+        .filter(function (x) { return x >= 1 && x <= 5; });
+      var sum = scores.reduce(function (a, x) { return a + x; }, 0);
+      var stars = (sum + RANK_PRIOR_STARS * RANK_PRIOR_VOTES) / (scores.length + RANK_PRIOR_VOTES);
+      return {
+        id: g.id, i: i, votes: scores.length, average: scores.length ? sum / scores.length : null,
+        stars: stars, plays: Math.max(PLAYS_START, plays[g.id] || PLAYS_START)
+      };
+    });
+    var lo = Math.log(PLAYS_START);
+    var hi = Math.log(rows.reduce(function (m, r) { return Math.max(m, r.plays); }, PLAYS_START));
+    rows.forEach(function (r) {
+      r.ratingPart = (r.stars - 1) / 4;
+      r.playsPart = hi > lo ? (Math.log(r.plays) - lo) / (hi - lo) : 0;
+      r.score = RANK_WEIGHTS.rating * r.ratingPart + RANK_WEIGHTS.plays * r.playsPart;
+    });
+    rows.sort(function (a, b) {
+      return b.score - a.score || b.votes - a.votes || b.plays - a.plays || a.i - b.i;
+    });
+    rows.forEach(function (r, i) { r.place = i + 1; delete r.i; });
+    return rows;
+  }
+
+  // The data with its ranking set from ratings and plays (see rankScores).
+  function autoRank(data, played) {
+    var d = normalize(data);
+    d.ranking = rankScores(d, played).map(function (r) { return r.id; });
+    return d;
+  }
+
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
@@ -451,6 +501,7 @@
     commentCounts: commentCounts, openComments: openComments,
     guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
     playerRanking: playerRanking, mostPlayed: mostPlayed, PLAYS_START: PLAYS_START,
+    rankScores: rankScores, autoRank: autoRank, RANK_WEIGHTS: RANK_WEIGHTS,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };
 
