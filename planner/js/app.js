@@ -164,10 +164,12 @@
     ]);
   }
 
+  // The ranking is set automatically from ratings and plays (S.autoRank), so it is
+  // worked out here every time rather than saved.
   function view() {
-    return state.pending.reduce(function (d, op) {
+    return S.autoRank(state.pending.reduce(function (d, op) {
       try { return op.apply(d); } catch (e) { return d; }
-    }, S.normalize(state.remote));
+    }, S.normalize(state.remote)), state.played);
   }
 
   // Two clicks to confirm destructive buttons, without browser pop-ups.
@@ -280,7 +282,11 @@
       p = Promise.resolve(null);
     }
     return p.then(function (r) {
-      if (r) { state.ranking = r.players; state.played = r.games; renderHall(); }
+      if (!r) return;
+      var playsChanged = JSON.stringify(r.games) !== JSON.stringify(state.played);
+      state.ranking = r.players; state.played = r.games;
+      // Plays move the automatic game ranking too.
+      if (playsChanged) render(); else renderHall();
     }, function () { /* keep what we had */ });
   }
 
@@ -508,22 +514,12 @@
         onlyUnratedBy: f.unrated ? state.user.login : null, openComments: f.open
       }, f.sort);
     var guest = state.guest;
-    var canMove = f.sort === 'rank' && !guest;
     var grid = $('grid');
     grid.textContent = '';
     games.forEach(function (g, i) {
       var avg = S.average(g);
       var mine = g.ratings[state.user.login];
       var play = safeUrl(g.url);
-      var stop = function (fn) { return function (e) { e.stopPropagation(); fn(); }; };
-      var mover = canMove ? el('span', { class: 'mover' }, [
-        el('button', { type: 'button', title: 'Move to the top', 'aria-label': 'Move to the top', text: '⤒', disabled: i === 0,
-          onclick: stop(function () { run(S.moveTo(g.id, 1)); }) }),
-        el('button', { type: 'button', title: 'Move up', 'aria-label': 'Move up', text: '▲', disabled: i === 0,
-          onclick: stop(function () { run(S.moveGame(g.id, games[i - 1].id)); }) }),
-        el('button', { type: 'button', title: 'Move down', 'aria-label': 'Move down', text: '▼', disabled: i === games.length - 1,
-          onclick: stop(function () { run(S.moveGame(games[i + 1].id, g.id)); }) })
-      ]) : null;
       var cc = S.commentCounts(g);
       grid.appendChild(el('div', {
         class: 'card game-card' + (!guest && cc.todo ? ' has-todo' : ''), tabindex: '0', role: 'button', 'aria-label': 'Open ' + g.title,
@@ -533,10 +529,9 @@
         thumbEl(g, play),
         el('div', { class: 'meta' }, [
           el('div', { class: 'title-row' }, [
-            guest ? null : el('span', { class: 'rank', title: 'Place in the shared ranking', text: '#' + S.rankOf(d, g.id) }),
+            guest ? null : el('span', { class: 'rank', title: 'Place in the ranking, set from ratings and plays', text: '#' + S.rankOf(d, g.id) }),
             el('h3', { text: g.title })
-          ]),
-          mover
+          ])
         ]),
         el('div', { class: 'chips' }, [
           g.priority && !guest ? el('span', { class: 'prio prio-' + d.priorities.indexOf(g.priority), text: g.priority }) : null,
@@ -657,17 +652,15 @@
     d.priorities.forEach(function (p) { prioSel.appendChild(el('option', { value: p, text: p })); });
     prioSel.value = g.priority || '';
 
-    var place = S.rankOf(d, g.id);
-    var placeInput = el('input', { type: 'number', min: 1, max: d.ranking.length, style: 'width:80px' });
-    placeInput.value = place;
-    var rankRow = el('form', {
-      class: 'row', onsubmit: function (e) {
-        e.preventDefault();
-        if (Number(placeInput.value) !== place) run(S.moveTo(g.id, placeInput.value));
-      }
-    }, [
-      el('span', { text: 'Place' }), placeInput, el('span', { class: 'muted', text: 'of ' + d.ranking.length }),
-      el('button', { class: 'btn', type: 'submit', text: 'Move' })
+    var rs = S.rankScores(d, state.played).filter(function (r) { return r.id === g.id; })[0];
+    var rankRow = el('div', { class: 'stack', style: 'gap:4px' }, [
+      el('div', { class: 'row' }, [el('span', { class: 'rank', text: '#' + rs.place }),
+        el('span', { class: 'muted', text: 'of ' + d.ranking.length + ', set automatically' })]),
+      el('span', { class: 'muted small', text:
+        (rs.votes ? rs.average.toFixed(1) + '★ from ' + rs.votes + (rs.votes === 1 ? ' vote' : ' votes') : 'No votes yet (counts as 3★)') +
+        ' · ' + rs.plays + ' plays' + (state.played ? '' : ' (loading)') +
+        ' · score ' + Math.round(rs.score * 100) + '/100 (' + Math.round(S.RANK_WEIGHTS.rating * 100) + '% rating, ' +
+        Math.round(S.RANK_WEIGHTS.plays * 100) + '% plays)' })
     ]);
 
     var newStatus = el('select', { 'aria-label': 'Comment type', style: 'width:auto' }, [
