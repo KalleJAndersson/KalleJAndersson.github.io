@@ -43,16 +43,24 @@ jobs:
           NODE_PATH: /tmp/pw/node_modules
         run: node planner/tools/thumbs.js ${{ inputs.redo_all && '--all' || '' }}
 
+      - name: Draw home screen icons and link previews
+        # Games with a new or retaken thumbnail get a VB icon + link card, and the
+        # tags for them in their index.html.
+        if: success() || failure()
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: node planner/tools/icons.js
+
       - name: Commit new thumbnails
         # Keep the screenshots that worked even if one game failed.
         if: success() || failure()
         run: |
-          git add planner/thumbs
+          git add planner/thumbs '*/index.html'
           if git diff --cached --quiet; then
             echo "No new thumbnails."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Planner: add game thumbnails"
+          git commit -m "Planner: add game thumbnails and icons"
           git push
