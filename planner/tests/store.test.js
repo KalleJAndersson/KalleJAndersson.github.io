@@ -13,6 +13,10 @@ if (!seedFile) {
   process.exit(0);
 }
 const seed = JSON.parse(fs.readFileSync(path.join(dataDir, seedFile), 'utf8'));
+// planner.json keeps ranking in the order games were added; the public seed.json has the
+// automatic order. The move tests below start from the added order either way.
+if (seedFile === 'planner.json') assert.deepStrictEqual(seed.ranking, seed.games.map(g => g.id));
+seed.ranking = seed.games.map(g => g.id);
 const N = seed.games.length;
 // The real data file holds the team's own ratings; rating tests start without them.
 const unrated = S.normalize(seed);
@@ -81,8 +85,10 @@ test('ranking: move above, move to place, new and removed games', () => {
   assert.strictEqual(d.ranking[N - 1], 'udda-ut');
   d = S.addGame({ title: 'New one' }, 'a', 't').apply(d);
   assert.strictEqual(d.ranking[d.ranking.length - 1], 'new-one');
-  d = S.removeGame('biostack').apply(d);
+  d = S.removeGame('biostack', 'Too slow to start', '2026-12-20T10:00:00Z').apply(d);
   assert.ok(!d.ranking.includes('biostack'));
+  const gone = d.removedGames.find(g => g.id === 'biostack');
+  assert.ok(gone && gone.removedReason === 'Too slow to start' && gone.removedAt === '2026-12-20', 'kept with its reason');
   assert.strictEqual(d.ranking.length, d.games.length);
   assert.deepStrictEqual(S.query(d, {}).map(g => g.id), d.ranking);
 });
@@ -220,6 +226,7 @@ test('add, edit and remove games; ids stay unique', () => {
   assert.ok(!('thumbnail' in S.findGame(d, 'fossiljakt-2')));
   assert.throws(() => S.editGame('fossiljakt-2', { title: ' ' }).apply(d), /title/);
   d = S.removeGame('fossiljakt-2').apply(d);
+  assert.ok(!(d.removedGames || []).some(function (g) { return g.id === 'fossiljakt-2'; }), 'no reason: plain delete');
   assert.strictEqual(d.games.length, N);
   assert.throws(() => S.rate('fossiljakt-2', 'a', 3, 't').apply(d), /removed/);
   assert.throws(() => S.addGame({ title: '' }, 'a', 't').apply(d), /title/);
