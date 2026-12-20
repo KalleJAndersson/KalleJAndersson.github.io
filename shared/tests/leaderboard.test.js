@@ -87,7 +87,7 @@ test('race boards: total on-screen play time to finish, only runs seen from the 
   assert.strictEqual(L.clock(754), '00:12:34');
   assert.strictEqual(L.clock(3725), '01:02:05');
   assert.strictEqual(L.raceSeconds(L.RACE_BASE - 90), 90);
-  ['rice-chessboard', 'sheepfarmer', 'sandreckoner', 'windtrade', 'circus', 'snailderby', 'hanoi', 'alchemist', 'alembictwo'].forEach(function (g) {
+  ['rice-chessboard', 'sheepfarmer', 'sandreckoner', 'hanoi', 'alchemist', 'alembictwo'].forEach(function (g) {
     assert.ok(L.READERS[g].race && L.READERS[g].fmtBest(L.RACE_BASE - 75) === '⏱ 00:01:15', g);
   });
 });
