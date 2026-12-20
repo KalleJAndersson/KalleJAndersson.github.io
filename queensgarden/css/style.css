@@ -164,3 +164,76 @@ button.link { background: none; border: none; color: #e8e2cc; text-decoration: u
 @media (min-width: 700px) {
   .app { padding-top: 12px; }
 }
+
+/* ---------- start screen: pictures, not paragraphs ---------- */
+:root { --guide-paper: #fbf6ea; --guide-paper2: #efe6d2; --guide-ink: #33402f; --guide-muted: #6f6a52; --guide-frame: #6f9a62; --guide-glow: #ffe08a; }
+.title-screen {
+  position: fixed; inset: 0; z-index: 15; overflow-y: auto;
+  background: radial-gradient(ellipse at 50% 18%, #6f9a6c, #2f4a3a 60%, #1f3227);
+  display: flex; justify-content: center;
+  padding: calc(14px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+}
+body.on-title { overflow: hidden; }
+body.on-title .nav { display: none; }
+.t-inner { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; }
+.t-crown svg { width: 64px; height: 40px; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.35)); animation: crown 3s ease-in-out infinite; }
+@keyframes crown { 50% { transform: translateY(-4px) rotate(-3deg); } }
+.t-name { margin: 2px 0 0; font-size: clamp(2rem, 9vw, 2.7rem); color: var(--gold); text-align: center; line-height: 1.05; text-shadow: 0 3px 0 #1d2e24, 0 8px 18px rgba(0, 0, 0, 0.4); }
+.t-tag { margin: 4px 0 12px; color: #e8eedb; font-style: italic; font-size: 0.98rem; }
+.t-hero { width: min(68vw, 270px); }
+#hero { display: block; width: 100%; aspect-ratio: 1; border-radius: 18px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); cursor: pointer; }
+.t-strip { display: flex; align-items: center; justify-content: center; gap: 3px; margin: 16px 0 14px; }
+.t-strip > i { color: var(--gold); font-style: normal; font-size: 1.3rem; font-weight: bold; }
+.t-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 72px; padding: 6px 3px 5px; background: var(--card); border-radius: 14px; box-shadow: 0 3px 0 #d3c7ad, 0 6px 14px rgba(0, 0, 0, 0.25);
+  opacity: 0; animation: tileIn 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) forwards, bob 3s ease-in-out infinite; }
+.t-tile svg { width: 48px; height: 48px; }
+.t-tile b { font-size: 0.8rem; white-space: nowrap; }
+.t-tile.goal { box-shadow: 0 3px 0 #d59aa8, 0 0 0 2px var(--rose), 0 6px 14px rgba(0, 0, 0, 0.25); }
+.t-tile:nth-of-type(1) { animation-delay: 0.05s, 0.6s; } .t-tile:nth-of-type(2) { animation-delay: 0.2s, 0.9s; }
+.t-tile:nth-of-type(3) { animation-delay: 0.35s, 1.2s; } .t-tile:nth-of-type(4) { animation-delay: 0.5s, 1.5s; }
+@keyframes tileIn { from { opacity: 0; transform: translateY(18px) scale(0.7); } to { opacity: 1; transform: none; } }
+#btn-start { max-width: 340px; font-size: 1.45rem; }
+button.big.glow { animation: glow 1.8s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 4px 0 #8a3549, 0 0 0 6px rgba(255, 224, 138, 0.35), 0 8px 26px rgba(255, 200, 120, 0.5); } }
+.t-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 340px; }
+.t-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--card); border: none; border-radius: 14px; padding: 8px 2px; font-size: 0.8rem; font-weight: bold; box-shadow: 0 3px 0 #d3c7ad; }
+.t-btn span { font-size: 1.5rem; }
+.t-btn:disabled { opacity: 0.5; }
+.t-btn.lit { background: #fbecc4; box-shadow: 0 3px 0 #d8b964, 0 0 0 2px var(--gold); }
+.t-fine { color: #c5ceb9; font-size: 0.8rem; margin: 14px 0 0; }
+.icon-btn.home { font-size: 1.3rem; }
+
+/* ---------- build your garden ---------- */
+.built { font-size: 0.85rem; color: #e8eedb; font-weight: normal; margin-left: 6px; }
+.item:not(.owned) { cursor: pointer; }
+.item:not(.owned):active { transform: scale(0.98); }
+.legend-note { background: #f7ecc8; border-radius: 12px; padding: 8px 10px; font-size: 0.92rem; text-align: center; }
+
+/* ---------- the legend picture book ---------- */
+.lg-time { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 6px 0 10px; }
+.lg-line { position: absolute; left: 12%; right: 12%; top: 15px; height: 3px; background: rgba(232, 194, 106, 0.35); z-index: 0; }
+.lg-era { position: relative; z-index: 1; background: none; border: none; color: #d7dccb; display: flex; flex-direction: column; align-items: center; padding: 0 2px; }
+.lg-era b { background: #3d5c49; border: 2px solid rgba(232, 194, 106, 0.5); border-radius: 999px; padding: 4px 9px; font-size: 0.85rem; }
+.lg-era small { font-size: 0.72rem; margin-top: 3px; opacity: 0.85; }
+.lg-era.past b { background: #6f8f5f; }
+.lg-era.on b { background: var(--gold); color: #3b2c1c; border-color: #fff3cf; box-shadow: 0 0 0 4px rgba(232, 194, 106, 0.3); }
+.lg-era.on small { color: var(--gold); font-weight: bold; opacity: 1; }
+.lg-card { background: var(--card); border-radius: 20px; padding: 10px 10px 14px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35); touch-action: pan-y; }
+.lg-card.turn { animation: pageIn 0.35s ease-out; }
+@keyframes pageIn { from { opacity: 0; transform: translateX(16px) rotate(0.6deg); } }
+.lg-pic { position: relative; border-radius: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #4d6e58, #2b4335); }
+.lg-canvas { display: block; width: 100%; aspect-ratio: 4 / 3; }
+.lg-year { position: absolute; left: 8px; top: 8px; background: var(--rose-dark); color: #fff; font-weight: bold; border-radius: 8px; padding: 2px 9px; font-size: 0.95rem; box-shadow: 0 2px 0 #8a3549; }
+.lg-title { margin: 12px 4px 4px; color: var(--rose-dark); font-size: 1.2rem; }
+.lg-text { margin: 0 4px; line-height: 1.45; font-size: 0.98rem; }
+.lg-quote { margin: 10px 4px 0; padding: 8px 12px; border-left: 4px solid var(--gold); background: #f6eed8; font-style: italic; font-size: 1.02rem; border-radius: 0 10px 10px 0; }
+.lg-nav { display: flex; align-items: center; justify-content: space-between; margin: 12px 0; }
+.lg-nav > button { width: 52px; height: 52px; border-radius: 50%; border: none; background: var(--card); font-size: 2rem; line-height: 1; box-shadow: 0 3px 0 #d3c7ad; }
+.lg-nav > button:disabled { opacity: 0.35; }
+.lg-dots { display: flex; gap: 6px; }
+.lg-dot { width: 12px; height: 12px; border-radius: 50%; border: none; padding: 0; background: rgba(251, 246, 234, 0.35); }
+.lg-dot.on { background: var(--gold); transform: scale(1.25); }
+#cell-spot { position: absolute; pointer-events: none; }
+.board-wrap { position: relative; }
+
+@media (prefers-reduced-motion: reduce) { .t-tile, .t-crown svg, button.big.glow, .lg-card.turn { animation: none; opacity: 1; } }

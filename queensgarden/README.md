@@ -4,6 +4,13 @@ A cozy logic puzzle for phones, built on the Eight Queens puzzle (Max Bezzel, 18
 
 Play it at `/queensgarden/` on the site, or open `index.html` locally (no build step, no network needed). Made for portrait phones and one thumb; it also works on a desktop.
 
+## Start, legend and guide
+
+- **Start screen**: crown, a little 5×5 lawn that plays itself (fountains, one splash, then the bloom), four picture tiles (Tap › Spray › No splash › Bloom!) and a glowing ▶. Garden, Legend, Daily and Book sit under it. 👑 in the header comes back here.
+- **The legend** (📜 tab, `js/legend.js`): a six-page picture book on a timeline: 1848 Bezzel's question, how far a queen reaches, 1850 Nauck's 92 answers (Gauss wrote letters about it), the 12 truly different ones, 1972 Dijkstra and backtracking (a 6×6 film), and today: the queens become fountains. Swipe or use ‹ ›.
+- **Guide** (`js/guide.js`, shared `../shared/guide.js`): on the first bed a hand points at a square, explains the spray, then follows the glow until the bed blooms. "Show me again" in the garden footer.
+- **Building the garden**: tap a shop row to see where it goes; buying it leans the view in, dust puffs, it grows out of the ground and sparkles burst. New flowers sprout one by one when you come back from a solved bed.
+
 ## How it plays
 
 - **Tap** a square to place a fountain, tap again to take it away. **Drag** to lay pebbles on squares you have ruled out (start on a pebble to clear them). **Long-press** lays one pebble. The tool button switches taps to pebbles.
@@ -27,7 +34,9 @@ Play it at `/queensgarden/` on the site, or open `index.html` locally (no build 
 | `js/rules.js` | Rules, the solver, puzzle generators, the daily bed, the Book of 92, rewards and the save format. No DOM, so it runs in Node. |
 | `js/levels.js` | The 32 levels, written by `tools/make-levels.js`. |
 | `js/story.js` | The legend and Agnes's lines. |
-| `js/garden.js` | The garden scene on the home screen. |
+| `js/garden.js` | The garden scene on the home screen, with the build moment and sprouting flowers. |
+| `js/legend.js` | The legend picture book. |
+| `js/guide.js` | The picture guide on the first bed. |
 | `js/board.js` | The puzzle board and touch input. |
 | `js/audio.js` | All sound, synthesized with Web Audio (no sound files). |
 | `js/storage.js` | Save storage (`localStorage`). |
