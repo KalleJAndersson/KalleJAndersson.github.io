@@ -9,7 +9,8 @@
   var LS_TOKEN = 'planner.token';
   var LS_CFG = 'planner.config';
   var LS_FILTER = 'planner.filter';
-  var LS_GUEST = 'planner.guest';   // { cid, name, ratings: { gameId: score } } for guest posts
+  var LS_GUEST = 'planner.guest';
+  var LS_HALL = 'planner.hall';     // last Hall of Fame seen { players, games }, shown at once on the next visit   // { cid, name, ratings: { gameId: score } } for guest posts
   var REFRESH_MS = 60000;
   // Starting games, used until the data file exists in the repository.
   // Optional: if the file is not there, the planner simply starts empty.
@@ -258,7 +259,19 @@
   // Every game's world board (data/scores.json) gives points: first place gets as
   // many points as there are players on that board, last place gets 1.
   // Members count it from scores.json with their token; guests ask the mailbox.
-  function loadRanking() {
+  function loadRanking(tries) {
+    tries = tries || 0;
+    // Show the last ranking seen at once, so the widget is there while the fresh one loads.
+    if (!state.ranking && !state.played) {
+      try {
+        var saved = JSON.parse(localStorage.getItem(LS_HALL) || 'null');
+        if (saved && Array.isArray(saved.players)) {
+          state.ranking = saved.players;
+          state.played = Array.isArray(saved.games) ? saved.games : null;
+          renderHall();
+        }
+      } catch (e) { /* ignore */ }
+    }
     var p;
     var ids = function () { return view().games.map(function (g) { return g.id; }); };
     if (state.file) {
@@ -281,14 +294,21 @@
     } else {
       p = Promise.resolve(null);
     }
+    var retry = function () {
+      // A busy mailbox or a dropped request must not leave the widget missing: try again soon.
+      if (tries < RANKING_RETRIES.length) setTimeout(function () { loadRanking(tries + 1); }, RANKING_RETRIES[tries]);
+    };
     return p.then(function (r) {
-      if (!r) return;
+      if (!r) { if (state.file || (state.guest && guestApi())) retry(); return; }
       var playsChanged = JSON.stringify(r.games) !== JSON.stringify(state.played);
       state.ranking = r.players; state.played = r.games;
-      // Plays move the automatic game ranking too.
-      if (playsChanged) render(); else renderHall();
-    }, function () { /* keep what we had */ });
+      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games })); } catch (e) { /* private mode */ }
+      // Plays move the automatic game ranking too (render() does not draw the Hall of Fame).
+      if (playsChanged) render();
+      renderHall();
+    }, retry);
   }
+  var RANKING_RETRIES = [2000, 5000, 15000, 45000];
 
   // Top 10 on a computer, top 5 on a phone so the games stay close.
   function hallTop() { return window.matchMedia && window.matchMedia('(max-width: 560px)').matches ? 5 : 10; }
