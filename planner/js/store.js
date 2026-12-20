@@ -20,6 +20,8 @@
     d.statuses = Array.isArray(d.statuses) ? d.statuses : [];
     d.priorities = Array.isArray(d.priorities) ? d.priorities : [];
     d.games = Array.isArray(d.games) ? d.games : [];
+    // Games taken off the site: kept for members with why, so we learn from them (20 Dec 2026).
+    d.removedGames = Array.isArray(d.removedGames) ? d.removedGames : [];
     d.games.forEach(function (g) {
       g.categories = Array.isArray(g.categories) ? g.categories : [];
       g.ratings = g.ratings && typeof g.ratings === 'object' ? g.ratings : {};
@@ -229,9 +231,19 @@
     });
   }
 
-  function removeGame(id) {
+  // With a reason the game moves to removedGames (members see it greyed out, with why),
+  // so later games can learn from it. Without one it is simply deleted.
+  function removeGame(id, reason, now) {
     return op('Remove game ' + id, function (d) {
-      d.games = d.games.filter(function (g) { return g.id !== id; });
+      var g = findGame(d, id);
+      d.games = d.games.filter(function (x) { return x.id !== id; });
+      if (g && reason) {
+        var keep = {};
+        ['id', 'title', 'url', 'categories', 'mobile', 'releaseDate', 'description', 'ratings', 'comments'].forEach(function (k) { if (g[k] !== undefined) keep[k] = g[k]; });
+        keep.removedAt = String(now || new Date().toISOString()).slice(0, 10);
+        keep.removedReason = String(reason).trim();
+        d.removedGames = (d.removedGames || []).filter(function (x) { return x.id !== id; }).concat([keep]);
+      }
     });
   }
 

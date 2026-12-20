@@ -565,6 +565,40 @@
       ]));
     });
     $('empty').hidden = games.length > 0;
+    renderRemoved(d);
+  }
+
+  // Removed games: greyed out under the list, members only, with why they went (20 Dec 2026).
+  function renderRemoved(d) {
+    var box = $('removed');
+    if (!box) return;
+    box.textContent = '';
+    var list = state.guest ? [] : (d.removedGames || []).slice().sort(function (a, b) { return (b.removedAt || '').localeCompare(a.removedAt || ''); });
+    box.hidden = !list.length;
+    if (!list.length) return;
+    box.appendChild(el('h2', { class: 'removed-head', text: 'Removed games (' + list.length + ')' }));
+    box.appendChild(el('p', { class: 'muted removed-intro', text: 'Taken off the site. Kept here with the reason, so new games can learn from them. Only members see this.' }));
+    box.appendChild(el('div', { class: 'grid removed-grid' }, list.map(function (g) {
+      var scores = Object.keys(g.ratings || {}).map(function (k) { return g.ratings[k].score; }).filter(Boolean);
+      var avg = scores.length ? scores.reduce(function (a, b) { return a + b; }, 0) / scores.length : null;
+      return el('details', { class: 'card game-card removed-card' }, [
+        el('summary', null, [
+          el('h3', { text: g.title }),
+          el('div', { class: 'chips' }, [
+            el('span', { class: 'status', text: 'Removed ' + day(g.removedAt) }),
+            avg === null ? null : el('span', { class: 'chip', text: '★ ' + starsText(avg) }),
+            g.releaseDate ? el('span', { class: 'released', text: 'Released ' + day(g.releaseDate) }) : null
+          ]),
+          el('div', { class: 'removed-why' }, [el('b', { text: 'Why: ' }), document.createTextNode(g.removedReason || '')]),
+          g.lesson ? el('div', { class: 'removed-lesson' }, [el('b', { text: 'Lesson: ' }), document.createTextNode(g.lesson)]) : null
+        ]),
+        g.description ? el('div', { class: 'desc', text: g.description }) : null,
+        (g.categories || []).length ? el('div', { class: 'chips' }, g.categories.map(function (c) { return el('span', { class: 'chip', text: c }); })) : null,
+        (g.comments || []).length ? el('ul', { class: 'comments' }, g.comments.map(function (c) {
+          return el('li', null, [el('div', { class: 'cmeta', text: c.author + (c.at ? ' · ' + when(c.at) : '') }), el('div', { text: c.text })]);
+        })) : null
+      ]);
+    })));
   }
 
   function openGame(id) {
@@ -733,11 +767,15 @@
 
       memberGuestSection(g, me),
 
-      el('div', { class: 'section row', style: 'justify-content:space-between' }, [
-        el('button', { class: 'btn', type: 'button', text: 'Edit title, link, date and text', onclick: function () { renderEdit(g); } }),
-        armable(el('button', { class: 'btn danger', type: 'button' }), 'Remove game', 'Click again to remove',
-          function () { closeGame(); run(S.removeGame(g.id)); })
-      ])
+      (function () {
+        var why = el('input', { type: 'text', placeholder: 'Why remove it? (kept under Removed games)', 'aria-label': 'Why remove it', style: 'flex:1;min-width:180px' });
+        return el('div', { class: 'section row', style: 'justify-content:space-between;flex-wrap:wrap;gap:8px' }, [
+          el('button', { class: 'btn', type: 'button', text: 'Edit title, link, date and text', onclick: function () { renderEdit(g); } }),
+          why,
+          armable(el('button', { class: 'btn danger', type: 'button' }), 'Remove game', 'Click again to remove',
+            function () { closeGame(); run(S.removeGame(g.id, why.value.trim() || 'Removed by ' + me + '.', nowIso())); })
+        ]);
+      })()
     ]));
     if (hadFocus) { var box = body.querySelector('#comment-text'); box.focus(); }
   }

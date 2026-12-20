@@ -203,3 +203,17 @@ a.btn { text-decoration: none; display: inline-block; }
 .hidden-post { opacity: .5; }
 .comment.hidden-post p { text-decoration: line-through; }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+/* Removed games: greyed out under the list, members only (20 Dec 2026) */
+.removed { padding: 0 0 40px; opacity: .62; filter: grayscale(1); }
+.removed:hover, .removed:focus-within { opacity: .9; }
+.removed-head { margin: 10px 20px 2px; font-size: 1.05rem; color: var(--muted); }
+.removed-intro { margin: 0 20px; font-size: .85rem; }
+.removed-grid { padding-top: 10px; }
+.removed-card { cursor: default; }
+.removed-card summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.removed-card summary::-webkit-details-marker { display: none; }
+.removed-card h3 { text-decoration: line-through; }
+.removed-why, .removed-lesson { font-size: .86rem; line-height: 1.4; }
+.removed-card[open] .desc { -webkit-line-clamp: unset; display: block; }
+.removed-card .comments { font-size: .85rem; margin: 0; padding-left: 0; list-style: none; }
