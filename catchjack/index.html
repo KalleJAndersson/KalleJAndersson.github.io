@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-phone="portrait" data-qs="off">
+<head>
+  <meta charset="utf-8">
+  <title>Catch Jack! · Leah's bike chase</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#5fb2ec">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- VB icons (planner/tools/icons.js) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/planner/icons/vb-192.png">
+  <link rel="apple-touch-icon" href="/planner/icons/vb-180.png">
+  <meta property="og:site_name" content="VB Arcade">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/icons/vb-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /VB icons -->
+</head>
+<body>
+  <canvas id="cv"></canvas>
+
+  <section id="title" class="screen show">
+    <div class="corner"><button id="langBtn" class="round"></button><button id="muteBtn" class="round"></button></div>
+    <h1>Catch <span>Jack!</span></h1>
+    <div class="riders"><canvas id="picLeah"></canvas><span class="arrow">➜</span><canvas id="picJack"></canvas></div>
+    <div class="pics" aria-hidden="true">
+      <div class="pic"><span>👆↔️</span><b id="wSteer"></b></div>
+      <div class="pic"><span id="candyRow" class="candyRow"></span><b id="wCandy"></b></div>
+      <div class="pic"><span>🔔</span><b id="wBell"></b></div>
+    </div>
+    <button id="playBtn" class="big"></button>
+    <div id="levels" class="levels"></div>
+  </section>
+
+  <section id="hud" class="hud">
+    <div class="top">
+      <button id="pauseBtn" class="round">⏸</button>
+      <div class="progress"><i id="pLeah" class="dot leah"></i><i id="pJack" class="dot jack"></i><span class="flag">🏁</span></div>
+      <div class="counts"><b>🍬 <span id="candyN">0</span></b><small id="gapN"></small></div>
+    </div>
+    <div id="lvlName" class="lvlName"></div>
+    <div id="count" class="count"></div>
+    <button id="bell" class="bell ready" aria-label="Ring the bell">🔔</button>
+  </section>
+
+  <section id="pause" class="screen card">
+    <h2 id="pauseTitle"></h2>
+    <button id="resumeBtn" class="big"></button>
+    <button id="quitBtn" class="round">🏠</button>
+  </section>
+
+  <section id="end" class="screen card">
+    <h2 id="endTitle"></h2>
+    <div id="endStars" class="stars"></div>
+    <div id="endBag" class="bag"></div>
+    <p id="endNote" class="note"></p>
+    <button id="nextBtn" class="big"></button>
+    <button id="againBtn" class="big alt"></button>
+    <button id="homeBtn" class="round">🏠</button>
+  </section>
+
+  <script src="js/phone.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/game.js"></script>
+  <!-- Every game (prototypes too): play counts for the planner's Trends. -->
+  <script src="../shared/mailbox.js" defer></script>
+</body>
+</html>
