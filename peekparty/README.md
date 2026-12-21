@@ -3,7 +3,7 @@
 A phone party game built on Squeaky Peek. 2 to 8 players, each on their own phone.
 
 1. One phone taps **Start a party** (it hosts and plays). Friends join with the 4-letter code or the QR.
-2. Everyone adds 1 to 3 photos from their own phone (the host up to 10), each with a question (quick picks: where, when, who is this, what is it, or their own) and the answer. Switching on 👆 Tap answers and adding 1, 2 or 3 wrong answers turns that photo into tap-to-answer, nice for kids; the switch remembers its setting for the next photo.
+2. Everyone adds 1, 2 or 3 photos from their own phone (the host up to 10; empty "Photo 2 · optional" slots show the choice, and several photos can be picked at once, then edited one by one), each with a question (quick picks: where, when, who is this, what is it, or their own) and the answer. Switching on 👆 Tap answers and adding 1, 2 or 3 wrong answers turns that photo into tap-to-answer, nice for kids; the switch remembers its setting for the next photo.
    The host can tap **Prepare photos for a party** on the start screen ahead of time: up to 10 photos are kept in the host phone's IndexedDB (`js/store.js`) and come along into the room. They are cleared when a game with them ends, or when deleted.
 3. Turns go round: everyone except the photo's owner wipes a dirty window on their phone (6 swipes, 60 s) and types or taps an answer. Right = 500 + up to 500 for glass still dirty, close = half. The owner marks typed answers right / close / wrong (the game pre-fills obvious matches) and gets 200 per right and 100 per close friend.
 4. Podium with Mind reader, Eagle eyes, Best photographer and So close. Share the result as text. Play again with new photos.

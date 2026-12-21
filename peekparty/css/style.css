@@ -125,3 +125,7 @@ summary { font-weight: bold; font-size: 14px; cursor: pointer; }
 .tapswitch b { background: #c9d6de; color: #2b3a4a; border-radius: 999px; padding: 2px 12px; min-width: 52px; }
 .tapswitch.on b { background: #2e9e57; color: #fff; }
 #tapFields .small { margin: 6px 0 2px; }
+/* empty photo slots: 1, 2 or 3 photos (21 Dec) */
+.photohelp { margin: 0 0 6px; }
+.myslot { width: 100%; background: rgba(255,255,255,.6); border: 2px dashed #6cbfe6; box-shadow: none; color: #1d6a91; font-size: 16px; padding: 12px; border-radius: 12px; }
+.myslot.next { background: linear-gradient(#fffdf2, #ffe9b0); border-color: #e0b850; color: #2b3a4a; font-size: 18px; }
