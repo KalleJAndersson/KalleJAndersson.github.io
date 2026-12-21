@@ -6,15 +6,12 @@
   var SAVE_KEY = GAME + '.v1';
   var $ = function (id) { return document.getElementById(id); };
 
-  // ---------- words (English / Swedish) ----------
-  var WORDS = {
-    en: { steer: 'Slide', candy: 'Candy = fast', bell: 'Ring!', play: '▶ Ride', go: 'Go!', caught: 'You caught Jack!', home: 'Jack got there first!', next: '▶ Next ride', again: '↻ Again', tryAgain: '↻ Try again', homeBtn: '🏠', paused: 'Paused', resume: '▶ Go on',
-      taunts: ['Can\'t catch me!', 'Too slow, Leah!', 'Ha ha!', 'Bye bye!', 'I\'m the fastest!'], close: ['Uh oh!', 'Nooo!', 'Not fair!', 'Eek!'], hear: ['Huh?!', 'Hey!', 'What?'], lose: 'Home first! 😜', win: 'Okay, you win!', far: 'm', candyLbl: 'candy', allCandy: 'Every kind of candy!' },
-    sv: { steer: 'Dra', candy: 'Godis = fart', bell: 'Ring!', play: '▶ Cykla', go: 'Kör!', caught: 'Du fångade Jack!', home: 'Jack kom först!', next: '▶ Nästa tur', again: '↻ Igen', tryAgain: '↻ Försök igen', homeBtn: '🏠', paused: 'Paus', resume: '▶ Fortsätt',
-      taunts: ['Du tar mig aldrig!', 'För långsam, Leah!', 'Haha!', 'Hej då!', 'Jag är snabbast!'], close: ['Oj oj!', 'Neeej!', 'Inte schysst!', 'Hjälp!'], hear: ['Va?!', 'Hallå!', 'Vad?'], lose: 'Först hem! 😜', win: 'Okej, du vann!', far: 'm', candyLbl: 'godis', allCandy: 'Alla sorters godis!' }
-  };
-  var lang = (localStorage.getItem('catchjack.lang') || ((navigator.language || '').slice(0, 2) === 'sv' ? 'sv' : 'en'));
-  function T(k) { return WORDS[lang][k]; }
+  // ---------- words: the whole game is in Swedish ----------
+  var WORDS = { go: 'Kör!', caught: 'Du fångade Jack!', home: 'Jack kom först!', next: '▶ Nästa tur', again: '↻ Igen', tryAgain: '↻ Försök igen',
+    taunts: ['Du tar mig aldrig!', 'För långsam, Leah!', 'Haha!', 'Hej då!', 'Jag är snabbast!', 'Kom igen då!'], close: ['Oj oj!', 'Neeej!', 'Inte schysst!', 'Hjälp!'],
+    hear: ['Va?!', 'Hallå!', 'Vad?'], lose: 'Först hem! 😜', win: 'Okej, du vann!', far: 'm', allCandy: 'Alla sorters godis!', share: 'Ge mig också!',
+    bump: { rock: 'Aj!', hole: 'Duns!', squirrel: 'Akta ekorren!', rabbit: 'Akta haren!' } };
+  function T(k) { return WORDS[k]; }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
   // ---------- save ----------
@@ -35,6 +32,14 @@
       far: ['#c89a3e', '#4d6e3f'], farKind: 'leafy', mix: [['boulder', 4], ['tuft', 6], ['bushY', 1.5], ['birchY', 0.6], ['spruceS', 0.6]], dens: 1.3, near: 1.0, lone: true },
     sunray: { sky: ['#9fd0ef', '#f3fbff'], haze: [236, 244, 214], grass: ['#8cc23a', '#84b936'], verge: '#b5d84a', road: ['#9a9286', '#918a7e'], track: '#837b70', mid: '#a5a07a',
       far: ['#6c9a5a', '#3f6b40'], farKind: 'spruce', mix: [['spruce', 8], ['mossrock', 2.5], ['fern', 3], ['bushR', 0.8], ['orange', 0.6]], dens: 2.4, near: 1.0, rays: true },
+    lake: { sky: ['#4aa5ea', '#d9f0ff'], haze: [220, 236, 240], grass: ['#7cae44', '#74a43f'], verge: '#9cc24a', road: ['#958d82', '#8c8479'], track: '#7c7469', mid: '#9c9a78',
+      far: ['#4f7f57', '#2f5a3a'], farKind: 'spruce', mix: [['birchG', 3], ['birchY', 2], ['spruce', 2], ['reeds', 4], ['mossrock', 1]], dens: 1.4, near: 1.0, lake: true },
+    mushroom: { sky: ['#7fbfe0', '#e3f2f5'], haze: [214, 228, 214], grass: ['#5f9238', '#588a33'], verge: '#86b545', road: ['#8a8176', '#82796e'], track: '#736a60', mid: '#948f70',
+      far: ['#4d7a4f', '#2d5232'], farKind: 'spruce', mix: [['spruce', 7], ['mushroom', 5], ['mossrock', 2], ['fern', 3], ['orange', 0.6]], dens: 2.4, near: 0.6 },
+    sunset: { sky: ['#f08a5d', '#ffd59a'], haze: [250, 205, 160], grass: ['#8a9a3c', '#829236'], verge: '#a6aa4a', road: ['#a08a7a', '#977f70'], track: '#8a7364', mid: '#a6967a',
+      far: ['#a85a4a', '#5a3a3a'], farKind: 'spruce', mix: [['spruce', 4], ['birchY', 2], ['pine', 0.4], ['bushR', 2], ['tuft', 3]], dens: 1.6, near: 1.0, rays: true },
+    frost: { sky: ['#9cc8e8', '#eef6fb'], haze: [236, 242, 246], grass: ['#e9f0f3', '#dde7ec'], verge: '#c7d6dc', road: ['#9c9a98', '#94928f'], track: '#86837f', mid: '#d6dfe3',
+      far: ['#8aa3a8', '#4f6a6a'], farKind: 'spruce', mix: [['spruceSnow', 7], ['snowrock', 2], ['bare', 1.5], ['birchG', 0.5]], dens: 2.2, near: 1.0, snow: true },
     home: { sky: ['#4aa5ea', '#e2f3ff'], haze: [230, 234, 222], grass: ['#7aab44', '#72a23f'], verge: '#9cc24a', road: ['#9b958c', '#938d84'], track: '#857f76', mid: '#a7a58a',
       far: ['#d2a14a', '#557a48'], farKind: 'leafy', mix: [['orange', 3], ['birchY', 3], ['spruce', 2], ['bushG', 2], ['post', 3], ['yellowTree', 1.5], ['bushR', 1]], dens: 1.8, near: 1.0, home: true }
   };
@@ -64,6 +69,7 @@
         var n = Math.floor(th.dens * 0.5 + rand() * th.dens);
         for (var k = 0; k < n; k++) {
           var type = pickType(), d = R.ROAD + th.near + Math.pow(rand(), 1.6) * 22;
+          if (th.lake && side < 0) { if (type !== 'reeds') continue; d = R.ROAD + 1 + rand() * 3; }
           if (type === 'post') d = R.ROAD + 1.2;
           if (type === 'fern' || type === 'tuft') d = R.ROAD + 0.6 + rand() * 6;
           scen[i].push({ s: A.scenery(type, Math.floor(rand() * 4)), x: side * d, dz: rand() * R.SEG });
@@ -172,6 +178,10 @@
       var yb = Math.min(yN, maxy);
       var f = Math.pow(n / DRAW, 1.6), stripe = Math.floor(i / 3) % 2;
       g.fillStyle = mix(rgb(th.grass[stripe]), haze, f); g.fillRect(0, yF, W, yb - yF + 1);
+      if (th.lake) {
+        quad(cxN - (R.ROAD + 36) * sN, yb, 31 * sN, cxF - (R.ROAD + 36) * sF, yF, 31 * sF, mix(stripe ? [74, 140, 196] : [80, 148, 204], haze, f));
+        quad(cxN - (R.ROAD + 4.6) * sN, yb, 0.6 * sN, cxF - (R.ROAD + 4.6) * sF, yF, 0.6 * sF, mix([196, 180, 120], haze, f));
+      }
       quad(cxN, yb, (R.ROAD + 0.7) * sN, cxF, yF, (R.ROAD + 0.7) * sF, mix(rgb(th.verge), haze, f));
       quad(cxN, yb, R.ROAD * sN, cxF, yF, R.ROAD * sF, mix(rgb(th.road[stripe]), haze, f));
       var tc = mix(rgb(th.track), haze, f);
@@ -208,7 +218,14 @@
         var zi = it.z - camZ;
         if (zi < 0.5 || (!it.finish && it.z < run.z - 0.3)) continue; // passed: out of the way
         var si = F / zi, gyi = horizon + (camY - segY(segs, it.z)) * si;
-        var sxi = W / 2 + (ss.worldX + it.x - camX) * si;
+        var ix = it.finish ? 0 : R.itemX(it, run.z);
+        var sxi = W / 2 + (ss.worldX + ix - camX) * si;
+        if (it.kind === 'squirrel' || it.kind === 'rabbit') {
+          var spA = A.bump(it.kind, Math.floor(t * (it.kind === 'rabbit' ? 5 : 10)) % 2);
+          if (it.dir < 0) { g.save(); g.translate(sxi, 0); g.scale(-1, 1); drawSprite(spA, 0, gyi, si * 1.7, ss.clip, alpha); g.restore(); }
+          else drawSprite(spA, sxi, gyi, si * 1.7, ss.clip, alpha);
+          continue;
+        }
         if (it.finish) drawSprite(A.finish(R.ROAD), sxi, gyi, si, ss.clip, alpha);
         else if (it.type === 'candy') drawSprite(A.candy(it.kind), sxi, gyi - (0.35 + Math.sin(t * 5 + it.z) * 0.1) * si, si * 1.25, ss.clip + 999, alpha);
         else drawSprite(A.bump(it.kind), sxi, gyi, si, ss.clip, alpha);
@@ -228,6 +245,13 @@
         g.fillStyle = lg; g.beginPath(); g.moveTo(rx, 0); g.lineTo(rx + 40, 0); g.lineTo(rx + W * 0.45, H); g.lineTo(rx + W * 0.25, H); g.fill();
       }
       g.restore();
+    }
+    if (th.snow) { // light snowfall
+      g.fillStyle = 'rgba(255,255,255,.85)';
+      for (var fI = 0; fI < 50; fI++) {
+        var fxp = ((fI * 97.3 + Math.sin(t + fI) * 20 - world.sky * 80) % W + W) % W, fyp = ((fI * 53.1 + t * (30 + fI % 5 * 12)) % H);
+        g.beginPath(); g.arc(fxp, fyp, 1.5 + fI % 3, 0, 6.3); g.fill();
+      }
     }
     // speed lines while boosted
     if (boosting) {
@@ -353,7 +377,7 @@
     run = R.newRun(li);
     dress(run);
     mode = 'count'; countdown = 3.2; endTimer = 0; tauntIn = 3; fx.pops = []; fx.sparks = []; fx.bubble = null;
-    $('lvlName').textContent = R.LEVELS[li].name[lang === 'sv' ? 1 : 0];
+    $('lvlName').textContent = (li + 1) + '. ' + R.LEVELS[li].name;
     show('play');
     audio();
   }
@@ -403,10 +427,10 @@
         SND.candy(); buzz(15);
         fx.pops.push({ text: '+' + R.CANDY_NAME[e.kind] + '!', x: leahScreen.x, y: leahScreen.y - leahScreen.s * 1.7, life: 1.1, col: pick(['#ffd84a', '#ff8fc4', '#9bf08a', '#8fd8ff']) });
         for (var i = 0; i < 12; i++) fx.sparks.push({ x: leahScreen.x, y: leahScreen.y - leahScreen.s, vx: (Math.random() - 0.5) * 300, vy: (Math.random() - 0.9) * 300, life: 0.7, c: pick(['#ff5fa2', '#ffd84a', '#7cd86b', '#6ec6ff']) });
-        if (Math.random() < 0.15) fx.bubble = { text: lang === 'sv' ? 'Ge mig också!' : 'Hey, share!', life: 1.4 };
+        if (Math.random() < 0.15) fx.bubble = { text: T('share'), life: 1.4 };
       } else if (e.type === 'bump') {
         SND.bump(); buzz(40);
-        fx.pops.push({ text: e.kind === 'puddle' ? 'Splash!' : e.kind === 'rock' ? (lang === 'sv' ? 'Aj!' : 'Bump!') : (lang === 'sv' ? 'Krasch!' : 'Crack!'), x: leahScreen.x, y: leahScreen.y - leahScreen.s * 1.6, life: 0.9, col: '#cfe8ff' });
+        fx.pops.push({ text: T('bump')[e.kind] || 'Aj!', x: leahScreen.x, y: leahScreen.y - leahScreen.s * 1.6, life: 0.9, col: '#cfe8ff' });
       } else if (e.type === 'bell') {
         SND.bell(); buzz(20);
         if (e.heard) fx.bubble = { text: pick(T('hear')), life: 1.3 };
@@ -460,7 +484,7 @@
   }
 
   // ---------- title ----------
-  var LCOL = ['#3f8a46', '#e0a22a', '#c9a04a', '#7fb83a', '#c0392b'];
+  var LCOL = ['#3f8a46', '#e0a22a', '#c9a04a', '#7fb83a', '#3a8fd0', '#b8452e', '#e07a3a', '#7fa6b8', '#b88a2a', '#c0392b'];
   function levels() {
     $('levels').innerHTML = R.LEVELS.map(function (L, i) {
       var open = R.unlocked(save, i), st = save.stars[i] || 0;
@@ -473,13 +497,8 @@
     return R.LEVELS.length - 1;
   }
   function words() {
-    document.documentElement.lang = lang;
-    $('wSteer').textContent = T('steer'); $('wCandy').textContent = T('candy'); $('wBell').textContent = T('bell');
-    $('playBtn').textContent = T('play'); $('nextBtn').textContent = T('next');
-    $('pauseTitle').textContent = T('paused'); $('resumeBtn').textContent = T('resume');
-    $('langBtn').textContent = lang === 'sv' ? '🇬🇧' : '🇸🇪';
+    $('nextBtn').textContent = T('next');
     $('muteBtn').textContent = muted ? '🔇' : '🔊';
-    $('title').querySelector('h1').innerHTML = lang === 'sv' ? 'Fånga <span>Jack!</span>' : 'Catch <span>Jack!</span>';
   }
   function titlePics() {
     paintIcon($('picLeah'), A.rider('leah', 1, 6), 70);
@@ -518,7 +537,6 @@
   $('pauseBtn').addEventListener('click', function () { if (mode === 'ride' || mode === 'count') { mode = 'paused'; show('pause'); } });
   $('resumeBtn').addEventListener('click', function () { mode = 'ride'; show('play'); });
   $('quitBtn').addEventListener('click', function () { levels(); startDemo(); });
-  $('langBtn').addEventListener('click', function () { lang = lang === 'sv' ? 'en' : 'sv'; localStorage.setItem('catchjack.lang', lang); words(); levels(); });
   $('muteBtn').addEventListener('click', function () { muted = !muted; localStorage.setItem('catchjack.mute', muted ? '1' : '0'); words(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden && mode === 'ride') { mode = 'paused'; show('pause'); } });
 

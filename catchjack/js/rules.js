@@ -2,7 +2,7 @@
  *
  * Leah rides up a gravel road after her big brother Jack. Everything is in
  * metres and seconds. Leah pedals by herself; the player only steers her left
- * and right. Candy gives a burst of speed, puddles, rocks and branches slow
+ * and right. Candy gives a burst of speed; rocks, holes, squirrels and rabbits slow
  * her down for a moment (nobody falls). Catch Jack before he reaches the
  * finish. The bell makes Jack look back and wobble for a moment.
  */
@@ -28,16 +28,29 @@
 
   var CANDY = ['plopp', 'kex', 'bilar', 'pimpim', 'tutti'];
   var CANDY_NAME = { plopp: 'Plopp', kex: 'Kexchoklad', bilar: 'Ahlgrens bilar', pimpim: 'Pim Pim', tutti: 'Tutti Frutti' };
-  var BUMPS = ['puddle', 'rock', 'branch'];
+  var BUMPS = ['rock', 'hole', 'squirrel', 'rabbit'];
 
   // theme: look of the ride (game.js); bumps: which obstacles; obst: obstacles per 100 m
   var LEVELS = [
-    { name: ['Forest road', 'Skogsvägen'], theme: 'spruce', len: 700, gap: 35, jack: 10.2, obst: 1.2, candy: 4.6, bumps: ['puddle'], curve: 0.012, hill: 3 },
-    { name: ['Birch lane', 'Björkallén'], theme: 'autumn', len: 760, gap: 40, jack: 10.4, obst: 1.8, candy: 4.4, bumps: ['puddle', 'rock'], curve: 0.018, hill: 4 },
-    { name: ['Boulder meadow', 'Stenängen'], theme: 'clearing', len: 820, gap: 44, jack: 10.55, obst: 2.4, candy: 4.2, bumps: ['rock', 'branch', 'puddle'], curve: 0.02, hill: 5 },
-    { name: ['Mossy woods', 'Mossiga skogen'], theme: 'sunray', len: 860, gap: 48, jack: 10.7, obst: 2.8, candy: 4.1, bumps: ['puddle', 'branch', 'rock'], curve: 0.024, hill: 6 },
-    { name: ['Race home', 'Hem till röda huset'], theme: 'home', len: 940, gap: 52, jack: 10.85, obst: 3.2, candy: 4, bumps: ['puddle', 'rock', 'branch'], curve: 0.024, hill: 5 }
+    { name: 'Skogsvägen', theme: 'spruce', len: 700, gap: 35, jack: 10.2, obst: 1.2, candy: 4.6, bumps: ['rock'], curve: 0.012, hill: 3 },
+    { name: 'Björkallén', theme: 'autumn', len: 740, gap: 38, jack: 10.3, obst: 1.6, candy: 4.5, bumps: ['rock', 'hole'], curve: 0.016, hill: 4 },
+    { name: 'Stenängen', theme: 'clearing', len: 780, gap: 40, jack: 10.4, obst: 2, candy: 4.4, bumps: ['rock', 'hole', 'rabbit'], curve: 0.018, hill: 4 },
+    { name: 'Mossiga skogen', theme: 'sunray', len: 820, gap: 42, jack: 10.5, obst: 2.3, candy: 4.3, bumps: ['squirrel', 'rock', 'hole'], curve: 0.02, hill: 5 },
+    { name: 'Vid sjön', theme: 'lake', len: 840, gap: 44, jack: 10.55, obst: 2.5, candy: 4.2, bumps: ['rabbit', 'hole', 'rock', 'squirrel'], curve: 0.02, hill: 3 },
+    { name: 'Svampskogen', theme: 'mushroom', len: 860, gap: 46, jack: 10.6, obst: 2.7, candy: 4.2, bumps: ['squirrel', 'rabbit', 'hole', 'rock'], curve: 0.022, hill: 5 },
+    { name: 'Kvällssol', theme: 'sunset', len: 880, gap: 48, jack: 10.7, obst: 2.9, candy: 4.1, bumps: ['rabbit', 'hole', 'rock', 'squirrel'], curve: 0.022, hill: 5 },
+    { name: 'Första snön', theme: 'frost', len: 900, gap: 50, jack: 10.75, obst: 3, candy: 4.1, bumps: ['rabbit', 'rock', 'hole', 'squirrel'], curve: 0.024, hill: 5 },
+    { name: 'Stora backen', theme: 'autumn', len: 920, gap: 52, jack: 10.8, obst: 3.1, candy: 4, bumps: ['squirrel', 'rock', 'hole', 'rabbit'], curve: 0.02, hill: 10 },
+    { name: 'Hem till röda huset', theme: 'home', len: 960, gap: 54, jack: 10.85, obst: 3.2, candy: 4, bumps: ['squirrel', 'rabbit', 'rock', 'hole'], curve: 0.024, hill: 5 }
   ];
+  // Animals run across the road as Leah comes near. They reach x (their
+  // lane) just as Leah gets there; RUN is metres sideways per metre she rides.
+  var RUN = { squirrel: 0.2, rabbit: 0.13 };
+  function itemX(it, leahZ) {
+    if (!RUN[it.kind]) return it.x;
+    var d = it.z - leahZ;
+    return it.x - it.dir * RUN[it.kind] * d;
+  }
 
   // Small fast seeded random numbers (mulberry32). Same seed = same numbers.
   function rng(seed) {
@@ -95,12 +108,7 @@
       } else {
         if (nextO < L.len - 20) {
           var bump = L.bumps[Math.floor(rand() * L.bumps.length)];
-          if (bump === 'branch') { // a branch blocks two lanes, never all three
-            var open = Math.floor(rand() * 3);
-            LANES.forEach(function (x, j) { if (j !== open) items.push({ z: nextO, x: x, type: 'bump', kind: 'branch' }); });
-          } else {
-            items.push({ z: nextO, x: LANES[Math.floor(rand() * 3)], type: 'bump', kind: bump });
-          }
+          items.push({ z: nextO, x: LANES[Math.floor(rand() * 3)], type: 'bump', kind: bump, dir: rand() < 0.5 ? -1 : 1 });
         }
         nextO += obstEvery * (0.7 + rand() * 0.6);
       }
@@ -212,7 +220,7 @@
   var api = {
     SEG: SEG, ROAD: ROAD, EDGE: EDGE, LANES: LANES, LEVELS: LEVELS, CANDY: CANDY, CANDY_NAME: CANDY_NAME, BUMPS: BUMPS,
     BELL_CD: BELL_CD, CATCH: CATCH,
-    rng: rng, makeTrack: makeTrack, newRun: newRun, steer: steer, bell: bell, tick: tick, gap: gap,
+    itemX: itemX, rng: rng, makeTrack: makeTrack, newRun: newRun, steer: steer, bell: bell, tick: tick, gap: gap,
     freshSave: freshSave, unlocked: unlocked, finishRun: finishRun
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -36,7 +36,7 @@ function ride(li, skill, seed) {
 
 if (process.argv[2] === 'report') {
   R.LEVELS.forEach(function (L, li) {
-    var line = L.name[0] + ':';
+    var line = L.name + ':';
     [0.3, 0.5, 0.6, 0.75, 0.9, 1].forEach(function (sk) {
       var w = 0, st = 0, t = 0;
       for (var s = 1; s <= 10; s++) { var r = ride(li, sk, s); if (r.won) { w++; st += r.stars; } t += r.t; }
@@ -53,19 +53,18 @@ test('each level is always the same road', function () {
   assert.notDeepStrictEqual(R.makeTrack(1).items, a.items);
 });
 
-test('every level has every candy and a free lane past every branch', function () {
+test('every level has every candy and each of its obstacles', function () {
   R.LEVELS.forEach(function (L, li) {
     var t = R.makeTrack(li);
-    R.CANDY.forEach(function (c) { assert.ok(t.items.some(function (it) { return it.kind === c; }), L.name[0] + ' has ' + c); });
-    var byZ = {};
-    t.items.forEach(function (it) { if (it.type === 'bump') byZ[it.z] = (byZ[it.z] || 0) + 1; });
-    Object.keys(byZ).forEach(function (z) { assert.ok(byZ[z] < 3, 'a lane is open at ' + z); });
+    R.CANDY.forEach(function (c) { assert.ok(t.items.some(function (it) { return it.kind === c; }), L.name + ' has ' + c); });
+    var bumps = t.items.filter(function (it) { return it.type === 'bump'; });
+    L.bumps.forEach(function (b) { assert.ok(bumps.some(function (it) { return it.kind === b; }), L.name + ' has ' + b); });
   });
 });
 
-test('candy speeds Leah up, a puddle slows her down', function () {
+test('candy speeds Leah up, a hole slows her down', function () {
   var r = R.newRun(0);
-  r.track.items = [{ z: 5, x: 0, type: 'candy', kind: 'plopp' }, { z: 60, x: 0, type: 'bump', kind: 'puddle' }];
+  r.track.items = [{ z: 5, x: 0, type: 'candy', kind: 'plopp' }, { z: 60, x: 0, type: 'bump', kind: 'hole' }];
   for (var i = 0; i < 30; i++) R.tick(r, 1 / 30);
   assert.strictEqual(r.candies, 1);
   assert.strictEqual(r.bag.plopp, 1);
@@ -74,6 +73,13 @@ test('candy speeds Leah up, a puddle slows her down', function () {
   for (i = 0; i < 6; i++) R.tick(r, 1 / 30);
   assert.strictEqual(r.bumps, 1);
   assert.ok(r.speed < 9, 'slowed ' + r.speed);
+});
+
+test('animals run across and reach their lane just as Leah gets there', function () {
+  var it = { z: 100, x: 1.7, kind: 'squirrel', dir: 1 };
+  assert.strictEqual(R.itemX(it, 100), 1.7);
+  assert.ok(R.itemX(it, 75) < -R.ROAD, 'starts off the road');
+  assert.strictEqual(R.itemX({ z: 5, x: 0, kind: 'rock' }, 0), 0);
 });
 
 test('steering is limited to the road', function () {
@@ -95,7 +101,7 @@ test('the bell makes Jack wobble only when he is close, then waits', function ()
 test('without candy Jack gets home first, on every level', function () {
   R.LEVELS.forEach(function (L, li) {
     var r = ride(li, 0);
-    assert.ok(r.over && !r.won, L.name[0]);
+    assert.ok(r.over && !r.won, L.name);
   });
 });
 
@@ -106,7 +112,7 @@ test('balance: a decent kid catches Jack on level 1, a good rider on every level
   R.LEVELS.forEach(function (L, li) {
     var w = 0;
     for (var s2 = 1; s2 <= 6; s2++) if (ride(li, 0.9, s2).won) w++;
-    assert.ok(w >= 5, L.name[0] + ' at 90%: ' + w + '/6');
+    assert.ok(w >= 5, L.name + ' at 90%: ' + w + '/6');
   });
 });
 
