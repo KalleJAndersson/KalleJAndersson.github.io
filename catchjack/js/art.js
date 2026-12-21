@@ -277,61 +277,132 @@
     });
   }
 
-  // ---------------- candy ----------------
+  // ---------------- candy (looks like the real ones) ----------------
+  // text in y-up metre space
+  function text(g, str, x, y, size, fill, stroke, font, rot) {
+    g.save(); g.translate(x, y); g.scale(1, -1); if (rot) g.rotate(rot);
+    g.font = (font || '900 ') + size + 'px "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (stroke) { g.lineWidth = size * 0.18; g.lineJoin = 'round'; g.strokeStyle = stroke; g.strokeText(str, 0, 0); }
+    g.fillStyle = fill; g.fillText(str, 0, 0);
+    g.restore();
+  }
+  function crimp(g, x, y0, y1, dir, w, col) { // zig-zag sealed wrapper end
+    g.beginPath(); g.moveTo(x, y0);
+    var n = 8, h = (y1 - y0) / n;
+    for (var i = 0; i < n; i++) { g.lineTo(x + dir * w, y0 + h * (i + 0.25)); g.lineTo(x + dir * (w - 0.02), y0 + h * (i + 0.5)); g.lineTo(x + dir * w, y0 + h * (i + 0.75)); }
+    g.lineTo(x, y1); g.closePath(); g.fillStyle = col; g.fill();
+  }
+  function bag(g, w, h, col) { // a candy bag with a sealed top
+    rrect(g, -w / 2, 0.05, w, h, 0.04, col);
+    for (var i = 0; i < 10; i++) rrect(g, -w / 2 + i * w / 10, h + 0.02, w / 20, 0.04, 0.01, col);
+  }
   function candy(kind) {
-    return sprite(0.8, 0.6, 110, function (g) {
-      var glow = g.createRadialGradient(0, 0.3, 0.02, 0, 0.3, 0.38);
-      glow.addColorStop(0, 'rgba(255,255,230,.9)'); glow.addColorStop(1, 'rgba(255,255,230,0)');
-      circle(g, 0, 0.3, 0.38, glow);
-      if (kind === 'plopp') {
-        poly(g, [-0.3, 0.2, -0.36, 0.3, -0.3, 0.4], '#f5c400'); poly(g, [0.3, 0.2, 0.36, 0.3, 0.3, 0.4], '#f5c400');
-        rrect(g, -0.3, 0.18, 0.6, 0.24, 0.08, '#ffd21f');
-        g.beginPath(); g.moveTo(-0.3, 0.26);
-        for (var i = 0; i <= 12; i++) g.lineTo(-0.3 + i * 0.05, 0.3 + Math.sin(i) * 0.03);
-        g.lineTo(0.3, 0.34); g.lineTo(-0.3, 0.34); g.closePath(); g.fillStyle = '#e0302a'; g.fill();
-        rrect(g, -0.25, 0.36, 0.5, 0.03, 0.015, 'rgba(255,255,255,.6)');
-      } else if (kind === 'kex') {
-        rrect(g, -0.36, 0.22, 0.72, 0.16, 0.03, '#d7262d');
-        rrect(g, -0.36, 0.27, 0.72, 0.06, 0, '#ffd84a');
-        for (var k = 0; k < 6; k++) rrect(g, -0.33 + k * 0.12, 0.28, 0.05, 0.04, 0.01, '#1f5fb0');
-        rrect(g, -0.33, 0.34, 0.66, 0.025, 0.01, 'rgba(255,255,255,.55)');
-      } else if (kind === 'bilar') {
-        // a car-shaped foam candy: pink base, white middle, green top
-        rrect(g, -0.32, 0.14, 0.64, 0.1, 0.05, '#f27aa6');
-        rrect(g, -0.3, 0.23, 0.6, 0.08, 0.03, '#fbf6ef');
-        g.beginPath(); g.moveTo(-0.18, 0.3); g.lineTo(-0.1, 0.44); g.lineTo(0.12, 0.44); g.lineTo(0.2, 0.3); g.closePath(); g.fillStyle = '#7cc36b'; g.fill();
-        circle(g, -0.18, 0.14, 0.075, '#d95c8d'); circle(g, 0.18, 0.14, 0.075, '#d95c8d');
-        circle(g, -0.18, 0.14, 0.03, '#fbf6ef'); circle(g, 0.18, 0.14, 0.03, '#fbf6ef');
-      } else if (kind === 'pimpim') {
-        var pc = ['#e53935', '#fdd835', '#43a047', '#fb8c00', '#8e24aa', '#1e88e5', '#ec407a'];
-        var pos = [[-0.15, 0.2], [0, 0.18], [0.15, 0.2], [-0.08, 0.32], [0.08, 0.32], [-0.2, 0.33], [0.2, 0.33], [0, 0.44]];
-        pos.forEach(function (p, j) { circle(g, p[0], p[1], 0.075, pc[j % pc.length]); circle(g, p[0] - 0.02, p[1] + 0.025, 0.02, 'rgba(255,255,255,.7)'); });
-      } else { // tutti frutti jellies
-        var tc = ['#e53935', '#ffca28', '#66bb6a', '#ff7043', '#ab47bc'];
-        var tp = [[-0.16, 0.2, 0.3], [0.04, 0.18, -0.2], [0.2, 0.24, 0.5], [-0.06, 0.34, 0.1], [0.12, 0.38, -0.4]];
-        tp.forEach(function (p, j) {
-          g.save(); g.translate(p[0], p[1]); g.rotate(p[2]);
-          rrect(g, -0.08, -0.07, 0.16, 0.14, 0.05, tc[j]);
-          rrect(g, -0.05, 0.02, 0.06, 0.025, 0.01, 'rgba(255,255,255,.6)');
+    return sprite(0.9, 0.8, 160, function (g) {
+      var glow = g.createRadialGradient(0, 0.35, 0.02, 0, 0.35, 0.45);
+      glow.addColorStop(0, 'rgba(255,255,230,.85)'); glow.addColorStop(1, 'rgba(255,255,230,0)');
+      circle(g, 0, 0.35, 0.45, glow);
+      if (kind === 'plopp') { // blue wrapper, red oval, white bubbly letters
+        rrect(g, -0.34, 0.2, 0.68, 0.3, 0.02, '#2fa8e0');
+        crimp(g, -0.34, 0.2, 0.5, -1, 0.06, '#5cc2f0'); crimp(g, 0.34, 0.2, 0.5, 1, 0.06, '#5cc2f0');
+        rrect(g, -0.34, 0.43, 0.68, 0.04, 0.01, 'rgba(255,255,255,.35)');
+        ellipse(g, 0.01, 0.35, 0.29, 0.125, '#6b3a1e');
+        ellipse(g, 0, 0.35, 0.27, 0.11, '#d42230');
+        text(g, 'PLOPP', 0, 0.345, 0.12, '#ffffff', '#c8a24a');
+        circle(g, -0.25, 0.44, 0.025, '#f6c64a');
+      } else if (kind === 'kex') { // yellow waffle wrapper, red ends, KEX + ribbon
+        rrect(g, -0.36, 0.22, 0.72, 0.26, 0.01, '#f7c81e');
+        g.save(); g.beginPath(); g.rect(-0.36, 0.22, 0.72, 0.26); g.clip();
+        for (var w = -0.4; w < 0.4; w += 0.04) { line(g, w, 0.2, w + 0.3, 0.5, 0.006, 'rgba(200,120,20,.35)'); line(g, w, 0.5, w + 0.3, 0.2, 0.006, 'rgba(200,120,20,.35)'); }
+        g.restore();
+        crimp(g, -0.36, 0.22, 0.48, -1, 0.06, '#e52421'); crimp(g, 0.36, 0.22, 0.48, 1, 0.06, '#e52421');
+        poly(g, [-0.26, 0.27, 0.26, 0.34, 0.24, 0.45, -0.24, 0.4], '#f29a10');
+        text(g, 'KEX', 0, 0.365, 0.13, '#c97a1c', '#5a2a0c', null, -0.1);
+        poly(g, [0.02, 0.24, 0.3, 0.28, 0.29, 0.31, 0.01, 0.27], '#d81f26');
+        text(g, 'CHOKLAD', 0.16, 0.268, 0.035, '#fff', null, '800 ', -0.12);
+      } else if (kind === 'bilar') { // pink, white and green foam cars
+        function car(x, y, rot, col, shade) {
+          g.save(); g.translate(x, y); g.rotate(rot);
+          g.beginPath(); g.moveTo(-0.17, -0.05); g.lineTo(-0.17, 0.03); g.quadraticCurveTo(-0.15, 0.06, -0.08, 0.06);
+          g.lineTo(-0.05, 0.11); g.lineTo(0.06, 0.11); g.lineTo(0.1, 0.05); g.quadraticCurveTo(0.17, 0.05, 0.17, 0.0); g.lineTo(0.17, -0.05); g.closePath();
+          g.fillStyle = col; g.fill();
+          circle(g, -0.1, -0.05, 0.04, shade); circle(g, 0.1, -0.05, 0.04, shade);
+          rrect(g, -0.03, 0.06, 0.07, 0.035, 0.01, shade);
           g.restore();
+        }
+        car(-0.12, 0.25, 0.15, '#f6bfcb', '#eaa3b3');
+        car(0.13, 0.3, -0.2, '#c9e7cf', '#acd6b5');
+        car(0, 0.45, 0.05, '#fbf7ee', '#e9e1cf');
+      } else if (kind === 'pimpim') { // dark blue bag, white sails, red/yellow name, red candy
+        bag(g, 0.46, 0.56, '#1f3f9a');
+        rrect(g, -0.23, 0.05, 0.46, 0.18, 0.04, '#d8202a');
+        poly(g, [-0.12, 0.3, -0.02, 0.3, -0.02, 0.52], '#dff0ff'); poly(g, [0.0, 0.3, 0.12, 0.3, 0.0, 0.47], '#b9dcf7');
+        text(g, 'Pim', -0.09, 0.28, 0.09, '#e02a2a', '#ffffff');
+        text(g, 'Pim', 0.1, 0.28, 0.09, '#ffc21a', '#ffffff');
+        ellipse(g, 0.03, 0.15, 0.14, 0.06, '#ff3b30'); ellipse(g, 0.0, 0.17, 0.07, 0.02, 'rgba(255,255,255,.5)');
+        ellipse(g, 0.18, 0.5, 0.03, 0.006, '#fff');
+      } else { // tutti frutti: orange bag, yellow sun circle, fruity jellies
+        bag(g, 0.46, 0.56, '#f26a0f');
+        circle(g, 0, 0.4, 0.19, '#ffb000'); circle(g, 0, 0.4, 0.155, '#ffd23a'); circle(g, 0, 0.4, 0.13, '#1c3a8f'); circle(g, 0, 0.4, 0.115, '#f7941d');
+        text(g, 'Tutti', 0, 0.44, 0.075, '#ffffff', '#1c3a8f');
+        text(g, 'Frutti', 0, 0.37, 0.075, '#ffffff', '#1c3a8f');
+        var jc = ['#e8262b', '#ffd400', '#8cc63e', '#ff8a00', '#e8262b'];
+        [[-0.15, 0.13], [-0.06, 0.1], [0.04, 0.13], [0.13, 0.1], [0.18, 0.16]].forEach(function (p, j) {
+          ellipse(g, p[0], p[1], 0.055, 0.045, jc[j]); circle(g, p[0] - 0.015, p[1] + 0.015, 0.012, 'rgba(255,255,255,.6)');
         });
       }
     });
   }
 
-  // ---------------- bumps ----------------
-  function bump(kind) {
-    if (kind === 'puddle') return sprite(1.8, 0.3, 60, function (g) {
-      ellipse(g, 0, 0.12, 0.85, 0.12, '#5b6f80');
-      ellipse(g, -0.1, 0.14, 0.65, 0.08, '#8fb5d3');
-      ellipse(g, 0.2, 0.15, 0.25, 0.03, '#d7ecfa');
+  // ---------------- things on the road ----------------
+  function animal(kind, frame) {
+    var sq = kind === 'squirrel';
+    return sprite(0.9, 0.8, 110, function (g) {
+      ellipse(g, 0, 0.01, 0.25, 0.04, 'rgba(0,0,0,.2)');
+      var hop = sq ? 0 : (frame ? 0.12 : 0);
+      g.translate(0, hop);
+      if (sq) { // red squirrel, side on, big bushy tail
+        var c = '#c4541f', d = '#9a3c12';
+        g.beginPath(); g.moveTo(-0.12, 0.08); g.bezierCurveTo(-0.45, 0.05, -0.45, 0.55, -0.2, 0.6); g.bezierCurveTo(-0.08, 0.62, -0.1, 0.45, -0.2, 0.4);
+        g.bezierCurveTo(-0.3, 0.3, -0.2, 0.15, -0.05, 0.12); g.closePath(); g.fillStyle = d; g.fill();
+        ellipse(g, 0.02, 0.15, 0.14, 0.1, c);
+        ellipse(g, 0.04, 0.12, 0.07, 0.06, '#f4e3c8');
+        circle(g, 0.15, 0.25, 0.075, c);
+        poly(g, [0.12, 0.3, 0.14, 0.4, 0.17, 0.31], d); poly(g, [0.17, 0.3, 0.2, 0.39, 0.21, 0.3], d);
+        circle(g, 0.18, 0.27, 0.014, '#111'); circle(g, 0.225, 0.24, 0.012, '#3a1a0a');
+        var leg = frame ? 0.04 : -0.04;
+        line(g, -0.06, 0.08, -0.08 + leg, 0.02, 0.035, d); line(g, 0.1, 0.08, 0.12 - leg, 0.02, 0.035, d);
+      } else { // grey-brown rabbit with white tail
+        var cR = '#a48b73', dR = '#7d6650';
+        ellipse(g, -0.02, 0.16, 0.18, 0.12, cR);
+        circle(g, -0.19, 0.2, 0.05, '#f6f3ee');
+        circle(g, 0.15, 0.24, 0.085, cR);
+        ellipse(g, 0.1, 0.42, 0.03, 0.12, dR, 0.25); ellipse(g, 0.16, 0.43, 0.03, 0.12, cR, -0.1);
+        ellipse(g, 0.16, 0.43, 0.012, 0.08, '#e9b9b0', -0.1);
+        circle(g, 0.19, 0.26, 0.015, '#111'); circle(g, 0.235, 0.21, 0.012, '#d98a8a');
+        ellipse(g, 0.08, 0.05, 0.08, 0.03, dR); ellipse(g, -0.1, 0.05, 0.1, 0.035, dR);
+      }
+    });
+  }
+  function bump(kind, frame) {
+    if (kind === 'hole') return sprite(1.6, 0.35, 70, function (g) {
+      ellipse(g, 0, 0.12, 0.75, 0.13, '#6b5a48');
+      ellipse(g, 0, 0.11, 0.62, 0.1, '#2c231b');
+      ellipse(g, 0.05, 0.09, 0.45, 0.06, '#140f0b');
+      for (var i = 0; i < 6; i++) circle(g, -0.7 + i * 0.28, 0.2 + (i % 2) * 0.04, 0.05, '#8a7a66');
     });
     if (kind === 'rock') return boulder(0.8, 99, false);
-    return sprite(2.3, 0.5, 60, function (g) { // fallen branch
-      rrect(g, -1.05, 0.05, 2.1, 0.2, 0.1, '#6e4f36');
-      rrect(g, -1, 0.17, 2, 0.05, 0.03, '#8b6a4b');
-      line(g, -0.5, 0.2, -0.65, 0.42, 0.05, '#6e4f36'); line(g, 0.4, 0.2, 0.6, 0.45, 0.05, '#6e4f36');
-      circle(g, -0.65, 0.43, 0.08, '#d98a2b'); circle(g, 0.6, 0.46, 0.08, '#e3b23c'); circle(g, 0.1, 0.27, 0.06, '#c4652a');
+    return animal(kind, frame);
+  }
+  function mushroom(seed) {
+    var r = rnd(seed);
+    return sprite(0.9, 0.7, 60, function (g) {
+      for (var k = 0; k < 2; k++) {
+        var x = k ? 0.18 : -0.12, h = k ? 0.3 : 0.45, w = k ? 0.14 : 0.2;
+        rrect(g, x - 0.04, 0, 0.08, h, 0.03, '#f7f2e6');
+        g.beginPath(); g.ellipse(x, h, w, w * 0.7, 0, 0, Math.PI); g.fillStyle = '#d92b1f'; g.fill();
+        for (var d = 0; d < 5; d++) circle(g, x + (r() - 0.5) * w * 1.4, h + r() * w * 0.5, 0.02, '#fff');
+      }
     });
   }
 
@@ -368,7 +439,7 @@
   window.ART = {
     rider: function (who, frame, frames) { return get(who + frame, function () { return rider(who, frame / frames); }); },
     candy: function (k) { return get('c' + k, function () { return candy(k); }); },
-    bump: function (k) { return get('b' + k, function () { return bump(k); }); },
+    bump: function (k, f) { return get('b' + k + (f || 0), function () { return bump(k, f || 0); }); },
     finish: function (road) { return get('finish', function () { return finish(road); }); },
     cloud: function (i) { return get('cl' + i, function () { return cloud(i * 13 + 5); }); },
     treeline: function (theme, cols, kind) { return get('tl' + theme, function () { return treeline(cols, kind); }); },
@@ -377,6 +448,10 @@
         switch (type) {
           case 'spruce': return spruce(10 + v * 1.6, v % 2 ? '#2e5a32' : '#2a5330', v % 2 ? '#467a3f' : '#3f7339', v * 7 + 1);
           case 'spruceS': return spruce(5 + v, '#33633a', '#4f8a44', v * 5 + 3);
+          case 'spruceSnow': return spruce(9 + v * 1.5, '#2d5236', '#eef4f7', v * 7 + 2);
+          case 'mushroom': return mushroom(v * 47 + 15);
+          case 'snowrock': return boulder(1 + v * 0.4, v * 23 + 9, false);
+          case 'reeds': return tuft(1.2 + v * 0.2, ['#7d8f3a', '#a3a24a', '#5f7a35'], v * 53 + 16);
           case 'birchY': return birch(9 + v, '#f2c230', '#e0a31f', v * 3 + 2);
           case 'birchG': return birch(9 + v, '#8fbf4a', '#79ad3c', v * 3 + 4);
           case 'orange': return leafy(8 + v, ['#e0782a', '#c9542a', '#f0a03a'], v * 11 + 5);

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" data-phone="portrait" data-qs="off">
+<html lang="sv" data-phone="portrait" data-qs="off">
 <head>
   <meta charset="utf-8">
-  <title>Catch Jack! · Leah's bike chase</title>
+  <title>Fånga Jack! · Leahs cykeljakt</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,15 +27,15 @@
   <canvas id="cv"></canvas>
 
   <section id="title" class="screen show">
-    <div class="corner"><button id="langBtn" class="round"></button><button id="muteBtn" class="round"></button></div>
-    <h1>Catch <span>Jack!</span></h1>
+    <div class="corner"><button id="muteBtn" class="round"></button></div>
+    <h1>Fånga <span>Jack!</span></h1>
     <div class="riders"><canvas id="picLeah"></canvas><span class="arrow">➜</span><canvas id="picJack"></canvas></div>
     <div class="pics" aria-hidden="true">
-      <div class="pic"><span>👆↔️</span><b id="wSteer"></b></div>
-      <div class="pic"><span id="candyRow" class="candyRow"></span><b id="wCandy"></b></div>
-      <div class="pic"><span>🔔</span><b id="wBell"></b></div>
+      <div class="pic"><span>👆↔️</span><b>Dra</b></div>
+      <div class="pic"><span id="candyRow" class="candyRow"></span><b>Godis = fart</b></div>
+      <div class="pic"><span>🔔</span><b>Plinga!</b></div>
     </div>
-    <button id="playBtn" class="big"></button>
+    <button id="playBtn" class="big">▶ Cykla</button>
     <div id="levels" class="levels"></div>
   </section>
 
@@ -47,12 +47,12 @@
     </div>
     <div id="lvlName" class="lvlName"></div>
     <div id="count" class="count"></div>
-    <button id="bell" class="bell ready" aria-label="Ring the bell">🔔</button>
+    <button id="bell" class="bell ready" aria-label="Plinga i klockan">🔔</button>
   </section>
 
   <section id="pause" class="screen card">
-    <h2 id="pauseTitle"></h2>
-    <button id="resumeBtn" class="big"></button>
+    <h2>Paus</h2>
+    <button id="resumeBtn" class="big">▶ Fortsätt</button>
     <button id="quitBtn" class="round">🏠</button>
   </section>
 
@@ -70,7 +70,7 @@
   <script src="js/rules.js"></script>
   <script src="js/art.js"></script>
   <script src="js/game.js"></script>
-  <!-- Every game (prototypes too): play counts for the planner's Trends. -->
+  <!-- Spelräknare för planeringens Trends. -->
   <script src="../shared/mailbox.js" defer></script>
 </body>
 </html>
