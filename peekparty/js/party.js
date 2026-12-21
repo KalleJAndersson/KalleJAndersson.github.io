@@ -353,7 +353,15 @@
     });
     $('myCount').textContent = P.mine.length;
     $('myMax').textContent = maxPhotos();
-    $('btnAddPhoto').classList.toggle('hidden', P.mine.length >= maxPhotos());
+    // Empty slots up to 3 make it plain that 1, 2 or 3 photos are all fine; the host can go on to 10 with the button.
+    var slots = Math.min(3, maxPhotos()) - P.mine.length;
+    for (var k = 0; k < slots; k++) {
+      var slot = el('button', 'myslot' + (k === 0 ? ' next' : ''), '＋ ' + T('prep.slot', P.mine.length + k + 1) + (P.mine.length + k > 0 ? ' · ' + T('prep.optional') : ''));
+      slot.onclick = function () { openEditor(null); };
+      list.appendChild(slot);
+    }
+    $('photoHelp').textContent = maxPhotos() > 3 ? T('prep.howManyHost', maxPhotos()) : T('prep.howMany');
+    $('btnAddPhoto').classList.toggle('hidden', slots > 0 || P.mine.length >= maxPhotos());
     $('btnAddPhoto').textContent = P.mine.length ? T('prep.addMore') : T('prep.add');
     if (pre) { $('btnStart').classList.add('hidden'); $('prepHint').textContent = P.mine.length ? '💾 ' + T('prep.saved') : ''; return; }
     var withPhotos = players.filter(function (p) { return p.online && p.photos; }).length, on = players.filter(function (p) { return p.online; }).length;
@@ -373,7 +381,7 @@
   function tapPref() { try { return localStorage.getItem('pp.tap') === '1'; } catch (e) { return false; } }
   function openEditor(ph) {
     P.editing = ph ? { id: ph.id, img: ph.img, q: ph.q, qk: ph.qk || '', a: ph.a, wrong: ph.wrong.slice(), tap: ph.wrong.length > 0, old: ph } : null;
-    if (!ph) { $('filePick').value = ''; $('filePick').click(); return; }
+    if (!ph) { $('filePick').value = ''; $('filePick').multiple = true; $('filePick').click(); return; }
     fillEditor();
   }
   function fillEditor() {
@@ -409,8 +417,22 @@
     [].forEach.call($('qChips').children, function (b) { b.classList.toggle('on', !!e && b.dataset.k === e.qk); });
   }
   function onFile() {
-    var f = $('filePick').files && $('filePick').files[0];
-    if (!f) return;
+    var files = [].slice.call($('filePick').files || []);
+    if (!files.length) return;
+    // Picked several at once: edit them one after the other (only as many as there are free spots).
+    if (!P.editing && files.length > 1) {
+      P.queue = files.slice(1, Math.max(1, maxPhotos() - P.mine.length));
+      files = files.slice(0, 1);
+    }
+    loadFile(files[0]);
+  }
+  function nextQueued() {
+    var f = P.queue && P.queue.shift();
+    if (f && P.mine.length < maxPhotos()) { loadFile(f); return true; }
+    P.queue = [];
+    return false;
+  }
+  function loadFile(f) {
     toast(T('edit.getting'), 1200);
     PH.load(f).then(function (img) {
       if (P.st && P.st.phase !== 'prep') return;
@@ -419,7 +441,7 @@
       P.editing = { id: P.pid + '-' + Date.now().toString(36) + (P.nextId++), img: img, q: q0.text, qk: q0.key, a: '', wrong: [], tap: tapPref(), old: null };
       fillEditor();
       setTimeout(function () { $('inA').focus(); }, 50);
-    }).catch(function () { toast(T('edit.badFile'), 2500); });
+    }).catch(function () { toast(T('edit.badFile'), 2500); if (!nextQueued()) renderPrep(); });
   }
   function saveEditor() {
     var e = P.editing;
@@ -436,6 +458,7 @@
     toHost(photoMsg(ph));
     audio().pop();
     renderPrep();
+    nextQueued();
   }
 
   // ------------------------------------------------------------ peek (wipe + answer)
@@ -710,9 +733,9 @@
     $('inName').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
     $('btnStart').onclick = function () { toHost({ t: 'start' }); };
     $('btnAddPhoto').onclick = function () { openEditor(null); };
-    $('btnRepick').onclick = function () { $('filePick').value = ''; $('filePick').click(); };
+    $('btnRepick').onclick = function () { $('filePick').value = ''; $('filePick').multiple = false; $('filePick').click(); };
     $('filePick').addEventListener('change', onFile);
-    $('btnEditCancel').onclick = function () { P.editing = null; renderPrep(); };
+    $('btnEditCancel').onclick = function () { P.editing = null; renderPrep(); nextQueued(); };
     $('btnEditSave').onclick = saveEditor;
     $('inQ').addEventListener('input', markChips);
     $('btnTap').onclick = function () {
