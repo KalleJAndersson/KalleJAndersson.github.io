@@ -2,7 +2,7 @@
  * host device only. Every device, the host's too, just draws the latest view it was given. */
 (function () {
   'use strict';
-  var R = window.Rules, P = window.Party, $ = function (id) { return document.getElementById(id); };
+  var R = window.Rules, P = window.Party, Cafe = window.Cafe, $ = function (id) { return document.getElementById(id); };
   var PIC = {};
   P.DISHES.forEach(function (d) { PIC[d.id] = d.pic; });
   var game = null, line = null, me = '', code = '';      // game = the state machine, on the host only
@@ -156,6 +156,9 @@
   }
 
   function hud() {
+    Cafe.day(v.day);
+    Cafe.badge(v.screen ? '' : '☕ ' + nameOf(v.me));
+    Cafe.hour(v.phase === 'ready' ? 0 : v.phase === 'done' ? 1 : 1 - (v.toCome + 0.5 * v.guests.length) / v.booked);
     $('lvl').textContent = '☀️ Day ' + v.day + '  😊 ' + v.happy + (v.phase === 'work' ? '  🚶 ' + v.toCome : '');
     $('lvl').setAttribute('aria-label', 'Day ' + v.day + ', ' + v.happy + ' happy guests, ' + v.toCome + ' still to come');
     $('hearts').innerHTML = '<b>' + v.hearts + '</b>❤️';
@@ -187,13 +190,17 @@
       var el = els[g.id];
       if (!el) {
         el = els[g.id] = document.createElement('button');
-        el.className = 'guest come';
+        el.className = 'guest';
         el.innerHTML = '<span class="face"></span><span class="paper">📰</span><span class="mood"></span><span class="time"><i></i></span>' +
           '<span class="plate"></span><span class="ear"></span><span class="bubble"></span>';
         el.querySelector('.face').textContent = g.face;
         el.addEventListener('pointerdown', function (e) { e.preventDefault(); tap(g.id); });
         el.addEventListener('click', function (e) { if (e.detail === 0) tap(g.id); }); // keyboard
+        // In through the door, and then to the table.
+        var door = Cafe.door($('room'));
+        if (g.st === 'sit') { el.style.left = door.left + 'px'; el.style.top = door.top + 'px'; Cafe.ding(); }
         $('room').appendChild(el);
+        void el.offsetWidth;
       }
       var mine = g.ear === v.me;
       spot(el, g.table);
@@ -213,8 +220,16 @@
         b.className = 'bubble show' + (g.say.star ? ' star' : g.say.change ? ' new' : '') + (g.say.as || g.say.dishes.length > 1 ? ' wide' : '');
       } else b.className = b.className.replace(' show', '');
     });
-    Object.keys(els).forEach(function (id) { if (!here[id]) { els[id].remove(); delete els[id]; } });
+    Object.keys(els).forEach(function (id) { if (!here[id]) { goHome(els[id]); delete els[id]; } });
     clocks();
+  }
+  function goHome(el) {
+    var door = Cafe.door($('room'));
+    el.classList.remove('hurry', 'mine');
+    el.classList.add('bye');
+    el.style.left = door.left + 'px'; el.style.top = door.top + 'px';
+    setTimeout(Cafe.ding, 500);
+    setTimeout(function () { el.remove(); }, 1000);
   }
   // Patience and whispers run on their own between views.
   function clocks() {
