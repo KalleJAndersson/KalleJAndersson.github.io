@@ -146,6 +146,8 @@
     $('endTitle').textContent = g.won ? '🌅 Dawn!' : '🌑 The lantern went out';
     $('endScore').textContent = sc + ' pts';
     $('endText').textContent = txt;
+    $('endCompare').textContent = '';
+    if (mode === 'daily' && window.Leaderboard) Leaderboard.compare($('endCompare'), 'today');
     setTimeout(function () { show('endCard', true); }, g.won ? 900 : 600);
   }
 

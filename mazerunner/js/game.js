@@ -73,8 +73,10 @@
   var phase = 'title';
   var KEYS = { left: '←', right: '→', ahead: '↑', jump: 'Space', duck: '↓', climb: 'C', wait: 'W' };
 
+  // Expert mode (22 Dec, opens for the top 10%): half the time to look, no peeking, one life, double points.
   function newGame(level, party) {
-    S = { level: level, score: 0, lives: MJ.START_LIVES, seed: (Date.now() % 100000) + 1, party: party || null };
+    var expert = !party && !!window.Smart && Smart.isExpert();
+    S = { level: level, score: 0, expert: expert, lives: expert ? 1 : MJ.START_LIVES, seed: (Date.now() % 100000) + 1, party: party || null };
     startLevel();
   }
 
@@ -82,6 +84,7 @@
     S.cfg = MJ.levelConfig(S.level);
     // phone held upright: the same level as a tall maze, so the map uses the screen's height
     if (upright) S.cfg = MJ.tallConfig(S.cfg);
+    if (S.expert) S.cfg = Object.assign({}, S.cfg, { view: Math.max(3, Math.round(S.cfg.view / 2)) });
     S.maze = MJ.makeMaze(S.cfg, S.seed + S.level * 31);
     S.viewTime = 0; S.fails = 0; S.plan = []; S.lastTick = 0;
     // party relay: split the route between the runners, a new runner starts each maze
@@ -221,7 +224,7 @@
     var fresh = cfg.moves.filter(function (m) { return prev.moves.indexOf(m) < 0; });
     var world = Math.ceil(cfg.n / MJ.LEVELS_PER_WORLD);
     var html = '<div class="small">Level ' + cfg.n + (cfg.n > MJ.LEVELS.length ? ' (endless)'
-      : ' · world ' + world + ' of ' + MJ.WORLDS.length + ' · maze ' + ((cfg.n - 1) % MJ.LEVELS_PER_WORLD + 1) + '/' + MJ.LEVELS_PER_WORLD) + '</div>' +
+      : ' · world ' + world + ' of ' + MJ.WORLDS.length + ' · maze ' + ((cfg.n - 1) % MJ.LEVELS_PER_WORLD + 1) + '/' + MJ.LEVELS_PER_WORLD) + (S.expert ? ' · 🎓 expert' : '') + '</div>' +
       '<div class="big">' + th.name + '</div>' +
       '<p>Something lurks here: <b>' + th.monster.name + '</b>.</p>' +
       (th.tip && cfg.n <= MJ.LEVELS.length ? '<p class="small">' + th.tip + '</p>' : '');
@@ -277,6 +280,7 @@
       b.onclick = function () { addMove(m); };
       mb.appendChild(b);
     });
+    $('peekBtn').classList.toggle('hidden', !!S.expert);
     renderPlan();
     if (S.legs && S.plan.length < legNeed()) { var l = S.legs[planLeg()]; baton(l.p, '# plans ' + l.n + (l.n === 1 ? ' move' : ' moves')); }
     hud();
@@ -436,7 +440,8 @@
   function levelWon() {
     phase = 'result';
     var sc = MJ.score(S.cfg, S.maze.plan.length, S.viewTime, S.fails);
-    S.score += sc.total;
+    var times = S.expert ? 2 : 1, total = sc.total * times, most = MJ.score(S.cfg, S.maze.plan.length, 0, 0).total * times;
+    S.score += total;
     if (S.level + 1 > save.unlocked) save.unlocked = Math.min(MJ.LEVELS.length, S.level + 1);
     if (!S.party && S.score > save.best) save.best = S.score;
     persist(); hud();
@@ -454,10 +459,18 @@
       '<tr><td>Route points</td><td>' + sc.base + '</td></tr>' +
       '<tr><td>Memory bonus (' + Math.round(sc.frac * 100) + '%)</td><td>+' + sc.memory + '</td></tr>' +
       '<tr><td>Flawless</td><td>' + (sc.flawless ? '+' + sc.flawless : '–') + '</td></tr>' +
-      '<tr class="total"><td>Level total</td><td>' + sc.total + '</td></tr>' +
+      (S.expert ? '<tr><td>🎓 Expert</td><td>×2</td></tr>' : '') +
+      '<tr class="total"><td>Level total</td><td>' + total + '</td></tr>' +
       '</table>' + extra +
-      (last ? '<p>The mazes keep coming in endless mode. How far can you go?</p>' : '');
+      (last ? '<p>The mazes keep coming in endless mode. How far can you go?</p>' : '') +
+      smart(true, { you: total, best: most, unit: 'points', higher: true, note: '(no mistakes, no looking time)' });
     card(html, [[last ? 'Keep running (endless)' : 'Next maze', function () { S.level++; startLevel(); }], ['Quit to title', toTitle]]);
+  }
+
+  /** Ranking, rarity and best possible score (shared/smart.js). Not for parties. */
+  function smart(won, perfect) {
+    if (S.party || !window.Smart) return '';
+    return Smart.resultHtml({ level: (S.expert ? 'x' : '') + S.level, won: won, perfect: perfect });
   }
 
   function levelLost() {
@@ -480,7 +493,7 @@
       persist();
       var bestNow = team ? save.partyBest : save.best;
       card('<div class="reason">' + st.reason + '</div>' + who + '<p>' + cap(mon) + ' got ' + (team ? 'the team' : 'you') + '.</p>' +
-        '<div class="big">Game over</div><p>' + (team ? 'Team score' : 'Final score') + ' <b>' + S.score + '</b> on level ' + S.level + '.<br>Best ever: ' + bestNow + '</p>',
+        '<div class="big">Game over</div><p>' + (team ? 'Team score' : 'Final score') + ' <b>' + S.score + '</b> on level ' + S.level + '.<br>Best ever: ' + bestNow + '</p>' + smart(false),
         [['Try again', function () { newGame(1, team); }], ['Quit to title', toTitle]], 'fail');
       return;
     }
@@ -569,6 +582,7 @@
 
   // ---------------------------------------------------------------- input
 
+  if (window.Smart) Smart.expert($('expertBtn'), { min: 5000, unit: 'points', rule: 'Half the time to look, no peeking, one life, double points', on: function () { SFX.click(); } });
   $('startBtn').onclick = function () { SFX.unlock(); SFX.click(); newGame(1); };
   $('levelsBtn').onclick = function () {
     SFX.click();
@@ -603,7 +617,7 @@
   $('hideBtn').onclick = stopViewing;
   $('undoBtn').onclick = undo;
   $('clearBtn').onclick = function () { if (phase === 'plan') { S.plan = []; SFX.undo(); renderChips($('planChips'), S.plan, -1, -1); } };
-  $('peekBtn').onclick = function () { if (phase === 'plan') { SFX.click(); startViewing(); } };
+  $('peekBtn').onclick = function () { if (phase === 'plan' && !S.expert) { SFX.click(); startViewing(); } };
   $('runBtn').onclick = startRun;
 
   // Phone: swipe on the hidden maze to plan turns (left, right, up = straight on).
@@ -632,7 +646,7 @@
       if (map[k]) { e.preventDefault(); addMove(map[k]); return; }
       if (k === 'Backspace') { e.preventDefault(); undo(); return; }
       if (k === 'Enter') { e.preventDefault(); startRun(); return; }
-      if (k === 'p' || k === 'P') { SFX.click(); startViewing(); return; }
+      if (k === 'p' || k === 'P') { if (!S.expert) { SFX.click(); startViewing(); } return; }
     }
     if ((phase === 'intro' || phase === 'result') && k === 'Enter' && cardAction) { e.preventDefault(); var a = cardAction; cardAction = null; SFX.click(); a(); }
   });

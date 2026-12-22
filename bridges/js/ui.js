@@ -17,6 +17,7 @@
   var screen = 'town';
   var tab = 'walks';
   var cur = null;       // the walk on screen
+  DayClock.watch(function () { return screen === 'walk' && cur && cur.mode === 'daily' && !cur.finished; }, 'walk-district');
   var modalQueue = [];
   var lastSave = 0, lastStats = 0;
   var lastRenderedShop = '';
@@ -699,7 +700,7 @@
         var list = lvl.build ? p.built : p.closed;
         return picked.every(function (x) { return list.indexOf(x) >= 0; });
       })[0];
-      cur.run.hints++;
+      cur.run.hints++; DayClock.add(30);
       if (!fit) {
         say('No good plan uses everything you picked. Take one back (Undo).', true);
         return;
@@ -712,14 +713,14 @@
       return;
     }
     if (lvl.expect === 'impossible' || (!lvl.random && !lvl.daily && !R.isPossible(lvl))) {
-      cur.run.hints++;
+      cur.run.hints++; DayClock.add(30);
       cur.showCount = R.countToolUnlocked(state, D) || cur.showCount;
       refreshWalk();
       say('Look hard at the counts. Can there be a walk at all?');
       return;
     }
     var h = R.hint(cur.walk);
-    cur.run.hints++;
+    cur.run.hints++; DayClock.add(30);
     if (!h) return;
     if (h.start) { cur.hintLand = h.start; say('Begin on ' + Render.nodeById(lvl, h.start).name + '.'); }
     else if (h.cross !== undefined) { cur.hintItem = itemOfG(h.cross); say('Cross the circled bridge next.'); }
@@ -738,7 +739,7 @@
 
   function sendClaim() {
     if (R.isPossible(cur.level)) {
-      cur.run.wrongClaims++;
+      cur.run.wrongClaims++; DayClock.add(30);
       A.bump();
       toast('Euler writes back: "I am fairly sure there is a way. Count again."', 'warm');
       say('Euler thinks it can be done. Keep looking.', true);
@@ -787,6 +788,8 @@
       var key = lvl.id.replace('daily-', '');
       var dr = R.finishDaily(state, key);
       body += dr.already ? '<p>Already walked today. See you tomorrow evening!</p>' : '<p>🪙 +' + dr.reward + ' thaler · 🔥 ' + dr.streak + '-day streak</p><p class="small">Strollers tip a little more for every day in a row (up to 10).</p>';
+      DayClock.finish();
+      body += DayClock.resultHtml('A hint or a wrong letter costs 30 s');
       buttons.push({ label: 'Back to town', fn: showTown });
     } else {
       var sr = R.finishStroll(state);

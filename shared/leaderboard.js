@@ -15,6 +15,11 @@
  * A game whose score is not in its save calls Leaderboard.submit(game, score).
  * Games with a daily run also get a "Today" tab.
  *
+ * Comparison (22 Dec 2026): Leaderboard.compare(box, 'best' | 'today') fills a box
+ * with how the player did against everyone else ("Smarter than 78% of players").
+ * It counts real players only (never the seeded guests), and says "3 of 5
+ * players" instead of a percentage while there are fewer than PERCENT_FROM.
+ *
  * The rules part has no DOM so Node can test it.
  * Save: localStorage "lb.<game>" (entries), "lb.name" (the player's name, shared by all games)
  * and "lb.sent.<game>" (the last score sent to the world board). */
@@ -168,21 +173,61 @@
   }
   var FINISH = ['total play time to finish', 'total speltid till mål'];
 
+  // ---------- daily runs where time counts ----------
+  // Games with points: more points win, and equal points go to the faster round.
+  // The board only sorts numbers, so the score is points * 10000 + seconds left of 9999.
+  // Puzzles with one answer (timed()): the fastest first solve wins, stored like a race.
+  var TIE = 1e4;
+  function withTime(points, secs) {
+    points = num(points);
+    return points ? points * TIE + (TIE - 1 - Math.min(TIE - 1, Math.max(0, Math.round(secs == null ? TIE : secs)))) : 0;
+  }
+  function splitTime(score) {
+    var secs = TIE - 1 - score % TIE;
+    return { points: Math.floor(score / TIE), secs: secs >= TIE - 1 ? null : secs };
+  }
+  function minSec(sec) { sec = Math.max(0, Math.round(sec)); return sec >= 3600 ? clock(sec) : Math.floor(sec / 60) + ':' + two(sec % 60); }
+  function scored(r, points, secs, unit) {
+    r.today = function (day) { return withTime(points(day), secs(day)); };
+    r.points = points;
+    r.todayKind = 'points'; r.todayOwn = true;
+    r.todayUnit = unit || ['points today', 'poäng idag'];
+    r.fmtToday = function (s) { var t = splitTime(s); return short(t.points) + (t.secs == null ? '' : ' · ⏱ ' + minSec(t.secs)); };
+    return r;
+  }
+  // Shared daily run (shared/daily.js) that keeps { scores, times } per day.
+  function daily(game, r) {
+    return scored(r, dailyRun(game), function (day) { var s = J('daily.' + game); return s && s.times ? s.times[day] : null; });
+  }
+  // secs(day): seconds for that day's puzzle, 0 when it is not solved.
+  function timed(r, secs) {
+    r.today = function (day) { var t = secs(day); return t > 0 ? RACE_BASE - Math.min(RACE_BASE - 1, Math.max(1, Math.round(t))) : 0; };
+    r.todayKind = 'time'; r.todayOwn = true;
+    r.todayUnit = ['fastest today', 'snabbast idag'];
+    r.fmtToday = function (s) { return '⏱ ' + minSec(raceSeconds(s)); };
+    return r;
+  }
+  function clockOf(game) { return function (day) { var s = J('clock.' + game); return s && s.day === day && s.done ? s.secs : 0; }; }
+  // Level games on a shared shell: stars plus expert stars.
+  function brain(game) {
+    return { brain: true, unit: ['stars', 'stjärnor'], best: function () { var s = J(game + '.v1'); return s ? sum(s.stars) + sum(s.expert) : 0; } };
+  }
+
   // unit: [english, swedish]. best(): the score now (the board keeps the highest seen).
   var READERS = {
     'theseus':         { unit: ['voyages', 'resor'] },
     'antbridge':       { unit: ['stars', 'stjärnor'], best: stars('antbridge.v1') },
     'rice-chessboard':  race('rice-chessboard', { key: 'peasantsBargain.save.v1', fresh: 1, progress: function (s) { return s.claimed; }, done: function (s) { return s.finished || s.claimed >= 64; } }, FINISH),
     'body-sim':        { unit: ['BioScore', 'BioScore'], best: function () { var s = J('biostack.save.v1'); return s && s.day > 0 ? s.bioScore : 0; } },
-    'cottoncandy':     { unit: ['points', 'poäng'], best: function () { return N('cc.best'); }, today: dailyRun('cottoncandy') },
-    'mazerunner':      { unit: ['points', 'poäng'], best: function () { var s = J('mj.save'); return s ? s.best : 0; } },
+    'cottoncandy':     daily('cottoncandy', { dailyIsBest: true, unit: ['points', 'poäng'], best: function () { return N('cc.best'); } }),
+    'mazerunner':      { brain: true, unit: ['points', 'poäng'], best: function () { var s = J('mj.save'); return s ? s.best : 0; } },
     'find-dermot':     { unit: ['points', 'poäng'], best: function () { return N('findDermot.best'); } },
     'sheepfarmer':      race('sheepfarmer', { key: 'fleeceToFortune.save.v1', fresh: 100, progress: function (s) { return s.earned; }, done: function (s) { return s.earned >= 1e11; } }, FINISH),
     'fossiljakt':      { unit: ['stars', 'stjärnor'], best: function () { var s = J('fossiljakt.save.v1'); return s ? sum(s.col, function (e) { return e.best; }) : 0; } },
-    'memoryheist':     { unit: ['points', 'poäng'], best: function () { var s = J('mh.progress'); return s ? sum(s.best, function (e) { return e && e.score; }) : 0; }, today: dailyRun('memoryheist') },
+    'memoryheist':     daily('memoryheist', { unit: ['points', 'poäng'], best: function () { var s = J('mh.progress'); return s ? sum(s.best, function (e) { return e && e.score; }) : 0; } }),
     'gridbalancer':    { unit: ['stars', 'stjärnor'], best: stars('gridkeeper.v1') },
-    'lighthouse':      { unit: ['stars', 'stjärnor'], best: stars('lamplight-point-v1', 'best'), today: dailyRun('lighthouse') },
-    'recyclingsorter': { unit: ['stars', 'stjärnor'], best: stars('recyclingsorter.v1'), today: dailyRun('recyclingsorter') },
+    'lighthouse':      daily('lighthouse', { unit: ['stars', 'stjärnor'], best: stars('lamplight-point-v1', 'best') }),
+    'recyclingsorter': daily('recyclingsorter', { unit: ['stars', 'stjärnor'], best: stars('recyclingsorter.v1') }),
     'passwordvault':   { unit: ['stars', 'stjärnor'], best: stars('passwordvault-save-v1') },
     'rewilding':       { unit: ['BP earned', 'BP intjänat'], best: function () { var s = J('rewild-save-v1'); return s ? s.earned : 0; } },
     'sandcastle':      { unit: ['days', 'dagar'], best: function () { var s = J('beforeTheTide.v1'); return s ? s.bestDay : 0; } },
@@ -190,43 +235,111 @@
     'alembictwo':       race('alembictwo', { key: 'alembicWorks2.save.v1', fresh: 0, progress: function (s) { return count(s.known) - 4; }, done: function (s) { return s.won; } }, FINISH),
     'hanoi':            race('hanoi', { key: 'goldenDiscs.save.v1', fresh: 100, progress: function (s) { return s.moves; }, done: function (s) { return s.finished; } }, FINISH),
     'sandreckoner':     race('sandreckoner', { key: 'sandReckoner.save.v1', fresh: 1000, progress: function (s) { return s.counted; }, done: function (s) { return s.finished; } }, FINISH),
-    'queensgarden':    { unit: ['stars', 'stjärnor'], best: stars('queensGarden.save.v1', 'solved') },
-    'loshu':           { unit: ['stars', 'stjärnor'], best: stars('riverTurtle.save.v1') },
-    'bridges':         { unit: ['stars', 'stjärnor'], best: stars('lamplighter.save.v1') },
-    'labyrinth':       { unit: ['stars', 'stjärnor'], best: function () { var s = J('daedalus.save.v1'); return s ? sum(s.best, function (e) { return e && e.stars; }) : 0; } },
-    'ferrytales':      { unit: ['stars', 'stjärnor'], best: stars('ferryTales.save.v1') },
-    'scoops':          { unit: ['points', 'poäng'], best: function () { return N('scoops.best'); }, today: dailyRun('scoops') },
-    'poppost':         { unit: ['points in a day', 'poäng på en dag'], best: function () { var s = J('pp.run'); return s ? s.best : 0; }, today: dailyRun('poppost') },
-    'flapjacks':       { unit: ['points', 'poäng'], best: function () { var s = J('fj.best'); return s ? s.score : 0; }, today: dailyRun('flapjacks') },
+    'queensgarden':    timed({ unit: ['stars', 'stjärnor'], best: stars('queensGarden.save.v1', 'solved') }, clockOf('queensgarden')),
+    // The daily race: total time, 30 s added per hint (R.raceTotal in loshu/js/rules.js).
+    'loshu':           timed({ brain: true, unit: ['stars', 'stjärnor'], best: function () { var s = J('riverTurtle.save.v1'); return s ? sum(s.stars) + 3 * (s.expert || 0) : 0; } },
+                         function (day) { var s = J('riverTurtle.save.v1'), e = s && s.race && s.race[day]; return e && e.done ? ((e.ms || 0) + (e.hints || 0) * 30000) / 1000 : 0; }),
+    'brook':           timed({ unit: ['brooks solved', 'bäckar lösta'], best: function () { var s = J('morning-brook-v1'); return s ? s.played : 0; } },
+                         function (day) { var s = J('morning-brook-v1'), d = s && s.days && s.days[day]; return d && d.mine ? d.mine.sec : 0; }),
+    // Brain games (22 Dec)
+    'oddmachine':      brain('oddmachine'),
+    'marketscales':    brain('marketscales'),
+    'steppingstones':  brain('steppingstones'),
+    'nightbus':        brain('nightbus'),
+    'caferegulars':    brain('caferegulars'),
+    'quilt':           brain('quilt'),
+    'bridges':         timed({ unit: ['stars', 'stjärnor'], best: stars('lamplighter.save.v1') }, clockOf('bridges')),
+    'labyrinth':       timed({ unit: ['stars', 'stjärnor'], best: function () { var s = J('daedalus.save.v1'); return s ? sum(s.best, function (e) { return e && e.stars; }) : 0; } }, clockOf('labyrinth')),
+    'ferrytales':      timed({ unit: ['stars', 'stjärnor'], best: stars('ferryTales.save.v1') }, clockOf('ferrytales')),
+    'scoops':          daily('scoops', { dailyIsBest: true, unit: ['points', 'poäng'], best: function () { return N('scoops.best'); } }),
+    'poppost':         daily('poppost', { dailyIsBest: true, unit: ['points in a day', 'poäng på en dag'], best: function () { var s = J('pp.run'); return s ? s.best : 0; } }),
+    'flapjacks':       daily('flapjacks', { dailyIsBest: true, unit: ['points', 'poäng'], best: function () { var s = J('fj.best'); return s ? s.score : 0; } }),
     'jamjar':          { unit: ['points', 'poäng'], best: function () { return N('jj.best'); } },
-    'sockline':        { unit: ['points', 'poäng'], best: function () { var s = J('sockline.save'); return s ? s.best : 0; } },
+    'sockline':        { brain: true, unit: ['points', 'poäng'], best: function () { var s = J('sockline.save'); return s ? s.best : 0; } },
     // Daily window: today's board ranks fewest swipes (score = (10 - swipes) * 1000 + tenths of a second left),
     // so it is kept apart from the points board and shown as swipes.
     'squeakypeek':     { unit: ['points', 'poäng'], todayUnit: ['fewest swipes', 'minst antal drag'], todayOwn: true, best: function () { return N('sp.best'); }, today: dailyRun('squeakypeek'),
       fmtToday: function (s) { var used = 10 - Math.floor(s / 1000); return '🧽 ' + used + ' · ' + ((s % 1000) / 10).toFixed(1) + ' s'; } },
-    'dumplings':       { unit: ['coins', 'mynt'], best: function () { var s = J('pleat.best'); return s ? s.total : 0; }, today: dailyRun('dumplings') },
-    'picnic':          { unit: ['points', 'poäng'], best: function () { var s = J('picnicpack-v1'); return s ? s.best : 0; }, today: own('picnicpack-v1', 'daily') },
-    'spiceshelf':      { unit: ['shelves sorted', 'hyllor sorterade'], best: function () { var s = J('spiceshelf.v1'); return s ? s.level - 1 : 0; } },
+    'dumplings':       daily('dumplings', { dailyIsBest: true, unit: ['coins', 'mynt'], best: function () { var s = J('pleat.best'); return s ? s.total : 0; } }),
+    'picnic':          scored({ dailyIsBest: true, unit: ['points', 'poäng'], best: function () { var s = J('picnicpack-v1'); return s ? s.best : 0; } }, own('picnicpack-v1', 'daily'),
+                         function (day) { var s = J('picnicpack-v1'); return s && s.daily && s.daily.times ? s.daily.times[day] : null; }),
+    'spiceshelf':      timed({ unit: ['shelves sorted', 'hyllor sorterade'], best: function () { var s = J('spiceshelf.v1'); return s ? s.level - 1 : 0; } }, clockOf('spiceshelf')),
     'trickle':         { unit: ['stars', 'stjärnor'], best: function () { var s = J('trickle.v1'); return s ? sum(s.best) + (s.dew || 0) : 0; } },
-    'loppis':          { unit: ['days solved', 'dagar lösta'], best: function () { var s = J('loppis.v1'); return s && s.stats ? s.stats.won : 0; } },
+    'loppis':          timed({ unit: ['days solved', 'dagar lösta'], best: function () { var s = J('loppis.v1'); return s && s.stats ? s.stats.won : 0; } }, clockOf('loppis')),
     'croft':           { unit: ['coins earned', 'mynt intjänat'], best: function () { var s = J('thimblecroft-v1'); return s && s.stats ? s.stats.coinsEarned : 0; } },
-    'pebblelane':      { unit: ['cases solved', 'fall lösta'], best: function () { var s = J('pebblelane.v1'); return s && s.stats ? s.stats.won : 0; } },
+    'pebblelane':      timed({ unit: ['cases solved', 'fall lösta'], best: function () { var s = J('pebblelane.v1'); return s && s.stats ? s.stats.won : 0; } }, clockOf('pebblelane')),
     'hedgelight':      { unit: ['points', 'poäng'], best: function () { var s = J('hedgelight-v1'); return s ? s.best : 0; }, today: own('hedgelight-v1', 'daily') },
     'tomorrows':       { unit: ['badges', 'märken'], best: function () { var s = J('manytomorrows-v1'); return s ? count(s.badges) : 0; } },
-    'burrow':          { unit: ['points', 'poäng'], best: function () { var s = J('burrow-v1'); return s && s.profile ? s.profile.best : 0; }, today: dailyRun('burrow') },
-    'drawbridge':      { unit: ['stars', 'stjärnor'], todayUnit: ['points today', 'poäng idag'], todayOwn: true, best: stars('drawbridgeRush.v1'), today: dailyRun('drawbridge') },
-    'livingbridge':    { unit: ['stars', 'stjärnor'], best: stars('livingbridge.v1'), today: dailyRun('livingbridge') },
-    'halfway':         { unit: ['stars', 'stjärnor'], best: stars('halfway.v1'), today: dailyRun('halfway') },
+    'burrow':          daily('burrow', { dailyIsBest: true, unit: ['points', 'poäng'], best: function () { var s = J('burrow-v1'); return s && s.profile ? s.profile.best : 0; } }),
+    'drawbridge':      daily('drawbridge', { unit: ['stars', 'stjärnor'], best: stars('drawbridgeRush.v1') }),
+    'livingbridge':    daily('livingbridge', { unit: ['stars', 'stjärnor'], best: stars('livingbridge.v1') }),
+    'halfway':         daily('halfway', { unit: ['stars', 'stjärnor'], best: stars('halfway.v1') }),
     'oneplank':        { unit: ['stars', 'stjärnor'], best: stars('oneplank.v1'), today: own('oneplank.v1', 'daily') },
     // Ice Road: stars on the lakes; the daily lake has its own points board (1000 per season + coins left x10)
-    'iceroad':         { unit: ['stars', 'stjärnor'], todayUnit: ['daily points', 'dagspoäng'], todayOwn: true, best: function () { var s = J('iceroad.v1'); return s ? sum(s.stars) : 0; }, today: dailyRun('iceroad') },
+    'iceroad':         daily('iceroad', { unit: ['stars', 'stjärnor'], best: function () { var s = J('iceroad.v1'); return s ? sum(s.stars) : 0; } }),
     // Stupid prototypes (19 Dec)
     'whoflops':        { unit: ['stars', 'stjärnor'], best: stars('whoflops.v1') },
     'yeetteeth':       { unit: ['stars', 'stjärnor'], best: stars('yeetteeth.v1') },
     'sneezerocket':    { unit: ['points', 'poäng'], best: function () { var s = J('sneezerocket.v1'); return s ? s.best : 0; } }
   };
 
+  // ---------- how good is that? ----------
+  var PERCENT_FROM = 10;  // other players needed before a percentage says anything
+  var SEEDED = ['puffinator', 'anthrax', 'vecnapal']; // made-up guests on the older boards
+  var SHOWN = 50;         // rows the mailbox sends; a full list hides everyone below it
+
+  // Everyone else's scores from a world board, highest first: { list: [{ name, score }], cut }.
+  // cut: the board is full, so players below its last row are missing.
+  function others(b, mode, name) {
+    b = b || {};
+    var rows = (mode === 'today' ? b.today && b.today.list : b.best) || [];
+    var you = (b.you || {})[mode] || 0, me = cleanName(name).toLowerCase();
+    var known = rows.filter(function (e, i) {
+      var n = String(e.name).toLowerCase();
+      return i !== you - 1 && n !== me && SEEDED.indexOf(n) < 0;
+    });
+    var all = b.others && b.others[mode]; // newer mailbox: every score, no names
+    if (!Array.isArray(all)) return { list: known, cut: rows.length >= SHOWN };
+    return { cut: !!b.others.cut, list: all.map(function (s) {
+      var hit = known.filter(function (e) { return e.score === s; })[0];
+      return { name: hit ? hit.name : '', score: s };
+    }) };
+  }
+
+  // Where `score` stands among the others.
+  function standing(o, score) {
+    var list = o.list.slice().sort(function (a, b) { return b.score - a.score; }), n = list.length;
+    var ahead = list.filter(function (e) { return e.score > score; });
+    var level = list.filter(function (e) { return e.score === score; }).length;
+    var half = n ? list[Math.floor(n / 2)].score : 0; // reach this and at least half are level or behind
+    return {
+      n: n, ahead: ahead.length, level: level, behind: n - ahead.length - level, cut: o.cut,
+      place: ahead.length + 1, next: ahead.length ? ahead[ahead.length - 1] : null,
+      half: n >= 4 && score < half ? half : 0,
+      percent: n >= PERCENT_FROM && !o.cut ? Math.floor(100 * (n - ahead.length - level) / n) : null
+    };
+  }
+  // The top 10% (with fewer than 20 players that is first place).
+  function topTenth(st) { return st.n > 0 && st.place <= Math.max(1, Math.floor((st.n + 1) / 10)); }
+
+  // The words. o: { word: 'smart' | 'fast' | 'good', today, sv }.
+  function verdict(st, o) {
+    var sv = o.sv, day = o.today ? (sv ? ' idag' : ' today') : '';
+    var than = { smart: ['Smarter than ', 'Smartare än '], fast: ['Faster than ', 'Snabbare än '], good: ['Better than ', 'Bättre än '] }[o.word][sv ? 1 : 0];
+    var top = { smart: ['Smartest', 'Smartast'], fast: ['Fastest', 'Snabbast'], good: ['Best', 'Bäst'] }[o.word][sv ? 1 : 0];
+    if (!st.n) return sv ? 'Först ut' + day + '! Du sätter ribban.' : 'First one here' + day + '! You set the mark.';
+    if (st.cut) return sv ? 'Plats ' + st.place + ' i världen' + day : 'Number ' + st.place + ' in the world' + day;
+    if (!st.ahead && !st.level) return top + (sv ? ' av ' + (st.n + 1) + ' spelare' : ' of ' + (st.n + 1) + ' players') + day;
+    if (!st.ahead) return sv ? 'Delad förstaplats' + day + ' med ' + st.level + (st.level === 1 ? ' annan' : ' andra') : 'Shared first place' + day + ' with ' + st.level + (st.level === 1 ? ' other' : ' others');
+    if (!st.behind) return (sv ? 'Plats ' + st.place + ' av ' + (st.n + 1) : 'Number ' + st.place + ' of ' + (st.n + 1)) + day;
+    if (st.percent != null) return st.percent ? than + st.percent + (sv ? ' % av spelarna' : '% of players') + day
+      : (sv ? 'Plats ' + st.place + ' av ' + (st.n + 1) : 'Number ' + st.place + ' of ' + (st.n + 1)) + day;
+    return than + st.behind + (sv ? ' av ' + st.n + ' andra spelare' : ' of ' + st.n + ' other players') + day;
+  }
+
   var api = {
+    others: others, standing: standing, topTenth: topTenth, verdict: verdict, PERCENT_FROM: PERCENT_FROM,
+    withTime: withTime, splitTime: splitTime, minSec: minSec, timed: timed,
     dayKey: dayKey, cleanName: cleanName, fresh: fresh, merge: merge, record: record, rename: rename,
     board: board, encode: encode, decode: decode, short: short, READERS: READERS,
     raceStep: raceStep, raceSeconds: raceSeconds, clock: clock, RACE_BASE: RACE_BASE
@@ -273,6 +386,7 @@
     try { today = num(R.today ? R.today(day) : 0); } catch (e) { today = 0; }
     best = Math.max(best, pending.best || 0);
     if (pending.day === day) today = Math.max(today, pending.today || 0);
+    try { if (R.dailyIsBest) best = Math.max(best, num(R.points(day))); } catch (e) { /* no daily */ }
     if (!R.todayOwn) best = Math.max(best, today);
     var name = getName(), st = load(GAME);
     if (!name) { pending.best = best; pending.today = today; pending.day = day; refreshDot(best > 0); return; }
@@ -283,7 +397,9 @@
     if (seen && (best > seen.best || (today > seen.today && day === seen.day)) && root.Mailbox) root.Mailbox.finished();
     seen = { best: best, today: today, day: day };
     sendWorld(name, best, today, day);
-    if (beat) toast(T('🏆 New best! Tap 🏆 to share it.', '🏆 Nytt rekord! Tryck på 🏆 och dela.'));
+    // The comparison after a round says it already, and the toast would cover its buttons.
+    var shown = doc.querySelector('.lb-cmp');
+    if (beat && !(shown && shown.offsetParent)) toast(T('🏆 New best! Tap 🏆 to share it.', '🏆 Nytt rekord! Tryck på 🏆 och dela.'));
   }
 
   // For games whose score is not in their save.
@@ -327,6 +443,12 @@
     '.lb-link{display:block;margin:10px auto 0;border:none;background:none;color:#6b5544;text-decoration:underline;font:13px system-ui,sans-serif;cursor:pointer}' +
     '.lb-paste{width:100%;box-sizing:border-box;margin-top:8px;min-height:60px;font:13px system-ui,sans-serif;border-radius:10px;border:2px solid #e4d5bd;padding:6px}' +
     '.lb-note{font-size:12px;opacity:.65;margin:10px 0 0;text-align:center}' +
+    '.lb-cmp{box-sizing:border-box;width:100%;max-width:340px;margin:10px auto;padding:10px 12px;border-radius:14px;background:#fff3cf;color:#2b2622;font:14px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;text-align:center}' +
+    '.lb-cmp b{display:block;font-size:17px}' +
+    '.lb-cmp span{display:block;margin-top:3px}' +
+    '.lb-bar{position:relative;height:10px;margin:9px 4px 5px;border-radius:9px;background:linear-gradient(90deg,#e9b8a6 50%,#a9d8b0 50%)}' +
+    '.lb-bar i{position:absolute;top:-4px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#2b2622;border:3px solid #fff;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.4)}' +
+    '.lb-cmp button{box-shadow:none!important;margin-top:6px;border:none;background:none;color:#7a4b00;text-decoration:underline;font:inherit;font-weight:700;cursor:pointer;min-height:32px;padding:0 8px}' +
     '.lb-toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:9200;background:#2b2622;color:#fff;border-radius:999px;padding:8px 14px;font:600 14px system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.35);pointer-events:none;transition:opacity .5s;white-space:nowrap}';
 
   var btn = null, ov = null, mode = 'best', scope = 'world';
@@ -429,6 +551,92 @@
       box.appendChild(el('p', 'lb-empty', T('Could not reach the world board. Check your connection, or see 👥 Friends.',
         'Kunde inte nå världslistan. Kolla uppkopplingen, eller titta på 👥 Vänner.')));
     });
+  }
+
+  // ---------- comparison after a round ----------
+  function myScore(kind) {
+    var day = dayKey(), v = 0;
+    try { v = num(kind === 'today' ? (R.today ? R.today(day) : 0) : (R.best ? R.best() : 0)); } catch (e) { v = 0; }
+    if (kind === 'today') return pending.day === day ? Math.max(v, pending.today || 0) : v;
+    return Math.max(v, pending.best || 0);
+  }
+  // Resolves with the player's standing, or null when there is no score or no connection.
+  function place(kind) {
+    var day = dayKey(), score = myScore(kind);
+    if (!score || !hasWorld()) return Promise.resolve(null);
+    var got = world.data && world.day === day && Date.now() - world.at < 20e3 ? Promise.resolve(world.data)
+      : root.Mailbox.board(GAME, day).then(function (b) { world.data = b; world.at = Date.now(); world.day = day; return b; });
+    return got.then(function (b) {
+      var st = standing(others(b, kind, getName()), score);
+      st.score = score;
+      return st;
+    }, function () { return null; });
+  }
+
+  // What it takes to climb: the better half first, then the next player ahead.
+  function nudge(st, kind) {
+    if (st.cut || !st.next) return '';
+    var who = st.next.name || T('the next player', 'nästa spelare');
+    var timeGap = function (a, b) { return who + T(' was ', ' var ') + minSec(Math.max(1, a - b)) + T(' faster', ' snabbare'); };
+    if (kind === 'today') {
+      if (R.todayKind === 'time') return timeGap(raceSeconds(st.score), raceSeconds(st.next.score));
+      if (R.todayKind !== 'points') return '';
+      var me = splitTime(st.score), up = splitTime(st.next.score);
+      if (me.points === up.points) return me.secs != null && up.secs != null ? timeGap(me.secs, up.secs) : '';
+      return short(up.points - me.points) + T(' more points to catch ', ' poäng till för att nå ') + who;
+    }
+    if (R.race) return '';
+    var u = R.unit[sv() ? 1 : 0];
+    if (st.half) return short(st.half - st.score) + T(' more ', ' ') + u + T(' and you reach the ' + (R.brain ? 'smarter' : 'better') + ' half',
+      ' till så är du i den ' + (R.brain ? 'smartare' : 'bättre') + ' halvan');
+    return short(st.next.score - st.score) + T(' more ', ' ') + u + T(' to catch ', ' till för att nå ') + who;
+  }
+
+  // Fills `into` with the comparison. Calls then(standing or null) when it is done.
+  function compare(into, kind, then) {
+    kind = kind === 'today' ? 'today' : 'best';
+    if (!into) return;
+    var score = myScore(kind), old = into.querySelector('.lb-cmp');
+    // Screens that redraw often may call this again and again.
+    if (old && old.getAttribute('data-score') === String(score) && Date.now() - old.getAttribute('data-at') < 20e3) return;
+    if (old) old.parentNode.removeChild(old);
+    if (!score || !hasWorld()) { if (then) then(null); return; }
+    poll();
+    var box = el('div', 'lb-cmp', T('Comparing with other players…', 'Jämför med andra spelare…'));
+    box.setAttribute('data-score', score); box.setAttribute('data-at', Date.now());
+    into.appendChild(box);
+    place(kind).then(function (st) {
+      box.textContent = '';
+      var time = kind === 'today' && R.fmtToday ? T('Today: ', 'Idag: ') + R.fmtToday(score) : '';
+      if (!st) box.appendChild(el('span', '', (time ? time + '. ' : '') + T('Could not reach the other players right now.', 'Kunde inte nå de andra spelarna just nu.')));
+      else {
+        box.appendChild(el('b', '', verdict(st, { word: kind === 'today' && R.todayKind === 'time' ? 'fast' : R.brain ? 'smart' : 'good', today: kind === 'today', sv: sv() })));
+        if (st.n > 1 && !st.cut) {
+          var bar = el('div', 'lb-bar'), dot = el('i');
+          dot.style.left = Math.round(100 * (st.behind + st.level / 2) / st.n) + '%';
+          bar.appendChild(dot); box.appendChild(bar);
+        }
+        var up = nudge(st, kind);
+        if (time) box.appendChild(el('span', '', time));
+        if (up) box.appendChild(el('span', '', up));
+        if (!getName()) {
+          var join = el('button', '', T('Add your name so others are compared with you', 'Skriv ditt namn så jämförs andra med dig'));
+          join.addEventListener('click', function () { mode = kind; open(); });
+          box.appendChild(join);
+        }
+      }
+      if (then) then(st);
+    });
+  }
+  // For pop-ups built from an HTML string: put this in the text and the box fills itself.
+  var slots = 0;
+  function compareHtml(kind) {
+    var id = 'lb-slot-' + (++slots), tries = 0;
+    (function look() {
+      var e = doc.getElementById(id);
+      if (e) compare(e, kind); else if (tries++ < 60) setTimeout(look, 100);
+    })();
+    return '<div id="' + id + '"></div>';
   }
 
   function listEl(list, isMe) {
@@ -576,6 +784,6 @@
     root.addEventListener('pagehide', poll);
   }
 
-  root.Leaderboard = { submit: submit, open: open, poll: poll, game: GAME, rules: api };
+  root.Leaderboard = { compare: compare, compareHtml: compareHtml, place: place, submit: submit, open: open, poll: poll, game: GAME, rules: api };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', mount); else mount();
 })(this);

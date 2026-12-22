@@ -322,6 +322,8 @@
     $('resText').textContent = txt;
     $('resText').style.whiteSpace = 'pre-line';
     store();
+    $('resCompare').textContent = '';
+    if (cur.mode === 'daily' && window.Leaderboard) Leaderboard.compare($('resCompare'), 'today');
     checkBadges();
     setTimeout(function () { pan.classList.remove('hidden'); }, 300);
   }

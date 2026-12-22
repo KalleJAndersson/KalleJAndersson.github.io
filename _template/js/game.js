@@ -83,6 +83,8 @@
     $('dailyOut').innerHTML = '';
     if (daily && window.DailyRun) DailyRun.finish(GAME, daily, run.score, $('dailyOut'));
     if (window.Leaderboard) Leaderboard.poll();
+    // Add level and perfect when the game has them, see the top of shared/smart.js.
+    if (window.Smart && !daily) Smart.result($('smartOut'), { won: true }); else $('smartOut').textContent = '';
     if (window.Mailbox) Mailbox.finished(); // play count: a round ended
     badges();
     show('end');

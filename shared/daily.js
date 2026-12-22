@@ -2,6 +2,9 @@
  * Every day has one seeded run, the same for everyone. Finishing it keeps a
  * streak going; one missed day a week is forgiven (grace day). Retries are
  * free and keep the day's best score.
+ * Time counts too: equal scores go to the faster run (seconds with the page on
+ * screen, from the start button or from "again" to the finish). After a run the
+ * player sees how it went against everyone else (shared/leaderboard.js).
  * The rules part has no DOM so Node can test it; the DOM helpers below only
  * run in the browser. Save: localStorage "daily.<game>". */
 (function (root) {
@@ -21,21 +24,25 @@
     return (h >>> 0) || 1;
   }
 
-  function fresh() { return { last: '', streak: 0, best: 0, graceAt: '', scores: {} }; }
+  function fresh() { return { last: '', streak: 0, best: 0, graceAt: '', scores: {}, times: {} }; }
   function graceOk(last, graceAt, k) {
     return !!last && gap(last, k) === 2 && (!graceAt || gap(graceAt, k) >= 7);
   }
   // Record a finished daily run. Only the first finish of a day moves the streak.
-  function record(st, k, score) {
-    var first = !(k in st.scores);
-    st.scores[k] = Math.max(st.scores[k] || 0, score);
+  // secs is how long the run took; the day keeps the time of its best score.
+  function record(st, k, score, secs) {
+    var first = !(k in st.scores), was = st.scores[k];
+    st.times = st.times || {};
+    if (secs > 0 && (first || score > was || (score === was && !(st.times[k] <= secs)))) st.times[k] = Math.round(secs);
+    else if (score > was) delete st.times[k];
+    st.scores[k] = Math.max(was || 0, score);
     if (first) {
       var grace = graceOk(st.last, st.graceAt, k);
       if (grace) st.graceAt = k;
       st.streak = (st.last && gap(st.last, k) === 1) || grace ? st.streak + 1 : 1;
       st.best = Math.max(st.best, st.streak);
       st.last = k;
-      Object.keys(st.scores).forEach(function (d) { if (gap(d, k) > 60) delete st.scores[d]; });
+      Object.keys(st.scores).forEach(function (d) { if (gap(d, k) > 60) { delete st.scores[d]; delete st.times[d]; } });
     }
     return { first: first, streak: st.streak, score: st.scores[k] };
   }
@@ -58,6 +65,25 @@
   function store(game, st) { try { localStorage.setItem('daily.' + game, JSON.stringify(st)); } catch (e) { /* private mode */ } }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
+  // The run's clock: only counts while the page is on screen.
+  var clock = { on: false, ms: 0, at: 0 };
+  function flushClock() {
+    var now = Date.now();
+    if (clock.on && clock.at) clock.ms += now - clock.at;
+    clock.at = typeof document !== 'undefined' && document.hidden ? 0 : now;
+  }
+  function startClock() { clock.on = true; clock.ms = 0; clock.at = Date.now(); }
+  function stopClock() {
+    if (!clock.on) return 0;
+    flushClock(); clock.on = false;
+    // "Again" inside the game starts the next run without the title's button:
+    // the first touch after the result starts a new clock.
+    var again = function () { document.removeEventListener('pointerdown', again, true); document.removeEventListener('keydown', again, true); if (!clock.on) startClock(); };
+    setTimeout(function () { document.addEventListener('pointerdown', again, true); document.addEventListener('keydown', again, true); }, 0);
+    return Math.max(1, Math.round(clock.ms / 1000));
+  }
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', flushClock);
+
   // Adds a "Daily run" button and a status line after `opts.after`.
   // opts: { game, title, url, after, label, btnClass, onPlay(seed, key) }
   function mount(opts) {
@@ -69,7 +95,7 @@
     g.line.style.margin = '6px 0 0';
     box.appendChild(g.btn); box.appendChild(g.line);
     opts.after.parentNode.insertBefore(box, opts.after.nextSibling);
-    g.btn.addEventListener('click', function () { var k = key(); opts.onPlay(seed(opts.game, k), k); });
+    g.btn.addEventListener('click', function () { var k = key(); startClock(); opts.onPlay(seed(opts.game, k), k); });
     refresh(opts.game);
   }
   function refresh(game) {
@@ -82,7 +108,7 @@
   // Records a finished daily run and appends the result + Share button to `into`.
   function finish(game, k, score, into) {
     if (typeof window !== 'undefined' && window.Mailbox) window.Mailbox.finished(); // play count
-    var st = load(game), r = record(st, k, Math.round(score));
+    var st = load(game), r = record(st, k, Math.round(score), stopClock());
     store(game, st);
     refresh(game);
     if (!into) return r;
@@ -102,6 +128,13 @@
     });
     p.appendChild(b);
     into.appendChild(p);
+    var cmp = into.querySelector('.dailyCompare');
+    if (cmp) cmp.parentNode.removeChild(cmp);
+    if (window.Leaderboard && window.Leaderboard.compare) {
+      cmp = el('div', 'dailyCompare');
+      into.appendChild(cmp);
+      window.Leaderboard.compare(cmp, 'today');
+    }
     return r;
   }
 

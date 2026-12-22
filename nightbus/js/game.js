@@ -60,6 +60,7 @@
     blank();
     ride = R.newRide(n, Math.floor(Math.random() * 1e9));
     var c = ride.cfg, st = $('stage'), scroll = 0;
+    if (Shell.expert()) c.hop = Math.round(c.hop * 0.6);
     st.style.setProperty('--hop', c.hop * 0.55 + 'ms');
     Shell.ask('👀 Watch who gets on and off');
     for (var i = 0; i < ride.stops.length; i++) {
@@ -167,7 +168,7 @@
     });
     await Shell.wait(won ? 400 : 1600);
     st.classList.remove('dark');
-    if (won) { st.classList.add('party'); await Shell.wait(900); Shell.win('All ' + count + ' of them. Sleep tight!'); }
+    if (won) { st.classList.add('party'); await Shell.wait(900); Shell.win('All ' + count + ' of them. Sleep tight!', count); }
     else Shell.lose('The driver lost count. One more trip?');
   }
 
@@ -199,7 +200,7 @@
     11: { pic: '🔢', text: 'Remember the order. First on, first tapped.' },
     12: { pic: '🔁', text: 'Some forget their umbrella and hop back on.' }
   };
-  Shell.init({ levels: R.LEVELS, levelName: 'Night', start: start, blank: blank, twist: function (n) {
+  Shell.init({ levels: R.LEVELS, levelName: 'Night', expertRule: 'One heart, and everyone moves faster', start: start, blank: blank, twist: function (n) {
     if (TWISTS[n]) return TWISTS[n];
     var a = R.config(n).ask;
     return a === 'off' ? { pic: '🏠', text: 'Tonight: who got off?' } : a === 'order' ? { pic: '🔢', text: 'Tonight: first on, first tapped.' } : null;

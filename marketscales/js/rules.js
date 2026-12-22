@@ -47,9 +47,13 @@
     if (!ws.length) return [];
     return fills(level).filter(function (p) { return ws.every(function (w) { return tilt(level.left, p, w) === 0; }); });
   }
+  // The fewest pieces that balance the scale.
+  function fewest(level) {
+    return fills(level).reduce(function (n, p) { return p.length < n && !tilt(level.left, p, level.w) ? p.length : n; }, Infinity);
+  }
   function stars(misses) { return Math.max(0, TRIES - misses); }
 
-  var api = { IRON: IRON, TRIES: TRIES, weigh: weigh, tilt: tilt, fits: fits, fruits: fruits, possible: possible, fills: fills, answers: answers, stars: stars };
+  var api = { IRON: IRON, TRIES: TRIES, weigh: weigh, tilt: tilt, fits: fits, fruits: fruits, possible: possible, fills: fills, answers: answers, fewest: fewest, stars: stars };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;
 })(this);

@@ -144,6 +144,12 @@
   function myRow() { return day.mine ? [day.mine] : []; }
   function allResults() { return R.merge(day.friends.filter(function (f) { return f.name.toLowerCase() !== (save.name || '').toLowerCase(); }), myRow()); }
 
+  // The shared leaderboard loads after this file: wait for it when the page opens on a solved day.
+  function compare() {
+    if (window.Leaderboard) Leaderboard.compare($('v-compare'), 'today');
+    else window.addEventListener('load', function () { if (window.Leaderboard) Leaderboard.compare($('v-compare'), 'today'); }, { once: true });
+  }
+
   function showDone() {
     var m = day.mine;
     var list = allResults();
@@ -152,6 +158,7 @@
     $('v-result-sub').textContent = m.taps + ' taps (par ' + puzzle.par + ')' +
       (list.length > 1 ? ' · You are #' + place + ' of ' + list.length + ' friends' : '');
     $('done').classList.remove('hidden');
+    compare();
     var mid = new Date(); mid.setHours(24, 0, 0, 0);
     var left = Math.round((mid - new Date()) / 60000);
     $('v-next').textContent = 'Next brook in ' + Math.floor(left / 60) + ' h ' + (left % 60) + ' min.';

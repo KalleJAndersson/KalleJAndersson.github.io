@@ -35,7 +35,7 @@
   // ---------- saving ----------
 
   function save() {
-    if (play && play.kind !== 'wander') state.boards[play.id] = snapshot(play.board);
+    if (play && play.kind !== 'wander' && play.kind !== 'expert') state.boards[play.id] = snapshot(play.board);
     state.lastSeen = now();
     Store.save(JSON.stringify(state));
     lastSave = now();
@@ -203,6 +203,35 @@
     });
     w.appendChild(row);
     page.appendChild(w);
+    if (window.Smart) page.appendChild(expertCard());
+  }
+
+  // Expert shells (22 Dec, open for the top 10%): shells from chapter three on, with a hidden
+  // sum, no hints and a limit on the moves. state.expert = how many are solved.
+  var EXPERT_FROM = 16, expertBtn = null;
+  function expertCard() {
+    var card = el('div', 'card'), n = state.expert || 0, all = LEVELS.length - EXPERT_FROM;
+    card.appendChild(el('h3', null, '🎓 Expert shells'));
+    card.appendChild(el('p', 'sub', 'The sum is hidden, the turtle is silent and your moves are counted. ' + n + ' of ' + all + ' solved.'));
+    if (!expertBtn) {
+      expertBtn = el('button');
+      Smart.expert(expertBtn, { min: 30, label: '🎓 Next expert shell', on: function () { A.init(); openExpert(); } });
+    }
+    card.appendChild(expertBtn);
+    return card;
+  }
+  function openExpert() {
+    var n = state.expert || 0, i = EXPERT_FROM + n;
+    if (i >= LEVELS.length) { toast('You have solved every expert shell.'); return; }
+    startPlay({ puzzle: Object.assign({}, LEVELS[i], { hideTarget: true }), kind: 'expert', id: 'expert', name: '🎓 Expert shell ' + (n + 1) });
+  }
+  function expertFail() {
+    play.done = true; A.wrong(); buzz([60, 40, 60]);
+    modal('Too many moves', '<p>An expert balances this shell in ' + R.parMoves(play.puzzle) + ' moves or fewer.</p>' +
+      (window.Smart ? Smart.resultHtml({ level: 'x' + ((state.expert || 0) + 1), won: false }) : ''), [
+      { text: 'Back', main: false, fn: closePlay },
+      { text: 'Try again', fn: openExpert }
+    ]);
   }
 
   function renderVillage() {
@@ -549,7 +578,7 @@
 
   function startPlay(opts) {
     play = opts;
-    play.board = opts.kind === 'wander' || opts.kind === 'challenge' ? R.newBoard(opts.puzzle) : restoreBoard(opts.puzzle, opts.id);
+    play.board = opts.kind === 'wander' || opts.kind === 'challenge' || opts.kind === 'expert' ? R.newBoard(opts.puzzle) : restoreBoard(opts.puzzle, opts.id);
     play.ms = opts.ms || 0;
     play.t0 = timed() ? now() : null;
     play.done = R.isSolved(opts.puzzle, play.board);
@@ -562,7 +591,7 @@
     var p = opts.puzzle;
     $('play-target').innerHTML = (p.hideTarget ? 'Every line adds up to <b>?</b>' : 'Every line adds up to <b>' + R.magicSum(p) + '</b>') +
       (timed() ? ' <span id="play-clock" class="clock"></span>' : '');
-    var tip = opts.kind === 'challenge' ? STORY.CHALLENGES[opts.idx].rule : tipFor(p, opts);
+    var tip = opts.kind === 'challenge' ? STORY.CHALLENGES[opts.idx].rule : opts.kind === 'expert' ? 'No hints, and at most ' + R.parMoves(p) + ' moves.' : tipFor(p, opts);
     $('play-tip').textContent = tip || '';
     $('play-tip').classList.toggle('hidden', !tip);
     renderBoard();
@@ -695,7 +724,7 @@
     $('play-moves').innerHTML = b.moves + ' moves<br><span style="opacity:.75">' + (b.moves <= par ? '★ ≤ ' + par : 'par ' + par) + '</span>';
     var tokens = state.hintTokens;
     $('hint-label').textContent = play.kind === 'race' ? 'Hint · +30 s' : tokens ? 'Hint · ' + tokens + ' ✦' : 'Hint · ' + R.HINT_TEA + ' 🍵';
-    var noHints = play.kind === 'challenge' && R.CHALLENGES[play.idx].rule.noHints;
+    var noHints = play.kind === 'expert' || (play.kind === 'challenge' && R.CHALLENGES[play.idx].rule.noHints);
     $('btn-undo').disabled = !b.history.length || play.done;
     $('btn-clear').disabled = play.done;
     $('btn-hint').disabled = play.done || noHints;
@@ -848,6 +877,7 @@
     if (newly && !p.hideTarget) setTimeout(function () { A.line(); }, 120);
     if (R.isSolved(p, b)) { solved(); return; }
     if (play.kind === 'challenge' && R.challengeBroken(play.idx, p, b, 0) === 'moves') { renderBoard(); challengeFail('moves'); return; }
+    if (play.kind === 'expert' && b.moves >= R.parMoves(p)) { renderBoard(); expertFail(); return; }
     if (!R.trayOf(p, b).length) toast('Not quite. Find a line that does not add up and swap a stone.');
     renderBoard();
     if (now() - lastSave > 2000) save();
@@ -906,7 +936,7 @@
     var why = [];
     why.push(b.hints ? 'hint used' : 'no hints ★');
     why.push(b.moves <= R.parMoves(p) ? b.moves + ' moves ★' : b.moves + ' moves (★ at ' + R.parMoves(p) + ')');
-    var reward = '', buttons = [];
+    var reward = '', buttons = [], smart = null;
     var buildBefore = buildableCount();
     if (play.kind === 'level') {
       var res = R.recordSolve(state, play.id, stars, now());
@@ -914,6 +944,7 @@
       reward = (res.newStars + res.bonusLotus ? '+' + (res.newStars + res.bonusLotus) + ' 🪷' + (res.bonusLotus ? ' (🔥 +1)' : '') + ' · ' : '') + '+' + res.tea + ' 🍵' + (R.hasPerk(state, 'gold', now()) ? ' ✨' : '');
       var ni = nextLevelIndex();
       buttons.push({ text: 'Back to the valley', main: false, fn: closePlay });
+      smart = { level: play.id, fact: true };
       if (ni >= 0) buttons.push({ text: 'Next shell', fn: function () { save(); openLevel(ni); } });
     } else if (play.kind === 'race') {
       flushClock(); play.t0 = null;
@@ -954,6 +985,14 @@
       if (cr.first && ci + 1 < R.CHAPTERS.length) html += '<p class="why">🔓 ' + R.CHAPTERS[ci + 1].name + ' is open.</p>';
       if (cr.first && ci + 1 === R.CHAPTERS.length) html += '<p class="why">🐢 The story is done. The daily race and wandering shells go on for ever.</p>';
       buttons.push({ text: 'Back to the valley', fn: closePlay });
+    } else if (play.kind === 'expert') {
+      state.expert = (state.expert || 0) + 1;
+      state.tea += 25;
+      reward = '🎓 ' + state.expert + ' solved · +25 🍵';
+      why = [b.moves + ' of ' + R.parMoves(p) + ' moves'];
+      smart = { level: 'x' + state.expert, fact: true };
+      buttons.push({ text: 'Back', main: false, fn: closePlay });
+      buttons.push({ text: 'Next expert shell', fn: openExpert });
     } else {
       var tea = 6 + 4 * stars;
       state.tea += tea;
@@ -964,6 +1003,12 @@
     html += '<p class="reward">' + reward + '</p><p class="why">' + why.join(' · ') + '</p>';
     html += '<p style="text-align:center;font-style:italic">' + pickOne(STORY.SOLVED) + (p.hideTarget ? ' Every line made ' + R.magicSum(p) + '.' : '') + '</p>';
     if (buildableCount() > buildBefore || (buildableCount() && play.kind !== 'wander')) html += '<p class="why">🏮 Something in the village can be restored.</p>';
+    if (smart && window.Smart) {
+      smart.won = true;
+      if (!b.hints) smart.perfect = { you: b.moves, best: R.emptyCount(p), unit: 'moves' };
+      html += Smart.resultHtml(smart);
+    }
+    if (play.kind === 'race' && buttons.length === 1 && window.Leaderboard) html += Leaderboard.compareHtml('today');
     save(); renderTop();
     var title = play.kind === 'challenge' ? '⚔️ Challenge beaten!' : play.kind === 'race' ? (buttons.length === 1 ? '🏁 Race finished!' : 'Shell balanced') : 'The shell is balanced';
     setTimeout(function () { modal(title, html, buttons); }, 900);

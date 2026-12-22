@@ -229,6 +229,7 @@
     showIntro(true);
   }
 
+  DayClock.watch(function () { return play && play.daily && !play.done; }, 'play-count', ['modal']);
   function closePuzzle() {
     play = null;
     $('play').classList.add('hidden');
@@ -475,6 +476,7 @@
     if (!path || !path.length) return;
     var g = path[0];
     play.usedHint = true;
+    DayClock.add(30);
     updateCount();
     A.hint();
     var names = [];
@@ -550,6 +552,7 @@
   function finish() {
     play.done = true;
     var n = play.history.length, def = play.def;
+    if (play.daily) DayClock.finish(10 * Math.max(0, n - def.par));
     tokenEls.forEach(function (el, i) { setTimeout(function () { el.classList.add('cheer'); }, i * 70); });
     confetti();
     A.win();
@@ -572,7 +575,8 @@
         '<div class="big-stars"><span>★</span><span>★</span><span>★</span></div>' +
         '<p class="result-line">' + esc(line) + '</p><p class="result-line small">' + esc(detail) + '</p>' +
         '<p class="result-gifts">' + esc(giftLine) + '</p>' +
-        (res.stars < 3 ? '<p class="small" style="text-align:center">Three stars: reach the far bank in ' + def.par + ' crossing' + (def.par === 1 ? '' : 's') + ' without a hint.</p>' : ''),
+        (res.stars < 3 ? '<p class="small" style="text-align:center">Three stars: reach the far bank in ' + def.par + ' crossing' + (def.par === 1 ? '' : 's') + ' without a hint.</p>' : '') +
+        (wasDaily ? DayClock.resultHtml('A hint costs 30 s, a crossing over par 10 s') : ''),
         buttons);
       var spans = document.querySelectorAll('.big-stars span');
       for (var s = 0; s < res.stars; s++) setTimeout(function (k) { spans[k].classList.add('on'); A.star(k); }.bind(null, s), 300 + s * 350);

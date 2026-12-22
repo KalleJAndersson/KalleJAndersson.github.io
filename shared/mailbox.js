@@ -5,6 +5,7 @@
  *   a game (at most once per 10 minutes per game), and "finished" when a round
  *   ends. Members see the counts on the planner's 📈 Trends → 🎮 Plays page.
  *   No names, no cookies; only a random visitor id that never leaves the mailbox.
+ * - Level counts: Mailbox.solve tells how rare it is to solve a level (shared/smart.js).
  * - World leaderboards: shared/leaderboard.js uses Mailbox.score/board.
  *
  * A game reports the end of a round with Mailbox.finished(). DailyRun.finish,
@@ -96,6 +97,13 @@
     return get('/scores?game=' + encodeURIComponent(game) + '&day=' + encodeURIComponent(day || '') + '&cid=' + encodeURIComponent(cid()));
   }
 
+  // How many players tried and solved a level. Sends the player's first try and
+  // first solve, answers { tried, solved } for everyone (the player included).
+  function solve(game, level, tried, solved) {
+    if (!live()) return Promise.reject(new Error('Only sent from the real site.'));
+    return post('/solve', { game: game, cid: cid(), level: String(level), tried: !!tried, solved: !!solved });
+  }
+
   // The first real input counts as "played" (page views from bots or link previews don't).
   var INPUTS = ['pointerdown', 'keydown', 'touchstart'];
   function firstInput() {
@@ -104,5 +112,5 @@
   }
   INPUTS.forEach(function (ev) { doc.addEventListener(ev, firstInput, true); });
 
-  root.Mailbox = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, score: score, board: board };
+  root.Mailbox = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, score: score, board: board, solve: solve };
 })(this);

@@ -255,7 +255,12 @@
     var share = $('shareBtn'), box = $('shareBox');
     share.classList.add('hidden'); box.classList.add('hidden');
     $('endScore').textContent = g.score + ' pts';
+    $('endCompare').textContent = '';
     if (g.mode === 'daily') {
+      // Equal points: the faster picnic wins, so the best try keeps its time.
+      var d = save.daily, was = d.scores[dayKey] || 0, secs = Math.round(g.secs || 0);
+      d.times = d.times || {};
+      if (g.score > was || (g.score === was && secs < d.times[dayKey])) d.times[dayKey] = secs;
       PP.finishDaily(save, dayKey, g.score);
       save.dailyRun = null;
       var st = PP.stars(g.score), streak = PP.shownStreak(save, dayKey);
@@ -276,6 +281,7 @@
       $('endText').textContent = 'Best ' + save.best + ' pts. ' + g.lines + ' lines packed away.';
     }
     store();
+    if (g.mode === 'daily' && window.Leaderboard) Leaderboard.compare($('endCompare'), 'today');
     $('endCard').classList.remove('hidden');
     tone(392, 0.3, 'sine', 0.1); tone(330, 0.4, 'sine', 0.1, 0.15);
   }
@@ -287,6 +293,9 @@
   }
 
   // ---------- wiring ----------
+  setInterval(function () {
+    if (g && !g.over && g.mode === 'daily' && !document.hidden && !$('play').classList.contains('hidden')) g.secs = (g.secs || 0) + 1;
+  }, 1000);
   buildBoard();
   window.addEventListener('pointermove', moveDrag, { passive: false });
   window.addEventListener('pointerup', endDrag);

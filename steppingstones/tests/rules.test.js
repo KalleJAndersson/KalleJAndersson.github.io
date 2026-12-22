@@ -26,4 +26,12 @@ test('every level has an answer, and only a few', function () {
 test('going back costs stars', function () {
   assert.deepStrictEqual([0, 1, 3, 4].map(R.stars), [3, 2, 2, 1]);
 });
+
+test('the shortest way across', function () {
+  LEVELS.forEach(function (l, i) {
+    var g = R.parse(l), best = Infinity;
+    R.eachPath(g, function (p) { if (R.canLand(g, p)) best = Math.min(best, p.length); });
+    assert.strictEqual(R.shortest(g, 99), best, 'level ' + (i + 1));
+  });
+});
 console.log(passed + ' passed');

@@ -34,6 +34,7 @@
     </div>
     <button id="playBtn" class="big">▶ Play</button>
     <p class="best" id="titleStars"></p>
+    <button id="expertBtn" type="button"></button>
     <div id="levels" class="levels" aria-label="Levels"></div>
   </section>
 
@@ -46,10 +47,12 @@
     <div id="tape" class="tape" aria-label="What the machine did before"></div>
     <div class="machine" id="machine"></div>
     <p class="ask" id="ask"></p>
+    <div id="bet"></div>
     <div id="options" class="options"></div>
     <div id="result" class="result">
       <h2 id="resTitle"></h2>
       <p id="resText"></p>
+      <div id="resSmart"></div>
       <button id="nextBtn" class="big">▶ Next</button>
       <button id="retryBtn" class="link">↻ Play again</button>
     </div>
@@ -57,9 +60,11 @@
 
   <script src="js/phone.js"></script>
   <script src="js/rules.js"></script>
+  <script src="../shared/smart.js"></script>
   <script src="js/shell.js"></script>
   <script src="js/game.js"></script>
   <script src="../js/quickstart.js" defer></script>
   <script src="../shared/mailbox.js" defer></script>
+  <script src="../shared/leaderboard.js" defer></script>
 </body>
 </html>

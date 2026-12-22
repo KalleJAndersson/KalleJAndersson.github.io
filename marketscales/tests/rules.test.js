@@ -30,4 +30,9 @@ test('every level can be worked out from its clues, and needs all of them', func
 test('three tries, one star less each time', function () {
   assert.deepStrictEqual([0, 1, 2, 3].map(R.stars), [3, 2, 1, 0]);
 });
+
+test('the fewest pieces that balance', function () {
+  assert.strictEqual(R.fewest({ left: ['melon'], w: { melon: 4, apple: 2, lemon: 1 }, stock: { apple: 2, lemon: 4 } }), 2);
+  LEVELS.forEach(function (l, i) { assert.ok(R.fewest(l) <= 6, 'level ' + (i + 1)); });
+});
 console.log(passed + ' passed');

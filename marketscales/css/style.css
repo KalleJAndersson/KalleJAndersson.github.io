@@ -35,6 +35,7 @@ h2 { margin: 0; font-size: 1.9rem; }
   padding: 18px 16px 10px; border-radius: 22px; background: var(--card); color: var(--cardink); flex-direction: column; align-items: center; gap: 8px;
   box-shadow: 0 0 0 100vmax rgba(0,0,0,.25), 0 8px 30px rgba(0,0,0,.4); animation: rise .3s ease-out; z-index: 20; }
 .result.show { display: flex; }
+.result { max-height: calc(100dvh - 40px); overflow-y: auto; } #resSmart { width: 100%; flex: none; }
 .result p { margin: 0; font-size: 1.05rem; }
 @keyframes rise { from { transform: translate(-50%, 40px); opacity: 0; } }
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
