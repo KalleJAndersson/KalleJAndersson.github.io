@@ -4,13 +4,22 @@
   var ROUNDS = 6;
 
   // kinds: vilka sorters uppdrag. grid: antal föremål. find: [minst, flest] rätta svar.
+  // stegvis: bara banans bokstäver (level.letters) efterfrågas, och banorna blir svårare en i taget.
   // near: hur många av de andra som gärna får innehålla bokstaven, fast på fel plats.
   var DIFFS = [
-    { id: 'latt', name: 'Lätt', icon: '🌱', grid: 4, find: [1, 1], near: 0, kinds: ['start'] },
-    { id: 'lagom', name: 'Lagom', icon: '🌼', grid: 6, find: [1, 1], near: 1, kinds: ['start', 'end', 'has'] },
+    { id: 'latt', name: 'Lätt', icon: '🌱', grid: 4, find: [1, 1], near: 0, kinds: ['start'], stegvis: true },
+    { id: 'lagom', name: 'Lagom', icon: '🌼', grid: 6, find: [1, 1], near: 1, kinds: ['start', 'end', 'has'], stegvis: true },
     { id: 'svar', name: 'Svår', icon: '🌳', grid: 9, find: [2, 3], near: 3, kinds: ['start', 'end', 'has'] },
     { id: 'klurig', name: 'Klurig', icon: '🦉', grid: 9, find: [1, 2], near: 5, kinds: ['start+has', 'end+has', 'start+end'] }
   ];
+
+  // Svårigheten som den är på just den här banan.
+  function stage(level, diffIndex) {
+    var d = DIFFS[diffIndex];
+    if (!d.stegvis) return d;
+    return { grid: d.id === 'latt' && level.n >= 5 ? 6 : d.grid, find: d.find, near: d.near, letters: level.letters, nya: level.nya,
+      kinds: d.id === 'lagom' && level.n < 3 ? ['start', 'end'] : d.kinds };
+  }
 
   function rng(seed) {
     var a = seed >>> 0;
@@ -46,6 +55,7 @@
     function add(conds) {
       var key = conds.map(function (c) { return c.kind + c.letter; }).join('+');
       if (seen[key]) return;
+      if (diff.letters && conds.some(function (c) { return diff.letters.indexOf(c.letter) < 0; })) return;
       seen[key] = true;
       var right = [], wrong = [];
       level.items.forEach(function (it) {
@@ -73,6 +83,14 @@
     return out;
   }
 
+  // Banans nya bokstäver som faktiskt kan efterfrågas på den här svårigheten (visas på startskärmen).
+  function fresh(level, diffIndex) {
+    var d = stage(level, diffIndex);
+    if (!d.nya) return [];
+    var all = possible(level, d);
+    return d.nya.split('').filter(function (l) { return all.some(function (t) { return t.conds[0].letter === l; }); });
+  }
+
   function nearMiss(item, conds) {
     return conds.some(function (c) { return item.names[0].indexOf(c.letter) >= 0; });
   }
@@ -95,17 +113,18 @@
   }
 
   function newRun(level, diffIndex, seed) {
-    var diff = DIFFS[diffIndex], rand = rng(seed), all = possible(level, diff);
+    var diff = stage(level, diffIndex), rand = rng(seed), all = possible(level, diff);
     var used = {}, letters = {}, rounds = [], lastKind = '';
     for (var i = 0; i < ROUNDS; i++) {
       // Sorten lottas först, annars skulle "innehåller" komma nästan jämt.
       var kinds = shuffle(diff.kinds, rand).sort(function (a, b) { return (a === lastKind) - (b === lastKind); });
-      var best = null, bestCost = Infinity;
+      var best = null, bestCost = Infinity, boost = diff.nya && rand() < 0.5;
       kinds.forEach(function (kind, k) {
         shuffle(all.filter(function (t) { return t.kind === kind; }), rand).forEach(function (t) {
           var fresh = t.right.filter(function (it) { return !used[it.names[0]]; }).length;
           var cost = t.conds.reduce(function (s, c) { return s + (letters[c.letter] || 0) * 10; }, 0) +
-            (fresh ? 0 : 6) + k * 5;
+            (fresh ? 0 : 6) + k * 5 -
+            (boost && diff.nya.indexOf(t.conds[0].letter) >= 0 ? 4 : 0); // banans nya bokstäver får gärna komma med
           if (cost < bestCost) { best = t; bestCost = cost; }
         });
       });
@@ -160,7 +179,7 @@
     });
   }
 
-  var api = { ROUNDS: ROUNDS, DIFFS: DIFFS, rng: rng, fits: fits, judge: judge, possible: possible, newRun: newRun,
+  var api = { ROUNDS: ROUNDS, DIFFS: DIFFS, stage: stage, fresh: fresh, rng: rng, fits: fits, judge: judge, possible: possible, newRun: newRun,
     tap: tap, next: next, stars: stars, ask: ask, hint: hint, marks: marks };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;

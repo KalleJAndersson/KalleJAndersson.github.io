@@ -65,7 +65,9 @@
     W.forEach(function (l) {
       var b = document.createElement('button');
       b.className = 'level';
-      b.innerHTML = A.scene(l) + '<span class="pic">' + l.icon + '</span><b>' + l.name + '</b>' + starRow(starsFor(save.diff, l.id));
+      var nya = R.fresh(l, save.diff).join(' ').toUpperCase();
+      b.innerHTML = A.scene(l) + '<span class="pic">' + l.icon + '</span><b>' + l.name + '</b>' + starRow(starsFor(save.diff, l.id)) +
+        (nya ? '<span class="nya">+ ' + nya + '</span>' : '');
       b.addEventListener('click', function () { start(l); });
       $('levels').appendChild(b);
     });
@@ -184,9 +186,11 @@
     var harder = R.DIFFS[save.diff + 1];
     $('harderBtn').hidden = !harder || n < 2;
     if (harder) $('harderBtn').textContent = harder.icon + ' Prova ' + harder.name;
-    var nx = W[(W.indexOf(level) + 1) % W.length];
-    $('nextBtn').textContent = '▶ ' + nx.name + ' ' + nx.icon;
-    $('nextBtn').onclick = function () { start(nx); };
+    // Efter sista banan börjar nästa svårighet, så att det hela tiden går lite uppåt.
+    var last = level.n === W.length - 1, nx = W[last ? 0 : level.n + 1], up = last && harder;
+    if (up) $('harderBtn').hidden = true;
+    $('nextBtn').textContent = '▶ ' + (up ? harder.name + ': ' : '') + nx.name + ' ' + nx.icon;
+    $('nextBtn').onclick = function () { if (up) { save.diff++; store(); } start(nx); };
     show('end');
     notes([523, 659, 784, 1047]);
     speak(praise + ' Masken är mätt!');
