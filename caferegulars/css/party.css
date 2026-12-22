@@ -1,0 +1,98 @@
+/* Café Regulars party (party.html), on top of style.css. */
+#home, #lobby, #end { gap: 12px; overflow-y: auto; }
+#home > :first-child, #lobby > :first-child, #end > :first-child { margin-top: auto; }
+#home > :last-child, #lobby > :last-child, #end > :last-child { margin-bottom: auto; }
+#home > *, #lobby > *, #end > * { flex: none; }
+#home .art { width: min(82%, 300px); }
+#home .say { width: 62px; white-space: nowrap; font-size: 1.5rem; }
+input { font: inherit; font-weight: 800; text-align: center; color: var(--panelInk); background: var(--panel); border: 0; border-radius: 16px; height: 52px; width: 210px; user-select: text; -webkit-user-select: text; }
+#codeRow { display: flex; gap: 8px; }
+#code { width: 110px; letter-spacing: 3px; text-transform: uppercase; }
+#codeRow .big { min-width: 92px; }
+#homeErr, #lobbyNote, #endNote, #record { margin: 0; font-weight: 700; }
+#homeErr { color: #a32a16; }
+#homeErr:empty, #lobbyNote:empty, #endNote:empty, #record:empty { display: none; }
+.big:disabled { opacity: .5; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.links > *, .plain { min-height: 44px; padding: 10px 14px; border: 0; border-radius: 999px; background: var(--soft); color: inherit; text-decoration: none; font-size: .92rem; font-weight: 700; }
+.plain { background: none; opacity: .8; }
+
+.ticket { display: flex; align-items: center; gap: 16px; padding: 12px 18px; border-radius: 20px; background: var(--panel); }
+#qr { width: 118px; height: 118px; } #qr svg { width: 100%; height: 100%; display: block; }
+#roomCode { font-size: 2.3rem; font-weight: 900; letter-spacing: 4px; line-height: 1.1; }
+#shareBtn { min-height: 44px; padding: 6px 16px; border: 0; border-radius: 999px; background: var(--go); color: var(--goInk); font-weight: 800; }
+#people { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 400px; }
+.person { padding: 8px 14px; border-radius: 999px; background: var(--soft); font-weight: 800; }
+.person.me { box-shadow: 0 0 0 2px var(--go); }
+.legend { display: grid; gap: 7px; max-width: 340px; font-size: .95rem; text-align: left; }
+.legend div { display: flex; align-items: center; gap: 10px; line-height: 1.25; }
+.legend i { font-style: normal; font-size: 1.5rem; }
+
+/* ---------- playing ---------- */
+#play { overflow: hidden; }
+#lvl { white-space: pre; }
+#hearts b { font-size: 1.35rem; margin-right: 2px; }
+#hearts.hit { animation: hit .6s; }
+@keyframes hit { 30% { scale: 1.7; } }
+#ask { font-size: 1.08rem; white-space: nowrap; }
+#room { height: min(56vh, 480px); }
+#room > .table i { position: absolute; left: -16px; bottom: 14px; width: 24px; height: 24px; border-radius: 50%; background: #8a4b32; color: #fff; font: 800 .88rem/24px system-ui; }
+/* The table belongs to the tap target. */
+.guest { height: 158px; transition: left .9s ease-in-out, top .9s ease-in-out; }
+.guest.come { animation: come .5s ease-out; }
+@keyframes come { from { translate: 0 60px; opacity: 0; } }
+.guest .face { height: 88px; line-height: 62px; }
+.guest .paper { top: -4px; }
+.many .guest .face { font-size: 3.5rem; }
+.guest.huff .face { filter: saturate(2) hue-rotate(-18deg); animation: shake .3s 4; }
+.guest.happy .face { transform: translateY(-6px); }
+.time { position: absolute; left: 14px; right: 14px; top: 84px; height: 9px; border-radius: 9px; background: #fff; box-shadow: 0 0 0 2px #4b2a20; overflow: hidden; }
+.time i { display: block; height: 100%; background: #58a55c; transform-origin: left; }
+.hurry .time i { background: #e03c22; }
+.hurry .face { animation: shake .5s infinite; }
+.plate { position: absolute; left: 50%; top: 93px; transform: translateX(-50%); font-size: 2.1rem; line-height: 38px; white-space: nowrap; }
+.ear { position: absolute; left: 50%; top: 131px; transform: translateX(-50%); max-width: 124px; padding: 2px 9px; border-radius: 99px; background: #fffaf0; box-shadow: 0 2px 5px #0004; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; font-weight: 800; }
+.ear:empty { display: none; }
+.mine .ear { background: var(--go); color: #fff; }
+.bubble { top: 94px; pointer-events: none; }
+.tray { padding-top: 12px; }
+.tray button { font-size: 3rem; }
+.tray .sel { background: #ffd66b; box-shadow: 0 0 0 4px #c8553d; transform: translateY(-3px); }
+#cardTray { font-size: 2.3rem; line-height: 1.2; } #cardTray:empty { display: none; }
+#cardTray small { display: block; font-size: .9rem; font-weight: 700; }
+#cardText { white-space: pre-line; }
+#card { bottom: auto; top: 50%; translate: 0 -50%; }
+#pause { display: none; position: absolute; inset: 0; z-index: 40; flex-direction: column; align-items: center; justify-content: center; font-size: 4rem; background: #f3d3a5; }
+#pause b { font-size: 1.5rem; }
+.paused #pause { display: flex; }
+#leaveCard { position: fixed; z-index: 60; }
+
+.endPic { font-size: 3.4rem; }
+#score { display: flex; gap: 12px; }
+#score div { min-width: 130px; padding: 10px 14px; border-radius: 18px; background: var(--panel); font-weight: 800; }
+#score b { display: block; font-size: 2.6rem; line-height: 1.1; }
+#crew { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 360px; }
+#crew li { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-bottom: 6px; padding: 6px 14px; border-radius: 14px; background: var(--soft); font-weight: 800; }
+#crew .me { box-shadow: inset 0 0 0 2px var(--go); }
+#crew span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+
+#toast { position: fixed; left: 50%; top: calc(62px + env(safe-area-inset-top)); transform: translate(-50%, -170px); z-index: 90; max-width: 94vw; padding: 9px 18px; border-radius: 99px; background: var(--panel); font-weight: 800; box-shadow: 0 6px 24px #0006; transition: transform .2s; pointer-events: none; text-align: center; }
+#toast.show { transform: translate(-50%, 0); }
+#toast.bad { background: #a32a16; color: #fff; }
+#lost { display: none; position: fixed; inset: auto 0 0; z-index: 95; padding: 12px; background: #a32a16; color: #fff; font-weight: 800; text-align: center; }
+#lost.show { display: block; }
+
+@media (max-height: 640px) { .legend { font-size: .85rem; gap: 3px; } #ask { margin: 3px 0; } .tray button { font-size: 2.5rem; } }
+
+/* ---------- the shared screen ---------- */
+html.tv { font-size: clamp(16px, 2.5vh, 30px); }
+.tv #name, .tv #codeRow, .tv #shareBtn { display: none; }
+.tv .screen { max-width: none; }
+.tv #lobby { gap: 2vh; }
+.tv #qr { width: 34vh; height: 34vh; }
+.tv #roomCode { font-size: 5rem; }
+.tv .person { font-size: 1.3rem; }
+.tv #ask, .tv #lvl { font-size: 1.6rem; }
+.tv #tray { display: none; }
+.tv #room { flex: 1; zoom: 1.6; width: 100%; height: auto; }
+.tv .panel { width: min(92%, 30rem); }

@@ -4,13 +4,6 @@
   var R = window.Rules, $ = function (id) { return document.getElementById(id); };
   var PIC = {};
   R.DISHES.forEach(function (d) { PIC[d.id] = d.pic; });
-  // Where the tables stand, in % of the room, for 3 to 6 guests.
-  var SPOTS = {
-    3: [[50, 27], [25, 71], [75, 71]],
-    4: [[27, 27], [73, 27], [27, 74], [73, 74]],
-    5: [[27, 27], [73, 27], [17, 74], [50, 74], [83, 74]],
-    6: [[17, 27], [50, 27], [83, 27], [17, 74], [50, 74], [83, 74]]
-  };
   var day = null, els = [], tables = [], now = -1, taps = false;
 
   function blank() {
@@ -19,7 +12,7 @@
     $('room').innerHTML = ''; $('tray').innerHTML = '';
   }
   function put(el, seat) {
-    var s = SPOTS[day.cfg.guests][seat];
+    var s = R.SPOTS[day.cfg.guests][seat];
     el.style.left = s[0] + '%'; el.style.top = s[1] + '%';
   }
   function bubble(w, html, cls) {
