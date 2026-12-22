@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-phone="portrait" data-qs="off">
+<head>
+  <meta charset="utf-8">
+  <title>Night Bus Party · who is still on board?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1b2350">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/party.css">
+  <!-- VB icons (planner/tools/icons.js) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
+  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/nightbus.png?v=e462b713">
+  <link rel="apple-touch-icon" href="/planner/thumbs/icons/nightbus.png?v=e462b713">
+  <meta name="apple-mobile-web-app-title" content="Night Bus">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VB Arcade">
+  <meta property="og:title" content="Night Bus Party">
+  <meta property="og:url" content="https://kallejandersson.github.io/nightbus/party.html">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/nightbus.jpg?v=e462b713">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /VB icons -->
+</head>
+<body>
+  <section id="home" class="screen show">
+    <div class="art" id="homeArt" aria-hidden="true"></div>
+    <h1>Night Bus Party</h1>
+    <div class="pics" aria-hidden="true">
+      <div class="pic"><span>👀</span><b>Watch</b></div>
+      <div class="pic"><span>⚡</span><b>Answer fast</b></div>
+      <div class="pic"><span>🌫️</span><b>Fog a friend</b></div>
+    </div>
+    <input id="name" maxlength="12" autocomplete="nickname" placeholder="Your name" aria-label="Your name">
+    <div id="codeRow">
+      <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code">
+      <button id="joinBtn" class="big">Join</button>
+    </div>
+    <p id="homeErr" role="alert"></p>
+    <button id="hostBtn" class="big">🚌 New party</button>
+    <div class="links">
+      <button id="tvBtn" type="button">📺 Use this as the big screen</button>
+      <a href="./">🌙 Play alone</a>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen">
+    <div class="ticket">
+      <div id="qr"></div>
+      <div>
+        <small>Room</small>
+        <div id="roomCode"></div>
+        <button id="shareBtn" type="button">📤 Invite</button>
+      </div>
+    </div>
+    <div class="modes">
+      <button data-mode="all"><span>🐻🦊🐸</span><b>Everyone for themselves</b></button>
+      <button data-mode="pairs"><span>🐻🤝🦊</span><b>Teams of two</b></button>
+    </div>
+    <div class="nights" id="nights"><span>🌙 Nights</span></div>
+    <p id="pairHint"></p>
+    <div id="people"></div>
+    <div class="legend" id="legend"></div>
+    <button id="startBtn" class="big">▶ Start</button>
+    <p id="lobbyNote"></p>
+    <button id="lobbyLeave" class="plain" type="button">Leave</button>
+  </section>
+
+  <section id="play" class="screen">
+    <div class="hud">
+      <button id="backBtn" aria-label="Leave">🏠</button>
+      <span id="lvl"></span>
+      <span id="pts"></span>
+    </div>
+    <div id="clock"><i></i></div>
+    <p id="ask" aria-live="polite"></p>
+    <div id="stage">
+      <div id="sky"><i class="moon"></i><div id="town"></div></div>
+      <div id="road"></div>
+      <div id="sign">🚏</div>
+      <div id="bus"></div>
+      <div id="folk"></div>
+      <div id="night"></div>
+    </div>
+    <div id="tray" class="tray"></div>
+    <div id="tools">
+      <div id="sneakPick"></div>
+      <div id="lives"></div>
+      <button id="readyBtn" class="big"></button>
+    </div>
+    <div id="after">
+      <div id="mine"></div>
+      <ol id="board"></ol>
+      <button id="nextBtn" class="big"></button>
+    </div>
+    <div id="card" class="panel"><div id="cardPic"></div><p id="cardText"></p></div>
+  </section>
+
+  <section id="end" class="screen">
+    <h1>🏆 Last stop!</h1>
+    <ol id="podium"></ol>
+    <button id="againBtn" class="big">↻ Ride again</button>
+    <p id="endNote"></p>
+    <button id="endLeave" class="plain" type="button">Leave</button>
+  </section>
+
+  <div id="leaveCard" class="panel">
+    <p id="leaveText"></p>
+    <button id="stayBtn" class="big">Keep playing</button>
+    <button id="lobbyBtn" class="big alt">Back to the lobby</button>
+    <button id="leaveBtn" class="big alt">Leave</button>
+  </div>
+  <div id="toast" role="status"></div>
+  <div id="lost">📡 Looking for the bus…</div>
+
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/phone.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/party-rules.js"></script>
+  <script src="js/bus.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/party.js"></script>
+</body>
+</html>

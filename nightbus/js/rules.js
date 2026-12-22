@@ -23,25 +23,27 @@
   }
 
   // ask: 'on' = who is still on board, 'off' = who went home, 'order' = on board, first on first.
-  function config(n) {
+  // The party game picks the question itself (want).
+  function config(n, want) {
     var ask = 'on';
     if (n >= 9 && n % 5 === 4) ask = 'off';
     if (n >= 11 && n % 5 === 1) ask = 'order';
+    if (want) ask = want;
     var left = Math.min(SEATS, 3 + Math.floor(n / 4));
     return {
       ask: ask,
       stops: Math.min(7, 2 + Math.floor((n + 1) / 4)),
       left: ask === 'order' ? Math.max(3, left - 3) : ask === 'off' ? Math.max(3, left - 2) : left,
       see: n <= 2,                 // windows show who sits there until the lights go out
-      scarves: n >= 7 && n % 5 !== 1,
+      scarves: n >= 7 && ask !== 'order',
       back: n >= 12 && ask === 'on',   // someone who got off may come back (only where that is unambiguous)
       hop: Math.max(620, 1000 - n * 18),   // ms per animal
       tray: n < 4 ? 6 : n < 9 ? 8 : 12
     };
   }
 
-  function build(n, rand) {
-    var c = config(n), people = [];
+  function build(n, rand, want) {
+    var c = config(n, want), people = [];
     shuffle(ANIMALS, rand).forEach(function (a, i) {
       if (!c.scarves) people.push({ id: a, animal: a, scarf: '' });
       else if (i < 7) shuffle(SCARVES, rand).slice(0, 2).forEach(function (s) { people.push({ id: a + s, animal: a, scarf: s }); });
@@ -82,9 +84,9 @@
     var tray = shuffle(answer.concat(others.slice(0, size - answer.length)), rand);
     return { level: n, cfg: c, riders: byId, stops: stops, aboard: aboard, answer: answer, tray: tray, found: [] };
   }
-  function newRide(n, seed) {
+  function newRide(n, seed, want) {
     var rand = rng(seed), r = null;
-    while (!r) r = build(n, rand);
+    while (!r) r = build(n, rand, want);
     return r;
   }
 
@@ -98,7 +100,7 @@
     return 'right';
   }
 
-  var api = { LEVELS: LEVELS, SEATS: SEATS, ANIMALS: ANIMALS, config: config, newRide: newRide, tap: tap };
+  var api = { LEVELS: LEVELS, SEATS: SEATS, ANIMALS: ANIMALS, rng: rng, shuffle: shuffle, config: config, newRide: newRide, tap: tap };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;
 })(this);
