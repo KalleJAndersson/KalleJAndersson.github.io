@@ -114,6 +114,17 @@ svg { display: block; width: 100%; height: 100%; }
 .tray { margin-top: 10px; padding: 10px; border-radius: 18px 18px 26px 26px; background: repeating-linear-gradient(90deg, #0000 0 14px, #5e35181f 14px 28px), repeating-linear-gradient(#b98149 0 9px, #a87038 9px 18px); box-shadow: inset 0 0 0 4px #8a5a2b, inset 0 10px 18px #0005; }
 .tray:empty { visibility: hidden; }
 .hello .speech { overflow-wrap: anywhere; }
+.gm .br.dark { stroke: #6e6780; stroke-width: 4.5; }
+.gm-steam { animation: gm-steam .7s ease-out infinite alternate; transform-origin: 60px 60px; }
+@keyframes gm-steam { from { transform: scale(.88); opacity: .4; } to { transform: scale(1.04); opacity: .95; } }
+.gm.angry { animation: gm-shake .28s linear infinite; }
+@keyframes gm-shake { 25% { transform: translateX(-1.5px); } 75% { transform: translateX(1.5px); } }
+/* the five grandmas on the start screen */
+.art button { aspect-ratio: 1; padding: 6% 6% 0; border: 0; border-radius: 4px; overflow: hidden; }
+.art button .gm { animation: none; }
+.art button:not(.on) { filter: brightness(.86); }
+.art button.on { box-shadow: 0 0 0 4px #ffd166; z-index: 1; }
+#temper { margin: -3px 0 -4px; font-weight: 800; color: #ffd166; }
 /* very short phones (iPhone SE): everything a little smaller */
 @media (max-height: 600px) {
   #gran { height: 74px; margin: 0 0 4px; } #gran .granFace { width: 70px; height: 70px; } #gran .speech { padding: 6px 11px; min-height: 58px; } #granSays { font-size: .92rem; } #granSays.long { font-size: .86rem; }

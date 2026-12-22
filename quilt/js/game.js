@@ -44,8 +44,8 @@
 
   // ---------- Grandma ----------
   // She says something and pulls a face; if nothing happens for a while she fusses.
-  function speak(mood, kind, level) {
-    $('granFace').innerHTML = G.face(mood);
+  function speak(kind, level) {
+    $('granFace').innerHTML = G.face(G.look(kind));
     var line = G.say(kind, level);
     $('granSays').textContent = line;
     $('granSays').classList.toggle('long', line.length > 48);
@@ -53,14 +53,15 @@
     clearTimeout(idle);
     var mine = q;
     idle = setTimeout(function () {
-      if (taps && q === mine && $('play').classList.contains('show')) speak('calm', 'idle');
+      if (taps && q === mine && $('play').classList.contains('show')) speak('idle');
     }, 14000);
   }
-  // A treat flies from Grandma to the spot where it went wrong.
+  // A treat (or a slipper, if she is mean) flies from Grandma to the spot where it went wrong.
   function treat(to) {
     var a = $('granFace').getBoundingClientRect(), b = to.getBoundingClientRect(), t = document.createElement('div');
     t.className = 'treat';
-    t.textContent = ['😘', '🍪', '🧁', '🩹'][Math.floor(Math.random() * 4)];
+    var all = G.her().treats;
+    t.textContent = all[Math.floor(Math.random() * all.length)];
     t.style.left = a.left + a.width / 2 + 'px'; t.style.top = a.top + a.height / 2 + 'px';
     t.style.setProperty('--x', b.left + b.width / 2 - a.left - a.width / 2 + 'px');
     t.style.setProperty('--y', b.top + b.height / 2 - a.top - a.height / 2 + 'px');
@@ -87,7 +88,7 @@
     });
     taps = true;
     $('gran').className = '';
-    speak('calm', 'start', n);
+    speak('start', n);
     if (q.moth >= 0) {
       Shell.ask('🐛 One patch is wrong. Tap it!');
       $('tray').innerHTML = '<div class="moth">🔍</div>';
@@ -138,7 +139,7 @@
     c.innerHTML = patch(q.cells[h]);
     c.setAttribute('aria-label', label(q.cells[h]));
     if (q.done) return finish(true);
-    speak('happy', 'right');
+    speak('right');
     choose(q.holes.filter(function (x) { return q.filled.indexOf(x) < 0; })[0]);
   }
   function tapCell(i) {
@@ -153,7 +154,7 @@
   function oops(c, kind) {
     treat(c);
     if (Shell.miss()) return finish(false);
-    speak(Math.random() < 0.5 ? 'kiss' : 'worried', kind);
+    speak(kind);
   }
   function mend(i) {
     var c = cell(i);
@@ -162,7 +163,7 @@
   }
   async function finish(won, late) {
     taps = false;
-    speak(won ? 'happy' : 'worried', won ? 'right' : 'wrong');
+    speak(won ? 'right' : 'wrong');
     Shell.ask('');
     $('tray').innerHTML = '';
     if (!won) {
@@ -172,33 +173,51 @@
     await Shell.wait(won ? (q.moth >= 0 ? 1300 : 450) : 2200);
     if (won) {
       $('frame').className = 'done'; await Shell.wait(900);
-      $('resGran').innerHTML = G.face('happy');
-      Shell.win(G.say(Shell.misses() ? 'winMessy' : 'win'), q.moth >= 0 ? 1 : q.holes.length, Shell.misses() ? G.fill('Bless you, {you}!') : G.fill('Clever {you}!'));
+      var how = Shell.misses() ? 'winMessy' : 'win';
+      $('resGran').innerHTML = G.face(G.look(how));
+      Shell.win(G.say(how), q.moth >= 0 ? 1 : q.holes.length, G.title(how));
     } else {
-      $('resGran').innerHTML = G.face('kiss');
-      Shell.lose(G.say(late ? 'late' : 'lose'), G.fill('Oh, {you}…'));
+      $('resGran').innerHTML = G.face(G.look('lose'));
+      Shell.lose(G.say(late ? 'late' : 'lose'), G.title('lose'));
     }
   }
 
   // ---------- title ----------
+  // A small quilt: a row of patches, and under it the five grandmas to choose from.
   var art = '';
-  for (var r = 0; r < 2; r++) for (var c = 0; c < 5; c++)
-    art += r === 1 && c === 3 ? '<div class="hole now"></div>' : '<div>' + patch({ bg: (r + c) % 5, ink: (r + c) % 4, shape: [0, 4, 2, 1, 7][(c + 2 * r) % 5], rot: 0, count: 1 }) + '</div>';
+  for (var c = 0; c < 5; c++) art += '<div>' + patch({ bg: c, ink: c % 4, shape: [0, 4, 2, 1, 7][c], rot: 0, count: 1 }) + '</div>';
   $('titleArt').innerHTML = art;
-  $('titleGran').innerHTML = G.face('happy');
-  function hello() { $('titleSays').textContent = G.fill('Oh good, it’s you, {you}! Will you help me mend my quilts?'); }
+  G.tempers.forEach(function (t, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.style.background = BG[[1, 2, 0, 4, 3][i]];
+    b.innerHTML = G.face(G.looks[i].pick);
+    b.setAttribute('aria-label', 'Grandma: ' + t.name);
+    b.addEventListener('click', function () { G.temper(i + 1); hello(); });
+    $('titleArt').appendChild(b);
+  });
+  function hello() {
+    var n = G.temper();
+    [].forEach.call($('titleArt').querySelectorAll('button'), function (b, i) {
+      b.classList.toggle('on', i === n - 1);
+      b.setAttribute('aria-pressed', i === n - 1);
+    });
+    $('titleGran').innerHTML = G.face(G.looks[n - 1].pick);
+    $('titleSays').textContent = G.fill(G.her().hello);
+    $('temper').textContent = '👆 Your grandma: ' + G.her().name;
+  }
 
-  // She explains what is new herself.
+  // She explains what is new herself: [nicely, not so nicely].
   var TWISTS = {
-    1: { mood: 'worried', text: 'My poor old eyes, {you}. I can’t see which patch goes where. Will you help me?', go: '🧵 Of course, Grandma' },
-    5: { mood: 'worried', pic: '🐛', text: 'A moth! Every patch is there, but one is wrong. Tap it for me, will you?' },
-    7: { mood: 'calm', pic: '↪️', text: 'These patches turn round and round. Which way next? I get dizzy.' },
-    8: { mood: 'happy', pic: '🪞', text: 'This quilt is a mirror, {you}. Left and right are the same.' },
-    9: { mood: 'calm', pic: '➕', text: 'First plus second makes third. Count the shapes along the row for me.' }
+    1: { say: ['My poor old eyes, {you}. I can’t see which patch goes where. Will you help me?', 'My eyes are bad, {you}. Yours have no excuse. Put the right patch in the hole.'], go: ['🧵 Of course, Grandma', '🧵 Sorry, Grandma'] },
+    5: { pic: '🐛', say: ['A moth! Every patch is there, but one is wrong. Tap it for me, will you?', 'A moth! One patch is wrong, {you}. Tap it. The wrong one. Not all of them.'] },
+    7: { pic: '↪️', say: ['These patches turn round and round. Which way next? I get dizzy.', 'These patches turn, {you}. Like my stomach when you sew. Which way next?'] },
+    8: { pic: '🪞', say: ['This quilt is a mirror, {you}. Left and right are the same.', 'It’s a mirror, {you}. Left is the same as right. Those are directions.'] },
+    9: { pic: '➕', say: ['First plus second makes third. Count the shapes along the row for me.', 'First plus second makes third. It’s called maths, {you}. Use your fingers.'] }
   };
   function twist(n) {
-    var t = TWISTS[n];
-    return t ? { html: '<div class="granFace">' + G.face(t.mood) + '</div>' + (t.pic ? '<span>' + t.pic + '</span>' : ''), text: G.fill(t.text), go: t.go || '🧵 Yes, Grandma' } : null;
+    var t = TWISTS[n], mean = G.temper() > 3 ? 1 : 0;
+    return t ? { html: '<div class="granFace">' + G.face(G.look('start')) + '</div>' + (t.pic ? '<span>' + t.pic + '</span>' : ''), text: G.fill(t.say[mean]), go: t.go ? t.go[mean] : '🧵 Yes, Grandma' } : null;
   }
   Shell.init({ levels: R.LEVELS.length, levelName: 'Quilt', expertRule: 'One heart, and the clock is ticking', start: start, blank: blank, home: hello, twist: twist });
   window.__game = { quilt: function () { return q; }, now: function () { return now; }, ready: function () { return taps; } };

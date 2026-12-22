@@ -10,14 +10,14 @@
   <link rel="stylesheet" href="css/style.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/quilt.png?v=5839e7ac">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/quilt.png?v=5839e7ac">
+  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/quilt.png?v=02154e0f">
+  <link rel="apple-touch-icon" href="/planner/thumbs/icons/quilt.png?v=02154e0f">
   <meta name="apple-mobile-web-app-title" content="Grandma’s Quilt">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VB Arcade">
   <meta property="og:title" content="Grandma’s Quilt">
   <meta property="og:url" content="https://kallejandersson.github.io/quilt/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/quilt.jpg?v=5839e7ac">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/quilt.jpg?v=02154e0f">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -29,7 +29,8 @@
       <div class="granFace" id="titleGran"></div>
       <p class="speech" id="titleSays" data-qs-keep></p>
     </div>
-    <div class="art" id="titleArt" aria-hidden="true"></div>
+    <div class="art" id="titleArt" role="group" aria-label="How nice is Grandma?"></div>
+    <p id="temper" aria-live="polite" data-qs-keep></p>
     <h1>Grandma’s Quilt</h1>
     <button id="playBtn" class="big">▶ Play</button>
     <button id="expertBtn" type="button"></button>
@@ -68,6 +69,7 @@
   <script src="js/rules.js"></script>
   <script src="../shared/smart.js"></script>
   <script src="js/shell.js"></script>
+  <script src="js/lines.js"></script>
   <script src="js/grandma.js"></script>
   <script src="js/game.js"></script>
   <script src="../js/quickstart.js" defer></script>
