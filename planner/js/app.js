@@ -26,6 +26,7 @@
     openGameId: null,
     guestPosts: null,    // { games: { id: { average, count, comments } } } from the guest mailbox
     ranking: null,       // players' world ranking [{ place, name, points, games, wins, podiums }]
+    hallStatus: 'loading', // 'loading' until the first fresh ranking, then 'ready', 'failed' or 'off' (no ranking to ask for)
     hallAll: false,      // whole ranking shown, not just the top
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
     hallTab: 'players',  // phone: which half of the Hall of Fame shows
@@ -252,7 +253,7 @@
         '. It will be created the first time anyone saves' + (res.seed ? ', starting with the games shown here.' : '.');
       render();
       if (!quiet) toast('Up to date');
-      return loadRanking();
+      loadRanking(); // not returned: nothing waits for the Hall of Fame
     }, function (err) {
       if (!quiet) toast('Could not load: ' + err.message, true);
     });
@@ -299,15 +300,23 @@
     }
     var retry = function () {
       // A busy mailbox or a dropped request must not leave the widget missing: try again soon.
-      // The promise only ends once a try works or all tries failed (the first page waits on it).
-      if (tries >= RANKING_RETRIES.length) return false;
+      if (tries >= RANKING_RETRIES.length) {
+        if (state.hallStatus === 'loading') { state.hallStatus = 'failed'; renderHall(); }
+        return false;
+      }
       return new Promise(function (done) { setTimeout(done, RANKING_RETRIES[tries]); })
         .then(function () { return loadRanking(tries + 1); });
     };
     return p.then(function (r) {
-      if (!r) return (state.file || (state.guest && guestApi())) ? retry() : false;
+      if (!r) {
+        if (state.file || (state.guest && guestApi())) return retry();
+        state.hallStatus = 'off';
+        renderHall();
+        return false;
+      }
       var playsChanged = JSON.stringify(r.games) !== JSON.stringify(state.played);
       state.ranking = r.players; state.played = r.games;
+      state.hallStatus = 'ready';
       try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games })); } catch (e) { /* private mode */ }
       // Plays move the automatic game ranking too (render() does not draw the Hall of Fame).
       if (playsChanged) render();
@@ -317,19 +326,27 @@
   }
   var RANKING_RETRIES = [700, 1500, 3000, 15000, 45000];
 
-  // The page shows only once the Hall of Fame is ready, so it never pops in late or goes
-  // missing. If the ranking is very slow, show the page after FIRST_PAGE_WAIT anyway
-  // (sooner when the last ranking seen is already drawn) and the Hall of Fame joins when it arrives.
-  var FIRST_PAGE_WAIT = 8000;
-  var CACHED_PAGE_WAIT = 2500; // a last ranking seen is already drawn: don't keep people waiting long
-  function showPlannerWhen(ready) {
-    $('booting').hidden = false;
-    var wait = new Promise(function (done) { setTimeout(done, state.ranking ? CACHED_PAGE_WAIT : FIRST_PAGE_WAIT); });
-    return Promise.race([Promise.resolve(ready).catch(function () {}), wait]).then(function () {
-      $('booting').hidden = true;
-      $('planner').hidden = false;
-      renderHall(); // sizes need the page on screen
-    });
+  // The games never wait for the Hall of Fame: it shows a spinner until its ranking arrives.
+  function showPlanner() {
+    $('planner').classList.remove('loading');
+    $('planner').hidden = false;
+    renderHall(); // sizes need the page on screen
+  }
+
+  function hallSpinner() { return el('span', { class: 'spinner', 'aria-hidden': 'true' }); }
+
+  // The Hall of Fame before there is anything to list: a spinner, or a way to try again.
+  function renderHallWait(root) {
+    root.className = 'hall';
+    root.appendChild(el('div', { class: 'hall-head' }, [el('h2', { text: '🏆 Hall of Fame' })]));
+    root.appendChild(el('div', { class: 'hall-wait', role: 'status' }, state.hallStatus === 'failed' ? [
+      'Could not load the ranking.',
+      el('button', { type: 'button', class: 'btn', text: 'Try again', onclick: function () {
+        state.hallStatus = 'loading';
+        renderHall();
+        loadRanking();
+      } })
+    ] : [hallSpinner(), ' Loading the ranking…']));
   }
 
   // Top 10 on a computer, top 5 on a phone so the games stay close.
@@ -349,8 +366,10 @@
     d.games.forEach(function (g) { titles[g.id] = g.title; });
     var played = (state.played || []).filter(function (g) { return titles[g.id]; });
     root.textContent = '';
-    root.hidden = !list.length && !played.length;
+    var none = !list.length && !played.length;
+    root.hidden = none && (state.hallStatus === 'ready' || state.hallStatus === 'off');
     if (root.hidden) return;
+    if (none) { renderHallWait(root); return; }
     var nGames = d.games.length;
     var top = list.slice(0, 3);
     // Podium order: 2nd, 1st, 3rd.
@@ -376,6 +395,8 @@
     root.className = 'hall' + (tab ? ' hall-tab-' + tab : '');
     root.appendChild(el('div', { class: 'hall-head' }, [
       el('h2', { text: '🏆 Hall of Fame' }),
+      // The last ranking seen is shown while the fresh one loads.
+      state.hallStatus === 'loading' ? hallSpinner() : null,
       el('p', { class: 'hall-rule', text: 'Every game in the planner counts.' }),
       el('div', { class: 'hall-tabs', role: 'group', 'aria-label': 'Show' }, [tabBtn('players', 'Players'), tabBtn('games', 'Most played')])
     ]));
@@ -1047,14 +1068,16 @@
       $('guest-actions').hidden = false;
       $('notice').hidden = true;
       state.ranking = null; state.played = null;
+      state.hallStatus = 'loading';
       render();
+      showPlanner();
       loadGuestPosts();
-      return showPlannerWhen(loadRanking()).then(function () { return true; });
+      loadRanking();
+      return true;
     });
   }
 
   function showSignin(cfg, errorText) {
-    $('booting').hidden = true;
     $('planner').hidden = true;
     $('topbar-actions').hidden = true;
     $('guest-actions').hidden = true;
@@ -1089,7 +1112,7 @@
         who.textContent = '';
         if (user.avatar_url) who.appendChild(el('img', { src: user.avatar_url + '&s=48', alt: '' }));
         who.appendChild(document.createTextNode(user.login));
-        return showPlannerWhen(refresh(true));
+        return refresh(true).then(showPlanner);
       }, function (err) {
         if (err.status === 404) throw new Error('Can\'t find ' + cfg.owner + '/' + cfg.repo + '. Check that you accepted the organization invite and that the token\'s resource owner is ' + cfg.owner + ' with access to the ' + cfg.repo + ' repository.');
         throw err;
@@ -1214,8 +1237,10 @@
   var token = localStorage.getItem(LS_TOKEN);
   var cfg = loadConfig();
   if (token) {
-    loadSeed().then(function () { return start(token, cfg); })
-      .catch(function (err) { showSignin(cfg, err.message); });
+    var seedReady = loadSeed(); // the sign-in page offers the guest view when there is a seed
+    start(token, cfg).catch(function (err) {
+      return seedReady.then(function () { showSignin(cfg, err.message); });
+    });
   } else {
     startGuest().then(function (ok) { if (!ok) showSignin(cfg); });
   }

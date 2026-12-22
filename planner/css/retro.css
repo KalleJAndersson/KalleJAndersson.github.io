@@ -212,6 +212,17 @@ table.fit tbody tr:hover td { background: #fff1f8; }
   margin: 0; font-family: var(--pixel); font-weight: normal; font-size: 1.35rem; color: #fff36b;
   text-shadow: 2px 2px 0 #9e0b52; letter-spacing: 1px;
 }
+.hall-wait {
+  display: flex; flex-wrap: wrap; justify-content: center; align-content: center; align-items: center; gap: 10px;
+  min-height: 210px; padding: 8px 14px; color: #e9dcff;
+}
+.spinner {
+  width: 1.3em; height: 1.3em; box-sizing: border-box; flex: none; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,.3); border-top-color: #fff36b; animation: spin .8s linear infinite;
+}
+.hall-head .spinner { font-size: .7rem; align-self: center; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
 .hall-rule { margin: 0; font-size: .82rem; color: #e9dcff; flex: 1 1 260px; }
 .hall-body { display: flex; gap: 18px; align-items: flex-end; padding: 8px 14px 0; flex-wrap: wrap; }
 .podium { display: flex; align-items: flex-end; gap: 6px; flex: 0 0 auto; margin: 0 auto; }
@@ -297,6 +308,7 @@ table.fit tbody tr:hover td { background: #fff1f8; }
   .tabs { position: static; }
   .hall { margin: 10px 12px 0; }
   .hall-body { padding: 8px 10px 0; }
+  .hall-wait { min-height: 292px; }
   .podium { gap: 4px; }
   .podium .step { width: calc((100vw - 64px) / 3); max-width: 118px; }
   .hall-list li { grid-template-columns: 2.4em minmax(4em, 1fr) 4em auto; }
