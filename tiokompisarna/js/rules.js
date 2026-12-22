@@ -2,8 +2,11 @@
 (function (root) {
   'use strict';
   // Ett hus per tal. fest: bara hitta par, med alla tiokompisar på en gång till slut.
-  var LEVELS = [3, 4, 5, 6, 7, 8, 9].map(function (n) { return { id: 'hus' + n, n: n, name: 'Hus ' + n }; });
-  LEVELS.push({ id: 'hus10', n: 10, name: 'Tiohuset' }, { id: 'fest10', n: 10, name: 'Tiofesten', fest: true });
+  // random: varje uppdrag har sitt eget tal, i slumpad ordning.
+  var NUMBERS = [5, 6, 7, 8, 9, 10];
+  var LEVELS = NUMBERS.slice(0, -1).map(function (n) { return { id: 'hus' + n, n: n, name: 'Hus ' + n }; });
+  LEVELS.push({ id: 'hus10', n: 10, name: 'Tiohuset' }, { id: 'fest10', n: 10, name: 'Tiofesten', fest: true },
+    { id: 'slump', n: 10, name: 'Slumphuset', random: true });
   LEVELS.forEach(function (l, i) { l.at = i; });
 
   // options: antal svar att välja på. dots: prickar att räkna. windows: fönstren visar hur många som är hemma.
@@ -65,8 +68,9 @@
     var rand = rng(seed), d = DIFFS[di], n = level.n, rounds;
     if (level.fest) rounds = [3, 4, 5].map(function (c) { return pairRound(n, c, rand); });
     else {
-      var dealt = deal(n, KINDS.length - 1, rand);
+      var dealt = deal(n, KINDS.length - 1, rand), mix = shuffle(NUMBERS, rand);
       rounds = KINDS.map(function (kind, i) {
+        if (level.random) { n = mix[i]; dealt[i] = deal(n, 1, rand)[0]; }
         if (kind === 'pairs') return pairRound(n, d.pairs, rand);
         var a = dealt[i][0], b = dealt[i][1], given = [a];
         if (d.three && kind === 'friend' && i > 0) {

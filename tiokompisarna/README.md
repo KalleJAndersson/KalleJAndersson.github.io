@@ -1,8 +1,9 @@
 # Tiokompisarna
 
 Svenskt mattespel för barn 5–8 år. Varje tal är en liten kompis som letar efter
-den som fattas, så att de blir 3, 4, 5 … 10 ihop. Målet är tiokompisarna:
-9-1, 8-2, 7-3, 6-4 och 5-5. Åtta hus (3–10) och en tiofest, tre svårigheter.
+den som fattas, så att de blir 5, 6, 7, 8, 9 eller 10 ihop. Målet är tiokompisarna:
+9-1, 8-2, 7-3, 6-4 och 5-5. Sex hus (5–10), en tiofest och Slumphuset, där varje uppdrag
+har ett eget tal mellan 5 och 10. Tre svårigheter.
 Ingen tidspress: fel svar ger en snäll ledtråd och ett nytt försök.
 
 Tre sorters uppdrag blandas i varje hus:
