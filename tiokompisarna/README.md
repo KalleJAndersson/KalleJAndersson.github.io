@@ -15,8 +15,7 @@ siffror och ibland tre kompisar. En omgång i Tiohuset går alltid igenom alla
 fem tiokompisarna.
 
 - `js/rules.js`: hus, svårigheter, uppdrag, ledtrådar (ingen DOM).
-- `js/art.js`: byn, husen och kompisarna. `js/game.js`: skärmar, röst, ljud.
-- Rösten är enhetens egen svenska talsyntes. Saknas den är spelet tyst men
-  uppdraget syns i text och som räkning.
+- `js/art.js`: byn, husen och kompisarna. `js/game.js`: skärmar och tryck.
+- Spelet är helt tyst. Uppdraget visas i text och som räkning (7 + ? = 10).
 
 Test: `node tiokompisarna/tests/rules.test.js`
