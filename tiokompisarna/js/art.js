@@ -51,12 +51,12 @@
     return svg(110, dots ? 174 : 140, s, 'critter');
   }
 
-  // Huset har lika många fönster som talet, i rader om fem. lit: färg per fönster, new: tänds nu.
-  function house(n, lit, fresh) {
+  // Huset har lika många fönster som talet, i rader om fem. lit: färg per fönster, new: tänds nu. sign: annat än talet på taket.
+  function house(n, lit, fresh, sign) {
     var cols = Math.min(n, 5), rows = Math.ceil(n / 5), W = 220, bw = cols * 36 + 16, x0 = (W - bw) / 2, y0 = 84, h = rows * 38 + 12, s = '';
     s += rect(x0 + bw - 34, 22, 16, 44, '#a8624f', 3) + rect(x0, y0 - 4, bw, h + 4, '#fff1d6', 6);
     s += path('M' + (x0 - 12) + ' ' + y0 + ' L110 8 L' + (x0 + bw + 12) + ' ' + y0 + 'Z', '#d9694f', 'stroke="#d9694f" stroke-width="8" stroke-linejoin="round"');
-    s += circ(110, 56, 21, CREAM) + text(110, 57, n > 9 ? 25 : 29, n);
+    s += circ(110, 56, 21, CREAM) + text(110, 57, n > 9 ? 25 : 29, sign || n);
     for (var i = 0; i < n; i++) {
       var on = lit[i], x = x0 + 11 + (i % 5) * 36, y = y0 + 8 + Math.floor(i / 5) * 38;
       s += rect(x, y, 30, 30, '#6b5a80', 7);

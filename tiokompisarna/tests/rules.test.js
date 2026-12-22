@@ -9,8 +9,8 @@ function each(seeds, fn) {
 }
 function key(a, b) { return Math.max(a, b) + '-' + Math.min(a, b); }
 
-test('hus för 3 till 10 och tiokompisarna i ordning', function () {
-  assert.deepStrictEqual(R.LEVELS.map(function (l) { return l.n; }), [3, 4, 5, 6, 7, 8, 9, 10, 10]);
+test('hus för 5 till 10, fest, slump och tiokompisarna i ordning', function () {
+  assert.deepStrictEqual(R.LEVELS.map(function (l) { return l.n; }), [5, 6, 7, 8, 9, 10, 10, 10]);
   assert.deepStrictEqual(R.pairs(10), [[9, 1], [8, 2], [7, 3], [6, 4], [5, 5]]);
 });
 
@@ -20,20 +20,21 @@ test('varje uppdrag har exakt ett rätt svar, eller går att para ihop helt', fu
       if (r.kind === 'pairs') {
         assert.strictEqual(r.cards.length, r.need * 2, at);
         var left = r.cards.slice();
-        while (left.length) { var i = left.indexOf(l.n - left.shift()); assert.ok(i >= 0, at); left.splice(i, 1); }
+        while (left.length) { var i = left.indexOf(r.n - left.shift()); assert.ok(i >= 0, at); left.splice(i, 1); }
         return;
       }
-      assert.strictEqual(R.sum(r.given) + r.answer, l.n, at);
+      assert.strictEqual(R.sum(r.given) + r.answer, r.n, at);
       r.given.concat(r.options).forEach(function (v) { assert.ok(v >= 1 && v <= 9, at); });
       assert.strictEqual(new Set(r.options).size, r.options.length, at);
       assert.strictEqual(r.options.filter(function (v) { return v === r.answer; }).length, 1, at);
-      assert.strictEqual(r.options.length, Math.min(d.options, Math.max(3, l.n - 1)), at);
+      assert.strictEqual(r.options.length, Math.min(d.options, Math.max(3, r.n - 1)), at);
     });
   });
 });
 
 test('en omgång går igenom alla kompispar', function () {
   each(200, function (run, l, d, at) {
+    if (l.random) return;
     var seen = new Set();
     if (l.fest) run.rounds[2].cards.forEach(function (v) { seen.add(key(v, l.n - v)); });
     else run.rounds.forEach(function (r) { if (r.kind !== 'pairs') seen.add(key(r.answer, l.n - r.answer)); });
@@ -46,9 +47,20 @@ test('samma uppdrag kommer inte två gånger i rad', function () {
     for (var i = 1; i < run.rounds.length; i++) {
       var a = run.rounds[i - 1], b = run.rounds[i];
       if (b.kind !== 'pairs') assert.ok(a.kind !== b.kind, at);
-      if (b.kind !== 'pairs' && l.n > 3) assert.notStrictEqual(key(a.answer, l.n - a.answer), key(b.answer, l.n - b.answer), at);
+      if (b.kind !== 'pairs') assert.notStrictEqual(key(a.answer, a.n - a.answer), key(b.answer, b.n - b.answer), at);
     }
   });
+});
+
+test('Slumphuset har alla tal 5 till 10 i olika ordning', function () {
+  var orders = new Set(), l = R.LEVELS[R.LEVELS.length - 1];
+  assert.ok(l.random);
+  for (var s = 0; s < 200; s++) {
+    var ns = R.newRun(l, s % 3, s).rounds.map(function (r) { return r.n; });
+    assert.deepStrictEqual(ns.slice().sort(function (a, b) { return a - b; }), [5, 6, 7, 8, 9, 10]);
+    orders.add(ns.join());
+  }
+  assert.ok(orders.size > 100);
 });
 
 test('tre kompisar finns bara på Klurig', function () {
@@ -71,12 +83,12 @@ test('fel svar går att rätta till och alla omgångar går att klara', function
       assert.ok(R.ask(r).length > 5 && !/(sex|6|sju|7)kompis/i.test(R.ask(r)), at);
       R.next(run); assert.strictEqual(run.at, before, at);
       if (r.kind === 'pairs') {
-        var bad = r.cards.findIndex(function (v, i) { return i && v + r.cards[0] !== l.n; });
+        var bad = r.cards.findIndex(function (v, i) { return i && v + r.cards[0] !== r.n; });
         if (bad > 0) assert.strictEqual(R.match(run, 0, bad), 'wrong', at);
         assert.strictEqual(R.match(run, 0, 0), null, at);
         while (!run.solved) {
           var i = r.cards.findIndex(function (v, k) { return r.gone.indexOf(k) < 0; });
-          var j = r.cards.findIndex(function (v, k) { return k !== i && r.gone.indexOf(k) < 0 && v + r.cards[i] === l.n; });
+          var j = r.cards.findIndex(function (v, k) { return k !== i && r.gone.indexOf(k) < 0 && v + r.cards[i] === r.n; });
           assert.ok(/right|done/.test(R.match(run, i, j)), at);
           assert.strictEqual(R.match(run, i, j), null, at);
         }

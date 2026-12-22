@@ -34,8 +34,8 @@
     L.forEach(function (l) {
       var got = starsFor(save.diff, l.id);
       // Ljuset är tänt i husen man har klarat.
-      var lit = got ? A.fill([l.n - Math.floor(l.n / 2), Math.floor(l.n / 2)]) : [];
-      $('levels').appendChild(button('level' + (l.n === 10 ? ' ten' : ''), A.scene(l) + (l.fest ? '<span class="guests">' + A.critter(7) + A.critter(3) + '</span>' : A.house(l.n, lit, 99)) +
+      var lit = !got ? [] : l.random ? A.COLORS.slice(1) : A.fill([l.n - Math.floor(l.n / 2), Math.floor(l.n / 2)]);
+      $('levels').appendChild(button('level' + (l.n === 10 && !l.random ? ' ten' : ''), A.scene(l) + (l.fest ? '<span class="guests">' + A.critter(7) + A.critter(3) + '</span>' : A.house(l.n, lit, 99, l.random ? '🎲' : '')) +
         '<b>' + l.name + (l.fest ? ' 🎉' : '') + '</b>' + starRow(got), '', function () { start(l); }));
     });
   }
@@ -177,7 +177,7 @@
     var harder = R.DIFFS[save.diff + 1];
     $('harderBtn').hidden = !harder || n < 2;
     if (harder) $('harderBtn').textContent = harder.icon + ' Prova ' + harder.name;
-    // Efter festen börjar nästa svårighet, så att det hela tiden går lite uppåt.
+    // Efter sista huset börjar nästa svårighet, så att det hela tiden går lite uppåt.
     var last = level.at === L.length - 1, nx = L[last ? 0 : level.at + 1], up = last && harder;
     if (up) $('harderBtn').hidden = true;
     $('nextBtn').textContent = '▶ ' + (up ? harder.name + ': ' : '') + nx.name;
