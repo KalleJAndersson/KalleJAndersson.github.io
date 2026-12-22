@@ -54,18 +54,21 @@ test('bokstäverna slumpas och upprepas inte i onödan', function () {
   });
 });
 
-test('de första banorna frågar bara efter S O L A R M I V E, sedan kommer fler', function () {
-  W.forEach(function (l, n) {
-    assert.strictEqual(R.fresh(l, 1).join(''), l.nya, l.name); // alla nya bokstäver används på Lagom
-    if (n) assert.ok(l.letters.length >= W[n - 1].letters.length, l.name);
+test('bokstäverna kommer i tre steg på Lätt och Lagom', function () {
+  assert.strictEqual(W.STEPS.join('').split('').sort().join(''), 'abcdefghijklmnopqrstuvwxyzåäö'.split('').sort().join(''));
+  var asked = { 1: new Set(), 2: new Set(), 3: new Set() }, before = 1;
+  W.forEach(function (l) {
+    assert.ok(l.steg >= before, l.name); before = l.steg;
+    var ok = W.STEPS.slice(0, l.steg).join('');
     [0, 1].forEach(function (di) {
-      var asked = new Set();
       for (var s = 0; s < 200; s++) R.newRun(l, di, s).rounds.forEach(function (r) {
-        r.conds.forEach(function (c) { asked.add(c.letter); assert.ok(l.letters.indexOf(c.letter) >= 0, l.name + ' ' + c.letter); });
+        r.conds.forEach(function (c) { asked[l.steg].add(c.letter); assert.ok(ok.indexOf(c.letter) >= 0, l.name + ' ' + c.letter); });
       });
-      if (n < 3) asked.forEach(function (c) { assert.ok('solarmive'.indexOf(c) >= 0, l.name + ' ' + c); });
     });
   });
+  W.STEPS[0].split('').forEach(function (c) { assert.ok(asked[1].has(c), 'steg 1 ' + c); });
+  W.STEPS[1].split('').forEach(function (c) { assert.ok(asked[2].has(c), 'steg 2 ' + c); });
+  console.log('   steg 3 frågar också efter: ' + W.STEPS[2].split('').filter(function (c) { return asked[3].has(c); }).join(''));
 });
 
 test('å, ä och ö är egna bokstäver', function () {

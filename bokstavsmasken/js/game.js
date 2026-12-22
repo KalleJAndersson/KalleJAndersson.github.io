@@ -62,14 +62,27 @@
       $('diffs').appendChild(b);
     });
     $('levels').innerHTML = '';
+    // På Lätt och Lagom visas banorna i tre bokstavssteg, annars i en enda grupp.
+    var steps = R.DIFFS[save.diff].stegvis, group = null, lastStep = 0;
     W.forEach(function (l) {
+      if (!group || (steps && l.steg !== lastStep)) {
+        if (steps) {
+          var h = document.createElement('h2');
+          h.className = 'steg s' + l.steg;
+          h.innerHTML = 'Nivå ' + l.steg + ' <span>' + (l.steg === 1 ? '' : '+ ') +
+            (l.steg === W.STEPS.length ? 'resten' : W.STEPS[l.steg - 1].toUpperCase().split('').join(' ')) + '</span>';
+          $('levels').appendChild(h);
+        }
+        group = document.createElement('div');
+        group.className = 'group';
+        $('levels').appendChild(group);
+        lastStep = l.steg;
+      }
       var b = document.createElement('button');
       b.className = 'level';
-      var nya = R.fresh(l, save.diff).join(' ').toUpperCase();
-      b.innerHTML = A.scene(l) + '<span class="pic">' + l.icon + '</span><b>' + l.name + '</b>' + starRow(starsFor(save.diff, l.id)) +
-        (nya ? '<span class="nya">+ ' + nya + '</span>' : '');
+      b.innerHTML = A.scene(l) + '<span class="pic">' + l.icon + '</span><b>' + l.name + '</b>' + starRow(starsFor(save.diff, l.id));
       b.addEventListener('click', function () { start(l); });
-      $('levels').appendChild(b);
+      group.appendChild(b);
     });
     drawMute();
   }

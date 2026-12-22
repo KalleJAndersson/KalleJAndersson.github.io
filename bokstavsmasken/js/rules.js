@@ -18,7 +18,7 @@
     var d = DIFFS[diffIndex];
     if (!d.stegvis) return d;
     return { grid: d.id === 'latt' && level.n >= 5 ? 6 : d.grid, find: d.find, near: d.near, letters: level.letters, nya: level.nya,
-      kinds: d.id === 'lagom' && level.n < 3 ? ['start', 'end'] : d.kinds };
+      kinds: d.id === 'lagom' && level.steg === 1 ? ['start', 'end'] : d.kinds };
   }
 
   function rng(seed) {
@@ -83,14 +83,6 @@
     return out;
   }
 
-  // Banans nya bokstäver som faktiskt kan efterfrågas på den här svårigheten (visas på startskärmen).
-  function fresh(level, diffIndex) {
-    var d = stage(level, diffIndex);
-    if (!d.nya) return [];
-    var all = possible(level, d);
-    return d.nya.split('').filter(function (l) { return all.some(function (t) { return t.conds[0].letter === l; }); });
-  }
-
   function nearMiss(item, conds) {
     return conds.some(function (c) { return item.names[0].indexOf(c.letter) >= 0; });
   }
@@ -124,7 +116,7 @@
           var fresh = t.right.filter(function (it) { return !used[it.names[0]]; }).length;
           var cost = t.conds.reduce(function (s, c) { return s + (letters[c.letter] || 0) * 10; }, 0) +
             (fresh ? 0 : 6) + k * 5 -
-            (boost && diff.nya.indexOf(t.conds[0].letter) >= 0 ? 4 : 0); // banans nya bokstäver får gärna komma med
+            (boost && diff.nya.indexOf(t.conds[0].letter) >= 0 ? 4 : 0); // stegets nya bokstäver får gärna komma med
           if (cost < bestCost) { best = t; bestCost = cost; }
         });
       });
@@ -179,7 +171,7 @@
     });
   }
 
-  var api = { ROUNDS: ROUNDS, DIFFS: DIFFS, stage: stage, fresh: fresh, rng: rng, fits: fits, judge: judge, possible: possible, newRun: newRun,
+  var api = { ROUNDS: ROUNDS, DIFFS: DIFFS, stage: stage, rng: rng, fits: fits, judge: judge, possible: possible, newRun: newRun,
     tap: tap, next: next, stars: stars, ask: ask, hint: hint, marks: marks };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;
