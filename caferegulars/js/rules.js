@@ -26,6 +26,14 @@
   ];
   var GUESTS = ['👦', '👩‍🦱', '👨‍🦳', '🧕', '👨‍🌾', '👷', '👩‍🎤', '👮', '👱‍♀️', '👨‍🎨', '🤶', '👩‍🚒'];
 
+  // Where the tables stand, in % of the room, for 3 to 6 guests.
+  var SPOTS = {
+    3: [[50, 27], [25, 71], [75, 71]],
+    4: [[27, 27], [73, 27], [27, 74], [73, 74]],
+    5: [[27, 27], [73, 27], [17, 74], [50, 74], [83, 74]],
+    6: [[17, 27], [50, 27], [83, 27], [17, 74], [50, 74], [83, 74]]
+  };
+
   function rng(seed) {
     var a = seed >>> 0 || 1;
     return function () {
@@ -130,7 +138,7 @@
   // The guest who rings next.
   function next(day) { return day.queue.filter(function (w) { return day.served.indexOf(w) < 0; })[0]; }
 
-  var api = { LEVELS: LEVELS, DISHES: DISHES, REGULARS: REGULARS, GUESTS: GUESTS, config: config, met: met, meeting: meeting,
+  var api = { LEVELS: LEVELS, DISHES: DISHES, REGULARS: REGULARS, GUESTS: GUESTS, SPOTS: SPOTS, rng: rng, shuffle: shuffle, config: config, met: met, meeting: meeting,
     newDay: newDay, serve: serve, next: next };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;

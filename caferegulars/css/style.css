@@ -50,6 +50,7 @@ h2 { margin: 0; font-size: 1.7rem; }
 @keyframes pop { from { scale: .3; } 60% { scale: 1.18; } }
 .shake { animation: shake .35s; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+a.big { display: grid; place-items: center; text-decoration: none; }
 .panel .big.alt { background: #f3e0c4; }
 
 #room { position: relative; flex: none; width: calc(100% + 28px); height: min(50vh, 440px); overflow: hidden; border-radius: 22px;
