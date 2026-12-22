@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="sv" data-phone="portrait" data-qs="off">
+<head>
+  <meta charset="utf-8">
+  <title>Tiokompisarna · hitta talen som hör ihop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#6a6fd0">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- VB icons (planner/tools/icons.js) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/planner/icons/vb-192.png">
+  <link rel="apple-touch-icon" href="/planner/icons/vb-180.png">
+  <meta property="og:site_name" content="VB Arcade">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/icons/vb-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /VB icons -->
+</head>
+<body>
+  <section id="title" class="screen show">
+    <button class="mute round"></button>
+    <h1>Tiokompisarna</h1>
+    <div id="titleBow" aria-hidden="true"></div>
+    <div id="diffs" class="diffs" role="group" aria-label="Svårighet"></div>
+    <div id="levels" class="levels"></div>
+  </section>
+
+  <section id="play" class="screen">
+    <div id="scene"></div>
+    <div class="top">
+      <button id="homeBtn" class="round" aria-label="Hem">🏠</button>
+      <button id="bubble" class="bubble">
+        <span id="ask" aria-live="polite"></span>
+        <span class="askRow"><span id="askPic" class="askRow" aria-hidden="true"></span><span class="ear" aria-label="Lyssna igen">👂</span></span>
+      </button>
+      <button class="mute round"></button>
+    </div>
+    <div id="stage" class="stage"></div>
+    <div id="strip" class="strip" aria-live="polite"></div>
+    <div id="options" class="options"></div>
+    <div id="lamps" class="lamps" aria-hidden="true"></div>
+  </section>
+
+  <section id="end" class="screen">
+    <div id="endBg"></div>
+    <div class="card">
+      <h2 id="endTitle"></h2>
+      <div id="endBow" aria-hidden="true"></div>
+      <div id="endStars"></div>
+      <button id="nextBtn" class="big"></button>
+      <button id="harderBtn" class="big alt"></button>
+      <div class="row">
+        <button id="againBtn" class="round" aria-label="Spela igen">🔁</button>
+        <button id="endHome" class="round" aria-label="Hem">🏠</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/phone.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/game.js"></script>
+  <!-- Spelräknare för planeringens Trends. -->
+  <script src="../shared/mailbox.js" defer></script>
+</body>
+</html>
