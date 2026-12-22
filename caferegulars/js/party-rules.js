@@ -351,6 +351,7 @@
         v.twist = twist(S.day);
         v.tables = D.cfg.tables;
         v.toCome = D.line.length;
+        v.booked = D.cfg.guests;
         v.tray = p && !p.screen ? tray(pid) : [];
         v.papers = D.papers ? rest(D.papers) : 0;
         v.news = D.news;

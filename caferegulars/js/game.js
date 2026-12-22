@@ -26,6 +26,7 @@
     blank();
     day = R.newDay(n, Math.floor(Math.random() * 1e9));
     var c = day.cfg, room = $('room');
+    window.Cafe.day(n); window.Cafe.hour(0.15);
     if (Shell.expert()) { c.show = Math.round(c.show * 0.6); c.swapTime = Math.round(c.swapTime * 0.6); }
     room.style.setProperty('--swap', c.swapTime + 'ms');
     room.classList.toggle('many', c.guests > 4);
@@ -114,6 +115,7 @@
       if (Shell.miss()) finish(false);
       return;
     }
+    window.Cafe.hour(0.15 + 0.8 * day.served.length / day.people.length);
     g.classList.remove('now');
     g.classList.add('happy');
     g.querySelector('.mood').textContent = '❤️';
