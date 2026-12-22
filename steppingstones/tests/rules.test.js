@@ -1,0 +1,29 @@
+/* node steppingstones/tests/rules.test.js */
+'use strict';
+var assert = require('assert');
+var R = require('../js/rules.js'), LEVELS = require('../js/levels.js');
+var passed = 0;
+function test(name, fn) { fn(); passed++; console.log('ok -', name); }
+
+test('stones add, take away and double in the order you hop', function () {
+  var g = R.parse({ target: 7, rows: [['-1', '.'], ['x2', '5'], ['4', '3*']] });
+  assert.deepStrictEqual(R.moves(g, []), [4, 5]);
+  assert.strictEqual(R.total(g, [4, 2, 0]), 7);
+  assert.strictEqual(R.canLand(g, [4, 2, 0]), false, 'the fly is still there');
+  assert.strictEqual(R.canLand(g, [5, 4, 2, 0]), false, '13 is not 7');
+  assert.deepStrictEqual(R.moves(g, [4, 2]), [3, 0], 'sunk stones and water are out');
+});
+
+test('every level has an answer, and only a few', function () {
+  assert.strictEqual(LEVELS.length, 30);
+  LEVELS.forEach(function (l, i) {
+    var g = R.parse(l), n = 0;
+    R.eachPath(g, function (p) { if (R.canLand(g, p)) n++; });
+    assert.ok(n >= 1 && n <= 3, 'level ' + (i + 1) + ' has ' + n);
+  });
+});
+
+test('going back costs stars', function () {
+  assert.deepStrictEqual([0, 1, 3, 4].map(R.stars), [3, 2, 2, 1]);
+});
+console.log(passed + ' passed');

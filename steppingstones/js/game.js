@@ -1,0 +1,120 @@
+/* Stepping Stones: drawing and input. Rules in rules.js, levels in levels.js. */
+(function () {
+  'use strict';
+  var R = window.Rules, $ = function (id) { return document.getElementById(id); };
+  var BANK = 64;               // height of each bank in px
+  var g, path, backs, size, stones, frog, far, done;
+
+  $('hero').textContent = '🐸';
+  var shell = window.Shell({ levels: LEVELS.length, start: start });
+
+  var HELP = {
+    0: 'Hop across so the stones add up to the sign',
+    2: 'Stones sink when you leave them',
+    15: 'Red stones take away',
+    20: 'Purple stones double what you have',
+    25: 'Eat the fly before you go ashore'
+  };
+  var idle = '', level = 0;
+
+  function start(i) {
+    level = i;
+    g = R.parse(LEVELS[i]);
+    path = []; backs = 0; done = false;
+    idle = HELP[i] || 'Reach exactly ' + g.target;
+    build();
+    draw();
+    $('ask').textContent = idle;
+  }
+
+  function build() {
+    var river = $('river');
+    var wide = Math.min(innerWidth, 480) - 28, high = innerHeight - 180;
+    size = Math.floor(Math.min(wide / g.w, (high - BANK * 2) / g.h, 104));
+    river.style.width = wide + 'px';
+    river.style.height = size * g.h + BANK * 2 + 'px';
+    river.innerHTML = '';
+    far = el('button', 'bank far', river);
+    far.style.height = BANK + 'px';
+    far.innerHTML = '<span class="goal">' + g.target + '</span>';
+    far.addEventListener('click', land);
+    var near = el('div', 'bank near', river);
+    near.style.height = BANK + 'px';
+    stones = g.cells.map(function (c, i) {
+      if (!c) return null;
+      var b = el('button', 'stone' + (c.times ? ' times' : c.v < 0 ? ' minus' : ''), river);
+      var p = spot(i), d = size * .74;
+      b.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (p.x - d / 2) + 'px;top:' + (p.y - d / 2) + 'px;font-size:' + size * .32 + 'px';
+      b.textContent = c.times ? c.label : c.v < 0 ? c.label : '+' + c.label;
+      if (c.fly) el('span', 'fly', b).textContent = '🪰';
+      b.addEventListener('click', function () { tap(i); });
+      return b;
+    });
+    frog = el('div', 'frog', river);
+    frog.style.width = size + 'px';
+    frog.innerHTML = '<b></b><span>🐸</span>';
+    frog.lastChild.style.fontSize = size * .42 + 'px';
+  }
+  function el(tag, cls, parent) { var e = document.createElement(tag); e.className = cls; parent.appendChild(e); return e; }
+  function spot(i) {
+    var left = (parseFloat($('river').style.width) - size * g.w) / 2;
+    return { x: left + (i % g.w + .5) * size, y: BANK + (Math.floor(i / g.w) + .5) * size };
+  }
+
+  function draw(landed) {
+    var at = path[path.length - 1], can = done ? [] : R.moves(g, path), sum = R.total(g, path);
+    var p = landed ? { x: spot(at).x, y: BANK * .55 } : path.length ? spot(at) : { x: parseFloat($('river').style.width) / 2, y: BANK * 1.5 + size * g.h };
+    frog.style.left = p.x - size / 2 + 'px';
+    // On a stone the frog sits low so that the number above stays readable.
+    frog.style.top = p.y - size * .12 + 'px';
+    frog.firstChild.textContent = sum;
+    frog.classList.remove('hop'); void frog.offsetWidth; frog.classList.add('hop');
+    stones.forEach(function (b, i) {
+      if (!b) return;
+      var k = path.indexOf(i);
+      b.classList.toggle('sunk', k >= 0 && i !== at);
+      b.classList.toggle('can', can.indexOf(i) >= 0);
+      var fly = b.querySelector('.fly');
+      if (fly) fly.style.display = k >= 0 ? 'none' : '';
+    });
+    far.classList.toggle('open', !done && R.canLand(g, path));
+    $('undoBtn').disabled = $('resetBtn').disabled = done || !path.length;
+    $('tries').textContent = '⭐'.repeat(R.stars(backs));
+  }
+
+  function say(t) { $('ask').textContent = t; }
+  function shake(e) { e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); }
+
+  function tap(i) {
+    if (done) return;
+    if (path.length > 1 && path[path.length - 2] === i) return back();
+    if (R.moves(g, path).indexOf(i) < 0) return;
+    path.push(i);
+    if (navigator.vibrate) navigator.vibrate(10);
+    draw();
+    if (R.canLand(g, path)) say('Exactly ' + g.target + '! Tap the far bank');
+    else if (!R.moves(g, path).length && !R.atTop(g, path)) say('Stuck! Go back');
+    else say(idle);
+  }
+  function land() {
+    if (done) return;
+    if (!R.atTop(g, path)) { say('Get to the top row first'); return shake(far); }
+    if (!R.canLand(g, path)) {
+      var d = g.target - R.total(g, path);
+      say(d > 0 ? d + ' too little' : d < 0 ? -d + ' too much' : 'Eat the fly first!');
+      return shake(far);
+    }
+    done = true;
+    draw(true);
+    var used = path.map(function (i) { return g.cells[i]; });
+    var sum = used.reduce(function (s, c, k) {
+      return c.times ? (k > 1 ? '(' + s + ')' : s || '0') + ' ' + c.label : k ? s + (c.v < 0 ? ' − ' + -c.v : ' + ' + c.v) : c.label;
+    }, '');
+    setTimeout(function () { if (done) shell.win(R.stars(backs), sum + ' = ' + g.target); }, 700);
+  }
+  function back() { path.pop(); backs++; draw(); say(idle); }
+
+  $('undoBtn').addEventListener('click', function () { if (!done && path.length) back(); });
+  $('resetBtn').addEventListener('click', function () { if (!done && path.length) { path = []; backs++; draw(); say(idle); } });
+  addEventListener('resize', function () { if (g && $('play').classList.contains('show')) { build(); draw(done); } });
+})();
