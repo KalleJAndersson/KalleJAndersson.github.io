@@ -429,7 +429,7 @@
       gamesCol
     ]);
     root.appendChild(body);
-    var foot = [el('span', { class: 'muted small', text: plural(list.length, 'player', 'players') + ' · ' + plural(nGames, 'game', 'games') + ' in the planner' })];
+    var foot = [el('span', { class: 'muted small', text: plural(list.length, 'player', 'players') + ' · ' + plural(nGames, 'game', 'games') + ' in the arcade' })];
     if (list.length > HALL_TOP || played.length > gameRows.length || state.hallAll) {
       foot.push(el('button', { type: 'button', class: 'btn', text: state.hallAll ? 'Show less' : 'Show all',
         onclick: function () { state.hallAll = !state.hallAll; renderHall(); } }));
