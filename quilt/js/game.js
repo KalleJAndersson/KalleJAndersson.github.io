@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var R = window.Rules, $ = function (id) { return document.getElementById(id); };
-  var q = null, now = -1, taps = false, tried = {};
+  var q = null, now = -1, taps = false, tried = {}, clock = 0;
 
   // ---------- patches ----------
   // Light fabrics behind dark motifs, so they differ in brightness as well as hue.
@@ -43,7 +43,7 @@
   document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute"><pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0h3v3H0zM3 3h3v3H3z" fill="#fff" opacity=".13"/></pattern></svg>');
 
   // ---------- a level ----------
-  function blank() { q = null; now = -1; taps = false; tried = {}; $('quilt').innerHTML = ''; $('tray').innerHTML = ''; $('frame').className = ''; }
+  function blank() { clearInterval(clock); q = null; now = -1; taps = false; tried = {}; $('quilt').innerHTML = ''; $('tray').innerHTML = ''; $('frame').className = ''; }
   function cell(i) { return $('quilt').children[i]; }
 
   function start(n) {
@@ -64,6 +64,18 @@
       Shell.ask('🐛 One patch is wrong. Tap it!');
       $('tray').innerHTML = '<div class="moth">🔍</div>';
     } else { choose(q.holes[0]); }
+    if (Shell.expert()) countdown(n, q.moth >= 0 ? 25 : 15 + 5 * q.holes.length);
+  }
+  // Expert mode: the quilt has to be whole before the time is up.
+  function countdown(n, secs) {
+    var mine = q;
+    function tick() {
+      if (q !== mine || !taps || !$('play').classList.contains('show')) return clearInterval(clock);
+      $('lvl').textContent = '🎓 Quilt ' + n + ' · ' + secs + ' s';
+      if (secs-- <= 0) { clearInterval(clock); finish(false); }
+    }
+    tick();
+    clock = setInterval(tick, 1000);
   }
   function left() { return q.holes.length - q.filled.length; }
 
@@ -122,7 +134,7 @@
       else q.holes.forEach(function (h) { if (q.filled.indexOf(h) < 0) { cell(h).className = 'sewn late'; cell(h).innerHTML = patch(q.cells[h]); } });
     }
     await Shell.wait(won ? (q.moth >= 0 ? 1300 : 450) : 2200);
-    if (won) { $('frame').className = 'done'; await Shell.wait(900); Shell.win('Warm and whole again.'); }
+    if (won) { $('frame').className = 'done'; await Shell.wait(900); Shell.win('Warm and whole again.', q.moth >= 0 ? 1 : q.holes.length); }
     else Shell.lose('A few loose threads. Try another quilt?');
   }
 
@@ -138,6 +150,6 @@
     8: { pic: '🪞', text: 'This quilt is a mirror.' },
     9: { pic: '➕', text: 'Count the shapes along each row.' }
   };
-  Shell.init({ levels: R.LEVELS.length, levelName: 'Quilt', start: start, blank: blank, twist: function (n) { return TWISTS[n] || null; } });
+  Shell.init({ levels: R.LEVELS.length, levelName: 'Quilt', expertRule: 'One heart, and the clock is ticking', start: start, blank: blank, twist: function (n) { return TWISTS[n] || null; } });
   window.__game = { quilt: function () { return q; }, now: function () { return now; }, ready: function () { return taps; } };
 })();

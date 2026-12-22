@@ -142,13 +142,18 @@
 
   // ---------------------------------------------------------------- one day
 
-  function newDay(week, day, seed) {
+  // expert (22 Dec): the rain comes sooner, more near-twins, double points
+  function newDay(week, day, seed, expert) {
     var r = rng(seed);
     var info = dayInfo(week, day);
+    if (expert) {
+      info.rainTime = Math.round(info.rainTime * 0.8);
+      info.lookalike = Math.min(0.9, info.lookalike + 0.3);
+    }
     var socks = makeSocks(info, r);
     var cells = r.shuffle(socks.map(function (s) { return s.id; }));
     return {
-      week: week, day: day, info: info, seed: seed,
+      week: week, day: day, info: info, seed: seed, expert: !!expert,
       socks: socks,          // by id
       cells: cells,          // cell index -> sock id
       up: [],                // sock ids currently face up (0, 1 or 2)
@@ -343,7 +348,7 @@
     return {
       stars: stars, goals: goals, timeLeft: left,
       matchPoints: s.score, timeBonus: timeBonus, starBonus: 25 * stars,
-      total: s.score + timeBonus + 25 * stars,
+      total: (s.score + timeBonus + 25 * stars) * (s.expert ? 2 : 1),
       pins: pins,
       oddSocks: s.socks.filter(function (k) { return k.pair < 0; }).map(function (k) { return k.look; })
     };
@@ -388,7 +393,7 @@
   // the page mid-day doesn't hand you a basket you already know.
   function daySeed(run) { return (run.seed * 7919 + run.week * 101 + run.day * 13 + (run.tries || 0) * 7717) >>> 0; }
 
-  function startDay(run) { var s = newDay(run.week, run.day, daySeed(run)); run.tries = (run.tries || 0) + 1; return s; }
+  function startDay(run) { var s = newDay(run.week, run.day, daySeed(run), run.expert); run.tries = (run.tries || 0) + 1; return s; }
 
   /** Book a finished day into the run. Returns { result, weekDone }. */
   function finishDay(run, s) {

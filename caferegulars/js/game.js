@@ -33,6 +33,7 @@
     blank();
     day = R.newDay(n, Math.floor(Math.random() * 1e9));
     var c = day.cfg, room = $('room');
+    if (Shell.expert()) { c.show = Math.round(c.show * 0.6); c.swapTime = Math.round(c.swapTime * 0.6); }
     room.style.setProperty('--swap', c.swapTime + 'ms');
     room.classList.toggle('many', c.guests > 4);
     day.people.forEach(function (p, w) {
@@ -132,7 +133,7 @@
     $('room').classList.remove('papers');
     if (!won) day.people.forEach(function (_, w) { if (day.served.indexOf(w) < 0) dishOn(w, 'missed'); });
     await Shell.wait(won ? 900 : 2200);
-    if (won) Shell.win('Everyone got what they wanted.');
+    if (won) Shell.win('Everyone got what they wanted.', day.people.length);
     else Shell.lose('Soup in the tea again. Try once more?');
   }
 
@@ -161,7 +162,7 @@
     8: { pic: '🟰', text: '“Same as them, please!”' },
     9: { pic: '📰', text: 'Newspapers up! Then they swap seats. Follow them.' }
   };
-  Shell.init({ levels: R.LEVELS, levelName: 'Day', start: start, blank: blank, home: book, twist: function (n) {
+  Shell.init({ levels: R.LEVELS, levelName: 'Day', expertRule: 'One heart, and the orders are quicker', start: start, blank: blank, home: book, twist: function (n) {
     var m = R.meeting(n);
     return TWISTS[n] || (m ? { pic: m.face + '⭐', text: 'Meet ' + m.name + ', a new regular. Remember the usual, you will need it on other days too.' } : null);
   } });

@@ -41,11 +41,12 @@
     '<rect x="58" y="150" width="20" height="16" rx="4" fill="#8d5a1c"/><rect x="142" y="150" width="20" height="16" rx="4" fill="#8d5a1c"/></svg>';
 
   $('hero').innerHTML = MACHINE;
-  var shell = window.Shell({ levels: R.LEVELS.length, start: start });
-  var run, busy;
+  var shell = window.Shell({ levels: R.LEVELS.length, expertRule: 'Five right in a row, no mistakes', start: start });
+  var run, busy, bet = window.Smart && Smart.bet($('bet'));
 
   function start(i) {
-    run = R.newRun(i, Math.floor(Math.random() * 1e9));
+    run = R.newRun(i, Math.floor(Math.random() * 1e9), shell.expert());
+    if (bet) bet.start();
     draw();
   }
   function draw(fresh) {
@@ -56,8 +57,8 @@
     }).join('');
     $('machine').className = 'machine';
     $('machine').innerHTML = MACHINE + '<div class="in">' + pic(run.q.x) + '</div><div class="out">?</div>';
-    $('ask').textContent = run.level.order && !run.right ? 'What comes out? The order matters' : 'What comes out? ' + (run.right + 1) + ' of ' + R.RIGHT_TO_WIN;
-    $('tries').textContent = '⭐'.repeat(R.stars(run));
+    $('ask').textContent = run.level.order && !run.right ? 'What comes out? The order matters' : 'What comes out? ' + (run.right + 1) + ' of ' + run.need;
+    $('tries').textContent = tries();
     $('options').innerHTML = '';
     run.options.forEach(function (o, i) {
       var b = document.createElement('button');
@@ -67,6 +68,7 @@
       $('options').appendChild(b);
     });
   }
+  function tries() { return shell.expert() ? run.misses ? '' : '❤️' : '⭐'.repeat(R.stars(run)); }
   function pick(i) {
     if (busy || run.over) return;
     busy = true;
@@ -78,15 +80,23 @@
       out.classList.add('pop');
       box[i].classList.add(ok ? 'right' : 'wrong');
       run.options.forEach(function (o, k) { if (R.same(o, truth)) box[k].classList.add('right'); });
-      $('ask').textContent = ok ? 'Yes!' : 'Oh! It made this instead';
-      $('tries').textContent = '⭐'.repeat(R.stars(run));
+      var sure = bet && bet.settle(ok);
+      $('ask').textContent = (ok ? 'Yes!' : 'Oh! It made this instead') + (sure && sure.pay ? '  💡 ' + (sure.pay > 0 ? '+' : '−') + Math.abs(sure.pay) : '');
+      $('tries').textContent = tries();
       if (navigator.vibrate) navigator.vibrate(ok ? 15 : [20, 60, 20]);
       later(ok ? 900 : 1700, function () {
-        if (!run.over) { if (R.ask(run)) return draw(true); run = R.newRun(R.LEVELS.indexOf(run.level), Date.now()); return draw(); }
-        if (run.right >= R.RIGHT_TO_WIN) shell.win(R.stars(run), run.level.tell);
+        if (!run.over) { if (R.ask(run)) return draw(true); return again(); }
+        if (run.right >= run.need) shell.win(R.stars(run), run.level.tell, { you: run.right + run.misses, best: run.need, unit: 'guesses' });
         else shell.fail('The machine still has its secret. Try it with new things.');
       });
     });
+    // No fair question left: new examples, same score.
+    function again() {
+      var old = run;
+      run = R.newRun(R.LEVELS.indexOf(old.level), Date.now(), shell.expert());
+      run.right = old.right; run.misses = old.misses;
+      draw();
+    }
     // Skip what is left if the player went home or started another level.
     function later(ms, fn) { setTimeout(function () { if (run === here && $('play').classList.contains('show')) fn(); }, ms); }
   }

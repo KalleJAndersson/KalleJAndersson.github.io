@@ -187,3 +187,10 @@ test('wrong pairs bring mischief from week 2 (kitten swaps keep every sock)', fu
   assert.deepStrictEqual(SL.dayInfo(5, 0).mischief, ['kitten', 'magpie', 'thunder']);
   assert.ok(SL.dayInfo(9, 6).pairs <= 12);
 });
+
+test('expert week: sooner rain and double points', function () {
+  var a = SL.newDay(1, 0, 7), b = SL.newDay(1, 0, 7, true);
+  assert.ok(b.rainTime < a.rainTime);
+  a.score = b.score = 100;
+  assert.strictEqual(SL.dayResult(b).total, 2 * SL.dayResult(a).total);
+});

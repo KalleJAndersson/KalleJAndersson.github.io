@@ -50,7 +50,18 @@
     })([]);
   }
 
-  var api = { parse: parse, total: total, flies: flies, moves: moves, atTop: atTop, canLand: canLand, stars: stars, eachPath: eachPath };
+  // Stones on the shortest way across that solves the river, at most max.
+  function shortest(g, max) {
+    function go(path, left) {
+      if (canLand(g, path)) return true;
+      if (path.length && Math.floor(path[path.length - 1] / g.w) > left) return false; // too far from the top row
+      return left > 0 && moves(g, path).some(function (m) { return go(path.concat(m), left - 1); });
+    }
+    for (var n = g.h; n < max; n++) if (go([], n)) return n;
+    return max;
+  }
+
+  var api = { parse: parse, total: total, flies: flies, moves: moves, atTop: atTop, canLand: canLand, stars: stars, eachPath: eachPath, shortest: shortest };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;
 })(this);

@@ -24,6 +24,8 @@
     store(); render();
   }
 
+  DayClock.watch(function () { return save.mode === 'daily' && !st.done; }, 'sub', ['welcome', 'help']);
+
   function ctx() {
     var d = new Date();
     return { you: save.name || 'detective', hour: d.getHours(), weekday: d.getDay(),
@@ -155,10 +157,11 @@
     push(p, 'me', q); add({ k: 'me', t: q });
     var r = R.accuse(c, st, p);
     if (r.right) {
-      if (save.mode === 'daily') { R.finish(save.stats, today, true); save.last = { day: today, who: p, item: c.item }; }
+      if (save.mode === 'daily') { DayClock.finish(); R.finish(save.stats, today, true); save.last = { day: today, who: p, item: c.item }; }
       else save.stats.free = (save.stats.free || 0) + 1;
       reply(p, ['...', T.say(p, 'confess', x)], function () { $('result').scrollIntoView({ behavior: 'smooth' }); });
     } else {
+      DayClock.add(60);
       if (r.lost && save.mode === 'daily') { R.finish(save.stats, today, false); save.last = { day: today, who: c.culprit, item: c.item }; }
       reply(p, [T.say(p, 'wronged', x)].concat(r.lost ? ['(Out of hunches. ' + T.CAST[c.culprit].name + ' slips away with ' + c.item + '.)'] : []));
     }
@@ -169,6 +172,9 @@
     $('res-title').textContent = st.won ? '🕵️ Case closed!' : '🫖 They got away';
     $('res-text').textContent = (st.won ? '' : 'It was ' + cul.name + '. ') + cul.name.split(' ')[0] + ' was really at ' +
       T.PLACE[c.scene] + ', and every word they said was a fib. You asked ' + R.questions(st) + ' questions.';
+    var timed = save.mode === 'daily' && st.won, box = $('res-time');
+    if (!timed) box.innerHTML = '';
+    else if (!box.firstChild) box.innerHTML = DayClock.resultHtml('A wrong name costs 60 s');
     $('res-share').textContent = save.mode === 'daily' ? R.shareText(st, streak) : 'Just-for-fun cases solved: ' + (save.stats.free || 0);
     $('btn-share').classList.toggle('hidden', save.mode !== 'daily');
     $('btn-more').textContent = save.mode === 'free' ? 'Another case' : 'Another case (just for fun)';

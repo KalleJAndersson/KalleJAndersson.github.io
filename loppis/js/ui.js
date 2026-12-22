@@ -71,6 +71,8 @@
       $('table').classList.remove('shake'); void $('table').offsetWidth; $('table').classList.add('shake');
       toast(r.lost ? 'Slut på mynt!' : r.oneAway ? 'Nästan! Ett ord fel.' : 'Nej, de hör inte ihop.');
     }
+    if (r.correct === undefined) DayClock.add(30);
+    if (st.won) DayClock.finish();
     if (st.done) { R.finish(save.stats, today, st.won, st.mistakes); picked = []; }
     store(); render();
   }
@@ -80,6 +82,7 @@
   function showResult() {
     $('result').classList.remove('hidden');
     $('res-title').textContent = st.won ? (st.mistakes === 0 ? 'Perfekt fyndat! 🧺' : 'Alla lådor packade! 🧺') : 'Slut på mynt, kom tillbaka i morgon';
+    if (st.won && !$('res-time').firstChild) $('res-time').innerHTML = DayClock.resultHtml('Varje fel kostar 30 s');
     $('res-share').textContent = share();
     $('res-stats').innerHTML = statsHtml();
   }
@@ -122,5 +125,6 @@
     b.onclick = function () { b.closest('.modal').classList.add('hidden'); };
   });
   if (!save.seenHelp) { save.seenHelp = true; store(); $('help').classList.remove('hidden'); }
+  DayClock.watch(function () { return !st.done; }, 'sub', ['help']);
   render(); tick(); setInterval(tick, 1000);
 })();

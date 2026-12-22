@@ -48,7 +48,7 @@
 
   function hud() {
     if (!run) return;
-    $('dayLabel').textContent = SL.season(run.week).icon + ' ' + SL.DAYS[run.day].name + (run.week > 1 ? ' · Week ' + run.week : '');
+    $('dayLabel').textContent = (run.expert ? '🎓 ' : '') + SL.season(run.week).icon + ' ' + SL.DAYS[run.day].name + (run.week > 1 ? ' · Week ' + run.week : '');
     $('scoreLabel').textContent = run.score + (day ? day.score : 0);
     $('pins').textContent = run.pins;
     document.querySelectorAll('.power').forEach(function (b) {
@@ -349,6 +349,7 @@
       ln(day.pegged.length + ' pairs pegged', res.matchPoints) +
       (res.timeBonus ? ln(Math.round(res.timeLeft) + 's of sunshine left', res.timeBonus) : '') +
       (res.starBonus ? ln('Star bonus', res.starBonus) : '') +
+      (day.expert ? ln('🎓 Expert, double points', res.total / 2) : '') +
       '<div class="ln tot"><span>Day total</span><span>' + res.total + '</span></div>' +
       '<div class="ln"><span>Clothespins earned</span><span><span class="pin"></span>' + res.pins + '</span></div>';
     var fd = $('found');
@@ -364,10 +365,14 @@
     } else fd.classList.add('hidden');
     $('nextBtn').textContent = f.weekDone ? 'See the week' : 'Next day: ' + SL.DAYS[run.day + 1].name;
     $('nextBtn').dataset.week = f.weekDone ? '1' : '';
+    // A turn = two socks. Without the slips you would have needed that many fewer.
+    var turns = Math.ceil(day.flips / 2), smart = { level: (day.expert ? 'x' : '') + 'w' + day.week + '-d' + (day.day + 1), won: day.cleared,
+      perfect: { you: turns, best: turns - day.slips, unit: 'turns', note: 'with the same luck' } };
     day = null;
     save();
     renderShop();
     show('result');
+    if (window.Smart) Smart.result($('resSmart'), smart);
     hud();
   }
   function ln(a, b) { return '<div class="ln"><span>' + a + '</span><span>+' + b + '</span></div>'; }
@@ -430,6 +435,19 @@
 
   $('startBtn').addEventListener('click', function () { SFX.unlock(); SFX.click(); startDay(); });
   $('newBtn').addEventListener('click', function () { SFX.click(); run = null; startDay(); });
+  // Expert week: a new run, so a week that is under way asks for a second tap.
+  var sureUntil = 0;
+  if (window.Smart) Smart.expert($('expertBtn'), { min: 1000, unit: 'points', rule: 'Rain comes sooner, more near-twins, double points', label: '🎓 New expert week', on: function () {
+    SFX.unlock(); SFX.click();
+    if (run && (run.day > 0 || run.week > 1) && Date.now() > sureUntil) {
+      sureUntil = Date.now() + 4000;
+      $('expertBtn').textContent = 'This ends your week. Tap again to start';
+      return;
+    }
+    run = SL.newRun((Math.random() * 1e9) >>> 0);
+    run.expert = true;
+    startDay();
+  } });
   $('goBtn').addEventListener('click', play);
   $('nextBtn').addEventListener('click', next);
   $('weekBtn').addEventListener('click', function () { SFX.click(); SL.nextDay(run); startDay(); });

@@ -115,6 +115,7 @@
     var path = SS.solve(g.jars, 60000);
     if (!path) { toast('Stuck! Try Undo or Restart.'); return; }
     g.hints++;
+    DayClock.add(30);
     var m = path[0];
     sel = m[0]; render();
     var els = document.querySelectorAll('.jar');
@@ -122,8 +123,11 @@
     toast('Pour this one over there');
   }
 
+  DayClock.watch(function () { return g && g.mode === 'daily' && !g.done; }, 'moves', ['help']);
   function win() {
     g.done = true;
+    if (g.mode === 'daily') DayClock.finish();
+    $('winTime').innerHTML = g.mode === 'daily' ? DayClock.resultHtml('A hint costs 30 s') : '';
     winSound(); buzz([20, 40, 20]);
     var shareBtn = $('shareBtn'), nextBtn = $('nextBtn');
     if (g.mode === 'daily') {

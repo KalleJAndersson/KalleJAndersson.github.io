@@ -30,6 +30,7 @@
   var welcome = R.welcomeBack(state, Date.now());
   var screen = 'garden';
   var play = null;     // the bed being played
+  DayClock.watch(function () { return screen === 'play' && play && play.kind === 'daily' && !play.done; }, 'top-sub');
   var garden = new root.QueensGarden.Garden($('garden'));
   var board = new root.QueensBoard.Board($('board'), {
     onTap: onTap, onLong: onLong, onDragStart: onDragStart, onDrag: onDrag
@@ -482,6 +483,7 @@
     } else h = R.hint(p, play.fountains);
     if (h.kind === 'done') return;
     if (play.kind !== 'book') play.hints++;
+    DayClock.add(30);
     play.hintCell = h.cell;
     say2(S.HINTS[h.why] + (play.kind === 'level' ? ' (' + R.starsFor(play.hints) + '★ now)' : ''));
     A.seed();
@@ -532,6 +534,8 @@
       var d = R.solveDaily(state, play.key);
       body = d.again ? '<p style="text-align:center">You already planted today’s bed. Come back tomorrow for a new one.</p>' :
         '<p class="reward">+' + d.seeds + ' 🌱 seeds</p><p style="text-align:center">🔥 ' + d.streak + '-day streak' + (d.streak > 1 ? '!' : '') + '<br><small>A new bed grows overnight. Tomorrow is worth ' + R.dailyReward(d.streak + 1) + ' seeds.</small></p>';
+      DayClock.finish();
+      body += DayClock.resultHtml('A hint costs 30 s');
       buttons.push({ text: 'Back to the garden', primary: true, fn: function () { show('garden'); } });
     } else {
       body = bookNote(R.recordAnswer(state, play.fountains));

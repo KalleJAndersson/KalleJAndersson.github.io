@@ -159,10 +159,11 @@
   // The part of the tape that is on screen.
   function tape(run) { return run.all.slice(-TAPE); }
 
-  function newRun(i, seed) {
+  // expert: five right in a row, no misses
+  function newRun(i, seed, expert) {
     var r = rng(seed), level = LEVELS[i];
     for (;;) {
-      var run = { level: level, rand: r, all: [], right: 0, misses: 0, over: false };
+      var run = { level: level, rand: r, all: [], right: 0, misses: 0, over: false, need: expert ? 5 : RIGHT_TO_WIN, lives: expert ? 1 : MISSES };
       while (run.all.length < level.ex) {
         var e = entry(run, level.make(r));
         if (!run.all.some(function (o) { return same(o.x, e.x); })) run.all.push(e);
@@ -220,7 +221,7 @@
     var ok = same(run.options[i], run.q.y);
     if (ok) run.right++; else run.misses++;
     run.all.push(run.q);
-    run.over = run.right >= RIGHT_TO_WIN || run.misses >= MISSES;
+    run.over = run.right >= run.need || run.misses >= run.lives;
     return ok;
   }
   function stars(run) { return Math.max(0, MISSES - run.misses); }

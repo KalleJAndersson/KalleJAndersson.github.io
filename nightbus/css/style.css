@@ -42,6 +42,7 @@ h2 { margin: 0; font-size: 1.7rem; }
   padding: 18px; border-radius: 22px; background: var(--panel); color: var(--panelInk); flex-direction: column; align-items: center; gap: 10px;
   box-shadow: 0 8px 30px rgba(0,0,0,.45); animation: rise .3s ease-out; }
 .panel.show { display: flex; }
+.panel { max-height: calc(100dvh - 40px); overflow-y: auto; } #resSmart { width: 100%; flex: none; }
 .panel p { margin: 0; font-size: 1.05rem; }
 #cardPic { font-size: 2.6rem; line-height: 1.2; } #resStars { font-size: 1.9rem; } #resStars:empty, .panel p:empty { display: none; }
 @keyframes rise { from { transform: translate(-50%, 40px); opacity: 0; } }

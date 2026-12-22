@@ -37,14 +37,14 @@
   }
 
   $('hero').innerHTML = balance(['melon'], ['apple', 'apple', 'apple'], 0, false);
-  var shell = window.Shell({ levels: LEVELS.length, start: start });
+  var shell = window.Shell({ levels: LEVELS.length, expertRule: 'Weigh only once', start: start });
   var HELP = {
     0: 'Fill the empty side so it weighs the same',
     2: 'Use both weighings above',
     7: 'Iron weights weigh what they say, in kilos',
     15: 'The heavy side hangs low. Fruit weighs whole kilos'
   };
-  var level, pan, misses, busy, index;
+  var level, pan, misses, busy, index, bet = window.Smart && Smart.bet($('bet'));
 
   function start(i) {
     index = i; level = LEVELS[i]; pan = []; misses = 0; busy = false;
@@ -59,7 +59,8 @@
       b.addEventListener('click', function () { add(id); });
       $('stock').appendChild(b);
     });
-    say(HELP[i] || 'Make both sides weigh the same');
+    if (bet) bet.start();
+    say(shell.expert() ? 'Expert: you may weigh only once' : HELP[i] || 'Make both sides weigh the same');
     draw();
   }
   function say(t) { $('ask').textContent = t; }
@@ -73,7 +74,7 @@
       b.disabled = busy || !n || pan.length >= PAN_MAX;
     });
     $('weighBtn').disabled = busy || !pan.length;
-    $('tries').textContent = '⭐'.repeat(R.stars(misses));
+    $('tries').textContent = shell.expert() ? misses ? '' : '❤️' : '⭐'.repeat(R.stars(misses));
   }
   function tip(t, locked) {
     var s = $('scale');
@@ -103,11 +104,13 @@
     tip(t, false);
     if (t) misses++;
     draw();
-    say(t ? (t > 0 ? 'Your side is too heavy' : 'Your side is too light') : 'Perfect balance!');
+    var sure = bet && bet.settle(!t);
+    say((t ? (t > 0 ? 'Your side is too heavy' : 'Your side is too light') : 'Perfect balance!') + (sure && sure.pay ? '  💡 ' + (sure.pay > 0 ? '+' : '−') + Math.abs(sure.pay) : ''));
     if (navigator.vibrate) navigator.vibrate(t ? [20, 60, 20] : 30);
     setTimeout(function () {
       if (here !== level || !$('play').classList.contains('show')) return;
-      if (!t) return shell.win(R.stars(misses), words(level.left) + ' = ' + words(pan));
+      if (!t) return shell.win(R.stars(misses), words(level.left) + ' = ' + words(pan), { you: pan.length, best: R.fewest(level), unit: 'pieces', one: 'piece' });
+      if (shell.expert()) return shell.fail('Experts weigh only once. Work it out from the scales above.');
       if (misses >= R.TRIES) return shell.fail('Three weighings used up. Look at the scales above and try again.');
       busy = false; draw();
     }, 1000);

@@ -6,7 +6,7 @@
   var g, path, backs, size, stones, frog, far, done;
 
   $('hero').textContent = '🐸';
-  var shell = window.Shell({ levels: LEVELS.length, start: start });
+  var shell = window.Shell({ levels: LEVELS.length, expertRule: 'No going back', start: start });
 
   var HELP = {
     0: 'Hop across so the stones add up to the sign',
@@ -21,7 +21,7 @@
     level = i;
     g = R.parse(LEVELS[i]);
     path = []; backs = 0; done = false;
-    idle = HELP[i] || 'Reach exactly ' + g.target;
+    idle = shell.expert() ? 'Reach exactly ' + g.target + '. No going back!' : HELP[i] || 'Reach exactly ' + g.target;
     build();
     draw();
     $('ask').textContent = idle;
@@ -79,7 +79,7 @@
     });
     far.classList.toggle('open', !done && R.canLand(g, path));
     $('undoBtn').disabled = $('resetBtn').disabled = done || !path.length;
-    $('tries').textContent = '⭐'.repeat(R.stars(backs));
+    $('tries').textContent = shell.expert() ? done ? '' : '❤️' : '⭐'.repeat(R.stars(backs));
   }
 
   function say(t) { $('ask').textContent = t; }
@@ -87,13 +87,13 @@
 
   function tap(i) {
     if (done) return;
-    if (path.length > 1 && path[path.length - 2] === i) return back();
+    if (path.length > 1 && path[path.length - 2] === i && !shell.expert()) return back();
     if (R.moves(g, path).indexOf(i) < 0) return;
     path.push(i);
     if (navigator.vibrate) navigator.vibrate(10);
     draw();
     if (R.canLand(g, path)) say('Exactly ' + g.target + '! Tap the far bank');
-    else if (!R.moves(g, path).length && !R.atTop(g, path)) say('Stuck! Go back');
+    else if (!R.moves(g, path).length && (shell.expert() || !R.atTop(g, path))) { say('Stuck!' + (shell.expert() ? '' : ' Go back')); if (shell.expert()) sink(); }
     else say(idle);
   }
   function land() {
@@ -110,11 +110,19 @@
     var sum = used.reduce(function (s, c, k) {
       return c.times ? (k > 1 ? '(' + s + ')' : s || '0') + ' ' + c.label : k ? s + (c.v < 0 ? ' − ' + -c.v : ' + ' + c.v) : c.label;
     }, '');
-    setTimeout(function () { if (done) shell.win(R.stars(backs), sum + ' = ' + g.target); }, 700);
+    setTimeout(function () { if (done) shell.win(R.stars(backs), sum + ' = ' + g.target, { you: path.length + 1, best: R.shortest(g, path.length) + 1, unit: 'hops' }); }, 700);
   }
-  function back() { path.pop(); backs++; draw(); say(idle); }
+  // Expert mode: one way only, so a dead end or a step back loses the river.
+  function sink() {
+    var here = g;
+    done = true; draw();
+    setTimeout(function () { if (g === here && $('play').classList.contains('show')) shell.fail('Experts never go back. Plan the whole way first.'); }, 900);
+  }
+  function back() {
+    if (shell.expert()) return sink();
+    path.pop(); backs++; draw(); say(idle); }
 
   $('undoBtn').addEventListener('click', function () { if (!done && path.length) back(); });
-  $('resetBtn').addEventListener('click', function () { if (!done && path.length) { path = []; backs++; draw(); say(idle); } });
+  $('resetBtn').addEventListener('click', function () { if (!done && path.length) { if (shell.expert()) return sink(); path = []; backs++; draw(); say(idle); } });
   addEventListener('resize', function () { if (g && $('play').classList.contains('show')) { build(); draw(done); } });
 })();

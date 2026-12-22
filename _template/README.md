@@ -44,6 +44,8 @@ shows the VB Arcade logo.
 | Daily run, streak with grace day, Share | `../shared/daily.js` | delete script line |
 | Picture guided start (spotlight + hand) | `../shared/guide.js` + `js/guide.js` | delete both script lines |
 | 🏆 Leaderboard: 🌍 world board + 👥 friends links | `../shared/leaderboard.js` | delete script line |
+| How you rank after a round, "only 4% solved this", best possible result, expert mode for the top 10%, bets, facts | `../shared/smart.js` | delete script line |
+| Time and ranking for a daily puzzle with one answer | `../shared/dayclock.js` (not wired, see its first lines) | leave out |
 | Play counts ("played" / "finished" for the planner's Trends) | `../shared/mailbox.js` | keep |
 | Home screen icon + link preview (VB Arcade look) | `VB icons` tags in `index.html` | keep |
 | Badges | `BADGES` in `js/rules.js` | leave the list empty |

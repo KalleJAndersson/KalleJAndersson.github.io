@@ -42,4 +42,15 @@ test('three misses break the machine', function () {
   assert.ok(run.over);
   assert.strictEqual(R.stars(run), 0);
 });
+
+test('expert: five right in a row, and one miss ends it', function () {
+  R.LEVELS.forEach(function (l, i) {
+    var run = R.newRun(i, 5, true);
+    for (var n = 0; n < 5; n++) { assert.ok(!run.over); R.answer(run, rightOne(run)); if (!run.over) assert.ok(R.ask(run)); }
+    assert.ok(run.over && run.right === 5, 'level ' + (i + 1));
+  });
+  var bad = R.newRun(0, 3, true);
+  R.answer(bad, (rightOne(bad) + 1) % 4);
+  assert.ok(bad.over);
+});
 console.log(passed + ' passed');

@@ -16,6 +16,7 @@
   var screen = 'island';
   var play = null;            // the room being played
   var dailyCache = {};
+  DayClock.watch(function () { return screen === 'room' && play && play.kind === 'daily' && !play.done; }, 'room-chapter');
   var lastSave = 0, lastTick = 0, lastShopKey = '', lineIdx = 0, lastLine = 0;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -378,6 +379,7 @@
       showTip('Ariadne is lost in here too. Tap Restart and she can show you the way from the door.');
       return;
     }
+    DayClock.add(30);
     R.useSpool(state); after(); renderRoomStats();
     A.hint();
     board.showHint(move);
@@ -404,6 +406,7 @@
       lines.push('<p style="text-align:center">🔥 Streak: <b>' + res.streak + ' day' + (res.streak > 1 ? 's' : '') + '</b></p>');
       if (res.keepsake >= 0) { var k = STORY.KEEPSAKES[res.keepsake]; lines.push('<p style="text-align:center">You found a keepsake: ' + k.icon + ' <b>' + k.name + '</b></p>'); }
     }
+    if (play.kind === 'daily') { DayClock.finish(30 * (lv.lamps.length - f.lamps)); lines.push(DayClock.resultHtml('A hint or a dark lamp costs 30 s')); }
     if (!lampsLit) lines.push('<p class="small" style="text-align:center">Light every lamp next time for more stars.</p>');
 
     var buttons = [];
