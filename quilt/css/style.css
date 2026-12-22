@@ -53,7 +53,7 @@ h2 { margin: 0; font-size: 1.7rem; }
 .panel .big.alt { background: #f0dccb; }
 
 #frame { flex: none; display: grid; place-items: center; width: 100%; padding: 4px 0; }
-#quilt { --side: min(calc((100vw - 48px) / var(--c)), 86px, calc(46vh / var(--r))); display: grid; grid-template-columns: repeat(var(--c), var(--side)); grid-auto-rows: var(--side); gap: 2px;
+#quilt { --side: min(calc((100vw - 48px) / var(--c)), 86px, calc(39vh / var(--r))); display: grid; grid-template-columns: repeat(var(--c), var(--side)); grid-auto-rows: var(--side); gap: 2px;
   padding: 10px; border-radius: 12px; background: #c44e62; box-shadow: inset 0 0 0 3px #c44e62, inset 0 0 0 4.5px #ffe9d6aa, 0 12px 24px #0006; }
 #quilt:empty { visibility: hidden; }
 #quilt button, .tray button { display: block; padding: 0; border: 0; background: none; border-radius: 4px; overflow: hidden; cursor: pointer; }
@@ -72,8 +72,8 @@ svg { display: block; width: 100%; height: 100%; }
 .done #quilt { animation: sway .9s ease-in-out; }
 @keyframes sway { 25% { transform: rotate(-2deg) scale(1.03); } 70% { transform: rotate(1.6deg) scale(1.03); } }
 
-.tray { flex: 1; min-height: 0; width: 100%; padding-top: 10px; display: grid; grid-template-columns: repeat(var(--cols, 3), min(24vw, 13.5vh, 98px)); justify-content: center; align-content: center; gap: 14px; }
-.tray[style*="4"] { grid-template-columns: repeat(4, min(20vw, 13.5vh, 92px)); gap: 11px; }
+.tray { flex: 1; min-height: 0; width: 100%; padding-top: 10px; display: grid; grid-template-columns: repeat(var(--cols, 3), min(24vw, 12.5vh, 98px)); justify-content: center; align-content: center; gap: 14px; }
+.tray[style*="4"] { grid-template-columns: repeat(4, min(20vw, 12.5vh, 92px)); gap: 11px; }
 .tray button { aspect-ratio: 1; border-radius: 8px; box-shadow: 0 0 0 3px #fff6e6, 0 6px 10px #0006; transition: opacity .2s, transform .1s; }
 .tray button:active { transform: scale(.94); }
 .tray .no { opacity: .22; }
@@ -83,3 +83,40 @@ svg { display: block; width: 100%; height: 100%; }
 .art { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 9px; border-radius: 12px; background: #c44e62; box-shadow: inset 0 0 0 3px #c44e62, inset 0 0 0 4.5px #ffe9d6aa, 0 10px 20px #0005; }
 .art > div { aspect-ratio: 1; border-radius: 4px; overflow: hidden; }
 #title { gap: 11px; } #title h1 { font-size: 2.1rem; }
+
+/* ---------- Grandma ---------- */
+.granFace { flex: none; width: 84px; height: 84px; }
+.gm .ln { fill: none; stroke: #6b3a2c; stroke-width: 2.6; stroke-linecap: round; }
+.gm .br { fill: none; stroke: #c3bdd0; stroke-width: 3.4; stroke-linecap: round; }
+.gm-eyes { fill: #3b2430; transform-box: fill-box; transform-origin: center; animation: gm-blink 4s infinite; }
+@keyframes gm-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.gm-mouth { transform-box: fill-box; transform-origin: center; }
+.talk .gm-mouth { animation: gm-talk .22s 6 alternate; }
+@keyframes gm-talk { to { transform: scaleY(.45); } }
+.talk .gm { animation: gm-nod .5s; }
+@keyframes gm-nod { 40% { transform: translateY(-4px) rotate(-3deg); } }
+.speech { position: relative; margin: 0; padding: 9px 13px; border-radius: 16px; background: #fff6e6; color: #4d2c45; text-align: left; font-size: 1rem; line-height: 1.25; box-shadow: 0 4px 10px #0004; }
+.speech::before { content: ''; position: absolute; left: -9px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-right-color: #fff6e6; border-left: 0; }
+#gran { flex: none; width: 100%; height: 88px; margin: 4px 0 6px; display: flex; align-items: center; gap: 13px; }
+#gran.away { visibility: hidden; }
+#gran .speech { flex: 1; min-height: 66px; display: flex; flex-direction: column; justify-content: center; }
+#gran.talk .speech { animation: gm-puff .25s; }
+@keyframes gm-puff { from { transform: scale(.94); } }
+#granSays { margin: 0; overflow-wrap: anywhere; } #granSays.long { font-size: .92rem; line-height: 1.2; }
+#ask { min-height: 0; margin: 3px 0 0; font-size: .86rem; color: #a13450; } #ask:empty { display: none; }
+.treat { position: fixed; z-index: 60; font-size: 2.3rem; margin: -1.15rem; pointer-events: none; animation: gm-treat 1.3s ease-out both; }
+@keyframes gm-treat { 0% { transform: scale(.3); } 55%, 80% { transform: translate(var(--x), var(--y)) scale(1.25); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(1.5); opacity: 0; } }
+#result .granFace { width: 104px; height: 104px; margin: -10px 0 -8px; }
+#cardPic { display: flex; align-items: center; gap: 12px; } #cardPic .granFace { width: 120px; height: 120px; margin: -8px 0 0; }
+.hello { width: min(100%, 340px); display: flex; align-items: center; gap: 13px; margin-bottom: -14px; }
+.hello .granFace { width: 112px; height: 112px; } .hello .speech { flex: 1; font-size: 1.05rem; font-weight: 700; }
+/* the patches lie in her sewing basket */
+.tray { margin-top: 10px; padding: 10px; border-radius: 18px 18px 26px 26px; background: repeating-linear-gradient(90deg, #0000 0 14px, #5e35181f 14px 28px), repeating-linear-gradient(#b98149 0 9px, #a87038 9px 18px); box-shadow: inset 0 0 0 4px #8a5a2b, inset 0 10px 18px #0005; }
+.tray:empty { visibility: hidden; }
+.hello .speech { overflow-wrap: anywhere; }
+/* very short phones (iPhone SE): everything a little smaller */
+@media (max-height: 600px) {
+  #gran { height: 74px; margin: 0 0 4px; } #gran .granFace { width: 70px; height: 70px; } #gran .speech { padding: 6px 11px; min-height: 58px; } #granSays { font-size: .92rem; } #granSays.long { font-size: .86rem; }
+  #quilt { --side: min(calc((100vw - 48px) / var(--c)), 86px, calc(37vh / var(--r))); padding: 7px; }
+  .tray { margin-top: 5px; padding: 8px; gap: 9px; grid-template-columns: repeat(var(--cols, 3), min(24vw, 11.5vh)); }
+}

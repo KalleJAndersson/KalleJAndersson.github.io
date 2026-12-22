@@ -54,4 +54,28 @@ test('sewing and spotting', function () {
   });
 });
 
+test('Grandma has a line for every level, no doubles, and all fit her bubble', function () {
+  var G = require('../js/grandma.js'), seen = {};
+  assert.strictEqual(G.SAY.start.length, R.LEVELS.length);
+  Object.keys(G.SAY).forEach(function (k) {
+    G.SAY[k].forEach(function (l) {
+      l = G.fill(l, 'sweetheart');
+      assert.ok(l.length <= (/^(win|lose|late)/.test(k) ? 80 : 64), l.length + ': ' + l);
+      assert.ok(!seen[l], l); seen[l] = true;
+    });
+    if (k === 'start') return;
+    var said = G.SAY[k].map(function () { return G.say(k); });
+    assert.strictEqual(new Set(said).size, said.length, 'nothing twice in a round');
+  });
+});
+
+test('Grandma uses the player\'s name, or a pet name when there is none', function () {
+  var G = require('../js/grandma.js');
+  assert.strictEqual(G.fill('Never mind, {you}!', 'Kalle'), 'Never mind, Kalle!');
+  assert.strictEqual(G.fill('{You} is!', '$& <b>'), '$& <b> is!');
+  assert.ok(G.PETS.indexOf(G.fill('{you}', '')) >= 0);
+  assert.ok(/^[A-Z]/.test(G.fill('{You}', '')));
+  Object.keys(G.SAY).forEach(function (k) { G.SAY[k].forEach(function (l) { assert.ok(!/[{}]/.test(G.fill(l, ''))); }); });
+});
+
 console.log(passed + ' passed');

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var R = window.Rules, $ = function (id) { return document.getElementById(id); };
-  var q = null, now = -1, taps = false, tried = {}, clock = 0;
+  var G = window.Grandma, q = null, now = -1, taps = false, tried = {}, clock = 0, idle = 0;
 
   // ---------- patches ----------
   // Light fabrics behind dark motifs, so they differ in brightness as well as hue.
@@ -42,8 +42,34 @@
   }
   document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute"><pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0h3v3H0zM3 3h3v3H3z" fill="#fff" opacity=".13"/></pattern></svg>');
 
+  // ---------- Grandma ----------
+  // She says something and pulls a face; if nothing happens for a while she fusses.
+  function speak(mood, kind, level) {
+    $('granFace').innerHTML = G.face(mood);
+    var line = G.say(kind, level);
+    $('granSays').textContent = line;
+    $('granSays').classList.toggle('long', line.length > 48);
+    $('gran').classList.remove('talk'); void $('gran').offsetWidth; $('gran').classList.add('talk');
+    clearTimeout(idle);
+    var mine = q;
+    idle = setTimeout(function () {
+      if (taps && q === mine && $('play').classList.contains('show')) speak('calm', 'idle');
+    }, 14000);
+  }
+  // A treat flies from Grandma to the spot where it went wrong.
+  function treat(to) {
+    var a = $('granFace').getBoundingClientRect(), b = to.getBoundingClientRect(), t = document.createElement('div');
+    t.className = 'treat';
+    t.textContent = ['😘', '🍪', '🧁', '🩹'][Math.floor(Math.random() * 4)];
+    t.style.left = a.left + a.width / 2 + 'px'; t.style.top = a.top + a.height / 2 + 'px';
+    t.style.setProperty('--x', b.left + b.width / 2 - a.left - a.width / 2 + 'px');
+    t.style.setProperty('--y', b.top + b.height / 2 - a.top - a.height / 2 + 'px');
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 1300);
+  }
+
   // ---------- a level ----------
-  function blank() { clearInterval(clock); q = null; now = -1; taps = false; tried = {}; $('quilt').innerHTML = ''; $('tray').innerHTML = ''; $('frame').className = ''; }
+  function blank() { clearInterval(clock); clearTimeout(idle); $('gran').className = 'away'; q = null; now = -1; taps = false; tried = {}; $('quilt').innerHTML = ''; $('tray').innerHTML = ''; $('frame').className = ''; }
   function cell(i) { return $('quilt').children[i]; }
 
   function start(n) {
@@ -60,6 +86,8 @@
       el.appendChild(b);
     });
     taps = true;
+    $('gran').className = '';
+    speak('calm', 'start', n);
     if (q.moth >= 0) {
       Shell.ask('🐛 One patch is wrong. Tap it!');
       $('tray').innerHTML = '<div class="moth">🔍</div>';
@@ -72,7 +100,7 @@
     function tick() {
       if (q !== mine || !taps || !$('play').classList.contains('show')) return clearInterval(clock);
       $('lvl').textContent = '🎓 Quilt ' + n + ' · ' + secs + ' s';
-      if (secs-- <= 0) { clearInterval(clock); finish(false); }
+      if (secs-- <= 0) { clearInterval(clock); finish(false, true); }
     }
     tick();
     clock = setInterval(tick, 1000);
@@ -103,13 +131,14 @@
       b.classList.add('no');
       (tried[h] = tried[h] || []).push(i);
       c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
-      if (Shell.miss()) finish(false);
+      oops(c, 'wrong');
       return;
     }
     c.className = 'sewn';
     c.innerHTML = patch(q.cells[h]);
     c.setAttribute('aria-label', label(q.cells[h]));
     if (q.done) return finish(true);
+    speak('happy', 'right');
     choose(q.holes.filter(function (x) { return q.filled.indexOf(x) < 0; })[0]);
   }
   function tapCell(i) {
@@ -119,37 +148,58 @@
     if (c.classList.contains('checked')) return;
     if (R.spot(q, i)) { mend(i); finish(true); return; }
     c.classList.add('checked', 'shake');
-    if (Shell.miss()) finish(false);
+    oops(c, 'wrongMoth');
+  }
+  function oops(c, kind) {
+    treat(c);
+    if (Shell.miss()) return finish(false);
+    speak(Math.random() < 0.5 ? 'kiss' : 'worried', kind);
   }
   function mend(i) {
     var c = cell(i);
     c.classList.add('eaten');
     setTimeout(function () { if (q && cell(i) === c) { c.className = 'sewn'; c.innerHTML = patch(q.real); } }, 700);
   }
-  async function finish(won) {
+  async function finish(won, late) {
     taps = false;
+    speak(won ? 'happy' : 'worried', won ? 'right' : 'wrong');
+    Shell.ask('');
     $('tray').innerHTML = '';
     if (!won) {
       if (q.moth >= 0) mend(q.moth);
       else q.holes.forEach(function (h) { if (q.filled.indexOf(h) < 0) { cell(h).className = 'sewn late'; cell(h).innerHTML = patch(q.cells[h]); } });
     }
     await Shell.wait(won ? (q.moth >= 0 ? 1300 : 450) : 2200);
-    if (won) { $('frame').className = 'done'; await Shell.wait(900); Shell.win('Warm and whole again.', q.moth >= 0 ? 1 : q.holes.length); }
-    else Shell.lose('A few loose threads. Try another quilt?');
+    if (won) {
+      $('frame').className = 'done'; await Shell.wait(900);
+      $('resGran').innerHTML = G.face('happy');
+      Shell.win(G.say(Shell.misses() ? 'winMessy' : 'win'), q.moth >= 0 ? 1 : q.holes.length, Shell.misses() ? G.fill('Bless you, {you}!') : G.fill('Clever {you}!'));
+    } else {
+      $('resGran').innerHTML = G.face('kiss');
+      Shell.lose(G.say(late ? 'late' : 'lose'), G.fill('Oh, {you}…'));
+    }
   }
 
   // ---------- title ----------
   var art = '';
-  for (var r = 0; r < 3; r++) for (var c = 0; c < 5; c++)
+  for (var r = 0; r < 2; r++) for (var c = 0; c < 5; c++)
     art += r === 1 && c === 3 ? '<div class="hole now"></div>' : '<div>' + patch({ bg: (r + c) % 5, ink: (r + c) % 4, shape: [0, 4, 2, 1, 7][(c + 2 * r) % 5], rot: 0, count: 1 }) + '</div>';
   $('titleArt').innerHTML = art;
+  $('titleGran').innerHTML = G.face('happy');
+  function hello() { $('titleSays').textContent = G.fill('Oh good, it’s you, {you}! Will you help me mend my quilts?'); }
 
+  // She explains what is new herself.
   var TWISTS = {
-    5: { pic: '🐛', text: 'A moth! Every patch is there, but one is wrong. Tap it.' },
-    7: { pic: '↪️', text: 'The patches turn. Which way next?' },
-    8: { pic: '🪞', text: 'This quilt is a mirror.' },
-    9: { pic: '➕', text: 'Count the shapes along each row.' }
+    1: { mood: 'worried', text: 'My poor old eyes, {you}. I can’t see which patch goes where. Will you help me?', go: '🧵 Of course, Grandma' },
+    5: { mood: 'worried', pic: '🐛', text: 'A moth! Every patch is there, but one is wrong. Tap it for me, will you?' },
+    7: { mood: 'calm', pic: '↪️', text: 'These patches turn round and round. Which way next? I get dizzy.' },
+    8: { mood: 'happy', pic: '🪞', text: 'This quilt is a mirror, {you}. Left and right are the same.' },
+    9: { mood: 'calm', pic: '➕', text: 'First plus second makes third. Count the shapes along the row for me.' }
   };
-  Shell.init({ levels: R.LEVELS.length, levelName: 'Quilt', expertRule: 'One heart, and the clock is ticking', start: start, blank: blank, twist: function (n) { return TWISTS[n] || null; } });
+  function twist(n) {
+    var t = TWISTS[n];
+    return t ? { html: '<div class="granFace">' + G.face(t.mood) + '</div>' + (t.pic ? '<span>' + t.pic + '</span>' : ''), text: G.fill(t.text), go: t.go || '🧵 Yes, Grandma' } : null;
+  }
+  Shell.init({ levels: R.LEVELS.length, levelName: 'Quilt', expertRule: 'One heart, and the clock is ticking', start: start, blank: blank, home: hello, twist: twist });
   window.__game = { quilt: function () { return q; }, now: function () { return now; }, ready: function () { return taps; } };
 })();
