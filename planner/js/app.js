@@ -397,7 +397,7 @@
       el('h2', { text: '🏆 Hall of Fame' }),
       // The last ranking seen is shown while the fresh one loads.
       state.hallStatus === 'loading' ? hallSpinner() : null,
-      el('p', { class: 'hall-rule', text: 'Every game in the planner counts.' }),
+      el('p', { class: 'hall-rule', text: 'Every game counts.' }),
       el('div', { class: 'hall-tabs', role: 'group', 'aria-label': 'Show' }, [tabBtn('players', 'Players'), tabBtn('games', 'Most played')])
     ]));
     // Most played: as many as fit beside the players (or, on a phone, in the players' space).
@@ -429,7 +429,7 @@
       gamesCol
     ]);
     root.appendChild(body);
-    var foot = [el('span', { class: 'muted small', text: plural(list.length, 'player', 'players') + ' · ' + plural(nGames, 'game', 'games') + ' in the planner' })];
+    var foot = [el('span', { class: 'muted small', text: plural(list.length, 'player', 'players') + ' · ' + plural(nGames, 'game', 'games') + ' in the arcade' })];
     if (list.length > HALL_TOP || played.length > gameRows.length || state.hallAll) {
       foot.push(el('button', { type: 'button', class: 'btn', text: state.hallAll ? 'Show less' : 'Show all',
         onclick: function () { state.hallAll = !state.hallAll; renderHall(); } }));
