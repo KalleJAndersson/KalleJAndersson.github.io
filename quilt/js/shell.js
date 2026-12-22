@@ -2,9 +2,9 @@
  * Title with a level grid, saved stars, three hearts, a card for each new twist and
  * the result panel. The game itself only draws a level and calls win / miss.
  *
- *   Shell.init({ levels: 24, start: function (level) {...}, twist: function (level) { return {pic, text} or null; } })
+ *   Shell.init({ levels: 24, start: function (level) {...}, twist: function (level) { return {pic or html, text, go} or null; } })
  *   Shell.miss()  -> true when the last heart is gone
- *   Shell.win(quip, taps) / Shell.lose(quip)   taps = the fewest taps that solve it
+ *   Shell.win(quip, taps, title) / Shell.lose(quip, title)   title is optional; taps = the fewest taps that solve it
  *   Shell.expert() -> true in expert mode: one heart, own stars (shared/smart.js)
  *   Shell.wait(ms) -> promise that never resolves once the player has left the level
  */
@@ -68,7 +68,8 @@
     var t = opt.twist && opt.twist(n);
     if (!t) return opt.start(n);
     if (opt.blank) opt.blank();
-    $('cardPic').textContent = t.pic;
+    if (t.html) $('cardPic').innerHTML = t.html; else $('cardPic').textContent = t.pic;
+    $('cardBtn').textContent = t.go || '▶ Go';
     $('cardText').textContent = t.text;
     $('card').classList.add('show');
   }
@@ -117,8 +118,9 @@
     ask: ask,
     expert: function () { return expert; },
     miss: miss,
-    win: function (quip, taps) { finish(true, misses ? 'Well done!' : 'Perfect!', quip, taps); },
-    lose: function (quip) { finish(false, 'Oh dear!', quip); },
+    misses: function () { return misses; },
+    win: function (quip, taps, title) { finish(true, title || (misses ? 'Well done!' : 'Perfect!'), quip, taps); },
+    lose: function (quip, title) { finish(false, title || 'Oh dear!', quip); },
     wait: function (ms) {
       var mine = token;
       return new Promise(function (ok) { setTimeout(function () { if (mine === token) ok(); }, ms); });

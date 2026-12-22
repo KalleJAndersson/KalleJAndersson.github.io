@@ -10,14 +10,14 @@
   <link rel="stylesheet" href="css/style.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/quilt.png?v=928c2910">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/quilt.png?v=928c2910">
+  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/quilt.png?v=5839e7ac">
+  <link rel="apple-touch-icon" href="/planner/thumbs/icons/quilt.png?v=5839e7ac">
   <meta name="apple-mobile-web-app-title" content="Grandma’s Quilt">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VB Arcade">
   <meta property="og:title" content="Grandma’s Quilt">
   <meta property="og:url" content="https://kallejandersson.github.io/quilt/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/quilt.jpg?v=928c2910">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/quilt.jpg?v=5839e7ac">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -25,13 +25,12 @@
 </head>
 <body>
   <section id="title" class="screen show">
+    <div class="hello">
+      <div class="granFace" id="titleGran"></div>
+      <p class="speech" id="titleSays" data-qs-keep></p>
+    </div>
     <div class="art" id="titleArt" aria-hidden="true"></div>
     <h1>Grandma’s Quilt</h1>
-    <div class="pics" aria-hidden="true">
-      <div class="pic"><span>👀</span><b>Look</b></div>
-      <div class="pic"><span>🧩</span><b>Think</b></div>
-      <div class="pic"><span>🧵</span><b>Sew it in</b></div>
-    </div>
     <button id="playBtn" class="big">▶ Play</button>
     <button id="expertBtn" type="button"></button>
     <div id="levels" class="levels" aria-label="Levels"></div>
@@ -43,7 +42,10 @@
       <span id="lvl"></span>
       <span id="hearts" aria-label="Hearts left"></span>
     </div>
-    <p id="ask" aria-live="polite"></p>
+    <div id="gran">
+      <div class="granFace" id="granFace"></div>
+      <div class="speech"><p id="granSays" aria-live="polite"></p><b id="ask"></b></div>
+    </div>
     <div id="frame"><div id="quilt"></div></div>
     <div id="tray" class="tray"></div>
     <div id="card" class="panel">
@@ -52,6 +54,7 @@
       <button id="cardBtn" class="big">▶ Go</button>
     </div>
     <div id="result" class="panel">
+      <div class="granFace" id="resGran"></div>
       <h2 id="resTitle"></h2>
       <div id="resStars"></div>
       <p id="resQuip"></p>
@@ -65,6 +68,7 @@
   <script src="js/rules.js"></script>
   <script src="../shared/smart.js"></script>
   <script src="js/shell.js"></script>
+  <script src="js/grandma.js"></script>
   <script src="js/game.js"></script>
   <script src="../js/quickstart.js" defer></script>
   <script src="../shared/mailbox.js" defer></script>
