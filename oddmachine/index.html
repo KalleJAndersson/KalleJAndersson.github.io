@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" data-phone="portrait">
+<head>
+  <meta charset="utf-8">
+  <title>The Odd Machine · guess what comes out</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#33254d">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- VB icons (planner/tools/icons.js) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/planner/icons/vb-192.png">
+  <link rel="apple-touch-icon" href="/planner/icons/vb-180.png">
+  <meta property="og:site_name" content="VB Arcade">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/icons/vb-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /VB icons -->
+</head>
+<body>
+  <section id="title" class="screen show">
+    <h1>The Odd Machine</h1>
+    <div id="hero" class="hero" aria-hidden="true"></div>
+    <div class="pics" aria-hidden="true">
+      <div class="pic"><span>👀</span><b>Watch</b></div>
+      <div class="pic"><span>🤔</span><b>Work it out</b></div>
+      <div class="pic"><span>🎁</span><b>Guess</b></div>
+    </div>
+    <button id="playBtn" class="big">▶ Play</button>
+    <p class="best" id="titleStars"></p>
+    <div id="levels" class="levels" aria-label="Levels"></div>
+  </section>
+
+  <section id="play" class="screen">
+    <div class="hud">
+      <button id="backBtn" aria-label="All levels">☰</button>
+      <span id="lvl"></span>
+      <span id="tries"></span>
+    </div>
+    <div id="tape" class="tape" aria-label="What the machine did before"></div>
+    <div class="machine" id="machine"></div>
+    <p class="ask" id="ask"></p>
+    <div id="options" class="options"></div>
+    <div id="result" class="result">
+      <h2 id="resTitle"></h2>
+      <p id="resText"></p>
+      <button id="nextBtn" class="big">▶ Next</button>
+      <button id="retryBtn" class="link">↻ Play again</button>
+    </div>
+  </section>
+
+  <script src="js/phone.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/game.js"></script>
+  <script src="../js/quickstart.js" defer></script>
+  <script src="../shared/mailbox.js" defer></script>
+</body>
+</html>
