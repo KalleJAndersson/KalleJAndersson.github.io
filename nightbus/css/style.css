@@ -50,6 +50,7 @@ h2 { margin: 0; font-size: 1.7rem; }
 @keyframes pop { from { scale: .3; } 60% { scale: 1.18; } }
 .shake { animation: shake .35s; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+a.big { display: grid; place-items: center; text-decoration: none; }
 .panel .big.alt { background: #e4daf2; }
 
 /* The stage scales with its own width (cqw), so bus and riders keep their proportions. */

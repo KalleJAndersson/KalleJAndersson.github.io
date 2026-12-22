@@ -1,0 +1,132 @@
+/* Night Bus party (party.html), on top of style.css. */
+.screen#home, #lobby, #end { gap: 12px; overflow-y: auto; }
+#home > :first-child, #lobby > :first-child, #end > :first-child { margin-top: auto; }
+#home > :last-child, #lobby > :last-child, #end > :last-child { margin-bottom: auto; }
+#home > *, #lobby > *, #end > * { flex: none; }
+#home .art { width: min(78%, 280px); }
+input { font: inherit; font-weight: 800; text-align: center; color: var(--panelInk); background: var(--panel); border: 0; border-radius: 16px; height: 52px; width: 210px; user-select: text; -webkit-user-select: text; }
+#codeRow { display: flex; gap: 8px; }
+#code { width: 110px; letter-spacing: 3px; text-transform: uppercase; }
+#codeRow .big { min-width: 92px; }
+#homeErr, #lobbyNote, #endNote, #pairHint { margin: 0; font-weight: 700; }
+#homeErr { color: #ffc2b8; } #homeErr:empty, #lobbyNote:empty, #pairHint:empty, #endNote:empty { display: none; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.links > *, .plain { min-height: 44px; padding: 10px 14px; border: 0; border-radius: 999px; background: var(--soft); color: inherit; text-decoration: none; font-size: .92rem; font-weight: 700; }
+.plain { background: none; opacity: .8; }
+
+.ticket { display: flex; align-items: center; gap: 16px; padding: 12px 18px; border-radius: 20px; background: var(--panel); color: var(--panelInk); }
+#qr { width: 118px; height: 118px; } #qr svg { width: 100%; height: 100%; display: block; }
+#roomCode { font-size: 2.3rem; font-weight: 900; letter-spacing: 4px; line-height: 1.1; }
+#shareBtn { min-height: 42px; padding: 6px 16px; border: 0; border-radius: 999px; background: var(--go); color: var(--goInk); font-weight: 800; }
+.modes { display: flex; gap: 10px; width: 100%; max-width: 380px; }
+.modes button { flex: 1; padding: 10px 6px; border: 3px solid transparent; border-radius: 18px; background: var(--soft); }
+.modes span { display: block; font-size: 1.55rem; } .modes b { font-size: .88rem; }
+.modes .on, .nights .on { border-color: var(--go); background: rgba(255,210,94,.22); }
+.nights { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+.nights button { width: 52px; height: 44px; border: 3px solid transparent; border-radius: 14px; background: var(--soft); font-weight: 800; }
+.locked button { cursor: default; }
+#people { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 400px; }
+.person { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 999px; background: var(--soft); font-weight: 800; }
+.person.me { outline: 2px solid var(--go); }
+.person.pair { background: #5a8f6a; }
+.person.tap { background: #6a5bb5; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; max-width: 390px; font-size: .84rem; text-align: left; }
+.legend i { font-style: normal; font-size: 1.15rem; margin-right: 5px; }
+
+/* ---------- playing ---------- */
+#lvl { font-size: .98rem; } #pts { min-width: 60px; text-align: right; }
+#clock { flex: none; width: 100%; height: 8px; margin-top: 6px; border-radius: 9px; background: var(--soft); overflow: hidden; visibility: hidden; }
+#clock i { display: block; height: 100%; width: 100%; background: var(--go); transform-origin: left; }
+#clock.on { visibility: visible; } #clock.hurry i { background: #ff7a66; }
+#ask { font-size: 1.08rem; }
+#tools, #after { display: none; width: 100%; }
+#play[data-phase="ask"] #stage { height: min(48cqw, 27vh); }
+#play[data-phase="ask"].seats #stage { height: min(68cqw, 40vh); }
+#play[data-phase="ask"].seats #bus { width: min(96%, 62vh); bottom: 4%; }
+#play[data-phase="ask"] #bus { width: min(66%, 40vh); bottom: 8%; }
+#play[data-phase="ask"] #sign, #play[data-phase="reveal"] #sign { display: none; }
+#play[data-phase="reveal"] #stage { height: min(66cqw, 36vh); }
+#play[data-phase="reveal"] #tray { display: none; }
+#play[data-phase="ask"] #tools { display: block; flex: none; position: relative; }
+#play[data-phase="reveal"] #after { display: flex; flex: 1; min-height: 0; flex-direction: column; align-items: center; gap: 10px; padding-top: 10px; }
+#play[data-phase="ask"] .tray { grid-auto-rows: minmax(0, 74px); gap: 7px; padding: 8px 0; }
+#play .tray button { position: relative; font-size: 2.1rem; }
+.tray .in { background: #ffd25e; }
+.tray.seatsTray .in { opacity: .38; }
+.tray .sel { outline: 4px solid #7fd1ff; opacity: 1 !important; }
+.tray .held { outline: 3px dashed #ffb4d2; }
+.tray .lock { background: #a5e6a1; }
+.tray .num { position: absolute; left: 6px; top: 5px; min-width: 22px; height: 22px; border-radius: 99px; background: var(--panelInk); color: #fff; font: 800 .82rem/22px system-ui; }
+.tray .num:empty { display: none; }
+.done .tray, .done #lives { opacity: .45; pointer-events: none; }
+#lives { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 9px; }
+#lives button { min-height: 52px; padding: 3px 0; border: 0; border-radius: 14px; background: var(--soft); font-size: 1.35rem; line-height: 1.15; }
+#lives b { display: block; font-size: .68rem; }
+#lives button:disabled { opacity: .3; }
+#lives .sneakBtn { background: #57407f; } #lives .sneakBtn.on { background: #a35bd6; }
+#sneakPick { display: none; position: absolute; right: 0; bottom: 124px; z-index: 5; padding: 10px; border-radius: 18px; background: var(--panel); box-shadow: 0 6px 24px #0008; }
+#sneakPick.show { display: flex; gap: 8px; }
+#sneakPick button { width: 56px; height: 56px; border: 0; border-radius: 14px; background: #e4daf2; font-size: 1.9rem; }
+#sneakPick .on { background: #c89af0; }
+#readyBtn { width: 100%; font-size: 1.1rem; } #readyBtn:disabled { filter: grayscale(.8); opacity: .55; }
+
+/* windows you can tap (teams) */
+#folk, #night { pointer-events: none; }
+.seats #bus .win { overflow: visible; cursor: pointer; }
+.seats #bus .win::after { content: ''; position: absolute; inset: -14% -8%; }
+.dark .win.locked { background: #a5e6a1; }
+.win.flash { animation: glow .9s; }
+@keyframes glow { 30% { box-shadow: 0 0 0 5px #fff, 0 0 22px 8px #ffe39a; } }
+.win.good { box-shadow: 0 0 0 4px #6fdc7f; } .win.bad { box-shadow: 0 0 0 4px #ff6b5c; }
+.win .nr { position: absolute; left: -4px; top: -8px; z-index: 3; min-width: 20px; height: 20px; border-radius: 99px; background: var(--panelInk); color: #fff; font: 800 .75rem/20px system-ui; font-style: normal; }
+.walker.other { left: 9%; bottom: 23%; font-size: 2.4rem; animation: pop .25s; }
+.walker.other.board { transform: scale(.4); opacity: .3; }
+.walker.other.leave.gone { left: -14%; bottom: 23%; }
+/* The stowaway: dark, quick, up the back of the bus while everyone looks at the door. */
+.walker.sneak { left: 13%; bottom: 14%; font-size: 2.3rem; filter: brightness(.42); animation: climb 1.05s ease-in-out both; transition: none; }
+@keyframes climb { 0% { translate: -50px 10px; opacity: 0; } 25% { translate: 0 0; opacity: 1; } 60% { translate: 4px -60px; opacity: 1; } 100% { translate: 26px -74px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .walker.sneak { animation: climb 1.05s ease-in-out both !important; } }
+.foggy #stage, .foggy #tray { filter: blur(9px) brightness(1.15); }
+.bumped #stage { animation: jolt .5s; }
+@keyframes jolt { 20% { translate: 0 -16px; } 45% { translate: 0 8px; } 70% { translate: 0 -6px; } }
+
+#mine { font-weight: 800; }
+#mine .big-pts { font-size: 1.9rem; line-height: 1.15; color: var(--go); }
+#mine small { display: block; font-size: .88rem; opacity: .9; }
+ol { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 400px; }
+#board { flex: 1; min-height: 0; overflow-y: auto; }
+#board li, #podium li { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-bottom: 6px; padding: 6px 14px; border-radius: 14px; background: var(--soft); font-weight: 800; text-align: left; }
+li.me { outline: 2px solid var(--go); outline-offset: -2px; }
+li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } li small { opacity: .85; }
+#podium li:first-child { background: var(--go); color: var(--goInk); font-size: 1.3rem; min-height: 60px; }
+#podium small { white-space: nowrap; }
+#after .big { flex: none; }
+
+#toast { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translate(-50%, -160px); z-index: 90; max-width: 92vw; padding: 11px 20px; border-radius: 99px; background: var(--panel); color: var(--panelInk); font-weight: 800; box-shadow: 0 6px 24px #0007; transition: transform .25s; pointer-events: none; }
+#toast.show { transform: translate(-50%, 0); }
+#lost { display: none; position: fixed; inset: auto 0 0; z-index: 95; padding: 12px; background: #a92e2f; font-weight: 800; text-align: center; }
+#lost.show { display: block; }
+
+@media (max-height: 640px) { #play[data-phase="ask"] .tray button { font-size: 1.8rem; } .legend { display: none; } #ask { margin: 3px 0; } }
+
+/* ---------- the shared screen ---------- */
+html.tv { font-size: clamp(16px, 2.5vh, 30px); }
+.tv #name, .tv #codeRow { display: none; }
+.tv .screen { max-width: none; }
+.tv #lobby { gap: 2vh; }
+.tv #qr { width: 34vh; height: 34vh; }
+.tv #roomCode { font-size: 5rem; }
+.tv #people { max-width: 80vw; } .tv .person { font-size: 1.3rem; }
+.tv #shareBtn { display: none; }
+.tv .modes, .tv .legend { max-width: 34rem; }
+.tv #play { display: none; } .tv #play.show { display: grid; grid-template: auto auto auto 1fr / minmax(0, 1.75fr) minmax(0, 1fr); gap: 0 2vw; }
+.tv .hud, .tv #clock, .tv #ask { grid-column: 1 / -1; }
+.tv #ask { font-size: 1.7rem; }
+.tv #play[data-phase] #stage { grid-column: 1; width: 100%; height: 100%; }
+.tv #play[data-phase] #bus { width: min(84%, 95vh); bottom: 12%; }
+.tv #town { zoom: 1.8; }
+.tv .win b { font-size: 3rem; } .tv .walker { font-size: 5rem; }
+.tv #tray, .tv #tools { display: none !important; }
+.tv #play #after { grid-column: 2; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.tv #mine:empty { display: none; }
+.tv #podium { max-width: 34rem; }
