@@ -397,7 +397,7 @@
       el('h2', { text: '🏆 Hall of Fame' }),
       // The last ranking seen is shown while the fresh one loads.
       state.hallStatus === 'loading' ? hallSpinner() : null,
-      el('p', { class: 'hall-rule', text: 'Every game in the planner counts.' }),
+      el('p', { class: 'hall-rule', text: 'Every game counts.' }),
       el('div', { class: 'hall-tabs', role: 'group', 'aria-label': 'Show' }, [tabBtn('players', 'Players'), tabBtn('games', 'Most played')])
     ]));
     // Most played: as many as fit beside the players (or, on a phone, in the players' space).
