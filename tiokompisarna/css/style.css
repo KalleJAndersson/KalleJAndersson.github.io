@@ -25,7 +25,6 @@ svg { display: block; }
 
 /* Start */
 #title { max-width: 720px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); gap: 12px; position: relative; }
-#title .mute { position: absolute; right: 12px; top: calc(12px + env(safe-area-inset-top)); }
 h1 { margin: 8px 60px 0; font-size: clamp(1.4rem, 7vw, 2.8rem); font-weight: 900; color: #fff; text-shadow: 0 3px 0 #4a3a8a; text-align: center; }
 #titleBow { width: min(100%, 330px); } .rainbow { width: 100%; }
 .diffs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 420px; }
@@ -54,7 +53,6 @@ h1 { margin: 8px 60px 0; font-size: clamp(1.4rem, 7vw, 2.8rem); font-weight: 900
 #ask { font-size: clamp(1rem, 4.3vw, 1.35rem); text-align: center; min-height: 2.6em; display: grid; place-items: center; }
 .askRow { display: flex; align-items: center; justify-content: center; gap: 5px; }
 .askRow em { font-style: normal; font-size: 1.3rem; }
-.ear { font-size: 1.4rem; margin-left: 2px; }
 .tile { display: inline-grid; place-items: center; min-width: 36px; height: 40px; padding: 0 5px; border-radius: 11px; border: 2px solid rgba(59,45,85,.25); font-size: 1.45rem; font-weight: 900; }
 .tight { gap: 2px; } .tight .tile { min-width: 28px; height: 36px; padding: 0 3px; font-size: 1.2rem; } .tight em { font-size: 1.1rem; }
 .tile.gap { border: 3px dashed #a394bd; background: #fff; } .tile.total { background: #fff; border-color: #d9694f; }

@@ -115,9 +115,6 @@
     if (r.given.length > 1) return list(r.given) + ' vill bli ' + r.n + '. Vem fattas?';
     return r.n === 10 ? 'Vem är tiokompis med ' + r.given[0] + '?' : 'Vem är kompis med ' + r.given[0] + '? Ihop blir de ' + r.n + '.';
   }
-  function praise(nums, n) {
-    return n === 10 && nums.length === 2 ? list(nums) + ' är tiokompisar!' : list(nums) + ' blir ' + n + '!';
-  }
   // Första felet visar vad det blev. Från andra felet visas hur man räknar vidare.
   function hint(nums, n, again) {
     var s = sum(nums), base = sum(nums.slice(0, -1)), up = [];
@@ -129,6 +126,6 @@
     return list(nums) + ' blir ' + s + '. ' + (s < n ? 'Det fattas ' + d + '.' : 'Det är ' + d + ' för mycket.');
   }
 
-  var api = { LEVELS: LEVELS, DIFFS: DIFFS, pairs: pairs, newRun: newRun, answer: answer, match: match, next: next, stars: stars, ask: ask, praise: praise, hint: hint, sum: sum };
+  var api = { LEVELS: LEVELS, DIFFS: DIFFS, pairs: pairs, newRun: newRun, answer: answer, match: match, next: next, stars: stars, ask: ask, hint: hint, sum: sum };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Rules = api;
 })(this);
