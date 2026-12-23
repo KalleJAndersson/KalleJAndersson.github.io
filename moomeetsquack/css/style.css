@@ -1,0 +1,11 @@
+:root { --bg: #6cc4e8; --edge: #d8486f; }
+#title { justify-content: space-between; padding-top: 7vh; padding-bottom: 7vh; }
+#title .gap { flex: 1; }
+#title .best { min-height: 1.3em; text-shadow: 0 2px 4px rgba(0,60,20,.5); }
+#score { font-size: 1.4rem; }
+#hearts { letter-spacing: 1px; }
+#cardPic { width: 180px; height: 150px; margin: -6px 0; }
+#book { background: rgba(20,60,40,.6); }
+.page { background: var(--card); color: var(--cardink); border-radius: 26px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 12px; max-height: 100%; width: 100%; }
+.page .scroll { overflow: auto; width: 100%; }
+#bookPic { display: block; margin: 0 auto; }

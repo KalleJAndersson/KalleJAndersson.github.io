@@ -294,6 +294,11 @@
     'backseatgrandma': { unit: ['laps', 'varv'], best: function () { var s = J('backseatgrandma.v1'); return s ? s.best : 0; } },
     'soupdelivery':    { unit: ['points', 'poäng'], best: function () { var s = J('soupdelivery.v1'); return s ? s.points : 0; } },
     'drawtheline':     { unit: ['points', 'poäng'], best: function () { var s = J('drawtheline.v1'); return s ? s.points : 0; } },
+    // Sports and merge games (23 Dec): points added up over the levels (playkit.js saves them), or the best round
+    'puttitthere':     { unit: ['points', 'poäng'], best: function () { var s = J('puttitthere.v1'); return s ? s.points : 0; } },
+    'bellycurling':    { unit: ['points', 'poäng'], best: function () { var s = J('bellycurling.v1'); return s ? s.points : 0; } },
+    'littlebigbang':   { unit: ['points', 'poäng'], best: function () { var s = J('littlebigbang.v1'); return s ? s.best : 0; } },
+    'moomeetsquack':   { unit: ['points', 'poäng'], best: function () { var s = J('moomeetsquack.v1'); return s ? s.best : 0; } },
     'sneezerocket':    { unit: ['points', 'poäng'], best: function () { var s = J('sneezerocket.v1'); return s ? s.best : 0; } }
   };
 
