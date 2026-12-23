@@ -449,7 +449,7 @@
 
   // ---------- look ----------
   var CSS = '' +
-    '.lb-btn{position:fixed;z-index:9000;width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:#ffcf4a;font-size:21px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:0;opacity:.92}' +
+    '.lb-btn{position:fixed;z-index:9000;width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:#ffcf4a;font-size:21px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:0;align-items:center;justify-content:center;opacity:.92}' +
     // Default look: a small tab on the screen edge, so it never sits on a game's own buttons.
     '.lb-btn.lb-edge{width:30px;height:44px;font-size:17px;border-radius:12px 0 0 12px;border-right:none;top:44%;right:0;padding-left:2px;text-align:center}' +
     '.lb-btn.lb-edge.lb-left{right:auto;left:0;border-radius:0 12px 12px 0;border-left:none;border-right:2px solid #fff;padding:0 2px 0 0}' +
