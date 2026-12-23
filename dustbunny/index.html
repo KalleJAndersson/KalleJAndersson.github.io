@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-phone="portrait">
+<head>
+  <meta charset="utf-8">
+  <title>Dust Bunny · eat the vacuum cleaner that hunts you</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#7d4a34">
+  <link rel="stylesheet" href="../shared/actionkit.css">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- VB icons (planner/tools/icons.js) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/planner/icons/vb-192.png">
+  <link rel="apple-touch-icon" href="/planner/icons/vb-180.png">
+  <meta property="og:site_name" content="VB Arcade">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/icons/vb-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /VB icons -->
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <section id="title" class="screen show">
+    <h1>Dust<br>Bunny</h1>
+    <p class="tag">Eat. Grow. Eat the vacuum cleaner.</p>
+    <div class="pics" aria-hidden="true">
+      <div class="pic"><canvas id="pic1" width="168" height="124"></canvas><b>Eat small stuff</b></div>
+      <div class="pic"><canvas id="pic2" width="168" height="124"></canvas><b>Dodge the vacuum</b></div>
+      <div class="pic"><canvas id="pic3" width="168" height="124"></canvas><b>Grow and eat it!</b></div>
+    </div>
+    <button id="playBtn" class="big">▶ Play</button>
+    <p class="best" id="titleBest"></p>
+  </section>
+
+  <section id="play" class="screen">
+    <div class="hud">
+      <span id="size"></span>
+      <span class="gap"></span>
+      <span id="score"></span>
+      <span id="time"></span>
+      <button id="muteBtn"></button>
+    </div>
+    <div class="goal"><div><i id="grow"></i><span id="place"></span></div><canvas id="goal" width="76" height="76"></canvas></div>
+    <div id="toast" class="toast"></div>
+  </section>
+
+  <section id="end" class="screen">
+    <div class="result">
+      <h2 id="endTitle"></h2>
+      <p id="endSize"></p>
+      <p class="score" id="endScore"></p>
+      <p class="best" id="endBest"></p>
+      <div id="endCompare"></div>
+      <button id="againBtn" class="big">▶ Again</button>
+      <button id="homeBtn" class="plain">🏠 Home</button>
+    </div>
+  </section>
+
+  <script src="js/phone.js"></script>
+  <script src="../shared/actionkit.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/game.js"></script>
+  <script src="../shared/leaderboard.js" defer></script>
+  <script src="../js/quickstart.js" defer></script>
+  <script src="../shared/mailbox.js" defer></script>
+</body>
+</html>

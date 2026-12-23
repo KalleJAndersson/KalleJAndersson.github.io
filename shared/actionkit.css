@@ -1,0 +1,58 @@
+/* Screens, buttons and numbers for the games built on shared/actionkit.js.
+   Each game sets the colours on :root. The canvas fills the window; everything else floats on it. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { background: var(--back); color: var(--ink); overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  font: 600 16px/1.35 ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#stage { position: fixed; inset: 0; display: block; touch-action: none; }
+
+.screen { position: fixed; inset: 0; display: none; }
+.screen.show { display: flex; }
+#title, #end { flex-direction: column; align-items: center; justify-content: center; gap: 14px; overflow-y: auto; text-align: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, calc(50% - 226px)) max(16px, env(safe-area-inset-bottom)); }
+/* the lower part of the title stays free: the game itself shows there */
+#title { background: var(--veil); padding-bottom: 27vh; }
+#play { pointer-events: none; }
+#play button { pointer-events: auto; }
+
+h1 { margin: 0; font-size: clamp(2.9rem, 14vw, 4.6rem); line-height: .92; font-weight: 900; letter-spacing: -.02em; color: var(--title);
+  text-shadow: 0 .05em 0 var(--title-edge), 0 .1em .25em rgba(0, 0, 0, .35); }
+.tag { margin: 0; font-size: 1.1rem; font-weight: 800; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+.pics { display: flex; gap: 10px; }
+.pic { width: 104px; padding: 8px 6px 9px; border-radius: 18px; background: var(--card); color: var(--card-ink); box-shadow: 0 4px 0 rgba(0, 0, 0, .18); }
+.pic canvas { display: block; width: 84px; height: 62px; margin: 0 auto 4px; }
+.pic b { display: block; font-size: .82rem; line-height: 1.15; }
+.big { min-width: 220px; min-height: 58px; padding: 10px 30px; border: 0; border-radius: 999px; background: var(--go); color: var(--go-ink);
+  font-weight: 900; font-size: 1.4rem; box-shadow: 0 5px 0 var(--go-edge); }
+.big:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--go-edge); }
+.plain { min-height: 44px; padding: 6px 18px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .28); color: #fff; font-weight: 800; }
+.best { margin: 0; min-height: 1.35em; font-weight: 800; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+
+.hud { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: max(8px, calc(50% - 300px)); right: max(8px, calc(50% - 300px)); display: flex; align-items: center; gap: 8px; }
+.hud > span { padding: 5px 13px; border-radius: 999px; background: rgba(15, 15, 30, .5); color: #fff; font-weight: 900; font-size: 1.12rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hud .gap { flex: 1; padding: 0; background: none; }
+.hud button { width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: rgba(15, 15, 30, .5); color: #fff; font-size: 1.05rem; }
+.hud .hot { background: #d3392c; animation: throb .5s infinite alternate; }
+@keyframes throb { to { transform: scale(1.09); } }
+
+.toast { position: absolute; left: 0; right: 0; top: 21%; text-align: center; font-weight: 900; font-size: clamp(1.5rem, 7vw, 2.4rem); line-height: 1.1; color: #fff; opacity: 0; padding: 0 18px;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, .4), 0 0 14px rgba(0, 0, 0, .45); }
+.toast.show { animation: toast 2s both; }
+@keyframes toast { 0% { opacity: 0; transform: scale(.6); } 10% { opacity: 1; transform: scale(1.08); } 16%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
+
+#end { background: rgba(12, 12, 28, .5); }
+.result { width: 100%; max-width: 360px; padding: 20px 18px 22px; border-radius: 26px; background: var(--card); color: var(--card-ink); box-shadow: 0 8px 0 rgba(0, 0, 0, .22); display: flex; flex-direction: column; align-items: center; gap: 9px; animation: rise .35s both; }
+@keyframes rise { from { transform: translateY(30px); opacity: 0; } }
+.result h2 { margin: 0; font-size: 1.65rem; line-height: 1.1; font-weight: 900; }
+.result .score { margin: 0; font-size: 3rem; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
+.result p { margin: 0; }
+.result .best { text-shadow: none; }
+.result .plain { background: rgba(0, 0, 0, .1); color: inherit; }
+.result .lb-cmp { margin: 2px auto; max-width: 236px; }  /* clear of the 🎮 tab at the edge */
+
+/* the 🏆 tab would sit under the player's thumb */
+body.playing .lb-btn { display: none; }
+@media (max-height: 620px) { .pic canvas { width: 62px; height: 46px; } #title, #end { gap: 9px; } h1 { font-size: 2.7rem; } }
+@media (prefers-reduced-motion: reduce) { .toast.show { animation-name: toastcalm; } @keyframes toastcalm { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } .hud .hot, .result { animation: none; } }
