@@ -10,6 +10,7 @@
  * It also shows Leaderboard.compare and opens expert mode for the top 10%.
  *
  *   Smart.expert(button, { min: 10, rule: 'One heart', on: fn(isOn) })   the title's 🎓 button
+ *       with score: fn, expert mode opens at `min` of that score instead of for the top 10%
  *   Smart.bet(box)              "I'm sure" switch; .settle(right) after each answer
  *
  * Save: localStorage "smart.<game>" { tried, solved, expert, points, sure, fact }.
@@ -143,6 +144,7 @@
     bets = null;
     if (o.level != null) level(line(''), o.level, !!o.won);
     var opened = line('sm-open');
+    if (gate && gate.score && check()) opened.textContent = '🎓 ' + gate.min + ' ' + gate.unit + '! Expert mode is open' + (gate.extra ? ', with ' + gate.extra + ' extra levels!' : '!');
     var cmp = el('div'); sm.appendChild(cmp);
     if (root.Leaderboard && root.Leaderboard.compare) root.Leaderboard.compare(cmp, 'best', function (s) {
       if (check(s)) opened.textContent = '🎓 You are in the top 10%. Expert mode is open!';
@@ -168,7 +170,14 @@
   // ---------- expert mode ----------
   // Opens for good the first time the player is in the top 10% with at least gate.min points.
   // Returns true when it opened just now.
+  // With gate.score the player's own score decides, however good the others are.
   function check(s) {
+    if (gate && gate.score && !st.expert) {
+      var open = gate.score() >= gate.min;
+      if (open) { st.expert = true; store(); }
+      draw(s);
+      return open;
+    }
     if (!gate || st.expert || !s) { draw(s); return false; }
     if (!(s.score >= gate.min && root.Leaderboard.rules.topTenth(s))) { draw(s); return false; }
     st.expert = true; store(); draw(s);
@@ -180,7 +189,7 @@
     if (s) lastPlace = s;
     var b = gate.button;
     b.className = 'sm-expert' + (st.expert ? on ? ' on' : '' : ' locked');
-    b.textContent = !st.expert ? '🔒 Expert mode' : gate.label ? gate.label : on ? '🎓 Expert mode is on' : '🎓 Expert mode';
+    b.textContent = !st.expert ? '🔒 Expert mode' + (gate.score ? ' · ' + gate.score() + ' of ' + gate.min + ' ⭐' : '') : gate.label ? gate.label : on ? '🎓 Expert mode is on' : '🎓 Expert mode';
     if (!gate.label) b.setAttribute('aria-pressed', on);
     // What makes it harder, under the button.
     if (b.parentNode && gate.rule) {
@@ -190,20 +199,22 @@
   }
   function why() {
     var need = gate.min + ' ' + gate.unit;
+    if (gate.score) return (gate.min - gate.score()) + ' more ' + gate.unit + ' to go' + (gate.extra ? ' (+' + gate.extra + ' extra levels)' : '');
     if (!lastPlace) return 'Opens when you are in the top 10%';
     if (!lastPlace.n || lastPlace.score < gate.min) return 'Opens for the top 10% with at least ' + need;
     return 'For the top 10%. You are number ' + lastPlace.place + ' of ' + (lastPlace.n + 1) + ', you need number ' + Math.max(1, Math.floor((lastPlace.n + 1) / 10));
   }
   // o: { min, unit, rule (one line), label (a fixed text: the button acts instead of switching), on: fn(isOn) }
   function expert(button, o) {
-    gate = { button: button, min: o.min, unit: o.unit || 'stars', label: o.label, rule: o.rule, on: o.on, note: el('div', 'sm-rule') };
+    gate = { button: button, min: o.min, unit: o.unit || 'stars', label: o.label, rule: o.rule, score: o.score, extra: o.extra, on: o.on, note: el('div', 'sm-rule') };
     gate.note.setAttribute('data-qs-keep', ''); // js/quickstart.js must not fold it away
     button.addEventListener('click', function () {
-      if (!st.expert) { button.textContent = '🔒 ' + why(); setTimeout(draw, 4000); return; }
+      if (!st.expert) { button.textContent = '🔒 ' + why(); setTimeout(function () { draw(); }, 4000); return; }
       if (!o.label) on = !on;
       draw(); o.on(on);
     });
     draw();
+    if (gate.score) { check(); return; }
     // The other shared scripts load after the games: ask for the place once they are there.
     root.addEventListener('load', function () {
       if (!st.expert && root.Leaderboard && root.Leaderboard.place) root.Leaderboard.place('best').then(check);

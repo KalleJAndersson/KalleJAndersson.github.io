@@ -133,3 +133,5 @@ svg { display: block; width: 100%; height: 100%; }
   #quilt { --side: min(calc((100vw - 48px) / var(--c)), 86px, calc(37vh / var(--r))); padding: 7px; }
   .tray { margin-top: 5px; padding: 8px; gap: 9px; grid-template-columns: repeat(var(--cols, 3), min(24vw, 11.5vh)); }
 }
+/* the extra quilts from Grandma's secret chest (expert mode) */
+.levels .extra { background: #4b2e83; box-shadow: inset 0 0 0 2px #ffd166; color: #ffd166; }

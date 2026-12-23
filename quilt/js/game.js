@@ -93,14 +93,14 @@
       Shell.ask('🐛 One patch is wrong. Tap it!');
       $('tray').innerHTML = '<div class="moth">🔍</div>';
     } else { choose(q.holes[0]); }
-    if (Shell.expert()) countdown(n, q.moth >= 0 ? 25 : 15 + 5 * q.holes.length);
+    if (Shell.expert()) countdown(n, q.moth >= 0 ? Math.max(25, q.cells.length) : 15 + 5 * q.holes.length);
   }
   // Expert mode: the quilt has to be whole before the time is up.
   function countdown(n, secs) {
     var mine = q;
     function tick() {
       if (q !== mine || !taps || !$('play').classList.contains('show')) return clearInterval(clock);
-      $('lvl').textContent = '🎓 Quilt ' + n + ' · ' + secs + ' s';
+      $('lvl').textContent = '🎓 Quilt ' + Shell.name(n) + ' · ' + secs + ' s';
       if (secs-- <= 0) { clearInterval(clock); finish(false, true); }
     }
     tick();
@@ -213,12 +213,17 @@
     5: { pic: '🐛', say: ['A moth! Every patch is there, but one is wrong. Tap it for me, will you?', 'A moth! One patch is wrong, {you}. Tap it. The wrong one. Not all of them.'] },
     7: { pic: '↪️', say: ['These patches turn round and round. Which way next? I get dizzy.', 'These patches turn, {you}. Like my stomach when you sew. Which way next?'] },
     8: { pic: '🪞', say: ['This quilt is a mirror, {you}. Left and right are the same.', 'It’s a mirror, {you}. Left is the same as right. Those are directions.'] },
-    9: { pic: '➕', say: ['First plus second makes third. Count the shapes along the row for me.', 'First plus second makes third. It’s called maths, {you}. Use your fingers.'] }
+    9: { pic: '➕', say: ['First plus second makes third. Count the shapes along the row for me.', 'First plus second makes third. It’s called maths, {you}. Use your fingers.'] },
+    25: { pic: '🖼️', say: ['This one goes in frames, {you}. Start at the edge and walk to the middle.', 'Frames, {you}. Edge, next one in, middle. Even you can’t get lost in there.'] },
+    26: { pic: '🐍', say: ['Follow the snake: along one row, then back along the next. Or up and down!', 'It’s a snake, {you}. Along one row and back along the next. It’s smarter than you.'] },
+    27: { pic: '➖', say: ['First take away second leaves third. Like me with biscuits.', 'First take away second makes third. Like your marks, {you}: always less.'] },
+    29: { pic: '✳️', say: ['I folded this one in four, {you}. Left is right, and top is bottom.', 'Folded in four, {you}. All four corners match. Unlike your socks.'] },
+    37: { pic: '🗝️', say: ['My secret chest, {you}! Only the very best helpers get to see these quilts.', 'My secret chest. Sixty stars, {you}? I counted twice. Don’t touch anything.'] }
   };
   function twist(n) {
     var t = TWISTS[n], mean = G.temper() > 3 ? 1 : 0;
     return t ? { html: '<div class="granFace">' + G.face(G.look('start')) + '</div>' + (t.pic ? '<span>' + t.pic + '</span>' : ''), text: G.fill(t.say[mean]), go: t.go ? t.go[mean] : '🧵 Yes, Grandma' } : null;
   }
-  Shell.init({ levels: R.LEVELS.length, levelName: 'Quilt', expertRule: 'One heart, and the clock is ticking', start: start, blank: blank, home: hello, twist: twist });
+  Shell.init({ levels: R.LEVELS.length, extra: R.EXTRA.length, expertStars: 60, levelName: 'Quilt', expertRule: 'One heart, and the clock is ticking', start: start, blank: blank, home: hello, twist: twist });
   window.__game = { quilt: function () { return q; }, now: function () { return now; }, ready: function () { return taps; } };
 })();

@@ -17,6 +17,8 @@
   // One line per level. rules: attribute -> kind of rule. holes, or moth (one patch is wrong).
   //   stripe = same along a row or a column, diag = three taking turns along the diagonals, check = every other,
   //   mirror = left side reflected, turn = a quarter turn per step, sum = first + second = third
+  //   ring = frames from the edge to the middle, snake = in turn along one row and back along the next,
+  //   minus = first - second = third, fold = mirrored both ways (folded in four)
   var LEVELS = [
     { r: 3, c: 3, holes: 1, opts: 3, rules: { shape: 'stripe' } },
     { r: 3, c: 3, holes: 2, opts: 4, rules: { shape: 'stripe', bg: 'cross' } },
@@ -41,7 +43,28 @@
     { r: 5, c: 5, holes: 4, opts: 6, rules: { shape: 'diag', bg: 'diag', ink: 'diag' } },
     { r: 5, c: 5, holes: 5, opts: 6, rules: { shape: 'mirror', bg: 'diag', ink: 'mirror' } },
     { r: 5, c: 5, moth: true, rules: { rot: 'turn', bg: 'diag', ink: 'check' } },
-    { r: 5, c: 5, holes: 6, opts: 6, rules: { rot: 'turn', shape: 'diag', bg: 'diag', ink: 'check' } }
+    { r: 5, c: 5, holes: 6, opts: 6, rules: { rot: 'turn', shape: 'diag', bg: 'diag', ink: 'check' } },
+    { r: 5, c: 5, holes: 3, opts: 4, rules: { shape: 'ring', bg: 'ring' } },
+    { r: 4, c: 4, holes: 3, opts: 4, rules: { shape: 'snake' } },
+    { r: 4, c: 3, holes: 2, opts: 5, rules: { count: 'minus', bg: 'stripe' } },
+    { r: 5, c: 5, moth: true, rules: { shape: 'ring', bg: 'check' } },
+    { r: 5, c: 5, holes: 4, opts: 6, rules: { shape: 'fold', bg: 'fold' } },
+    { r: 5, c: 5, holes: 4, opts: 6, rules: { shape: 'snake', bg: 'stripe', ink: 'cross' } },
+    { r: 4, c: 3, holes: 3, opts: 6, rules: { count: 'minus', shape: 'stripe', bg: 'cross' } },
+    { r: 5, c: 5, moth: true, rules: { rot: 'turn', bg: 'ring', ink: 'stripe' } },
+    { r: 5, c: 5, holes: 5, opts: 6, rules: { rot: 'turn', shape: 'ring', bg: 'snake' } },
+    { r: 5, c: 5, holes: 5, opts: 6, rules: { shape: 'fold', ink: 'fold', bg: 'diag' } },
+    { r: 5, c: 5, moth: true, rules: { shape: 'snake', bg: 'diag', ink: 'ring' } },
+    { r: 6, c: 6, holes: 6, opts: 6, rules: { rot: 'turn', shape: 'snake', bg: 'ring', ink: 'check' } }
+  ];
+  // Only in expert mode, numbered on from the levels above. Append new ones at the end.
+  var EXTRA = [
+    { r: 5, c: 5, holes: 8, opts: 6, rules: { rot: 'turn', shape: 'diag', bg: 'snake', ink: 'stripe' } },
+    { r: 6, c: 6, moth: true, rules: { rot: 'turn', shape: 'snake', bg: 'diag', ink: 'check' } },
+    { r: 5, c: 3, holes: 4, opts: 6, rules: { count: 'minus', shape: 'diag', bg: 'snake', ink: 'check' } },
+    { r: 6, c: 6, holes: 8, opts: 6, rules: { shape: 'fold', bg: 'fold', ink: 'snake' } },
+    { r: 6, c: 6, moth: true, rules: { rot: 'turn', shape: 'diag', bg: 'snake', ink: 'ring' } },
+    { r: 6, c: 6, holes: 10, opts: 6, rules: { rot: 'turn', shape: 'snake', bg: 'ring', ink: 'diag' } }
   ];
 
   function rng(seed) {
@@ -59,6 +82,11 @@
     return a;
   }
   function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+  function ring(r, c, R, C) { return Math.min(r, c, R - 1 - r, C - 1 - c); }
+  // How far along the snake a patch lies; down = it runs along the columns.
+  function snake(r, c, R, C, down) {
+    return down ? c * R + (c % 2 ? R - 1 - r : r) : r * C + (r % 2 ? C - 1 - c : c);
+  }
   function same(p, q) { return ATTRS.every(function (k) { return p[k] === q[k]; }); }
   function copy(p) { var q = {}; ATTRS.forEach(function (k) { q[k] = p[k]; }); return q; }
 
@@ -82,6 +110,10 @@
         if (kind === 'diag') v = pool[(r + dir * c) % 3];
         if (kind === 'turn') v = (start + turn * (c + tr * r)) % 4;
         if (kind === 'mirror') v = half[r * C + Math.min(c, C - 1 - c)];
+        if (kind === 'fold') v = half[Math.min(r, R - 1 - r) * C + Math.min(c, C - 1 - c)];
+        if (kind === 'ring') v = pool[ring(r, c, R, C)];
+        if (kind === 'snake') v = pool[snake(r, c, R, C, down) % 3];
+        if (kind === 'minus') v = c === 0 ? sums[r][0] + sums[r][1] : c === 1 ? sums[r][0] : sums[r][1];
         if (kind === 'sum') v = c === 0 ? sums[r][0] : c === 1 ? sums[r][1] : sums[r][0] + sums[r][1];
         cell[k] = v;
       });
@@ -94,16 +126,20 @@
   function guesses(cells, R, C, k, hidden, at, noMirror) {
     var out = {}, n = R * C, i, a, b, p;
     function seen(j) { return !hidden[j]; }
-    for (p = 1; p <= 4; p++) for (a = 0; a < p; a++) for (b = 0; b < p; b++) {
+    // Patches in the same group look the same: does that hold, and what does it say about `at`?
+    function groups(of) {
       var val = {}, ok = true;
       for (i = 0; i < n && ok; i++) if (seen(i)) {
-        var g = (a * Math.floor(i / C) + b * (i % C)) % p;
+        var g = of(Math.floor(i / C), i % C);
         if (g in val && val[g] !== cells[i][k]) ok = false;
         val[g] = cells[i][k];
       }
-      var h = (a * Math.floor(at / C) + b * (at % C)) % p;
+      var h = of(Math.floor(at / C), at % C);
       if (ok && h in val) out[val[h]] = true;
     }
+    for (p = 1; p <= 4; p++) for (a = 0; a < p; a++) for (b = 0; b < p; b++) groups(function (r, c) { return (a * r + b * c) % p; });
+    for (p = 2; p <= 4; p++) for (a = 0; a < 2; a++) groups(function (r, c) { return snake(r, c, R, C, a) % p; });
+    groups(function (r, c) { return ring(r, c, R, C); });
     if (!noMirror) [function (r, c) { return r * C + C - 1 - c; }, function (r, c) { return (R - 1 - r) * C + c; }].forEach(function (flip) {
       var fits = true;
       for (i = 0; i < n && fits; i++) {
@@ -114,13 +150,16 @@
       if (fits && m !== at && seen(m)) out[cells[m][k]] = true;
     });
     if (k === 'count' && C === 3) {
-      var adds = true;
-      for (i = 0; i < R; i++) if (seen(i * 3) && seen(i * 3 + 1) && seen(i * 3 + 2) && cells[i * 3][k] + cells[i * 3 + 1][k] !== cells[i * 3 + 2][k]) adds = false;
-      if (adds) {
-        var r0 = Math.floor(at / 3) * 3, c0 = at % 3;
+      // In each row the patch in column `big` is the other two together: 2 = plus, 0 = minus.
+      [2, 0].forEach(function (big) {
+        var adds = true, r0 = Math.floor(at / 3) * 3;
+        for (i = 0; i < R; i++) if (seen(i * 3) && seen(i * 3 + 1) && seen(i * 3 + 2) && cells[i * 3 + 1][k] + cells[i * 3 + 2 - big][k] !== cells[i * 3 + big][k]) adds = false;
+        if (!adds) return;
         var others = [r0, r0 + 1, r0 + 2].filter(function (x) { return x !== at; });
-        if (others.every(seen)) out[c0 === 2 ? cells[r0][k] + cells[r0 + 1][k] : cells[r0 + 2][k] - cells[others[0]][k]] = true;
-      }
+        if (!others.every(seen)) return;
+        var v = others.map(function (x) { return cells[x][k]; });
+        out[at === r0 + big ? v[0] + v[1] : big === 2 ? v[1] - v[0] : v[0] - v[1]] = true;
+      });
     }
     return Object.keys(out).map(Number);
   }
@@ -164,7 +203,7 @@
   }
 
   function build(n, rand) {
-    var spec = LEVELS[n - 1], q = { level: n, spec: spec, r: spec.r, c: spec.c, cells: paint(spec, rand), holes: [], moth: -1, done: false };
+    var spec = LEVELS.concat(EXTRA)[n - 1], q = { level: n, spec: spec, r: spec.r, c: spec.c, cells: paint(spec, rand), holes: [], moth: -1, done: false };
     var size = q.r * q.c;
     // Every rule should really show: no quilt where an attribute turned out all the same.
     var dull = Object.keys(spec.rules).some(function (k) { return q.cells.every(function (c) { return c[k] === q.cells[0][k]; }); });
@@ -207,7 +246,7 @@
     return true;
   }
 
-  var api = { LEVELS: LEVELS, ATTRS: ATTRS, same: same, fair: fair, suspects: suspects, build: build, rng: rng, newQuilt: newQuilt, sew: sew, spot: spot };
+  var api = { LEVELS: LEVELS, EXTRA: EXTRA, ATTRS: ATTRS, same: same, fair: fair, suspects: suspects, build: build, rng: rng, newQuilt: newQuilt, sew: sew, spot: spot };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;
 })(this);
