@@ -290,6 +290,10 @@
     // Stupid prototypes (19 Dec)
     'whoflops':        { unit: ['stars', 'stjärnor'], best: stars('whoflops.v1') },
     'yeetteeth':       { unit: ['stars', 'stjärnor'], best: stars('yeetteeth.v1') },
+    // Racing games (23 Dec): laps survived, or points added up over the levels (racekit.js saves them)
+    'backseatgrandma': { unit: ['laps', 'varv'], best: function () { var s = J('backseatgrandma.v1'); return s ? s.best : 0; } },
+    'soupdelivery':    { unit: ['points', 'poäng'], best: function () { var s = J('soupdelivery.v1'); return s ? s.points : 0; } },
+    'drawtheline':     { unit: ['points', 'poäng'], best: function () { var s = J('drawtheline.v1'); return s ? s.points : 0; } },
     'sneezerocket':    { unit: ['points', 'poäng'], best: function () { var s = J('sneezerocket.v1'); return s ? s.best : 0; } }
   };
 

@@ -68,3 +68,7 @@ h2 { margin: 0; font-size: 1.9rem; }
 @keyframes riseMid { from { transform: translate(-50%, -30%); opacity: 0; } }
 .hud span { white-space: nowrap; }
 @media (max-width: 350px) { .hud { gap: 5px; padding: 0 8px; font-size: .95rem; } .hud span:not(:empty) { padding: 2px 7px; } .levels { gap: 6px; } }
+/* The 🏆 tab sits where the steering thumb goes: it is back as soon as the round is over. */
+.driving .lb-btn { display: none !important; }
+#stage { will-change: transform; }
+@media (max-height: 640px) { .result { bottom: calc(8px + env(safe-area-inset-bottom)); max-height: 97vh; overflow-y: auto; gap: 6px; padding: 10px 12px; } .result .big { min-height: 46px; padding: 8px 20px; } }

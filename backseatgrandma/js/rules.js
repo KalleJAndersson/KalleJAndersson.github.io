@@ -12,7 +12,7 @@
  *         all four things once, so the player can work out who to trust. */
 (function (root) {
   'use strict';
-  var LEN = 200;                                  // length of a lap in road units
+  var LEN = 270;                                  // length of a lap in road units
   var GATES = [0.17, 0.42, 0.67, 0.92];
   var CALL = 0.125, REVEAL = 0.024;               // she shouts / the blocked arch shows, this long before
   var SLOTS = [0.281, 0.086, 0.337, 0.03, 0.225, 0.114, 0.309, 0.058, 0.365, 0.253];
@@ -21,7 +21,7 @@
   var SECOND = 5, OPEN_LAPS = [1, SECOND];
   var HEARTS = 3, HEART_COST = 10;
   var HIT = 0.4;                                  // closer than this sideways is a crash
-  var SIDE = 3.2;                                 // sideways speed
+  var SIDE = 5.5;                                 // sideways speed
   var EDGE = 0.8;
 
   function rng(seed) {
@@ -39,7 +39,7 @@
     return a;
   }
   function mod1(v) { return ((v % 1) + 1) % 1; }
-  function lapTime(lap) { return Math.max(9, 17 - 0.8 * (lap - 1)); }
+  function lapTime(lap) { return Math.max(8, 14.5 - 0.65 * (lap - 1)); }
 
   function newRun(seed) {
     var r = { rand: rng(seed), t: 0, lap: 1, f: 0, x: 0, vx: 0, hearts: HEARTS, cookies: 0, ghosts: [], rec: [],
@@ -87,7 +87,7 @@
     var old = r.f, ox = r.x;
     r.t += dt; r.safe = Math.max(0, r.safe - dt); r.slow = Math.max(0, r.slow - dt);
     want = Math.max(-EDGE, Math.min(EDGE, want));
-    r.x += Math.max(-SIDE * dt, Math.min(SIDE * dt, want - r.x));
+    r.x += Math.max(-SIDE * dt, Math.min(SIDE * dt, (want - r.x) * Math.min(1, dt * 20)));
     r.f += dt / lapTime(r.lap) * (r.slow > 0 ? 0.55 : 1);
 
     r.gates.forEach(function (g) {

@@ -3,9 +3,9 @@
   'use strict';
   var R = window.Rules, K = window.RaceKit, N = R.LEVELS.length;
   var $ = function (id) { return document.getElementById(id); };
-  var save = K.saves('drawtheline.v1');
+  var save = K.saves('drawtheline.v1', function (stars, best, n) { return R.points(n, best); });
   var st = K.stage($('stage')), screen = 'title', phase = '', level = 1, lv = null, raw = [], race = null, clock = 0, wait = 0,
-    last = 0, raf = 0, down = false, finger = null, map = null, bare = null, view = { x: 0, y: 0, k: 1 }, marks = [], hinted = 0;
+    last = 0, raf = 0, down = false, finger = null, map = null, bare = null, view = { x: 0, y: 0, k: 1 }, marks = [], bits = [], frameDt = 0, got = 0, counted = -1, hinted = 0;
   var LOOKS = [
     { grass: '#79bf5d', dark: '#6cb152', road: '#5d6270', kerb: '#f5efe2', trees: ['🌳', '🌲', '🌻'] },
     { grass: '#e3c583', dark: '#d8b872', road: '#6d6470', kerb: '#fff6e0', trees: ['🌵', '🌴', '🌵'] },
@@ -16,7 +16,7 @@
 
   // ---------- the map: drawn once per level and size ----------
   function layer(paint) {
-    var cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1), c = cv.getContext('2d');
+    var cv = document.createElement('canvas'), dpr = st.dpr, c = cv.getContext('2d');
     cv.width = Math.round(st.w * dpr); cv.height = Math.round(st.h * dpr);
     c.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * view.x, dpr * view.y);
     paint(c); return cv;
@@ -61,7 +61,7 @@
 
   // The car from above, nose along dir.
   function car(c, x, y, dir) {
-    c.save(); c.translate(x, y); c.rotate(dir); c.scale(1.25, 1.25);
+    c.save(); c.translate(x, y); c.rotate(dir); c.scale(1.5, 1.5);
     c.fillStyle = 'rgba(0,0,0,.3)'; K.box(c, -11, -6, 24, 15, 4); c.fill();
     c.fillStyle = '#1c1c22'; [[-9, -9], [5, -9], [-9, 5.5], [5, 5.5]].forEach(function (w) { c.fillRect(w[0], w[1], 6, 3.5); });
     c.fillStyle = '#e4402f'; K.box(c, -12, -7, 25, 14, 5); c.fill();
@@ -79,7 +79,8 @@
     c.save(); c.translate(view.x, view.y); c.scale(view.k, view.k);
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineCap = 'round'; c.lineJoin = 'round';
     c.globalAlpha = 1 - fog;
-    var got = R.passed(lv, raw.length > 1 ? R.resample(raw, R.STEP) : raw), t = race ? race.t : clock;
+    if (counted !== raw.length) { counted = raw.length; got = R.passed(lv, raw.length > 1 ? R.resample(raw, R.STEP) : raw); }
+    var t = race ? race.t : clock;
     lv.flags.forEach(function (f, i) {
       c.fillStyle = i < got ? '#ffcf4a' : 'rgba(255,255,255,.28)'; c.strokeStyle = '#fff'; c.lineWidth = 2;
       c.beginPath(); c.arc(f[0], f[1], 9, 0, 7); c.fill(); c.stroke();
@@ -117,6 +118,8 @@
       car(c, race.x, race.y, phase === 'go' ? dir : race.dir + (race.spin > 0 ? race.spin * 11 : Math.min(0.5, race.slip * 1.3)));
       if (race.spin > 0) { c.font = '24px system-ui'; c.fillStyle = '#000'; c.fillText('💫', race.x, race.y - 24); }
     }
+    if (race && phase === 'race' && race.slip > 0.05) K.burst(bits, race.x, race.y, 1, '#f1eee6', 30, 3);
+    K.puffs(c, bits, frameDt);
     c.restore();
     // time left to draw
     if (phase === 'draw') {
@@ -124,7 +127,7 @@
       c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, st.w, 6);
       c.fillStyle = part < 0.3 ? '#ff5a4a' : '#ffcf4a'; c.fillRect(0, 0, st.w * part, 6);
     }
-    $('time').textContent = phase === 'draw' ? '✏️ ' + Math.max(0, Math.ceil(lv.time - clock)) : '⏱️ ' + (race ? race.t : 0).toFixed(1);
+    K.text($('time'), phase === 'draw' ? '✏️ ' + Math.max(0, Math.ceil(lv.time - clock)) : '⏱️ ' + (race ? race.t : 0).toFixed(1));
   }
 
   // ---------- the finger ----------
@@ -163,31 +166,33 @@
   // ---------- a level ----------
   function toast(text) { var t = $('toast'); t.textContent = text; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); }
   function show(name) {
-    screen = name;
+    screen = name; if (name === 'title') document.body.classList.remove('driving');
     ['title', 'play'].forEach(function (n) { $(n).classList.toggle('show', n === name); });
-    if (name === 'title') { K.grid($('levels'), save, N, start); $('titleStars').textContent = save.total() ? '⭐ ' + save.total() + '/' + N * 3 : ''; }
+    if (name === 'title') { K.grid($('levels'), save, N, start); $('titleStars').textContent = save.total() ? '⭐ ' + save.total() + '/' + N * 3 + '   🏅 ' + save.points().toLocaleString('en') : ''; }
   }
   function start(n) {
-    level = n; lv = R.LEVELS[n - 1]; raw = []; race = null; clock = 0; hinted = 0; phase = 'draw'; down = false; finger = null;
+    level = n; lv = R.LEVELS[n - 1]; raw = []; race = null; clock = 0; hinted = 0; counted = -1; bits = []; phase = 'draw'; down = false; finger = null;
     open(); toast(lv.hide ? 'Remember the road!' : 'Draw!');
   }
   function open() {
     $('lvl').textContent = level + '/' + N;
-    $('result').classList.remove('show');
+    $('result').classList.remove('show'); document.body.classList.add('driving');
     show('play'); st.fit();
     last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   }
   // The line is done (or the time is up): off it goes.
   function ready() {
-    race = R.newRace(level, raw); marks = []; phase = 'go'; wait = 0.9; down = false; finger = null;
+    race = R.newRace(level, raw); marks = []; phase = 'go'; wait = 0.45; down = false; finger = null;
     toast('Hold to brake'); K.sfx('go');
   }
   function frame(now) {
     if (screen !== 'play' || phase === 'end') return;
+    st.tick((now - last) / 1000);
     advance(Math.min(0.05, (now - last) / 1000)); last = now;
     if (phase !== 'end') raf = requestAnimationFrame(frame);
   }
   function advance(dt) {
+    frameDt = dt;
     if (phase === 'draw') {
       clock += dt;
       if (clock >= lv.time) { if (raw.length > 8) ready(); else over(); }
@@ -196,9 +201,10 @@
       for (var left = dt; left > 0 && !race.over; left -= 1 / 120) {
         var ox = race.x, oy = race.y;
         R.step(race, Math.min(left, 1 / 120), down);
-        if (race.slip > 0.02) marks.push([ox, oy, race.x, race.y]);
+        if (race.slip > 0.02 || (down && race.v > 60)) marks.push([ox, oy, race.x, race.y]);
       }
       race.events.splice(0).forEach(function (e) {
+        if (e.type === 'spin' || e.type === 'crash') K.burst(bits, race.x, race.y, 18, '#f1eee6', 90, 4);
         if (e.type === 'spin') { toast('Too fast!'); K.sfx('skid'); }
         else if (e.type === 'crash') { toast(e.kind === 'sheep' ? 'Baa!' : 'Bonk!'); K.sfx('crash'); }
         else if (e.type === 'boost') K.sfx('good');
@@ -207,19 +213,20 @@
         if ((e.type === 'spin' || e.type === 'crash') && navigator.vibrate) navigator.vibrate(60);
       });
     }
+    K.engine(phase === 'race' && !race.over && race.spin <= 0 ? 0.1 + 0.9 * race.v / R.VMAX : 0);
     draw();
   }
   function over() {
     phase = 'end';
-    var mine = race, n = race ? R.stars(race) : 0, top = n > 0 && save.win(level, n, Math.round(race.t * 100) / 100);
+    var mine = race, n = race ? R.stars(race) : 0, top = n > 0 && save.win(level, n, Math.round(race.t * 100) / 100, R.points(level, race.t));
     $('resTitle').textContent = n === 3 ? 'What a line!' : n ? 'Finished!' : race ? 'You ran out of line!' : 'Time’s up!';
     $('resStars').innerHTML = [1, 2, 3].map(function (k) { return k <= n ? '⭐' : '<i>⭐</i>'; }).join('');
     $('resQuip').textContent = !n ? (race ? 'Draw past every number, all the way to the flag.' : 'Put your finger on the car and draw.') :
       n === 3 ? '' : race.spins ? 'Brake where the line turns red.' : 'A shorter line with softer bends is faster.';
-    $('resInfo').textContent = n ? '⏱️ ' + race.t.toFixed(1) + ' s   ⭐⭐⭐ ' + lv.gold.toFixed(1) + ' s' + (top ? '   🎉 New best!' : '') : '';
+    $('resInfo').textContent = n ? '⏱️ ' + race.t.toFixed(1) + ' s   ⭐⭐⭐ ' + lv.gold.toFixed(1) + ' s   🏅 ' + R.points(level, race.t) + ' points' + (top ? '   🎉 New best!' : '') : '';
     $('nextBtn').hidden = !n || level === N; $('sameBtn').hidden = !n || n === 3;
     K.sfx(n ? 'lap' : 'bad');
-    setTimeout(function () { if (race !== mine || phase !== 'end' || screen !== 'play') return; $('result').classList.add('show'); if (window.Mailbox) Mailbox.finished(); }, 500);
+    setTimeout(function () { if (race !== mine || phase !== 'end' || screen !== 'play') return; $('result').classList.add('show'); document.body.classList.remove('driving'); if (window.Leaderboard) { Leaderboard.poll(); Leaderboard.compare($('resCompare'), 'best'); } if (window.Mailbox) Mailbox.finished(); }, 500);
   }
 
   st.onfit = function () { build(); if (lv && screen === 'play') draw(); };
@@ -227,7 +234,7 @@
   $('nextBtn').addEventListener('click', function () { start(level + 1); });
   $('retryBtn').addEventListener('click', function () { start(level); });
   $('sameBtn').addEventListener('click', function () { ready(); open(); });
-  $('backBtn').addEventListener('click', function () { phase = ''; show('title'); });
+  $('backBtn').addEventListener('click', function () { phase = ''; K.engine(0); show('title'); });
   document.addEventListener('visibilitychange', function () { last = performance.now(); });
   K.muteButton($('muteBtn'));
   show('title');
