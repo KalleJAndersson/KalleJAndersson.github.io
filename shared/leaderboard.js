@@ -1,9 +1,11 @@
 /* Leaderboard, shared by every phone game on the site.
  *
- * 🌍 Everyone (world board, since 18 Dec 2026): when the player has a name and
- * beats their best, the score goes to the planner's guest mailbox through
+ * 🌍 Everyone (world board, since 18 Dec 2026): when the player beats
+ * their best, the score goes to the planner's guest mailbox through
  * shared/mailbox.js, and the board shows the top 50 of everyone who plays.
  * Without mailbox.js on the page, or offline, only the friends board shows.
+ * A new player gets a name ("The Sleepy Player", Mailbox.nameMe) with their first
+ * score, so they are on the board after one game and can change the name later.
  *
  * 👥 Friends: no server. Each game's own save already holds a best score; this
  * file reads it (the READERS table below), keeps the player's best, and shows a
@@ -29,8 +31,16 @@
   // ---------- rules (no DOM) ----------
   function two(n) { return (n < 10 ? '0' : '') + n; }
   function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  // Names are at most 14 characters, except the ones new players are given: those stay
+  // whole, and get their end back when the mailbox has cut them ("The Sleepy Pla").
+  // Same rule as playerName in the planner's js/store.js.
   function cleanName(s) {
-    return String(s || '').replace(/[^0-9A-Za-zÀ-ÖØ-öø-ÿ ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+    s = String(s || '').replace(/[^0-9A-Za-zÀ-ÖØ-öø-ÿ ]/g, '').replace(/\s+/g, ' ').trim();
+    var given = /^(The [A-Z][a-z]{1,7}) Player$/.exec(s);
+    if (given) return s;
+    s = s.slice(0, 14);
+    var cut = s.length === 14 && /^(The [A-Z][a-z]{1,7}) (?:P|Pl|Pla|Play|Playe)$/.exec(s);
+    return cut ? cut[1] + ' Player' : s.trim();
   }
   function num(v) { v = Math.floor(Number(v)); return v > 0 && v < 1e300 ? v : 0; }
 
@@ -295,14 +305,14 @@
     var rows = (mode === 'today' ? b.today && b.today.list : b.best) || [];
     var you = (b.you || {})[mode] || 0, me = cleanName(name).toLowerCase();
     var known = rows.filter(function (e, i) {
-      var n = String(e.name).toLowerCase();
+      var n = cleanName(e.name).toLowerCase();
       return i !== you - 1 && n !== me && SEEDED.indexOf(n) < 0;
     });
     var all = b.others && b.others[mode]; // newer mailbox: every score, no names
     if (!Array.isArray(all)) return { list: known, cut: rows.length >= SHOWN };
     return { cut: !!b.others.cut, list: all.map(function (s) {
       var hit = known.filter(function (e) { return e.score === s; })[0];
-      return { name: hit ? hit.name : '', score: s };
+      return { name: hit ? cleanName(hit.name) : '', score: s };
     }) };
   }
 
@@ -378,7 +388,8 @@
   }
   function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-  // Reads the game's save and records the player's score. Quiet if no name yet.
+  // Reads the game's save and records the player's score. The first score gives a
+  // new player a name.
   function poll() {
     if (!GAME) return;
     var best = 0, today = 0, day = dayKey();
@@ -389,7 +400,17 @@
     try { if (R.dailyIsBest) best = Math.max(best, num(R.points(day))); } catch (e) { /* no daily */ }
     if (!R.todayOwn) best = Math.max(best, today);
     var name = getName(), st = load(GAME);
-    if (!name) { pending.best = best; pending.today = today; pending.day = day; refreshDot(best > 0); return; }
+    // Races have no score until they are finished: a minute of play counts as a game there.
+    var raced = R.race && (J('lb.finish.' + GAME) || {}).t >= 60;
+    if (!name && (best > 0 || today > 0 || raced) && root.Mailbox) name = root.Mailbox.nameMe();
+    if (!name) {
+      pending.best = best; pending.today = today; pending.day = day; refreshDot(best > 0);
+      seen = { best: best, today: today, day: day };
+      return;
+    }
+    // The name was changed in another game or in the planner: move this game's scores along.
+    if (st.me && st.me !== name) rename(st, st.me, name);
+    st.me = name;
     var beat = record(st, name, best, today, day);
     store(GAME, st);
     refreshDot(false);
@@ -536,7 +557,7 @@
       box.innerHTML = '';
       var list = mode === 'today' ? (b.today && b.today.day === day ? b.today.list : []) : b.best;
       var you = (b.you || {})[mode === 'today' ? 'today' : 'best'] || 0;
-      box.appendChild(listEl(list || [], function (e, i) { return you ? i === you - 1 : !!name && e.name.toLowerCase() === name.toLowerCase(); }));
+      box.appendChild(listEl(list || [], function (e, i) { return you ? i === you - 1 : !!name && cleanName(e.name).toLowerCase() === name.toLowerCase(); }));
       if (!list || !list.length) box.appendChild(el('p', 'lb-empty', mode === 'today'
         ? T('Nobody has a score today yet. Be the first!', 'Ingen har poäng idag än. Bli först!')
         : T('No scores yet. Be the first on the board!', 'Inga poäng än. Bli först på listan!')));
@@ -576,7 +597,7 @@
   // What it takes to climb: the better half first, then the next player ahead.
   function nudge(st, kind) {
     if (st.cut || !st.next) return '';
-    var who = st.next.name || T('the next player', 'nästa spelare');
+    var who = cleanName(st.next.name) || T('the next player', 'nästa spelare');
     var timeGap = function (a, b) { return who + T(' was ', ' var ') + minSec(Math.max(1, a - b)) + T(' faster', ' snabbare'); };
     if (kind === 'today') {
       if (R.todayKind === 'time') return timeGap(raceSeconds(st.score), raceSeconds(st.next.score));
@@ -644,7 +665,7 @@
     list.slice(0, 50).forEach(function (e, i) {
       var li = el('li', isMe(e, i) ? 'me' : '');
       li.appendChild(el('span', 'lb-r', i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1)));
-      li.appendChild(el('span', 'lb-n', e.name));
+      li.appendChild(el('span', 'lb-n', cleanName(e.name)));
       li.appendChild(el('span', 'lb-s', fmt(e.score)));
       ol.appendChild(li);
     });
@@ -722,7 +743,7 @@
       rn.addEventListener('click', function () {
         var n = cleanName(root.prompt(T('Your name', 'Ditt namn'), name) || '');
         if (!n) return;
-        var s2 = load(GAME); rename(s2, name, n); store(GAME, s2); setName(n); open();
+        var s2 = load(GAME); rename(s2, name, n); s2.me = n; store(GAME, s2); setName(n); open();
       });
       c.appendChild(rn);
     }
@@ -738,8 +759,8 @@
     });
     c.appendChild(pl);
     c.appendChild(el('p', 'lb-note', scope === 'world'
-      ? T('With a name, your best score joins the world board. Only your name and score are shown.',
-        'Med ett namn kommer ditt bästa resultat med på världslistan. Bara namn och poäng visas.')
+      ? T('Your best score joins the world board by itself. Only your name and score are shown.',
+        'Ditt bästa resultat kommer med på världslistan av sig själv. Bara namn och poäng visas.')
       : T('Friends scores stay on your phone. Share the link in a group chat: everyone who opens it is added.',
         'Vännernas poäng sparas på din telefon. Dela länken i en gruppchatt: alla som öppnar den läggs till.')));
     doc.body.appendChild(ov);

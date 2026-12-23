@@ -76,7 +76,11 @@
   }
 
   function player() {
-    try { return (root.localStorage.getItem('lb.name') || '').trim(); } catch (e) { return ''; }
+    try {
+      var name = (root.localStorage.getItem('lb.name') || '').trim();
+      // "The Sleepy Player" is a name we made up, so grandma uses her own pet names.
+      return root.Mailbox && root.Mailbox.isGiven(name) ? '' : name;
+    } catch (e) { return ''; }
   }
   // {You} is for the start of a sentence.
   function fill(text, name) {

@@ -389,6 +389,32 @@
     return list.sort(cmp);
   }
 
+  // A player's name as shown and saved: letters, digits and spaces, at most 14 characters.
+  // The names new players are given ("The Sleepy Player") stay whole, and get their end back
+  // when the mailbox has cut them. Same rule as cleanName in the site's shared/leaderboard.js.
+  function playerName(s) {
+    s = String(s || '').replace(/[^0-9A-Za-zÀ-ÖØ-öø-ÿ ]/g, '').replace(/\s+/g, ' ').trim();
+    if (isGivenName(s)) return s;
+    s = s.slice(0, 14);
+    var cut = s.length === 14 && /^(The [A-Z][a-z]{1,7}) (?:P|Pl|Pla|Play|Playe)$/.exec(s);
+    return cut ? cut[1] + ' Player' : s.trim();
+  }
+  function isGivenName(s) { return /^The [A-Z][a-z]{1,7} Player$/.test(s || ''); }
+
+  // Which boards still have an old name. saved: { 'lb.sent.<game folder>': '{ name, best, today, day }' },
+  // written by the site's shared/leaderboard.js. Race games keep theirs under '<folder>.finish';
+  // an entry of theirs without it is from an older kind of score and must not be sent again.
+  var RACES = ['rice-chessboard', 'sheepfarmer', 'sandreckoner', 'windtrade', 'circus', 'snailderby', 'hanoi', 'alchemist', 'alembictwo'];
+  function scoresToRename(saved, name) {
+    return Object.keys(saved).sort().map(function (key) {
+      var m = /^lb\.sent\.([A-Za-z0-9_-]+)(\.finish)?$/.exec(key), sent = null;
+      try { sent = JSON.parse(saved[key]); } catch (e) { /* not ours */ }
+      if (!m || !sent || typeof sent !== 'object' || sent.name === name || !(sent.best > 0 || sent.today > 0)) return null;
+      if (!m[2] && RACES.indexOf(m[1]) >= 0) return null;
+      return { key: key, game: m[1], sent: sent };
+    }).filter(Boolean);
+  }
+
   // ---- Players' world ranking ----------------------------------------------
   // scores: data/scores.json { games: { <id>: { best: [{ c, n, s, at, hidden? }] } }, hiddenPlayers: [cid] }.
   // In each game's best-ever board the last player gets 1 point and the first gets as
@@ -512,7 +538,7 @@
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
     guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
-    playerRanking: playerRanking, mostPlayed: mostPlayed, PLAYS_START: PLAYS_START,
+    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, mostPlayed: mostPlayed, PLAYS_START: PLAYS_START,
     rankScores: rankScores, autoRank: autoRank, RANK_WEIGHTS: RANK_WEIGHTS,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };

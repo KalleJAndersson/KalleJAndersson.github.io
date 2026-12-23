@@ -7,6 +7,9 @@
  *   No names, no cookies; only a random visitor id that never leaves the mailbox.
  * - Level counts: Mailbox.solve tells how rare it is to solve a level (shared/smart.js).
  * - World leaderboards: shared/leaderboard.js uses Mailbox.score/board.
+ * - Player names: a new player is called "The Sleepy Player" (a random word from
+ *   WORDS) once their first game is over, see Mailbox.nameMe(). They can change it
+ *   on the 🏆 board or above the planner's Hall of Fame.
  *
  * A game reports the end of a round with Mailbox.finished(). DailyRun.finish,
  * Leaderboard.submit and a new score in the leaderboard already do it.
@@ -14,6 +17,7 @@
  * Counts are only sent from the real site (not localhost or automated browsers),
  * unless the page sets window.MAILBOX_FORCE = true (tests).
  * Save: localStorage "mb.cid" (visitor id, shared with the planner's guest id),
+ * "lb.name" (the player's name, shared with leaderboard.js and the planner),
  * "mb.seen.<game>" (played here before), sessionStorage "mb.played.<game>". */
 (function (root) {
   'use strict';
@@ -41,6 +45,31 @@
       ls('mb.cid', c);
     }
     return c;
+  }
+
+  // Words for new players' names: friendly, and at most 8 letters. The mailbox cuts names
+  // at 14 characters, and cleanName in leaderboard.js can only mend the cut up to there.
+  var WORDS = ('Sleepy Brave Sneaky Fluffy Mighty Wobbly Jolly Sparkly Curious Dizzy Cosmic Bouncy Clever Cheeky Daring ' +
+    'Dreamy Eager Fancy Fearless Fuzzy Gentle Giggly Glowing Golden Goofy Groovy Happy Heroic Hungry Icy Jazzy Jumpy ' +
+    'Kind Lively Lucky Magic Merry Minty Misty Musical Mystic Nimble Noble Odd Peppy Perky Playful Plucky ' +
+    'Polite Proud Puzzled Quick Quiet Quirky Rapid Rosy Royal Rusty Salty Secret Shiny Shy Silent Silly Singing ' +
+    'Sly Smiling Snappy Snowy Speedy Spicy Splendid Stellar Stormy Sunny Super Swift Tidy Tiny Toasty Tricky Turbo ' +
+    'Twirly Unlikely Upbeat Velvet Whistly Wild Wise Witty Wonky Zany Zen Zesty Zippy Dancing Electric ' +
+    'Friendly Humble Jubilant Laughing Peckish Radiant Bubbly Breezy Chilly Crafty Crispy Dapper Dashing').split(' ');
+
+  // The player's name. Someone without one gets a random name, which is kept.
+  function nameMe() {
+    var n = ls('lb.name');
+    if (!n) {
+      n = 'The ' + WORDS[Math.floor(Math.random() * WORDS.length)] + ' Player';
+      ls('lb.name', n);
+    }
+    return n;
+  }
+  // Was this name given by nameMe (not chosen by the player)?
+  function isGiven(name) {
+    var m = /^The (\S+) Player$/.exec(name || '');
+    return !!m && WORDS.indexOf(m[1]) >= 0;
   }
 
   function live() {
@@ -80,6 +109,7 @@
 
   var lastFinished = 0;
   function finished() {
+    nameMe();
     if (!GAME || !live()) return;
     var now = Date.now();
     if (now - lastFinished < FINISHED_EVERY) return;
@@ -112,5 +142,5 @@
   }
   INPUTS.forEach(function (ev) { doc.addEventListener(ev, firstInput, true); });
 
-  root.Mailbox = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, score: score, board: board, solve: solve };
+  root.Mailbox = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, score: score, board: board, solve: solve, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 })(this);

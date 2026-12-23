@@ -80,6 +80,8 @@
 
   <!-- Planner. "loading" shows only the Hall of Fame and the loading line until the games are in. -->
   <main id="planner" class="loading">
+    <!-- "You are playing as ...", filled by renderPlayingAs() in js/app.js once a game has been played -->
+    <div class="playing-as" id="playing-as" hidden></div>
     <!-- Drawn here so it shows at once; renderHall() in js/app.js draws the same while the ranking loads -->
     <section class="hall" id="hall" aria-label="Players' world ranking">
       <div class="hall-head"><h2>🏆 Hall of Fame</h2></div>

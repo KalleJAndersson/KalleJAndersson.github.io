@@ -692,7 +692,8 @@
     $('joinTitle').textContent = asHost ? T('join.titleHost') : T('join.titleJoin');
     $('codeRow').classList.toggle('hidden', asHost);
     $('inCode').value = room || '';
-    try { $('inName').value = localStorage.getItem('lb.name') || localStorage.getItem('pp.name') || ''; } catch (e) { /* private */ }
+    // A name the site made up ("The Sleepy Player") says nothing to friends in the room: leave it blank.
+    try { $('inName').value = (localStorage.getItem('lb.name') || '').replace(/^The \S+ Player$/, '') || localStorage.getItem('pp.name') || ''; } catch (e) { /* private */ }
     $('joinErr').textContent = '';
   }
   function go() {

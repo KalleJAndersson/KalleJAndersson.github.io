@@ -92,4 +92,28 @@ test('race boards: total on-screen play time to finish, only runs seen from the 
   });
 });
 
+test('names given to new players survive the 14 character limit', function () {
+  var words = {}, store = {};
+  global.localStorage = { getItem: function (k) { return k in store ? store[k] : null; }, setItem: function (k, v) { store[k] = String(v); } };
+  var page = { document: { addEventListener: function () {} }, location: { pathname: '/scoops/', protocol: 'http:', hostname: 'localhost' } };
+  require('vm').runInNewContext(require('fs').readFileSync(__dirname + '/../mailbox.js', 'utf8').replace('})(this);', '})(page);'),
+    { page: page, localStorage: global.localStorage });
+  var M = page.Mailbox;
+  assert.ok(M.WORDS.length > 100);
+  M.WORDS.forEach(function (w) {
+    var name = 'The ' + w + ' Player';
+    assert.ok(!words[w], w + ' is there twice'); words[w] = true;
+    assert.strictEqual(L.cleanName(name), name);
+    assert.strictEqual(L.cleanName(name.slice(0, 14)), name, 'mended after the mailbox cut it');
+  });
+  var mine = M.nameMe();
+  assert.ok(M.isGiven(mine), mine);
+  assert.strictEqual(M.nameMe(), mine, 'the name is kept');
+  store['lb.name'] = 'Kalle';
+  M.finished();
+  assert.strictEqual(store['lb.name'], 'Kalle', 'a chosen name is never replaced');
+  assert.ok(!M.isGiven('Kalle'));
+  delete global.localStorage;
+});
+
 console.log(passed + ' tests passed');

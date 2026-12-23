@@ -243,7 +243,7 @@ test('query filters and sorts', () => {
   assert.deepStrictEqual(S.query(d, { text: 'dermot' }).map(g => g.id).slice(0, 1), ['find-dermot']);
   const titles = S.query(d, {}, 'title').map(g => g.title);
   assert.deepStrictEqual(titles, titles.slice().sort((a, b) => a.localeCompare(b)));
-  assert.ok(titles.indexOf('BIOSTACK') < titles.indexOf('Udda Ut'));
+  assert.ok(titles.indexOf('BIOSTACK') < titles.indexOf('Odd Duck Out'));
 });
 
 test('normalize fills in a missing or broken file', () => {
@@ -290,6 +290,26 @@ test('most played: every game starts at 3, played pings add one, ties share a pl
   assert.deepStrictEqual(r.map(g => [g.place, g.id, g.plays]),
     [[1, 'b', 7], [2, 'c', 4], [3, 'a', 3], [3, 'd', 3], [3, 'e', 3]]);
   assert.strictEqual(S.mostPlayed(null, ['a'])[0].plays, S.PLAYS_START);
+});
+
+test('player names: 14 characters, given names stay whole and are mended when cut', () => {
+  assert.strictEqual(S.playerName('The Sleepy Player'), 'The Sleepy Player');
+  assert.strictEqual(S.playerName('The Sleepy Pla'), 'The Sleepy Player');
+  assert.strictEqual(S.playerName('The Friendly P'), 'The Friendly Player');
+  assert.strictEqual(S.playerName('The Icy Player'), 'The Icy Player');
+  assert.strictEqual(S.playerName('The Cool P'), 'The Cool P', 'short enough, so not cut');
+  assert.strictEqual(S.playerName(' <b>Kalle  Å</b> the great one'), 'bKalle Åb the');
+  assert.ok(S.isGivenName('The Sleepy Player') && !S.isGivenName('Kalle'));
+});
+
+test('a new name goes to every board that still has the old one', () => {
+  const e = (name, best) => JSON.stringify({ name, best, today: 0, day: '2026-12-23' });
+  const r = S.scoresToRename({
+    'lb.sent.scoops': e('The Sleepy Player', 50), 'lb.sent.jamjar': e('Kalle', 9), 'lb.sent.brook': e('Old', 0),
+    'lb.sent.hanoi': e('Old', 4), 'lb.sent.alchemist.finish': e('Old', 9999000), 'lb.sent.bad': '{'
+  }, 'Kalle');
+  assert.deepStrictEqual(r.map(x => [x.game, x.sent.best]), [['alchemist', 9999000], ['scoops', 50]],
+    'not: already renamed, no score, or a race score of the old kind');
 });
 
 console.log(passed + ' tests passed');

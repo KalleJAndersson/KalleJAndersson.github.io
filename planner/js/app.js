@@ -265,6 +265,7 @@
   // Members count it from scores.json with their token; guests ask the mailbox.
   function loadRanking(tries) {
     tries = tries || 0;
+    if (!tries) { renderPlayingAs(); sendPlayerName(); }
     // Show the last ranking seen at once, so the widget is there while the fresh one loads.
     if (!state.ranking && !state.played) {
       try {
@@ -324,6 +325,90 @@
       return true;
     }, retry);
   }
+  // ---- "You are playing as ..." -----------------------------------------------
+  // The games on this site keep the player's name in localStorage "lb.name"; a new player
+  // is given one after their first game (shared/mailbox.js). It is shown on top of the Hall
+  // of Fame, where it can be changed. "lb.sent.<game>" is the last score each game sent.
+  var LS_PLAYER = 'lb.name';
+
+  function lsGet(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+
+  function renderPlayingAs(edit) {
+    var root = $('playing-as');
+    // Redraws from other tabs or a refresh must not throw away what is being typed.
+    if (edit === undefined && root.querySelector('form')) return;
+    var name = S.playerName(lsGet(LS_PLAYER));
+    root.textContent = '';
+    root.hidden = !name;
+    if (!name) return;
+    if (!edit) {
+      root.appendChild(el('p', {}, ['You are playing as ', el('b', { text: name })]));
+      root.appendChild(el('button', { type: 'button', class: 'btn', text: 'Change name', onclick: function () { renderPlayingAs(true); } }));
+      return;
+    }
+    var box = el('input', { id: 'player-name', maxlength: 14, 'aria-label': 'Your player name', placeholder: 'Your name', autocomplete: 'nickname' });
+    box.value = S.isGivenName(name) ? '' : name;
+    root.appendChild(el('form', { onsubmit: function (e) {
+      e.preventDefault();
+      var next = S.playerName(box.value);
+      if (!next) { box.focus(); return; }
+      changePlayerName(name, next);
+    } }, [
+      box,
+      el('button', { type: 'submit', class: 'btn primary', text: 'Save' }),
+      el('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: function () { renderPlayingAs(false); } })
+    ]));
+    box.focus();
+  }
+
+  function changePlayerName(from, to) {
+    try { localStorage.setItem(LS_PLAYER, to); } catch (e) { toast('This browser does not let the page save your name.', true); return; }
+    renderPlayingAs(false);
+    if (from === to) return;
+    // Show it in the ranking at once, unless two players share the old name.
+    var same = (state.ranking || []).filter(function (p) { return S.playerName(p.name) === from; });
+    if (same.length === 1) { same[0].name = to; renderHall(); }
+    toast('You are now ' + to);
+    sendPlayerName();
+  }
+
+  // Tells the world boards about a new name: each game's last score is sent again with it.
+  // What does not get through (offline, or the mailbox says slow down) goes on a later visit.
+  var sendingName = false;
+  function sendPlayerName() {
+    var api = guestApi(), cid = lsGet('mb.cid');
+    if (sendingName || !api || !cid) return Promise.resolve();
+    sendingName = true;
+    var step = function () {
+      var name = S.playerName(lsGet(LS_PLAYER));
+      var next = name && S.scoresToRename(lsAll('lb.sent.'), name)[0];
+      if (!next) return null;
+      return fetch(api + '/score', {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ game: next.game, cid: cid, name: name, best: next.sent.best, today: next.sent.today, day: next.sent.day })
+      }).then(function (res) {
+        // 400 and 404: the mailbox will never take this one, so don't ask again.
+        if (!res.ok && res.status !== 400 && res.status !== 404) return null;
+        next.sent.name = name;
+        localStorage.setItem(next.key, JSON.stringify(next.sent));
+        return step();
+      });
+    };
+    return Promise.resolve().then(step).catch(function () { /* next visit */ }).then(function () { sendingName = false; });
+  }
+
+  // Everything in localStorage whose key starts with prefix: { key: text }.
+  function lsAll(prefix) {
+    var out = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k.indexOf(prefix) === 0) out[k] = localStorage.getItem(k);
+      }
+    } catch (e) { /* private mode */ }
+    return out;
+  }
+
   var RANKING_RETRIES = [700, 1500, 3000, 15000, 45000];
 
   // The games never wait for the Hall of Fame: it shows a spinner until its ranking arrives.
@@ -377,7 +462,7 @@
       var i = list.indexOf(p);
       return el('div', { class: 'step step-' + (i + 1) }, [
         el('div', { class: 'who-medal', text: MEDALS[i] }),
-        el('div', { class: 'hall-name', text: p.name, title: p.name }),
+        el('div', { class: 'hall-name', text: S.playerName(p.name), title: S.playerName(p.name) }),
         el('div', { class: 'hall-points' }, [el('b', { text: String(p.points) }), ' pts']),
         el('div', { class: 'hall-sub', text: plural(p.wins, 'win', 'wins') + ' · ' + plural(p.games, 'game', 'games') }),
         el('div', { class: 'block', text: String(p.place) })
@@ -420,7 +505,7 @@
       rest.length ? el('ol', { class: 'hall-list hall-players', start: '4' }, rest.map(function (p) {
         return el('li', {}, [
           el('span', { class: 'hall-place', text: '#' + p.place }),
-          el('span', { class: 'hall-name', text: p.name, title: p.name }),
+          el('span', { class: 'hall-name', text: S.playerName(p.name), title: S.playerName(p.name) }),
           el('span', { class: 'hall-bar' }, [el('i', { style: 'width:' + Math.max(4, Math.round(100 * p.points / best)) + '%' })]),
           el('span', { class: 'hall-points' }, [el('b', { text: String(p.points) }), ' pts']),
           el('span', { class: 'hall-sub', text: plural(p.wins, 'win', 'wins') + ' · ' + plural(p.games, 'game', 'games') })
@@ -1234,6 +1319,9 @@
   }
 
   bind();
+  renderPlayingAs();
+  // A game played in another tab.
+  window.addEventListener('storage', function (e) { if (e.key === LS_PLAYER) renderPlayingAs(); });
   var token = localStorage.getItem(LS_TOKEN);
   var cfg = loadConfig();
   if (token) {
