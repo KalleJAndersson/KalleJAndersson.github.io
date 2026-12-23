@@ -99,6 +99,29 @@
   function disc(c, x, y, r, color) { c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
   function oval(c, x, y, rx, ry, color, rot) { c.fillStyle = color; c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, 6.2832); c.fill(); }
 
+  // The helper's hand, for showing a new player the move: fingertip at x, y, leaning in from the right edge. press: 0 hovering, 1 touching.
+  function hand(c, x, y, size, press, alpha) {
+    var p = pic('hand', 80, 100, function (d) {
+      d.translate(40, 4); d.lineJoin = 'round';
+      function shape(grow, color) {
+        d.fillStyle = color;
+        [[-9, 0, 18, 62, 9], [6, 32, 16, 34, 8], [19, 36, 14, 30, 7], [-9, 42, 42, 36, 13]].forEach(function (b) { box(d, b[0] - grow, b[1] - grow, b[2] + grow * 2, b[3] + grow * 2, b[4] + grow); d.fill(); });
+        d.save(); d.translate(-7, 62); d.rotate(-0.65); box(d, -8 - grow, -26 - grow, 16 + grow * 2, 34 + grow * 2, 8 + grow); d.fill(); d.restore();
+      }
+      shape(3.5, '#2b2350'); shape(0, '#fff');
+      d.strokeStyle = 'rgba(43,35,80,.35)'; d.lineWidth = 2.5; d.lineCap = 'round';
+      [[7, 46, 60], [20, 48, 60]].forEach(function (l) { d.beginPath(); d.moveTo(l[0], l[1]); d.lineTo(l[0], l[2]); d.stroke(); });
+      box(d, -9, 76, 40, 13, 5); d.fillStyle = '#ffcf4a'; d.fill(); d.strokeStyle = '#2b2350'; d.lineWidth = 3.5; d.stroke();
+    }, 3), k = size / 100 * (1.14 - 0.14 * press), was = c.globalAlpha;
+    if (alpha === undefined) alpha = 1;
+    if (press > 0.5) { c.globalAlpha = was * alpha * 0.9; c.strokeStyle = '#ffcf4a'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, size * 0.24, 0, 6.2832); c.stroke(); }
+    c.globalAlpha = was * alpha;
+    c.save(); c.translate(x, y + (1 - press) * size * 0.1); c.rotate(-0.3 + 1.1 * ease(x / root.innerWidth, 0.6, 0.95)); c.drawImage(p, -40 * k, -4 * k, 80 * k, 100 * k); c.restore();
+    c.globalAlpha = was;
+  }
+  // How far along a helper's loop is between two moments, soft at both ends.
+  function ease(t, from, to) { t = Math.max(0, Math.min(1, (t - from) / (to - from))); return t * t * (3 - 2 * t); }
+
   function burst(list, x, y, n, color, power, size, fall) {
     if (calm) n = Math.ceil(n / 3);
     for (var i = 0; i < n && list.length < 140; i++) {
@@ -206,6 +229,6 @@
   }
   function stars(n) { return [1, 2, 3].map(function (k) { return '<i class="' + (k <= n ? 'on' : '') + '" style="animation-delay:' + (k * 0.14) + 's">★</i>'; }).join(''); }
 
-  root.PlayKit = { stage: stage, loop: loop, pic: pic, dropPics: dropPics, box: box, disc: disc, oval: oval, burst: burst, puffs: puffs, calm: calm,
+  root.PlayKit = { stage: stage, loop: loop, pic: pic, dropPics: dropPics, box: box, disc: disc, oval: oval, hand: hand, ease: ease, burst: burst, puffs: puffs, calm: calm,
     sounds: sounds, sfx: sfx, muteButton: muteButton, buzz: buzz, text: text, toast: toast, show: show, share: share, levels: levels, grid: grid, stars: stars };
 })(window);

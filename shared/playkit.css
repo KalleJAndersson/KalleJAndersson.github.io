@@ -55,7 +55,6 @@ p { margin: 0; }
 .levels button[data-stars] { padding-bottom: 12px; }
 .levels button[data-stars]::after { content: attr(data-stars); position: absolute; bottom: 4px; left: 0; right: 0; font-size: .7rem; line-height: 1; color: #e59a12; }
 
-.playing .lb-btn { display: none !important; }   /* the 🏆 tab is back as soon as the round is over */
-.playing.done .lb-btn { display: flex !important; }
+.playing:not(.done) .lb-btn { display: none !important; }   /* the 🏆 tab is back as soon as the round is over */
 @media (prefers-reduced-motion: reduce) { .card.show, .stars i.on { animation: none; } }
 @media (max-height: 640px) { .card { gap: 7px; padding: 12px 14px; } .big { min-height: 48px; } h1 { font-size: 2.4rem; } }
