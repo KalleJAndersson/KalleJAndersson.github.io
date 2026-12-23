@@ -331,7 +331,7 @@
   }
   // ---- "You are playing as ..." -----------------------------------------------
   // Every visitor has a name from the start (js/player.js, which also shares it with the
-  // games). It is shown on top of the Hall of Fame, where it can be changed.
+  // games). It is shown in the pink banner, where it can be changed.
   // "lb.sent.<game>" is the last score each game sent.
   var LS_PLAYER = 'lb.name';
 
@@ -346,7 +346,7 @@
     root.hidden = !name;
     if (!name) return;
     if (!edit) {
-      root.appendChild(el('p', {}, ['You are playing as ', el('b', { text: name })]));
+      root.appendChild(el('p', {}, [el('span', { text: 'You are playing as' }), ' ', el('b', { text: name })]));
       root.appendChild(el('button', { type: 'button', class: 'btn', text: 'Change name', onclick: function () { renderPlayingAs(true); } }));
       return;
     }
@@ -1053,12 +1053,7 @@
       g.description ? el('p', { text: g.description, style: 'line-height:1.5' }) : null,
       g.categories.length ? el('div', { class: 'chips' },
         g.categories.map(function (c) { return el('span', { class: 'chip', text: c }); })) : null,
-      guestApi() ? guestRateAndComment(g, draftText) : null,
-      el('p', { class: 'muted small section' }, [
-        guestApi() ? 'In the team? ' : 'Want to rate, rank or comment? ',
-        el('a', { href: '#', text: 'Sign in', onclick: function (e) { e.preventDefault(); closeGame(); showSignin(loadConfig()); } }),
-        ' (for Kalle\'s friends with access).'
-      ])
+      guestApi() ? guestRateAndComment(g, draftText) : null
     ]));
     if (hadFocus) { var box = body.querySelector('#comment-text'); if (box) box.focus(); }
   }
@@ -1220,7 +1215,7 @@
   // The ratings and comments stay in the private repository.
   function startGuest() {
     return loadSeed().then(function (seed) {
-      if (!seed) return false;
+      if (!seed) { showNoGames(); return; }
       var d = S.normalize(seed);
       d.games.forEach(function (g) { g.ratings = {}; g.comments = []; g.priority = ''; delete g.guestRatings; delete g.guestComments; });
       state.guest = true;
@@ -1229,9 +1224,7 @@
       state.pending = [];
       state.remote = d;
       document.body.classList.add('guest');
-      $('signin').hidden = true;
       $('topbar-actions').hidden = true;
-      $('guest-actions').hidden = false;
       $('notice').hidden = true;
       state.ranking = null; state.played = null;
       state.hallStatus = 'loading';
@@ -1239,16 +1232,13 @@
       showPlanner();
       loadGuestPosts();
       loadRanking();
-      return true;
     });
   }
 
+  // The team's sign-in dialog. Players never see a button for it: Ctrl+Shift+G opens it,
+  // and on a phone an address ending in #signin.
   function showSignin(cfg, errorText) {
-    $('planner').hidden = true;
-    $('topbar-actions').hidden = true;
-    $('guest-actions').hidden = true;
-    $('guest-link').hidden = !state.seed;
-    $('signin').hidden = false;
+    closeGame();
     $('signin-target').textContent = cfg.owner + '/' + cfg.repo + ' → ' + cfg.path;
     $('cfg-owner').value = cfg.owner;
     $('cfg-repo').value = cfg.repo;
@@ -1256,6 +1246,27 @@
     $('cfg-branch').value = cfg.branch;
     $('signin-error').hidden = !errorText;
     $('signin-error').textContent = errorText || '';
+    if (!$('dlg-signin').open) $('dlg-signin').showModal();
+    $('token').focus();
+  }
+
+  function askSignin() {
+    if (state.file) { toast('You are already signed in as ' + state.user.login); return; }
+    if (!$('dlg-signin').open) showSignin(loadConfig());
+  }
+
+  // #signin is used up when it is read, so a copied or reloaded address doesn't ask again.
+  function signinFromHash() {
+    if (location.hash !== '#signin') return false;
+    history.replaceState(null, '', location.pathname + location.search);
+    return true;
+  }
+
+  function showNoGames() {
+    var box = $('booting');
+    box.textContent = '';
+    box.appendChild(el('p', {}, ['The games could not be loaded. ',
+      el('button', { type: 'button', class: 'btn', text: 'Try again', onclick: function () { location.reload(); } })]));
   }
 
   function start(token, cfg) {
@@ -1268,11 +1279,10 @@
         state.file = file;
         state.guest = false;
         document.body.classList.remove('guest');
-        $('guest-actions').hidden = true;
         state.user = { login: user.login, avatar_url: user.avatar_url };
         localStorage.setItem(LS_TOKEN, token);
         localStorage.setItem(LS_CFG, JSON.stringify(cfg));
-        $('signin').hidden = true;
+        if ($('dlg-signin').open) $('dlg-signin').close();
         $('topbar-actions').hidden = false;
         var who = $('who');
         who.textContent = '';
@@ -1296,7 +1306,7 @@
     state.remote = S.empty();
     state.pending = [];
     closeGame();
-    startGuest().then(function (ok) { if (!ok) showSignin(loadConfig()); });
+    startGuest();
   }
 
   // ---- Wiring --------------------------------------------------------------
@@ -1321,8 +1331,13 @@
     });
 
     $('btn-signout').addEventListener('click', signOut);
-    $('btn-to-signin').addEventListener('click', function () { closeGame(); showSignin(loadConfig()); });
-    $('btn-guest').addEventListener('click', function () { startGuest(); });
+    // Browsers use Ctrl+Shift+G for "find previous", but let a page take it.
+    document.addEventListener('keydown', function (e) {
+      if (!e.ctrlKey || !e.shiftKey || e.altKey || e.metaKey || (e.code !== 'KeyG' && (e.key || '').toLowerCase() !== 'g')) return;
+      e.preventDefault();
+      askSignin();
+    });
+    window.addEventListener('hashchange', function () { if (signinFromHash()) askSignin(); });
     $('btn-refresh').addEventListener('click', function () { refresh(false); });
     $('btn-add').addEventListener('click', openAdd);
     $('btn-categories').addEventListener('click', function () { renderCats(view()); $('dlg-cats').showModal(); });
@@ -1408,11 +1423,13 @@
   var token = localStorage.getItem(LS_TOKEN);
   var cfg = loadConfig();
   if (token) {
-    var seedReady = loadSeed(); // the sign-in page offers the guest view when there is a seed
+    signinFromHash();
+    // A refused token still gives the games, with the dialog on top saying what is wrong.
     start(token, cfg).catch(function (err) {
-      return seedReady.then(function () { showSignin(cfg, err.message); });
+      return startGuest().then(function () { showSignin(cfg, err.message); });
     });
   } else {
-    startGuest().then(function (ok) { if (!ok) showSignin(cfg); });
+    startGuest();
+    if (signinFromHash()) askSignin();
   }
 })();
