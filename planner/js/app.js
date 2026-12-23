@@ -663,9 +663,9 @@
     sel.value = values.indexOf(current) !== -1 ? current : '';
   }
 
-  // Guests don't get the sort orders on things only the team sees. The options are taken out,
+  // Sort orders guests don't get (Kalle, 23 Dec). The options are taken out,
   // not hidden: iPhones list hidden ones too.
-  var MEMBER_SORTS = ['priority', 'comments', 'open'], allSorts = null;
+  var MEMBER_SORTS = ['priority', 'comments', 'open', 'released'], allSorts = null;
   function renderSorts() {
     var sel = $('f-sort');
     allSorts = allSorts || Array.prototype.slice.call(sel.options);
