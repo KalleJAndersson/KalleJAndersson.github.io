@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-phone="portrait">
+<head>
+  <meta charset="utf-8">
+  <title>Beat the Grumps · your band against bad moods</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#3b2f66">
+  <link rel="stylesheet" href="../shared/playkit.css">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- VB icons (planner/tools/icons.js) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/planner/icons/vb-192.png">
+  <link rel="apple-touch-icon" href="/planner/icons/vb-180.png">
+  <meta property="og:site_name" content="VB Arcade">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/icons/vb-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /VB icons -->
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <section id="title" class="screen show">
+    <h1>Beat the<br>Grumps</h1>
+    <p class="tag">Your defence is a band.</p>
+    <div class="pics" aria-hidden="true">
+      <div class="pic"><canvas id="pic1" width="168" height="124"></canvas><b>Music cheers them up</b></div>
+      <div class="pic"><canvas id="pic2" width="168" height="124"></canvas><b>Same beat = chord!</b></div>
+      <div class="pic"><canvas id="pic3" width="168" height="124"></canvas><b>Make them dance</b></div>
+    </div>
+    <button id="playBtn" class="big">▶ Play</button>
+    <p class="best" id="titleBest"></p>
+    <div id="levels" class="levels" aria-label="Levels"></div>
+  </section>
+
+  <section id="play" class="screen">
+    <div class="hud">
+      <span id="coins"></span>
+      <span id="lives"></span>
+      <span class="gap"></span>
+      <span id="wave"></span>
+      <span id="score"></span>
+      <button id="muteBtn"></button>
+    </div>
+    <div id="toast" class="toast"></div>
+    <button id="next" class="next"></button>
+    <div class="dock">
+      <div id="shop" class="shop"></div>
+      <div id="panel" class="panel">
+        <canvas id="panelPic" width="112" height="112"></canvas>
+        <div class="beat"><b>Move its beat</b><button id="backBeat" aria-label="One beat earlier">◀</button><button id="foreBeat" aria-label="One beat later">▶</button></div>
+        <div class="deal"><button id="upBtn"></button><button id="sellBtn" aria-label="Send home for coins"></button></div>
+        <button id="okBtn" aria-label="Done">✓</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="end" class="screen">
+    <div class="result">
+      <h2 id="endTitle"></h2>
+      <p class="stars" id="endStars"></p>
+      <p id="endSize"></p>
+      <p class="score" id="endScore"></p>
+      <p class="best" id="endBest"></p>
+      <div id="endCompare"></div>
+      <button id="againBtn" class="big">▶ Next</button>
+      <button id="homeBtn" class="plain">🏠 Home</button>
+    </div>
+  </section>
+
+  <script src="js/phone.js"></script>
+  <script src="../shared/playkit.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/game.js"></script>
+  <script src="../shared/leaderboard.js" defer></script>
+  <script src="../js/quickstart.js" defer></script>
+  <script src="../shared/mailbox.js" defer></script>
+</body>
+</html>

@@ -294,6 +294,11 @@
     'backseatgrandma': { unit: ['laps', 'varv'], best: function () { var s = J('backseatgrandma.v1'); return s ? s.best : 0; } },
     'soupdelivery':    { unit: ['points', 'poäng'], best: function () { var s = J('soupdelivery.v1'); return s ? s.points : 0; } },
     'drawtheline':     { unit: ['points', 'poäng'], best: function () { var s = J('drawtheline.v1'); return s ? s.points : 0; } },
+    // Eat and grow, and tower defence (23 Dec)
+    'dustbunny':       { unit: ['points', 'poäng'], best: function () { var s = J('dustbunny.v1'); return s ? s.best : 0; } },
+    'fishinafish':     { unit: ['points', 'poäng'], best: function () { var s = J('fishinafish.v1'); return s ? s.best : 0; } },
+    'chillhill':       { unit: ['points', 'poäng'], best: function () { var s = J('chillhill.v1'); return s ? s.best : 0; } },
+    'beatthegrumps':   { unit: ['points', 'poäng'], best: function () { var s = J('beatthegrumps.v1'); return s ? s.points : 0; } },
     'sneezerocket':    { unit: ['points', 'poäng'], best: function () { var s = J('sneezerocket.v1'); return s ? s.best : 0; } }
   };
 

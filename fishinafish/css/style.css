@@ -1,0 +1,9 @@
+:root { --back: #15579a; --ink: #fff; --title: #fff; --title-edge: #d4397a; --veil: linear-gradient(rgba(8, 50, 80, .55) 50%, rgba(8, 50, 80, 0) 78%);
+  --card: #f4fbff; --card-ink: #1d3557; --go: #ff7fae; --go-ink: #fff; --go-edge: #c33a72; }
+.toast { white-space: pre-line; }
+/* the whole screen is one big button while you are in a belly */
+.tap { position: absolute; inset: 0; display: none; pointer-events: auto; touch-action: none; }
+.tap.show { display: block; }
+.hud { z-index: 1; }
+#hearts { letter-spacing: -.08em; padding-right: 15px; }
+@media (max-width: 420px) { .hud > span { font-size: .98rem; padding: 5px 10px; } .hud { gap: 5px; } }
