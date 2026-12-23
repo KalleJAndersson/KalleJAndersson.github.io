@@ -297,6 +297,7 @@ test('most played: hidden games are left out and the places close up', () => {
   const all = S.mostPlayed(plays, ['a', 'catch-jack', 'b', 'c']);
   assert.strictEqual(all[0].id, 'catch-jack', 'still counted for the ranking');
   assert.deepStrictEqual(S.mostPlayedShown(all).map(g => [g.place, g.id]), [[1, 'b'], [2, 'a'], [2, 'c']]);
+  assert.deepStrictEqual(S.mostPlayedShown(S.mostPlayed(null, ['bokstavsmasken', 'tiokompisarna', 'a'])).map(g => g.id), ['a'], 'the small kids\' games are off the list');
   assert.deepStrictEqual(S.mostPlayedShown(null), []);
 });
 
@@ -363,6 +364,13 @@ test('suggestions: one new game a day, the oldest leaves, Swedish midnight', () 
   assert.strictEqual(S.swedishDay(new Date('2026-12-23T23:00:00Z')), '2026-12-24');
   assert.strictEqual(S.swedishDay(new Date('2027-07-01T22:00:00Z')), '2027-07-02', 'summer time');
   assert.deepStrictEqual(S.suggestions(S.normalize({}), '2026-12-23'), []);
+});
+
+test('games can be sorted on most played, those off that list last', () => {
+  const d = S.normalize({ games: ['a', 'catch-jack', 'b', 'c'].map(id => ({ id, title: id })) });
+  const played = S.mostPlayed({ games: { 'catch-jack': { total: [9] }, b: { total: [5] }, c: { total: [7] } } }, d.games.map(g => g.id));
+  assert.deepStrictEqual(S.query(d, {}, 'played', played).map(g => g.id), ['c', 'b', 'a', 'catch-jack']);
+  assert.deepStrictEqual(S.query(d, {}, 'played', null).map(g => g.id), d.ranking, 'plays not known yet');
 });
 
 console.log(passed + ' tests passed');
