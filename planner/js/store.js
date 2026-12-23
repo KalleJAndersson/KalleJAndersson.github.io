@@ -457,6 +457,7 @@
   // In each game's best-ever board the last player gets 1 point and the first gets as
   // many points as there are players on that board. Equal scores share the better place.
   // Players are told apart by visitor id; the newest name they used is shown.
+  // won: the games the player is first in, as many as wins.
   // gameIds: only these games count (the games in the planner). Visitor ids are not returned.
   function playerRanking(scores, gameIds) {
     var games = (scores && scores.games) || {};
@@ -478,17 +479,17 @@
       var n = list.length, place = 0;
       list.forEach(function (e, i) {
         if (i === 0 || e.s !== list[i - 1].s) place = i;
-        var p = by[e.c] = by[e.c] || { name: '', at: '', points: 0, games: 0, wins: 0, podiums: 0 };
+        var p = by[e.c] = by[e.c] || { name: '', at: '', points: 0, games: 0, wins: 0, podiums: 0, won: [] };
         if (!p.name || String(e.at || '') >= p.at) { p.name = String(e.n || ''); p.at = String(e.at || ''); }
         p.points += n - place;
         p.games++;
-        if (place === 0) p.wins++;
+        if (place === 0) { p.wins++; p.won.push(id); }
         if (place < 3) p.podiums++;
       });
     });
     var out = Object.keys(by).map(function (c) {
       var p = by[c];
-      return { name: p.name, points: p.points, games: p.games, wins: p.wins, podiums: p.podiums };
+      return { name: p.name, points: p.points, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won };
     }).sort(function (a, b) {
       return b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || a.name.localeCompare(b.name);
     });
