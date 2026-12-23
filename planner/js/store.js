@@ -382,7 +382,8 @@
   }
 
   // filter.shelf: only the games of that shelf (see shelfGames).
-  function query(data, filter, sort) {
+  // played: mostPlayed's list, for the 'played' sort. Games not shown on that list go last.
+  function query(data, filter, sort, played) {
     var d = normalize(data);
     filter = filter || {};
     var text = (filter.text || '').toLowerCase();
@@ -404,8 +405,11 @@
     var byTitle = function (a, b) { return a.title.localeCompare(b.title); };
     var byRank = function (a, b) { return d.ranking.indexOf(a.id) - d.ranking.indexOf(b.id); };
     var prio = function (g) { var i = d.priorities.indexOf(g.priority); return i === -1 ? 1e9 : i; };
+    var place = {};
+    mostPlayedShown(played).forEach(function (g, i) { place[g.id] = i + 1; });
     var cmp = {
       rank: byRank,
+      played: function (a, b) { return (place[a.id] || 1e9) - (place[b.id] || 1e9) || byRank(a, b); },
       priority: function (a, b) { return prio(a) - prio(b) || byRank(a, b); },
       title: byTitle,
       comments: function (a, b) { return b.comments.length - a.comments.length || byTitle(a, b); },

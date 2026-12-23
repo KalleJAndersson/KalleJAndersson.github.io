@@ -29,7 +29,7 @@
     ranking: null,       // players' world ranking [{ place, name, points, games, wins, podiums }]
     today: null,         // player of the day { day, name, points, games }; null: an older mailbox doesn't say
     hallStatus: 'loading', // 'loading' until the first fresh ranking, then 'ready', 'failed' or 'off' (no ranking to ask for)
-    hallAll: false,      // whole ranking shown, not just the top
+    byPlays: false,      // guests: games sorted on most played (members have it in the Sort list)
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
     hallTab: 'players',  // phone: which half of the Hall of Fame shows
     shelf: '',           // the choice button that is on ("2 minutes", "Party", ...), an id from shelves
@@ -473,7 +473,7 @@
       ]);
     });
     var HALL_TOP = hallTop();
-    var rest = list.slice(3, state.hallAll ? list.length : HALL_TOP);
+    var rest = list.slice(3, HALL_TOP);
     var best = list.length ? list[0].points || 1 : 1;
     var phone = hallTabs();
     var tab = phone ? state.hallTab : '';
@@ -493,7 +493,7 @@
     ]));
     // Most played: as many as fit beside the players (or, on a phone, in the players' space).
     var bestPlays = played.length ? played[0].plays : 1;
-    var gameRows = played.slice(0, state.hallAll ? played.length : 10).map(function (g) {
+    var gameRows = played.slice(0, 10).map(function (g) {
       return el('li', {}, [
         el('span', { class: 'hall-place', text: '#' + g.place }),
         el('button', { type: 'button', class: 'hall-game', text: titles[g.id], title: titles[g.id], onclick: function () { openGame(g.id); } }),
@@ -521,13 +521,13 @@
     ]);
     root.appendChild(body);
     // No room in the head of a narrow screen: there it takes the place of the counts.
-    var foot = [phone && dayStar ? dayStar : el('span', { class: 'muted small', text: plural(list.length, 'player', 'players') + ' · ' + plural(nGames, 'game', 'games') + ' in the arcade' })];
-    if (list.length > HALL_TOP || played.length > gameRows.length || state.hallAll) {
-      foot.push(el('button', { type: 'button', class: 'btn', text: state.hallAll ? 'Show less' : 'Show all',
-        onclick: function () { state.hallAll = !state.hallAll; renderHall(); } }));
+    // Its tab for most played has the sort button there instead.
+    var foot = [phone && dayStar ? (tab === 'games' && gamesCol ? null : dayStar) : el('span', { class: 'muted small', text: plural(list.length, 'player', 'players') + ' · ' + plural(nGames, 'game', 'games') + ' in the arcade' })];
+    if (gamesCol && tab !== 'players') {
+      foot.push(el('button', { type: 'button', class: 'btn', text: 'Sort games on most played', onclick: sortByPlays }));
     }
     root.appendChild(el('div', { class: 'hall-foot' }, foot));
-    if (gamesCol && !state.hallAll) fitGames(root, body, gamesCol, gamesList, foot, phone);
+    if (gamesCol) fitGames(root, body, gamesCol, gamesList, phone);
   }
 
   // ---- Where a player is number one ----
@@ -621,7 +621,7 @@
 
   // The Hall of Fame keeps its size: the most played list drops rows until it is no
   // taller than the players beside it (on a narrow screen: than the players' tab).
-  function fitGames(root, body, gamesCol, gamesList, foot, phone) {
+  function fitGames(root, body, gamesCol, gamesList, phone) {
     var room;
     if (phone) {
       root.classList.remove('hall-tab-games');
@@ -637,11 +637,6 @@
     }
     var limit = phone ? room - 8 : room;
     while (gamesList.children.length > 3 && gamesCol.offsetHeight > limit) gamesList.removeChild(gamesList.lastChild);
-    var shown = gamesList.children.length, all = (state.played || []).length;
-    if (shown < all && !root.querySelector('.hall-foot .btn')) {
-      root.querySelector('.hall-foot').appendChild(el('button', { type: 'button', class: 'btn', text: 'Show all',
-        onclick: function () { state.hallAll = true; renderHall(); } }));
-    }
   }
 
   // ---- Rendering -----------------------------------------------------------
@@ -779,19 +774,36 @@
   // Shows one shelf's games. Other filters are cleared, so the button never gives an empty list.
   function pickShelf(id) {
     state.shelf = id;
-    if (id) {
-      ['f-text', 'f-category', 'f-status', 'f-priority', 'f-mobile'].forEach(function (f) { $(f).value = ''; });
-      $('f-unrated').checked = $('f-open').checked = false;
-      ['text', 'category', 'status', 'priority', 'mobile'].forEach(function (k) { state.filter[k] = ''; });
-      state.filter.unrated = state.filter.open = false;
-    }
+    state.byPlays = false;
+    if (id) clearFilters();
     var d = view();
     renderStart(d);
     renderGrid(d);
-    if (id) {
-      var bar = document.querySelector('.topbar'), stuck = bar && /sticky|fixed/.test(getComputedStyle(bar).position);
-      window.scrollTo({ top: $('picked').getBoundingClientRect().top + window.scrollY - (stuck ? bar.offsetHeight : 0) - 8, behavior: 'smooth' });
-    }
+    if (id) scrollToEl($('picked'));
+  }
+
+  function clearFilters() {
+    ['f-text', 'f-category', 'f-status', 'f-priority', 'f-mobile'].forEach(function (f) { $(f).value = ''; });
+    $('f-unrated').checked = $('f-open').checked = false;
+    ['text', 'category', 'status', 'priority', 'mobile'].forEach(function (k) { state.filter[k] = ''; });
+    state.filter.unrated = state.filter.open = false;
+  }
+
+  function scrollToEl(target) {
+    var bar = document.querySelector('.topbar'), stuck = bar && /sticky|fixed/.test(getComputedStyle(bar).position);
+    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - (stuck ? bar.offsetHeight : 0) - 8, behavior: 'smooth' });
+  }
+
+  // The button in the Hall of Fame: all games, most played first, and down to them.
+  function sortByPlays() {
+    state.shelf = '';
+    state.byPlays = true;
+    clearFilters();
+    if (!state.guest) state.filter.sort = $('f-sort').value = 'played';
+    var d = view();
+    renderStart(d);
+    renderGrid(d);
+    scrollToEl($('grid'));
   }
 
   function renderPicked(d, count) {
@@ -807,12 +819,15 @@
   function renderGrid(d) {
     var f = state.filter;
     var games = state.guest
-      ? S.query(d, { text: f.text, category: f.category, status: f.status, mobile: f.mobile, shelf: state.shelf }, 'rank')
+      ? S.query(d, { text: f.text, category: f.category, status: f.status, mobile: f.mobile, shelf: state.shelf }, state.byPlays ? 'played' : 'rank', state.played)
       : S.query(d, {
         text: f.text, category: f.category, status: f.status, priority: f.priority, mobile: f.mobile,
         onlyUnratedBy: f.unrated ? state.user.login : null, openComments: f.open, shelf: state.shelf
-      }, f.sort);
+      }, f.sort, state.played);
     var guest = state.guest;
+    // Sorted on most played, the cards carry the same places as that list.
+    var byPlays = guest ? state.byPlays : f.sort === 'played', place = {};
+    if (byPlays) S.mostPlayedShown(state.played).forEach(function (g) { place[g.id] = g.place; });
     var grid = $('grid');
     grid.textContent = '';
     games.forEach(function (g, i) {
@@ -828,7 +843,8 @@
         thumbEl(g, play),
         el('div', { class: 'meta' }, [
           el('div', { class: 'title-row' }, [
-            el('span', { class: 'rank', title: 'Place in the ranking, set from ratings and plays', text: '#' + S.rankOf(d, g.id) }),
+            !byPlays ? el('span', { class: 'rank', title: 'Place in the ranking, set from ratings and plays', text: '#' + S.rankOf(d, g.id) })
+              : place[g.id] ? el('span', { class: 'rank', title: 'Place on most played', text: '#' + place[g.id] }) : null,
             el('h3', { text: g.title })
           ])
         ]),
