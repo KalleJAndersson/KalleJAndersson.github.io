@@ -281,7 +281,7 @@
     ]
   }, {
     id: 'awful', name: 'Absolutely awful', hello: 'Oh no. {You}. The slowest grandchild of them all.',
-    pets: ['turnip', 'doorknob', 'nincompoop', 'cabbage', 'pudding brain', 'dimwit'],
+    pets: ['turnip', 'doorknob', 'nincompoop', 'cabbage', 'pudding brain', 'dimwit', 'muttonhead', 'soggy biscuit', 'wet sock', 'numpty'],
     treats: ['🥿', '🍅', '🥚'],
     titles: { win: 'You cheated, {you}!', winMessy: 'Disgraceful, {you}!', lose: 'Hopeless, {you}!' },
     start: [
@@ -290,7 +290,13 @@
       'Try not to eat the thread this time, {you}.',
       'I’d ask the cat to help, but you were cheaper, {you}.',
       'Count to three, {you}. Take a break after two.',
-      'Go on, {you}. Embarrass the family again.'
+      'Go on, {you}. Embarrass the family again.',
+      'Here’s a needle, {you}. The sharp end is the clever one.',
+      'I drew you a map, {you}. It says “give up” in the corner.',
+      'Concentrate, {you}. Use both of your thoughts.',
+      'I lowered my hopes, {you}. Then I lowered them again.',
+      'The moth asked for a harder opponent, {you}.',
+      'Squares, {you}. They’re like circles, but you get them wrong.'
     ],
     right: [
       'Even a blind hen finds a grain, {you}.',
@@ -298,7 +304,15 @@
       'Correct. By accident, like everything you do.',
       'One right. Shall I ring the newspaper, {you}?',
       'Don’t grin, {you}. A pigeon could do that.',
-      'Ugh. Now you’ll be proud. How tiresome.'
+      'Ugh. Now you’ll be proud. How tiresome.',
+      'Correct. Quick, {you}, sit down before it wears off.',
+      'Well, well. The lamp is on and somebody’s home.',
+      'Right. I’ll mark the calendar, {you}. In pencil.',
+      'I had money on you failing, {you}. That was my bingo money!',
+      'Yes, {you}. And it only took a whole childhood.',
+      'Correct. The cat owes me an apology. She said never.',
+      'Stop clapping for yourself, {you}. It’s one patch.',
+      'Good. Now do it again without the luck, {you}.'
     ],
     wrong: [
       'You are the slowest grandchild I have, {you}!',
@@ -310,34 +324,78 @@
       'Can you count to four, {you}? Don’t. It’ll take all day.',
       'I tell people you’re the neighbour’s, {you}.',
       'That was so stupid that my teeth fell out.',
-      'A monkey would be quicker, {you}. And say thank you.'
+      'A monkey would be quicker, {you}. And say thank you.',
+      'I’ve seen porridge make better decisions, {you}.',
+      'Your thoughts got lost, {you}. It was a short trip, too.',
+      'WRONG! Even Grandpa groaned, and he’s asleep.',
+      'One plus one, {you}? No, don’t guess. I’m tired.',
+      'The right one was waving, {you}. You waved back and left.',
+      'Did you pick that with your elbow, {you}?',
+      'I’m not angry, {you}. No, wait. I am. I’m furious.',
+      'If wrong were a job, {you}, you’d be the boss.',
+      'Your school report was right, {you}. All of them were.',
+      'I’ve had hiccups with a better plan than that.',
+      'The sofa has learned more this week, {you}.',
+      'Again, {you}? I’m running out of sighs.',
+      'Bring me my other glasses. I want to see less of this.',
+      'I told the knitting club you moved abroad, {you}.'
     ],
     wrongMoth: [
       'That’s not the moth, you daft potato!',
       'The moth is smarter than you, {you}. He finished school.',
-      'WRONG! I’d swap you for the moth today, {you}.'
+      'WRONG! I’d swap you for the moth today, {you}.',
+      'That’s a patch, {you}. Moths have wings. Write that down.',
+      'The moth is waving at you, {you}. WAVING!',
+      'No! He’s eating my quilt and you’re feeding him clues.',
+      'He sends his thanks, {you}. He’s ordered dessert.',
+      'You couldn’t find a moth in a lamp shop, {you}.'
     ],
     win: [
       'No mistakes? Who did it for you, {you}? Name them!',
       'Perfect. I hate it. Now I have to be nice for a minute.',
-      'Congratulations, {you}. You’ve caught up with the toddlers.'
+      'Congratulations, {you}. You’ve caught up with the toddlers.',
+      'All correct? Turn out your pockets, {you}. Where’s the answer sheet?',
+      'Flawless. I’ve been rude for nothing, {you}. I regret nothing.',
+      'Fine, you’re back in the will, {you}. You get the spoon.',
+      'I’ll tell everyone, {you}. That I did it.',
+      'You’ve gone up a place, {you}. Ninth favourite. Don’t cry on me.'
     ],
     winMessy: [
       'It’s ugly, it’s crooked, and it has your name on it, {you}.',
-      'Finished! The bin has been waiting, {you}.'
+      'Finished! The bin has been waiting, {you}.',
+      'It’s done, {you}. So is my patience.',
+      'I’ll hang it in the shed, {you}. Facing the wall.',
+      'I’ve seen scarecrows refuse better than this.',
+      'You finished, {you}. So does a cold, eventually.'
     ],
     lose: [
       'Your brain is like my sewing box, {you}. Nothing but loose buttons.',
       'I survived two floods and a goat, {you}. You are the worst.',
       'Give up, {you}. Take up something easier. Like being a rug.',
-      'Maths, patterns, sewing… is there anything you CAN do, {you}?'
+      'Maths, patterns, sewing… is there anything you CAN do, {you}?',
+      'I’ll bury it in the garden, {you}. We shall never speak of this.',
+      'That quilt survived a war, {you}. It did not survive you.',
+      'The moth is laughing so hard that he’s dropped his sandwich.',
+      'I’m writing to your teacher, {you}. To say sorry to her.',
+      'Try again, {you}. I haven’t finished complaining.'
     ],
-    late: ['Time’s up! Moss grows faster than you think, {you}.'],
+    late: [
+      'Time’s up! Moss grows faster than you think, {you}.',
+      'Time’s up, {you}! I’ve had shorter winters.',
+      'Too late! My tea went cold, then it went on holiday.',
+      'DING! That’s the clock, {you}. It gave up on you too.'
+    ],
     idle: [
       'Is that you thinking, {you}? I smell burning.',
       'Hello? Is anybody in there, {you}? No. As I thought.',
       'I’ve knitted a whole sofa while you thought, {you}.',
-      'Blink twice if you’ve forgotten how it works, {you}.'
+      'Blink twice if you’ve forgotten how it works, {you}.',
+      'Is the thought stuck, {you}? Shall I fetch the plunger?',
+      'A snail just overtook you, {you}. He was reversing.',
+      'I’ve seen paint dry with more ambition, {you}.',
+      'Don’t rush, {you}. Only the whole family is waiting.',
+      'Wake up, {you}! No sleeping with your eyes open.',
+      'Even my cactus has done more today, {you}.'
     ]
   }];
 
