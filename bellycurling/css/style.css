@@ -1,0 +1,17 @@
+:root { --bg: #25407e; --edge: #1d3f86; }
+#title { background: linear-gradient(rgba(18,30,80,0) 45%, rgba(18,30,80,.6)); }
+#title .gap { flex: 0 1 33vh; }
+.levels { grid-template-columns: repeat(5, minmax(0, 52px)); }
+.sum { gap: 8px; }
+.sum b { min-width: 30px; height: 30px; line-height: 30px; border-radius: 10px; background: #e8434f; text-align: center; }
+.sum b:last-child { background: #3f7fe8; }
+.sum i { font-style: normal; font-size: .75rem; opacity: .85; }
+.team { position: absolute; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 8px; transition: transform .25s, opacity .25s; }
+.team.away { transform: translateY(130%); opacity: 0; pointer-events: none; }
+.team button { width: 74px; height: 88px; padding: 0; border: 3px solid transparent; border-radius: 18px; background: rgba(255,255,255,.88); color: #25306a; font-size: .85rem; box-shadow: 0 4px 0 rgba(20,30,80,.3); }
+.team button.on { border-color: #ffb52e; background: #fff; transform: translateY(-5px); }
+.team button:disabled { opacity: .3; box-shadow: none; }
+.team canvas { display: block; width: 60px; height: 60px; margin: 0 auto -4px; }
+#cardStars:empty { display: none; }
+#cardScore i { font-style: normal; color: #b9b2a5; padding: 0 8px; }
+#cardScore b:first-child { color: #e8434f; } #cardScore b:last-child { color: #3f7fe8; }

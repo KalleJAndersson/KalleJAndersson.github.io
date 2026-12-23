@@ -1,0 +1,7 @@
+:root { --bg: #1a1440; --edge: #7a2fc0; }
+#title { justify-content: space-between; padding-top: 9vh; padding-bottom: 9vh; }
+#title .gap { flex: 1; }
+#title .best { min-height: 1.3em; }
+#score { font-size: 1.5rem; }
+#sky { background: #ffcf4a; color: #2f2a3a; }
+#cardPic { width: 120px; height: 120px; }

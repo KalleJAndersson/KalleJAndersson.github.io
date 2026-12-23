@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-phone="portrait">
+<head>
+  <meta charset="utf-8">
+  <title>Little Big Bang · merge planets that fall to the middle</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1a1440">
+  <link rel="stylesheet" href="../shared/playkit.css">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- VB icons (planner/tools/icons.js) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/planner/icons/vb-192.png">
+  <link rel="apple-touch-icon" href="/planner/icons/vb-180.png">
+  <meta property="og:site_name" content="VB Arcade">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/icons/vb-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /VB icons -->
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <section id="title" class="screen show">
+    <h1>Little<br>Big Bang</h1>
+    <div class="gap"></div>
+    <button id="playBtn" class="big">▶ Play</button>
+    <p class="best" id="titleBest"></p>
+  </section>
+
+  <section id="play" class="screen">
+    <div class="hud">
+      <button id="backBtn" aria-label="Back">☰</button>
+      <span class="grow" id="score">0</span>
+      <span id="sky"></span>
+      <button id="muteBtn"></button>
+    </div>
+    <div id="toast" class="toast"></div>
+    <div id="card" class="card">
+      <h2 id="cardTitle"></h2>
+      <canvas id="cardPic" width="240" height="240"></canvas>
+      <p class="score" id="cardScore"></p>
+      <p id="cardText"></p>
+      <button id="againBtn" class="big">▶ Again</button>
+      <button id="homeBtn" class="link">🏠 Home</button>
+    </div>
+  </section>
+
+  <script src="js/phone.js"></script>
+  <script src="../shared/playkit.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/game.js"></script>
+  <script src="../shared/leaderboard.js" defer></script>
+  <script src="../js/quickstart.js" defer></script>
+  <script src="../shared/mailbox.js" defer></script>
+</body>
+</html>
