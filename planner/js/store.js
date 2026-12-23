@@ -367,13 +367,16 @@
   // ---- Today's suggestions ----------------------------------------------------
   // Six games, all picked anew every day (Kalle, 23 Dec): three from place 6 to 20 on most
   // played and three random ones, the same for everyone. A game may come back the next day.
-  // Party games and the games kept off the top lists are never picked.
+  // Games that need several players and the games kept off the top lists are never picked.
   // The places are taken from plays.json, which counts plays per day, as they were when the
   // day before began, so tomorrow's row is settled when today starts.
   var POPULAR_FROM = 6, POPULAR_TO = 20, SUGGEST_EACH = 3;
 
+  // Games that need several players: category Party, unless the party shelf lists them as
+  // `solo` too. Games with a party mode beside the normal one don't have the category.
   function isParty(d, g) {
-    return g.categories.indexOf('Party') >= 0 || shelfGames(d, 'party').indexOf(g) >= 0;
+    var s = (d.shelves || []).filter(function (x) { return x.id === 'party'; })[0];
+    return g.categories.indexOf('Party') >= 0 && ((s && s.solo) || []).indexOf(g.id) === -1;
   }
 
   function addDays(ymd, n) { return new Date(Date.parse(ymd) + n * 864e5).toISOString().slice(0, 10); }
