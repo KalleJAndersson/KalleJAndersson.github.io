@@ -181,6 +181,13 @@
       var grd = g.createRadialGradient(ex, ey, 2, ex, ey, cs * 1.4);
       grd.addColorStop(0, 'rgba(255,255,200,0.95)'); grd.addColorStop(1, 'rgba(255,255,200,0)');
       g.fillStyle = grd; g.fillRect(ex - cs * 1.5, ey - cs * 1.5, cs * 3, cs * 3);
+      // first level: a "?" on every spot where the player has to choose a way
+      if (opts.junctions) MJ.junctions(m).forEach(function (p) {
+        var jx = L.ox + (p.x + 0.5) * cs, jy = L.oy + (p.y + 0.5) * cs;
+        g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(jx, jy, cs * 0.36, 0, 7); g.fill();
+        g.fillStyle = '#3a2a00'; g.font = 'bold ' + Math.round(cs * 0.56) + 'px sans-serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', jx, jy + cs * 0.03);
+      });
       label(g, 'EXIT', ex, L.oy - 14, '#fff7b0');
     }
     if (opts.fail) { // where it went wrong

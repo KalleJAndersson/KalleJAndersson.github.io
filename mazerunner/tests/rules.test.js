@@ -157,4 +157,13 @@ test('tall mazes (phone held upright) escape and need about as many moves as the
     assert(Math.abs(tall - wide) <= Math.max(6, wide * 0.15), 'level ' + n + ': tall ' + tall + ' vs wide ' + wide);
   }
 });
+test('junctions are exactly the spots on the route where a turn is planned', function () {
+  for (var n = 1; n <= 12; n++) for (var s = 1; s <= 10; s++) {
+    var m = MJ.makeMaze(MJ.levelConfig(n), s), at = {};
+    MJ.junctions(m).forEach(function (p) { at[MJ.key(p.x, p.y)] = true; });
+    var onRoute = m.path.filter(function (p) { return at[MJ.key(p.x, p.y)]; }).length;
+    var turns = m.plan.filter(function (mv) { return MJ.MOVES[mv].turn !== undefined; }).length;
+    assert.strictEqual(onRoute, turns, 'level ' + n + ' seed ' + s);
+  }
+});
 console.log(passed + ' tests passed');

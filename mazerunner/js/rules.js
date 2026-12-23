@@ -242,6 +242,18 @@
     return out;
   }
 
+  /** Every spot with more than one way on, whichever way you come from: the only places a turn is planned. */
+  function junctions(m) {
+    var out = [];
+    for (var y = 1; y < m.H - 1; y++) for (var x = 1; x < m.W - 1; x++) {
+      if (!isOpen(m, x, y)) continue;
+      var ways = 0;
+      for (var d = 0; d < 4; d++) if (isOpen(m, x + DX[d], y + DY[d])) ways++;
+      if (ways >= 3) out.push({ x: x, y: y });
+    }
+    return out;
+  }
+
   /** The plan that escapes: one entry per junction decision and per obstacle. */
   function expectedPlan(m) {
     var plan = [], path = m.path, h = 0;
@@ -447,7 +459,7 @@
     rng: rng, DX: DX, DY: DY, MOVES: MOVES, MOVE_ORDER: MOVE_ORDER, OBSTACLES: OBSTACLES,
     THEMES: THEMES, LEVELS: LEVELS, levelConfig: levelConfig, tallConfig: tallConfig, makeMaze: makeMaze,
     solve: solve, expectedPlan: expectedPlan, simulate: simulate, score: score,
-    exitsFrom: exitsFrom, isOpen: isOpen, key: key, START_LIVES: START_LIVES,
+    exitsFrom: exitsFrom, junctions: junctions, isOpen: isOpen, key: key, START_LIVES: START_LIVES,
     relayLegs: relayLegs, legOf: legOf
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.MJ;

@@ -106,6 +106,15 @@ h2 { margin: 0 0 6px; font-size: 34px; color: #ffd23a; }
 #cardBody tr.total td { border-top: 2px solid #ffd23a; color: #ffd23a; font-size: 22px; }
 #cardBody .reason { color: #ff7a7a; font-size: 22px; font-weight: bold; }
 #cardBody .new { display: inline-block; margin: 6px; padding: 6px 12px; border-radius: 10px; background: rgba(255, 210, 58, .15); border: 1px solid #ffd23a; }
+
+/* the turn rule in two pictures (turnRule() in game.js) */
+.turnrule { display: flex; gap: 12px; justify-content: center; margin: 8px 0; text-align: center; }
+.turnrule > div { flex: 0 1 220px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px; border-radius: 12px; background: rgba(255, 255, 255, .07); border: 2px solid #5d5a6b; font-size: 14px; line-height: 1.25; }
+.turnrule > .pick { border-color: #ffd23a; background: rgba(255, 210, 58, .15); }
+.turnrule svg { width: 108px; height: 84px; }
+.turnrule b { font-size: 16px; }
+#how .turnrule svg { width: 72px; height: 56px; }
 #card.fail { background: radial-gradient(circle at 50% 40%, rgba(70, 0, 0, .7), rgba(0, 0, 0, .9)); }
 #card.peek { background: rgba(0, 0, 0, .55); }
 
@@ -137,6 +146,15 @@ h2 { margin: 0 0 6px; font-size: 34px; color: #ffd23a; }
 .phone #moveBtns button .kb, .phone .bar small { display: none; }
 .phone #moveBtns button { min-width: 110px; padding-top: 10px; padding-bottom: 10px; }
 .phone .screen { zoom: 1.25; }
+/* sideways there is little height: put the turn pictures beside their text */
+.phone:not(.portrait) .screen { padding-top: 12px; padding-bottom: 12px; justify-content: safe center; overflow-y: auto; }
+.phone:not(.portrait) .turnrule > div { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; text-align: left; flex-basis: 270px; }
+.phone:not(.portrait) .turnrule svg { grid-row: 1 / 3; width: 72px; height: 56px; }
+.phone:not(.portrait) .turnrule b { align-self: end; }
+.phone:not(.portrait) .turnrule span { align-self: start; }
+.phone:not(.portrait) #how ol { margin: 0; font-size: 15px; line-height: 1.3; }
+.phone:not(.portrait) #how p { margin: 2px 0; }
+.phone:not(.portrait) #how .small { display: none; } /* keyboard keys */
 /* 40 levels: on a phone use 10 columns (4 rows, one row per 10 levels) so the title still fits */
 /* with the level grid open, shrink the title so all 40 levels fit */
 .phone #title.withgrid h1 { font-size: 48px; }
@@ -175,6 +193,7 @@ html.ingame .lb-btn { display: none !important; }
 .phone.portrait #viewBar { flex-direction: column; align-items: stretch; gap: 8px; }
 .phone.portrait #legend { flex-wrap: wrap; justify-content: center; gap: 6px; }
 .phone.portrait #viewBar .hint { display: none; } /* the level card already says it */
+.phone.portrait #viewBar.teach .hint { display: block; flex: none; text-align: center; font-size: 15px; }
 .phone.portrait #viewBar .leg { font-size: 13px; padding: 3px 8px; }
 .phone.portrait #viewBar .obn { display: none; }
 .phone.portrait #hideBtn { font-size: 22px; padding: 12px; }

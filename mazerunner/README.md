@@ -14,8 +14,9 @@ so the folder can be wrapped as-is with Electron or NW.js for Steam later.
 1. **Look.** The maze is shown from a helicopter view. The runner starts at the bottom, facing up.
 2. **Remember.** Hide the maze (Enter) as soon as you know the way. The memory bonus shrinks
    the longer you look, and the maze hides itself when the level's time runs out.
-3. **Plan.** From memory, enter one move per **junction** and one per **obstacle**, in order.
+3. **Plan.** From memory, enter one move per **junction** (a spot with more than one way on) and one per **obstacle**, in order.
    Left and right are from the runner's point of view. Corners with only one way on turn by themselves.
+   Level 1 teaches this with two pictures (`turnRule` in `js/game.js`) and a yellow "?" on every junction of the map.
    "Peek again" shows the maze once more, but the clock keeps counting.
 4. **Run.** The plan plays out in first person. A wrong turn, a wrong move at an obstacle, or a plan
    that ends too early, and the level's monster jumps out. You lose a life and may fix the plan.
