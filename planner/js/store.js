@@ -546,7 +546,7 @@
 
   // Games kept off the Most played list (Kalle, 23 Dec). Their plays still count in the
   // automatic ranking, so this only trims mostPlayed's list for showing and closes up the places.
-  var MOST_PLAYED_HIDDEN = ['catch-jack'];
+  var MOST_PLAYED_HIDDEN = ['catch-jack', 'bokstavsmasken', 'tiokompisarna'];
   function mostPlayedShown(played) {
     var out = (Array.isArray(played) ? played : []).filter(function (g) {
       return MOST_PLAYED_HIDDEN.indexOf(g.id) === -1;

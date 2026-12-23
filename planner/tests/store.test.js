@@ -297,6 +297,7 @@ test('most played: hidden games are left out and the places close up', () => {
   const all = S.mostPlayed(plays, ['a', 'catch-jack', 'b', 'c']);
   assert.strictEqual(all[0].id, 'catch-jack', 'still counted for the ranking');
   assert.deepStrictEqual(S.mostPlayedShown(all).map(g => [g.place, g.id]), [[1, 'b'], [2, 'a'], [2, 'c']]);
+  assert.deepStrictEqual(S.mostPlayedShown(S.mostPlayed(null, ['bokstavsmasken', 'tiokompisarna', 'a'])).map(g => g.id), ['a'], 'the small kids\' games are off the list');
   assert.deepStrictEqual(S.mostPlayedShown(null), []);
 });
 
