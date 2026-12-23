@@ -82,9 +82,9 @@
   <main id="planner" class="loading">
     <!-- A few easy games and big choice buttons for new players, filled by renderStart() in js/app.js
          from "shelves" in planner.json. Drawn here with empty places so nothing jumps when they load. -->
-    <section class="start" id="start" aria-label="Start here">
-      <h2>👋 Start here</h2>
-      <div class="start-row" id="start-row"><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span></div>
+    <section class="start" id="start" aria-labelledby="start-title">
+      <h2 id="start-title">⭐ Today's suggestions</h2>
+      <div class="start-row" id="start-row"><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span></div>
       <div class="start-picks" id="start-picks"></div>
     </section>
     <!-- "You are playing as ...", filled by renderPlayingAs() in js/app.js -->

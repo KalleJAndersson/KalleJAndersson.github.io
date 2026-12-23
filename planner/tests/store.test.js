@@ -342,13 +342,27 @@ test('player: the link tag and what a game\'s answer changes', () => {
 
 test('shelves: the choice buttons narrow the list, removed games are skipped', () => {
   const d = S.normalize({ games: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }, { id: 'c', title: 'C' }],
-    shelves: [{ id: 'quick', label: 'Quick', icon: 'x', games: ['c', 'gone', 'a'] }, { id: 'broken' }, null] });
-  assert.deepStrictEqual(d.shelves.map(s => s.id), ['quick']);
+    shelves: [{ id: 'quick', label: 'Quick', icon: 'x', games: ['c', 'gone', 'a'] }, { id: 'broken' }, null, { id: 'big', category: 'Big' }] });
+  d.games[1].categories = ['Big'];
+  assert.deepStrictEqual(S.query(d, { shelf: 'big' }, 'rank').map(g => g.id), ['b'], 'a shelf can follow a category');
+  assert.deepStrictEqual(d.shelves.map(s => s.id), ['quick', 'big']);
   assert.deepStrictEqual(S.shelfGames(d, 'quick').map(g => g.id), ['c', 'a']);
   assert.deepStrictEqual(S.shelfGames(d, 'none'), []);
   assert.deepStrictEqual(S.query(d, { shelf: 'quick' }, 'rank').map(g => g.id), ['a', 'c']);
   assert.strictEqual(S.query(d, {}, 'rank').length, 3);
   assert.deepStrictEqual(S.normalize({}).shelves, []);
+});
+
+test('suggestions: one new game a day, the oldest leaves, Swedish midnight', () => {
+  const d = S.normalize({ games: 'abcdef'.split('').map(id => ({ id, title: id })),
+    shelves: [{ id: 'start', since: '2026-12-23', games: ['c', 'b', 'a'], next: ['d', 'gone', 'e', 'f'] }] });
+  const row = day => S.suggestions(d, day).map(g => g.id).join('');
+  assert.deepStrictEqual(['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-29'].map(row),
+    ['cba', 'cba', 'dcb', 'edc', 'fed', 'afe', 'cba']);
+  assert.strictEqual(S.swedishDay(new Date('2026-12-23T22:59:00Z')), '2026-12-23');
+  assert.strictEqual(S.swedishDay(new Date('2026-12-23T23:00:00Z')), '2026-12-24');
+  assert.strictEqual(S.swedishDay(new Date('2027-07-01T22:00:00Z')), '2027-07-02', 'summer time');
+  assert.deepStrictEqual(S.suggestions(S.normalize({}), '2026-12-23'), []);
 });
 
 console.log(passed + ' tests passed');
