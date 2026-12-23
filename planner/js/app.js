@@ -27,6 +27,7 @@
     openGameId: null,
     guestPosts: null,    // { games: { id: { average, count, comments } } } from the guest mailbox
     ranking: null,       // players' world ranking [{ place, name, points, games, wins, podiums }]
+    today: null,         // player of the day { day, name, points, games }; null: an older mailbox doesn't say
     hallStatus: 'loading', // 'loading' until the first fresh ranking, then 'ready', 'failed' or 'off' (no ranking to ask for)
     hallAll: false,      // whole ranking shown, not just the top
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
@@ -275,6 +276,7 @@
         if (saved && Array.isArray(saved.players)) {
           state.ranking = saved.players;
           state.played = Array.isArray(saved.games) ? saved.games : null;
+          state.today = saved.today || null;
           renderHall();
         }
       } catch (e) { /* ignore */ }
@@ -288,7 +290,7 @@
         return new GH.GitHubFile({ token: f.token, owner: f.owner, repo: f.repo, branch: f.branch, path: dir + name }).load();
       };
       p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; })]).then(function (res) {
-        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()) };
+        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()) };
       });
     } else if (state.guest && guestApi()) {
       p = fetch(guestApi() + '/ranking', { cache: 'no-store' })
@@ -296,7 +298,7 @@
         .then(function (j) {
           if (!j || !Array.isArray(j.players)) return null;
           // An older mailbox sends no games: count every game from 3 so the list still shows.
-          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()) };
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null };
         });
     } else {
       p = Promise.resolve(null);
@@ -318,9 +320,9 @@
         return false;
       }
       var playsChanged = JSON.stringify(r.games) !== JSON.stringify(state.played);
-      state.ranking = r.players; state.played = r.games;
+      state.ranking = r.players; state.played = r.games; state.today = r.today;
       state.hallStatus = 'ready';
-      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games })); } catch (e) { /* private mode */ }
+      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today })); } catch (e) { /* private mode */ }
       // Plays move the automatic game ranking too (render() does not draw the Hall of Fame).
       if (playsChanged) render();
       renderHall();
@@ -479,13 +481,15 @@
       return el('button', { type: 'button', class: 'hall-tab' + (state.hallTab === key ? ' on' : ''), 'aria-pressed': String(state.hallTab === key), text: label,
         onclick: function () { state.hallTab = key; renderHall(); } });
     };
+    var dayStar = playerOfDayEl();
     root.className = 'hall' + (tab ? ' hall-tab-' + tab : '');
     root.appendChild(el('div', { class: 'hall-head' }, [
       el('h2', { text: '🏆 Hall of Fame' }),
       // The last ranking seen is shown while the fresh one loads.
       state.hallStatus === 'loading' ? hallSpinner() : null,
       el('p', { class: 'hall-rule', text: 'Every game counts.' }),
-      el('div', { class: 'hall-tabs', role: 'group', 'aria-label': 'Show' }, [tabBtn('players', 'Players'), tabBtn('games', 'Most played')])
+      el('div', { class: 'hall-tabs', role: 'group', 'aria-label': 'Show' }, [tabBtn('players', 'Players'), tabBtn('games', 'Most played')]),
+      phone ? null : dayStar
     ]));
     // Most played: as many as fit beside the players (or, on a phone, in the players' space).
     var bestPlays = played.length ? played[0].plays : 1;
@@ -516,13 +520,26 @@
       gamesCol
     ]);
     root.appendChild(body);
-    var foot = [el('span', { class: 'muted small', text: plural(list.length, 'player', 'players') + ' · ' + plural(nGames, 'game', 'games') + ' in the arcade' })];
+    // No room in the head of a narrow screen: there it takes the place of the counts.
+    var foot = [phone && dayStar ? dayStar : el('span', { class: 'muted small', text: plural(list.length, 'player', 'players') + ' · ' + plural(nGames, 'game', 'games') + ' in the arcade' })];
     if (list.length > HALL_TOP || played.length > gameRows.length || state.hallAll) {
       foot.push(el('button', { type: 'button', class: 'btn', text: state.hallAll ? 'Show less' : 'Show all',
         onclick: function () { state.hallAll = !state.hallAll; renderHall(); } }));
     }
     root.appendChild(el('div', { class: 'hall-foot' }, foot));
     if (gamesCol && !state.hallAll) fitGames(root, body, gamesCol, gamesList, foot, phone);
+  }
+
+  // In the top right corner of the Hall of Fame (narrow screens: at the bottom).
+  function playerOfDayEl() {
+    var t = state.today;
+    if (!t) return null;
+    var name = t.day === S.swedishDay() ? S.playerName(t.name) : ''; // a saved one may be from yesterday
+    return el('p', { class: 'hall-day', title: 'Points for new best scores and games of the day since midnight, Swedish time.' }, [
+      el('span', { class: 'hall-day-label', text: '🌟 Player of the day' }),
+      el('b', { text: name || 'Could be you!' }),
+      name ? el('span', { class: 'hall-day-sub', text: plural(t.points, 'pt', 'pts') + ' in ' + plural(t.games, 'game', 'games') }) : null
+    ]);
   }
 
   var hallResize = null;

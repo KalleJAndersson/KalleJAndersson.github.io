@@ -273,6 +273,17 @@ table.fit tbody tr:hover td { background: #fff1f8; }
 }
 .hall-game:hover, .hall-game:focus-visible { text-decoration: underline; color: #fff36b; }
 .hall-games li { grid-template-columns: 2.4em minmax(6em, 12em) minmax(30px, 1fr) auto; }
+/* Player of the day: one line, so the widget keeps its height */
+.hall-day {
+  margin: -4px 0 -4px auto; display: flex; align-items: baseline; gap: 10px; min-width: 0; padding: 2px 12px;
+  background: rgba(255,243,107,.16); border: 1px solid #fff36b; border-radius: 14px; white-space: nowrap; line-height: 1.35;
+}
+.hall-day-label { font-family: var(--pixel); font-size: .85rem; color: #fff36b; }
+.hall-day b { overflow: hidden; text-overflow: ellipsis; }
+.hall-day-sub { font-size: .8rem; color: #e9dcff; }
+.hall-foot .hall-day { margin: 0; padding: 0; background: none; border: 0; gap: 7px; flex: 1 1 0; line-height: 1.2; }
+.hall-foot .hall-day-label { font-size: .75rem; }
+@media (max-width: 350px) { .hall-foot .hall-day { gap: 5px; } .hall-foot .hall-day-label { font-size: .62rem; } .hall-foot .hall-day b { font-size: .8rem; } }
 /* Players / Most played switch: phones only, a computer shows both side by side */
 .hall-tabs { display: none; gap: 4px; }
 .hall-tab {
@@ -297,6 +308,7 @@ table.fit tbody tr:hover td { background: #fff1f8; }
   .hall-head h2 { font-size: 1rem; white-space: nowrap; letter-spacing: 0; }
   .hall-tab { font-size: .75rem; padding: 2px 7px; }
   .hall-players .hall-sub { display: inline; }
+  .hall-day-sub { display: none; }
 }
 .hall-foot {
   display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
