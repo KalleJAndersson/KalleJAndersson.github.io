@@ -30,7 +30,6 @@
     today: null,         // player of the day { day, name, points, games }; null: an older mailbox doesn't say
     hallStatus: 'loading', // 'loading' until the first fresh ranking, then 'ready', 'failed' or 'off' (no ranking to ask for)
     plays: null,         // members: plays.json itself, for the suggestions row
-    byPlays: false,      // guests: games sorted on most played (members have it in the Sort list)
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
     hallTab: 'players',  // phone: which half of the Hall of Fame shows
     shelf: '',           // the choice button that is on ("2 minutes", "Party", ...), an id from shelves
@@ -664,7 +663,23 @@
     sel.value = values.indexOf(current) !== -1 ? current : '';
   }
 
+  // Guests don't get the sort orders on things only the team sees. The options are taken out,
+  // not hidden: iPhones list hidden ones too.
+  var MEMBER_SORTS = ['priority', 'comments', 'open'], allSorts = null;
+  function renderSorts() {
+    var sel = $('f-sort');
+    allSorts = allSorts || Array.prototype.slice.call(sel.options);
+    var want = allSorts.filter(function (o) { return !state.guest || MEMBER_SORTS.indexOf(o.value) === -1; });
+    if (sel.options.length !== want.length) {
+      sel.textContent = '';
+      want.forEach(function (o) { sel.appendChild(o); });
+    }
+    if (!want.some(function (o) { return o.value === state.filter.sort; })) state.filter.sort = 'rank';
+    sel.value = state.filter.sort;
+  }
+
   function renderFilters(d) {
+    renderSorts();
     fillSelect($('f-category'), 'All categories', d.categories, state.filter.category);
     fillSelect($('f-status'), 'Any status', d.statuses, state.filter.status);
     fillSelect($('f-priority'), 'Any priority', d.priorities, state.filter.priority);
@@ -776,7 +791,6 @@
   // Shows one shelf's games. Other filters are cleared, so the button never gives an empty list.
   function pickShelf(id) {
     state.shelf = id;
-    state.byPlays = false;
     if (id) clearFilters();
     var d = view();
     renderStart(d);
@@ -799,9 +813,8 @@
   // The button in the Hall of Fame: all games, most played first, and down to them.
   function sortByPlays() {
     state.shelf = '';
-    state.byPlays = true;
     clearFilters();
-    if (!state.guest) state.filter.sort = $('f-sort').value = 'played';
+    state.filter.sort = $('f-sort').value = 'played';
     var d = view();
     renderStart(d);
     renderGrid(d);
@@ -821,14 +834,20 @@
   function renderGrid(d) {
     var f = state.filter;
     var games = state.guest
-      ? S.query(d, { text: f.text, category: f.category, status: f.status, mobile: f.mobile, shelf: state.shelf }, state.byPlays ? 'played' : 'rank', state.played)
+      ? S.query(d, { text: f.text, category: f.category, mobile: f.mobile, shelf: state.shelf }, f.sort === 'rating' ? 'rank' : f.sort, state.played)
       : S.query(d, {
         text: f.text, category: f.category, status: f.status, priority: f.priority, mobile: f.mobile,
         onlyUnratedBy: f.unrated ? state.user.login : null, openComments: f.open, shelf: state.shelf
       }, f.sort, state.played);
     var guest = state.guest;
     // Sorted on most played, the cards carry the same places as that list.
-    var byPlays = guest ? state.byPlays : f.sort === 'played', place = {};
+    // The public list has no team ratings: guests sort on the stars their cards show, unrated last.
+    if (guest && f.sort === 'rating') {
+      var stars = {};
+      games.forEach(function (g, i) { var gi = guestInfo(g.id); stars[g.id] = { avg: gi.average || 0, n: gi.count || 0, i: i }; });
+      games.sort(function (a, b) { var x = stars[a.id], y = stars[b.id]; return y.avg - x.avg || y.n - x.n || x.i - y.i; });
+    }
+    var byPlays = f.sort === 'played', place = {};
     if (byPlays) S.mostPlayedShown(state.played).forEach(function (g) { place[g.id] = g.place; });
     var grid = $('grid');
     grid.textContent = '';
