@@ -170,3 +170,47 @@ button.pill {
   .side-col { display: flex; flex-direction: column; max-height: calc(100vh - 114px); }
   .panel { min-height: 0; max-height: none; }
 }
+
+/* ---------- phones: the temple and your numbers stay on top, the button under the thumb ---------- */
+@media (max-width: 760px) and (orientation: portrait) {
+  html { scroll-padding: calc(56.25vw + 62px) 0 84px; }
+  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .top { padding: 8px 10px 6px; }
+  .top h1 { font-size: 1.3rem; line-height: 38px; letter-spacing: 0; white-space: nowrap; }
+  .tagline { display: none; }
+  .top-buttons { margin-top: 2px; }
+  /* The room button belongs to the header here, so it never covers the game. */
+  .nook-btn { position: absolute !important; left: 10px !important; top: 8px !important; width: 38px !important; height: 38px !important; font-size: 20px !important; }
+  /* So does the leaderboard tab: on the edge it covered prices and the Max button. */
+  .lb-btn.lb-edge { position: absolute !important; top: 6px !important; }
+  .item.cant { opacity: 0.72; }
+  .layout { display: flex; flex-direction: column; gap: 8px; padding: 4px 10px 12px; }
+  .scene-col, .side-col { display: contents; }
+  .scene-wrap { position: sticky; top: 0; z-index: 6; margin: 0 -10px; background: #2a1c2a; }
+  #scene { border-radius: 0; box-shadow: none; }
+  .bubble { top: 8px; font-size: 0.85rem; max-width: 86%; width: max-content; }
+  .stats {
+    position: sticky; top: calc(56.25vw - 1px); z-index: 6; gap: 6px; margin: -8px -10px 0; padding: 6px 10px;
+    background: #2a1c2a; box-shadow: 0 5px 8px rgba(0, 0, 0, 0.4);
+  }
+  .stat { padding: 4px 6px; }
+  .stat .label { font-size: 0.68rem; white-space: nowrap; }
+  .stat .value { font-size: 0.95rem; line-height: 1.15; }
+  .progress-box { order: 1; padding: 8px 12px; }
+  .moves { font-size: 1.15rem; }
+  .bar { margin: 5px 0; }
+  .tabs, .panel { order: 2; }
+  .actions {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; margin: 0; flex-wrap: nowrap; gap: 8px;
+    padding: 9px 10px calc(12px + env(safe-area-inset-bottom)); background: #2a1c2a; border-top: 2px solid var(--gold-dark);
+  }
+  button.big { flex: 1; min-height: 52px; padding: 4px 12px; font-size: 1.05rem; line-height: 1.15; }
+  button.pill { padding: 4px 10px; font-size: 0.88rem; line-height: 1.15; }
+  .tabs { border-color: rgba(226, 178, 79, 0.35); margin: 0; }
+  .tab { color: var(--card-dark); padding: 10px 4px; }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .panel { max-height: none; overflow: visible; padding: 0; color: var(--card); }
+  .buy-mult, .hint { color: var(--card-dark); }
+  .mult { padding: 7px 13px; color: var(--ink); }
+  .toasts { bottom: calc(86px + env(safe-area-inset-bottom)); width: max-content; max-width: 94vw; }
+}

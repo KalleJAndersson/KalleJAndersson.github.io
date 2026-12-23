@@ -124,8 +124,8 @@
   var GATHERERS = {
     fire:  { name: 'Brazier', icon: '🔥', cost: 10 },
     water: { name: 'Spring',  icon: '⛲', cost: 10 },
-    earth: { name: 'Quarry',  icon: '⛏️', cost: 10 },
-    air:   { name: 'Bellows', icon: '🪗', cost: 10 }
+    earth: { name: 'Quarry', many: 'Quarries', icon: '⛏️', cost: 10 },
+    air:   { name: 'Bellows', many: 'Bellows', icon: '🪗', cost: 10 }
   };
   var GATHER_GROWTH = 1.15;
   var GATHER_RATE = 0.5;        // elements per second per gatherer (before upgrades)

@@ -426,3 +426,51 @@ button.bow {
   .chronicle { margin: 6px 60px 14px 4px; height: calc(100vh - 100px); display: flex; flex-direction: column; }
   .log { max-height: none; flex: 1; min-height: 0; }
 }
+
+/* ---------- phones: your numbers stay on top, Bow and Claim stay under the thumb ---------- */
+@media (max-width: 760px) and (orientation: portrait) {
+  html { scroll-padding: 78px 0 84px; }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .top { padding: 8px 10px 6px; }
+  .top h1 { font-size: 1.3rem; line-height: 38px; letter-spacing: 0; white-space: nowrap; }
+  .tagline { display: none; }
+  .top-buttons { margin-top: 2px; }
+  /* The room button belongs to the header here, so it never covers the game. */
+  .nook-btn { position: absolute !important; left: 10px !important; top: 8px !important; width: 38px !important; height: 38px !important; font-size: 20px !important; }
+  /* So does the leaderboard tab: on the edge it covered prices and the Max button. */
+  .lb-btn.lb-edge { position: absolute !important; top: 6px !important; }
+  .item.cant { opacity: 0.72; }
+  .layout { display: flex; flex-direction: column; gap: 8px; padding: 4px 10px; }
+  .side-col { display: contents; }
+  .stats {
+    order: -1; position: sticky; top: 0; z-index: 6; gap: 6px; margin: 0 -10px; padding: 6px 10px;
+    background: #2b1d12; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45);
+  }
+  .stat { padding: 4px 6px; }
+  .stat .label { font-size: 0.7rem; white-space: nowrap; }
+  .stat .value { font-size: 1rem; line-height: 1.15; }
+  .stat .sub { font-size: 0.66rem; }
+  .board-col { padding: 8px; }
+  .court { grid-template-columns: 44px 1fr 44px; margin-bottom: 4px; }
+  .portrait { width: 44px; height: 44px; line-height: 42px; font-size: 30px; }
+  .bubble { font-size: 0.88rem; padding: 6px 9px; min-height: 42px; }
+  .claim-box { margin-top: 4px; }
+  body::after {
+    content: ''; position: fixed; left: 0; right: 0; bottom: 0; z-index: 7;
+    height: calc(70px + env(safe-area-inset-bottom)); background: #2b1d12; border-top: 2px solid var(--gold);
+  }
+  button.big, button.bow {
+    position: fixed; z-index: 8; bottom: calc(9px + env(safe-area-inset-bottom)); height: 52px; margin: 0;
+    padding: 2px 8px; font-size: 1rem; line-height: 1.15;
+  }
+  button.bow { left: 10px; width: calc(40vw - 14px); }
+  button.big { left: calc(40vw + 4px); width: calc(60vw - 14px); }
+  .tabs { margin-top: 4px; }
+  .tab { padding: 9px 11px; }
+  .buy-mult { color: var(--paper); }
+  .mult { padding: 5px 8px; color: var(--paper); }
+  .mult.active { background: var(--gold); color: var(--ink); }
+  .tab-hint { color: var(--paper-dark); margin: 0; }
+  .chronicle { margin: 8px 10px 16px; }
+  .toast { bottom: calc(82px + env(safe-area-inset-bottom)); }
+}
