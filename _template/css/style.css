@@ -8,7 +8,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  background: radial-gradient(circle at 50% 20%, var(--bg), var(--bg2));
+  background: radial-gradient(circle at 50% 20%, var(--bg), var(--bg2)) var(--bg2); /* the plain colour also sits behind the scrollbar */
   color: var(--ink); font: 17px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
   overscroll-behavior: none; -webkit-tap-highlight-color: transparent; user-select: none;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);

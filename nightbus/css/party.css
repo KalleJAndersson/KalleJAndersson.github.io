@@ -1,5 +1,7 @@
 /* Night Bus party (party.html), on top of style.css. */
 .screen#home, #lobby, #end { gap: 12px; overflow-y: auto; }
+/* full width, so the scrollbar sits at the window edge and not beside the 480px column */
+html:not(.tv) :is(#home, #lobby, #end) { max-width: none; padding-left: max(14px, calc(50% - 226px)); padding-right: max(14px, calc(50% - 226px)); }
 #home > :first-child, #lobby > :first-child, #end > :first-child { margin-top: auto; }
 #home > :last-child, #lobby > :last-child, #end > :last-child { margin-bottom: auto; }
 #home > *, #lobby > *, #end > * { flex: none; }

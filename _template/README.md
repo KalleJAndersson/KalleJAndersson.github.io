@@ -41,6 +41,7 @@ shows the VB Arcade logo.
 |---|---|---|
 | Phone helper (`html.phone/.portrait`, turn-your-phone card) | `js/phone.js` (own copy) | keep |
 | Folded start text ("How to play" toggle, glowing ▶) | `../js/quickstart.js` | keep |
+| Slim scrollbar on computers (loaded by quickstart). If a screen scrolls by itself, keep it full width and make the column with padding, so the bar sits at the window edge | `../shared/scrollbar.css` | keep |
 | Daily run, streak with grace day, Share | `../shared/daily.js` | delete script line |
 | Picture guided start (spotlight + hand) | `../shared/guide.js` + `js/guide.js` | delete both script lines |
 | 🏆 Leaderboard: 🌍 world board + 👥 friends links | `../shared/leaderboard.js` | delete script line |

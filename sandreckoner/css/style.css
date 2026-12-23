@@ -347,7 +347,7 @@ button.buy:not(:disabled):hover { background: var(--terra-dark); }
 .modal-buttons button.primary { background: var(--sea); color: #fff; border-color: var(--sea); }
 
 /* ---------- 20 Dec design pass: deeper Aegean colours, a Greek key border, bolder buttons ---------- */
-html, body { background: radial-gradient(ellipse at 50% -10%, #e8f4f2 0%, #bfdfe0 30%, #f0d9a8 75%, #e3bf82 100%) fixed; }
+html, body { background: radial-gradient(ellipse at 50% -10%, #e8f4f2 0%, #bfdfe0 30%, #f0d9a8 75%, #e3bf82 100%) fixed #ecd3a0; }
 .top { position: relative; padding-bottom: 14px; }
 .top::after {
   content: ''; position: absolute; left: 18px; right: 18px; bottom: 0; height: 10px;

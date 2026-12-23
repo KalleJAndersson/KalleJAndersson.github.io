@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  background: linear-gradient(#24493f, #183229 60%);
+  background: linear-gradient(#24493f, #183229 60%) #183229;
   color: #f3efe0;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   min-height: 100vh;
