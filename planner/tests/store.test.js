@@ -354,12 +354,30 @@ test('shelves: the choice buttons narrow the list, removed games are skipped', (
   assert.deepStrictEqual(S.normalize({}).shelves, []);
 });
 
-test('suggestions: one new game a day, the oldest leaves, Swedish midnight', () => {
-  const d = S.normalize({ games: 'abcdef'.split('').map(id => ({ id, title: id })),
-    shelves: [{ id: 'start', since: '2026-12-23', games: ['c', 'b', 'a'], next: ['d', 'gone', 'e', 'f'] }] });
-  const row = day => S.suggestions(d, day).map(g => g.id).join('');
-  assert.deepStrictEqual(['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-29'].map(row),
-    ['cba', 'cba', 'dcb', 'edc', 'fed', 'afe', 'cba']);
+test('suggestions: six new games a day, three from place 6 to 20, no party games', () => {
+  const ids = Array.from({ length: 40 }, (x, i) => 'g' + i).concat('catch-jack', 'cat', 'listed', 'pc', 'new');
+  const d = S.normalize({
+    games: ids.map(id => ({ id, title: id, url: 'https://x.y/' + id, categories: id === 'cat' ? ['Party'] : [], mobile: id === 'pc' ? 'no' : 'yes', releaseDate: id === 'new' ? '2027-01-10' : '2026-12-01' })),
+    shelves: [{ id: 'start', games: [] }, { id: 'party', games: ['listed'] }] });
+  const plays = { games: {} };
+  ids.forEach((id, i) => { plays.games[id] = { total: [100 - i], days: { '2026-12-20': [100 - i, 0, 0] } }; });
+  const seen = {}, rows = [];
+  for (let i = 0; i < 60; i++) {
+    const day = S.addDays('2026-12-24', i), row = S.suggestionIds(d, plays, day);
+    assert.strictEqual(new Set(row).size, 6);
+    assert.ok(row.filter(id => /^g([5-9]|1\d)$/.test(id)).length >= 3, 'three from place 6 to 20');
+    row.forEach(id => { seen[id] = seen[id] || day; });
+    rows.push(row.join());
+  }
+  ['catch-jack', 'cat', 'listed', 'pc'].forEach(id => assert.ok(!seen[id], id));
+  assert.ok(!seen.new || seen.new > '2027-01-10', 'a new game waits until the day after its release');
+  assert.strictEqual(new Set(rows).size, 60, 'a new row every day');
+  // Plays today or yesterday don't move today's row.
+  plays.games.g39.days['2026-12-23'] = plays.games.g39.days['2026-12-24'] = [500, 0, 0];
+  assert.strictEqual(S.suggestionIds(d, plays, '2026-12-24').join(), rows[0]);
+  assert.strictEqual(S.suggestionIds(d, null, '2026-12-24').length, 6, 'no plays: all random');
+  d.suggested = { '2026-12-24': ['g1'], '2026-12-25': ['g2', 'gone'] };
+  assert.deepStrictEqual(['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-30'].map(x => S.suggestions(d, x).map(g => g.id).join()), ['g1', 'g1', 'g2', 'g2']);
   assert.strictEqual(S.swedishDay(new Date('2026-12-23T22:59:00Z')), '2026-12-23');
   assert.strictEqual(S.swedishDay(new Date('2026-12-23T23:00:00Z')), '2026-12-24');
   assert.strictEqual(S.swedishDay(new Date('2027-07-01T22:00:00Z')), '2027-07-02', 'summer time');
