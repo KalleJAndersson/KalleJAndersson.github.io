@@ -484,7 +484,9 @@
   }
 
   // ---------- title ----------
-  var LCOL = ['#3f8a46', '#e0a22a', '#c9a04a', '#7fb83a', '#3a8fd0', '#b8452e', '#e07a3a', '#7fa6b8', '#b88a2a', '#c0392b'];
+  var LCOL = ['#3f8a46', '#e0a22a', '#c9a04a', '#7fb83a', '#3a8fd0', '#b8452e', '#e07a3a', '#7fa6b8', '#b88a2a', '#c0392b',
+    // rides 11-20 (harder): deeper colours
+    '#22603a', '#a8661a', '#8a6a2a', '#4f8a22', '#1f5f9a', '#8a2a1e', '#b04a1e', '#4f7488', '#7a5a1a', '#8e1f1f'];
   function levels() {
     $('levels').innerHTML = R.LEVELS.map(function (L, i) {
       var open = R.unlocked(save, i), st = save.stars[i] || 0;
