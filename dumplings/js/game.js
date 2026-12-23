@@ -813,6 +813,7 @@
         (S.won ? '<br>You beat day ' + DG.WIN_DAY + ': the best stall in town!' : '') +
         '<br><span class="small">Best: ' + best.day + ' days, ' + best.total + ' coins</span>';
       if (dailyKey) DailyRun.finish('dumplings', dailyKey, S.total, $('overText'));
+      if (window.Mailbox) Mailbox.finished(); // the round is over
       show('over'); phase = 'over';
       return;
     }

@@ -337,6 +337,7 @@
   }
 
   function showResult() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var f = SL.finishDay(run, day);
     var res = f.result;
     var found = res.stars > 0 ? SL.collect(collection, res.oddSocks) : [];

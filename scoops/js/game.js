@@ -97,6 +97,7 @@
   }
 
   function closeDay() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var res = SC.endDay(run, day);
     mode = 'shop';
     if (!dailyKey && run.stars.length === SC.TUNING.weekDays) {

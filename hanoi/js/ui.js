@@ -256,6 +256,7 @@
   // ---------- ending ----------
 
   function showEnding() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     if (!endingShown) {
       A.bowl(146.8, 0.3, 9);
       scene.celebrate();

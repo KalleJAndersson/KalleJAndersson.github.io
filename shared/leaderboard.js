@@ -415,7 +415,7 @@
     store(GAME, st);
     refreshDot(false);
     // A score that went up means a round just ended: count it, and tell the world board.
-    if (seen && (best > seen.best || (today > seen.today && day === seen.day)) && root.Mailbox) root.Mailbox.finished();
+    if (seen && (best > seen.best || (today > seen.today && day === seen.day)) && root.Mailbox) root.Mailbox.finished(true);
     seen = { best: best, today: today, day: day };
     sendWorld(name, best, today, day);
     // The comparison after a round says it already, and the toast would cover its buttons.
@@ -758,6 +758,11 @@
       pl.parentNode.replaceChild(ta, pl); ta.parentNode.insertBefore(go, ta.nextSibling); ta.focus();
     });
     c.appendChild(pl);
+    if (root.MoreGames) {
+      var mg = el('button', 'lb-link', T('🎮 More games', '🎮 Fler spel'));
+      mg.addEventListener('click', function () { close(); root.MoreGames.open(); });
+      c.appendChild(mg);
+    }
     c.appendChild(el('p', 'lb-note', scope === 'world'
       ? T('Your best score joins the world board by itself. Only your name and score are shown.',
         'Ditt bästa resultat kommer med på världslistan av sig själv. Bara namn och poäng visas.')

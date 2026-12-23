@@ -483,6 +483,7 @@
 
   /* ---------- result ---------- */
   function finish() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var s = S, n = s.level, endless = !!s.conf.endless;
     var st = RS.stars(s);
     if (s.won) { SFX.win(); save.stars[n] = Math.max(save.stars[n] || 0, st); }

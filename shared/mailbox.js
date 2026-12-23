@@ -16,6 +16,10 @@
  * A game reports the end of a round with Mailbox.finished(). DailyRun.finish,
  * Leaderboard.submit and a new score in the leaderboard already do it.
  *
+ * It also loads shared/moregames.js and tells it that the round is over, which shows the
+ * 🎮 More games tab. Mailbox.finished(true) only counts: used when a score went up but
+ * nobody knows if a round ended (the leaderboard's own check of the save).
+ *
  * Counts are only sent from the real site (not localhost or automated browsers),
  * unless the page sets window.MAILBOX_FORCE = true (tests).
  * Save: localStorage "mb.cid" (visitor id, shared with the planner's guest id),
@@ -145,8 +149,11 @@
   }
 
   var lastFinished = 0;
-  function finished() {
+  function finished(countOnly) {
     nameMe();
+    if (countOnly !== true) {
+      if (root.MoreGames) root.MoreGames.roundOver(); else root.MailboxRoundOver = true;
+    }
     if (!GAME || !live()) return;
     var now = Date.now();
     if (now - lastFinished < FINISHED_EVERY) return;
@@ -178,6 +185,14 @@
     played();
   }
   INPUTS.forEach(function (ev) { doc.addEventListener(ev, firstInput, true); });
+
+  var self = doc.currentScript;
+  if (self && self.src) {
+    var more = doc.createElement('script');
+    more.src = self.src.replace(/mailbox\.js.*$/, 'moregames.js');
+    more.async = true;
+    doc.head.appendChild(more);
+  }
 
   welcome();
   if (root.opener) {

@@ -143,6 +143,7 @@
   }
 
   function showEnd() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     state.screen = 'end';
     setHud(false);
     var total = 0, rows = '';

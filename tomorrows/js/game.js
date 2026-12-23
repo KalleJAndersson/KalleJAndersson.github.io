@@ -159,6 +159,7 @@
     });
   }
   function finishRun() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var res = TT.simulate(run.choices, { start: day.start, seed: day.seed });
     var met = null;
     if (run.daily) {

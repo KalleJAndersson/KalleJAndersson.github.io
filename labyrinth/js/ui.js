@@ -387,6 +387,7 @@
   }
 
   function complete() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var lv = play.level, f = board.flowInfo, lampsLit = f.lamps === lv.lamps.length, res;
     if (play.kind === 'story') res = R.finishRoom(state, lv, play.moves, lampsLit);
     else if (play.kind === 'daily') res = R.finishDaily(state, today(), lv, play.moves, lampsLit);

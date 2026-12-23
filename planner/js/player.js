@@ -88,7 +88,7 @@
   api.connect = function (changed) {
     if (!away) return;
     document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a.play, a.thumb-link');
+      var a = e.target.closest && e.target.closest('a.play, a.thumb-link, a.start-card');
       if (!a || a.origin !== GAMES || a.hash || !api.name() || !CID.test(api.cid())) return;
       var href = a.getAttribute('href'), rel = a.rel;
       a.rel = 'opener'; // lets the game answer

@@ -158,6 +158,7 @@
   }
 
   function showEnding() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var mins = Math.round(state.finishedAt / 60);
     modal('The universe is counted',
       letterHtml(STORY.LETTERS[STORY.LETTERS.length - 1]) +

@@ -523,6 +523,7 @@
   function inPit(x, y) { return x >= PIT_X - 10 && y >= PIT_Y - 10 && x <= PIT_X + FJ.GRID_W * CELL + 10 && y <= PIT_Y + FJ.GRID_H * CELL + 10; }
 
   function completeDig() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     FJ.finish(site); gridDirty = true;
     pointer.down = false; lastApply = null;
     SND.complete();

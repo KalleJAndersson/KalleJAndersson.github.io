@@ -129,6 +129,7 @@
   }
 
   function showWin() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     modal('<h2>🔴 The Great Work is done</h2>' +
       '<p>Mercury, sulfur and salt fuse into a deep red stone that is warm to the touch. ' +
       'Every alchemist before you chased this. You found it in ' + Math.round(s.wonAt / 60) + ' minutes of lab time, ' +

@@ -484,6 +484,7 @@
     if (now - st.runStart >= dur + 300) { stopRun(); st.done = true; showResult(); }
   }
   function showResult() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var lv = st.level, r = st.sim, s = GK.stars(lv, r);
     var best = save.stars[lv.id] || 0;
     if (s > best) { save.stars[lv.id] = s; persist(); }

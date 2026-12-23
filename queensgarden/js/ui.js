@@ -512,6 +512,7 @@
   }
 
   function solved() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     play.done = true;
     guideEvent('solved', { id: play.id });
     board.bloom();

@@ -516,6 +516,7 @@
   }
 
   function showEnd() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     mode = 'end';
     var r = s.result, L = s.level;
     var prev = progress[levelIdx];

@@ -204,6 +204,7 @@
     broadcast();
   }
   function endGame() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     H.phase = 'end'; H.cur = null;
     H.final = R.standings(plist().map(function (p) {
       return { pid: p.pid, name: p.name, color: p.color, guess: p.guess, owner: p.owner, rights: p.rights, closes: p.closes, dirtSum: p.dirtSum };

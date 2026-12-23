@@ -382,6 +382,7 @@
   }
 
   function finish() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     endShown = true;
     var stars = DR.stars(st), idx = levelIdx + 1, extra = '', streak = 0;
     S.shifts = (S.shifts || 0) + 1;

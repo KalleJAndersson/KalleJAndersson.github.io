@@ -217,5 +217,5 @@ a.btn { text-decoration: none; display: inline-block; }
 .removed-why, .removed-lesson { font-size: .86rem; line-height: 1.4; }
 .removed-card[open] .desc { -webkit-line-clamp: unset; display: block; }
 .removed-card .comments { font-size: .85rem; margin: 0; padding-left: 0; list-style: none; }
-#planner:not(.loading) > .booting, #planner.loading > :not(.hall):not(.playing-as):not(.booting) { display: none; }
+#planner:not(.loading) > .booting, #planner.loading > :not(.hall):not(.playing-as):not(.start):not(.booting) { display: none; }
 .booting { display: flex; justify-content: center; padding: 64px 16px; opacity: .7; }

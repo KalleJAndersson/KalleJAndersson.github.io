@@ -22,6 +22,8 @@
     d.games = Array.isArray(d.games) ? d.games : [];
     // Games taken off the site: kept for members with why, so we learn from them (20 Dec 2026).
     d.removedGames = Array.isArray(d.removedGames) ? d.removedGames : [];
+    // "Start here" and the big choice buttons: [{ id, label, icon, games: [ids] }].
+    d.shelves = (Array.isArray(d.shelves) ? d.shelves : []).filter(function (s) { return s && s.id && Array.isArray(s.games); });
     d.games.forEach(function (g) {
       g.categories = Array.isArray(g.categories) ? g.categories : [];
       g.ratings = g.ratings && typeof g.ratings === 'object' ? g.ratings : {};
@@ -347,11 +349,20 @@
 
   // filter: { text, category, status, priority, mobile, onlyUnratedBy, openComments }
   // sort: 'rank' | 'priority' | 'rating' | 'title' | 'comments' | 'open' | 'released' | 'newest'
+  // The games of one shelf, in the shelf's order. Removed games are skipped.
+  function shelfGames(d, id) {
+    var s = (d.shelves || []).filter(function (x) { return x.id === id; })[0];
+    return s ? s.games.map(function (g) { return findGame(d, g); }).filter(Boolean) : [];
+  }
+
+  // filter.shelf: only the games of that shelf (see shelfGames).
   function query(data, filter, sort) {
     var d = normalize(data);
     filter = filter || {};
     var text = (filter.text || '').toLowerCase();
+    var shelf = filter.shelf ? shelfGames(d, filter.shelf).map(function (g) { return g.id; }) : null;
     var list = d.games.filter(function (g) {
+      if (shelf && shelf.indexOf(g.id) === -1) return false;
       if (filter.category && g.categories.indexOf(filter.category) === -1) return false;
       if (filter.status && g.status !== filter.status) return false;
       if (filter.priority && g.priority !== filter.priority) return false;
@@ -542,7 +553,7 @@
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
-    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query,
+    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,

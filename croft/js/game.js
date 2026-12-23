@@ -254,6 +254,7 @@
   }
 
   function goSleep() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     closeSheet();
     var r = TC.sleep(s);
     SND.night(); store(); draw(); drawYard();

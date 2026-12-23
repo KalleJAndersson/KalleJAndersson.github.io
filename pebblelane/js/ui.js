@@ -156,6 +156,7 @@
     var q = 'It was you, ' + first(p) + '. You took ' + c.item + '.', x = ctx();
     push(p, 'me', q); add({ k: 'me', t: q });
     var r = R.accuse(c, st, p);
+    if ((r.right || r.lost) && window.Mailbox) Mailbox.finished(); // the round is over
     if (r.right) {
       if (save.mode === 'daily') { DayClock.finish(); R.finish(save.stats, today, true); save.last = { day: today, who: p, item: c.item }; }
       else save.stats.free = (save.stats.free || 0) + 1;

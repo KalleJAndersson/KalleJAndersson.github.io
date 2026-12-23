@@ -47,6 +47,7 @@ shows the VB Arcade logo.
 | How you rank after a round, "only 4% solved this", best possible result, expert mode for the top 10%, bets, facts | `../shared/smart.js` | delete script line |
 | Time and ranking for a daily puzzle with one answer | `../shared/dayclock.js` (not wired, see its first lines) | leave out |
 | Play counts ("played" / "finished" for the planner's Trends) | `../shared/mailbox.js` | keep |
+| 🎮 More games tab after a round (two similar games + all games on vp-planner) | `../shared/moregames.js`, loaded by `mailbox.js` | keep (off: `<html data-moregames="off">`) |
 | Home screen icon + link preview (VB Arcade look) | `VB icons` tags in `index.html` | keep |
 | Badges | `BADGES` in `js/rules.js` | leave the list empty |
 
@@ -56,7 +57,8 @@ change. A "prototype" keeps only the core game, phone.js, quickstart.js and mail
 
 **Play counts:** `mailbox.js` sends "played" on the first tap and "finished"
 when `game.js` calls `Mailbox.finished()` at the end of a round (DailyRun.finish
-and Leaderboard.submit also count). Members see them in the planner under
+and Leaderboard.submit also count). The same call shows the 🎮 More games tab, so every game
+must make it when a round is won **and** when it is lost. Members see them in the planner under
 📈 Trends → 🎮 Plays. Nothing is sent from localhost.
 
 ## When polishing (turning a prototype into a full game)
