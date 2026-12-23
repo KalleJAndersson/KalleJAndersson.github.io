@@ -218,6 +218,21 @@
   }
   var cardAction = null;
 
+  /** The turn rule as two small pictures: a bend needs no move, a fork needs one. */
+  function turnRule() {
+    function pic(path, extra) {
+      return '<svg viewBox="0 0 90 70" aria-hidden="true"><rect width="90" height="70" rx="8" fill="#2f6b2a"/>' +
+        '<path d="' + path + '" fill="none" stroke="#c9b48a" stroke-width="20"/>' + extra + '</svg>';
+    }
+    var runner = '<path d="M45 48l8 16-8-4-8 4z" fill="#ffd23a" stroke="#3a2a00" stroke-width="1.5"/>';
+    return '<div class="turnrule">' +
+      '<div class="skip">' + pic('M45 70V25H90', '<path d="M45 44V25H74M67 18l8 7-8 7" fill="none" stroke="#3a2a00" stroke-width="3"/>' + runner) +
+      '<b>Only one way?</b><span>Plan nothing. The runner turns by itself.</span></div>' +
+      '<div class="pick">' + pic('M45 70V25M0 25H90', '<path d="M30 25H12M18 19l-7 6 7 6M60 25H78M72 19l7 6-7 6" fill="none" stroke="#3a2a00" stroke-width="3"/>' +
+        '<circle cx="45" cy="25" r="11" fill="#ffd23a"/><text x="45" y="30.5" text-anchor="middle" font-size="16" font-weight="bold" fill="#3a2a00">?</text>' + runner) +
+      '<b>More than one way?</b><span>Plan one move: which way to go.</span></div></div>';
+  }
+
   function showIntro() {
     phase = 'intro'; bars(null); $('hud').classList.remove('hidden'); hud();
     var cfg = S.cfg, th = MJ.THEMES[cfg.theme], prev = S.level > 1 ? MJ.levelConfig(S.level - 1) : { moves: [] };
@@ -228,14 +243,14 @@
       '<div class="big">' + th.name + '</div>' +
       '<p>Something lurks here: <b>' + th.monster.name + '</b>.</p>' +
       (th.tip && cfg.n <= MJ.LEVELS.length ? '<p class="small">' + th.tip + '</p>' : '');
-    if (fresh.length) {
+    if (fresh.length && cfg.n > 1) { // level 1 shows the turn pictures instead
       html += '<div>' + fresh.map(function (m) {
         var mv = MJ.MOVES[m], ob = mv.obstacle ? MJ.OBSTACLES[mv.obstacle].name + ' → ' : 'New move: ';
         return '<span class="new">' + ob + mv.icon + ' <b>' + mv.label + '</b> (' + KEYS[m] + ')</span>';
       }).join('') + '</div>';
     }
-    if (cfg.n === 1) html += '<p class="small">Left and right are from your runner\'s point of view. Corners turn by themselves:<br>you only plan a move at junctions where you could go more than one way.</p>';
-    if (fresh.indexOf('ahead') >= 0) html += '<p class="small">Some junctions now need you to go straight on.</p>';
+    if (cfg.n === 1) html += turnRule() + '<p class="small">Left and right are from your runner\'s point of view.</p>';
+    if (fresh.indexOf('ahead') >= 0) html += '<p class="small">If you can go straight on <b>or</b> turn off, that is a choice too. Plan ⬆ to go straight on.</p>';
     if (fresh.length && MJ.MOVES[fresh[0]].obstacle) html += '<p class="small">Every obstacle on your way needs its own move in the plan, in the order you reach it.</p>';
     if (S.legs) {
       html += '<div class="cardlegs">' + S.legs.map(function (l) { return legBadge(l, 'now', '· ' + l.n + (l.n === 1 ? ' move' : ' moves')); }).join('') + '</div>' +
@@ -252,7 +267,11 @@
     phase = 'view'; show(null); bars('viewBar');
     hideAt = Math.max(S.cfg.view, S.viewTime + 3);
     legendHtml($('legend'), S.cfg);
-    $('viewHint').textContent = S.plan.length
+    // level 1 marks every choice on the map, so its hint also shows on an upright phone
+    $('viewBar').classList.toggle('teach', S.level === 1);
+    $('viewHint').textContent = S.level === 1
+      ? 'Only plan a move where you see a yellow ? on your way out. Bends turn by themselves.'
+      : S.plan.length
       ? 'Peeking. Your plan is kept. The maze hides at ' + hideAt.toFixed(0) + ' s.'
       : S.legs ? 'Look together! Who remembers which part of the way out?'
       : 'Memorize the way out. The sooner you hide the maze, the more points.';
@@ -324,9 +343,10 @@
     }
     if (!plan.length) {
       var e = document.createElement('div'); e.className = 'chip empty';
+      var also = S.cfg.obstacles ? ', plus one move per obstacle' : '';
       e.textContent = window.PHONE && PHONE.is
-        ? 'Plan one move per junction and obstacle, in order. Tip: swipe ← ↑ → on the maze to turn.'
-        : 'Your plan is empty. Add one move per junction and obstacle, in order.';
+        ? 'Only plan a turn where there is more than one way to go' + also + '. Tip: swipe ← ↑ → on the maze.'
+        : 'Only plan a turn where there is more than one way to go' + also + '. Bends turn by themselves.';
       el.appendChild(e); return;
     }
     plan.forEach(function (m, i) {
@@ -501,7 +521,9 @@
     card('<div class="reason">' + st.reason + '</div>' + who + '<p>' + cap(mon) + ' got ' + (S.party ? 'the team' : 'you') + where + '.</p>' +
       '<p>' + (S.party ? 'The team has' : 'You have') + ' <b>' + S.lives + '</b> ' + (S.lives === 1 ? 'life' : 'lives') + ' left. ' +
       (S.party ? 'The plan is kept so you can fix it together,' : 'Your plan is kept so you can fix it,') +
-      '<br>and you get another look at the maze (the clock keeps counting).</p>',
+      '<br>and you get another look at the maze (the clock keeps counting).</p>' +
+      // new players often plan a move for every bend, which shifts the whole plan
+      (S.level <= MJ.LEVELS_PER_WORLD ? turnRule() : ''),
       [['Look again', startViewing]], 'fail');
   }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -538,7 +560,7 @@
       drawFirstPerson(titleMaze, titleCam(), false);
       return;
     }
-    if (phase === 'view') { D.drawMap(ctx, S.maze, W, mapBox.h, { top: mapBox.top }); return; }
+    if (phase === 'view') { D.drawMap(ctx, S.maze, W, mapBox.h, { top: mapBox.top, junctions: S.level === 1 }); return; }
     if (phase === 'plan' || phase === 'intro') { D.drawMap(ctx, S.maze, W, mapBox.h, { top: mapBox.top, hidden: true }); return; }
     if (R) drawFirstPerson(S.maze, R.cam, true);
   }
@@ -600,6 +622,7 @@
   };
   $('howBtn').onclick = function () {
     SFX.click(); show('how');
+    $('howTurns').innerHTML = turnRule();
     var h = $('howObs'); h.innerHTML = '';
     ['jump', 'duck', 'climb', 'wait'].forEach(function (m) {
       var d = document.createElement('div'); d.className = 'leg';
