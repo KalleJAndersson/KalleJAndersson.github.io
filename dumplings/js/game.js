@@ -480,6 +480,7 @@
   var last = performance.now();
   function frame(now) {
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (phase === 'title') { titleScene.draw(now / 1000); requestAnimationFrame(frame); return; }
     update(dt);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, L, L);
@@ -830,12 +831,30 @@
   mute.addEventListener('click', function () { SFX.toggle(); muteLook(); });
   muteLook();
 
-  // read-only peek for automated play tests
-  window.PLEAT = { state: function () { return S; }, phase: function () { return phase; } };
+  // read-only peek for the guide (js/guide.js) and automated play tests
+  window.PLEAT = {
+    state: function () { return S; }, phase: function () { return phase; },
+    isNew: function () { return !best.day; },
+    fill: function () { return cur ? cur.fill : 0; },
+    pinches: function () { return cur ? cur.angles.length : 0; },
+    /** Where to pinch next, 0..1 across the board, or null. */
+    nextPinch: function () {
+      if (phase !== 'pinch' || !cur) return null;
+      var o = S.order;
+      if (o.shape === 'purse') return { x: 0.5, y: (CY - R) / L };
+      var n = cur.angles.length;
+      var list = DG.idealAngles(o.shape, o.pleats, DG.SHAPES[o.shape].closed ? (n ? cur.angles[0] : -Math.PI / 2) : null);
+      var a = list.filter(function (p) { return !cur.angles.some(function (q) { return Math.abs(angDiff(p, q)) < 0.35; }); })[0];
+      return a == null ? null : { x: (CX + Math.cos(a) * R) / L, y: (CY + Math.sin(a) * R) / L };
+    }
+  };
+
+  // the evening market behind the title, drawn with the game's own dumplings
+  var titleScene = PleatTitle.create({ dumpling: drawDumpling, flat: drawFlat, specks: makeSpecks, ideal: DG.idealAngles });
 
   if (best.day) $('bestLine').textContent = 'Your best: ' + best.day + ' days, ' + best.total + ' coins';
 
-  // a dumpling sits on the board behind the title screen
+  // something to show in the bars behind the title screen
   S = DG.newRun(7); DG.startDay(S);
   cur = { fill: 1, filling: 'pork', angles: [], rot: 0, foldU: 0, look: makeSpecks(5) };
   buildBowls(); renderTop(); renderTicket(); renderBasket();

@@ -122,3 +122,37 @@ h3 { margin: 14px 0 8px; font-size: 18px; display: flex; justify-content: space-
 #owned { margin-top: 10px; font-size: 13px; color: #9a7458; }
 #nextBtn { margin-top: 16px; }
 #overText { font-size: 17px; line-height: 1.6; }
+
+/* ---------- title: the evening market ---------- */
+#title { position: fixed; padding: 0; background: #3a2146; display: block; overflow: hidden; }
+#titleArt { position: absolute; inset: 0; width: 100%; height: 100%; }
+#title .front {
+  position: absolute; inset: 0; overflow-y: auto; text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: calc(env(safe-area-inset-top) + clamp(22px, 5vh, 56px));
+}
+#title h1 { margin: 0; flex: none; font-size: clamp(34px, 10.4vw, 56px); line-height: 1.15; white-space: nowrap; }
+#stage { flex: 1 0 clamp(150px, 27vh, 300px); }
+#counter {
+  flex: none; width: 100%; max-width: 560px;
+  padding: 26px 18px calc(env(safe-area-inset-bottom) + 14px); color: #fff0d8;
+}
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.step { background: #fff3dc; color: #4a2c1d; border-radius: 16px; padding: 6px 6px 7px; box-shadow: 0 4px 0 rgba(50,18,5,.55), inset 0 0 0 2px #eccb98; }
+.step canvas { display: block; width: 100%; height: auto; border-radius: 11px; background: radial-gradient(circle at 50% 45%, #f1c993, #dba468); }
+.step b { display: block; margin-top: 5px; font-size: 16px; }
+#counter button.big { width: min(100%, 330px); }
+#counter #startBtn { font-size: 24px; padding: 14px 20px; border-radius: 18px; box-shadow: 0 4px 0 #6b1c17, 0 0 0 3px #ffd98f; }
+#counter .dailyRun .big { font-size: 18px; padding: 10px 18px; background: linear-gradient(#f8cd6a, #e2a23a); color: #4a2c1d; box-shadow: 0 3px 0 #8f5a14; }
+#counter .small { color: #ffe2b8; margin: 8px 0 0; }
+#counter .how { margin: 12px 0 0; padding: 12px 14px 8px 32px; border-radius: 14px; background: rgba(50,18,5,.55); }
+#counter .qs-toggle { color: #fff0d8; background: transparent; box-shadow: none; opacity: .9; margin-bottom: 0; }
+@media (max-height: 700px) {
+  #counter { padding-top: 20px; }
+  #counter .steps { max-width: 330px; margin: 0 auto 10px; }
+  .step b { font-size: 14px; margin-top: 3px; }
+}
+#guideSpot { position: absolute; width: 48px; height: 48px; pointer-events: none; display: none; }
+/* the guide: a light veil, so the wrapper and the ticket stay easy to see */
+.g-dim { animation: none !important; box-shadow: 0 0 0 9999px rgba(40,20,10,.22), 0 0 0 4px #ffd86b, 0 0 22px 8px rgba(255,200,80,.8) !important; }
+.g-bubble .g-skip { box-shadow: none; }
