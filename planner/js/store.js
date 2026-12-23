@@ -22,8 +22,8 @@
     d.games = Array.isArray(d.games) ? d.games : [];
     // Games taken off the site: kept for members with why, so we learn from them (20 Dec 2026).
     d.removedGames = Array.isArray(d.removedGames) ? d.removedGames : [];
-    // "Start here" and the big choice buttons: [{ id, label, icon, games: [ids] }].
-    d.shelves = (Array.isArray(d.shelves) ? d.shelves : []).filter(function (s) { return s && s.id && Array.isArray(s.games); });
+    // The suggestions row and the big choice buttons: [{ id, label, icon, games: [ids] or category }].
+    d.shelves = (Array.isArray(d.shelves) ? d.shelves : []).filter(function (s) { return s && s.id && (Array.isArray(s.games) || s.category); });
     d.games.forEach(function (g) {
       g.categories = Array.isArray(g.categories) ? g.categories : [];
       g.ratings = g.ratings && typeof g.ratings === 'object' ? g.ratings : {};
@@ -349,9 +349,10 @@
 
   // filter: { text, category, status, priority, mobile, onlyUnratedBy, openComments }
   // sort: 'rank' | 'priority' | 'rating' | 'title' | 'comments' | 'open' | 'released' | 'newest'
-  // The games of one shelf, in the shelf's order. Removed games are skipped.
+  // The games of one shelf, in the shelf's order (or all games of its category). Removed games are skipped.
   function shelfGames(d, id) {
     var s = (d.shelves || []).filter(function (x) { return x.id === id; })[0];
+    if (s && s.category) return d.games.filter(function (g) { return g.categories.indexOf(s.category) >= 0; });
     return s ? s.games.map(function (g) { return findGame(d, g); }).filter(Boolean) : [];
   }
 

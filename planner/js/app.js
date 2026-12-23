@@ -656,12 +656,14 @@
     return out;
   }
 
-  // "Start here": easy games to begin with, and big buttons that narrow the list below.
+  // The suggestions row: easy games to begin with, and big buttons that narrow the list below.
   // A hidden shelf has no button; the games' 🎮 More games sheet uses it to find similar ones.
   function renderStart(d) {
     var picks = d.shelves.filter(function (s) { return s.id !== 'start' && !s.hidden && S.shelfGames(d, s.id).length; });
     var easy = S.shelfGames(d, 'start').filter(function (g) { return safeUrl(g.url); });
     $('start').hidden = !easy.length && !picks.length;
+    var top = d.shelves.filter(function (s) { return s.id === 'start'; })[0];
+    if (top) $('start-title').textContent = top.icon + ' ' + top.label;
     // Drawn again only when the games change, so a refresh doesn't move the row back to its start.
     var row = $('start-row'), key = easy.map(function (g) { return g.id + ' ' + g.title + ' ' + g.url; }).join('\n');
     if (row.getAttribute('data-games') !== key) {
