@@ -304,6 +304,11 @@
     'bellycurling':    { unit: ['points', 'poäng'], best: function () { var s = J('bellycurling.v1'); return s ? s.points : 0; } },
     'littlebigbang':   { unit: ['points', 'poäng'], best: function () { var s = J('littlebigbang.v1'); return s ? s.best : 0; } },
     'moomeetsquack':   { unit: ['points', 'poäng'], best: function () { var s = J('moomeetsquack.v1'); return s ? s.best : 0; } },
+    // Two-player duels and card games (23 Dec): points against the computer added up over the levels, or the best round
+    'knockitoff':      { unit: ['points', 'poäng'], best: function () { var s = J('knockitoff.v1'); return s ? s.points : 0; } },
+    'sofasogood':      { unit: ['points', 'poäng'], best: function () { var s = J('sofasogood.v1'); return s ? s.points : 0; } },
+    'goingup':         { unit: ['points', 'poäng'], best: function () { var s = J('goingup.v1'); return s ? s.points : 0; } },
+    'royalflush':      { unit: ['points', 'poäng'], best: function () { var s = J('royalflush.v1'); return s ? s.best : 0; } },
     'sneezerocket':    { unit: ['points', 'poäng'], best: function () { var s = J('sneezerocket.v1'); return s ? s.best : 0; } }
   };
 
