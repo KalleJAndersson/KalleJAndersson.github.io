@@ -1,0 +1,32 @@
+/* Shared look in ../shared/racekit.css */
+:root { --bg: #8a5fa8; --bg2: #3a2350; }
+.titleGran { width: 150px; }
+.gm { display: block; width: 100%; }
+.gm .ln { fill: none; stroke: #6b3a2c; stroke-width: 2.6; stroke-linecap: round; }
+.gm .br { fill: none; stroke: #c3bdd0; stroke-width: 3.4; stroke-linecap: round; }
+.gm .br.dark { stroke: #6e6780; stroke-width: 4.5; }
+.gm-eyes { fill: #3b2430; }
+.gm-mouth { transform-box: fill-box; transform-origin: center; }
+.talk .gm-mouth { animation: gm-talk .16s 8 alternate; }
+@keyframes gm-talk { to { transform: scaleY(.45); } }
+
+.gran { position: absolute; top: calc(62px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(94vw, 420px);
+  display: flex; align-items: center; pointer-events: none; }
+.gran .face { width: 92px; flex: none; }
+.gran .prop { width: 58px; height: 58px; flex: none; margin-left: -22px; align-self: flex-end; font-size: 2.3rem; line-height: 58px; text-align: center; z-index: 1;
+  border-radius: 50%; background: #fff8ea; box-shadow: 0 3px 8px rgba(0,0,0,.35); visibility: hidden; }
+.gran.holds .prop { visibility: visible; animation: hold .25s ease-out; }
+@keyframes hold { from { transform: scale(.2); } }
+.gran .speech { flex: 1; margin-left: 10px; padding: 10px 12px; border-radius: 16px; background: #fff8ea; color: #2b2622; font-weight: 700; text-align: left;
+  min-height: 58px; display: flex; align-items: center; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.gran .speech:empty { visibility: hidden; }
+.gran.call .speech { font-size: 1.5rem; font-weight: 900; background: #ffcf4a; }
+.gran.good .speech { background: #c9f2c0; } .gran.bad .speech { background: #ffc9bd; }
+.arrow { position: absolute; top: calc(170px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; font-size: 4.4rem; line-height: 1; font-weight: 900;
+  color: #ffcf4a; -webkit-text-stroke: 3px #2b2622; pointer-events: none; }
+.arrow.l { animation: goL .45s infinite alternate; } .arrow.r { animation: goR .45s infinite alternate; }
+@keyframes goL { to { transform: translateX(-26px); } } @keyframes goR { to { transform: translateX(26px); } }
+.secret { margin: 0; padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,.12); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .arrow { animation: none !important; } }
+#hearts { font-size: .95rem; letter-spacing: -1px; }
+.toast { top: 31%; }
