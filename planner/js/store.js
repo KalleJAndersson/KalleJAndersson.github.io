@@ -356,6 +356,31 @@
     return s ? s.games.map(function (g) { return findGame(d, g); }).filter(Boolean) : [];
   }
 
+  // The calendar day in Sweden, "2026-12-23": the suggestions change at midnight there for everyone.
+  function swedishDay(date) {
+    var p = {};
+    new Intl.DateTimeFormat('en', { timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(date || new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return p.year + '-' + p.month + '-' + p.day;
+  }
+
+  // The suggestions row on a day, newest first. The shelf "start" has the row of the day
+  // `since` (games, newest first) and the games in line (next). Each day the first in line
+  // comes in and the oldest leaves, to the end of the line.
+  function suggestions(d, ymd) {
+    var s = (d.shelves || []).filter(function (x) { return x.id === 'start'; })[0];
+    if (!s || !s.games) return [];
+    var seen = {}, line = s.games.slice().reverse().concat(s.next || []).filter(function (id) {
+      if (seen[id] || !findGame(d, id)) return false;
+      seen[id] = true;
+      return true;
+    });
+    var n = Math.min(s.games.length, line.length), day = Math.max(0, Math.round((Date.parse(ymd) - Date.parse(s.since || ymd)) / 864e5)) || 0;
+    var out = [];
+    for (var i = 0; i < n; i++) out.unshift(findGame(d, line[(day + i) % line.length]));
+    return out;
+  }
+
   // filter.shelf: only the games of that shelf (see shelfGames).
   function query(data, filter, sort) {
     var d = normalize(data);
@@ -554,7 +579,7 @@
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
-    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames,
+    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, swedishDay: swedishDay,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,

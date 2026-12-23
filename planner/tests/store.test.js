@@ -353,4 +353,16 @@ test('shelves: the choice buttons narrow the list, removed games are skipped', (
   assert.deepStrictEqual(S.normalize({}).shelves, []);
 });
 
+test('suggestions: one new game a day, the oldest leaves, Swedish midnight', () => {
+  const d = S.normalize({ games: 'abcdef'.split('').map(id => ({ id, title: id })),
+    shelves: [{ id: 'start', since: '2026-12-23', games: ['c', 'b', 'a'], next: ['d', 'gone', 'e', 'f'] }] });
+  const row = day => S.suggestions(d, day).map(g => g.id).join('');
+  assert.deepStrictEqual(['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-29'].map(row),
+    ['cba', 'cba', 'dcb', 'edc', 'fed', 'afe', 'cba']);
+  assert.strictEqual(S.swedishDay(new Date('2026-12-23T22:59:00Z')), '2026-12-23');
+  assert.strictEqual(S.swedishDay(new Date('2026-12-23T23:00:00Z')), '2026-12-24');
+  assert.strictEqual(S.swedishDay(new Date('2027-07-01T22:00:00Z')), '2027-07-02', 'summer time');
+  assert.deepStrictEqual(S.suggestions(S.normalize({}), '2026-12-23'), []);
+});
+
 console.log(passed + ' tests passed');

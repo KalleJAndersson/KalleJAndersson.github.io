@@ -656,11 +656,11 @@
     return out;
   }
 
-  // The suggestions row: easy games to begin with, and big buttons that narrow the list below.
+  // The suggestions row (one new game a day): easy games to begin with, and big buttons that narrow the list below.
   // A hidden shelf has no button; the games' 🎮 More games sheet uses it to find similar ones.
   function renderStart(d) {
     var picks = d.shelves.filter(function (s) { return s.id !== 'start' && !s.hidden && S.shelfGames(d, s.id).length; });
-    var easy = S.shelfGames(d, 'start').filter(function (g) { return safeUrl(g.url); });
+    var easy = S.suggestions(d, S.swedishDay()).filter(function (g) { return safeUrl(g.url); });
     $('start').hidden = !easy.length && !picks.length;
     var top = d.shelves.filter(function (s) { return s.id === 'start'; })[0];
     if (top) $('start-title').textContent = top.icon + ' ' + top.label;
@@ -669,10 +669,11 @@
     if (row.getAttribute('data-games') !== key) {
       row.setAttribute('data-games', key);
       row.textContent = '';
-      easy.forEach(function (g) {
+      easy.forEach(function (g, i) {
         var src = thumbFor(g);
         row.appendChild(el('a', { class: 'start-card', href: safeUrl(g.url), target: '_blank', rel: 'noopener', title: 'Play ' + g.title }, [
           src ? el('img', { src: src, alt: '', onerror: function (e) { e.target.remove(); } }) : null,
+          i === 0 && top && top.next ? el('span', { class: 'start-new', text: 'New today' }) : null,
           el('span', { class: 'start-name', text: '▶ ' + g.title })
         ]));
       });
@@ -1370,11 +1371,11 @@
     // Pick up friends' changes now and then, and when coming back to the tab.
     setInterval(function () {
       if (document.hidden) return;
-      if (state.file) refresh(true); else if (state.guest) { loadGuestPosts(); loadRanking(); }
+      if (state.file) refresh(true); else if (state.guest) { loadGuestPosts(); loadRanking(); renderStart(view()); }
     }, REFRESH_MS);
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) return;
-      if (state.file) refresh(true); else if (state.guest) { loadGuestPosts(); loadRanking(); }
+      if (state.file) refresh(true); else if (state.guest) { loadGuestPosts(); loadRanking(); renderStart(view()); }
     });
     window.addEventListener('beforeunload', function (e) {
       if (state.pending.length) { e.preventDefault(); e.returnValue = ''; }

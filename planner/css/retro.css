@@ -344,12 +344,13 @@ table.fit tbody tr:hover td { background: #fff1f8; }
 .start h2 { margin: 0 0 8px; font-family: var(--pixel); font-weight: normal; font-size: 1.15rem; color: var(--pink-dark); }
 .start-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(132px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
 .start-card {
-  display: flex; flex-direction: column; overflow: hidden; scroll-snap-align: start;
+  position: relative; display: flex; flex-direction: column; overflow: hidden; scroll-snap-align: start;
   background: #fff; border: 2px solid #b9cdf0; border-radius: var(--radius); color: #1b3f86; text-decoration: none;
 }
 .start-card:empty::before { content: ""; }
 .start-card img, .start-card:empty::before { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
 .start-card:empty::after { content: "\00a0"; padding: 6px 8px; font-size: .92rem; line-height: 1.2; min-height: 2.4em; }
+.start-new { position: absolute; top: 5px; left: 5px; padding: 1px 6px; border-radius: 3px; background: var(--pink); color: #fff; font-size: .78rem; font-weight: bold; }
 .start-name { padding: 6px 8px; font-weight: bold; font-size: .92rem; line-height: 1.2; min-height: 2.4em; }
 a.start-card:hover, a.start-card:focus-visible { border-color: var(--pink); }
 .start-picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; min-height: 46px; }
