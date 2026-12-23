@@ -8,8 +8,10 @@
  * - Level counts: Mailbox.solve tells how rare it is to solve a level (shared/smart.js).
  * - World leaderboards: shared/leaderboard.js uses Mailbox.score/board.
  * - Player names: a new player is called "The Sleepy Player" (a random word from
- *   WORDS) once their first game is over, see Mailbox.nameMe(). They can change it
- *   on the 🏆 board or above the planner's Hall of Fame.
+ *   WORDS) at the latest when their first game is over, see Mailbox.nameMe(). They can
+ *   change it on the 🏆 board or above the planner's Hall of Fame.
+ * - Playing from the vp-planner address: its links bring the player's name and id along,
+ *   and the game tells it who is playing (the other half is js/player.js in vp).
  *
  * A game reports the end of a round with Mailbox.finished(). DailyRun.finish,
  * Leaderboard.submit and a new score in the leaderboard already do it.
@@ -56,6 +58,41 @@
     'Sly Smiling Snappy Snowy Speedy Spicy Splendid Stellar Stormy Sunny Super Swift Tidy Tiny Toasty Tricky Turbo ' +
     'Twirly Unlikely Upbeat Velvet Whistly Wild Wise Witty Wonky Zany Zen Zesty Zippy Dancing Electric ' +
     'Friendly Humble Jubilant Laughing Peckish Radiant Bubbly Breezy Chilly Crafty Crispy Dapper Dashing').split(' ');
+
+  // ---------- played from the public planner, which is on another address ----------
+  var PLANNER = 'https://peasant-s-bargain.github.io';
+
+  // Its ▶ Play links end in #vp.<id>.<renamed>.<name in hex>. Only trusted when the visitor
+  // really comes from there. A player already known here keeps their id, and their name
+  // unless they just changed it in the planner.
+  function welcome() {
+    var m = /^#vp\.([A-Za-z0-9_-]{8,40})\.([01])\.((?:[0-9a-f]{2}){1,20})$/.exec(loc.hash || '');
+    if (!m) return;
+    root.history.replaceState(root.history.state, '', loc.pathname + loc.search);
+    if (String(doc.referrer).indexOf(PLANNER + '/') !== 0) return;
+    var name = m[3].replace(/../g, function (h) { return String.fromCharCode(parseInt(h, 16)); }).replace(/[^0-9A-Za-zÀ-ÖØ-öø-ÿ ]/g, '').trim();
+    if (!ls('mb.cid') && !ls('planner.guest')) ls('mb.cid', m[1]);
+    if (name && (m[2] === '1' || !ls('lb.name'))) ls('lb.name', name);
+  }
+
+  // Tells the planner tab that opened this game who is playing and which scores are sent,
+  // whenever that changes. It answers with the new name if the player changed it there.
+  var told = '';
+  function tell() {
+    if (!root.opener || !ls('lb.name')) return;
+    var sent = {}, text;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k.indexOf('lb.sent.') === 0) sent[k] = localStorage.getItem(k);
+      }
+    } catch (e) { return; }
+    var msg = { type: 'vb-player', cid: cid(), name: ls('lb.name'), sent: sent };
+    text = JSON.stringify(msg);
+    if (text === told) return;
+    told = text;
+    try { root.opener.postMessage(msg, PLANNER); } catch (e) { /* that tab is gone */ }
+  }
 
   // The player's name. Someone without one gets a random name, which is kept.
   function nameMe() {
@@ -141,6 +178,20 @@
     played();
   }
   INPUTS.forEach(function (ev) { doc.addEventListener(ev, firstInput, true); });
+
+  welcome();
+  if (root.opener) {
+    root.addEventListener('message', function (e) {
+      var m = e.data;
+      if (e.origin !== PLANNER || !m || m.type !== 'vb-rename' || typeof m.name !== 'string' || !m.name) return;
+      ls('lb.name', m.name.slice(0, 20));
+      tell();
+    });
+    tell();
+    setInterval(tell, 2000);
+    doc.addEventListener('visibilitychange', tell);
+    root.addEventListener('pagehide', tell);
+  }
 
   root.Mailbox = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, score: score, board: board, solve: solve, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 })(this);

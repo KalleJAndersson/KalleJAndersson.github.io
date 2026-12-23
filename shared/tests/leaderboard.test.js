@@ -100,6 +100,7 @@ test('names given to new players survive the 14 character limit', function () {
     { page: page, localStorage: global.localStorage });
   var M = page.Mailbox;
   assert.ok(M.WORDS.length > 100);
+  assert.strictEqual(M.WORDS.join(' '), require('../../planner/js/player.js').WORDS.join(' '), 'same words as in the planner');
   M.WORDS.forEach(function (w) {
     var name = 'The ' + w + ' Player';
     assert.ok(!words[w], w + ' is there twice'); words[w] = true;
