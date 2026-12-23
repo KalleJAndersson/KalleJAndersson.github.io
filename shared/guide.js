@@ -124,6 +124,10 @@
       if (b.getAttribute('data-g') === 'skip') finish();
     });
 
+    function isFixed(el) {
+      for (; el && el !== document.body; el = el.parentElement) if (getComputedStyle(el).position === 'fixed') return true;
+      return false;
+    }
     function setBubble(html) { if (html !== bubHTML) { bub.innerHTML = html; bubHTML = html; } }
     function skipLink() { return '<button class="g-skip" data-g="skip">' + skipLabel + '</button>'; }
     function nextBtn(label) { return '<button class="g-next" data-g="next">' + label + '</button>'; }
@@ -164,8 +168,10 @@
       }
       if (el !== lastTarget) {
         lastTarget = el;
-        var rr = el.getBoundingClientRect();
-        if (rr.top < 0 || rr.bottom > window.innerHeight) el.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+        // Bars that stay on screen: a game tells how high they are with scroll-padding on <html>.
+        var rr = el.getBoundingClientRect(), cs = getComputedStyle(document.documentElement);
+        var barTop = parseFloat(cs.scrollPaddingTop) || 0, barBottom = parseFloat(cs.scrollPaddingBottom) || 0;
+        if (!isFixed(el) && (rr.top < barTop || rr.bottom > window.innerHeight - barBottom)) el.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
       }
       var b = el.getBoundingClientRect(), pad = 6;
       dim.classList.remove('hidden', 'full');

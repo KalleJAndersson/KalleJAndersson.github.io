@@ -146,7 +146,7 @@
       html += '<div class="element" style="--c:' + it.color + '">' +
         '<button class="gather" data-act="gather" data-id="' + b + '" title="Gather ' + it.name + ' (' + (i + 1) + ')">' +
           '<span class="big-icon">' + it.icon + '</span><b>' + fmt(s.stock[b]) + '</b><small>' + it.name + '</small></button>' +
-        '<div class="el-info"><small>' + g.icon + ' ' + s.gatherers[b] + ' ' + g.name.toLowerCase() + (s.gatherers[b] === 1 ? '' : 's') +
+        '<div class="el-info"><small>' + g.icon + ' ' + s.gatherers[b] + ' ' + (s.gatherers[b] === 1 ? g.name : g.many || g.name + 's').toLowerCase() +
           ' · ' + A.gatherRate(s, b).toFixed(1) + '/s</small>' +
         '<button class="small buy" data-act="gatherer" data-id="' + b + '"' + (s.gold < A.gathererCost(s, b) ? ' disabled' : '') + '>+1 ' +
           g.name + ' ' + fmt(A.gathererCost(s, b)) + ' g</button></div></div>';

@@ -424,3 +424,50 @@ button.big { border-radius: 6px; }
 .g-strip span { background: rgba(120,70,20,0.14); border-radius: 4px; padding: 2px 5px; }
 .hidden.g-dim, .hidden.g-hand, .hidden.g-bubble { display: none; }
 @media (prefers-reduced-motion: reduce) { .g-hand, .g-dim { animation: none !important; } .g-dim { transition: none; } }
+
+/* ---- computer screens: the cauldron stays in view, shelf and books scroll on their own ---- */
+@media (min-width: 1001px) and (min-height: 600px) {
+  body { height: 100vh; display: flex; flex-direction: column; }
+  .layout { flex: 1; width: 100%; min-height: 0; max-width: 1900px; grid-template-rows: minmax(0, 1fr); padding-right: 40px; }
+  .col { min-height: 0; overflow: hidden auto; }
+  .side { display: flex; flex-direction: column; overflow: hidden; }
+  .tab-body { flex: 1; min-height: 0; max-height: none; }
+}
+@media (min-width: 1500px) and (min-height: 800px) {
+  .layout { grid-template-columns: 1.3fr 1.1fr 1.2fr; }
+  .shelf { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+  #cauldron { max-width: 540px; }
+}
+
+/* Names on the shelf tiles and in the pot were dark on dark blue. */
+html.pixel .tile-name, html.pixel .slot.full { color: var(--px-bone); }
+
+/* ---- phones: small header, nothing wider than the screen, no keyboard hints ---- */
+@media (max-width: 760px) and (orientation: portrait) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 10px 8px; }
+  .top { padding: 6px 10px 8px; gap: 4px 10px; flex-wrap: wrap; }
+  .top .brand { flex: 1 1 100%; padding-right: 30px; }
+  html.pixel .top h1 { font-size: 13px !important; }
+  .wallet { padding: 2px 8px; line-height: 1.25; }
+  html.pixel .wallet .gold { font-size: 13px !important; white-space: nowrap; }
+  .menu button { padding: 8px 9px; font-size: 0.75rem; white-space: nowrap; }
+  .shelf-col .hint, kbd { display: none; }
+  /* The goal card would cover the Lab books tabs at the top. */
+  .g-goal { top: auto !important; bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .col { padding: 10px; }
+  .mini-pot { margin: -10px -10px 10px; padding: 8px 10px; }
+  .elements { gap: 6px; }
+  .element { padding: 6px; min-width: 0; }
+  .gather { padding: 8px; }
+  .el-info .buy { min-height: 34px; }
+  .side .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html.pixel .side .tab { font-size: 7px; line-height: 1.7; padding: 8px 2px; min-height: 40px; }
+  /* The leaderboard tab sits in the header: on the edge it covered buttons. */
+  .lb-btn.lb-edge { position: absolute !important; top: 4px !important; height: 36px !important; }
+}
+@media (max-width: 350px) and (orientation: portrait) {
+  html.pixel .top h1 { font-size: 11px !important; }
+  html.pixel .side .tab { font-size: 6px; }
+  .side .tab img.px-emoji { display: block; margin: 0 auto 2px; width: 14px; height: 14px; }
+  .gather { flex-wrap: wrap; gap: 2px 6px; }
+}
