@@ -355,10 +355,10 @@ test('shelves: the choice buttons narrow the list, removed games are skipped', (
 });
 
 test('suggestions: six new games a day, three from place 6 to 20, no party games', () => {
-  const ids = Array.from({ length: 40 }, (x, i) => 'g' + i).concat('catch-jack', 'cat', 'listed', 'pc', 'new');
+  const ids = Array.from({ length: 40 }, (x, i) => 'g' + i).concat('catch-jack', 'cat', 'pc', 'new', 'both');
   const d = S.normalize({
-    games: ids.map(id => ({ id, title: id, url: 'https://x.y/' + id, categories: id === 'cat' ? ['Party'] : [], mobile: id === 'pc' ? 'no' : 'yes', releaseDate: id === 'new' ? '2027-01-10' : '2026-12-01' })),
-    shelves: [{ id: 'start', games: [] }, { id: 'party', games: ['listed'] }] });
+    games: ids.map(id => ({ id, title: id, url: 'https://x.y/' + id, categories: id === 'cat' || id === 'both' ? ['Party'] : [], mobile: id === 'pc' ? 'no' : 'yes', releaseDate: id === 'new' ? '2027-01-10' : '2026-12-01' })),
+    shelves: [{ id: 'start', games: [] }, { id: 'party', games: ['g7', 'cat', 'both'], solo: ['both'] }] });
   const plays = { games: {} };
   ids.forEach((id, i) => { plays.games[id] = { total: [100 - i], days: { '2026-12-20': [100 - i, 0, 0] } }; });
   const seen = {}, rows = [];
@@ -369,7 +369,8 @@ test('suggestions: six new games a day, three from place 6 to 20, no party games
     row.forEach(id => { seen[id] = seen[id] || day; });
     rows.push(row.join());
   }
-  ['catch-jack', 'cat', 'listed', 'pc'].forEach(id => assert.ok(!seen[id], id));
+  ['catch-jack', 'cat', 'pc'].forEach(id => assert.ok(!seen[id], id));
+  assert.ok(seen.g7 && seen.both, 'games that can be played alone stay in');
   assert.ok(!seen.new || seen.new > '2027-01-10', 'a new game waits until the day after its release');
   assert.strictEqual(new Set(rows).size, 60, 'a new row every day');
   // Plays today or yesterday don't move today's row.
