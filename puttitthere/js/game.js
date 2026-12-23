@@ -34,8 +34,8 @@
   }
   function hud() {
     var h = HOLES[level - 1];
-    K.text($('holeName'), mode === 'level' ? h.name + ' · par ' + h.par : mode === 'friend' ? friend.name + ': ' + friend.strokes : 'Your hole');
-    K.text($('strokes'), '🏌️ ' + (ball ? ball.strokes : 0));
+    K.text($('holeName'), mode === 'level' ? h.name : mode === 'friend' ? friend.name + ': ' + friend.strokes : 'Your hole');
+    K.text($('strokes'), '🏌️ ' + (ball ? ball.strokes : 0) + (mode === 'level' ? ' · par ' + h.par : ''));
     $('strokes').hidden = $('againBtn').hidden = mode === 'build'; $('tools').hidden = mode !== 'build';
   }
   function begin(m, cells, look) { mode = m; K.show('play'); put(cells, look); hud(); }
