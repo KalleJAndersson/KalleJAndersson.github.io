@@ -424,3 +424,17 @@ button.big { border-radius: 6px; }
 .g-strip span { background: rgba(120,70,20,0.14); border-radius: 4px; padding: 2px 5px; }
 .hidden.g-dim, .hidden.g-hand, .hidden.g-bubble { display: none; }
 @media (prefers-reduced-motion: reduce) { .g-hand, .g-dim { animation: none !important; } .g-dim { transition: none; } }
+
+/* ---- computer screens: the cauldron stays in view, shelf and books scroll on their own ---- */
+@media (min-width: 1001px) and (min-height: 600px) {
+  body { height: 100vh; display: flex; flex-direction: column; }
+  .layout { flex: 1; width: 100%; min-height: 0; max-width: 1900px; grid-template-rows: minmax(0, 1fr); padding-right: 40px; }
+  .col { min-height: 0; overflow: hidden auto; }
+  .side { display: flex; flex-direction: column; overflow: hidden; }
+  .tab-body { flex: 1; min-height: 0; max-height: none; }
+}
+@media (min-width: 1500px) and (min-height: 800px) {
+  .layout { grid-template-columns: 1.3fr 1.1fr 1.2fr; }
+  .shelf { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+  #cauldron { max-width: 540px; }
+}

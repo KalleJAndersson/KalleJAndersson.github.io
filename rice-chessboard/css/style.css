@@ -400,3 +400,29 @@ button.bow {
 .patron-row { display: flex; justify-content: space-around; margin-top: 8px; padding: 6px; border-top: 1px dashed var(--paper-dark); }
 .patron { display: flex; flex-direction: column; align-items: center; font-size: 24px; cursor: help; }
 .patron small { font-size: 11px; letter-spacing: 1px; color: var(--gold); }
+
+/* ---------- computer screens: everything in view, the lists scroll on their own ---------- */
+@media (min-width: 1001px) and (min-height: 600px) {
+  .top { height: 80px; }
+  .layout {
+    height: calc(100vh - 80px);
+    grid-template-columns: clamp(440px, calc(100vh - 270px), 860px) minmax(420px, 620px);
+    grid-template-rows: minmax(0, 1fr);
+    padding: 6px 14px 14px;
+  }
+  .board-col, .side-col { display: flex; flex-direction: column; min-height: 0; }
+  .court { margin-bottom: 4px; }
+  /* The board is as big as the room between the king and the claim button. */
+  .board-wrap { flex: 1; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
+  .board { width: min(100cqw, 100cqh); grid-template-rows: repeat(8, 1fr); }
+  .shop { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; align-content: start; }
+  .shop > * { flex-shrink: 0; }
+}
+/* Wide monitors: the chronicle becomes a third column. */
+@media (min-width: 1500px) and (min-height: 600px) {
+  body { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 19vw, 400px); }
+  .top { grid-column: 1 / -1; }
+  .layout { justify-content: end; }
+  .chronicle { margin: 6px 60px 14px 4px; height: calc(100vh - 100px); display: flex; flex-direction: column; }
+  .log { max-height: none; flex: 1; min-height: 0; }
+}

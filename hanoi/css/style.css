@@ -159,3 +159,14 @@ button.pill {
 
 /* guided start (../shared/guide.js): match the temple card colours */
 :root { --guide-paper: #fbf3e4; --guide-paper2: #efe1c6; --guide-ink: #3b2a22; --guide-muted: #84705e; --guide-frame: #e2b24f; --guide-goal: #b2432f; }
+
+/* ---------- computer screens: the temple is as big as the window allows ---------- */
+@media (min-width: 1001px) and (min-height: 600px) {
+  .layout {
+    max-width: 2200px;
+    justify-content: center;
+    grid-template-columns: minmax(0, calc((100vh - 310px) * 16 / 9)) minmax(360px, 560px);
+  }
+  .side-col { display: flex; flex-direction: column; max-height: calc(100vh - 114px); }
+  .panel { min-height: 0; max-height: none; }
+}
