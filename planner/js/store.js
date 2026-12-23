@@ -497,6 +497,34 @@
     return out;
   }
 
+  // Player of the day (same rule in worker/guest-mailbox.js, kept in step by a test; explained there).
+  // Returns { day, name, points, games }, without a name when nobody has scored today.
+  function playerOfDay(scores, gameIds, day) {
+    var games = (scores && scores.games) || {}, by = {};
+    var banned = Array.isArray(scores && scores.hiddenPlayers) ? scores.hiddenPlayers : [];
+    function isToday(at) { var t = Date.parse(at); return isFinite(t) && swedishDay(new Date(t)) === day; }
+    gameIds.forEach(function (id) {
+      var g = games[id] || {}, days = g.days || {}, won = {};
+      [g.best].concat(Object.keys(days).map(function (k) { return days[k]; })).forEach(function (board) {
+        var list = (Array.isArray(board) ? board : []).filter(function (e) { return e && e.c && !e.hidden && banned.indexOf(e.c) < 0 && e.s > 0; });
+        list.forEach(function (e) {
+          if (/^seed/.test(e.c) || !isToday(e.at)) return;
+          var points = list.length - list.filter(function (x) { return x.s > e.s; }).length;
+          if (!won[e.c] || points > won[e.c].points) won[e.c] = { points: points, at: e.at, name: String(e.n || '') };
+        });
+      });
+      Object.keys(won).forEach(function (c) {
+        var w = won[c], p = by[c] = by[c] || { name: '', at: '', points: 0, games: 0 };
+        p.points += w.points; p.games++;
+        if (w.at >= p.at) { p.at = w.at; p.name = w.name; }
+      });
+    });
+    var top = Object.keys(by).map(function (c) { return by[c]; }).sort(function (a, b) {
+      return b.points - a.points || b.games - a.games || (a.at < b.at ? -1 : a.at > b.at ? 1 : 0);
+    })[0];
+    return top ? { day: day, name: top.name, points: top.points, games: top.games } : { day: day, name: '', points: 0, games: 0 };
+  }
+
   // ---- Most played games ----------------------------------------------------
   // plays: data/plays.json { games: { <id>: { total: [played, finished, new players] } } }.
   // Every game starts at PLAYS_START plays (the three seeded players on each board),
@@ -586,7 +614,7 @@
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
     guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
-    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
+    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
     rankScores: rankScores, autoRank: autoRank, RANK_WEIGHTS: RANK_WEIGHTS,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };

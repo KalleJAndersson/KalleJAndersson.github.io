@@ -95,7 +95,7 @@ label.check { font-weight: normal; }
   border: 1px solid var(--line); border-radius: var(--radius);
   box-shadow: 3px 3px 0 rgba(42,111,219,.18);
 }
-.signin-card h2, .gate-card h2, .dlg h2 {
+.gate-card h2, .dlg h2 {
   font-family: var(--pixel); font-weight: normal; font-size: 1.2rem; color: #fff;
   margin: -24px -24px 14px; padding: 8px 14px;
   background: linear-gradient(180deg, #5fd3ff 0, #29a9e8 50%, #1a8fd6 51%, #3fb4ef 100%);
@@ -103,7 +103,6 @@ label.check { font-weight: normal; }
 }
 .dlg h2 { margin: 0 0 4px; border-radius: 4px; }
 .dlg-head h2 { margin: 0; flex: 1; }
-.signin-card h2 { margin: -24px -24px 14px; }
 .gate-card h2 { margin: -24px -24px 14px; }
 
 /* Toolbar: a striped strip */
@@ -196,8 +195,8 @@ table.fit thead th { background: linear-gradient(#f2f7ff, #dbe7ff); }
 table.fit tbody tr:nth-child(even) td { background: #f6f9ff; }
 table.fit tbody tr:hover td { background: #fff1f8; }
 
-/* "You are playing as The Sleepy Player [Change name]", on top of the Hall of Fame */
-.playing-as { margin: 14px 20px -6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+/* "You are playing as The Sleepy Player [Change name]", in the pink banner */
+.playing-as { margin-left: auto; display: flex; align-items: center; gap: 6px 10px; color: #fff; text-shadow: 1px 1px 0 #9e0b52; }
 .playing-as[hidden] { display: none; }
 .playing-as p { margin: 0; }
 .playing-as form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
@@ -273,6 +272,17 @@ table.fit tbody tr:hover td { background: #fff1f8; }
 }
 .hall-game:hover, .hall-game:focus-visible { text-decoration: underline; color: #fff36b; }
 .hall-games li { grid-template-columns: 2.4em minmax(6em, 12em) minmax(30px, 1fr) auto; }
+/* Player of the day: one line, so the widget keeps its height */
+.hall-day {
+  margin: -4px 0 -4px auto; display: flex; align-items: baseline; gap: 10px; min-width: 0; padding: 2px 12px;
+  background: rgba(255,243,107,.16); border: 1px solid #fff36b; border-radius: 14px; white-space: nowrap; line-height: 1.35;
+}
+.hall-day-label { font-family: var(--pixel); font-size: .85rem; color: #fff36b; }
+.hall-day b { overflow: hidden; text-overflow: ellipsis; }
+.hall-day-sub { font-size: .8rem; color: #e9dcff; }
+.hall-foot .hall-day { margin: 0; padding: 0; background: none; border: 0; gap: 7px; flex: 1 1 0; line-height: 1.2; }
+.hall-foot .hall-day-label { font-size: .75rem; }
+@media (max-width: 350px) { .hall-foot .hall-day { gap: 5px; } .hall-foot .hall-day-label { font-size: .62rem; } .hall-foot .hall-day b { font-size: .8rem; } }
 /* Players / Most played switch: phones only, a computer shows both side by side */
 .hall-tabs { display: none; gap: 4px; }
 .hall-tab {
@@ -297,6 +307,7 @@ table.fit tbody tr:hover td { background: #fff1f8; }
   .hall-head h2 { font-size: 1rem; white-space: nowrap; letter-spacing: 0; }
   .hall-tab { font-size: .75rem; padding: 2px 7px; }
   .hall-players .hall-sub { display: inline; }
+  .hall-day-sub { display: none; }
 }
 .hall-foot {
   display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -314,7 +325,12 @@ table.fit tbody tr:hover td { background: #fff1f8; }
   input, select, textarea { font-size: 16px; }
   .tabs { position: static; }
   .hall { margin: 10px 12px 0; }
-  .playing-as { margin: 10px 12px -2px; }
+  /* Name under the label, so it fits beside the title. */
+  .playing-as { gap: 8px; }
+  .playing-as p { text-align: right; line-height: 1.25; }
+  .playing-as p span { display: block; font-size: .75rem; }
+  .playing-as .btn { padding: 4px 8px; font-size: .8rem; }
+  .playing-as input { width: 8.5em; }
   .hall-body { padding: 8px 10px 0; }
   .hall-wait { min-height: 292px; }
   .podium { gap: 4px; }
@@ -336,6 +352,7 @@ table.fit tbody tr:hover td { background: #fff1f8; }
   border: 2px solid #fff; box-shadow: 0 0 0 2px #b0245f, 2px 3px 0 rgba(0,0,0,.25);
   cursor: pointer;
 }
+#signin-form { clear: both; }
 .dlg-x:hover, .dlg-x:focus-visible { filter: brightness(1.1); }
 
 /* Suggestions row: easy games and big choice buttons for new players */

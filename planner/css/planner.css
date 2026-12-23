@@ -64,9 +64,6 @@ legend { font-size: .9rem; padding: 0; margin-bottom: 6px; }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
 
-.signin { display: flex; justify-content: center; padding: 32px 16px; }
-.signin-card { max-width: 560px; padding: 24px; }
-.signin-card p { line-height: 1.5; }
 .steps { padding-left: 20px; line-height: 1.6; }
 .error { color: var(--danger); margin: 0; }
 
@@ -111,7 +108,6 @@ a.btn.play { text-decoration: none; text-align: center; font-weight: 600; displa
 .dlg .thumb-link { margin: 12px 0 4px; border-radius: 8px; }
 .dlg .thumb-link .thumb.big { margin: 0; }
 body.guest .member-only { display: none !important; }
-.guest-link { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .title-row { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .rank { font-weight: 700; color: var(--accent); font-size: .95rem; }
 .mover { display: inline-flex; gap: 2px; flex: 0 0 auto; }
@@ -217,5 +213,5 @@ a.btn { text-decoration: none; display: inline-block; }
 .removed-why, .removed-lesson { font-size: .86rem; line-height: 1.4; }
 .removed-card[open] .desc { -webkit-line-clamp: unset; display: block; }
 .removed-card .comments { font-size: .85rem; margin: 0; padding-left: 0; list-style: none; }
-#planner:not(.loading) > .booting, #planner.loading > :not(.hall):not(.playing-as):not(.start):not(.booting) { display: none; }
+#planner:not(.loading) > .booting, #planner.loading > :not(.hall):not(.start):not(.booting) { display: none; }
 .booting { display: flex; justify-content: center; padding: 64px 16px; opacity: .7; }
