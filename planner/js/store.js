@@ -364,21 +364,64 @@
     return p.year + '-' + p.month + '-' + p.day;
   }
 
-  // The suggestions row on a day, newest first. The shelf "start" has the row of the day
-  // `since` (games, newest first) and the games in line (next). Each day the first in line
-  // comes in and the oldest leaves, to the end of the line.
-  function suggestions(d, ymd) {
-    var s = (d.shelves || []).filter(function (x) { return x.id === 'start'; })[0];
-    if (!s || !s.games) return [];
-    var seen = {}, line = s.games.slice().reverse().concat(s.next || []).filter(function (id) {
-      if (seen[id] || !findGame(d, id)) return false;
-      seen[id] = true;
-      return true;
+  // ---- Today's suggestions ----------------------------------------------------
+  // Six games, all picked anew every day (Kalle, 23 Dec): three from place 6 to 20 on most
+  // played and three random ones, the same for everyone. A game may come back the next day.
+  // Party games and the games kept off the top lists are never picked.
+  // The places are taken from plays.json, which counts plays per day, as they were when the
+  // day before began, so tomorrow's row is settled when today starts.
+  var POPULAR_FROM = 6, POPULAR_TO = 20, SUGGEST_EACH = 3;
+
+  function isParty(d, g) {
+    return g.categories.indexOf('Party') >= 0 || shelfGames(d, 'party').indexOf(g) >= 0;
+  }
+
+  function addDays(ymd, n) { return new Date(Date.parse(ymd) + n * 864e5).toISOString().slice(0, 10); }
+
+  // A number that looks random but is the same everywhere for the same text (FNV-1a, mixed).
+  function hash(text) {
+    var h = 2166136261;
+    for (var i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    return (h ^ (h >>> 13)) >>> 0;
+  }
+
+  // The most played places as they were when the day `before` began.
+  function placesBefore(plays, ids, before) {
+    var games = {}, all = (plays && plays.games) || {};
+    ids.forEach(function (id) {
+      var days = (all[id] && all[id].days) || {};
+      games[id] = { total: [Object.keys(days).reduce(function (n, k) { return n + (k < before ? Number(days[k][0]) || 0 : 0); }, 0)] };
     });
-    var n = Math.min(s.games.length, line.length), day = Math.max(0, Math.round((Date.parse(ymd) - Date.parse(s.since || ymd)) / 864e5)) || 0;
-    var out = [];
-    for (var i = 0; i < n; i++) out.unshift(findGame(d, line[(day + i) % line.length]));
-    return out;
+    return mostPlayedShown(mostPlayed({ games: games }, ids));
+  }
+
+  // The row on a day as ids, popular and random taking turns.
+  function suggestionIds(d, plays, day) {
+    var games = d.games.filter(function (g) { return !g.releaseDate || g.releaseDate < day; });
+    var place = {}, order = {};
+    placesBefore(plays, games.map(function (g) { return g.id; }), addDays(day, -1)).forEach(function (g) { place[g.id] = g.place; });
+    var can = games.filter(function (g) {
+      return g.url && g.mobile !== 'no' && MOST_PLAYED_HIDDEN.indexOf(g.id) === -1 && !isParty(d, g);
+    }).map(function (g) { order[g.id] = hash(day + ' ' + g.id); return g.id; })
+      .sort(function (a, b) { return order[a] - order[b]; });
+    var popular = can.filter(function (id) { return place[id] >= POPULAR_FROM && place[id] <= POPULAR_TO; }).slice(0, SUGGEST_EACH);
+    // Too few popular ones (hardly any plays yet): more random ones instead.
+    var random = can.filter(function (id) { return popular.indexOf(id) === -1; }).slice(0, 2 * SUGGEST_EACH - popular.length);
+    var row = [];
+    while (popular.length || random.length) row = row.concat(popular.splice(0, 1), random.splice(0, 1));
+    return row;
+  }
+
+  // The games to show. The public list carries the rows ready made (d.suggested, tools/make-seed.js);
+  // members work them out from plays.json.
+  function suggestions(d, ymd, plays) {
+    var ids;
+    if (d.suggested) {
+      var days = Object.keys(d.suggested).sort();
+      ids = d.suggested[days.filter(function (k) { return k <= ymd; }).pop() || days[0]];
+    } else ids = suggestionIds(d, plays, ymd);
+    return (ids || []).map(function (id) { return findGame(d, id); }).filter(Boolean);
   }
 
   // filter.shelf: only the games of that shelf (see shelfGames).
@@ -612,7 +655,7 @@
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
-    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, swedishDay: swedishDay,
+    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, suggestionIds: suggestionIds, addDays: addDays, swedishDay: swedishDay,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,

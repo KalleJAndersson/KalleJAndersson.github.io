@@ -29,6 +29,7 @@
     ranking: null,       // players' world ranking [{ place, name, points, games, wins, podiums }]
     today: null,         // player of the day { day, name, points, games }; null: an older mailbox doesn't say
     hallStatus: 'loading', // 'loading' until the first fresh ranking, then 'ready', 'failed' or 'off' (no ranking to ask for)
+    plays: null,         // members: plays.json itself, for the suggestions row
     byPlays: false,      // guests: games sorted on most played (members have it in the Sort list)
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
     hallTab: 'players',  // phone: which half of the Hall of Fame shows
@@ -290,6 +291,7 @@
         return new GH.GitHubFile({ token: f.token, owner: f.owner, repo: f.repo, branch: f.branch, path: dir + name }).load();
       };
       p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; })]).then(function (res) {
+        state.plays = res[1].data || {};
         return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()) };
       });
     } else if (state.guest && guestApi()) {
@@ -324,7 +326,7 @@
       state.hallStatus = 'ready';
       try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today })); } catch (e) { /* private mode */ }
       // Plays move the automatic game ranking too (render() does not draw the Hall of Fame).
-      if (playsChanged) render();
+      if (playsChanged) render(); else renderStart(view());
       renderHall();
       return true;
     }, retry);
@@ -739,24 +741,24 @@
     return out;
   }
 
-  // The suggestions row (one new game a day): easy games to begin with, and big buttons that narrow the list below.
+  // The suggestions row (six new games a day) and the big buttons that narrow the list below.
   // A hidden shelf has no button; the games' 🎮 More games sheet uses it to find similar ones.
   function renderStart(d) {
     var picks = d.shelves.filter(function (s) { return s.id !== 'start' && !s.hidden && S.shelfGames(d, s.id).length; });
-    var easy = S.suggestions(d, S.swedishDay()).filter(function (g) { return safeUrl(g.url); });
+    var easy = S.suggestions(d, S.swedishDay(), state.plays).filter(function (g) { return safeUrl(g.url); });
     $('start').hidden = !easy.length && !picks.length;
     var top = d.shelves.filter(function (s) { return s.id === 'start'; })[0];
     if (top) $('start-title').textContent = top.icon + ' ' + top.label;
     // Drawn again only when the games change, so a refresh doesn't move the row back to its start.
     var row = $('start-row'), key = easy.map(function (g) { return g.id + ' ' + g.title + ' ' + g.url; }).join('\n');
-    if (row.getAttribute('data-games') !== key) {
+    var known = state.guest || state.plays; // members: wait for the plays
+    if (known && row.getAttribute('data-games') !== key) {
       row.setAttribute('data-games', key);
       row.textContent = '';
-      easy.forEach(function (g, i) {
+      easy.forEach(function (g) {
         var src = thumbFor(g);
         row.appendChild(el('a', { class: 'start-card', href: safeUrl(g.url), target: '_blank', rel: 'noopener', title: 'Play ' + g.title }, [
           src ? el('img', { src: src, alt: '', onerror: function (e) { e.target.remove(); } }) : null,
-          i === 0 && top && top.next ? el('span', { class: 'start-new', text: 'New today' }) : null,
           el('span', { class: 'start-name', text: '▶ ' + g.title })
         ]));
       });

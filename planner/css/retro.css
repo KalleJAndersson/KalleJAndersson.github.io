@@ -392,7 +392,6 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
 .start-card:empty::before { content: ""; }
 .start-card img, .start-card:empty::before { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
 .start-card:empty::after { content: "\00a0"; padding: 6px 8px; font-size: .92rem; line-height: 1.2; min-height: 2.4em; }
-.start-new { position: absolute; top: 5px; left: 5px; padding: 1px 6px; border-radius: 3px; background: var(--pink); color: #fff; font-size: .78rem; font-weight: bold; }
 .start-name { padding: 6px 8px; font-weight: bold; font-size: .92rem; line-height: 1.2; min-height: 2.4em; }
 a.start-card:hover, a.start-card:focus-visible { border-color: var(--pink); }
 .start-picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; min-height: 46px; }
