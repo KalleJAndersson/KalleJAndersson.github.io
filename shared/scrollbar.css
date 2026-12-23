@@ -1,0 +1,17 @@
+/* scrollbar.css — a slim, see-through scrollbar for every game, so Windows does
+   not draw its wide white bar on top of the art. Loaded by /js/quickstart.js;
+   pages without quickstart link it themselves. Mouse only: phones keep their
+   own disappearing bars. Bars a game hides on purpose stay hidden. */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  ::-webkit-scrollbar-thumb { min-height: 40px; border: 3px solid transparent; border-radius: 99px;
+    background: rgba(140, 140, 150, .55) padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgba(140, 140, 150, .85); }
+  /* Firefox has no ::-webkit-scrollbar. Chrome must not see these two: they switch the rules above off. */
+  @supports not selector(::-webkit-scrollbar) {
+    html { scrollbar-color: rgba(140, 140, 150, .7) transparent; }
+    :where(*) { scrollbar-width: thin; }
+  }
+}

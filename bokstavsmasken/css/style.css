@@ -2,7 +2,7 @@
 :root { --ink: #3d3355; --paper: #fffaf0; --pink: #ff7eb6; --sun: #ffd84d; --leaf: #7ed957; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { background: linear-gradient(#aee4ff, #ffe7f3 45%, #fff3c4); background-attachment: fixed; color: var(--ink);
+body { background: linear-gradient(#aee4ff, #ffe7f3 45%, #fff3c4) #ffe7f3; background-attachment: fixed; color: var(--ink);
   font: 700 18px/1.3 ui-rounded, "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
   overscroll-behavior: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; border: 0; }

@@ -12,7 +12,7 @@ body {
   background:
     radial-gradient(circle at 12% 30%, #ffffff40 0 2px, transparent 3px) 0 0 / 46px 46px,
     radial-gradient(circle at 70% 70%, #fff6a640 0 2px, transparent 3px) 0 0 / 58px 58px,
-    linear-gradient(#e6f3d2, #c3e09f 35%, #a9cf80);
+    linear-gradient(#e6f3d2, #c3e09f 35%, #a9cf80) #91c362;
   user-select: none; -webkit-user-select: none;
 }
 #app { max-width: 480px; margin: 0 auto; min-height: 100dvh; padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 84px); display: flex; flex-direction: column; gap: 8px; }

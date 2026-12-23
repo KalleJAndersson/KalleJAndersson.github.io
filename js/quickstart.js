@@ -6,6 +6,13 @@
    Opt out per element with data-qs-keep, or per page with <html data-qs="off">. */
 (function () {
   'use strict';
+  // Slim scrollbars on every game (shared/scrollbar.css), also where the rest is opted out.
+  var me = document.currentScript;
+  if (me && me.src) {
+    var bar = document.createElement('link');
+    bar.rel = 'stylesheet'; bar.href = me.src.replace(/js\/quickstart\.js.*$/, 'shared/scrollbar.css');
+    document.head.appendChild(bar);
+  }
   if (document.documentElement.getAttribute('data-qs') === 'off') return;
 
   var SV = /^sv/i.test(document.documentElement.lang || '');

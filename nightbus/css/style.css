@@ -11,6 +11,8 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
   padding: calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)); }
 .screen.show { display: flex; }
 #title { gap: 12px; overflow-y: auto; }
+/* full width, so the scrollbar sits at the window edge and not beside the 480px column */
+#title { max-width: none; padding-left: max(14px, calc(50% - 226px)); padding-right: max(14px, calc(50% - 226px)); }
 #title > :first-child { margin-top: auto; } #title > :last-child { margin-bottom: auto; }
 #title > * { flex: none; }
 h1 { margin: 0; font-size: 2.3rem; line-height: 1.05; }
