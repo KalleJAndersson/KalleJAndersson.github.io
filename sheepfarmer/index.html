@@ -2,19 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#5b3518">
   <title>Fleece to Fortune</title>
   <link rel="stylesheet" href="css/style.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/sheepfarmer.png?v=7ed21344">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/sheepfarmer.png?v=7ed21344">
+  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/sheepfarmer.png?v=880c1f9f">
+  <link rel="apple-touch-icon" href="/planner/thumbs/icons/sheepfarmer.png?v=880c1f9f">
   <meta name="apple-mobile-web-app-title" content="Fleece to Fortune">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VB Arcade">
   <meta property="og:title" content="Fleece to Fortune">
   <meta property="og:url" content="https://kallejandersson.github.io/sheepfarmer/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/sheepfarmer.jpg?v=7ed21344">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/sheepfarmer.jpg?v=880c1f9f">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -42,7 +43,10 @@
   <main class="layout">
     <section class="col farm">
       <h2>The farm</h2>
-      <canvas id="pasture" width="420" height="250" aria-label="Pasture. Click to shear."></canvas>
+      <div class="scene">
+        <canvas id="pasture" width="520" height="340" aria-label="Pasture. Click to shear."></canvas>
+        <button id="btn-house" aria-label="My farmhouse" title="My farmhouse"><span>🏠</span><i></i></button>
+      </div>
       <button id="btn-shear" class="big">✂️ Shear <span id="shear-amt"></span></button>
       <p class="hint">Click the pasture or press <kbd>Space</kbd> to shear.</p>
       <div class="row-info">
@@ -84,32 +88,9 @@
   <script src="js/rules.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/pasture.js"></script>
+  <!-- Your own farmhouse: play unlocks furniture, you choose where it goes -->
+  <script src="js/farmhouse.js"></script>
   <script src="js/ui.js"></script>
-  <!-- Your own room: starts empty, play unlocks furniture, you choose where it goes -->
-  <script src="js/nook.js"></script>
-  <script>
-    Nook.mount({
-      key: 'fleeceToFortune.save.v1.room',
-      title: { en: "My farmhouse", sv: "Min gård" },
-      progress: function () { var s = Nook.readSave('fleeceToFortune.save.v1'); return s ? Math.log10(1 + (s.lifetime || 0) + (s.earned || 0)) : 0; },
-      lang: function () { return 'en'; },
-      pos: {"left": "36px", "top": "150px"},
-      items: [
-      { id: 'chair', icon: '🪑', at: 0 },
-      { id: 'yarn', icon: '🧶', at: 1 },
-      { id: 'bed', icon: '🛏️', at: 2 },
-      { id: 'lamb', icon: '🐑', at: 3 },
-      { id: 'thread', icon: '🧵', at: 4 },
-      { id: 'plant', icon: '🪴', at: 5 },
-      { id: 'painting', icon: '🖼️', at: 6 },
-      { id: 'clock', icon: '🕰️', at: 7 },
-      { id: 'coat', icon: '🧥', at: 8 },
-      { id: 'dog', icon: '🐕', at: 9 },
-      { id: 'tv', icon: '📺', at: 10 },
-      { id: 'gem', icon: '💎', at: 11 }
-      ]
-    });
-  </script>
 <script src="../shared/leaderboard.js" defer></script>
 <script src="../js/quickstart.js" defer></script>
 <script src="../shared/mailbox.js" defer></script>

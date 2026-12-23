@@ -26,6 +26,8 @@ no CDN, no asset files: everything is drawn on a canvas and the sounds are synth
 
 - `js/rules.js`: all rules, no DOM (shapes, gaps, judging, pay, quota, market).
 - `js/game.js`: canvas drawing, touch input and screens.
+- `js/title.js`: the title picture (evening market stall) and its three small moving pictures.
+- `js/guide.js`: picture guide for a new player's first dumpling, on the shared `../shared/guide.js`.
 - `js/audio.js`: WebAudio sounds.
 - `tests/rules.test.js`: `node dumplings/tests/rules.test.js`
 - `tools/sim.js`: balance bot. `node dumplings/tools/sim.js 300 shop` plays runs with neat,

@@ -4,7 +4,7 @@ An incremental game: start as a poor shepherd with one sheep and work your way u
 global clothing empire.
 
 Open `index.html` in a browser (it works from `file://` too). No build step, no CDN and no
-image files: the pasture is drawn on a canvas and the icons are emoji, so the folder can be
+image files: the farm and the farmhouse are drawn in code and the icons are emoji, so the folder can be
 wrapped as-is with Electron or NW.js for Steam later. Saves go to `localStorage`; a desktop
 build can define `window.SheepStorage` (see `js/storage.js`) to save to a file instead.
 
@@ -30,7 +30,10 @@ A greedy bot reaches the $100B goal in about 4.5 hours of play (see `tools/sim.j
 
 - `js/rules.js`: all game rules and numbers, no DOM. Runs in Node too.
 - `js/ui.js`: builds the page, input, saving, offline catch-up.
-- `js/pasture.js`: the canvas pasture with wandering sheep.
+- `js/pasture.js`: the farm picture on a canvas: farmhouse, wandering sheep, your buildings on the hills.
+- `js/farmhouse.js`: the room inside the farmhouse (inline SVG). Furniture unlocks with lifetime
+  earnings and the player places it. Same save as the shared `nook.js` room it replaced.
+  Tests: `node sheepfarmer/tests/farmhouse.test.js`
 - `js/storage.js`: save storage (swap for Steam builds).
 - `tests/rules.test.js`: `node sheepfarmer/tests/rules.test.js`
 - `tools/sim.js`: balance bot. `node sheepfarmer/tools/sim.js 6 3` plays 6 hours at

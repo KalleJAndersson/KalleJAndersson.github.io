@@ -8,14 +8,14 @@
   <link rel="stylesheet" href="css/style.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/dumplings.png?v=77a48923">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/dumplings.png?v=77a48923">
+  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/dumplings.png?v=9648e41a">
+  <link rel="apple-touch-icon" href="/planner/thumbs/icons/dumplings.png?v=9648e41a">
   <meta name="apple-mobile-web-app-title" content="Pleat &amp; Steam">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VB Arcade">
   <meta property="og:title" content="Pleat &amp; Steam">
   <meta property="og:url" content="https://kallejandersson.github.io/dumplings/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/dumplings.jpg?v=77a48923">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/dumplings.jpg?v=9648e41a">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -42,6 +42,7 @@
 
     <main id="board">
       <canvas id="view"></canvas>
+      <div id="guideSpot" aria-hidden="true"></div>
     </main>
 
     <div id="hint">Hold the right bowl to spoon in filling</div>
@@ -56,17 +57,25 @@
 
     <!-- title -->
     <div id="title" class="screen">
-      <div class="card">
+      <canvas id="titleArt" aria-hidden="true"></canvas>
+      <div class="front">
         <h1>Pleat <em>&amp;</em> Steam</h1>
-        <p class="tag">A little dumpling stall. Fill, fold, steam.</p>
-        <ol class="how">
-          <li><b>Hold</b> the bowl the ticket asks for. Let go when the filling sits in the green band.</li>
-          <li><b>Tap the edge</b> of the wrapper to pinch it. Space your pinches evenly to match the shape.</li>
-          <li>Fill the basket, then it <b>steams</b>. Neat folds come out perfect. Overfilled or gappy ones burst.</li>
-          <li>Earn the day's goal, then spend coins at the market.</li>
-        </ol>
-        <button id="startBtn" class="big">Open the stall</button>
-        <p id="bestLine" class="small"></p>
+        <div id="stage"></div>
+        <div id="counter">
+          <div class="steps">
+            <div class="step"><canvas data-step="fill" width="240" height="216" aria-hidden="true"></canvas><b>Fill</b></div>
+            <div class="step"><canvas data-step="pinch" width="240" height="216" aria-hidden="true"></canvas><b>Pinch</b></div>
+            <div class="step"><canvas data-step="steam" width="240" height="216" aria-hidden="true"></canvas><b>Steam</b></div>
+          </div>
+          <button id="startBtn" class="big">▶ Open the stall</button>
+          <p id="bestLine" class="small" data-qs-keep></p>
+          <ol class="how">
+            <li><b>Hold</b> the bowl the ticket asks for. Let go when the filling sits in the green band.</li>
+            <li><b>Tap the edge</b> of the wrapper to pinch it. Space your pinches evenly to match the shape.</li>
+            <li>Fill the basket, then it <b>steams</b>. Neat folds come out perfect. Overfilled or gappy ones burst.</li>
+            <li>Earn the day's goal, then spend coins at the market.</li>
+          </ol>
+        </div>
       </div>
     </div>
 
@@ -99,7 +108,10 @@
   <script src="js/rules.js"></script>
   <script src="js/audio.js"></script>
   <script src="../shared/daily.js"></script>
+  <script src="../shared/guide.js"></script>
+  <script src="js/title.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/guide.js"></script>
 <script src="../shared/leaderboard.js" defer></script>
 <script src="../js/quickstart.js" defer></script>
 <script src="../shared/mailbox.js" defer></script>

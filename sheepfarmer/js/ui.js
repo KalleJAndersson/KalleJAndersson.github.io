@@ -396,10 +396,14 @@
   // ---- Input -------------------------------------------------------------
 
   function doShear(e, fromCanvas) {
-    var got = R.shear(state);
+    var rect, sx;
     if (fromCanvas && e) {
-      var rect = pastureCanvas.getBoundingClientRect();
-      var sx = pastureCanvas.width / rect.width;
+      rect = pastureCanvas.getBoundingClientRect();
+      sx = pasture.W / rect.width;
+      if (pasture.onHouse((e.clientX - rect.left) * sx, (e.clientY - rect.top) * sx)) { $('btn-house').click(); return; }
+    }
+    var got = R.shear(state);
+    if (rect) {
       pasture.puff((e.clientX - rect.left) * sx, (e.clientY - rect.top) * sx, got > 0 ? '+' + fmt(got) + ' 🧶' : 'bald!');
     } else {
       pasture.puff(null, null, got > 0 ? '+' + fmt(got) + ' 🧶' : 'bald!');
@@ -476,6 +480,7 @@
     buildGoods();
     buildUpgrades();
     bind();
+    root.Farmhouse.mount($('btn-house'));
     if (state.time === 0) news('🐑 You have one sheep and empty pockets. Time to shear!');
     refresh();
     root.requestAnimationFrame(frame);
