@@ -2,11 +2,11 @@
 (function (root) {
   'use strict';
   var R = root.Rules, K = root.PlayKit;
-  var SKIES = [['#120c38', '#3b1f78', '#7a3fb0', '#ff7ab8'], ['#04203a', '#0f4f70', '#1d8f94', '#7dffcf'], ['#2c0b2c', '#7a1f4a', '#d2554f', '#ffd27a'], ['#0a1445', '#27409a', '#5b7de0', '#c9a6ff']];
+  var SKIES = [['#120c38', '#3b1f78', '#7a3fb0', '#ff7ab8'], ['#04203a', '#0f4f70', '#1d8f94', '#7dffcf'], ['#2c0b2c', '#7a1f4a', '#d2554f', '#ffd27a'], ['#2a0716', '#6e1236', '#d23c62', '#ff9aa8'], ['#0a1445', '#27409a', '#5b7de0', '#c9a6ff']];   // calm, spin, ice, beat, twins
   function rnd(i) { var x = Math.sin(i * 91.17 + 3.1) * 43758.5453; return x - Math.floor(x); }
 
   function sky(c, w, h, no, cx, cy, u) {
-    var C = SKIES[(no - 1) % SKIES.length], i, g, far = Math.max(w, h);
+    var C = SKIES[no < 2 ? 0 : 1 + (no - 2) % 4], i, g, far = Math.max(w, h);
     g = c.createRadialGradient(cx, cy, 0, cx, cy, far * 0.75); g.addColorStop(0, C[1]); g.addColorStop(1, C[0]); c.fillStyle = g; c.fillRect(0, 0, w, h);
     for (i = 0; i < 9; i++) {         // clouds of dust
       var x = rnd(i + 4) * w, y = rnd(i + 44) * h, r = far * (0.16 + rnd(i + 9) * 0.2);
@@ -83,7 +83,61 @@
     }, 2);
     c.save(); c.translate(x, y); c.rotate(-t * 3); c.drawImage(p, -r * 2, -r * 2, r * 4, r * 4); c.restore();
   }
+  // What people have built on Home: drawn around a planet of radius r, standing on its edge.
+  function town(c, stage, x, y, r, angle, u) {
+    var full = R.radius(R.HOME) * u, p = K.pic('town' + stage, full * 3.2, full * 3.2, function (g) {
+      var i, w = full, n = [0, 7, 9, 11][stage];
+      g.translate(w * 1.6, w * 1.6);
+      function hut(col, roof, a, b) { g.fillStyle = col; g.fillRect(-a / 2, -b, a, b + w * 0.05); g.fillStyle = roof; g.beginPath(); g.moveTo(-a * 0.68, -b); g.lineTo(0, -b - a * 0.65); g.lineTo(a * 0.68, -b); g.fill(); g.fillStyle = '#ffe27a'; g.fillRect(-a * 0.16, -b * 0.7, a * 0.32, b * 0.42); }
+      function person(col) { K.disc(g, 0, -w * 0.17, w * 0.055, '#ffd9b0'); K.oval(g, 0, -w * 0.06, w * 0.055, w * 0.075, col); }
+      function tower(col, b) { K.box(g, -w * 0.09, -b, w * 0.18, b + w * 0.05, w * 0.03); g.fillStyle = col; g.fill(); g.fillStyle = '#ffe27a'; for (var k = 0; k < 3; k++) { g.fillRect(-w * 0.055, -b + w * (0.05 + k * 0.09), w * 0.04, w * 0.045); g.fillRect(w * 0.015, -b + w * (0.05 + k * 0.09), w * 0.04, w * 0.045); } }
+      for (i = 0; i < n; i++) {
+        g.save(); g.rotate(i / n * 6.2832); g.translate(0, -w * 0.97);
+        if (stage === 3 && i === 0) { g.translate(0, -w * 0.02); g.fillStyle = '#8b93b8'; g.fillRect(-w * 0.14, -w * 0.02, w * 0.28, w * 0.07); rocketShape(g, w * 0.4); }
+        else if (stage === 3 && i % 3) tower(['#8fd0ff', '#ff9ad0', '#c9b4ff'][i % 3], w * (0.28 + rnd(i) * 0.12));
+        else if (stage > 1 && i % 2 || stage === 1 && i % 3 === 0) hut(['#fff3dc', '#ffd2c0'][i & 1], ['#ff6b5e', '#ff9d2e', '#7a5cff'][i % 3], w * 0.2, w * 0.14);
+        else person(['#ff5a6e', '#ffcf4a', '#7a5cff', '#ff9d2e'][i % 4]);
+        g.restore();
+      }
+    }, Math.min(2, root.devicePixelRatio || 1)), d = r * 3.2;
+    c.save(); c.translate(x, y); c.rotate(angle); c.drawImage(p, -d / 2, -d / 2, d, d); c.restore();
+  }
+  // Standing with its feet at 0,0, h high.
+  function rocketShape(g, h) {
+    g.fillStyle = '#ff5a6e'; g.beginPath(); g.moveTo(-h * 0.3, 0); g.lineTo(0, -h * 0.4); g.lineTo(h * 0.3, 0); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -h); g.quadraticCurveTo(h * 0.34, -h * 0.5, h * 0.15, -h * 0.05); g.lineTo(-h * 0.15, -h * 0.05); g.quadraticCurveTo(-h * 0.34, -h * 0.5, 0, -h); g.fill();
+    K.disc(g, 0, -h * 0.5, h * 0.1, '#3aa7ee'); g.fillStyle = '#ff5a6e'; g.beginPath(); g.moveTo(0, -h); g.quadraticCurveTo(h * 0.13, -h * 0.88, h * 0.16, -h * 0.76); g.lineTo(-h * 0.16, -h * 0.76); g.quadraticCurveTo(-h * 0.13, -h * 0.88, 0, -h); g.fill();
+  }
+  function rocket(c, x, y, h, angle) {
+    var p = K.pic('rocket', 80, 100, function (g) { g.translate(40, 76); g.fillStyle = '#ffcf4a'; g.beginPath(); g.moveTo(-9, -4); g.lineTo(0, 22); g.lineTo(9, -4); g.fill(); rocketShape(g, 70); }, 2), k = h / 70;
+    c.save(); c.translate(x, y); c.rotate(angle); c.drawImage(p, -40 * k, -45 * k, 80 * k, 100 * k); c.restore();
+  }
+  // The coat of ice around a planet that stands still.
+  function ice(c, x, y, r) {
+    var p = K.pic('ice', 120, 120, function (g) {
+      g.translate(60, 60); g.beginPath(); for (var i = 0; i < 16; i++) { var a = i * 0.3927, q = i % 2 ? 46 : 55; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } g.closePath();
+      g.fillStyle = 'rgba(190,235,255,.42)'; g.fill(); g.strokeStyle = '#eafaff'; g.lineWidth = 4; g.lineJoin = 'round'; g.stroke(); g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(-28, -10); g.lineTo(-12, -28); g.moveTo(-26, 4); g.lineTo(-18, -4); g.stroke();
+    }, 2), d = r * 2.35;
+    c.drawImage(p, x - d / 2, y - d / 2, d, d);
+  }
+  // The flick button: fills up from the bottom, and turns when it is ready.
+  function swirl(c, x, y, r, full, t, on) {
+    function face(ready) {
+      return K.pic(ready ? 'flick1' : 'flick0', 80, 80, function (g) {
+        g.translate(40, 40); K.disc(g, 0, 0, 37, ready ? '#ffcf4a' : 'rgba(10,6,40,.55)'); g.strokeStyle = g.fillStyle = ready ? '#3a2466' : 'rgba(255,255,255,.55)'; g.lineWidth = 6; g.lineCap = 'round';
+        for (var k = 0; k < 2; k++) { g.beginPath(); g.arc(0, 0, 18, 0.5, 2.7); g.stroke(); g.beginPath(); g.moveTo(-27, 7); g.lineTo(-16.5, -6); g.lineTo(-7, 9); g.fill(); g.rotate(3.1416); }
+      }, 2);
+    }
+    var k = r / 37 * 40;
+    if (full >= 1) {
+      var beat = 1 + Math.sin(t * 6) * 0.05; k *= beat;
+      c.strokeStyle = on ? '#fff' : 'rgba(255,207,74,' + (0.5 + 0.4 * Math.sin(t * 6)) + ')'; c.lineWidth = on ? 5 : 4; c.beginPath(); c.arc(x, y, r * beat + 5, 0, 7); c.stroke();
+      c.save(); c.translate(x, y); c.rotate(t * 1.6); c.drawImage(face(true), -k, -k, k * 2, k * 2); c.restore(); return;
+    }
+    c.drawImage(face(false), x - k, y - k, k * 2, k * 2);
+    if (full > 0.01) { c.strokeStyle = '#ffcf4a'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.arc(x, y, r - 2, -1.5708, -1.5708 + full * 6.2832); c.stroke(); c.lineCap = 'butt'; }
+  }
   // All pictures at once, before the round, so none has to be made in the middle of it.
-  function ready(u) { for (var k = R.COMET; k <= R.SUN; k++) ['ok', 'glee', 'worry'].forEach(function (m) { pic(k, u, m); }); }
-  root.Draw = { ready: ready, sky: sky, body: body, put: put, hole: hole };
+  function ready(u) { for (var k = R.COMET; k <= R.SUN; k++) ['ok', 'glee', 'worry'].forEach(function (m) { pic(k, u, m); }); var c = K.pic('spare', 4, 4, function () { /* only to draw on */ }).getContext('2d'); [1, 2, 3].forEach(function (n) { town(c, n, 0, 0, 1, 0, u); }); rocket(c, 0, 0, 1, 0); ice(c, 0, 0, 1); hole(c, 0, 0, 1, 0); swirl(c, 0, 0, 1, 0, 0); swirl(c, 0, 0, 1, 1, 0); }
+  root.Draw = { ready: ready, sky: sky, body: body, put: put, hole: hole, town: town, rocket: rocket, ice: ice, swirl: swirl };
 })(window);
