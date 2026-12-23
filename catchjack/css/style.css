@@ -41,10 +41,10 @@ h2 { margin: 0; font-size: 1.9rem; font-weight: 900; }
 .round { width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); font-size: 1.4rem; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
 .corner { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: 10px; display: flex; gap: 8px; }
 
-.levels { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 340px; }
-.lvl { width: 58px; height: 60px; border: 0; border-radius: 16px; background: var(--c); color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.25);
+.levels { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 320px; }
+.lvl { width: 50px; height: 46px; padding: 0; border: 0; border-radius: 16px; background: var(--c); color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.25);
   display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.lvl b { font-size: 1.5rem; font-weight: 900; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.lvl b { font-size: 1.25rem; font-weight: 900; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
 .lvl i { font-style: normal; color: #ffe46b; font-size: .8rem; letter-spacing: 1px; min-height: 1em; }
 .lvl i em { font-style: normal; color: rgba(255,255,255,.4); }
 .lvl.locked { background: #9aa39a; }
