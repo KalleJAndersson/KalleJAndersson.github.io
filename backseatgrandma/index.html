@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-phone="portrait">
+<head>
+  <meta charset="utf-8">
+  <title>Backseat Grandma · race your own ghosts</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#6d4a8c">
+  <link rel="stylesheet" href="../shared/racekit.css">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- VB icons (planner/tools/icons.js) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/planner/icons/vb-192.png">
+  <link rel="apple-touch-icon" href="/planner/icons/vb-180.png">
+  <meta property="og:site_name" content="VB Arcade">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/icons/vb-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /VB icons -->
+</head>
+<body>
+  <section id="title" class="screen show">
+    <h1>Backseat<br>Grandma</h1>
+    <div id="titleGran" class="titleGran" aria-hidden="true"></div>
+    <div class="pics" aria-hidden="true">
+      <div class="pic"><span>👆</span><b>Slide to steer</b></div>
+      <div class="pic"><span>👻</span><b>Dodge your old laps</b></div>
+      <div class="pic"><span>🍵</span><b>Can you trust her?</b></div>
+    </div>
+    <button id="playBtn" class="big">▶ Play</button>
+    <p class="best" id="titleBest"></p>
+  </section>
+
+  <section id="play" class="screen">
+    <canvas id="stage"></canvas>
+    <div class="hud">
+      <button id="backBtn" aria-label="Home">🏠</button>
+      <span id="hearts"></span>
+      <span id="lap"></span>
+      <span id="cookies"></span>
+      <button id="muteBtn"></button>
+    </div>
+    <div id="gran" class="gran">
+      <div id="granFace" class="face"></div>
+      <div id="granProp" class="prop"></div>
+      <div id="granSays" class="speech"></div>
+    </div>
+    <div id="arrow" class="arrow" aria-hidden="true"></div>
+    <div id="toast" class="toast"></div>
+    <div id="result" class="result">
+      <h2 id="resTitle"></h2>
+      <p class="endScore"><span id="resLaps">0</span><small id="resBest"></small></p>
+      <p class="quip" id="resQuip"></p>
+      <p id="resSecret" class="secret"></p>
+      <button id="againBtn" class="big">▶ Again</button>
+    </div>
+  </section>
+
+  <script src="js/phone.js"></script>
+  <!-- Grandma from Grandma's Quilt: her face and pet names -->
+  <script src="../quilt/js/lines.js"></script>
+  <script src="../quilt/js/grandma.js"></script>
+  <script src="../shared/racekit.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+  <script src="../js/quickstart.js" defer></script>
+  <script src="../shared/mailbox.js" defer></script>
+</body>
+</html>
