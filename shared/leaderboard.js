@@ -220,7 +220,7 @@
   function clockOf(game) { return function (day) { var s = J('clock.' + game); return s && s.day === day && s.done ? s.secs : 0; }; }
   // Level games on a shared shell: stars plus expert stars.
   function brain(game) {
-    return { brain: true, unit: ['stars', 'stjärnor'], best: function () { var s = J(game + '.v1'); return s ? sum(s.stars) + sum(s.expert) : 0; } };
+    return { brain: true, unit: ['stars', 'stjärnor'], best: function () { var s = J(game + '.v1'); return s ? sum(s.stars) + sum(s.expert) + sum(s.extra) : 0; } };
   }
 
   // unit: [english, swedish]. best(): the score now (the board keeps the highest seen).

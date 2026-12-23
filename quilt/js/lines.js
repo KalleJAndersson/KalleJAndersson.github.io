@@ -1,7 +1,7 @@
 /* What Grandma says, for each of her five tempers (the player picks one on the start screen).
  * Text only, no DOM. {you} becomes the player's name, or a nickname that fits the temper.
  *
- *   STORIES  one line per level: whose quilt it is (tempers 1 to 3)
+ *   STORIES  one line per level, then one per extra expert level: whose quilt it is (tempers 1 to 3)
  *   TEMPERS  1 = sweetest ... 5 = meanest; each has its own lines, nicknames and titles
  *
  * The mean ones insult the player's sewing, brains and maths, always over the top.
@@ -33,7 +33,26 @@
       'For the King. He hasn’t ordered it, but he looks chilly.',
       'My finest mirror quilt. I made half and got tired.',
       'One last moth. Be stern with him, but not too stern.',
-      'My wedding quilt, {you}. I trust only you with it.'
+      'My wedding quilt, {you}. I trust only you with it.',
+      'Frame in a frame in a frame. I couldn’t stop, {you}.',
+      'I sewed this one while chasing a snake. Or a sock.',
+      'For your uncle. He always takes away more than he adds.',
+      'A moth in the frames now! He has expensive taste.',
+      'I folded it in four to fit my handbag.',
+      'For the baker. He pays in buns, {you}. We take buns.',
+      'I had five buttons, then the cat came. That kind of sum.',
+      'The moth is back, and he brought a tiny suitcase.',
+      'I made this on a boat. That’s why it wobbles.',
+      'For Great-Aunt Olga. She is 101 and still in a hurry.',
+      'The moth’s last stand. I may even miss him, {you}.',
+      'The biggest one I ever made. My knees remember it.',
+      // the extra expert quilts
+      'Nobody has seen this one since 1958, {you}.',
+      'Even the moth got lost in here. He left a map.',
+      'I did these sums during a thunderstorm.',
+      'This was a present for the Queen. I kept it.',
+      'He hides well, this one. He has had practice.',
+      'My masterpiece, {you}. After this, you teach me.'
   ];
 
   var TEMPERS = [{

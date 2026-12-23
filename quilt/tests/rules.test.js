@@ -5,7 +5,7 @@ var R = require('../js/rules.js');
 var passed = 0, SEEDS = 60;
 function test(name, fn) { fn(); passed++; console.log('ok -', name); }
 var all = [];
-for (var n = 1; n <= R.LEVELS.length; n++) for (var s = 1; s <= SEEDS; s++) all.push([n, n * 1000 + s]);
+for (var n = 1; n <= R.LEVELS.length + R.EXTRA.length; n++) for (var s = 1; s <= SEEDS; s++) all.push([n, n * 1000 + s]);
 var quilts = all.map(function (x) { return R.newQuilt(x[0], x[1]); });
 
 test('every level can always be made', function () {
@@ -39,6 +39,25 @@ test('a moth quilt has exactly one spoiled patch', function () {
   });
 });
 
+test('36 levels and 6 extra; the first 24 are still the ones people have stars on', function () {
+  assert.strictEqual(R.LEVELS.length, 36);
+  assert.strictEqual(R.EXTRA.length, 6);
+  assert.deepStrictEqual(R.LEVELS[0].rules, { shape: 'stripe' });
+  assert.deepStrictEqual(R.LEVELS[23].rules, { rot: 'turn', shape: 'diag', bg: 'diag', ink: 'check' });
+});
+
+test('the new patterns: frames, snake, take away, folded in four', function () {
+  function rows(n, k) { var q = quilts[(n - 1) * SEEDS], out = []; for (var r = 0; r < q.r; r++) out.push(q.cells.slice(r * q.c, r * q.c + q.c).map(function (x) { return x[k]; })); return out; }
+  var f = rows(25, 'shape');
+  assert.ok(f[0].concat(f[4]).every(function (v) { return v === f[0][0]; }) && f[1][1] === f[3][3] && f[1][1] !== f[0][0] && f[2][2] !== f[1][1]);
+  var s = rows(26, 'shape'), flat = s[0].concat(s[1].slice().reverse(), s[2], s[3].slice().reverse());
+  var down = []; for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) down.push(s[c % 2 ? 3 - r : r][c]);
+  assert.ok([flat, down].some(function (x) { return x.every(function (v, i) { return v === x[i % 3]; }); }));
+  rows(27, 'count').forEach(function (r) { assert.strictEqual(r[0] - r[1], r[2]); });
+  var o = rows(29, 'shape');
+  assert.deepStrictEqual(o[0], o[4]); assert.deepStrictEqual(o[1], o[3]); assert.deepStrictEqual(o[1], o[1].slice().reverse());
+});
+
 test('sewing and spotting', function () {
   quilts.forEach(function (q) {
     if (q.spec.moth) {
@@ -65,7 +84,7 @@ test('five grandmas, each with at least 20 lines of her own, and no line twice a
     assert.ok(!seen[l], l); seen[l] = true;
   }
   assert.strictEqual(L.TEMPERS.length, 5);
-  assert.strictEqual(L.STORIES.length, R.LEVELS.length);
+  assert.strictEqual(L.STORIES.length, R.LEVELS.length + R.EXTRA.length);
   L.STORIES.forEach(function (l) { check(l, 64); });
   L.TEMPERS.forEach(function (t, i) {
     var n = 0;
