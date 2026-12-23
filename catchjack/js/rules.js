@@ -32,16 +32,27 @@
 
   // theme: look of the ride (game.js); bumps: which obstacles; obst: obstacles per 100 m
   var LEVELS = [
-    { name: 'Skogsvägen', theme: 'spruce', len: 700, gap: 35, jack: 10.2, obst: 1.2, candy: 4.6, bumps: ['rock'], curve: 0.012, hill: 3 },
-    { name: 'Björkallén', theme: 'autumn', len: 740, gap: 38, jack: 10.3, obst: 1.6, candy: 4.5, bumps: ['rock', 'hole'], curve: 0.016, hill: 4 },
-    { name: 'Stenängen', theme: 'clearing', len: 780, gap: 40, jack: 10.4, obst: 2, candy: 4.4, bumps: ['rock', 'hole', 'rabbit'], curve: 0.018, hill: 4 },
-    { name: 'Mossiga skogen', theme: 'sunray', len: 820, gap: 42, jack: 10.5, obst: 2.3, candy: 4.3, bumps: ['squirrel', 'rock', 'hole'], curve: 0.02, hill: 5 },
-    { name: 'Vid sjön', theme: 'lake', len: 840, gap: 44, jack: 10.55, obst: 2.5, candy: 4.2, bumps: ['rabbit', 'hole', 'rock', 'squirrel'], curve: 0.02, hill: 3 },
-    { name: 'Svampskogen', theme: 'mushroom', len: 860, gap: 46, jack: 10.6, obst: 2.7, candy: 4.2, bumps: ['squirrel', 'rabbit', 'hole', 'rock'], curve: 0.022, hill: 5 },
-    { name: 'Kvällssol', theme: 'sunset', len: 880, gap: 48, jack: 10.7, obst: 2.9, candy: 4.1, bumps: ['rabbit', 'hole', 'rock', 'squirrel'], curve: 0.022, hill: 5 },
-    { name: 'Första snön', theme: 'frost', len: 900, gap: 50, jack: 10.75, obst: 3, candy: 4.1, bumps: ['rabbit', 'rock', 'hole', 'squirrel'], curve: 0.024, hill: 5 },
-    { name: 'Stora backen', theme: 'autumn', len: 920, gap: 52, jack: 10.8, obst: 3.1, candy: 4, bumps: ['squirrel', 'rock', 'hole', 'rabbit'], curve: 0.02, hill: 10 },
-    { name: 'Hem till röda huset', theme: 'home', len: 960, gap: 54, jack: 10.85, obst: 3.2, candy: 4, bumps: ['squirrel', 'rabbit', 'rock', 'hole'], curve: 0.024, hill: 5 }
+    { name: 'Skogsvägen', theme: 'spruce', len: 700, gap: 35, jack: 10.2, obst: 1.2, candy: 4.6, bumps: ['rock'], curve: 0.012, hill: 3, stars: [0.28, 0.56] },
+    { name: 'Björkallén', theme: 'autumn', len: 740, gap: 38, jack: 10.3, obst: 1.6, candy: 4.5, bumps: ['rock', 'hole'], curve: 0.016, hill: 4, stars: [0.28, 0.56] },
+    { name: 'Stenängen', theme: 'clearing', len: 780, gap: 40, jack: 10.4, obst: 2, candy: 4.4, bumps: ['rock', 'hole', 'rabbit'], curve: 0.018, hill: 4, stars: [0.28, 0.56] },
+    { name: 'Mossiga skogen', theme: 'sunray', len: 820, gap: 42, jack: 10.5, obst: 2.3, candy: 4.3, bumps: ['squirrel', 'rock', 'hole'], curve: 0.02, hill: 5, stars: [0.27, 0.54] },
+    { name: 'Vid sjön', theme: 'lake', len: 840, gap: 44, jack: 10.55, obst: 2.5, candy: 4.2, bumps: ['rabbit', 'hole', 'rock', 'squirrel'], curve: 0.02, hill: 3, stars: [0.25, 0.51] },
+    { name: 'Svampskogen', theme: 'mushroom', len: 860, gap: 46, jack: 10.6, obst: 2.7, candy: 4.2, bumps: ['squirrel', 'rabbit', 'hole', 'rock'], curve: 0.022, hill: 5, stars: [0.27, 0.54] },
+    { name: 'Kvällssol', theme: 'sunset', len: 880, gap: 48, jack: 10.7, obst: 2.9, candy: 4.1, bumps: ['rabbit', 'hole', 'rock', 'squirrel'], curve: 0.022, hill: 5, stars: [0.25, 0.51] },
+    { name: 'Första snön', theme: 'frost', len: 900, gap: 50, jack: 10.75, obst: 3, candy: 4.1, bumps: ['rabbit', 'rock', 'hole', 'squirrel'], curve: 0.024, hill: 5, stars: [0.19, 0.39] },
+    { name: 'Stora backen', theme: 'autumn', len: 920, gap: 52, jack: 10.8, obst: 3.1, candy: 4, bumps: ['squirrel', 'rock', 'hole', 'rabbit'], curve: 0.02, hill: 10, stars: [0.25, 0.5] },
+    { name: 'Hem till röda huset', theme: 'home', len: 960, gap: 54, jack: 10.85, obst: 3.2, candy: 4, bumps: ['squirrel', 'rabbit', 'rock', 'hole'], curve: 0.024, hill: 5, stars: [0.19, 0.38] },
+    // 11-20: harder rides that open after ride 10
+    { name: 'Tallmon', theme: 'spruce', len: 980, gap: 56, jack: 10.95, obst: 3.4, candy: 3.95, bumps: ['squirrel', 'rabbit', 'rock', 'hole'], curve: 0.024, hill: 5, stars: [0.22, 0.44] },
+    { name: 'Lövskogen', theme: 'autumn', len: 1000, gap: 57, jack: 11.0, obst: 3.5, candy: 3.9, bumps: ['squirrel', 'rabbit', 'rock', 'hole'], curve: 0.026, hill: 6, stars: [0.18, 0.37] },
+    { name: 'Myrstigen', theme: 'clearing', len: 1020, gap: 58, jack: 11.05, obst: 3.6, candy: 3.9, bumps: ['squirrel', 'rabbit', 'rock', 'hole'], curve: 0.026, hill: 5, stars: [0.24, 0.49] },
+    { name: 'Solstrålarna', theme: 'sunray', len: 1040, gap: 59, jack: 10.9, obst: 3.7, candy: 3.85, bumps: ['squirrel', 'rabbit', 'rock', 'hole'], curve: 0.028, hill: 6, stars: [0.17, 0.34] },
+    { name: 'Runt sjön', theme: 'lake', len: 1060, gap: 60, jack: 11.15, obst: 3.8, candy: 3.85, bumps: ['squirrel', 'rabbit', 'rock', 'hole'], curve: 0.028, hill: 4, stars: [0.21, 0.43] },
+    { name: 'Trollskogen', theme: 'mushroom', len: 1080, gap: 61, jack: 11.05, obst: 3.9, candy: 3.8, bumps: ['squirrel', 'rabbit', 'rock', 'hole'], curve: 0.03, hill: 6, stars: [0.14, 0.29] },
+    { name: 'Solnedgången', theme: 'sunset', len: 1100, gap: 62, jack: 11.15, obst: 4.0, candy: 3.8, bumps: ['squirrel', 'rabbit', 'rock', 'hole'], curve: 0.03, hill: 6, stars: [0.17, 0.35] },
+    { name: 'Snöstormen', theme: 'frost', len: 1120, gap: 63, jack: 11.2, obst: 4.1, candy: 3.75, bumps: ['squirrel', 'rabbit', 'rock', 'hole'], curve: 0.03, hill: 6, stars: [0.13, 0.27] },
+    { name: 'Berg och dal', theme: 'autumn', len: 1140, gap: 64, jack: 11.1, obst: 4.1, candy: 3.75, bumps: ['squirrel', 'rabbit', 'rock', 'hole'], curve: 0.026, hill: 12, stars: [0.14, 0.28] },
+    { name: 'Julafton hemma', theme: 'home', len: 1160, gap: 65, jack: 11.2, obst: 4.2, candy: 3.7, bumps: ['squirrel', 'rabbit', 'rock', 'hole'], curve: 0.03, hill: 6, stars: [0.17, 0.35] }
   ];
   // Animals run across the road as Leah comes near. They reach x (their
   // lane) just as Leah gets there; RUN is metres sideways per metre she rides.
@@ -192,8 +203,8 @@
 
     if (r.jz - r.z <= CATCH) {
       r.over = true; r.won = true;
-      var left = 1 - r.z / r.track.len;
-      r.stars = left >= 0.6 ? 3 : left >= 0.4 ? 2 : 1;
+      var left = 1 - r.z / r.track.len, st = LEVELS[r.level].stars;
+      r.stars = left >= st[1] ? 3 : left >= st[0] ? 2 : 1;
       r.events.push({ type: 'caught' });
     } else if (r.jz >= r.track.len) {
       r.jz = r.track.len;

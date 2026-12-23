@@ -116,6 +116,23 @@ test('balance: a decent kid catches Jack on level 1, a good rider on every level
   });
 });
 
+test('three stars can be reached on every ride, and still take skill', function () {
+  var hardThree = 0;
+  R.LEVELS.forEach(function (L, li) {
+    for (var s = 1; s <= 5; s++) assert.strictEqual(ride(li, 1, s).stars, 3, L.name + ' clean ride, seed ' + s);
+    if (li >= 10) for (var s2 = 1; s2 <= 5; s2++) if (ride(li, 0.6, s2).stars === 3) hardThree++;
+  });
+  assert.ok(hardThree <= 5, 'a so-so rider rarely gets 3 stars on rides 11-20: ' + hardThree + '/50');
+});
+
+test('rides 11-20 open after ride 10 and are harder', function () {
+  assert.strictEqual(R.LEVELS.length, 20);
+  var save = R.freshSave();
+  for (var i = 0; i < 10; i++) save.stars[i] = 1;
+  assert.ok(R.unlocked(save, 10) && !R.unlocked(save, 11));
+  assert.ok(R.LEVELS[10].jack > R.LEVELS[9].jack && R.LEVELS[19].len > R.LEVELS[9].len);
+});
+
 test('stars and unlocks', function () {
   var save = R.freshSave();
   assert.ok(R.unlocked(save, 0) && !R.unlocked(save, 1));
