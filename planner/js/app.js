@@ -464,9 +464,9 @@
     // Podium order: 2nd, 1st, 3rd.
     var podium = [top[1], top[0], top[2]].filter(Boolean).map(function (p) {
       var i = list.indexOf(p);
-      return el('div', { class: 'step step-' + (i + 1) }, [
+      return el('div', { class: 'step step-' + (i + 1) + (p.won ? ' has-wins' : ''), 'data-player': String(i) }, [
         el('div', { class: 'who-medal', text: MEDALS[i] }),
-        el('div', { class: 'hall-name', text: S.playerName(p.name), title: S.playerName(p.name) }),
+        hallNameEl(p),
         el('div', { class: 'hall-points' }, [el('b', { text: String(p.points) }), ' pts']),
         el('div', { class: 'hall-sub', text: plural(p.wins, 'win', 'wins') + ' · ' + plural(p.games, 'game', 'games') }),
         el('div', { class: 'block', text: String(p.place) })
@@ -487,7 +487,7 @@
       el('h2', { text: '🏆 Hall of Fame' }),
       // The last ranking seen is shown while the fresh one loads.
       state.hallStatus === 'loading' ? hallSpinner() : null,
-      el('p', { class: 'hall-rule', text: 'Every game counts.' }),
+      el('p', { class: 'hall-rule', text: 'Every game counts.' + (list.some(function (p) { return p.won; }) ? ' Point at a player to see where they are number one.' : '') }),
       el('div', { class: 'hall-tabs', role: 'group', 'aria-label': 'Show' }, [tabBtn('players', 'Players'), tabBtn('games', 'Most played')]),
       phone ? null : dayStar
     ]));
@@ -509,9 +509,9 @@
     var body = el('div', { class: 'hall-body' }, [
       list.length ? el('div', { class: 'podium' }, podium) : null,
       rest.length ? el('ol', { class: 'hall-list hall-players', start: '4' }, rest.map(function (p) {
-        return el('li', {}, [
+        return el('li', { class: p.won ? 'has-wins' : '', 'data-player': String(list.indexOf(p)) }, [
           el('span', { class: 'hall-place', text: '#' + p.place }),
-          el('span', { class: 'hall-name', text: S.playerName(p.name), title: S.playerName(p.name) }),
+          hallNameEl(p),
           el('span', { class: 'hall-bar' }, [el('i', { style: 'width:' + Math.max(4, Math.round(100 * p.points / best)) + '%' })]),
           el('span', { class: 'hall-points' }, [el('b', { text: String(p.points) }), ' pts']),
           el('span', { class: 'hall-sub', text: plural(p.wins, 'win', 'wins') + ' · ' + plural(p.games, 'game', 'games') })
@@ -528,6 +528,77 @@
     }
     root.appendChild(el('div', { class: 'hall-foot' }, foot));
     if (gamesCol && !state.hallAll) fitGames(root, body, gamesCol, gamesList, foot, phone);
+  }
+
+  // ---- Where a player is number one ----
+  // Opens beside a player in the Hall of Fame: on hover with a mouse, on a tap or Enter otherwise.
+  // It lives outside the Hall of Fame, which is redrawn every time the ranking loads.
+  // An older mailbox sends no "won" list; then nothing opens.
+  var wins = { el: null, name: '', pinned: false, timer: null };
+
+  function hallNameEl(p) {
+    var name = S.playerName(p.name);
+    return p.won ? el('button', { type: 'button', class: 'hall-name', text: name, 'aria-haspopup': 'dialog', 'aria-label': name + ', number one in ' + plural(p.wins, 'game', 'games') })
+      : el('span', { class: 'hall-name', text: name, title: name });
+  }
+
+  function closeWins() {
+    clearTimeout(wins.timer);
+    if (wins.el) wins.el.remove();
+    wins.el = null; wins.pinned = false;
+  }
+
+  function openWins(row, pin) {
+    var p = (state.ranking || [])[Number(row.getAttribute('data-player'))];
+    if (!p || !p.won) { closeWins(); return; }
+    closeWins();
+    var name = S.playerName(p.name), games = view().games.filter(function (g) { return p.won.indexOf(g.id) >= 0; })
+      .sort(function (a, b) { return a.title.localeCompare(b.title); });
+    wins.name = p.name; wins.pinned = !!pin;
+    wins.el = el('div', { class: 'hall-wins' + (games.length > 5 ? ' many' : ''), role: 'dialog', 'aria-label': 'Where ' + name + ' is number one' }, [
+      el('p', { class: 'hall-wins-head' }, [games.length ? '👑 ' : '', el('b', { text: name }),
+        games.length ? ' is number one in ' + plural(games.length, 'game', 'games') : ' is not number one in any game yet']),
+      games.length ? el('ul', {}, games.map(function (g) {
+        var url = safeUrl(g.url);
+        return el('li', {}, [url ? el('a', { class: 'win-game', href: url, target: '_blank', rel: 'noopener', text: '▶ ' + g.title }) : el('span', { text: g.title })]);
+      })) : null,
+      games.length ? el('p', { class: 'hall-wins-hint', text: 'Pick a game and take the top spot!' }) : null
+    ]);
+    document.body.appendChild(wins.el);
+    // Under the player, or above when there is more room there; a long list scrolls inside the window.
+    var r = row.getBoundingClientRect(), box = wins.el, ul = box.querySelector('ul');
+    var bar = document.querySelector('.topbar').getBoundingClientRect().bottom, end = window.innerHeight;
+    var below = end - r.bottom - 12, above = r.top - bar - 12;
+    var under = below >= box.offsetHeight || below >= above;
+    if (ul) ul.style.maxHeight = Math.max(130, Math.min(330, (under ? below : above) - (box.offsetHeight - ul.offsetHeight))) + 'px';
+    var w = box.offsetWidth, h = box.offsetHeight, top = under ? r.bottom + 4 : r.top - h - 4;
+    top = Math.max(bar + 4, Math.min(end - h - 6, top));
+    box.style.left = window.scrollX + Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, r.left + Math.min(r.width, 260) / 2 - w / 2)) + 'px';
+    box.style.top = window.scrollY + top + 'px';
+  }
+
+  function bindWins() {
+    var near = function (e, sel) { return e.target.closest ? e.target.closest(sel) : null; };
+    document.addEventListener('pointerover', function (e) {
+      if (e.pointerType !== 'mouse' || wins.pinned) return;
+      clearTimeout(wins.timer);
+      if (near(e, '.hall-wins')) return;
+      var row = near(e, '#hall .has-wins');
+      if (row) {
+        var p = (state.ranking || [])[Number(row.getAttribute('data-player'))];
+        if (wins.el && p && p.name === wins.name) return;
+        wins.timer = setTimeout(function () { if (row.isConnected) openWins(row); }, 120);
+      } else if (wins.el) wins.timer = setTimeout(closeWins, 250);
+    });
+    document.addEventListener('click', function (e) {
+      if (near(e, '.hall-wins')) return;
+      var row = near(e, '#hall .has-wins');
+      if (!row) { closeWins(); return; }
+      var p = (state.ranking || [])[Number(row.getAttribute('data-player'))];
+      if (wins.el && wins.pinned && p && p.name === wins.name) closeWins(); else openWins(row, true);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeWins(); });
+    window.addEventListener('resize', closeWins);
   }
 
   // In the top right corner of the Hall of Fame (narrow screens: at the bottom).
@@ -1330,6 +1401,7 @@
       }).then(function () { btn.disabled = false; btn.textContent = 'Sign in'; });
     });
 
+    bindWins();
     $('btn-signout').addEventListener('click', signOut);
     // Browsers use Ctrl+Shift+G for "find previous", but let a page take it.
     document.addEventListener('keydown', function (e) {

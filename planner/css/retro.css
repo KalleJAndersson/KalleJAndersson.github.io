@@ -272,6 +272,31 @@ table.fit tbody tr:hover td { background: #fff1f8; }
 }
 .hall-game:hover, .hall-game:focus-visible { text-decoration: underline; color: #fff36b; }
 .hall-games li { grid-template-columns: 2.4em minmax(6em, 12em) minmax(30px, 1fr) auto; }
+/* Where a player is number one (openWins() in js/app.js) */
+button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
+.has-wins { cursor: pointer; }
+.has-wins .hall-sub { text-decoration: underline dotted; text-underline-offset: 2px; }
+.hall-list .has-wins:hover, .hall-list .has-wins:focus-within { background: rgba(255,255,255,.22); }
+.podium .has-wins:hover .hall-name, button.hall-name:focus-visible { color: #fff36b; text-decoration: underline; }
+.hall-wins {
+  position: absolute; z-index: 4; box-sizing: border-box; width: max-content; min-width: 210px; max-width: min(430px, calc(100vw - 16px));
+  padding: 9px 11px; color: #2a2470; background: #fff; border: 2px solid #fff36b; border-radius: 8px;
+  box-shadow: 0 0 0 2px #2a2470, 4px 6px 14px rgba(20,10,60,.45);
+}
+.hall-wins p { margin: 0; }
+.hall-wins ul {
+  list-style: none; margin: 7px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 4px;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.hall-wins.many { width: 430px; }
+.hall-wins.many ul { grid-template-columns: 1fr 1fr; }
+.hall-wins li { min-width: 0; }
+.win-game {
+  display: block; padding: 6px 8px; border-radius: 5px; background: #eef3ff; color: #1b3f86; font-weight: bold; font-size: .88rem;
+  text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.win-game:hover, .win-game:focus-visible { background: #fff36b; }
+.hall-wins-hint { font-size: .8rem; color: #6a5f9c; }
 /* Player of the day: one line, so the widget keeps its height */
 .hall-day {
   margin: -4px 0 -4px auto; display: flex; align-items: baseline; gap: 10px; min-width: 0; padding: 2px 12px;
