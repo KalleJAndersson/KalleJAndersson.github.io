@@ -1,7 +1,7 @@
 /* Dust Bunny: screens and drawing. The rules are in rules.js (no DOM), the pictures in art.js. */
 (function () {
   'use strict';
-  var K = window.PlayKit, R = window.Rules, A = window.Art, T = Math.PI * 2;
+  var K = window.ActionKit, R = window.Rules, A = window.Art, T = Math.PI * 2;
   var $ = function (id) { return document.getElementById(id); };
   var save = K.best('dustbunny.v1'), st = K.stage($('stage')), fx = K.fx(), show = K.screens(['title', 'play', 'end']);
   var screen = 'title', run, zoom = 20, stuck = [], shake = 0, mouth = 0, freeze = 0, fade = 0, oldFloor = 0, lean = 0, clock = 0, warned = 0;

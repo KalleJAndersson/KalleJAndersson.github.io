@@ -1,7 +1,7 @@
 /* Beat the Grumps: screens, touch and drawing. Rules in rules.js (no DOM), pictures in art.js, sound in music.js. */
 (function () {
   'use strict';
-  var K = window.PlayKit, R = window.Rules, A = window.Art, M = window.Music, N = R.LEVELS.length, KEY = 'beatthegrumps.v1';
+  var K = window.ActionKit, R = window.Rules, A = window.Art, M = window.Music, N = R.LEVELS.length, KEY = 'beatthegrumps.v1';
   var $ = function (id) { return document.getElementById(id); };
   var st = K.stage($('stage')), fx = K.fx(), show = K.screens(['title', 'play', 'end']);
   var screen = 'title', run, level = 0, clock = 0, shake = 0, o = { left: 0, top: 0, tile: 40, strip: 0 }, places = {}, pick = null, hover = null, hold = null, chosen = null, glad = [], notes = [], botT = 0, heard = -1, chordT = 0, chordN = 0, hinted = false;

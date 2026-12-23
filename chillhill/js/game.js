@@ -1,7 +1,7 @@
 /* Chill Hill: screens, touch and drawing. The rules are in rules.js (no DOM), the pictures in art.js. */
 (function () {
   'use strict';
-  var K = window.PlayKit, R = window.Rules, A = window.Art, T = Math.PI * 2;
+  var K = window.ActionKit, R = window.Rules, A = window.Art, T = Math.PI * 2;
   var $ = function (id) { return document.getElementById(id); };
   var save = K.best('chillhill.v1'), st = K.stage($('stage')), fx = K.fx(), show = K.screens(['title', 'play', 'end']);
   var screen = 'title', run, clock = 0, shake = 0, o = { left: 0, top: 0, tile: 40 }, hill = null, flakes = [], pick = 'thrower', hover = null, hold = null, sky = 0, tint = 0, botT = 0, poured = 0;

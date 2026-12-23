@@ -2,7 +2,7 @@
  * instrument plays notes from the chord of the moment, so any band sounds right together. */
 (function (root) {
   'use strict';
-  var K = root.PlayKit;
+  var K = root.ActionKit;
   // root note (0 = C) and major or minor for each bar
   var SONGS = [
     [[0, 0], [9, 1], [5, 0], [7, 0]], [[7, 0], [2, 0], [4, 1], [0, 0]], [[9, 1], [5, 0], [0, 0], [7, 0]], [[2, 1], [5, 0], [0, 0], [9, 1]],

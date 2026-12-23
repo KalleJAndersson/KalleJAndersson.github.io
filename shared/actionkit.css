@@ -1,4 +1,4 @@
-/* Screens, buttons and numbers for the games built on shared/playkit.js.
+/* Screens, buttons and numbers for the games built on shared/actionkit.js.
    Each game sets the colours on :root. The canvas fills the window; everything else floats on it. */
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; }

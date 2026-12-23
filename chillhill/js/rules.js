@@ -3,7 +3,7 @@
  * so snow is everything: what you build with, what they throw and what keeps them standing. */
 (function (root) {
   'use strict';
-  var kit = typeof module !== 'undefined' && module.exports ? require('../../shared/playkit.js') : root.PlayKit;
+  var kit = typeof module !== 'undefined' && module.exports ? require('../../shared/actionkit.js') : root.ActionKit;
   var COLS = 8, ROWS = 11, LIVES = 10, START_SNOW = 70, POUR = 26, TAP = 4, MOVE_COST = 5;
   var WAY = kit.path([[1.5, 11.6], [1.5, 8.5], [6.5, 8.5], [6.5, 5.5], [1.5, 5.5], [1.5, 2.5], [5.5, 2.5], [5.5, 0.9]]);
   var KEEP_OUT = ['5,0', '4,0', '6,0', '3,0'];      // the igloo and the penguins

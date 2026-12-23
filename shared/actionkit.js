@@ -1,17 +1,17 @@
-/* playkit.js: what the action games share (dustbunny, fishinafish, chillhill, beatthegrumps).
+/* actionkit.js: what the action games share (dustbunny, fishinafish, chillhill, beatthegrumps).
  * Made so that nothing slow happens while playing: everything is drawn once into a small
  * picture (sprite) and then only copied, and the sharpness goes down if a device is too slow.
  *
- *   PlayKit.stage(canvas)            a canvas that fills the window: { ctx, w, h, dpr }, onfit()
- *   PlayKit.loop(stage, step, draw)  calls step(dt) and draw() every frame; .start() .stop()
- *   PlayKit.sprite(key, size, paint) a picture painted once, 0,0 in its middle
- *   PlayKit.put(ctx, sprite, x, y, scale, angle, flip)
- *   PlayKit.label(ctx, text, x, y, size, color)   text as a ready-made picture
- *   PlayKit.fx()                     puffs and floating words, with a fixed ceiling
- *   PlayKit.stick(el, active)        one-thumb steering: touch anywhere and pull, mouse, arrow keys
- *   PlayKit.sounds({name: [...]})    short sounds, no files; PlayKit.sfx(name), PlayKit.tone(...)
- *   PlayKit.path(points)             a road of straight pieces: at(distance) -> {x, y, a}
- *   PlayKit.box / dot / text / screens / mute */
+ *   ActionKit.stage(canvas)            a canvas that fills the window: { ctx, w, h, dpr }, onfit()
+ *   ActionKit.loop(stage, step, draw)  calls step(dt) and draw() every frame; .start() .stop()
+ *   ActionKit.sprite(key, size, paint) a picture painted once, 0,0 in its middle
+ *   ActionKit.put(ctx, sprite, x, y, scale, angle, flip)
+ *   ActionKit.label(ctx, text, x, y, size, color)   text as a ready-made picture
+ *   ActionKit.fx()                     puffs and floating words, with a fixed ceiling
+ *   ActionKit.stick(el, active)        one-thumb steering: touch anywhere and pull, mouse, arrow keys
+ *   ActionKit.sounds({name: [...]})    short sounds, no files; ActionKit.sfx(name), ActionKit.tone(...)
+ *   ActionKit.path(points)             a road of straight pieces: at(distance) -> {x, y, a}
+ *   ActionKit.box / dot / text / screens / mute */
 (function (root) {
   'use strict';
   var doc = root.document, TAU = Math.PI * 2;
@@ -197,7 +197,7 @@
 
   // ---------- sound ----------
   var ac = null, out = null, muted = false, SOUNDS = {}, lastPlayed = {};
-  try { muted = root.localStorage.getItem('play.mute') === '1'; } catch (e) { /* sound on */ }
+  try { muted = root.localStorage.getItem('action.mute') === '1'; } catch (e) { /* sound on */ }
   // The sound system, once the player has touched the page (browsers refuse it before that).
   function audio() {
     try {
@@ -243,7 +243,7 @@
     function draw() { b.textContent = muted ? '🔇' : '🔊'; b.setAttribute('aria-label', muted ? 'Sound on' : 'Sound off'); }
     b.addEventListener('click', function () {
       muted = !muted; draw(); if (!muted) audio();
-      try { root.localStorage.setItem('play.mute', muted ? '1' : '0'); } catch (e) { /* private mode */ }
+      try { root.localStorage.setItem('action.mute', muted ? '1' : '0'); } catch (e) { /* private mode */ }
     });
     draw();
   }
@@ -296,7 +296,7 @@
 
   var api = { path: path };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
-  root.PlayKit = { stage: stage, loop: loop, sprite: sprite, canvas: canvas, put: put, label: label, fx: fx, stick: stick, audio: audio, tone: tone, sfx: sfx,
+  root.ActionKit = { stage: stage, loop: loop, sprite: sprite, canvas: canvas, put: put, label: label, fx: fx, stick: stick, audio: audio, tone: tone, sfx: sfx,
     sounds: function (s) { SOUNDS = s; }, muted: function () { return muted; }, mute: mute, box: box, dot: dot, text: text, screens: screens, best: best, path: path, FONT: FONT,
     calm: !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches) };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2,7 +2,7 @@
  * Body and tail are two pictures, so the tail can wag without drawing anything new. */
 (function (root) {
   'use strict';
-  var K = root.PlayKit, INK = '#22304f', T = Math.PI * 2;
+  var K = root.ActionKit, INK = '#22304f', T = Math.PI * 2;
   // body colour, belly colour, fins; h = half height; b = where the belly is (x, y, radius)
   var FISH = {
     minnow: { col: '#7fd4e8', low: '#dff7fb', fin: '#3fa9cc', h: 0.42 },

@@ -1,7 +1,7 @@
 /* Chill Hill pictures, all drawn in code. One square of the hill is 1; things stand on y = 0.5. */
 (function (root) {
   'use strict';
-  var K = root.PlayKit, INK = '#2b3354', T = Math.PI * 2, c = null;
+  var K = root.ActionKit, INK = '#2b3354', T = Math.PI * 2, c = null;
   function edge(e) { if (e === 0) return; c.strokeStyle = INK; c.lineWidth = e || 0.035; c.stroke(); }
   function O(x, y, r, col, ry, a, e) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, r, ry || r, a || 0, 0, T); c.fill(); edge(e); }
   function B(x, y, w, h, r, col, e) { c.fillStyle = col; K.box(c, x, y, w, h, r); c.fill(); edge(e); }

@@ -1,7 +1,7 @@
 /* Dust Bunny pictures, all drawn in code. Every thing is painted once inside a circle of radius 1. */
 (function (root) {
   'use strict';
-  var K = root.PlayKit, INK = '#33284a', T = Math.PI * 2, c = null;
+  var K = root.ActionKit, INK = '#33284a', T = Math.PI * 2, c = null;
   // short names: every shape gets a fill and a dark edge (e = edge width, 0 = none)
   function edge(e) { if (e === 0) return; c.strokeStyle = INK; c.lineWidth = e || 0.075; c.stroke(); }
   function O(x, y, r, col, ry, a, e) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, r, ry || r, a || 0, 0, T); c.fill(); edge(e); }

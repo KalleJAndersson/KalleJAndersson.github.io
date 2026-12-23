@@ -50,7 +50,7 @@ shows the VB Arcade logo.
 | Play counts ("played" / "finished" for the planner's Trends) | `../shared/mailbox.js` | keep |
 | 🎮 More games tab after a round (two similar games + all games on vp-planner) | `../shared/moregames.js`, loaded by `mailbox.js` | keep (off: `<html data-moregames="off">`) |
 | Home screen icon + link preview (VB Arcade look) | `VB icons` tags in `index.html` | keep |
-| Action games drawn on a canvas: ready-made pictures, steady loop, sharpness that adapts so it does not lag, thumb steering, puffs, sounds, title/end look | `../shared/playkit.js` + `playkit.css` (not wired, see `dustbunny/` or `chillhill/`) | optional |
+| Action games drawn on a canvas: ready-made pictures, steady loop, sharpness that adapts so it does not lag, thumb steering, puffs, sounds, title/end look | `../shared/actionkit.js` + `actionkit.css` (not wired, see `dustbunny/` or `chillhill/`) | optional |
 | Badges | `BADGES` in `js/rules.js` | leave the list empty |
 
 `game.js` checks for each shared part before using it, so deleting a

@@ -4,7 +4,7 @@
  * same grump on the same beat it is a chord, which works much better than the notes one by one. */
 (function (root) {
   'use strict';
-  var kit = typeof module !== 'undefined' && module.exports ? require('../../shared/playkit.js') : root.PlayKit;
+  var kit = typeof module !== 'undefined' && module.exports ? require('../../shared/actionkit.js') : root.ActionKit;
   var COLS = 8, ROWS = 10, LIVES = 5, BEATS = 8, REST = 12;
   var CHORD = [0, 1, 1.8, 2.8, 4, 5, 6];        // how much a note is worth by how many instruments play together
   var BAND = {
