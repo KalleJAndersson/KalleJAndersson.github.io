@@ -1,0 +1,12 @@
+:root { --bg: #5a2a5e; --edge: #d8431f; }
+#title { background: linear-gradient(rgba(50,15,50,.25), rgba(50,15,50,0) 30%, rgba(60,10,20,0) 50%, rgba(60,10,20,.55) 85%); }
+#title .gap { flex: 0 1 30vh; }
+.levels { grid-template-columns: repeat(6, minmax(0, 50px)); }
+.pair { display: flex; gap: 10px; width: 100%; max-width: 380px; }
+.pair .big { flex: 1; min-width: 0; padding: 8px 6px; font-size: 1.02rem; white-space: nowrap; }
+.steps { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; background: rgba(40,14,40,.55); pointer-events: none !important; transition: opacity .2s; }
+.steps b { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; opacity: .35; transition: transform .15s, opacity .15s, background .15s; }
+.steps b.on { opacity: 1; transform: scale(1.12); background: var(--me, #ff9a3c); }
+.steps i { width: 14px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.5); }
+.steps.off { opacity: .25; }
+#cardStars:empty, #cardScore:empty, #cardText:empty { display: none; }

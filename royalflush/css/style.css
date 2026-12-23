@@ -1,0 +1,17 @@
+:root { --bg: #2f8f8a; --edge: #7a3fb0; }
+#title { justify-content: space-between; padding-top: 7vh; padding-bottom: 9vh; }
+#title .gap { flex: 1; }
+#title .best { min-height: 1.3em; text-shadow: 0 2px 4px rgba(0,40,70,.5); }
+#score { font-size: 1.4rem; }
+#times { background: #ffcf4a; color: #2f2a3a; }
+.now { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%) scale(.8); padding: 6px 18px; border-radius: 999px; background: rgba(35,25,60,.85); font-weight: 900; font-size: 1.15rem; white-space: nowrap; opacity: 0; transition: opacity .1s, transform .1s; pointer-events: none !important; }
+.now.on { opacity: 1; transform: translate(-50%, -50%); }
+.now.good { background: #ffcf4a; color: #2f2a3a; }
+.now.great { background: #ff5a8a; }
+#handList { width: 100%; display: grid; gap: 5px; }
+#handList div { display: grid; grid-template-columns: 118px 1fr auto; align-items: center; gap: 8px; text-align: left; font-size: .86rem; line-height: 1.05; }
+#handList div b:last-child { font-variant-numeric: tabular-nums; color: #7a3fb0; }
+#handList i { display: inline-flex; width: 21px; height: 28px; margin-right: 2px; border-radius: 5px; background: #fff; border: 1.5px solid #d9d3c6; font-style: normal; font-weight: 900; font-size: .8rem; align-items: center; justify-content: center; }
+#handList i.x { opacity: .3; }
+#handList i { vertical-align: top; }
+#toast { top: 30%; font-size: 2.3rem; color: #ffcf4a; -webkit-text-stroke: 7px #33264f; paint-order: stroke fill; }

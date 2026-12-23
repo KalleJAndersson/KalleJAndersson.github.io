@@ -1,4 +1,5 @@
-/* playkit.js: what the sports and merge games share (puttitthere, bellycurling, littlebigbang, moomeetsquack).
+/* playkit.js: what the sports and merge games share (puttitthere, bellycurling, littlebigbang, moomeetsquack),
+ * and the duels and card games (knockitoff, sofasogood, goingup, royalflush).
  *
  *   PlayKit.stage(canvas)        a canvas that fills the window; stage.tick(dt) lowers the sharpness on a slow device
  *   stage.still(draw), paint()   the part of the picture that stands still

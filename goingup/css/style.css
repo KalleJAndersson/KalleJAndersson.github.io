@@ -1,0 +1,8 @@
+:root { --bg: #17403f; --edge: #b0791f; }
+#title { background: linear-gradient(rgba(8,30,32,.1), rgba(8,30,32,0) 40%, rgba(8,30,32,.6) 80%); }
+#title .gap { flex: 0 1 34vh; }
+.levels { grid-template-columns: repeat(5, minmax(0, 52px)); }
+#undoBtn { min-width: 58px; }
+#undoBtn:disabled { opacity: .4; }
+#cardStars:empty, #cardScore:empty { display: none; }
+@media (max-height: 760px) { .levels { gap: 6px; } .levels button { height: 40px; } }

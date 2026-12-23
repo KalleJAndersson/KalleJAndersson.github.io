@@ -1,0 +1,12 @@
+:root { --bg: #3b6f7d; --edge: #c2452d; }
+#title { background: linear-gradient(rgba(20,40,60,.35), rgba(20,40,60,0) 30%, rgba(20,40,60,0) 52%, rgba(20,40,60,.55) 85%); }
+#title .gap { flex: 0 1 34vh; }
+.levels { grid-template-columns: repeat(5, minmax(0, 52px)); }
+.hud { width: 100%; }
+.hud > .space { flex: 1; background: none; }
+#cardStars:empty { display: none; }
+#cardScore i { font-style: normal; color: #b9b2a5; padding: 0 8px; }
+#cardScore b:first-child { color: #e8622f; } #cardScore b:last-child { color: #2f86c9; }
+#title { justify-content: flex-start; }
+#title h1 { margin-top: 13vh; }
+#title .gap { flex: 0 1 25vh; }
