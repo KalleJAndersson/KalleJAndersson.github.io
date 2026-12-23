@@ -151,6 +151,7 @@
     render(); broadcast();
   }
   function endGame() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     S.phase = 'end';
     S.final = UP.standings(list());
     U.sound.fanfare();

@@ -158,7 +158,8 @@
   function over(race) { return race.flops.length === LANES; }
   function tick(race, dt) {
     race.acc += dt;
-    while (race.acc >= DT && !over(race)) { stepRace(race); race.acc -= DT; }
+    // The clock goes on when everyone has flopped: the last flop plays out, then the result shows.
+    while (race.acc >= DT) { if (over(race)) race.t += DT; else stepRace(race); race.acc -= DT; }
     return race;
   }
   // The level's answer as the race actually went (-1 while not known yet).

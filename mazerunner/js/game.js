@@ -458,6 +458,7 @@
   // ---------------------------------------------------------------- results
 
   function levelWon() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     phase = 'result';
     var sc = MJ.score(S.cfg, S.maze.plan.length, S.viewTime, S.fails);
     var times = S.expert ? 2 : 1, total = sc.total * times, most = MJ.score(S.cfg, S.maze.plan.length, 0, 0).total * times;
@@ -507,6 +508,7 @@
       who = '<div class="cardlegs">' + legBadge(bad, 'now', '· leg ' + (S.legs.indexOf(bad) + 1)) + '</div>';
     }
     if (S.lives <= 0) {
+      if (window.Mailbox) Mailbox.finished(); // the round is over
       var team = S.party;
       if (team) { if (S.score > (save.partyBest || 0)) save.partyBest = S.score; }
       else if (S.score > save.best) save.best = S.score;

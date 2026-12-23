@@ -610,6 +610,7 @@
   $('nextBtn').addEventListener('click', function () { SFX.unlock(); SFX.click(); startDay(); });
 
   function showOver() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var served = s.history.filter(function (h) { return h.served; }).length;
     var perfects = s.history.reduce(function (a, h) { return a + h.perfects; }, 0);
     $('overText').innerHTML = 'You served <b>' + served + '</b> breakfast' + (served === 1 ? '' : 's') + ' in ' + s.day + ' days' +

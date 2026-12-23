@@ -550,6 +550,7 @@
   }
 
   function finish() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     play.done = true;
     var n = play.history.length, def = play.def;
     if (play.daily) DayClock.finish(10 * Math.max(0, n - def.par));

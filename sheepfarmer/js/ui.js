@@ -387,6 +387,7 @@
   }
 
   function win() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     showPanel('<h2>👑 Global fashion empire!</h2><p>From one scruffy sheep to ' + money(state.earned) +
       ' in sales. People all over the world wear your clothes.</p><p>Keep playing, or go public to start over faster with shares.</p>' +
       '<button class="big gold" data-close>Keep going</button>');

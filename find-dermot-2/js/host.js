@@ -121,6 +121,7 @@
     render(); broadcast();
   }
   function endGame() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     S.phase = 'end';
     var st = R.standings(playerList().map(function (p) { return { pid: p.pid, name: p.name, hide: p.hide, seek: p.seek }; }));
     S.final = st;

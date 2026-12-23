@@ -80,6 +80,13 @@
 
   <!-- Planner. "loading" shows only the Hall of Fame and the loading line until the games are in. -->
   <main id="planner" class="loading">
+    <!-- A few easy games and big choice buttons for new players, filled by renderStart() in js/app.js
+         from "shelves" in planner.json. Drawn here with empty places so nothing jumps when they load. -->
+    <section class="start" id="start" aria-label="Start here">
+      <h2>👋 Start here</h2>
+      <div class="start-row" id="start-row"><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span></div>
+      <div class="start-picks" id="start-picks"></div>
+    </section>
     <!-- "You are playing as ...", filled by renderPlayingAs() in js/app.js -->
     <div class="playing-as" id="playing-as" hidden></div>
     <!-- Drawn here so it shows at once; renderHall() in js/app.js draws the same while the ranking loads -->
@@ -112,6 +119,7 @@
       <label class="check member-only open-filter"><input type="checkbox" id="f-open"> 🟠 Only games with comments not implemented</label>
     </section>
     <p class="notice" id="notice" hidden></p>
+    <p class="picked" id="picked" hidden></p>
     <section class="grid" id="grid"></section>
     <p class="muted empty" id="empty" hidden>No games match.</p>
     <section id="removed" class="removed" hidden></section>

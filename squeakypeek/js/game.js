@@ -303,6 +303,7 @@
   }
 
   function finishStreet() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var out = SP.endStreet(S);
     best = Math.max(best, S.score);
     try {

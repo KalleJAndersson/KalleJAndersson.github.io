@@ -526,6 +526,7 @@
     none: 'The sea borrowed your castle. It does that. Tomorrow is another low tide.'
   };
   function showPostcard() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var res = R.results(st);
     var thumb = document.createElement('canvas'); thumb.width = 480; thumb.height = 300;
     thumb.getContext('2d').drawImage(canvas, 0, 0, 480, 300);

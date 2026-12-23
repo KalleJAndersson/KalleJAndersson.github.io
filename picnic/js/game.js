@@ -252,6 +252,7 @@
   // ---------- end of picnic ----------
   function endGame() {
     if (!g) return;
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var share = $('shareBtn'), box = $('shareBox');
     share.classList.add('hidden'); box.classList.add('hidden');
     $('endScore').textContent = g.score + ' pts';

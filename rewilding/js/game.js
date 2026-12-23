@@ -391,6 +391,7 @@
   $('muteBtn').style.opacity = muted ? 0.4 : 1;
 
   function win() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var stars = R.stars(game), lv = game.level, r, idx = LEVELS.indexOf(lv);
     if (lv.wild) { r = I.restoreWild(st, game.board.species, stars); st.pendingWild = null; }
     else r = I.restore(st, lv.id, game.board.species, stars);

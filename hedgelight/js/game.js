@@ -126,6 +126,7 @@
   }
 
   function finish() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     running = false; stick = null;
     var sc = HL.score(g), txt = '', streak = 0;
     save.runs++;

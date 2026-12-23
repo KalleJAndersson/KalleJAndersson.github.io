@@ -279,6 +279,7 @@
   };
 
   function finish() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var j = cur.result, lv = cur.level;
     var pan = $('result');
     $('shareBox').classList.add('hidden');

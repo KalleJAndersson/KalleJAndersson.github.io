@@ -74,4 +74,11 @@ test('stars: 3 with no shoves, one less per shove, at least 1 for a right call',
   R.finishLevel(s, lv, true, 1); assert.strictEqual(R.starCount(s), 3);
 });
 
+test('the clock goes on after the last flop, so the result can show', function () {
+  var race = runOut(R.newRace(R.makeLevel(1))), t = race.t;
+  for (var i = 0; i < 40; i++) R.tick(race, 0.05);
+  assert.ok(race.t > t + 1.5);
+  assert.strictEqual(race.flops.length, R.LANES);
+});
+
 console.log(passed + ' passed');

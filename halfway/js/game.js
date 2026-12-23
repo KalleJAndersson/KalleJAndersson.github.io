@@ -544,6 +544,7 @@
   });
 
   function finishReveal() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var P = S.play, lv = P.level;
     S.mode = 'result'; show('watchBar', false); show('top', false);
     var r = TT.result(S.sim), crumbs = HW.cost(P.halves.L) + HW.cost(P.halves.R);

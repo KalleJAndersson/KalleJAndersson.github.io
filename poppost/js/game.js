@@ -489,6 +489,7 @@
 
   var lastSum = null;
   function endShift() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var day = run.shift.day;
     lastSum = PP.endShift(run);
     save();

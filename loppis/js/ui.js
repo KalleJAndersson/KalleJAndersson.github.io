@@ -73,6 +73,7 @@
     }
     if (r.correct === undefined) DayClock.add(30);
     if (st.won) DayClock.finish();
+    if (st.done && window.Mailbox) Mailbox.finished(); // the round is over
     if (st.done) { R.finish(save.stats, today, st.won, st.mistakes); picked = []; }
     store(); render();
   }

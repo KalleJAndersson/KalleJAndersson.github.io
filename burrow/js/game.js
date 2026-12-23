@@ -764,6 +764,7 @@
 
   // ---------- end ----------
   function renderEnd() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     closeCard(); closeSheet();
     show('end');
     var e = st.end, b = $('endBody'); b.innerHTML = '';

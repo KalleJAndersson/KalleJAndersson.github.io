@@ -688,6 +688,7 @@
   }
 
   function gameOver() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     mode = 'over';
     SFX.lose();
     var newBest = S.total > best;

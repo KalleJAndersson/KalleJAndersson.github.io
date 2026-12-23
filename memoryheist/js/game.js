@@ -99,6 +99,7 @@
   }
 
   function finish() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     mode = 'result';
     var r = $('result');
     var table = $('rTable'), stars = $('rStars');

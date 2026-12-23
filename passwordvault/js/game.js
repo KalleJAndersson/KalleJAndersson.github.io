@@ -322,6 +322,7 @@
 
   /* ---------- results ---------- */
   function finish(stars, title) {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var level = current.level;
     save.stars[level.id] = Math.max(save.stars[level.id] || 0, stars);
     store();

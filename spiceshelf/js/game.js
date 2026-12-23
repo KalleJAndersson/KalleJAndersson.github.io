@@ -125,6 +125,7 @@
 
   DayClock.watch(function () { return g && g.mode === 'daily' && !g.done; }, 'moves', ['help']);
   function win() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     g.done = true;
     if (g.mode === 'daily') DayClock.finish();
     $('winTime').innerHTML = g.mode === 'daily' ? DayClock.resultHtml('A hint costs 30 s') : '';

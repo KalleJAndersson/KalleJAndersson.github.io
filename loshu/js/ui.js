@@ -926,6 +926,7 @@
   // ---------- solved ----------
 
   function solved() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var p = play.puzzle, b = play.board;
     play.done = true; pick = null;
     renderBoard();

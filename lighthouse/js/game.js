@@ -239,6 +239,7 @@
     show('log');
   }
   function openLog() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     if (dailyKey) return dailyLog();
     $('dailyBox').innerHTML = ''; $('shopWrap').classList.remove('hidden');
     var sc = LP.score(night);

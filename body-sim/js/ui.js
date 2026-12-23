@@ -300,6 +300,7 @@
   }
 
   function showOutcome() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var o = state.outcome;
     $('outcomeTitle').textContent = o.win ? 'Contract complete' : 'Contract failed';
     $('outcomeTitle').style.color = o.win ? 'var(--good)' : 'var(--bad)';

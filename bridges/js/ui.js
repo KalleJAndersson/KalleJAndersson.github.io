@@ -751,6 +751,7 @@
   function finish(byClaim) {
     if (cur.finished) return;
     cur.finished = true;
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var lvl = cur.level, run = cur.run;
     var n = R.starsFor(run);
     A.win(); haptic([10, 40, 10, 40, 30]);

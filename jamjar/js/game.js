@@ -827,6 +827,7 @@
   });
 
   function showOver(name) {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     mode = 'over';
     var r = S.lastResult;
     $('result2').innerHTML = labelHtml(r, name);
@@ -937,6 +938,7 @@
   }
 
   function showLevelDone() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     mode = 'lvldone';
     var r = S.lastResult, k = S.mapLevel;
     var before = mapSave.stars[k] || 0;

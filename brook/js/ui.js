@@ -129,6 +129,7 @@
   }
 
   function finish() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     running = false;
     var sec = Math.max(1, Math.round(elapsed / 1000));
     R.recordSolve(save, today, { name: save.name, sec: sec, taps: taps });

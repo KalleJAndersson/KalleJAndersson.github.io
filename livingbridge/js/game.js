@@ -167,6 +167,7 @@
   }
 
   function finishCross() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var r = cross.r;
     cross.done = true;
     if (r.ok) SFX.win();

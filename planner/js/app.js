@@ -31,6 +31,7 @@
     hallAll: false,      // whole ranking shown, not just the top
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
     hallTab: 'players',  // phone: which half of the Hall of Fame shows
+    shelf: '',           // the choice button that is on ("2 minutes", "Party", ...), an id from shelves
     filter: { text: '', category: '', status: '', priority: '', mobile: '', sort: 'rank', unrated: false, open: false }
   };
 
@@ -561,6 +562,7 @@
   function render(force) {
     var d = view();
     renderFilters(d);
+    renderStart(d);
     renderGrid(d);
     if (state.openGameId && $('dlg-game').open) {
       var a = document.activeElement;
@@ -654,13 +656,70 @@
     return out;
   }
 
+  // "Start here": easy games to begin with, and big buttons that narrow the list below.
+  // A hidden shelf has no button; the games' 🎮 More games sheet uses it to find similar ones.
+  function renderStart(d) {
+    var picks = d.shelves.filter(function (s) { return s.id !== 'start' && !s.hidden && S.shelfGames(d, s.id).length; });
+    var easy = S.shelfGames(d, 'start').filter(function (g) { return safeUrl(g.url); });
+    $('start').hidden = !easy.length && !picks.length;
+    // Drawn again only when the games change, so a refresh doesn't move the row back to its start.
+    var row = $('start-row'), key = easy.map(function (g) { return g.id + ' ' + g.title + ' ' + g.url; }).join('\n');
+    if (row.getAttribute('data-games') !== key) {
+      row.setAttribute('data-games', key);
+      row.textContent = '';
+      easy.forEach(function (g) {
+        var src = thumbFor(g);
+        row.appendChild(el('a', { class: 'start-card', href: safeUrl(g.url), target: '_blank', rel: 'noopener', title: 'Play ' + g.title }, [
+          src ? el('img', { src: src, alt: '', onerror: function (e) { e.target.remove(); } }) : null,
+          el('span', { class: 'start-name', text: '▶ ' + g.title })
+        ]));
+      });
+    }
+    $('start-picks').textContent = '';
+    picks.forEach(function (s) {
+      var on = state.shelf === s.id;
+      $('start-picks').appendChild(el('button', {
+        type: 'button', class: 'btn pick' + (on ? ' on' : ''), 'aria-pressed': String(on), text: s.icon + ' ' + s.label,
+        onclick: function () { pickShelf(on ? '' : s.id); }
+      }));
+    });
+  }
+
+  // Shows one shelf's games. Other filters are cleared, so the button never gives an empty list.
+  function pickShelf(id) {
+    state.shelf = id;
+    if (id) {
+      ['f-text', 'f-category', 'f-status', 'f-priority', 'f-mobile'].forEach(function (f) { $(f).value = ''; });
+      $('f-unrated').checked = $('f-open').checked = false;
+      ['text', 'category', 'status', 'priority', 'mobile'].forEach(function (k) { state.filter[k] = ''; });
+      state.filter.unrated = state.filter.open = false;
+    }
+    var d = view();
+    renderStart(d);
+    renderGrid(d);
+    if (id) {
+      var bar = document.querySelector('.topbar'), stuck = bar && /sticky|fixed/.test(getComputedStyle(bar).position);
+      window.scrollTo({ top: $('picked').getBoundingClientRect().top + window.scrollY - (stuck ? bar.offsetHeight : 0) - 8, behavior: 'smooth' });
+    }
+  }
+
+  function renderPicked(d, count) {
+    var s = d.shelves.filter(function (x) { return x.id === state.shelf; })[0], box = $('picked');
+    box.hidden = !s;
+    box.textContent = '';
+    if (!s) return;
+    box.appendChild(el('b', { text: s.icon + ' ' + s.label }));
+    box.appendChild(document.createTextNode(' · ' + count + (count === 1 ? ' game ' : ' games ')));
+    box.appendChild(el('button', { type: 'button', class: 'btn', text: '✕ Show all games', onclick: function () { pickShelf(''); } }));
+  }
+
   function renderGrid(d) {
     var f = state.filter;
     var games = state.guest
-      ? S.query(d, { text: f.text, category: f.category, status: f.status, mobile: f.mobile }, 'rank')
+      ? S.query(d, { text: f.text, category: f.category, status: f.status, mobile: f.mobile, shelf: state.shelf }, 'rank')
       : S.query(d, {
         text: f.text, category: f.category, status: f.status, priority: f.priority, mobile: f.mobile,
-        onlyUnratedBy: f.unrated ? state.user.login : null, openComments: f.open
+        onlyUnratedBy: f.unrated ? state.user.login : null, openComments: f.open, shelf: state.shelf
       }, f.sort);
     var guest = state.guest;
     var grid = $('grid');
@@ -709,6 +768,7 @@
       ]));
     });
     $('empty').hidden = games.length > 0;
+    renderPicked(d, games.length);
     renderRemoved(d);
   }
 

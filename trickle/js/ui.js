@@ -131,6 +131,7 @@
   });
 
   function win() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     const stars = R.starsFor(taps, p.par);
     let text;
     if (mode === 'daily') {

@@ -493,6 +493,7 @@
   }
 
   function showEnding() {
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     if (state.mercy) {
       modal('The merciful peasant',
         '<p>You stop at square ' + state.claimed + ' and take the crown. The king cries with relief, ' +

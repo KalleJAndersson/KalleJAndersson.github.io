@@ -754,6 +754,7 @@
   /* ---------- result ---------- */
   function finishRun() {
     if (!run) return;
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     var res = run.res, lake = cur.lake;
     var states = R.SEASONS.map(function (s, i) { return i < res.passed ? 'ok' : i === res.passed ? 'bad' : 'skip'; });
     seasonCards($('resSeasons'), states);
