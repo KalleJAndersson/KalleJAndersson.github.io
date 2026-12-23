@@ -3,8 +3,11 @@
  *   RaceKit.road(ctx, view)   the road seen from behind the car, with hills, bends and sprites
  *   RaceKit.car(ctx, ...)     a little car from behind or from the front, drawn in code
  *   RaceKit.steer(el, opts)   one-thumb steering: slide anywhere, arrow keys on a computer
+ *   RaceKit.icon(ctx, ...)    an emoji as a ready-made picture (much faster than text)
  *   RaceKit.sfx(name)         short sounds, no files; RaceKit.muteButton(el) turns them off
- *   RaceKit.stage(canvas)     a canvas that fills the window, sharp on phones
+ *   RaceKit.engine(speed)     a soft hum that follows the speed; 0 = off
+ *   RaceKit.text(el, text)    writes to the page only when the text has changed
+ *   RaceKit.stage(canvas)     a canvas that fills the window; stage.tick(dt) lowers the sharpness if the device is slow
  *   RaceKit.saves(key)        level saves: stars, best result, what is unlocked
  *   RaceKit.grid(el, ...)     the level buttons with stars
  *
@@ -14,45 +17,95 @@
   var CAR_Z = 3;        // how far in front of the camera the player's car drives
   var CAM_H = 2.3, FAR = 95;
 
+  // ---------- pictures ----------
+  // Emoji are slow to draw as text when the size changes every frame, so each one is drawn once
+  // in three sizes and then only copied. Bottom centre at (x, y), as tall as `size`.
+  var icons = {}, SIZES = [48, 128, 320];
+  function icon(ctx, char, x, y, size) {
+    var k = size > 170 ? 2 : size > 56 ? 1 : 0, key = char + k, cv = icons[key];
+    if (!cv) {
+      var px = SIZES[k];
+      cv = icons[key] = root.document.createElement('canvas');
+      cv.width = cv.height = Math.ceil(px * 1.3);
+      var c = cv.getContext('2d');
+      c.font = px + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#000';
+      c.fillText(char, cv.width / 2, px * 1.05);
+    }
+    var full = size * 1.3;
+    ctx.drawImage(cv, x - full / 2, y - size * 1.05, full, full);
+  }
+
+  // Sky, sun, clouds and hills: drawn once per size and colour set, a little wider than the
+  // screen so it can slide sideways in the bends.
+  var backs = [];
+  function backdrop(w, h, hor, U, C) {
+    var hit = backs.filter(function (b) { return b.w === w && b.h === h && b.C === C; })[0];
+    if (hit) return hit.cv;
+    var cv = root.document.createElement('canvas'), c = cv.getContext('2d'), wide = Math.ceil(w * 1.5), i;
+    cv.width = wide; cv.height = Math.ceil(hor + 4);
+    var sky = c.createLinearGradient(0, 0, 0, hor);
+    sky.addColorStop(0, C.sky[0]); sky.addColorStop(1, C.sky[1]);
+    c.fillStyle = sky; c.fillRect(0, 0, wide, hor + 4);
+    var sx = wide * 0.64, sy = hor * 0.62, sr = 26 * U, glow = c.createRadialGradient(sx, sy, sr * 0.5, sx, sy, sr * 4);
+    glow.addColorStop(0, 'rgba(255,250,215,.75)'); glow.addColorStop(1, 'rgba(255,250,215,0)');
+    c.fillStyle = glow; c.fillRect(0, 0, wide, hor + 4);
+    c.fillStyle = C.sun || '#fff6d0'; c.beginPath(); c.arc(sx, sy, sr, 0, 7); c.fill();
+    c.fillStyle = C.cloud || 'rgba(255,255,255,.75)';
+    for (i = 0; i < wide / (150 * U); i++) {
+      var x = (i * 151 + 40) * U, y = hor * (0.42 + 0.3 * ((i * 37) % 10) / 10), r = (11 + (i * 13) % 9) * U;
+      [[0, 0, 1], [1.1, 0.2, 0.8], [-1.1, 0.25, 0.75], [2, 0.45, 0.5], [-1.9, 0.5, 0.45]].forEach(function (b) { c.beginPath(); c.arc(x + b[0] * r, y + b[1] * r, r * b[2], 0, 7); c.fill(); });
+    }
+    [[0.55, 30, 15, 70], [1, 16, 11, 45]].forEach(function (l, k) {
+      c.globalAlpha = l[0]; c.fillStyle = C.hills; c.beginPath(); c.moveTo(0, hor + 4);
+      for (var hx = 0; hx <= wide + 12; hx += 12) {
+        var a = hx / (l[3] * U) + k * 2;
+        c.lineTo(hx, hor - (l[1] + l[2] * Math.sin(a) + l[2] * 0.6 * Math.sin(a * 2.3 + 1)) * U);
+      }
+      c.lineTo(wide + 12, hor + 4); c.fill();
+    });
+    backs.push({ w: w, h: h, C: C, cv: cv });
+    if (backs.length > 4) backs.shift();
+    return cv;
+  }
+
   // ---------- the road ----------
   // view: { w, h, s, x, curve(i), height(i), length, loop, sprites: [{ s, x, draw(ctx, px, py, u, z) }],
-  //         car(ctx, px, py, u), tree(i, side) -> emoji or '', colors, finish }
+  //         car(ctx, px, py, u), tree(i, side) -> { icon, size, x }, colors, finish, speed 0..1 }
   // u is the size on screen of one world unit at that distance.
+  var pts = [];
+  for (var made = 0; made <= FAR; made++) pts.push({ x: 0, y: 0, u: 0 });
+  function wrap(i, n) { return ((i % n) + n) % n; }
   function road(ctx, v) {
-    var w = v.w, h = v.h, C = v.colors;
-    var U = Math.min(w / 390, h / 640), f = 480 * U, hor = h * 0.36;
-    var base = Math.floor(v.s), frac = v.s - base, camX = v.x * 0.8;
-    var sky = ctx.createLinearGradient(0, 0, 0, hor);
-    sky.addColorStop(0, C.sky[0]); sky.addColorStop(1, C.sky[1]);
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
-    // far hills slide the other way in bends
-    var turn = v.turn || 0;
-    ctx.fillStyle = C.hills;
-    ctx.beginPath(); ctx.moveTo(0, hor + 40);
-    for (var hx = 0; hx <= w + 20; hx += 20) {
-      var a = (hx + turn * 260) / (90 * U);
-      ctx.lineTo(hx, hor - (18 + 14 * Math.sin(a) + 9 * Math.sin(a * 2.3 + 1)) * U);
-    }
-    ctx.lineTo(w, hor + 40); ctx.fill();
+    var w = v.w, h = v.h, C = v.colors, fast = v.speed || 0;
+    var U = Math.min(w / 390, h / 640), hor = Math.round(h * 0.36);
+    var f = 480 * U * (1 - 0.1 * fast);                 // the view widens with speed
+    var base = Math.floor(v.s), frac = v.s - base, camX = v.x * 0.8, n;
+    var back = backdrop(w, h, hor, U, C), slide = w * 0.25 * (1 + Math.max(-1, Math.min(1, v.turn || 0)));
+    ctx.drawImage(back, -slide, 0);
     ctx.fillStyle = C.grass[0]; ctx.fillRect(0, hor, w, h - hor);
 
     var h0 = v.height(base) * (1 - frac) + v.height(base + 1) * frac;
-    // The bend and hills build up from where the car is, so the road under it is always straight ahead.
-    var pts = [], X = 0, dx = 0, n;
+    // The bend builds up from where the car is, so the road under it is always straight ahead.
+    // The first piece counts only for the part that is left of it: without that the far road
+    // jumps sideways every time the car gets to a new piece.
+    var X = 0, dx = 0;
     for (n = 0; n <= FAR; n++) {
-      var z = n - frac, s = f / Math.max(0.35, z);
-      if (n > 3) { dx += v.curve(base + n - 3); X += dx; }
-      pts.push({ x: w / 2 + (X - camX) * s, y: hor + (CAM_H - (v.height(base + n - 3) - h0)) * s, u: s });
+      var s = f / Math.max(0.35, n - frac), p = pts[n];
+      if (n > CAR_Z) {
+        var len = n === CAR_Z + 1 ? 1 - frac : 1, bend = v.curve(base + n - CAR_Z - 1);
+        X += dx * len + bend * len * len / 2; dx += bend * len;
+      }
+      p.x = w / 2 + (X - camX) * s; p.y = hor + (CAM_H - (v.height(base + n - CAR_Z) - h0)) * s; p.u = s;
     }
     function at(z) {              // screen place of a distance in front of the camera
-      var k = z + frac, i = Math.max(0, Math.min(FAR - 1, Math.floor(k))), t = k - i, p = pts[i], q = pts[i + 1];
-      var u = f / Math.max(0.35, z), m = p.u === q.u ? t : Math.max(0, Math.min(1, (u - p.u) / (q.u - p.u)));
+      var k = z + frac, i = Math.max(0, Math.min(FAR - 1, Math.floor(k))), p = pts[i], q = pts[i + 1];
+      var u = f / Math.max(0.35, z), m = p.u === q.u ? k - i : Math.max(0, Math.min(1, (u - p.u) / (q.u - p.u)));
       return { x: p.x + (q.x - p.x) * m, y: p.y + (q.y - p.y) * m, u: u };
     }
     var bySeg = {};
     v.sprites.forEach(function (sp) {
       var z = sp.s - v.s;
-      if (v.loop) { z = ((z % v.length) + v.length) % v.length; if (z > v.length - 5) z -= v.length; }
+      if (v.loop) { z = wrap(z, v.length); if (z > v.length - 5) z -= v.length; }
       z += CAR_Z;
       if (z < 0.9 || z >= FAR - 1) return;
       var k = Math.floor(z + frac);
@@ -67,26 +120,37 @@
       ctx.fill();
     }
     for (n = FAR - 1; n >= 0; n--) {
-      var p = pts[n], q = pts[n + 1], i = base + n - 3;  // road marks belong to the car's own distance
-      if (q.y < p.y) {
-        var band = (((i >> 2) % 2) + 2) % 2;
-        ctx.fillStyle = C.grass[band]; ctx.fillRect(0, q.y - 1, w, p.y - q.y + 2);
-        quad(p, q, -1.14, 1.14, (((i >> 1) % 2) + 2) % 2 ? C.kerb[0] : C.kerb[1]);
-        quad(p, q, -1, 1, C.road[band]);
-        if ((((i % 6) + 6) % 6) < 3) quad(p, q, -0.02, 0.02, C.line);
-        var fin = v.finish === undefined ? null : v.loop ? ((i - v.finish) % v.length + v.length) % v.length : i - v.finish;
-        if (fin === 0 || fin === 1) for (var c = 0; c < 8; c++) quad(p, q, -1 + c / 4, -0.75 + c / 4, (c + fin) % 2 ? '#fff' : '#222');
+      var a = pts[n], q = pts[n + 1], i = base + n - CAR_Z;  // road marks belong to the car's own distance
+      if (q.y < a.y && q.y < h) {
+        var band = wrap(i >> 2, 2);
+        ctx.fillStyle = C.grass[band]; ctx.fillRect(0, q.y - 1, w, Math.min(h, a.y) - q.y + 2);
+        quad(a, q, -1, 1, C.road[band]);
+        var kerb = wrap(i >> 1, 2) ? C.kerb[0] : C.kerb[1];
+        quad(a, q, -1.14, -0.99, kerb); quad(a, q, 0.99, 1.14, kerb);
+        if (n < 60) { quad(a, q, -0.93, -0.905, C.line); quad(a, q, 0.905, 0.93, C.line); }
+        if (wrap(i, 6) < 3) quad(a, q, -0.02, 0.02, C.line);
+        var fin = v.finish === undefined ? null : v.loop ? wrap(i - v.finish, v.length) : i - v.finish;
+        if (fin === 0 || fin === 1) for (var c = 0; c < 8; c++) quad(a, q, -1 + c / 4, -0.75 + c / 4, (c + fin) % 2 ? '#fff' : '#222');
       }
-      if (v.tree && n > 2) [-1, 1].forEach(function (side) {
-        var t = v.tree(i, side);
-        if (!t || p.u < 3) return;
-        var big = p.u * t.size;
-        ctx.globalAlpha = n < 5 ? 0.5 : 1;
-        ctx.font = big + 'px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = '#000';
-        ctx.fillText(t.icon, p.x + side * t.x * p.u, p.y + big * 0.08);
+      var near = Math.max(0, Math.min(1, (n - frac - 0.8) / 2.6));    // things fade as they pass the camera
+      if (near > 0 && n < 70 && wrap(i, 8) === 0) {                   // posts along the road: they show the speed
+        for (var sd = -1; sd < 2; sd += 2) {
+          var bx = a.x + sd * 1.24 * a.u, bw = a.u * 0.05, bh = a.u * 0.34;
+          ctx.globalAlpha = near;
+          ctx.fillStyle = '#fbf7ec'; ctx.fillRect(bx - bw / 2, a.y - bh, bw, bh);
+          ctx.fillStyle = '#e4402f'; ctx.fillRect(bx - bw / 2, a.y - bh * 0.85, bw, bh * 0.24);
+        }
         ctx.globalAlpha = 1;
-      });
+      }
+      if (v.tree && near > 0) for (var side = -1; side < 2; side += 2) {
+        var t = v.tree(i, side);
+        if (!t || a.u < 3) continue;
+        var tx = a.x + side * t.x * a.u, big = a.u * t.size;
+        if (tx < -big || tx > w + big) continue;
+        ctx.globalAlpha = near;
+        icon(ctx, t.icon, tx, a.y + big * 0.04, big);
+        ctx.globalAlpha = 1;
+      }
       if (bySeg[n]) bySeg[n].sort(function (a, b) { return b.z - a.z; }).forEach(function (o) {
         var g = at(o.z);
         ctx.save();
@@ -96,6 +160,33 @@
       });
       if (n === carSeg) { var me = at(CAR_Z); v.car(ctx, me.x + v.x * me.u, me.y, me.u); }
     }
+    if (fast > 0.55 && !calm) {                          // streaks of wind at the edges at top speed
+      ctx.strokeStyle = 'rgba(255,255,255,' + (fast - 0.55) * 0.75 + ')'; ctx.lineWidth = 2; ctx.beginPath();
+      for (n = 0; n < 12; n++) {
+        var go = (n * 0.37 + v.s * 0.045) % 1, ang = (n % 2 ? 0 : Math.PI) + ((n * 53) % 10 - 5) * 0.13, r1 = w * (0.36 + go * 0.4), r2 = r1 + 22 + go * 60;
+        ctx.moveTo(w / 2 + Math.cos(ang) * r1, h * 0.52 + Math.sin(ang) * r1); ctx.lineTo(w / 2 + Math.cos(ang) * r2, h * 0.52 + Math.sin(ang) * r2);
+      }
+      ctx.stroke();
+    }
+  }
+  var calm = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // Puffs and crumbs: burst(list, x, y, how many, colour, speed), then puffs(ctx, list, dt) every frame.
+  function burst(list, x, y, n, color, power, size) {
+    for (var i = 0; i < n && list.length < 90; i++) {
+      var a = Math.random() * 6.3, v = power * (0.4 + Math.random() * 0.6);
+      list.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * 0.3, r: (size || 4) * (0.6 + Math.random() * 0.8), life: 0.55, color: color });
+    }
+  }
+  function puffs(ctx, list, dt) {
+    for (var i = list.length - 1; i >= 0; i--) {
+      var p = list[i]; p.life -= dt;
+      if (p.life <= 0) { list.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.r += 9 * dt;
+      ctx.globalAlpha = Math.min(1, p.life * 2.2); ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
 
   // ---------- a car ----------
@@ -118,7 +209,11 @@
     if (o.window) o.window(ctx, wd);
     ctx.fillStyle = o.color; box(ctx, -wd * 0.5, -wd * 0.5, wd, wd * 0.38, wd * 0.12); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.25)'; box(ctx, -wd * 0.44, -wd * 0.48, wd * 0.88, wd * 0.07, wd * 0.03); ctx.fill();
-    ctx.fillStyle = '#e8e4da'; box(ctx, -wd * 0.5, -wd * 0.2, wd, wd * 0.08, wd * 0.04); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.16)'; box(ctx, -wd * 0.5, -wd * 0.29, wd, wd * 0.17, wd * 0.08); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.moveTo(-wd * 0.24, -wd * 0.79); ctx.lineTo(-wd * 0.12, -wd * 0.79); ctx.lineTo(-wd * 0.2, -wd * 0.49); ctx.lineTo(-wd * 0.31, -wd * 0.49); ctx.fill();
+    ctx.fillStyle = '#e8e4da'; box(ctx, -wd * 0.52, -wd * 0.2, wd * 1.04, wd * 0.08, wd * 0.04); ctx.fill();
+    ctx.fillStyle = '#fff'; box(ctx, -wd * 0.15, -wd * 0.36, wd * 0.3, wd * 0.12, wd * 0.02); ctx.fill();
+    ctx.fillStyle = '#2b2622'; ctx.fillRect(-wd * 0.1, -wd * 0.315, wd * 0.2, wd * 0.03);
     ctx.fillStyle = o.front ? '#fff6b0' : o.brake ? '#ff3b30' : '#a8262a';
     [-1, 1].forEach(function (k) { ctx.beginPath(); ctx.arc(k * wd * 0.37, -wd * 0.33, wd * (o.brake ? 0.085 : 0.07), 0, 7); ctx.fill(); });
     if (o.roof) o.roof(ctx, wd);
@@ -139,7 +234,7 @@
     });
     el.addEventListener('pointermove', function (e) {
       if (e.pointerId !== id) return;
-      put(st.x + (e.clientX - px) / (Math.min(root.innerWidth, 480) * 0.3)); px = e.clientX;
+      put(st.x + (e.clientX - px) / (Math.min(root.innerWidth, 480) * 0.26)); px = e.clientX;
     });
     function up(e) { if (e.pointerId === id) { id = null; st.down = !!(keys.ArrowUp || keys[' ']); } }
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
@@ -153,7 +248,7 @@
     root.addEventListener('keydown', key(true)); root.addEventListener('keyup', key(false));
     function release() { keys = {}; id = null; st.down = false; }
     root.addEventListener('blur', release);
-    st.tick = function (dt) { put(st.x + ((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0)) * 2.6 * dt); };
+    st.tick = function (dt) { put(st.x + ((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0)) * 4 * dt); };
     // A thumb that is already down keeps steering, so a new round does not need a new touch.
     st.reset = function () { st.x = 0; };
     st.release = release;
@@ -187,6 +282,20 @@
       });
     } catch (e) { /* no sound here */ }
   }
+  var hum = null;
+  function engine(speed) {
+    if (!ac || (muted && !hum)) return;
+    try {
+      if (!hum) {
+        if (!speed) return;
+        hum = { o: ac.createOscillator(), g: ac.createGain(), f: ac.createBiquadFilter() };
+        hum.o.type = 'sawtooth'; hum.f.type = 'lowpass'; hum.f.frequency.value = 260; hum.g.gain.value = 0;
+        hum.o.connect(hum.f); hum.f.connect(hum.g); hum.g.connect(ac.destination); hum.o.start();
+      }
+      hum.o.frequency.setTargetAtTime(48 + 75 * speed, ac.currentTime, 0.08);
+      hum.g.gain.setTargetAtTime(speed && !muted ? 0.035 : 0, ac.currentTime, 0.1);
+    } catch (e) { /* no sound here */ }
+  }
   function muteButton(b) {
     function draw() { b.textContent = muted ? '🔇' : '🔊'; b.setAttribute('aria-label', muted ? 'Sound on' : 'Sound off'); }
     b.addEventListener('click', function () {
@@ -198,40 +307,64 @@
 
   // ---------- canvas ----------
   function stage(cv) {
-    var st = { ctx: cv.getContext('2d'), w: 0, h: 0 };
+    var st = { ctx: cv.getContext('2d', { alpha: false }), w: 0, h: 0, sharp: 1, dpr: 1 }, slow = 0, seen = 0;
     st.fit = function () {
-      var dpr = Math.min(2, root.devicePixelRatio || 1);
       st.w = root.innerWidth; st.h = root.innerHeight;
+      // never more than about 2.6 million dots: big sharp screens would spend all their time filling them
+      var dpr = Math.min(2, root.devicePixelRatio || 1, Math.sqrt(2.6e6 / (st.w * st.h))) * st.sharp;
+      st.dpr = dpr;
       cv.style.width = st.w + 'px'; cv.style.height = st.h + 'px';
       cv.width = Math.round(st.w * dpr); cv.height = Math.round(st.h * dpr);
       st.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (st.onfit) st.onfit();
     };
     root.addEventListener('resize', st.fit);
+    // Frames that keep taking too long: draw fewer dots. Smooth beats sharp in a race. If that does
+    // not help (a phone saving battery shows 30 frames whatever we do), go back to sharp and stay.
+    var sum = 0, before = 0, tries = 0;
+    st.tick = function (dt) {
+      if (dt > 0.2) return;                 // the page was away
+      seen++; sum += dt; if (dt > 0.021) slow++;
+      if (seen < 45) return;
+      var mean = sum / seen, lag = slow > 22;
+      if (before && mean > before * 0.88) { st.sharp = 1; tries = 9; st.fit(); }
+      else if (lag && tries < 3) { tries++; st.sharp *= 0.75; st.fit(); }
+      else lag = false;
+      before = lag && tries < 9 ? mean : 0;
+      seen = slow = sum = 0;
+    };
     return st;
   }
 
   // ---------- levels ----------
-  function saves(key) {
+  // old(stars, best, level): points for a level won before points were kept.
+  function saves(key, old) {
     var s = null;
     try { s = JSON.parse(root.localStorage.getItem(key)); } catch (e) { /* fresh */ }
     if (!s || !s.stars) s = { stars: {}, best: {} };
+    function put() {
+      s.points = Object.keys(s.pts).reduce(function (a, k) { return a + s.pts[k]; }, 0);   // read by shared/leaderboard.js
+      try { root.localStorage.setItem(key, JSON.stringify(s)); } catch (e) { /* private mode */ }
+    }
+    if (!s.pts) { s.pts = {}; Object.keys(s.stars).forEach(function (n) { s.pts[n] = old(s.stars[n], s.best[n], Number(n)); }); if (Object.keys(s.stars).length) put(); }
     return {
+      points: function () { return s.points || 0; },
       stars: function (n) { return s.stars[n] || 0; },
       best: function (n) { return s.best[n]; },
       total: function () { return Object.keys(s.stars).reduce(function (a, k) { return a + s.stars[k]; }, 0); },
       open: function (n) { return n === 1 || !!s.stars[n - 1] || !!s.stars[n]; },
       // Counts a won level. Returns true when the time is a new best.
-      win: function (n, stars, time) {
+      win: function (n, stars, time, points) {
         var first = s.best[n] === undefined, better = first || time < s.best[n];
         s.stars[n] = Math.max(s.stars[n] || 0, stars);
         if (better) s.best[n] = time;
-        try { root.localStorage.setItem(key, JSON.stringify(s)); } catch (e) { /* private mode */ }
+        s.pts[n] = Math.max(s.pts[n] || 0, points); put();
         return better && !first;
       }
     };
   }
   function next(save, count) { for (var n = 1; n <= count; n++) if (!save.stars(n)) return n; return count; }
+  function text(el, t) { if (el.rkText !== t) { el.rkText = t; el.textContent = t; } }
   function grid(el, save, count, pick) {
     el.innerHTML = '';
     for (var n = 1; n <= count; n++) (function (k) {
@@ -245,6 +378,6 @@
     })(n);
   }
 
-  root.RaceKit = { road: road, car: car, box: box, steer: steer, sfx: sfx, muteButton: muteButton,
+  root.RaceKit = { road: road, car: car, icon: icon, burst: burst, puffs: puffs, engine: engine, text: text, box: box, steer: steer, sfx: sfx, muteButton: muteButton,
     stage: stage, saves: saves, next: next, grid: grid };
 })(window);

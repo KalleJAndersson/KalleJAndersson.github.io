@@ -7,8 +7,8 @@
 (function (root) {
   'use strict';
   var W = 360, H = 600;
-  var VMAX = 190, GAS = 130, BRAKE = 270, GRIP = 215, GRASS = 50;
-  var SPIN = 1.2, CAR = 9, HOME = 26, START = 46, STEP = 4;
+  var VMAX = 250, GAS = 230, BRAKE = 420, GRIP = 350, GRASS = 62;
+  var SPIN = 0.9, CAR = 9, HOME = 26, START = 46, STEP = 4;
 
   // p: where the road goes, first = car, last = flag. w: how wide. time: seconds to draw.
   // hide: the road is gone after this many seconds. gold / silver: seconds for 3 and 2 stars.
@@ -24,13 +24,13 @@
     { p: [[180, 560], [180, 440], [80, 360], [80, 220], [180, 140], [280, 220], [280, 340], [330, 440]], w: 54, time: 9, things: [['oil', 80, 290], ['oil', 280, 285]] },
     { p: [[60, 550], [130, 420], [60, 290], [130, 160], [240, 90], [300, 200], [230, 330], [300, 460], [290, 560]], w: 60, time: 12, hide: 4 },
     { p: [[38, 565], [38, 60], [320, 55], [322, 545], [130, 545], [128, 150], [228, 150], [228, 440]], w: 46, time: 13 },
-    { p: [[180, 570], [180, 60]], w: 90, time: 7, things: [['sheep', 130, 440, 230, 440, 1.87], ['sheep', 230, 310, 130, 310, 2.8], ['sheep', 130, 180, 230, 180, 2.2]] },
+    { p: [[180, 570], [180, 60]], w: 90, time: 7, things: [['sheep', 130, 440, 230, 440, 1.42], ['sheep', 230, 310, 130, 310, 2.12], ['sheep', 130, 180, 230, 180, 2.8]] },
     { p: [[310, 560], [200, 540], [70, 500], [60, 400], [180, 370], [300, 330], [300, 230], [180, 200], [60, 160], [60, 60]], w: 54, time: 10, hide: 4, things: [['rock', 180, 378]] },
     { p: [[50, 560], [50, 420], [180, 400], [180, 540], [310, 540], [310, 300], [180, 270], [50, 270], [50, 120], [180, 60], [310, 160]], w: 50, time: 11, things: [['boost', 310, 420], ['oil', 50, 190], ['rock', 115, 262]] },
     { p: [[330, 565], [40, 530], [60, 440], [310, 430], [300, 330], [50, 330], [60, 230], [310, 230], [290, 130], [50, 120], [60, 40]], w: 46, time: 13, hide: 5, things: [['sheep', 180, 300, 180, 360, 2.4]] },
     { p: [[180, 330], [180, 230], [250, 220], [270, 330], [230, 420], [110, 420], [80, 300], [90, 150], [190, 110], [325, 140], [330, 400], [310, 520], [180, 545], [40, 540], [28, 300], [30, 50]], w: 44, time: 14, things: [['boost', 330, 270], ['sheep', 180, 520, 180, 575, 2.2], ['rock', 80, 270], ['oil', 30, 400]] }
   ];
-  var STARS = [[5.6, 7.4], [7.6, 9.9], [11.6, 15.1], [6.3, 8.2], [14.6, 19.1], [7.7, 10.1], [14.5, 18.9], [8.3, 10.8], [8.8, 11.4], [17.2, 22.4], [3.9, 5.0], [9.7, 12.6], [13.9, 18.1], [15.7, 20.5], [17.8, 23.2]];
+  var STARS = [[4.5, 5.7], [5.9, 7.6], [9.2, 11.8], [4.9, 6.3], [11.6, 14.8], [5.8, 7.4], [11.4, 14.7], [6.5, 8.4], [6.9, 8.9], [13.5, 17.3], [3.2, 4.1], [7.6, 9.8], [11.0, 14.1], [12.2, 15.6], [14.5, 18.6]];
   var SIZE = { rock: 11, sheep: 12, oil: 24, boost: 22 };
 
   function dist(ax, ay, bx, by) { return Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)); }
@@ -144,7 +144,10 @@
   function stop(r, e) { r.spin = SPIN; r.slip = 0; r.v = 0; r.boost = 0; r.spins = (r.spins || 0) + 1; r.events.push(e); }
   function stars(r) { return !r.home ? 0 : r.t <= r.lv.gold ? 3 : r.t <= r.lv.silver ? 2 : 1; }
 
-  var api = { W: W, H: H, LEVELS: LEVELS, STEP: STEP, HOME: HOME, START: START, SPIN: SPIN, SIZE: SIZE, GRIP: GRIP, BRAKE: BRAKE, VMAX: VMAX,
+  // Points for the leaderboard: 1000 for the three-star time, more for a faster one.
+  function points(n, t) { return Math.round(1000 * LEVELS[n - 1].gold / t); }
+
+  var api = { points: points, W: W, H: H, LEVELS: LEVELS, STEP: STEP, HOME: HOME, START: START, SPIN: SPIN, SIZE: SIZE, GRIP: GRIP, BRAKE: BRAKE, VMAX: VMAX,
     makeLine: makeLine, resample: resample, passed: passed, reaches: reaches, newRace: newRace, step: step, stars: stars, strain: strain, place: place, dist: dist, onRoad: onRoad, at: at };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;

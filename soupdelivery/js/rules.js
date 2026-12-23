@@ -6,9 +6,9 @@
  * spoonfuls are the easiest to lose. */
 (function (root) {
   'use strict';
-  var VMAX = 14, GAS = 5.5, BRAKE = 9;
+  var VMAX = 14, GAS = 8.5, BRAKE = 11;
   var W2 = 26, DAMP = 1.7;                 // how the soup swings: stiffness and damping
-  var SIDE_K = 0.62, STEER_K = 0.03, LONG_K = 0.042;
+  var SIDE_K = 0.62, STEER_K = 0.016, LONG_K = 0.031;
   var SPILL = 1.15;
   var NEED = 0.5, FULL = 0.75;             // soup left: enough to be paid, enough for the third star
 
@@ -70,7 +70,7 @@
     if (r.v === 0 && r.a < 0) r.a = 0;
     r.s += r.v * dt;
     // sideways: a soft spring towards the thumb; hardly any steering when standing still
-    var grip = Math.min(1, r.v / 4), ax = (want - r.x) * 70 * grip - r.vx * 13;
+    var grip = Math.min(1, r.v / 4), ax = (want - r.x) * 150 * grip - r.vx * 21;
     r.vx += ax * dt; r.x = Math.max(-0.85, Math.min(0.85, r.x + r.vx * dt));
 
     var side = SIDE_K * r.v * r.v * curveAt(r.lv, r.s) + STEER_K * ax;
@@ -105,7 +105,11 @@
     return r.t > r.lv.par ? 1 : percent(r) >= FULL * 100 ? 3 : 2;
   }
 
-  var api = { VMAX: VMAX, NEED: NEED, FULL: FULL, LEVELS: LEVELS, newRun: newRun, step: step, brim: brim, stars: stars, percent: percent, curveAt: curveAt, hillAt: hillAt, SIDE_K: SIDE_K };
+  // Points for the leaderboard: 10 for every per cent of soup, 100 for every second under par.
+  function speedPoints(lv, t) { return Math.max(0, Math.round((lv.par - t) * 100)); }
+  function points(r) { return percent(r) * 10 + speedPoints(r.lv, r.t); }
+
+  var api = { points: points, speedPoints: speedPoints, VMAX: VMAX, NEED: NEED, FULL: FULL, LEVELS: LEVELS, newRun: newRun, step: step, brim: brim, stars: stars, percent: percent, curveAt: curveAt, hillAt: hillAt, SIDE_K: SIDE_K };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;
 })(this);
