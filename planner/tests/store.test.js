@@ -366,4 +366,11 @@ test('suggestions: one new game a day, the oldest leaves, Swedish midnight', () 
   assert.deepStrictEqual(S.suggestions(S.normalize({}), '2026-12-23'), []);
 });
 
+test('games can be sorted on most played, those off that list last', () => {
+  const d = S.normalize({ games: ['a', 'catch-jack', 'b', 'c'].map(id => ({ id, title: id })) });
+  const played = S.mostPlayed({ games: { 'catch-jack': { total: [9] }, b: { total: [5] }, c: { total: [7] } } }, d.games.map(g => g.id));
+  assert.deepStrictEqual(S.query(d, {}, 'played', played).map(g => g.id), ['c', 'b', 'a', 'catch-jack']);
+  assert.deepStrictEqual(S.query(d, {}, 'played', null).map(g => g.id), d.ranking, 'plays not known yet');
+});
+
 console.log(passed + ' tests passed');
