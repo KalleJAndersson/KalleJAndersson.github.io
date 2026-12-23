@@ -478,6 +478,17 @@
     return out;
   }
 
+  // Games kept off the Most played list (Kalle, 23 Dec). Their plays still count in the
+  // automatic ranking, so this only trims mostPlayed's list for showing and closes up the places.
+  var MOST_PLAYED_HIDDEN = ['catch-jack'];
+  function mostPlayedShown(played) {
+    var out = (Array.isArray(played) ? played : []).filter(function (g) {
+      return MOST_PLAYED_HIDDEN.indexOf(g.id) === -1;
+    }).map(function (g) { return { id: g.id, plays: g.plays }; });
+    out.forEach(function (g, i) { g.place = i && g.plays === out[i - 1].plays ? out[i - 1].place : i + 1; });
+    return out;
+  }
+
   // ---- Automatic ranking -----------------------------------------------------
   // The shared ranking is set from ratings and plays (Kalle, 20 Dec), nobody moves games by hand.
   //   rating: every team rating and every visible guest rating counts once. The average is
@@ -538,7 +549,7 @@
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
     guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
-    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, mostPlayed: mostPlayed, PLAYS_START: PLAYS_START,
+    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
     rankScores: rankScores, autoRank: autoRank, RANK_WEIGHTS: RANK_WEIGHTS,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };

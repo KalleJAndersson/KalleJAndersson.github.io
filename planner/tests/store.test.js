@@ -292,6 +292,14 @@ test('most played: every game starts at 3, played pings add one, ties share a pl
   assert.strictEqual(S.mostPlayed(null, ['a'])[0].plays, S.PLAYS_START);
 });
 
+test('most played: hidden games are left out and the places close up', () => {
+  const plays = { games: { 'catch-jack': { total: [9, 0, 0] }, b: { total: [4, 0, 0] } } };
+  const all = S.mostPlayed(plays, ['a', 'catch-jack', 'b', 'c']);
+  assert.strictEqual(all[0].id, 'catch-jack', 'still counted for the ranking');
+  assert.deepStrictEqual(S.mostPlayedShown(all).map(g => [g.place, g.id]), [[1, 'b'], [2, 'a'], [2, 'c']]);
+  assert.deepStrictEqual(S.mostPlayedShown(null), []);
+});
+
 test('player names: 14 characters, given names stay whole and are mended when cut', () => {
   assert.strictEqual(S.playerName('The Sleepy Player'), 'The Sleepy Player');
   assert.strictEqual(S.playerName('The Sleepy Pla'), 'The Sleepy Player');

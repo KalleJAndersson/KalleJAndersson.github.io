@@ -450,7 +450,7 @@
     var d = view();
     var titles = {};
     d.games.forEach(function (g) { titles[g.id] = g.title; });
-    var played = (state.played || []).filter(function (g) { return titles[g.id]; });
+    var played = S.mostPlayedShown(state.played).filter(function (g) { return titles[g.id]; });
     root.textContent = '';
     var none = !list.length && !played.length;
     root.hidden = none && (state.hallStatus === 'ready' || state.hallStatus === 'off');
