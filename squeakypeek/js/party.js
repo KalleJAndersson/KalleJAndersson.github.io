@@ -313,7 +313,8 @@
   function startPhone(room) {
     show('pJoin');
     $('pCode').value = room || '';
-    try { $('pName').value = localStorage.getItem('lb.name') || localStorage.getItem('pp.name') || ''; } catch (e) { /* private */ }
+    // A name the site made up ("The Sleepy Player") says nothing to friends in the room: leave it blank.
+    try { $('pName').value = (localStorage.getItem('lb.name') || '').replace(/^The \S+ Player$/, '') || localStorage.getItem('pp.name') || ''; } catch (e) { /* private */ }
     $('pGo').onclick = function () {
       SPAudio.unlock();
       var code = R.cleanCode($('pCode').value), name = R.cleanName($('pName').value);

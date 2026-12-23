@@ -196,6 +196,13 @@ table.fit thead th { background: linear-gradient(#f2f7ff, #dbe7ff); }
 table.fit tbody tr:nth-child(even) td { background: #f6f9ff; }
 table.fit tbody tr:hover td { background: #fff1f8; }
 
+/* "You are playing as The Sleepy Player [Change name]", on top of the Hall of Fame */
+.playing-as { margin: 14px 20px -6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.playing-as[hidden] { display: none; }
+.playing-as p { margin: 0; }
+.playing-as form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.playing-as input { width: 11em; }
+
 /* Hall of Fame: players' world ranking above the games */
 .hall {
   margin: 14px 20px 0; border: 2px solid #2a2470; border-radius: 8px; overflow: hidden; color: #fff;
@@ -229,7 +236,7 @@ table.fit tbody tr:hover td { background: #fff1f8; }
 .podium .step { width: 118px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; }
 .podium .who-medal { font-size: 1.9rem; line-height: 1; filter: drop-shadow(1px 2px 0 rgba(0,0,0,.35)); }
 .podium .step-1 .who-medal { font-size: 2.5rem; animation: hall-bob 2.4s ease-in-out infinite; }
-.podium .hall-name { font-weight: bold; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 1px 1px 0 #2a2470; }
+.podium .hall-name { font-weight: bold; max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; text-shadow: 1px 1px 0 #2a2470; }
 .podium .hall-points { font-size: .85rem; color: #ffe9f5; }
 .podium .hall-points b { font-family: var(--pixel); font-weight: normal; font-size: 1.15rem; color: #fff36b; }
 .podium .hall-sub { font-size: .72rem; color: #d6c8ff; margin-bottom: 4px; }
@@ -254,7 +261,7 @@ table.fit tbody tr:hover td { background: #fff1f8; }
 .hall-list .hall-points, .hall-list .hall-plays { text-align: right; font-size: .85rem; white-space: nowrap; }
 .hall-list .hall-points b, .hall-list .hall-plays b { font-family: var(--pixel); font-weight: normal; color: #fff36b; }
 /* Players: wins and games on the same line, so each player takes one row */
-.hall-players li { grid-template-columns: 2.4em minmax(4em, 8em) minmax(30px, 1fr) auto auto; }
+.hall-players li { grid-template-columns: 2.4em minmax(4em, 10.5em) minmax(30px, 1fr) auto auto; }
 .hall-players .hall-sub { font-size: .72rem; color: #d6c8ff; white-space: nowrap; }
 /* Most played games */
 .hall-col { display: flex; flex-direction: column; min-width: 0; flex: 1 1 260px; }
@@ -307,6 +314,7 @@ table.fit tbody tr:hover td { background: #fff1f8; }
   input, select, textarea { font-size: 16px; }
   .tabs { position: static; }
   .hall { margin: 10px 12px 0; }
+  .playing-as { margin: 10px 12px -2px; }
   .hall-body { padding: 8px 10px 0; }
   .hall-wait { min-height: 292px; }
   .podium { gap: 4px; }
