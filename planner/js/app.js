@@ -4,6 +4,7 @@
 
   var S = window.PlannerStore;
   var GH = window.PlannerGitHub;
+  var P = window.PlannerPlayer;
 
   var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
   var LS_TOKEN = 'planner.token';
@@ -326,9 +327,9 @@
     }, retry);
   }
   // ---- "You are playing as ..." -----------------------------------------------
-  // The games on this site keep the player's name in localStorage "lb.name"; a new player
-  // is given one after their first game (shared/mailbox.js). It is shown on top of the Hall
-  // of Fame, where it can be changed. "lb.sent.<game>" is the last score each game sent.
+  // Every visitor has a name from the start (js/player.js, which also shares it with the
+  // games). It is shown on top of the Hall of Fame, where it can be changed.
+  // "lb.sent.<game>" is the last score each game sent.
   var LS_PLAYER = 'lb.name';
 
   function lsGet(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
@@ -362,9 +363,9 @@
   }
 
   function changePlayerName(from, to) {
-    try { localStorage.setItem(LS_PLAYER, to); } catch (e) { toast('This browser does not let the page save your name.', true); return; }
+    if (from === to) { renderPlayingAs(false); return; }
+    if (!P.rename(to)) { toast('This browser does not let the page save your name.', true); return; }
     renderPlayingAs(false);
-    if (from === to) return;
     // Show it in the ranking at once, unless two players share the old name.
     var same = (state.ranking || []).filter(function (p) { return S.playerName(p.name) === from; });
     if (same.length === 1) { same[0].name = to; renderHall(); }
@@ -1319,6 +1320,8 @@
   }
 
   bind();
+  P.start();
+  P.connect(function () { renderPlayingAs(); sendPlayerName(); });
   renderPlayingAs();
   // A game played in another tab.
   window.addEventListener('storage', function (e) { if (e.key === LS_PLAYER) renderPlayingAs(); });

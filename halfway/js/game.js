@@ -613,7 +613,7 @@
     $('starTotal').textContent = '★ ' + totalStars() + ' / ' + HW.CANYONS.length * 3;
     $('badgeCount').textContent = Object.keys(save.badges).length + '/' + HW.BADGES.length;
     if (window.DailyRun) DailyRun.refresh('halfway');
-    if (location.hash) history.replaceState(null, '', location.pathname);
+    if (location.hash && !/^#vp\./.test(location.hash)) history.replaceState(null, '', location.pathname);
     show('linkIn', false);
     screen('title');
   }

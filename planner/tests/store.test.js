@@ -312,4 +312,24 @@ test('a new name goes to every board that still has the old one', () => {
     'not: already renamed, no score, or a race score of the old kind');
 });
 
+test('player: the link tag and what a game\'s answer changes', () => {
+  const P = require('../js/player.js');
+  assert.strictEqual(P.tag({ cid: 'visitor001', name: 'Åsa', renamed: true }), '#vp.visitor001.1.c57361');
+  assert.ok(S.isGivenName(P.randomName()));
+  const e = (name, best) => JSON.stringify({ name, best, today: 0, day: '2026-12-23' });
+  const me = { cid: 'visitor001', name: 'The Shy Player', renamed: false, sent: {} };
+  // A player the games already know keeps their name, id and scores.
+  let r = P.merge(me, { cid: 'oldplayer1', name: 'KalleKing', sent: { 'lb.sent.scoops': e('KalleKing', 50), 'planner.token': '"x"', 'lb.sent.bad': '{' } });
+  assert.deepStrictEqual([r.cid, r.name, r.tell, Object.keys(r.sent)], ['oldplayer1', 'KalleKing', '', ['lb.sent.scoops']]);
+  // A name changed here wins over the game's older one, which is told about it.
+  const renamed = { cid: 'oldplayer1', name: 'Kalle', renamed: true, sent: { 'lb.sent.scoops': e('Kalle', 50) } };
+  r = P.merge(renamed, { cid: 'oldplayer1', name: 'KalleKing', sent: { 'lb.sent.scoops': e('KalleKing', 50), 'lb.sent.jamjar': e('KalleKing', 9) } });
+  assert.deepStrictEqual([r.name, r.tell, r.renamed, Object.keys(r.sent)], ['Kalle', 'Kalle', true, ['lb.sent.jamjar']]);
+  // Once the game has it, later changes in a game count again.
+  r = P.merge(renamed, { cid: 'oldplayer1', name: 'Kalle', sent: {} });
+  assert.deepStrictEqual([r.name, r.tell, r.renamed], ['Kalle', '', false]);
+  r = P.merge(me, { cid: 'x', name: '' });
+  assert.deepStrictEqual([r.cid, r.name], ['visitor001', 'The Shy Player']);
+});
+
 console.log(passed + ' tests passed');
