@@ -6,6 +6,9 @@
   var st = K.stage($('stage')), save = { best: 0, sky: 1 };
   try { save = JSON.parse(localStorage.getItem('littlebigbang.v1')) || save; } catch (e) { /* fresh */ }
   var mode = 'title', g = R.newGame(1), u = 30, cx = 0, cy = 0, dirty = true, angle = -1.57, want = -1.57, time = 0, puffs = [], rings = [], words = [], shown = 0, shake = 0, flash = 0, joy = {}, auto = 0;
+  // The helper: a hand shows how to aim and let go, then where two alike meet, until the first merge. It comes back when nothing happens for a while.
+  var help = 0, show = 0, idle = 0, from = 0, goal = null;
+  try { help = +localStorage.getItem('littlebigbang.help') || 0; } catch (e) { /* new player */ }
 
   K.sounds({
     drop: [['sine', 500, 300, 0.1, 0.14]], land: [['sine', 190, 110, 0.09, 0.22]], merge: [['sine', 392, 784, 0.16, 0.22], ['triangle', 784, 1175, 0.14, 0.1, 0.05]],
@@ -20,7 +23,9 @@
   function backdrop() { st.still(function (c) { D.sky(c, st.w, st.h, g.sky, cx, cy, u); }); dirty = false; }
 
   function start() {
-    g = R.newGame(Date.now() % 1e9); mode = 'play'; puffs = []; rings = []; words = []; shown = 0; flash = 0; joy = {}; dirty = true;
+    g = R.newGame(Date.now() % 1e9); mode = 'play'; show = idle = 0; goal = null;
+    if (!help) g.next = g.held;      // two alike to begin with, so the first merge is there to be made
+    puffs = []; rings = []; words = []; shown = 0; flash = 0; joy = {}; dirty = true;
     $('card').classList.remove('show'); K.show('play'); document.body.classList.remove('done'); hud();
   }
   function home() {
@@ -43,17 +48,18 @@
 
   // ---------- aim by pointing, let go to drop ----------
   var cv = $('stage'), pid = null;
-  function point(e) { var x = e.clientX - cx, y = e.clientY - cy; if (x * x + y * y > 100) want = Math.atan2(y, x); }
+  function point(e) { idle = show = 0; goal = null; var x = e.clientX - cx, y = e.clientY - cy; if (x * x + y * y > 100) want = Math.atan2(y, x); }
   cv.addEventListener('pointerdown', function (e) { if (mode !== 'play' || pid !== null) return; pid = e.pointerId; try { cv.setPointerCapture(pid); } catch (x) { /* already gone */ } point(e); });
   cv.addEventListener('pointermove', function (e) { if (mode === 'play' && (e.pointerId === pid || (pid === null && e.pointerType === 'mouse'))) point(e); });
   function up(e) { if (e.pointerId !== pid) return; pid = null; if (e.type === 'pointerup' && mode === 'play') { point(e); angle = want; let_go(); } }
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   window.addEventListener('keydown', function (e) {
     if (mode !== 'play') return;
+    idle = show = 0; goal = null;
     if (e.key === 'ArrowLeft') want -= 0.12; else if (e.key === 'ArrowRight') want += 0.12; else if (e.key === ' ') let_go(); else return;
     e.preventDefault();
   });
-  function let_go() { if (R.drop(g, angle)) K.sfx('drop'); }
+  function let_go() { idle = show = 0; goal = null; if (R.drop(g, angle)) K.sfx('drop'); }
 
   // ---------- every frame ----------
   var acc = 0, warned = 0;
@@ -65,6 +71,7 @@
         r = R.radius(e.kind) * u; rings.push({ x: x, y: y, r: r, t: 0 }); joy[g.id] = 0.9;
         K.burst(puffs, x, y, 6 + e.kind * 2, ['#fff', '#ffe27a', '#ff9ad0', '#8fe3ff'], r * 4 + 60, 2.5 + e.kind * 0.4, 0);
         words.push({ x: x, y: y - r * 0.4, t: 0, s: '+' + e.points, big: e.chain > 1 ? 1 : 0 });
+        if (mode === 'play' && !help) { help = 1; try { localStorage.setItem('littlebigbang.help', '1'); } catch (x) { /* private mode */ } }
         if (!quiet) { K.sfx('merge', 0.7 + e.kind * 0.07 + e.chain * 0.12); if (e.kind > 4) { shake = 0.25 + e.kind * 0.07; K.buzz(15); } if (e.chain === 3 || e.chain === 5) K.toast($('toast'), 'Chain ×' + e.chain); }
       }
       if (e.type === 'hole') { K.sfx('hole'); K.buzz(200); shake = 1; words.push({ x: x, y: y, t: 0, s: '+' + e.points, big: 1 }); K.toast($('toast'), 'Black hole!'); }
@@ -74,7 +81,7 @@
     });
   }
   function frame(dt) {
-    time += dt; shake = Math.max(0, shake - dt * 2.4); flash = Math.max(0, flash - dt * 1.4);
+    time += dt; helper(dt); shake = Math.max(0, shake - dt * 2.4); flash = Math.max(0, flash - dt * 1.4);
     var turn = Math.atan2(Math.sin(want - angle), Math.cos(want - angle)); angle += turn * Math.min(1, dt * 22);
     if (mode !== 'over') { acc += dt; while (acc >= R.STEP) { R.step(g, R.STEP); acc -= R.STEP; } events(); }
     if (g.danger > 0.25 && mode === 'play' && time - warned > 0.45) { warned = time; K.sfx('warn'); }
@@ -101,10 +108,51 @@
       var k = Math.min(1, 1 - (g.ready - g.t) / 0.42), hx = cx + Math.cos(angle) * R.START * u, hy = cy + Math.sin(angle) * R.START * u;
       if (k > 0) D.put(c, g.held, hx, hy, R.radius(g.held) * u * k, g.held === R.COMET ? time * 2 : 0, u, 'ok');
     }
+    if (goal) showHand(c);
     for (i = rings.length - 1; i >= 0; i--) { o = rings[i]; o.t += dt * 2.6; if (o.t >= 1) { rings.splice(i, 1); continue; } c.globalAlpha = 1 - o.t; c.strokeStyle = '#fff'; c.lineWidth = 5 * (1 - o.t) + 1; c.beginPath(); c.arc(o.x, o.y, o.r * (1 + o.t * 0.9), 0, 7); c.stroke(); }
     c.globalAlpha = 1; K.puffs(c, puffs, dt);
     if (mode !== 'title') { c.textAlign = 'center'; for (i = words.length - 1; i >= 0; i--) { o = words[i]; o.t += dt * 1.3; if (o.t >= 1) { words.splice(i, 1); continue; } c.globalAlpha = Math.min(1, 2 - o.t * 2); c.font = '900 ' + (o.big ? 24 : 18) + 'px ui-rounded, system-ui, sans-serif'; c.fillStyle = o.big ? '#ffe27a' : '#fff'; c.fillText(o.s, o.x, o.y - o.t * 34); } c.globalAlpha = 1; row(c); }
     if (flash > 0) { c.fillStyle = 'rgba(255,255,255,' + flash * 0.9 + ')'; c.fillRect(-20, -20, st.w + 40, st.h + 40); }
+  }
+  // ---------- the helper ----------
+  // Where to point: at one of the same kind that nothing is in the way of, or anywhere for the very first one.
+  function target() {
+    var r = R.radius(g.held), best = null;
+    if (!g.list.length) return { angle: angle + 1.9, d: 0, b: null };
+    g.list.forEach(function (b) {
+      if (b.kind !== g.held || !b.landed) return;
+      var a = Math.atan2(b.y, b.x), d = R.landing(g, a, r), x = Math.cos(a) * d - b.x, y = Math.sin(a) * d - b.y;
+      if (Math.sqrt(x * x + y * y) < b.r + r + 0.05 && (!best || d > best.d)) best = { angle: a, d: d, b: b };
+    });
+    return best;
+  }
+  function helper(dt) {
+    if (mode !== 'play' || g.hole || g.t < g.ready || pid !== null) { show = 0; goal = null; return; }
+    idle += dt;
+    if (idle < (help ? 9 : 0.5)) return;
+    if (!goal) {
+      goal = target(); if (!goal) return;
+      show = 0; from = angle; var way = Math.atan2(Math.sin(goal.angle - from), Math.cos(goal.angle - from));
+      if (Math.abs(way) < 0.6) { from = goal.angle - 1.3; way = 1.3; }      // already there: come from the side, so the move can be seen
+      goal.way = way;
+    }
+    if (goal.b && goal.b.gone) { goal = null; return; }
+    show += dt; want = from + goal.way * K.ease(show, 0.6, 1.7);
+    if (show > 3.6) goal = null;
+  }
+  function showHand(c) {
+    var t = show, x = cx + Math.cos(angle) * R.START * u, y = cy + Math.sin(angle) * R.START * u;
+    if (t > 2) {          // a see-through one falls, and two alike become the next kind
+      var k = K.ease(t, 2, 2.6), b = goal.b, x1 = b ? cx + b.x * u : cx, y1 = b ? cy + b.y * u : cy, fade = 1 - K.ease(t, 3.2, 3.6), hit = b && t > 2.55;
+      c.globalAlpha = (hit ? 0.92 : 0.6) * fade;
+      if (hit) {
+        var r = R.radius(b.kind + 1) * u * (1.25 * K.ease(t, 2.55, 2.75) - 0.25 * K.ease(t, 2.75, 2.9));
+        D.put(c, b.kind + 1, x1, y1, r, 0, u, 'glee');
+        c.strokeStyle = '#ffcf4a'; c.lineWidth = 4; c.beginPath(); c.arc(x1, y1, r + 5 + 8 * K.ease(t, 2.6, 3.2), 0, 7); c.stroke();
+      } else D.put(c, g.held, x + (x1 - x) * k * k, y + (y1 - y) * k * k, R.radius(g.held) * u, 0, u, 'glee');
+      c.globalAlpha = 1;
+    }
+    K.hand(c, x, y, 84, t < 1.9 ? K.ease(t, 0.3, 0.55) : 1 - K.ease(t, 1.9, 2.1), K.ease(t, 0, 0.3) * (1 - K.ease(t, 2.3, 2.7)));
   }
   function aimLine(c) {
     var r = R.radius(g.held), d = R.landing(g, angle, r), ux = Math.cos(angle), uy = Math.sin(angle);

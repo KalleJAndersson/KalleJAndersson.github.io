@@ -6,8 +6,12 @@
   var save = K.levels('bellycurling.v1'), st = K.stage($('stage')), cam = null;
   // phase: aim (your turn) | think (their turn) | slide | look | over
   var mode = 'title', level = 1, rink = R.RINKS[0], sheet = R.newSheet(rink), phase = 'look', turn = 0, first = 1, round = 1, sum = [0, 0], left = [[], []], fish = 0;
-  var pick = null, me = null, mind = null, wait = 0, time = 0, puffs = [], moods = [], aim = null, glow = null, throws = 0, shake = 0;
+  var pick = null, me = null, mind = null, wait = 0, time = 0, puffs = [], moods = [], aim = null, glow = null, shake = 0;
   var view = { x: 0, h: 5, z: -5.5, tilt: 0.35 }, rub = 0, rubX = 0, broomX = 0, cheer = 0;
+  // The helper: a hand shows the pull, then the rubbing, until the player has done each once. It comes back when nothing happens for a while.
+  var help = { pull: false, rub: false }, show = 0, idle = 0, rubbed = 0, demo = { angle: 0, power: 0, on: true };
+  try { help = JSON.parse(localStorage.getItem('bellycurling.help')) || help; } catch (e) { /* new player */ }
+  function learned(what) { if (help[what]) return; help[what] = true; try { localStorage.setItem('bellycurling.help', JSON.stringify(help)); } catch (e) { /* private mode */ } }
 
   K.sounds({
     push: [['sine', 180, 420, 0.22, 0.25]], bump: [['sine', 300, 120, 0.12, 0.35], ['triangle', 800, 300, 0.05, 0.12]], soft: [['sine', 160, 90, 0.12, 0.25]],
@@ -27,7 +31,7 @@
 
   // ---------- the match ----------
   function match(m, n) {
-    mode = m; level = n; rink = R.RINKS[n - 1]; round = 1; sum = [0, 0]; fish = 0; first = 1; throws = 0;
+    mode = m; level = n; rink = R.RINKS[n - 1]; round = 1; sum = [0, 0]; fish = 0; first = 1;
     $('card').classList.remove('show'); K.show('play'); document.body.classList.remove('done');
     startRound();
   }
@@ -36,7 +40,7 @@
     K.toast($('toast'), round > 2 ? 'One more round!' : 'Round ' + round); nextTurn();
   }
   function nextTurn() {
-    me = null; aim = null; pick = left[turn][0];
+    me = null; aim = null; pick = left[turn][0]; show = idle = 0;
     if (human(turn)) phase = 'aim';
     else { phase = 'think'; wait = 0.7; mind = R.thinker(sheet, turn, left[turn].slice().sort(function () { return Math.random() - 0.5; }), rink.miss, Math.random); }
     team();
@@ -44,7 +48,8 @@
   function throwIt(kind, angle, power) {
     left[turn].splice(left[turn].indexOf(kind), 1);
     me = R.slide(sheet, turn, kind, angle, power); phase = 'slide'; rub = rubX = 0; K.sfx('push', 1, 1); team();
-    if (human(turn) && throws++ < 2) K.toast($('toast'), 'Rub the ice!');
+    show = rubbed = 0;
+    if (human(turn) && power > R.needed(kind) - 0.25) learned('pull');      // a push that was far too short: show it again
   }
   function settled() {
     sheet.stones.forEach(function (s) { s.thrown = false; });
@@ -118,11 +123,12 @@
       aim.angle = Math.max(-R.TURN, Math.min(R.TURN, -(e.clientX - aim.x) / Math.min(st.w, 420) * 0.55));
     } else if (phase === 'slide' && me && human(turn) && !me.bumped) {
       rub = Math.min(1, rub + Math.sqrt(dx * dx + dy * dy) / 260); rubX = px;
+      rubbed += Math.abs(dx); if (rubbed > 350) learned('rub');
     }
   });
   function up(e) {
     if (e.pointerId !== pid) return;
-    pid = null;
+    pid = null; show = idle = 0;
     if (aim && phase === 'aim' && aim.on && e.type === 'pointerup') throwIt(pick, aim.angle, aim.power);
     aim = null;
   }
@@ -178,7 +184,8 @@
     if (shake > 0 && !K.calm) c.translate(Math.sin(time * 70) * shake * 5, 0);
     D.rink(c, cam, w, h, time, rink);
     if (glow && glow.team >= 0) glow.stones.forEach(function (g) { D.ring(c, cam, g.x, g.z, g.r + 0.16 + 0.06 * Math.sin(time * 7), '#ffcf4a'); });
-    if (aim && aim.on) line(c);
+    var hint = helping(dt), a = aim && aim.on ? aim : hint === 'pull' ? demo : null;
+    if (a) line(c, a);
     // far things first
     list.length = 0;
     for (i = 0; i < 14; i++) [-1, 1].forEach(function (k) { var z = -1.5 + i * 2.05; if (z > cam.z + 2.2) list.push({ z: z, x: k * (3.75 + (i * 7 % 3) * 0.32), fan: i * 2 + (k > 0 ? 1 : 0) }); });
@@ -197,12 +204,43 @@
     }
     if (rink.wind && mode !== 'title') wind(c);
     if (phase === 'slide' && me && human(turn) && me.live && !me.bumped && me.vz > 0.2) {
-      cam.to(me.x + (rub > 0.05 ? sheet.steer * 0.4 : 0) + Math.sin(time * (rub > 0.1 ? 22 : 5)) * 0.45, 0, me.z + 1.1, p1);
-      c.globalAlpha = 0.45 + 0.55 * Math.min(1, rub * 2); D.broom(c, p1.x, p1.y, p1.u, Math.sin(time * (rub > 0.1 ? 22 : 5)) * 0.25); c.globalAlpha = 1;
+      if (hint === 'rub') { cam.to(me.x + Math.sin(show * 11) * 0.6, 0, me.z + 1.6, p1); D.broom(c, p1.x, p1.y, p1.u, Math.sin(show * 11) * 0.25); }
+      else {
+        cam.to(me.x + (rub > 0.05 ? sheet.steer * 0.4 : 0) + Math.sin(time * (rub > 0.1 ? 22 : 5)) * 0.45, 0, me.z + 1.1, p1);
+        c.globalAlpha = 0.45 + 0.55 * Math.min(1, rub * 2); D.broom(c, p1.x, p1.y, p1.u, Math.sin(time * (rub > 0.1 ? 22 : 5)) * 0.25); c.globalAlpha = 1;
+      }
     }
     K.puffs(c, puffs, dt);
     if (mode !== 'title') map(c, w, U);
-    if (aim && aim.on) gauge(c, w, h);
+    if (a) gauge(c, w, h, a);
+    if (hint === 'pull') showPull(c, h); else if (hint === 'rub') showRub(c);
+  }
+  // ---------- the helper ----------
+  function helping(dt) {
+    if (phase === 'aim' && human(turn) && pid === null) {
+      idle += dt; if (help.pull && idle < 9) return '';
+      show = (show + dt) % 4.2;
+      demo.power = R.needed(pick) * K.ease(show, 0.7, 1.7);
+      return 'pull';
+    }
+    if (phase === 'slide' && !help.rub && me && me.live && human(turn) && !me.bumped && me.vz > 0.2 && rub < 0.15) { show += dt; return show > 0.35 ? 'rub' : ''; }
+    return '';
+  }
+  // Pull down, let go, and a see-through penguin slides to the middle of the rings.
+  function showPull(c, h) {
+    var t = show, reach = Math.min(h * 0.3, 260), go = K.ease(t, 2.1, 3.5), off = K.ease(t, 3.8, 4.2);
+    cam.to(0, 0, 0, p1);
+    var x = p1.x, y = Math.min(p1.y - p1.u * 0.3, h * 0.6) + demo.power * reach;
+    if (t > 2.1) {
+      cam.to(0, 0, R.HOUSE * go, p1); var u = p1.u * R.KINDS[pick].r * 2.75;
+      c.globalAlpha = 0.6 * (1 - off); c.drawImage(D.sprite(pick, turn, 'glee'), p1.x - u / 2, p1.y - u * 0.8, u * 1.04, u); c.globalAlpha = 1;
+      if (t > 3.4) { c.globalAlpha = 1 - off; D.ring(c, cam, 0, R.HOUSE, 0.5 + K.ease(t, 3.4, 4.1) * 1.6, '#ffcf4a'); c.globalAlpha = 1; }
+    }
+    K.hand(c, x, y, 92, t < 2 ? K.ease(t, 0.35, 0.6) : 1 - K.ease(t, 2, 2.2), K.ease(t, 0, 0.3) * (1 - K.ease(t, 2.3, 2.7)));
+  }
+  function showRub(c) {
+    cam.to(me.x + Math.sin(show * 11) * 0.6, 0, me.z + 1.6, p1);
+    K.hand(c, p1.x, p1.y, 92, 1, K.ease(show, 0.35, 0.55));
   }
   function stone(c, s) {
     var v = Math.abs(s.vz) + Math.abs(s.vx), u = p1.u * s.r * 2.75, who = foeKind(s), mood = s.ouch > 0 ? 'ouch' : v > 0.3 ? 'glee' : s === me || !s.thrown && s.z < 1 ? 'ok' : mode === 'title' ? ['ok', 'glee'][Math.floor(time * 0.7 + s.x) & 1] : 'ok';
@@ -217,7 +255,7 @@
     K.oval(c, p1.x, p1.y - p1.u * 0.36, u * 0.36, u * 0.12, 'rgba(60,90,150,.25)');
     c.drawImage((u > 70 ? D.sprite : D.small)(who, n % 4 < 2 ? 0 : 1, cheer ? 'glee' : 'ok'), p1.x - u / 2, p1.y - u * 1.12 - jump, u * 1.04, u);
   }
-  function line(c) {
+  function line(c, aim) {
     var bend = -Math.sign(aim.angle) * R.KINDS[pick].curl + (rink.wind || 0), x = 0, z = 0, v = 9;
     for (var i = 1; i < 13; i++) {          // the way it starts, not where it ends
       var t = i * 0.11; x = Math.sin(aim.angle) * v * t + bend * t * t / 2; z = Math.cos(aim.angle) * v * t;
@@ -225,7 +263,7 @@
     }
     c.globalAlpha = 1;
   }
-  function gauge(c, w, h) {
+  function gauge(c, w, h, aim) {
     var x = Math.min(w - 30, w / 2 + 210), top = h * 0.34, len = h * 0.34, need = R.needed(pick), y = top + len * (1 - aim.power);
     c.fillStyle = 'rgba(20,30,80,.5)'; K.box(c, x - 13, top - 6, 26, len + 12, 13); c.fill();
     c.fillStyle = '#4f8be8'; c.fillRect(x - 8, top + len * (1 - need - 0.12), 16, len * 0.24); c.fillStyle = '#fff'; c.fillRect(x - 8, top + len * (1 - need - 0.075), 16, len * 0.15); c.fillStyle = '#ee5a63'; c.fillRect(x - 8, top + len * (1 - need - 0.03), 16, len * 0.06);
