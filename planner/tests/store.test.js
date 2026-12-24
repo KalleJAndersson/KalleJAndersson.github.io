@@ -438,4 +438,19 @@ test('what the games tell about plays and dailies', () => {
   }), { last: { a: 1e15, b: Date.parse('2026-12-22'), r: Date.parse('2026-12-21') }, days: { a: ['2026-12-24', '2026-12-23'], b: ['2026-12-22'] } });
 });
 
+test('player statistics: the Hall of Fame list with more about each player', function () {
+  var scores = { games: {
+    a: { best: [{ c: 'v1', n: 'Ann', s: 9, at: '2026-12-20T10:00:00.000Z' }, { c: 'seedX', n: 'X', s: 5, at: '2026-12-18T10:00:00.000Z' }] },
+    b: { best: [{ c: 'v1', n: 'Anna', s: 2, at: '2026-12-22T10:00:00.000Z' }] }
+  }, bonus: { v1: { n: 2, name: 'Anna' }, v2: { n: 1, name: 'Bo' } } };
+  var r = S.playerStats(scores, ['a', 'b']);
+  assert.deepStrictEqual(r.map(function (p) { return [p.place, p.name, p.points, p.games, p.wins, p.podiums, p.challenges, p.lastBest, p.seeded]; }), [
+    [1, 'Anna', 5, 2, 2, 2, 2, '2026-12-22T10:00:00.000Z', false],
+    [2, 'X', 1, 1, 0, 1, 0, '2026-12-18T10:00:00.000Z', true],
+    [2, 'Bo', 1, 0, 0, 0, 1, '', false]
+  ]);
+  assert.deepStrictEqual(S.playerRanking(scores, ['a', 'b']).map(function (p) { return [p.place, p.name, p.points]; }), [[1, 'Anna', 5], [2, 'X', 1], [2, 'Bo', 1]]);
+  assert.strictEqual(S.playerRanking(scores, ['a', 'b'])[0].seeded, undefined);
+});
+
 console.log(passed + ' tests passed');

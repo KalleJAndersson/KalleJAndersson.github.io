@@ -81,6 +81,8 @@ table.fit tbody tr:hover td { background: #faf8f4; }
 table.fit .strong { color: var(--accent); font-size: 1rem; }
 table.fit .likely { color: var(--muted); }
 
+table.players td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
 /* Mechanics */
 .mech-group { margin-bottom: 24px; }
 .mech-group h3 { font-size: 1.12rem; padding-bottom: 6px; border-bottom: 2px solid var(--line); margin-bottom: 12px; }
