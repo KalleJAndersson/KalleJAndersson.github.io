@@ -1,0 +1,3 @@
+:root { --bg: #1479b8; --edge: #d8432f; --accent: #ffd23f; --accent2: #d99a1c; --alt: #ffffff; --alt2: #9cc4dc; --mapbg: rgba(10,52,96,.92); }
+#title { background: linear-gradient(rgba(6,40,80,.12), rgba(6,40,80,0) 30%, rgba(6,40,80,0) 60%, rgba(6,40,80,.5) 90%); }
+#hearts { letter-spacing: 1px; font-size: .95rem; }
