@@ -73,7 +73,7 @@
     return out;
   }
 
-  // What this browser knows, for the rows on top of the page: { last: { folder: ms }, days: { folder: [day] } }.
+  // What this browser knows, for the rows under the Hall of Fame: { last: { folder: ms }, days: { folder: [day] } }.
   // all: { key: text }. Scores sent before the games kept these marks tell the day at least.
   function history(all) {
     var last = {}, days = {};

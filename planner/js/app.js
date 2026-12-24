@@ -775,7 +775,7 @@
     cards().forEach(function (c) { row.appendChild(c); });
   }
 
-  // The player's own rows on top: the games played last, and today's daily challenges with a ✓ on
+  // The player's own rows under the Hall of Fame: the games played last, and today's daily challenges with a ✓ on
   // the finished ones. What was played comes from the games themselves, see js/player.js.
   var CONTINUE = 6;
   function played() { return P.history(Object.assign(lsAll('lb.sent.'), lsAll('mb.last.'), lsAll('mb.daily.'))); }
