@@ -402,11 +402,15 @@ test('daily challenges: six a day for everyone, streaks are always there', () =>
   const ids = Array.from({ length: 20 }, (_, i) => 'g' + i);
   const d = S.normalize({ games: ids.map(id => ({ id, title: id, mobile: id === 'g3' ? 'no' : 'yes', url: 'https://kallejandersson.github.io/' + id + '/' })),
     shelves: [{ id: 'daily', games: ids.concat('gone') }] });
-  const row = (day, days, skip) => S.challenges(d, day, days, skip).map(c => c.game.id + (c.done ? '+' : ''));
+  const row = (day, days) => S.challenges(d, day, days).map(c => c.game.id + (c.done ? '+' : ''));
   const plain = row('2026-12-24', {});
   assert.strictEqual(plain.length, 6);
   assert.notDeepStrictEqual(plain, row('2026-12-25', {}), 'new ones the next day');
-  assert.ok(!row('2026-12-24', {}, [plain[0]]).includes(plain[0]), 'not a game that is suggested too');
+  assert.deepStrictEqual(plain, S.dailySix(d, '2026-12-24'));
+  for (let i = 0; i < 40; i++) {
+    const day = S.addDays('2026-12-24', i), six = S.dailySix(d, day);
+    assert.ok(S.suggestionIds(d, null, day).every(id => !six.includes(id)), 'a challenge is not suggested too');
+  }
   for (let i = 0; i < 40; i++) assert.ok(!row(S.addDays('2026-12-24', i), {}).includes('g3'), 'desktop games are not picked');
   const other = ids.find(id => !plain.includes(id) && id !== 'g3');
   // A streak game leads, and finishing it moves nothing.

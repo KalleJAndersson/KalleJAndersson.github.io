@@ -778,13 +778,13 @@
   // the finished ones. What was played comes from the games themselves, see js/player.js.
   var CONTINUE = 6;
   function played() { return P.history(Object.assign(lsAll('lb.sent.'), lsAll('mb.last.'), lsAll('mb.daily.'))); }
-  function renderMine(d, suggested, known) {
+  function renderMine(d, known) {
     var mine = played();
     var again = S.recentGames(d, mine.last, CONTINUE).filter(function (g) { return safeUrl(g.url); });
     $('again').hidden = !again.length;
     fillRow($('again-row'), again.map(function (g) { return g.id; }).join(' '), function () { return again.map(function (g) { return startCard(g); }); });
     if (!known) return;
-    var today = S.challenges(d, todayYmd(), mine.days, suggested.map(function (g) { return g.id; }));
+    var today = S.challenges(d, todayYmd(), mine.days);
     $('daily').hidden = !today.length;
     fillRow($('daily-row'), today.map(function (c) { return c.game.id + (c.done ? '+' : ''); }).join(' '), function () {
       return today.map(function (c) { return startCard(c.game, { daily: true, done: c.done }); });
@@ -809,7 +809,7 @@
       fillRow($('start-row'), easy.map(function (g) { return g.id + ' ' + g.title + ' ' + g.url; }).join('\n'),
         function () { return easy.map(function (g) { return startCard(g); }); });
     }
-    renderMine(d, easy, known);
+    renderMine(d, known);
   }
 
   function clearFilters() {

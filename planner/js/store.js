@@ -404,8 +404,9 @@
     var games = d.games.filter(function (g) { return !g.releaseDate || g.releaseDate < day; });
     var place = {}, order = {};
     placesBefore(plays, games.map(function (g) { return g.id; }), addDays(day, -1)).forEach(function (g) { place[g.id] = g.place; });
+    var six = dailySix(d, day); // those have a row of their own
     var can = games.filter(function (g) {
-      return g.url && g.mobile !== 'no' && MOST_PLAYED_HIDDEN.indexOf(g.id) === -1 && !isParty(d, g);
+      return g.url && six.indexOf(g.id) === -1 && g.mobile !== 'no' && MOST_PLAYED_HIDDEN.indexOf(g.id) === -1 && !isParty(d, g);
     }).map(function (g) { order[g.id] = hash(day + ' ' + g.id); return g.id; })
       .sort(function (a, b) { return order[a] - order[b]; });
     var popular = can.filter(function (id) { return place[id] >= POPULAR_FROM && place[id] <= POPULAR_TO; }).slice(0, SUGGEST_EACH);
@@ -442,24 +443,28 @@
       .sort(function (a, b) { return at(b) - at(a); }).slice(0, n || 6);
   }
 
-  // Six daily challenges from the hidden shelf "daily", the same for everyone, picked anew every
-  // day. Dailies the player finished yesterday or the day before come first, so a streak is never
-  // lost because its game was not picked, and one finished today is always there.
-  // days: { folder: ['2026-12-24', ...] } finished days. skip: ids already shown in another row.
-  // Returns [{ game, done }].
+  // The day's six daily challenges, the same for everyone, picked anew every day from the hidden
+  // shelf "daily". Beating your record in one gives a point in the Hall of Fame, so
+  // worker/guest-mailbox.js has the same rule (kept in step by a test). Returns ids.
   var CHALLENGES = 6;
-  function challenges(d, day, days, skip) {
+  function dailySix(d, day) {
+    var order = {};
+    return shelfGames(d, 'daily').filter(function (g) { return folderOf(g) && g.mobile !== 'no'; })
+      .map(function (g) { order[g.id] = hash('daily ' + day + ' ' + g.id); return g.id; })
+      .sort(function (a, b) { return order[a] - order[b]; }).slice(0, CHALLENGES);
+  }
+
+  // The row for one player. Dailies they finished yesterday or the day before come first, so a
+  // streak is never lost because its game was not picked, and one finished today is always there.
+  // days: { folder: ['2026-12-24', ...] } finished days. Returns [{ game, done }].
+  function challenges(d, day, days) {
     var finished = function (g, k) { return ((days || {})[folderOf(g)] || []).indexOf(k) >= 0; };
     var y1 = addDays(day, -1), y2 = addDays(day, -2);
     var pool = shelfGames(d, 'daily').filter(function (g) { return folderOf(g); });
-    var mix = function (list) {
-      return list.map(function (g) { return { g: g, h: hash('daily ' + day + ' ' + g.id) }; })
-        .sort(function (a, b) { return a.h - b.h; }).map(function (x) { return x.g; });
-    };
-    var kept = mix(pool.filter(function (g) { return finished(g, y1) || finished(g, y2); }));
-    var rest = mix(pool.filter(function (g) { return kept.indexOf(g) < 0; }));
-    var fresh = rest.filter(function (g) { return g.mobile !== 'no' && (skip || []).indexOf(g.id) < 0; }).slice(0, Math.max(0, CHALLENGES - kept.length));
-    var also = rest.filter(function (g) { return fresh.indexOf(g) < 0 && finished(g, day); });
+    var kept = pool.filter(function (g) { return finished(g, y1) || finished(g, y2); });
+    var fresh = dailySix(d, day).map(function (id) { return findGame(d, id); })
+      .filter(function (g) { return kept.indexOf(g) < 0; }).slice(0, Math.max(0, CHALLENGES - kept.length));
+    var also = pool.filter(function (g) { return kept.indexOf(g) < 0 && fresh.indexOf(g) < 0 && finished(g, day); });
     return kept.concat(fresh, also).map(function (g) { return { game: g, done: finished(g, day) }; });
   }
 
@@ -541,6 +546,8 @@
   // many points as there are players on that board. Equal scores share the better place.
   // Players are told apart by visitor id; the newest name they used is shown.
   // won: the games the player is first in, as many as wins.
+  // On top come the points for records beaten in today's challenges: scores.bonus { cid: { n } },
+  // counted by applyScores in worker/guest-mailbox.js.
   // gameIds: only these games count (the games in the planner). Visitor ids are not returned.
   function playerRanking(scores, gameIds) {
     var games = (scores && scores.games) || {};
@@ -570,9 +577,10 @@
         if (place < 3) p.podiums++;
       });
     });
+    var bonus = (scores && scores.bonus) || {};
     var out = Object.keys(by).map(function (c) {
       var p = by[c];
-      return { name: p.name, points: p.points, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won };
+      return { name: p.name, points: p.points + (bonus[c] && bonus[c].n > 0 ? bonus[c].n : 0), games: p.games, wins: p.wins, podiums: p.podiums, won: p.won };
     }).sort(function (a, b) {
       return b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || a.name.localeCompare(b.name);
     });
@@ -691,7 +699,7 @@
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
-    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, suggestionIds: suggestionIds, folderOf: folderOf, recentGames: recentGames, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
+    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, suggestionIds: suggestionIds, folderOf: folderOf, recentGames: recentGames, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,
