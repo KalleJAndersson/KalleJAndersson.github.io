@@ -2,19 +2,20 @@
 'use strict';
 var assert = require('assert');
 var R = require('../js/rules.js');
-var P = require('../js/puzzles.js');
+var ALL = require('../js/puzzles.js');
+var P = ALL.daily;
 var passed = 0;
 function test(name, fn) { fn(); passed++; console.log('ok -', name); }
 
 test('every puzzle has four crates of four different words', function () {
-  P.forEach(function (raw, i) {
+  P.concat(ALL.levels, ALL.extra).forEach(function (raw, i) {
     var g = R.parse(raw), seen = {};
     assert.strictEqual(g.length, 4, 'puzzle ' + (i + 1));
     g.forEach(function (c) {
       assert.ok(c.name.length > 0);
       assert.strictEqual(c.words.length, 4, 'puzzle ' + (i + 1) + ' ' + c.name);
       c.words.forEach(function (w) {
-        assert.ok(/^[A-ZÅÄÖÉ-]+$/.test(w), 'odd word ' + w);
+        assert.ok(/^[A-Z]+$/.test(w), 'odd word ' + w);
         assert.ok(w.length <= 13, 'too long for a phone tile: ' + w);
         assert.ok(!seen[w], 'puzzle ' + (i + 1) + ' repeats ' + w);
         seen[w] = 1;
@@ -27,8 +28,8 @@ test('day 1 is 17 Dec 2026, Christmas Eve is day 8, New Year is day 15', functio
   assert.strictEqual(R.dayNumber(new Date(2026, 11, 17, 0, 1)), 1);
   assert.strictEqual(R.dayNumber(new Date(2026, 11, 17, 23, 59)), 1);
   assert.strictEqual(R.dayNumber(new Date(2026, 11, 24, 9)), 8);
-  assert.ok(R.puzzleFor(8, P).groups[0].name.indexOf('jul') >= 0);
-  assert.strictEqual(R.puzzleFor(15, P).groups[0].name, 'Nyårsafton');
+  assert.ok(R.puzzleFor(8, P).groups[0].name.indexOf('Christmas') >= 0);
+  assert.strictEqual(R.puzzleFor(15, P).groups[0].name, "New Year's Eve");
   assert.strictEqual(R.dayNumber(new Date(2027, 2, 31, 12)), 105); // across the summer-time switch
 });
 
@@ -44,9 +45,9 @@ test('a perfect game wins with every coin left and shares four rows', function (
   assert.ok(st.won && st.done);
   assert.strictEqual(st.order.length, 0);
   var s = R.shareText(st, 3).split('\n');
-  assert.strictEqual(s[0], 'Loppislådan #1 🧺 4/4 mynt kvar');
+  assert.strictEqual(s[0], 'Flea Market Crates #1 🧺 4/4 coins left');
   assert.strictEqual(s[1], '🍒🍒🍒🍒');
-  assert.strictEqual(s[5], '🔥 3 dagar i rad');
+  assert.strictEqual(s[5], '🔥 3 days in a row');
 });
 
 test('one away, repeats are free, four mistakes end the day', function () {
@@ -80,6 +81,36 @@ test('grace day forgives one missed day, at most once a week', function () {
   assert.ok(!R.graceOk(1, 0, 4), 'two missed days');
   assert.ok(!R.graceOk(10, 6, 12), 'grace used this week');
   assert.ok(R.graceOk(10, 5, 12), 'a week later it is back');
+});
+
+test('30 levels and 6 expert levels, no puzzle twice', function () {
+  assert.strictEqual(ALL.levels.length, 30);
+  assert.strictEqual(ALL.extra.length, 6);
+  var seen = {};
+  P.concat(ALL.levels, ALL.extra).forEach(function (raw) { raw.forEach(function (c) { assert.ok(!seen[c], c); seen[c] = 1; }); });
+});
+
+test('expert levels allow one mistake, ordinary levels three', function () {
+  [[29, 4], [30, 2]].forEach(function (x) {
+    var p = R.levelFor(x[0], ALL), st = R.newState(p), g = p.groups;
+    assert.strictEqual(p.coins, x[1]);
+    for (var k = 0; k < x[1]; k++) {
+      assert.ok(!st.done);
+      R.guess(p, st, [g[0].words[k], g[1].words[k], g[2].words[k], g[3].words[k]]);
+    }
+    assert.ok(st.done && !st.won);
+  });
+  assert.deepStrictEqual(R.levelFor(30, ALL).groups, R.parse(ALL.extra[0]));
+  assert.deepStrictEqual([0, 1, 2, 3].map(R.starsFor), [3, 2, 1, 1]);
+});
+
+test('a half-played Swedish day starts again, a finished one stays', function () {
+  var p = R.puzzleFor(8, P), old = { day: 8, order: ['SILL', 'OSLO'], done: false };
+  assert.ok(!R.fits(p, old));
+  assert.ok(R.fits(p, { day: 8, order: [], done: true }));
+  assert.ok(R.fits(p, R.newState(p)));
+  assert.ok(!R.fits(p, R.newState(R.puzzleFor(7, P))));
+  assert.ok(!R.fits(p, null));
 });
 
 console.log(passed + ' tests passed');

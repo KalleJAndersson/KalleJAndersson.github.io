@@ -1,84 +1,113 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="en" data-phone="portrait">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#7a4b33">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="description" content="Dagens ordpussel: sortera sexton loppisfynd i fyra lådor. Nytt varje dag, med svit att dela.">
-  <title>Loppislådan</title>
+  <meta name="description" content="Word puzzle: sort sixteen flea market finds into four crates. 36 levels, and new crates every day.">
+  <title>Flea Market Crates</title>
   <link rel="stylesheet" href="css/style.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/loppis.png?v=3049c9a3">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/loppis.png?v=3049c9a3">
-  <meta name="apple-mobile-web-app-title" content="Loppislådan">
+  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/loppis.png?v=e30a20e6">
+  <link rel="apple-touch-icon" href="/planner/thumbs/icons/loppis.png?v=e30a20e6">
+  <meta name="apple-mobile-web-app-title" content="Flea Market Crates">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VB Arcade">
-  <meta property="og:title" content="Loppislådan">
+  <meta property="og:title" content="Flea Market Crates">
   <meta property="og:url" content="https://kallejandersson.github.io/loppis/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/loppis.jpg?v=3049c9a3">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/loppis.jpg?v=e30a20e6">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <!-- /VB icons -->
 </head>
 <body>
-  <div class="app">
+  <section id="title" class="screen show"><div class="app">
+    <h1>Flea Market Crates</h1>
+    <div class="hero" aria-hidden="true">
+      <div class="crate lv0">🍎🍐🍒🍌</div><div class="crate lv1">🔨🪚🔧🪛</div>
+      <div class="crate lv2">🎻🥁🎺🎷</div><div class="crate lv3">❓❓❓❓</div>
+    </div>
+    <button id="playBtn" class="btn main big">▶ Play</button>
+    <div class="actions">
+      <button id="dailyBtn" class="btn ghost"></button>
+      <button id="btn-stats" class="btn ghost" aria-label="Daily streak and statistics">🔥 <span id="streak">0</span></button>
+    </div>
+    <button id="expertBtn" type="button"></button>
+    <p id="titleStars" data-qs-keep></p>
+    <p id="tallyNote" data-qs-keep></p>
+    <div id="levels" class="levels" aria-label="Levels"></div>
+  </div></section>
+
+  <section id="play" class="screen"><div class="app">
     <header class="top">
-      <button class="icon" id="btn-help" aria-label="Hur man spelar">?</button>
-      <div class="title"><h1>Loppislådan</h1><div class="sub" id="sub"></div></div>
-      <button class="icon" id="btn-stats" aria-label="Statistik">🔥<span id="streak">0</span></button>
+      <button class="icon" id="backBtn" aria-label="All levels">☰</button>
+      <div class="title"><h2 id="lvl"></h2><div class="sub" id="sub"></div></div>
+      <button class="icon" id="btn-help" aria-label="How to play">?</button>
     </header>
 
-    <p class="lead" id="lead">Packa sexton fynd i fyra lådor. Varje låda har ett hemligt tema.</p>
+    <p class="lead" id="lead">Pack sixteen finds into four crates. Each crate has a secret theme.</p>
     <div id="crates"></div>
     <div id="table" class="table"></div>
 
     <div class="coins" id="coins"></div>
     <div class="actions" id="actions">
-      <button class="btn ghost" id="btn-shuffle">Blanda</button>
-      <button class="btn ghost" id="btn-clear">Rensa</button>
-      <button class="btn main" id="btn-pack" disabled>Packa lådan</button>
+      <button class="btn ghost" id="btn-shuffle">Shuffle</button>
+      <button class="btn ghost" id="btn-clear">Clear</button>
+      <button class="btn main" id="btn-pack" disabled>Pack crate</button>
     </div>
 
-    <section class="result card hidden" id="result">
-      <h2 id="res-title"></h2>
-      <div id="res-time"></div>
-      <pre id="res-share"></pre>
-      <button class="btn main wide" id="btn-share">Dela resultatet</button>
-      <div class="statrow" id="res-stats"></div>
-      <p class="next">Nästa låda om <b id="countdown">--:--:--</b></p>
-    </section>
-  </div>
+    <div class="result card" id="result">
+      <h2 id="resTitle"></h2>
+      <div class="level-only">
+        <p id="resText"></p>
+        <p id="resTime"></p>
+        <div id="resSmart"></div>
+        <button id="nextBtn" class="btn main wide">▶ Next</button>
+        <button id="retryBtn" class="link">↻ Play again</button>
+      </div>
+      <div class="day-only">
+        <div id="res-time"></div>
+        <pre id="res-share"></pre>
+        <button class="btn main wide" id="btn-share">Share result</button>
+        <div class="statrow" id="res-stats"></div>
+        <p class="next">Next daily crates in <b id="countdown">--:--:--</b></p>
+        <button class="btn ghost wide" id="btn-levels">▶ Play the levels</button>
+      </div>
+    </div>
+  </div></section>
 
   <div class="toast hidden" id="toast"></div>
 
   <div class="modal hidden" id="help">
     <div class="card">
-      <h2>Så spelar du</h2>
-      <p>På bordet ligger sexton loppisfynd. De hör ihop fyra och fyra: hitta temat för varje låda.</p>
-      <p>Tryck på fyra ord och sedan <b>Packa lådan</b>. Fel låda kostar ett mynt, och du har fyra. Säger säljaren <i>"nästan!"</i> är bara ett ord fel.</p>
-      <p>Lådorna är olika svåra: 🍊 lätt, 🍐, 🫐, och 🍒 klurigast. Den svåraste är ofta en ordlek, som <b>Jul___</b>.</p>
-      <p>En ny låda varje dag vid midnatt. Lös den dag efter dag för att bygga din 🔥 svit, och dela resultatet utan att avslöja orden.</p>
-      <button class="btn main wide" data-close>Nu kör vi</button>
+      <h2>How to play</h2>
+      <p>Sixteen flea market finds lie on the table. They belong together in fours: find the theme of each crate.</p>
+      <p>Tap four words, then <b>Pack crate</b>. A wrong crate costs a coin. If the seller says <i>"Almost!"</i>, only one word is wrong.</p>
+      <p>Some words fit more than one crate. The themes go from easy 🍊 to tricky 🍒, which is often wordplay like <b>Snow___</b>.</p>
+      <button class="btn main wide" data-close>Let's go</button>
     </div>
   </div>
 
   <div class="modal hidden" id="stats">
     <div class="card">
-      <h2>Din statistik</h2>
+      <h2>Your daily crates</h2>
       <div class="statrow" id="stats-row"></div>
-      <h3>Fel per vunnen dag</h3>
+      <h3>Mistakes per day won</h3>
       <div id="dist"></div>
-      <button class="btn main wide" data-close>Stäng</button>
+      <button class="btn main wide" data-close>Close</button>
     </div>
   </div>
 
   <script src="js/puzzles.js"></script>
   <script src="js/rules.js"></script>
+  <script src="js/phone.js"></script>
   <script src="../shared/dayclock.js"></script>
+  <script src="../shared/smart.js"></script>
+  <script src="js/shell.js"></script>
   <script src="js/ui.js"></script>
 <script src="../shared/leaderboard.js" defer data-lb-y="68%"></script>
 <script src="../js/quickstart.js" defer></script>
