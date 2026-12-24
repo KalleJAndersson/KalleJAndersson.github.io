@@ -444,6 +444,7 @@
     try { today = num(R.today ? R.today(day) : 0); } catch (e) { today = 0; }
     best = Math.max(best, pending.best || 0);
     if (pending.day === day) today = Math.max(today, pending.today || 0);
+    if (today > 0 && root.Mailbox && root.Mailbox.dailyDone) root.Mailbox.dailyDone();
     try { if (R.dailyIsBest) best = Math.max(best, num(R.points(day))); } catch (e) { /* no daily */ }
     if (!R.todayOwn) best = Math.max(best, today);
     var name = getName(), st = load(GAME);

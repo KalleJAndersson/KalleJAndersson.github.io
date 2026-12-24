@@ -112,7 +112,7 @@
     if (st.won) DayClock.finish();
     R.finish(save.stats, today, st.won, st.mistakes);
     showDay();
-    if (window.Mailbox) Mailbox.finished(); // the round is over
+    if (window.Mailbox) { Mailbox.finished(); Mailbox.dailyDone(); } // the round is over
   }
   function share() { return R.shareText(st, R.currentStreak(save.stats, today)); }
   function showDay() {

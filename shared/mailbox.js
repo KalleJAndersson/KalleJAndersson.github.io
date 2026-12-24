@@ -12,6 +12,11 @@
  *   change it on the 🏆 board or above the planner's Hall of Fame.
  * - Playing from the vp-planner address: its links bring the player's name and id along,
  *   and the game tells it who is playing (the other half is js/player.js in vp).
+ * - The arcade's "Continue playing" and "Today's challenges" rows: the game notes when it was
+ *   last played and on which days its daily challenge was finished (Mailbox.dailyDone(), called
+ *   by shared/leaderboard.js for games with a "today" score), and tells the planner. A challenge
+ *   card opens the game with ?daily, which makes the button marked data-daily glow (data-daily="way": a tab that leads to it). It is not
+ *   pressed for the player: many dailies are on the clock from the start.
  *
  * A game reports the end of a round with Mailbox.finished(). DailyRun.finish,
  * Leaderboard.submit and a new score in the leaderboard already do it.
@@ -24,7 +29,8 @@
  * unless the page sets window.MAILBOX_FORCE = true (tests).
  * Save: localStorage "mb.cid" (visitor id, shared with the planner's guest id),
  * "lb.name" (the player's name, shared with leaderboard.js and the planner),
- * "mb.seen.<game>" (played here before), sessionStorage "mb.played.<game>". */
+ * "mb.seen.<game>" (played here before), "mb.last.<game>" (when it was last played, ms),
+ * "mb.daily.<game>" (the last two days its daily was finished, newest first), sessionStorage "mb.played.<game>". */
 (function (root) {
   'use strict';
 
@@ -79,19 +85,54 @@
     if (name && (m[2] === '1' || !ls('lb.name'))) ls('lb.name', name);
   }
 
-  // Tells the planner tab that opened this game who is playing and which scores are sent,
-  // whenever that changes. It answers with the new name if the player changed it there.
+  // Opened from "Today's challenges": show the player where the daily starts, as soon as that
+  // button is on screen (an introduction may come first), until it is pressed or gone again.
+  function showDaily() {
+    if (!/[?&]daily(&|=|$)/.test(loc.search)) return;
+    root.history.replaceState(root.history.state, '', loc.pathname + loc.hash); // a copied link stays clean
+    var css = doc.createElement('style');
+    css.textContent = '.vb-daily{outline:4px solid #ff53a6!important;outline-offset:3px;animation:vb-daily 1.2s ease-in-out infinite!important}' +
+      '@keyframes vb-daily{50%{outline-color:#ffd65a;outline-offset:7px}}' +
+      '@media (prefers-reduced-motion:reduce){.vb-daily{animation:none!important}}';
+    doc.head.appendChild(css);
+    var at = null, used = [], timer = setInterval(look, 300);
+    function stop() { clearInterval(timer); if (at) at.classList.remove('vb-daily'); }
+    function onScreen(b) { return used.indexOf(b) < 0 && !b.disabled && b.getClientRects().length > 0 && root.getComputedStyle(b).visibility !== 'hidden'; }
+    function isWay(b) { return b.getAttribute('data-daily') === 'way'; } // a tab on the way to the daily, not the daily itself
+    function pressed() {
+      if (!isWay(at)) { stop(); return; }
+      used.push(at); at.classList.remove('vb-daily'); at = null;
+    }
+    function look() {
+      if (at && at.isConnected) {
+        if (onScreen(at)) return;
+        if (!isWay(at)) { stop(); return; } // the player started something else
+        at.classList.remove('vb-daily'); // a first lesson came in between: the tab comes back after it
+      }
+      var all = Array.prototype.filter.call(doc.querySelectorAll('[data-daily]'), onScreen);
+      at = all.filter(function (b) { return !isWay(b); })[0] || all[0] || null;
+      if (!at) return;
+      at.classList.add('vb-daily');
+      at.addEventListener('click', pressed, { once: true });
+      at.scrollIntoView({ block: 'center' });
+    }
+  }
+
+  // Tells the planner tab that opened this game who is playing, which scores are sent and what
+  // was played when, whenever that changes. It answers with the new name if the player changed it there.
   var told = '';
   function tell() {
     if (!root.opener || !ls('lb.name')) return;
-    var sent = {}, text;
+    var sent = {}, last = {}, daily = {}, text;
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
         if (k.indexOf('lb.sent.') === 0) sent[k] = localStorage.getItem(k);
+        else if (k.indexOf('mb.last.') === 0) last[k.slice(8)] = Number(localStorage.getItem(k)) || 0;
+        else if (k.indexOf('mb.daily.') === 0) daily[k.slice(9)] = localStorage.getItem(k);
       }
     } catch (e) { return; }
-    var msg = { type: 'vb-player', cid: cid(), name: ls('lb.name'), sent: sent };
+    var msg = { type: 'vb-player', cid: cid(), name: ls('lb.name'), sent: sent, last: last, daily: daily };
     text = JSON.stringify(msg);
     if (text === told) return;
     told = text;
@@ -139,13 +180,24 @@
   }
 
   function played() {
-    if (!GAME || !live()) return;
+    if (!GAME) return;
+    ls('mb.last.' + GAME, String(Date.now()));
+    if (!live()) return;
     var now = Date.now(), last = Number(ss('mb.played.' + GAME)) || 0;
     if (now - last < PLAYED_EVERY) return;
     ss('mb.played.' + GAME, String(now));
     var first = !ls('mb.seen.' + GAME);
     ls('mb.seen.' + GAME, '1');
     post('/play', { game: GAME, cid: cid(), kind: 'played', first: first }).catch(function () {});
+  }
+
+  // Today's daily challenge of this game is finished, won or lost.
+  function dailyDone() {
+    if (!GAME) return;
+    var d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
+    var day = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+    var old = (ls('mb.daily.' + GAME) || '').split(',')[0];
+    if (old !== day) ls('mb.daily.' + GAME, day + (old ? ',' + old : ''));
   }
 
   var lastFinished = 0;
@@ -195,6 +247,7 @@
   }
 
   welcome();
+  showDaily();
   if (root.opener) {
     root.addEventListener('message', function (e) {
       var m = e.data;
@@ -208,5 +261,5 @@
     root.addEventListener('pagehide', tell);
   }
 
-  root.Mailbox = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, score: score, board: board, solve: solve, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  root.Mailbox = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, dailyDone: dailyDone, score: score, board: board, solve: solve, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 })(this);

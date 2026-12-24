@@ -51,7 +51,7 @@
 
     <!-- Labyrinth: the rooms -->
     <section id="screen-map" class="screen hidden">
-      <button id="daily-card" class="daily-card">
+      <button id="daily-card" data-daily class="daily-card">
         <span class="daily-top">
           <span class="daily-title">☀️ Room of the day</span>
           <span id="daily-streak" class="streak"></span>
@@ -106,7 +106,7 @@
 
     <nav id="tabbar" class="tabbar">
       <button class="tab active" data-screen="island"><span class="ti">🏝️</span>Crete<span id="dot-island" class="dot hidden"></span></button>
-      <button class="tab" data-screen="map"><span class="ti">🏛️</span>Labyrinth<span id="dot-map" class="dot hidden"></span></button>
+      <button class="tab" data-screen="map" data-daily="way"><span class="ti">🏛️</span>Labyrinth<span id="dot-map" class="dot hidden"></span></button>
       <button class="tab" data-screen="notebook"><span class="ti">📜</span>Notebook</button>
     </nav>
   </div>

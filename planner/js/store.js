@@ -427,6 +427,42 @@
     return (ids || []).map(function (id) { return findGame(d, id); }).filter(Boolean);
   }
 
+  // ---- Continue playing and today's challenges ----------------------------------
+  // The games tell what was played when (js/player.js), by their folder on the site.
+
+  function folderOf(g) {
+    var m = /^https:\/\/kallejandersson\.github\.io\/([A-Za-z0-9_-]+)\/(?:index\.html)?$/.exec((g && g.url) || '');
+    return m ? m[1] : '';
+  }
+
+  // The player's latest games, newest first. last: { folder: time in ms }.
+  function recentGames(d, last, n) {
+    var at = function (g) { return Number((last || {})[folderOf(g)]) || 0; };
+    return d.games.filter(function (g) { return at(g) > 0; })
+      .sort(function (a, b) { return at(b) - at(a); }).slice(0, n || 6);
+  }
+
+  // Six daily challenges from the hidden shelf "daily", the same for everyone, picked anew every
+  // day. Dailies the player finished yesterday or the day before come first, so a streak is never
+  // lost because its game was not picked, and one finished today is always there.
+  // days: { folder: ['2026-12-24', ...] } finished days. skip: ids already shown in another row.
+  // Returns [{ game, done }].
+  var CHALLENGES = 6;
+  function challenges(d, day, days, skip) {
+    var finished = function (g, k) { return ((days || {})[folderOf(g)] || []).indexOf(k) >= 0; };
+    var y1 = addDays(day, -1), y2 = addDays(day, -2);
+    var pool = shelfGames(d, 'daily').filter(function (g) { return folderOf(g); });
+    var mix = function (list) {
+      return list.map(function (g) { return { g: g, h: hash('daily ' + day + ' ' + g.id) }; })
+        .sort(function (a, b) { return a.h - b.h; }).map(function (x) { return x.g; });
+    };
+    var kept = mix(pool.filter(function (g) { return finished(g, y1) || finished(g, y2); }));
+    var rest = mix(pool.filter(function (g) { return kept.indexOf(g) < 0; }));
+    var fresh = rest.filter(function (g) { return g.mobile !== 'no' && (skip || []).indexOf(g.id) < 0; }).slice(0, Math.max(0, CHALLENGES - kept.length));
+    var also = rest.filter(function (g) { return fresh.indexOf(g) < 0 && finished(g, day); });
+    return kept.concat(fresh, also).map(function (g) { return { game: g, done: finished(g, day) }; });
+  }
+
   // filter.shelf: only the games of that shelf (see shelfGames).
   // played: mostPlayed's list, for the 'played' sort. Games not shown on that list go last.
   function query(data, filter, sort, played) {
@@ -658,7 +694,7 @@
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
-    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, suggestionIds: suggestionIds, addDays: addDays, swedishDay: swedishDay,
+    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, suggestionIds: suggestionIds, folderOf: folderOf, recentGames: recentGames, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,

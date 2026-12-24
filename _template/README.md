@@ -81,6 +81,9 @@ must make it when a round is won **and** when it is lost. Members see them in th
   - Copy `js/shell.js` from `oddmachine/` (stars) or `quilt/` (hearts and twist cards): both do all of this.
 - **Guide:** rewrite the steps in `js/guide.js`. Each step waits for a real
   action that `game.js` reports with `emit('...')`.
+- **Today's challenges in the arcade:** a game with a daily goes on the hidden shelf `daily` in vp `data/planner.json`.
+  `DailyRun.mount` marks its button by itself; put `data-daily` on a daily button of your own, and call `Mailbox.dailyDone()`
+  when the daily ends if the game has no `today` score in `shared/leaderboard.js`.
 - **Daily:** `DailyRun.mount` gives the day's seed; use only `Rules.rng(seed)`
   for randomness so everyone gets the same run.
 - **Planner extras:** add the game's `gameMechanics` and `monetisation`
