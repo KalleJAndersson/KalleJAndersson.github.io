@@ -174,8 +174,8 @@
   // With gate.score the player's own score decides, however good the others are.
   function check(s) {
     if (gate && gate.score) {
-      var fresh = isOpen() && !st.byScore;
-      if (fresh) { st.expert = st.byScore = true; store(); }
+      var fresh = isOpen() && st.byScore !== gate.min; // a new limit is announced again
+      if (fresh) { st.expert = true; st.byScore = gate.min; store(); }
       draw(s);
       return fresh;
     }

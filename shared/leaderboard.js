@@ -220,7 +220,33 @@
   function clockOf(game) { return function (day) { var s = J('clock.' + game); return s && s.day === day && s.done ? s.secs : 0; }; }
   // Level games on a shared shell: stars plus expert stars.
   function brain(game) {
-    return { brain: true, unit: ['stars', 'stjärnor'], best: function () { var s = J(game + '.v1'); return s ? sum(s.stars) + sum(s.expert) + sum(s.extra) : 0; } };
+    return { brain: true, unit: ['stars', 'stjärnor'], best: function () { var s = J(game + '.v1'); return s ? sum(s.stars) + sum(s.expert) : 0; } };
+  }
+
+  // Stars first, and equal stars go to the lowest total time (Grandma's Quilt, 24 Dec 2026).
+  // Stored as stars * STAR + tenths of a second left of STAR - 1. Older scores were plain
+  // stars, so below STAR: any new score passes them, and a player's own is replaced the next
+  // time they open the game.
+  var STAR = 1e6, SLOWEST = 600; // seconds a level counts as when it has no time
+  function starScore(rows) { // rows: [{ stars, secs }], one per level
+    var stars = 0, tenths = 0;
+    rows.forEach(function (r) {
+      var n = Math.min(3, num(r.stars));
+      if (!n) return;
+      stars += n;
+      tenths += Math.round(10 * (r.secs > 0 ? Math.min(SLOWEST, r.secs) : SLOWEST));
+    });
+    return stars ? stars * STAR + STAR - 1 - Math.min(STAR - 1, tenths) : 0;
+  }
+  function splitStars(score) {
+    return score < STAR ? { stars: score, secs: null } : { stars: Math.floor(score / STAR), secs: (STAR - 1 - score % STAR) / 10 };
+  }
+  // The save of Grandma's Quilt: 60 levels and 6 extra, so 198 stars at most. The stars in
+  // s.expert (harder copies of the levels, gone since 24 Dec) do not count.
+  function quiltScore(s) {
+    if (!s) return 0;
+    var rows = function (stars, times, n) { return (stars || []).slice(0, n).map(function (v, i) { return { stars: v, secs: (times || [])[i] }; }); };
+    return starScore(rows(s.stars, s.times, 60).concat(rows(s.extra, s.extraTimes, 6)));
   }
 
   // unit: [english, swedish]. best(): the score now (the board keeps the highest seen).
@@ -257,7 +283,8 @@
     'steppingstones':  brain('steppingstones'),
     'nightbus':        brain('nightbus'),
     'caferegulars':    brain('caferegulars'),
-    'quilt':           brain('quilt'),
+    'quilt':           { brain: true, starTime: true, unit: ['most stars, then the fastest total time', 'flest stjärnor, sedan snabbast totaltid'], best: function () { return quiltScore(J('quilt.v1')); },
+      fmtBest: function (score) { var t = splitStars(score); return t.stars + ' ⭐' + (t.secs == null ? '' : ' · ⏱ ' + minSec(t.secs)); } },
     'bridges':         timed({ unit: ['stars', 'stjärnor'], best: stars('lamplighter.save.v1') }, clockOf('bridges')),
     'labyrinth':       timed({ unit: ['stars', 'stjärnor'], best: function () { var s = J('daedalus.save.v1'); return s ? sum(s.best, function (e) { return e && e.stars; }) : 0; } }, clockOf('labyrinth')),
     'ferrytales':      timed({ unit: ['stars', 'stjärnor'], best: stars('ferryTales.save.v1') }, clockOf('ferrytales')),
@@ -369,6 +396,7 @@
   var api = {
     others: others, standing: standing, topTenth: topTenth, verdict: verdict, PERCENT_FROM: PERCENT_FROM,
     withTime: withTime, splitTime: splitTime, minSec: minSec, timed: timed,
+    starScore: starScore, splitStars: splitStars, quiltScore: quiltScore,
     dayKey: dayKey, cleanName: cleanName, fresh: fresh, merge: merge, record: record, rename: rename,
     board: board, encode: encode, decode: decode, short: short, READERS: READERS,
     raceStep: raceStep, raceSeconds: raceSeconds, clock: clock, RACE_BASE: RACE_BASE
@@ -438,8 +466,9 @@
     seen = { best: best, today: today, day: day };
     sendWorld(name, best, today, day);
     // The comparison after a round says it already, and the toast would cover its buttons.
+    // With starTime nearly every round is a new best, and the next one is already on the clock.
     var shown = doc.querySelector('.lb-cmp');
-    if (beat && !(shown && shown.offsetParent)) toast(T('🏆 New best! Tap 🏆 to share it.', '🏆 Nytt rekord! Tryck på 🏆 och dela.'));
+    if (beat && !R.starTime && !(shown && shown.offsetParent)) toast(T('🏆 New best! Tap 🏆 to share it.', '🏆 Nytt rekord! Tryck på 🏆 och dela.'));
   }
 
   // For games whose score is not in their save.
@@ -510,7 +539,7 @@
     list.forEach(function (e, i) { if (name && e.name.toLowerCase() === name.toLowerCase()) me = i; });
     var head = '🏆 ' + title() + (mode === 'today' ? T(' · today', ' · idag') : '');
     var line = me >= 0
-      ? T('I am #', 'Jag är #') + (me + 1) + T(' of ', ' av ') + list.length + ' · ' + fmt(list[me].score) + (R.fmtToday && mode === 'today' ? '' : ' ' + unit())
+      ? T('I am #', 'Jag är #') + (me + 1) + T(' of ', ' av ') + list.length + ' · ' + fmt(list[me].score) + ((R.fmtToday && mode === 'today') || R.starTime ? '' : ' ' + unit())
       : '';
     return head + (line ? '\n' + line : '') + '\n' + T('Beat me and add your score:', 'Slå mig och lägg till din poäng:') + '\n' + shareLink();
   }
@@ -626,6 +655,11 @@
       return short(up.points - me.points) + T(' more points to catch ', ' poäng till för att nå ') + who;
     }
     if (R.race) return '';
+    if (R.starTime) {
+      var a = splitStars(st.score), b = splitStars(st.next.score), gap = b.stars - a.stars;
+      if (!gap) return a.secs != null && b.secs != null ? timeGap(a.secs, b.secs) : '';
+      return gap + (gap === 1 ? T(' more star', ' stjärna') : T(' more stars', ' stjärnor')) + T(' to catch ', ' till för att nå ') + who;
+    }
     var u = R.unit[sv() ? 1 : 0];
     if (st.half) return short(st.half - st.score) + T(' more ', ' ') + u + T(' and you reach the ' + (R.brain ? 'smarter' : 'better') + ' half',
       ' till så är du i den ' + (R.brain ? 'smartare' : 'bättre') + ' halvan');
