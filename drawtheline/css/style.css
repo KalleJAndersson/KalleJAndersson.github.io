@@ -1,5 +1,5 @@
 /* Shared look in ../shared/racekit.css */
-:root { --bg: #4f9a5f; --bg2: #1f4a3a; }
+:root { --bg: #79c353; --edge: #1f5a86; --bg2: #1f4a3a; }
 #play { background: #2f6b45; }
-.levels { grid-template-columns: repeat(5, 46px); }
+.levels { grid-template-columns: repeat(5, minmax(0, 58px)); }
 .result .big { min-height: 50px; font-size: 1.15rem; }

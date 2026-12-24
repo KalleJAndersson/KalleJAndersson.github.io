@@ -1,0 +1,15 @@
+/* Title screen and buttons of the racing games. Load after racekit.css and scenery.css, before the game's own look. */
+#living { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+body { background: var(--bg); }
+#title { gap: 12px; justify-content: flex-start; }
+#title h1 { margin: 2px 0 0; }
+.track { flex: 1 0 auto; min-height: clamp(150px, 27dvh, 300px); max-height: 420px; width: 100%; }
+.pics { gap: 8px; } .pic { background: rgba(255,253,244,.94); color: #3a2f4a; border-radius: 18px; box-shadow: inset 0 2px 0 #fff, 0 4px 0 rgba(20,16,50,.35); width: 104px; padding: 8px 6px 9px; }
+.pic span { height: 44px; display: grid; place-items: center; } .pic span canvas { display: block; } .pic b { font-weight: 800; opacity: 1; line-height: 1.15; display: block; font-size: .82rem; }
+.big { --accent2: #c07a12; } .big.alt { --accent2: #3d86b5; }
+.levels { width: min(100%, 420px); justify-content: center; gap: 10px 8px; } .levels button { height: 48px; } .levels button[data-stars]::after { bottom: -5px; }
+.result { background: rgba(255,253,244,.97); color: #3a2f4a; } .result h2 { font-weight: 900; color: #d9402f; } .result .quip { font-weight: 700; } .result .secret { background: rgba(60,40,100,.09); }
+.result { animation: rise .3s ease-out; } @media (min-height: 700px) { .result { animation-name: riseMid; } }
+.toast { color: #fff; }
+@media (max-height: 640px) { #title h1 { font-size: 2.6rem; } }
+@media (prefers-reduced-motion: reduce) { .result { animation: none; } }

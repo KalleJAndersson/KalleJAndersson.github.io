@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#6d4a8c">
   <link rel="stylesheet" href="../shared/racekit.css">
+  <link rel="stylesheet" href="../shared/scenery.css">
+  <link rel="stylesheet" href="../shared/racelook.css">
   <link rel="stylesheet" href="css/style.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
@@ -27,11 +29,11 @@
 <body>
   <section id="title" class="screen show">
     <h1>Backseat<br>Grandma</h1>
-    <div id="titleGran" class="titleGran" aria-hidden="true"></div>
+    <div class="track"></div>
     <div class="pics" aria-hidden="true">
-      <div class="pic"><span>👆</span><b>Slide to steer</b></div>
-      <div class="pic"><span>👻</span><b>Dodge your old laps</b></div>
-      <div class="pic"><span>🍵</span><b>Can you trust her?</b></div>
+      <div class="pic"><span data-toon="👆" data-size="44"></span><b>Slide to steer</b></div>
+      <div class="pic"><span data-toon="👻" data-size="44"></span><b>Dodge your old laps</b></div>
+      <div class="pic"><span data-toon="🍵" data-size="44"></span><b>Can you trust her?</b></div>
     </div>
     <button id="playBtn" class="big">▶ Play</button>
     <p class="best" id="titleBest"></p>
@@ -67,6 +69,8 @@
   <!-- Grandma from Grandma's Quilt: her face and pet names -->
   <script src="../quilt/js/lines.js"></script>
   <script src="../quilt/js/grandma.js"></script>
+  <script src="../shared/scenery.js"></script>
+  <script src="../shared/toons.js"></script>
   <script src="../shared/racekit.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/game.js"></script>
