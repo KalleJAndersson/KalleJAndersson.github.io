@@ -290,9 +290,16 @@
       var stats = function (name) {
         return new GH.GitHubFile({ token: f.token, owner: f.owner, repo: f.repo, branch: f.branch, path: dir + name }).load();
       };
-      p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; })]).then(function (res) {
+      // Whether challenges give points is up to the mailbox, so ask it. Once a point is saved the answer is known anyway.
+      // It never holds up the Hall of Fame for more than a few seconds.
+      var gives = !guestApi() ? false : Promise.race([
+        fetch(guestApi() + '/ranking', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return !!(j && j.challengePoints); }, function () { return false; }),
+        new Promise(function (done) { setTimeout(done, 4000, false); })
+      ]);
+      p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), gives]).then(function (res) {
         state.plays = res[1].data || {};
-        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), challengePoints: !!(res[0].data && res[0].data.bonus) };
+        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), challengePoints: res[2] || !!(res[0].data && res[0].data.bonus) };
       });
     } else if (state.guest && guestApi()) {
       p = fetch(guestApi() + '/ranking', { cache: 'no-store' })
