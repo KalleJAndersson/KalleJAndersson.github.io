@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#f3e3c7">
   <title>Spice Shelf</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../shared/scenery.css">
+  <link rel="stylesheet" href="css/look.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
   <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/spiceshelf.png?v=f6b3e3f5">
@@ -48,7 +50,7 @@
 
     <div id="win" class="screen hidden">
       <div class="card">
-        <div class="lids">🫙🫙🫙</div>
+        <canvas class="granny" aria-hidden="true"></canvas>
         <h2 id="winTitle">Shelf tidied!</h2>
         <p id="winText"></p>
         <div id="winTime"></div>
@@ -63,6 +65,7 @@
 
     <div id="help" class="screen hidden">
       <div class="card">
+        <canvas class="granny" aria-hidden="true"></canvas>
         <h2>Tidy grandma's spice shelf</h2>
         <p>Tap a jar, then another jar to pour. The matching spice on top pours over, as much as fits.</p>
         <p>You can only pour onto the same spice or into an empty jar. Fill every jar with one spice to put the lids on.</p>
@@ -73,6 +76,9 @@
   </div>
   <script src="js/rules.js"></script>
   <script src="../shared/dayclock.js"></script>
+  <script src="../shared/scenery.js"></script>
+  <script src="../shared/toons.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/game.js"></script>
 <script src="../shared/leaderboard.js" defer></script>
 <script src="../js/quickstart.js" defer></script>

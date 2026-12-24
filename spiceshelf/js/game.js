@@ -161,9 +161,9 @@
   function render() {
     var shelf = $('shelf'), jars = g.jars, n = jars.length;
     var rows = n > 6 ? 2 : 1, per = Math.ceil(n / rows);
-    var w = shelf.clientWidth - 12, h = shelf.clientHeight;
+    var w = shelf.clientWidth - 16, h = shelf.clientHeight - 40;
     var gap = Math.max(6, Math.min(14, w / per * .18));
-    var jw = Math.min(62, (w - gap * (per - 1)) / per - 2, (h / rows - 60) / 2.5);
+    var jw = Math.min(78, (w - gap * (per - 1)) / per - 2, (h / rows - 60) / 2.5);
     jw = Math.max(26, Math.floor(jw));
     shelf.innerHTML = '';
     for (var r = 0; r < rows; r++) {
@@ -192,11 +192,14 @@
     el.style.setProperty('--jw', jw + 'px');
     jar.forEach(function (s, k) {
       var sc = document.createElement('div');
-      sc.className = 'scoop' + (lastPour && lastPour.to === i && k >= jar.length - lastPour.n ? ' new' : '');
+      sc.className = 'scoop' + (lastPour && lastPour.to === i && k >= jar.length - lastPour.n ? ' new' : '') + (k === jar.length - 1 ? ' top' : '') + (k && jar[k - 1] !== s ? ' edge' : '');
       sc.style.backgroundColor = SS.SPICES[s].color;
+      sc.style.backgroundImage = Art.grain(s, SS.SPICES[s].color);
       sc.title = SS.SPICES[s].name;
       el.appendChild(sc);
     });
+    var glass = document.createElement('div'); glass.className = 'glass'; el.appendChild(glass);
+    if (SS.isDone(jar)) { var tag = document.createElement('div'); tag.className = 'tag'; tag.textContent = SS.SPICES[jar[0]].name; el.appendChild(tag); }
     el.addEventListener('pointerdown', function (e) { e.preventDefault(); tap(i); });
     return el;
   }

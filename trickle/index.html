@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#2f5d3a">
 <title>Trickle &amp; Bloom</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="../shared/scenery.css">
+<link rel="stylesheet" href="css/look.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
   <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/trickle.png?v=163e107b">
@@ -28,14 +30,14 @@
       <h1>Trickle &amp; Bloom</h1>
       <div class="pills"><span class="pill" id="wallet">⭐ 0</span><span class="pill" id="streak">🔥 0</span></div>
     </header>
-    <div id="scene" class="scene"></div>
+    <canvas id="scene" class="scene"></canvas>
     <p id="sceneNote" class="note"></p>
     <div class="actions">
       <button id="playBtn" class="big">Play level 1</button>
       <button id="dailyBtn" data-daily class="big alt">Daily bed</button>
     </div>
     <h2>Mend the garden</h2>
-    <ul id="shop" class="shop"></ul>
+    <ul id="shop" data-qs-keep class="shop"></ul>
     <h2>Levels</h2>
     <div id="levels" class="levels"></div>
     <p class="note small">Turn the pipes so water from the well reaches every flower. Fewer taps earn more stars, and stars mend Granny Wren's overgrown garden.</p>
@@ -66,6 +68,9 @@
   </div>
 </div>
 <script src="js/rules.js"></script>
+<script src="../shared/scenery.js"></script>
+<script src="../shared/toons.js"></script>
+<script src="js/art.js"></script>
 <script src="js/ui.js"></script>
 <script src="../shared/leaderboard.js" defer data-lb="bottom-left" data-lb-x="12px" data-lb-y="14px"></script>
 <script src="../js/quickstart.js" defer></script>

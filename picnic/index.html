@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#bfe3a6">
   <title>Picnic Pack</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../shared/scenery.css">
+  <link rel="stylesheet" href="css/look.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
   <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/picnic.png?v=042dc542">
@@ -27,12 +29,14 @@
       <h1>Picnic <em>Pack</em></h1>
       <p class="tag">Lay out the treats. Fill a row or column and it gets packed away.</p>
       <button class="card daily" id="dailyBtn" data-daily>
-        <span class="big">☀️ Today's picnic</span>
+        <span class="ic" data-toon="🍓" data-size="60"></span>
+        <span class="big">Today's picnic</span>
         <span class="sub" id="dailySub"></span>
         <span class="streak" id="streakLine"></span>
       </button>
       <button class="card" id="classicBtn">
-        <span class="big">🧺 Lazy afternoon</span>
+        <span class="ic" data-toon="🧺" data-size="60"></span>
+        <span class="big">Lazy afternoon</span>
         <span class="sub" id="classicSub">Endless picnic. Play until the blanket is full.</span>
       </button>
       <details class="how">
@@ -77,6 +81,9 @@
   </div>
   <div id="ghost"></div>
   <script src="js/rules.js"></script>
+  <script src="../shared/scenery.js"></script>
+  <script src="../shared/toons.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/game.js"></script>
 <script src="../shared/leaderboard.js" defer data-lb-y="68%"></script>
 <script src="../js/quickstart.js" defer></script>
