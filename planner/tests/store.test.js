@@ -402,11 +402,15 @@ test('daily challenges: six a day for everyone, streaks are always there', () =>
   const ids = Array.from({ length: 20 }, (_, i) => 'g' + i);
   const d = S.normalize({ games: ids.map(id => ({ id, title: id, mobile: id === 'g3' ? 'no' : 'yes', url: 'https://kallejandersson.github.io/' + id + '/' })),
     shelves: [{ id: 'daily', games: ids.concat('gone') }] });
-  const row = (day, days, skip) => S.challenges(d, day, days, skip).map(c => c.game.id + (c.done ? '+' : ''));
+  const row = (day, days) => S.challenges(d, day, days).map(c => c.game.id + (c.done ? '+' : ''));
   const plain = row('2026-12-24', {});
   assert.strictEqual(plain.length, 6);
   assert.notDeepStrictEqual(plain, row('2026-12-25', {}), 'new ones the next day');
-  assert.ok(!row('2026-12-24', {}, [plain[0]]).includes(plain[0]), 'not a game that is suggested too');
+  assert.deepStrictEqual(plain, S.dailySix(d, '2026-12-24'));
+  for (let i = 0; i < 40; i++) {
+    const day = S.addDays('2026-12-24', i), six = S.dailySix(d, day);
+    assert.ok(S.suggestionIds(d, null, day).every(id => !six.includes(id)), 'a challenge is not suggested too');
+  }
   for (let i = 0; i < 40; i++) assert.ok(!row(S.addDays('2026-12-24', i), {}).includes('g3'), 'desktop games are not picked');
   const other = ids.find(id => !plain.includes(id) && id !== 'g3');
   // A streak game leads, and finishing it moves nothing.
@@ -414,9 +418,11 @@ test('daily challenges: six a day for everyone, streaks are always there', () =>
   assert.strictEqual(before[0], other);
   assert.strictEqual(before.length, 6);
   assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-24', '2026-12-23'] }), [other + '+'].concat(before.slice(1)));
-  // Finishing a picked one only adds the tick; one from outside the row is added last.
+  // Finishing a picked one only adds the tick. One from outside the six gives no point and is not shown,
+  // but one of the six that a streak game pushed out is.
   assert.deepStrictEqual(row('2026-12-24', { [plain[2]]: ['2026-12-24'] }), plain.map((x, i) => i === 2 ? x + '+' : x));
-  assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-24'] }), plain.concat(other + '+'));
+  assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-24'] }), plain);
+  assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-23'], [plain[5]]: ['2026-12-24'] }), before.concat(plain[5] + '+'));
   assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-20'] }), plain, 'an old day is no streak');
 });
 

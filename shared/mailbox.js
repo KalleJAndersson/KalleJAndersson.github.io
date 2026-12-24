@@ -16,7 +16,9 @@
  *   last played and on which days its daily challenge was finished (Mailbox.dailyDone(), called
  *   by shared/leaderboard.js for games with a "today" score), and tells the planner. A challenge
  *   card opens the game with ?daily, which makes the button marked data-daily glow (data-daily="way": a tab that leads to it). It is not
- *   pressed for the player: many dailies are on the clock from the start.
+ *   pressed for the player: many dailies are on the clock from the start. Finishing one of the
+ *   player's challenges gives 1 point in the Hall of Fame: dailyDone() tells the mailbox, which
+ *   decides, and the game shows "+1 point". One that did not get through is sent again later.
  *
  * A game reports the end of a round with Mailbox.finished(). DailyRun.finish,
  * Leaderboard.submit and a new score in the leaderboard already do it.
@@ -30,7 +32,8 @@
  * Save: localStorage "mb.cid" (visitor id, shared with the planner's guest id),
  * "lb.name" (the player's name, shared with leaderboard.js and the planner),
  * "mb.seen.<game>" (played here before), "mb.last.<game>" (when it was last played, ms),
- * "mb.daily.<game>" (the last two days its daily was finished, newest first), sessionStorage "mb.played.<game>". */
+ * "mb.daily.<game>" (the last two days its daily was finished, newest first),
+ * "mb.point.<game>" (the last of those days the mailbox has heard about), sessionStorage "mb.played.<game>". */
 (function (root) {
   'use strict';
 
@@ -191,13 +194,46 @@
     post('/play', { game: GAME, cid: cid(), kind: 'played', first: first }).catch(function () {});
   }
 
-  // Today's daily challenge of this game is finished, won or lost.
+  function dayKey(ms) {
+    var d = new Date(ms), two = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+  }
+
+  // Today's daily challenge of this game is finished, won or lost. May be called again and again.
   function dailyDone() {
     if (!GAME) return;
-    var d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
-    var day = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
-    var old = (ls('mb.daily.' + GAME) || '').split(',')[0];
+    var day = dayKey(Date.now()), old = (ls('mb.daily.' + GAME) || '').split(',')[0];
     if (old !== day) ls('mb.daily.' + GAME, day + (old ? ',' + old : ''));
+    sendDaily();
+  }
+
+  // Tells the mailbox about the finished daily, until it has answered once.
+  var dailyBusy = false, dailyTries = 0;
+  function sendDaily() {
+    var day = (ls('mb.daily.' + GAME) || '').split(',')[0];
+    if (!day || dailyBusy || !live() || ls('mb.point.' + GAME) === day || day < dayKey(Date.now() - 864e5)) return;
+    dailyBusy = true;
+    post('/daily', { game: GAME, cid: cid(), name: nameMe(), day: day }).then(function (r) {
+      ls('mb.point.' + GAME, day);
+      dailyBusy = false;
+      if (r.point > 0) showPoint();
+    }, function (err) {
+      // Refused (such as by an older mailbox): not again on this page. Otherwise soon, a few times.
+      if (err && err.status >= 400 && err.status < 500 && err.status !== 429) return;
+      if (++dailyTries < 5) setTimeout(function () { dailyBusy = false; sendDaily(); }, 30e3 * dailyTries);
+    });
+  }
+
+  function showPoint() {
+    var t = doc.createElement('div');
+    t.setAttribute('role', 'status');
+    t.textContent = /^sv/i.test(doc.documentElement.lang || '') ? '🏆 +1 poäng i Hall of Fame!' : '🏆 +1 point in the Hall of Fame!';
+    t.style.cssText = 'position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9250;background:#fff36b;color:#2a2470;' +
+      'border:3px solid #ff53a6;border-radius:999px;padding:10px 18px;font:700 17px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;white-space:nowrap;' +
+      'box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;transition:opacity .5s';
+    doc.body.appendChild(t);
+    setTimeout(function () { t.style.opacity = '0'; }, 4500);
+    setTimeout(function () { t.remove(); }, 5100);
   }
 
   var lastFinished = 0;
@@ -248,6 +284,7 @@
 
   welcome();
   showDaily();
+  if (GAME) sendDaily(); // one from before that didn't get through
   if (root.opener) {
     root.addEventListener('message', function (e) {
       var m = e.data;
