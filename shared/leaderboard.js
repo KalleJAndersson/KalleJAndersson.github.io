@@ -310,6 +310,10 @@
     'greaseglory':     daily('greaseglory', brain('greaseglory', 30, 6)),
     'lootbehold':      daily('lootbehold', brain('lootbehold', 30, 6)),
     'outtolaunch':     daily('outtolaunch', brain('outtolaunch', 30, 6)),
+    // Sports (25 Dec), same frame
+    'nothingbutnest':  daily('nothingbutnest', brain('nothingbutnest', 30, 6)),
+    'gnomeadvantage':  daily('gnomeadvantage', brain('gnomeadvantage', 30, 6)),
+    'airmoose':        daily('airmoose', brain('airmoose', 30, 6)),
     'croft':           { unit: ['coins earned', 'mynt intjänat'], best: function () { var s = J('thimblecroft-v1'); return s && s.stats ? s.stats.coinsEarned : 0; } },
     'pebblelane':      timed({ unit: ['cases solved', 'fall lösta'], best: function () { var s = J('pebblelane.v1'); return s && s.stats ? s.stats.won : 0; } }, clockOf('pebblelane')),
     'hedgelight':      { unit: ['points', 'poäng'], best: function () { var s = J('hedgelight-v1'); return s ? s.best : 0; }, today: own('hedgelight-v1', 'daily') },

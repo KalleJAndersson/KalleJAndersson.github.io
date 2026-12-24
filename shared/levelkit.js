@@ -1,5 +1,5 @@
 /* levelkit.js: the frame around a level game drawn with playkit.js (boobreakfast, handsfull, gravytrain,
- * greaseglory, lootbehold, outtolaunch).
+ * greaseglory, lootbehold, outtolaunch, nothingbutnest, gnomeadvantage, airmoose).
  * It writes the page around the canvas: title, level map, top row, twist cards and the result card, and it
  * keeps the save in the shape shared/leaderboard.js reads with brain(game, levels, extra).
  *

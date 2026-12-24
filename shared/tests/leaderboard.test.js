@@ -134,7 +134,7 @@ test('the other level games: old expert stars do not count, and the level counts
 test('games on shared/levelkit.js: the board counts the levels the game has', function () {
   var store = {}, fs = require('fs');
   global.localStorage = { getItem: function (k) { return k in store ? store[k] : null; } };
-  ['boobreakfast', 'handsfull', 'gravytrain', 'greaseglory', 'lootbehold', 'outtolaunch'].forEach(function (g) {
+  ['boobreakfast', 'handsfull', 'gravytrain', 'greaseglory', 'lootbehold', 'outtolaunch', 'nothingbutnest', 'gnomeadvantage', 'airmoose'].forEach(function (g) {
     var m = /levels: (\d+), extra: (\d+)/.exec(fs.readFileSync(__dirname + '/../../' + g + '/js/game.js', 'utf8')), all = Array(99).fill(3);
     store[g + '.v1'] = JSON.stringify({ stars: all, extra: all });
     assert.strictEqual(L.splitStars(L.READERS[g].best()).stars, 3 * (+m[1] + +m[2]), g);
