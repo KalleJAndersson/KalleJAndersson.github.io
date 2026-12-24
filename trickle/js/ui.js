@@ -136,6 +136,7 @@
     let text;
     if (mode === 'daily') {
       const dew = R.finishDaily(st, today(), stars);
+      if (window.Mailbox) Mailbox.dailyDone();
       text = `${taps} taps. Streak ${st.daily.streak} day${st.daily.streak > 1 ? 's' : ''}! You earned ⭐ ${dew} of morning dew.`;
       $('nextBtn').classList.add('hidden'); $('shareBtn').classList.remove('hidden');
     } else {

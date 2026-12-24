@@ -370,6 +370,7 @@
     } else {
       var b = el('button', 'main', run && (run.shell || run.cur) ? 'Go on · shell ' + (run.shell + 1) + ' of 5 · ' + R.formatTime(run.ms + (run.cur || 0)) : 'Start today\'s race');
       b.onclick = function () { A.init(); A.tap(); openRace(); };
+      b.setAttribute('data-daily', ''); // glows when the arcade's "Today's challenges" leads here (shared/mailbox.js)
       row.appendChild(b);
     }
     card.appendChild(row);

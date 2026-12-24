@@ -756,6 +756,49 @@
     return out;
   }
 
+  function startCard(g, opts) {
+    opts = opts || {};
+    var src = thumbFor(g), url = safeUrl(g.url);
+    return el('a', { class: 'start-card' + (opts.done ? ' done' : ''), href: opts.daily ? url + '?daily' : url, target: '_blank', rel: 'noopener',
+      title: (opts.done ? 'Done today: ' : 'Play ') + g.title }, [
+      src ? el('img', { src: src, alt: '', onerror: function (e) { e.target.remove(); } }) : null,
+      el('span', { class: 'start-name', text: '▶ ' + g.title }),
+      opts.done ? el('span', { class: 'start-done', role: 'img', 'aria-label': 'Done today', text: '✓' }) : null
+    ]);
+  }
+
+  // Draws a row only when something in it changed, so a refresh doesn't move it back to its start.
+  function fillRow(row, key, cards) {
+    if (row.getAttribute('data-games') === key) return;
+    row.setAttribute('data-games', key);
+    row.textContent = '';
+    cards().forEach(function (c) { row.appendChild(c); });
+  }
+
+  // The player's own rows under the Hall of Fame: the games played last, and today's daily challenges with a ✓ on
+  // the finished ones. What was played comes from the games themselves, see js/player.js.
+  var CONTINUE = 6;
+  function played() { return P.history(Object.assign(lsAll('lb.sent.'), lsAll('mb.last.'), lsAll('mb.daily.'))); }
+  function renderMine(d, suggested, known) {
+    var mine = played();
+    var again = S.recentGames(d, mine.last, CONTINUE).filter(function (g) { return safeUrl(g.url); });
+    $('again').hidden = !again.length;
+    fillRow($('again-row'), again.map(function (g) { return g.id; }).join(' '), function () { return again.map(function (g) { return startCard(g); }); });
+    if (!known) return;
+    var today = S.challenges(d, todayYmd(), mine.days, suggested.map(function (g) { return g.id; }));
+    $('daily').hidden = !today.length;
+    fillRow($('daily-row'), today.map(function (c) { return c.game.id + (c.done ? '+' : ''); }).join(' '), function () {
+      return today.map(function (c) { return startCard(c.game, { daily: true, done: c.done }); });
+    });
+  }
+
+  // Before the games are in: as many empty places as there will be cards, so nothing jumps.
+  function holdContinue() {
+    var n = Math.min(CONTINUE, Object.keys(played().last).length);
+    $('again').hidden = !n;
+    for (var i = 0; i < n; i++) $('again-row').appendChild(el('span', { class: 'start-card' }));
+  }
+
   // The suggestions row (six new games a day) and the big buttons that narrow the list below.
   // A hidden shelf has no button; the games' 🎮 More games sheet uses it to find similar ones.
   function renderStart(d) {
@@ -764,20 +807,12 @@
     $('start').hidden = !easy.length && !picks.length;
     var top = d.shelves.filter(function (s) { return s.id === 'start'; })[0];
     if (top) $('start-title').textContent = top.icon + ' ' + top.label;
-    // Drawn again only when the games change, so a refresh doesn't move the row back to its start.
-    var row = $('start-row'), key = easy.map(function (g) { return g.id + ' ' + g.title + ' ' + g.url; }).join('\n');
-    var known = state.guest || state.plays; // members: wait for the plays
-    if (known && row.getAttribute('data-games') !== key) {
-      row.setAttribute('data-games', key);
-      row.textContent = '';
-      easy.forEach(function (g) {
-        var src = thumbFor(g);
-        row.appendChild(el('a', { class: 'start-card', href: safeUrl(g.url), target: '_blank', rel: 'noopener', title: 'Play ' + g.title }, [
-          src ? el('img', { src: src, alt: '', onerror: function (e) { e.target.remove(); } }) : null,
-          el('span', { class: 'start-name', text: '▶ ' + g.title })
-        ]));
-      });
+    var known = !!(state.guest || state.plays); // members: wait for the plays
+    if (known) {
+      fillRow($('start-row'), easy.map(function (g) { return g.id + ' ' + g.title + ' ' + g.url; }).join('\n'),
+        function () { return easy.map(function (g) { return startCard(g); }); });
     }
+    renderMine(d, easy, known);
     $('start-picks').textContent = '';
     picks.forEach(function (s) {
       var on = state.shelf === s.id;
@@ -1525,10 +1560,14 @@
 
   bind();
   P.start();
-  P.connect(function () { renderPlayingAs(); sendPlayerName(); });
+  P.connect(function () { renderPlayingAs(); sendPlayerName(); if (state.user) renderStart(view()); });
+  holdContinue();
   renderPlayingAs();
   // A game played in another tab.
-  window.addEventListener('storage', function (e) { if (e.key === LS_PLAYER) renderPlayingAs(); });
+  window.addEventListener('storage', function (e) { 
+    if (e.key === LS_PLAYER) renderPlayingAs();
+    if (/^mb\.(last|daily)\./.test(e.key || '') && state.user) renderStart(view());
+  });
   var token = localStorage.getItem(LS_TOKEN);
   var cfg = loadConfig();
   if (token) {

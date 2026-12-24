@@ -117,6 +117,7 @@
       (streak ? '🕯️ ' + streak + ' day' + (streak > 1 ? 's' : '') + ' in a row' : 'start a streak') + '</span>';
     var b = document.createElement('button');
     b.className = 'btn' + (done ? ' done' : '');
+    b.setAttribute('data-daily', ''); // glows when the arcade's "Today's challenges" leads here (shared/mailbox.js)
     b.textContent = done ? (stars < 3 ? 'Again' : 'Replay') : 'Play';
     b.onclick = function () { A.tap(); openPuzzle(def, { season: monthSeason(), daily: key }); };
     box.appendChild(b);

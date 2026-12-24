@@ -36,6 +36,17 @@ test('the button leads to the public planner, never the internal one', function 
   assert.strictEqual(M.ARCADE, 'https://peasant-s-bargain.github.io/vp-planner/');
   assert.ok(!/href[^\n]*\/planner\/['"]/.test(fs.readFileSync(path.join(__dirname, '..', 'moregames.js'), 'utf8')));
 });
+test('every game with a daily score marks the button that starts the daily', () => {
+  const { READERS } = require('../leaderboard.js');
+  Object.keys(READERS).filter(g => READERS[g].today && fs.existsSync(path.join(__dirname, '../..', g))).forEach(g => {
+    const dir = path.join(__dirname, '../..', g), js = path.join(dir, 'js');
+    const text = [path.join(dir, 'index.html')].concat(fs.readdirSync(js).filter(f => f.endsWith('.js')).map(f => path.join(js, f)))
+      .map(f => fs.readFileSync(f, 'utf8')).join('\n');
+    // Gossip on Pebble Lane opens with the daily case, so there is nothing to press.
+    assert.ok(/data-daily|DailyRun\.mount/.test(text) || g === 'pebblelane', g + ' has no data-daily');
+  });
+});
+
 test('every game that loads the mailbox reports the end of a round', function () {
   var site = path.join(__dirname, '..', '..'), missing = [];
   fs.readdirSync(site).forEach(function (f) {
