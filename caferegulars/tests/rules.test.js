@@ -4,7 +4,7 @@ var assert = require('assert');
 var R = require('../js/rules.js');
 var passed = 0;
 function test(name, fn) { fn(); passed++; console.log('ok -', name); }
-function each(fn) { for (var n = 1; n <= R.LEVELS; n++) for (var s = 1; s <= 200; s++) fn(R.newDay(n, n * 1000 + s), n); }
+function each(fn) { for (var n = 1; n <= R.LEVELS + R.EXTRA.length; n++) for (var s = 1; s <= 200; s++) fn(R.newDay(n, n * 1000 + s), n); }
 
 test('the same seed gives the same day', function () {
   assert.deepStrictEqual(R.newDay(14, 5), R.newDay(14, 5));
@@ -54,6 +54,12 @@ test('a new regular comes back the next day with "the usual"', function () {
       assert.ok(d.steps.some(function (x) { return x.t === 'usual' && d.people[x.who].face === r.face; }));
     }
   });
+});
+
+test('an extra day only brings regulars the player has met', function () {
+  for (var s = 1; s < 200; s++) for (var n = R.LEVELS + 1; n <= R.LEVELS + R.EXTRA.length; n++) {
+    R.newDay(n, s, 18).people.forEach(function (p) { assert.notStrictEqual(p.name, 'Merle'); });
+  }
 });
 
 test('serving: right, wrong, again, done', function () {

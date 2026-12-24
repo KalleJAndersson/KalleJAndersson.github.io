@@ -83,6 +83,16 @@
     { ex: 5, order: true, make: nums(1, 30), run: function (x, p) { return num(p ? Math.abs(x.v - p.v) : x.v); }, seen: always, tell: 'The difference between this number and the one before.' }
   ];
 
+  // Only in expert mode, numbered on from LEVELS: five right in a row, no misses. Append new ones at the end.
+  var EXTRA = [
+    { ex: 4, make: nums(1, 12), run: function (x) { return num(x.v * 3 - 2); }, seen: always, tell: 'Three times the number, then take away 2.' },
+    { ex: 5, make: things(3), run: function (x) { return set(x, { s: next(x.s), c: next(x.c) }); }, seen: always, free: true, tell: 'Shape and colour both move on one step.' },
+    { ex: 4, make: row, run: function (x) { return line([x.a[3], x.a[1], x.a[2], x.a[0]].map(next)); }, seen: always, tell: 'The two ends swap places, and every ball changes colour one step.' },
+    { ex: 5, order: true, make: nums(1, 30), run: function (x, p) { return num(p ? Math.max(x.v, p.v) : x.v); }, seen: function (x, p) { return !!p && p.v > x.v; }, tell: 'The bigger one of this number and the one before.' },
+    { ex: 5, order: true, make: things(3), run: function (x, p) { return set(x, { s: p ? p.s : x.s, c: next(x.c) }); }, seen: function (x) { return x.c; }, tell: 'The shape of the thing before, and the colour moves on one step.' },
+    { ex: 5, order: true, make: row, run: function (x, p) { return p ? line(p.a.slice().reverse()) : x; }, seen: always, tell: 'It is always one turn behind: the row before comes out, backwards.' }
+  ];
+
   function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 
   // ---- Is the question fair? ------------------------------------------------
@@ -159,9 +169,8 @@
   // The part of the tape that is on screen.
   function tape(run) { return run.all.slice(-TAPE); }
 
-  // expert: five right in a row, no misses
-  function newRun(i, seed, expert) {
-    var r = rng(seed), level = LEVELS[i];
+  function newRun(i, seed) {
+    var r = rng(seed), level = LEVELS.concat(EXTRA)[i], expert = i >= LEVELS.length;
     for (;;) {
       var run = { level: level, rand: r, all: [], right: 0, misses: 0, over: false, need: expert ? 5 : RIGHT_TO_WIN, lives: expert ? 1 : MISSES };
       while (run.all.length < level.ex) {
@@ -226,7 +235,7 @@
   }
   function stars(run) { return Math.max(0, MISSES - run.misses); }
 
-  var api = { LEVELS: LEVELS, RIGHT_TO_WIN: RIGHT_TO_WIN, MISSES: MISSES, TAPE: TAPE, same: same, tape: tape, newRun: newRun, ask: ask, answer: answer, stars: stars };
+  var api = { LEVELS: LEVELS, EXTRA: EXTRA, RIGHT_TO_WIN: RIGHT_TO_WIN, MISSES: MISSES, TAPE: TAPE, same: same, tape: tape, newRun: newRun, ask: ask, answer: answer, stars: stars };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;
 })(this);

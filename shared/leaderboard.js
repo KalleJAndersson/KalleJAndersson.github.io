@@ -218,12 +218,7 @@
     return r;
   }
   function clockOf(game) { return function (day) { var s = J('clock.' + game); return s && s.day === day && s.done ? s.secs : 0; }; }
-  // Level games on a shared shell: stars plus expert stars.
-  function brain(game) {
-    return { brain: true, unit: ['stars', 'stjärnor'], best: function () { var s = J(game + '.v1'); return s ? sum(s.stars) + sum(s.expert) : 0; } };
-  }
-
-  // Stars first, and equal stars go to the lowest total time (Grandma's Quilt, 24 Dec 2026).
+  // Stars first, and equal stars go to the lowest total time (24 Dec 2026).
   // Stored as stars * STAR + tenths of a second left of STAR - 1. Older scores were plain
   // stars, so below STAR: any new score passes them, and a player's own is replaced the next
   // time they open the game.
@@ -241,12 +236,21 @@
   function splitStars(score) {
     return score < STAR ? { stars: score, secs: null } : { stars: Math.floor(score / STAR), secs: (STAR - 1 - score % STAR) / 10 };
   }
-  // The save of Grandma's Quilt: 60 levels and 6 extra, so 198 stars at most. The stars in
-  // s.expert (harder copies of the levels, gone since 24 Dec) do not count.
-  function quiltScore(s) {
+  // The save of a level game with expert mode: `levels` ordinary levels and `extra` that only
+  // experts get, 3 stars each. The stars in s.expert (harder copies of the ordinary levels, gone
+  // since 24 Dec) do not count. The lists are arrays, or objects keyed by level from 0.
+  function levelScore(s, levels, extra) {
     if (!s) return 0;
-    var rows = function (stars, times, n) { return (stars || []).slice(0, n).map(function (v, i) { return { stars: v, secs: (times || [])[i] }; }); };
-    return starScore(rows(s.stars, s.times, 60).concat(rows(s.extra, s.extraTimes, 6)));
+    var rows = [], add = function (stars, times, n) { for (var i = 0; i < n; i++) rows.push({ stars: (stars || {})[i], secs: (times || {})[i] }); };
+    add(s.stars, s.times, levels);
+    add(s.extra, s.extraTimes, extra);
+    return starScore(rows);
+  }
+  // If a game gets more levels, change its numbers in READERS too.
+  function brain(game, levels, extra) {
+    return { brain: true, starTime: true, unit: ['most stars, then the fastest total time', 'flest stjärnor, sedan snabbast totaltid'],
+      best: function () { return levelScore(J(game + '.v1'), levels, extra); },
+      fmtBest: function (score) { var t = splitStars(score); return t.stars + ' ⭐' + (t.secs == null ? '' : ' · ⏱ ' + minSec(t.secs)); } };
   }
 
   // unit: [english, swedish]. best(): the score now (the board keeps the highest seen).
@@ -278,13 +282,12 @@
     'brook':           timed({ unit: ['brooks solved', 'bäckar lösta'], best: function () { var s = J('morning-brook-v1'); return s ? s.played : 0; } },
                          function (day) { var s = J('morning-brook-v1'), d = s && s.days && s.days[day]; return d && d.mine ? d.mine.sec : 0; }),
     // Brain games (22 Dec)
-    'oddmachine':      brain('oddmachine'),
-    'marketscales':    brain('marketscales'),
-    'steppingstones':  brain('steppingstones'),
-    'nightbus':        brain('nightbus'),
-    'caferegulars':    brain('caferegulars'),
-    'quilt':           { brain: true, starTime: true, unit: ['most stars, then the fastest total time', 'flest stjärnor, sedan snabbast totaltid'], best: function () { return quiltScore(J('quilt.v1')); },
-      fmtBest: function (score) { var t = splitStars(score); return t.stars + ' ⭐' + (t.secs == null ? '' : ' · ⏱ ' + minSec(t.secs)); } },
+    'oddmachine':      brain('oddmachine', 30, 6),
+    'marketscales':    brain('marketscales', 30, 6),
+    'steppingstones':  brain('steppingstones', 30, 6),
+    'nightbus':        brain('nightbus', 24, 6),
+    'caferegulars':    brain('caferegulars', 24, 6),
+    'quilt':           brain('quilt', 60, 6),
     'bridges':         timed({ unit: ['stars', 'stjärnor'], best: stars('lamplighter.save.v1') }, clockOf('bridges')),
     'labyrinth':       timed({ unit: ['stars', 'stjärnor'], best: function () { var s = J('daedalus.save.v1'); return s ? sum(s.best, function (e) { return e && e.stars; }) : 0; } }, clockOf('labyrinth')),
     'ferrytales':      timed({ unit: ['stars', 'stjärnor'], best: stars('ferryTales.save.v1') }, clockOf('ferrytales')),
@@ -396,7 +399,7 @@
   var api = {
     others: others, standing: standing, topTenth: topTenth, verdict: verdict, PERCENT_FROM: PERCENT_FROM,
     withTime: withTime, splitTime: splitTime, minSec: minSec, timed: timed,
-    starScore: starScore, splitStars: splitStars, quiltScore: quiltScore,
+    starScore: starScore, splitStars: splitStars, levelScore: levelScore,
     dayKey: dayKey, cleanName: cleanName, fresh: fresh, merge: merge, record: record, rename: rename,
     board: board, encode: encode, decode: decode, short: short, READERS: READERS,
     raceStep: raceStep, raceSeconds: raceSeconds, clock: clock, RACE_BASE: RACE_BASE

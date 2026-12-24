@@ -4,7 +4,7 @@
   var R = window.Rules, $ = function (id) { return document.getElementById(id); };
   var PIC = {};
   R.DISHES.forEach(function (d) { PIC[d.id] = d.pic; });
-  var day = null, els = [], tables = [], now = -1, taps = false;
+  var day = null, els = [], tables = [], now = -1, taps = false, began = 0, reached = 1;
 
   function blank() {
     day = null; els = []; tables = []; now = -1; taps = false;
@@ -24,10 +24,9 @@
 
   async function start(n) {
     blank();
-    day = R.newDay(n, Math.floor(Math.random() * 1e9));
+    day = R.newDay(n, Math.floor(Math.random() * 1e9), reached);
     var c = day.cfg, room = $('room');
     window.Cafe.day(n); window.Cafe.hour(0.15);
-    if (Shell.expert()) { c.show = Math.round(c.show * 0.6); c.swapTime = Math.round(c.swapTime * 0.6); }
     room.style.setProperty('--swap', c.swapTime + 'ms');
     room.classList.toggle('many', c.guests > 4);
     day.people.forEach(function (p, w) {
@@ -47,6 +46,7 @@
     for (var i = 0; i < day.steps.length; i++) await act(day.steps[i], c);
     Shell.ask('🛎️ Who gets what?');
     menu();
+    began = Date.now();   // only the serving is timed: the orders take as long for everyone
     taps = true;
     ring(R.next(day));
   }
@@ -123,12 +123,13 @@
     if (day.done) finish(true); else ring(R.next(day));
   }
   async function finish(won) {
+    var secs = (Date.now() - began) / 1000;
     taps = false;
     els.forEach(function (e) { e.classList.remove('now'); });
     $('room').classList.remove('papers');
     if (!won) day.people.forEach(function (_, w) { if (day.served.indexOf(w) < 0) dishOn(w, 'missed'); });
     await Shell.wait(won ? 900 : 2200);
-    if (won) Shell.win('Everyone got what they wanted.', day.people.length);
+    if (won) Shell.win('Everyone got what they wanted.', day.people.length, secs);
     else Shell.lose('Soup in the tea again. Try once more?');
   }
 
@@ -139,7 +140,7 @@
     }).join('') + '</div>';
   function book(save) {
     // Reached day n when every day before it has stars.
-    var reached = save.stars.filter(function (s) { return s > 0; }).length + 1;
+    reached = save.stars.filter(function (s) { return s > 0; }).length + 1;
     $('book').innerHTML = '';
     R.met(reached).forEach(function (r) {
       var b = document.createElement('button');
@@ -157,7 +158,7 @@
     8: { pic: '🟰', text: '“Same as them, please!”' },
     9: { pic: '📰', text: 'Newspapers up! Then they swap seats. Follow them.' }
   };
-  Shell.init({ levels: R.LEVELS, levelName: 'Day', expertRule: 'One heart, and the orders are quicker', start: start, blank: blank, home: book, twist: function (n) {
+  Shell.init({ levels: R.LEVELS, extra: R.EXTRA.length, expertStars: 50, levelName: 'Day', expertLabel: '🎓 Expert days', expertRule: '6 extra days. One heart, and the orders are quicker', start: start, blank: blank, home: book, twist: function (n) {
     var m = R.meeting(n);
     return TWISTS[n] || (m ? { pic: m.face + '⭐', text: 'Meet ' + m.name + ', a new regular. Remember the usual, you will need it on other days too.' } : null);
   } });

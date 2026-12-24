@@ -31,4 +31,13 @@ var LEVELS = [
   {left:['grapes','pear'],stock:{melon:5,pine:5},clues:[{l:['grapes','pine','pine'],r:['melon'],t:0},{l:['melon','pine','pine'],r:['grapes','grapes'],t:0},{l:['pear'],r:['grapes','grapes','pine'],t:0}],w:{pear:9,grapes:4,melon:6,pine:1}},
   {left:['apple','lemon'],stock:{grapes:5,melon:5},clues:[{l:['grapes','grapes'],r:['lemon','melon'],t:0},{l:['apple','melon'],r:['lemon','lemon'],t:0},{l:['lemon','lemon','melon'],r:['apple','apple'],t:0}],w:{apple:8,grapes:5,melon:4,lemon:6}}
 ];
-if (typeof module !== 'undefined') module.exports = LEVELS;
+// Only in expert mode, numbered on from LEVELS.
+var EXTRA_LEVELS = [
+  {left:['lemon'],stock:{w1:2,w2:2,w5:2},clues:[{l:['apple'],r:['w5'],t:1},{l:['berry'],r:['w2'],t:0},{l:['lemon'],r:['berry','w5'],t:-1},{l:['apple','berry','berry'],r:['lemon'],t:0}],w:{lemon:8,banana:9,apple:4,berry:2}},
+  {left:['berry','lemon'],stock:{w1:2,w2:2,w5:2},clues:[{l:['apple','apple'],r:['berry','lemon'],t:0},{l:['apple','grapes'],r:['lemon'],t:0},{l:['apple'],r:['berry','w2'],t:-1},{l:['berry','grapes','lemon'],r:['w2','w5','w5'],t:1}],w:{berry:1,grapes:3,lemon:7,apple:4}},
+  {left:['lemon','lemon'],stock:{w1:2,w2:2,w5:2},clues:[{l:['lemon','pear','pine'],r:['apple','w2'],t:0},{l:['lemon'],r:['pear'],t:-1},{l:['apple'],r:['pear','w1','w2'],t:0},{l:['lemon','pear','pear'],r:['apple','pine','w1'],t:-1}],w:{pear:2,pine:1,apple:5,lemon:4}},
+  {left:['lemon'],stock:{melon:5,berry:5,banana:5,grapes:5},clues:[{l:['banana','berry'],r:['grapes'],t:0},{l:['grapes','melon'],r:['berry','berry','berry'],t:0},{l:['melon'],r:['berry','lemon'],t:0},{l:['banana','berry','grapes'],r:['lemon','lemon','lemon'],t:0}],w:{melon:9,berry:5,lemon:4,banana:1,grapes:6}},
+  {left:['grapes','grapes'],stock:{melon:5,berry:5,banana:5,pine:5},clues:[{l:['banana','melon','melon'],r:['pine','pine'],t:0},{l:['banana','berry'],r:['melon','melon','pine'],t:0},{l:['berry','berry','grapes'],r:['banana','banana','melon'],t:0},{l:['berry','melon'],r:['banana'],t:0}],w:{grapes:9,melon:3,berry:5,banana:8,pine:7}},
+  {left:['pine'],stock:{berry:5,banana:5,grapes:5,apple:5},clues:[{l:['banana','berry'],r:['apple'],t:0},{l:['banana'],r:['grapes','grapes'],t:0},{l:['apple','banana','berry'],r:['grapes','pine','pine'],t:0},{l:['berry','pine'],r:['banana'],t:0}],w:{berry:1,banana:8,grapes:4,apple:9,pine:7}}
+];
+if (typeof module !== 'undefined') { module.exports = LEVELS; LEVELS.EXTRA = EXTRA_LEVELS; }

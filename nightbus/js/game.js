@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var R = window.Rules, $ = function (id) { return document.getElementById(id); };
-  var ride = null, seats = [], taps = false;
+  var ride = null, seats = [], taps = false, began = 0;
 
   var face = Bus.face, label = Bus.label, wins = Bus.wins;
 
@@ -19,7 +19,7 @@
     ride = R.newRide(n, Math.floor(Math.random() * 1e9));
     Bus.clear(ride);
     Shell.ask('👀 Watch who gets on and off');
-    await Bus.run(Shell.wait, Shell.expert() ? Math.round(ride.cfg.hop * 0.6) : ride.cfg.hop);
+    await Bus.run(Shell.wait, ride.cfg.hop);
     seats = Bus.seats();
     Shell.ask('💡 Uh oh…');
     await Bus.lightsOut(Shell.wait);
@@ -31,6 +31,7 @@
     if (ride.cfg.ask === 'off') wins().forEach(function (w) { w.classList.remove('full'); });
     ride.places = ride.cfg.ask === 'off' ? null : seats.map(function (s, i) { return s ? i : -1; }).filter(function (i) { return i >= 0; });
     count();
+    began = Date.now();   // only the answer is timed: the ride takes as long for everyone
     ride.tray.forEach(function (id) {
       var b = document.createElement('button');
       b.innerHTML = face(id);
@@ -76,6 +77,7 @@
     }
   }
   async function finish(won) {
+    var secs = (Date.now() - began) / 1000;
     taps = false;
     var st = $('stage'), count = ride.answer.length;
     if (!won) ride.answer.forEach(function (id) {
@@ -83,7 +85,7 @@
     });
     await Shell.wait(won ? 400 : 1600);
     st.classList.remove('dark');
-    if (won) { st.classList.add('party'); await Shell.wait(900); Shell.win('All ' + count + ' of them. Sleep tight!', count); }
+    if (won) { st.classList.add('party'); await Shell.wait(900); Shell.win('All ' + count + ' of them. Sleep tight!', count, secs); }
     else Shell.lose('The driver lost count. One more trip?');
   }
 
@@ -103,7 +105,7 @@
     11: { pic: '🔢', text: 'Remember the order. First on, first tapped.' },
     12: { pic: '🔁', text: 'Some forget their umbrella and hop back on.' }
   };
-  Shell.init({ levels: R.LEVELS, levelName: 'Night', expertRule: 'One heart, and everyone moves faster', start: start, blank: blank, twist: function (n) {
+  Shell.init({ levels: R.LEVELS, extra: R.EXTRA.length, expertStars: 50, levelName: 'Night', expertLabel: '🎓 Expert nights', expertRule: '6 extra nights. One heart, and everyone moves faster', start: start, blank: blank, twist: function (n) {
     if (TWISTS[n]) return TWISTS[n];
     var a = R.config(n).ask;
     return a === 'off' ? { pic: '🏠', text: 'Tonight: who got off?' } : a === 'order' ? { pic: '🔢', text: 'Tonight: first on, first tapped.' } : null;

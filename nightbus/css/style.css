@@ -118,3 +118,10 @@ a.big { display: grid; place-items: center; text-decoration: none; }
 .tray .yes { background: #a5e6a1; box-shadow: none; opacity: .55; }
 .tray .no { opacity: .28; }
 .tray .was { background: #ffd25e; }
+/* the extra expert levels, and the times */
+.levels .extra { background: #4b2e83; box-shadow: inset 0 0 0 2px #ffd166; color: #ffd166; }
+.levels .extra:disabled { font-size: .8rem; }
+.levels .untimed::before { content: '⏱'; position: absolute; top: -5px; right: -3px; font-size: .7rem; }
+#tallyBox { max-width: 330px; text-align: center; } #tally, #tallyNote { display: block; } #tally { font-size: 1.1rem; font-variant-numeric: tabular-nums; } #tallyNote { font-size: .85rem; opacity: .85; }
+#tally:empty, #tallyNote:empty { display: none; }
+.panel #resTime { font-weight: 800; font-size: .98rem; font-variant-numeric: tabular-nums; }

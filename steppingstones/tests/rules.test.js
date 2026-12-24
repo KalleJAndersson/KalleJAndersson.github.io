@@ -23,6 +23,15 @@ test('every level has an answer, and only a few', function () {
   });
 });
 
+test('extra rivers: exactly one answer', function () {
+  assert.strictEqual(LEVELS.EXTRA.length, 6);
+  LEVELS.EXTRA.forEach(function (l, i) {
+    var g = R.parse(l), n = 0;
+    R.eachPath(g, function (p) { if (R.canLand(g, p)) n++; });
+    assert.strictEqual(n, 1, 'X' + (i + 1));
+  });
+});
+
 test('going back costs stars', function () {
   assert.deepStrictEqual([0, 1, 3, 4].map(R.stars), [3, 2, 2, 1]);
 });

@@ -37,7 +37,7 @@
   }
 
   $('hero').innerHTML = balance(['melon'], ['apple', 'apple', 'apple'], 0, false);
-  var shell = window.Shell({ levels: LEVELS.length, expertRule: 'Weigh only once', start: start });
+  var shell = window.Shell({ levels: LEVELS.length, extra: EXTRA_LEVELS.length, expertStars: 63, expertRule: '6 extra stalls. Weigh only once', start: start });
   var HELP = {
     0: 'Fill the empty side so it weighs the same',
     2: 'Use both weighings above',
@@ -47,7 +47,7 @@
   var level, pan, misses, busy, index, bet = window.Smart && Smart.bet($('bet'));
 
   function start(i) {
-    index = i; level = LEVELS[i]; pan = []; misses = 0; busy = false;
+    index = i; level = LEVELS.concat(EXTRA_LEVELS)[i]; pan = []; misses = 0; busy = false;
     $('clues').innerHTML = level.clues.map(function (c) { return '<div class="clue">' + balance(c.l, c.r, c.t, false) + '</div>'; }).join('');
     $('scale').innerHTML = balance(level.left, [], 0, true, true);
     $('stock').innerHTML = '';

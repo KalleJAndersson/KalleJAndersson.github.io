@@ -7,11 +7,11 @@
  *     perfect: { you: 7, best: 5, unit: 'hops' },   lower is better; higher: true turns it round
  *     fact: true                "Actually…" from FACTS below
  *   });
- * It also shows Leaderboard.compare and opens expert mode for the top 10%.
+ * It also shows Leaderboard.compare and opens expert mode.
  *
  *   Smart.expert(button, { min: 10, rule: 'One heart', on: fn(isOn) })   the title's 🎓 button
- *       with score: fn, expert mode opens at `min` of that score instead of for the top 10%,
- *       also for players who were in the top 10% before
+ *       Without score it opens for the top 10%. With score: fn it opens at `min` of that score,
+ *       however good the others are. Level games always use score: see _template/README.md, "Expert mode".
  *   Smart.bet(box)              "I'm sure" switch; .settle(right) after each answer
  *
  * Save: localStorage "smart.<game>" { tried, solved, expert, points, sure, fact }.

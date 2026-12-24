@@ -20,6 +20,11 @@ var TIERS = [
   { n: 5, f: 2, clues: 3, tilted: 2, iron: 1, side: 3, stock: 'iron', min: 2 },
   { n: 6, f: 4, clues: 3, tilted: 0, iron: 0, side: 3, stock: 'fruit', min: 3 }
 ];
+// Only in expert mode, where you weigh once: more fruit, or scales that only say heavier and lighter.
+var EXTRA = [
+  { n: 3, f: 4, clues: 4, tilted: 2, iron: 1, side: 3, stock: 'iron', min: 3 },
+  { n: 3, f: 5, clues: 4, tilted: 0, iron: 0, side: 3, stock: 'fruit', min: 3 }
+];
 function side(ids, max) { var out = []; for (var n = int(1, max); n--;) out.push(pick(ids)); return out.sort(); }
 
 function make(t) {
@@ -72,16 +77,20 @@ function shape(l) {
   var names = {}, n = 0;
   return JSON.stringify([l.clues, l.left]).replace(/"([a-z]{4,})"/g, function (m, id) { return names[id] || (names[id] = 'f' + n++); });
 }
-TIERS.forEach(function (t) {
+function add(t, to) {
   for (var i = 0; i < t.n;) {
     var l = make(t), k = shape(l), kg = t.f === 1 && Object.values(l.w)[0];
     if (seen[k] || lone[kg]) continue;
     if (kg) lone[kg] = 1; // the one-fruit levels all get another weight
-    seen[k] = 1; levels.push(l); i++;
+    seen[k] = 1; to.push(l); i++;
   }
-});
+}
+var extra = [];
+TIERS.forEach(function (t) { add(t, levels); });
+EXTRA.forEach(function (t) { add(t, extra); });
+function text(list) { return list.map(function (l) { return '  ' + JSON.stringify(l).replace(/"(\w+)":/g, '$1:').replace(/"/g, "'"); }).join(',\n'); }
 fs.writeFileSync(path.join(__dirname, '../js/levels.js'),
   '/* Made by tools/make-levels.js. See rules.js for the fields. */\nvar LEVELS = [\n' +
-  levels.map(function (l) { return '  ' + JSON.stringify(l).replace(/"(\w+)":/g, '$1:').replace(/"/g, "'"); }).join(',\n') +
-  '\n];\nif (typeof module !== \'undefined\') module.exports = LEVELS;\n');
-console.log(levels.length + ' levels');
+  text(levels) + '\n];\n// Only in expert mode, numbered on from LEVELS.\nvar EXTRA_LEVELS = [\n' + text(extra) +
+  '\n];\nif (typeof module !== \'undefined\') { module.exports = LEVELS; LEVELS.EXTRA = EXTRA_LEVELS; }\n');
+console.log(levels.length + ' levels and ' + extra.length + ' extra');
