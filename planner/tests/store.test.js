@@ -418,9 +418,11 @@ test('daily challenges: six a day for everyone, streaks are always there', () =>
   assert.strictEqual(before[0], other);
   assert.strictEqual(before.length, 6);
   assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-24', '2026-12-23'] }), [other + '+'].concat(before.slice(1)));
-  // Finishing a picked one only adds the tick; one from outside the row is added last.
+  // Finishing a picked one only adds the tick. One from outside the six gives no point and is not shown,
+  // but one of the six that a streak game pushed out is.
   assert.deepStrictEqual(row('2026-12-24', { [plain[2]]: ['2026-12-24'] }), plain.map((x, i) => i === 2 ? x + '+' : x));
-  assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-24'] }), plain.concat(other + '+'));
+  assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-24'] }), plain);
+  assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-23'], [plain[5]]: ['2026-12-24'] }), before.concat(plain[5] + '+'));
   assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-20'] }), plain, 'an old day is no streak');
 });
 

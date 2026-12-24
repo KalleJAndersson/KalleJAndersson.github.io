@@ -444,7 +444,7 @@
   }
 
   // The day's six daily challenges, the same for everyone, picked anew every day from the hidden
-  // shelf "daily". Beating your record in one gives a point in the Hall of Fame, so
+  // shelf "daily". Finishing one gives a point in the Hall of Fame, so
   // worker/guest-mailbox.js has the same rule (kept in step by a test). Returns ids.
   var CHALLENGES = 6;
   function dailySix(d, day) {
@@ -455,8 +455,8 @@
   }
 
   // The row for one player. Dailies they finished yesterday or the day before come first, so a
-  // streak is never lost because its game was not picked, and one finished today is always there.
-  // days: { folder: ['2026-12-24', ...] } finished days. Returns [{ game, done }].
+  // streak is never lost because its game was not picked, and one of the six finished today is
+  // always there. A daily outside the row gives no point, so it is not shown. days: { folder: ['2026-12-24', ...] } finished days. Returns [{ game, done }].
   function challenges(d, day, days) {
     var finished = function (g, k) { return ((days || {})[folderOf(g)] || []).indexOf(k) >= 0; };
     var y1 = addDays(day, -1), y2 = addDays(day, -2);
@@ -464,7 +464,8 @@
     var kept = pool.filter(function (g) { return finished(g, y1) || finished(g, y2); });
     var fresh = dailySix(d, day).map(function (id) { return findGame(d, id); })
       .filter(function (g) { return kept.indexOf(g) < 0; }).slice(0, Math.max(0, CHALLENGES - kept.length));
-    var also = pool.filter(function (g) { return kept.indexOf(g) < 0 && fresh.indexOf(g) < 0 && finished(g, day); });
+    var also = dailySix(d, day).map(function (id) { return findGame(d, id); })
+      .filter(function (g) { return kept.indexOf(g) < 0 && fresh.indexOf(g) < 0 && finished(g, day); });
     return kept.concat(fresh, also).map(function (g) { return { game: g, done: finished(g, day) }; });
   }
 
@@ -546,8 +547,8 @@
   // many points as there are players on that board. Equal scores share the better place.
   // Players are told apart by visitor id; the newest name they used is shown.
   // won: the games the player is first in, as many as wins.
-  // On top come the points for records beaten in today's challenges: scores.bonus { cid: { n } },
-  // counted by applyScores in worker/guest-mailbox.js.
+  // On top comes a point for each finished challenge: scores.bonus { cid: { n, name } }, counted by
+  // finishDaily in worker/guest-mailbox.js, also for a player who is on no board yet.
   // gameIds: only these games count (the games in the planner). Visitor ids are not returned.
   function playerRanking(scores, gameIds) {
     var games = (scores && scores.games) || {};
@@ -577,7 +578,11 @@
         if (place < 3) p.podiums++;
       });
     });
-    var bonus = (scores && scores.bonus) || {};
+    var bonus = (scores && scores.bonus) || {}, hidden = Object.assign({}, banned);
+    Object.keys(games).forEach(function (id) { (games[id].best || []).forEach(function (e) { if (e && e.hidden) hidden[e.c] = true; }); });
+    Object.keys(bonus).forEach(function (c) {
+      if (!by[c] && bonus[c].n > 0 && !hidden[c]) by[c] = { name: String(bonus[c].name || ''), points: 0, games: 0, wins: 0, podiums: 0, won: [] };
+    });
     var out = Object.keys(by).map(function (c) {
       var p = by[c];
       return { name: p.name, points: p.points + (bonus[c] && bonus[c].n > 0 ? bonus[c].n : 0), games: p.games, wins: p.wins, podiums: p.podiums, won: p.won };

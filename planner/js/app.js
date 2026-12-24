@@ -28,6 +28,7 @@
     guestPosts: null,    // { games: { id: { average, count, comments } } } from the guest mailbox
     ranking: null,       // players' world ranking [{ place, name, points, games, wins, podiums }]
     today: null,         // player of the day { day, name, points, games }; null: an older mailbox doesn't say
+    challengePoints: false, // the mailbox gives a point for a finished challenge (an older one doesn't)
     hallStatus: 'loading', // 'loading' until the first fresh ranking, then 'ready', 'failed' or 'off' (no ranking to ask for)
     plays: null,         // members: plays.json itself, for the suggestions row
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
@@ -276,6 +277,7 @@
           state.ranking = saved.players;
           state.played = Array.isArray(saved.games) ? saved.games : null;
           state.today = saved.today || null;
+          state.challengePoints = !!saved.challengePoints;
           renderHall();
         }
       } catch (e) { /* ignore */ }
@@ -290,7 +292,7 @@
       };
       p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; })]).then(function (res) {
         state.plays = res[1].data || {};
-        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()) };
+        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), challengePoints: !!(res[0].data && res[0].data.bonus) };
       });
     } else if (state.guest && guestApi()) {
       p = fetch(guestApi() + '/ranking', { cache: 'no-store' })
@@ -298,7 +300,7 @@
         .then(function (j) {
           if (!j || !Array.isArray(j.players)) return null;
           // An older mailbox sends no games: count every game from 3 so the list still shows.
-          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null };
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, challengePoints: !!j.challengePoints };
         });
     } else {
       p = Promise.resolve(null);
@@ -320,9 +322,9 @@
         return false;
       }
       var playsChanged = JSON.stringify(r.games) !== JSON.stringify(state.played);
-      state.ranking = r.players; state.played = r.games; state.today = r.today;
+      state.ranking = r.players; state.played = r.games; state.today = r.today; state.challengePoints = r.challengePoints;
       state.hallStatus = 'ready';
-      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today })); } catch (e) { /* private mode */ }
+      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, challengePoints: r.challengePoints })); } catch (e) { /* private mode */ }
       // Plays move the automatic game ranking too (render() does not draw the Hall of Fame).
       if (playsChanged) render(); else renderStart(view());
       renderHall();
@@ -762,7 +764,8 @@
       title: (opts.done ? 'Done today: ' : 'Play ') + g.title }, [
       src ? el('img', { src: src, alt: '', onerror: function (e) { e.target.remove(); } }) : null,
       el('span', { class: 'start-name', text: '▶ ' + g.title }),
-      opts.done ? el('span', { class: 'start-done', role: 'img', 'aria-label': 'Done today', text: '✓' }) : null
+      opts.done ? el('span', { class: 'start-done', role: 'img', 'aria-label': opts.point ? 'Done today, 1 point' : 'Done today', text: opts.point ? '✓ +1' : '✓' })
+        : opts.point ? el('span', { class: 'start-point', role: 'img', 'aria-label': '1 point for finishing it', text: '+1' }) : null
     ]);
   }
 
@@ -786,8 +789,10 @@
     if (!known) return;
     var today = S.challenges(d, todayYmd(), mine.days);
     $('daily').hidden = !today.length;
-    fillRow($('daily-row'), today.map(function (c) { return c.game.id + (c.done ? '+' : ''); }).join(' '), function () {
-      return today.map(function (c) { return startCard(c.game, { daily: true, done: c.done }); });
+    var point = state.challengePoints;
+    $('daily-point').hidden = !point;
+    fillRow($('daily-row'), (point ? 'points ' : '') + today.map(function (c) { return c.game.id + (c.done ? '+' : ''); }).join(' '), function () {
+      return today.map(function (c) { return startCard(c.game, { daily: true, done: c.done, point: point }); });
     });
   }
 
