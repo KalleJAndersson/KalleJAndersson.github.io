@@ -3,9 +3,12 @@
   'use strict';
   var R = window.Rules, $ = function (id) { return document.getElementById(id); };
   var BANK = 64;               // height of each bank in px
+  var A = window.Art;
   var g, path, backs, size, stones, frog, far, done;
 
-  $('hero').textContent = '🐸';
+  $('hero').innerHTML = A.hero();
+  var PICS = { hop: A.frog('happy'), add: A.stone('plus', 1), goal: '<span class="sign">12</span>' };
+  [].forEach.call(document.querySelectorAll('[data-art]'), function (e) { e.innerHTML = PICS[e.getAttribute('data-art')]; });
   var shell = window.Shell({ levels: LEVELS.length, extra: EXTRA_LEVELS.length, expertStars: 63, expertRule: '6 extra rivers. No going back', start: start });
 
   var HELP = {
@@ -45,15 +48,17 @@
       var b = el('button', 'stone' + (c.times ? ' times' : c.v < 0 ? ' minus' : ''), river);
       var p = spot(i), d = size * .74;
       b.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (p.x - d / 2) + 'px;top:' + (p.y - d / 2) + 'px;font-size:' + size * .32 + 'px';
-      b.textContent = c.times ? c.label : c.v < 0 ? c.label : '+' + c.label;
-      if (c.fly) el('span', 'fly', b).textContent = '🪰';
+      b.innerHTML = A.stone(c.times ? 'times' : c.v < 0 ? 'minus' : 'plus', i) + '<em>' + (c.times || c.v < 0 ? '' : '+') + c.label + '</em>';
+      b.style.setProperty('--n', i % 5);
+      if (c.fly) el('span', 'fly', b).innerHTML = A.fly;
       b.addEventListener('click', function () { tap(i); });
       return b;
     });
     frog = el('div', 'frog', river);
     frog.style.width = size + 'px';
-    frog.innerHTML = '<b></b><span>🐸</span>';
-    frog.lastChild.style.fontSize = size * .42 + 'px';
+    frog.innerHTML = '<b></b><span></span>';
+    frog.lastChild.style.cssText = 'width:' + size * .56 + 'px;height:' + size * .56 + 'px';
+    A.scene.redraw();
   }
   function el(tag, cls, parent) { var e = document.createElement(tag); e.className = cls; parent.appendChild(e); return e; }
   function spot(i) {
@@ -68,6 +73,8 @@
     // On a stone the frog sits low so that the number above stays readable.
     frog.style.top = p.y - size * .12 + 'px';
     frog.firstChild.textContent = sum;
+    var mood = landed ? 'happy' : 'sit';
+    if (frog.mood !== mood) { frog.mood = mood; frog.lastChild.innerHTML = A.frog(mood); }
     frog.classList.remove('hop'); void frog.offsetWidth; frog.classList.add('hop');
     stones.forEach(function (b, i) {
       if (!b) return;
@@ -90,11 +97,18 @@
     if (path.length > 1 && path[path.length - 2] === i && !shell.expert()) return back();
     if (R.moves(g, path).indexOf(i) < 0) return;
     path.push(i);
+    splash(i);
     if (navigator.vibrate) navigator.vibrate(10);
     draw();
     if (R.canLand(g, path)) say('Exactly ' + g.target + '! Tap the far bank');
     else if (!R.moves(g, path).length && (shell.expert() || !R.atTop(g, path))) { say('Stuck!' + (shell.expert() ? '' : ' Go back')); if (shell.expert()) sink(); }
     else say(idle);
+  }
+  // Rings and drops on the water where the frog comes down.
+  function splash(i) {
+    var p = spot(i), s = el('i', 'splash', $('river'));
+    s.style.cssText = 'left:' + p.x + 'px;top:' + p.y + 'px;width:' + size + 'px;height:' + size * .8 + 'px';
+    setTimeout(function () { s.remove(); }, 900);
   }
   function land() {
     if (done) return;

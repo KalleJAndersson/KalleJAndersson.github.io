@@ -11,12 +11,12 @@
   var FAST = 1.7;
   var LOOKS = [
     { sky: ['#7ec8f2', '#fdf0cf'], hills: '#9cc49a', grass: ['#86c65f', '#7dbb58'], road: ['#6a6d78', '#656872'], kerb: ['#f5efe2', '#e07a3f'], line: '#e9e5d8' },
-    { sky: ['#f59e7a', '#ffe0a8'], hills: '#b98a86', grass: ['#c2a852', '#b89e4b'], road: ['#6b6266', '#655c61'], kerb: ['#fff3dc', '#b5452f'], line: '#f0e2c4' },
-    { sun: '#f1eed8', cloud: 'rgba(190,190,230,.25)', sky: ['#18204a', '#4a3f78'], hills: '#2d325c', grass: ['#33604e', '#2e5847'], road: ['#424557', '#3d4051'], kerb: ['#cfcadb', '#a0603b'], line: '#b9b5c9' }
+    { peak: ['#b98aa0', '#d4a3a8', '#fff0d8'], sky: ['#f59e7a', '#ffe0a8'], hills: '#b98a86', grass: ['#c2a852', '#b89e4b'], road: ['#6b6266', '#655c61'], kerb: ['#fff3dc', '#b5452f'], line: '#f0e2c4' },
+    { stars: true, peak: ['#2c3263', '#3a4078', '#949ccb'], woods: 'rgba(10,15,40,.5)', sun: '#f1eed8', cloud: 'rgba(190,190,230,.25)', sky: ['#18204a', '#4a3f78'], hills: '#2d325c', grass: ['#33604e', '#2e5847'], road: ['#424557', '#3d4051'], kerb: ['#cfcadb', '#a0603b'], line: '#b9b5c9' }
   ];
   function tree(i, side) {
     var k = ((i * 11 + (side > 0 ? 5 : 0)) % 37 + 37) % 37;
-    if (k > 4) return null;
+    if (k > 4) return k % 3 === 0 && k < 32 ? { icon: k % 2 ? 'bush' : 'flowers', size: k % 2 ? 0.6 : 0.42, x: 1.45 + k * 0.06 } : null;
     return { icon: ['🌳', '🏡', '🌾', '🌲', '🌻'][k], size: [2.2, 1.9, 0.9, 2.2, 0.8][k], x: 1.75 + k * 0.4 };
   }
 
@@ -52,7 +52,7 @@
     }
   }
   function house(c, x, y, u) {
-    K.icon(c, '🏠', x, y, u * 2.1); K.icon(c, '🙋', x - u * 0.9, y, u * 0.5);
+    K.icon(c, '🏠', x, y, u * 2.1); K.icon(c, '👵', x - u * 0.9, y, u * 0.5);
   }
 
   function draw() {
@@ -165,18 +165,15 @@
   K.muteButton($('muteBtn'));
   $('soupMin').style.left = R.NEED * 100 + '%';
   show('title');
-  (function titlePot() {
-    var cv = $('titlePot'), c = cv.getContext('2d'), t0 = performance.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    cv.width = 400; cv.height = 340;
-    (function tick(now) {
-      if (screen === 'title') {
-        var t = (now - t0) / 1000;
-        c.clearRect(0, 0, 400, 340);
-        K.car(c, 200, 325, 190, { color: '#3f7fbf', front: false, lean: Math.sin(t * 2.4) * 0.04, roof: function (cc, w) { pot(cc, 0, -w * 0.83, w * 0.8, 0.86, Math.sin(t * 2.4 - 0.7) * 0.28, 0, '#e2492f'); } });
-      }
-      if (!still) requestAnimationFrame(tick);
-    })(t0);
-  })();
+  Toons.fill(document);
+  K.living(function (c, w, h, view, t) {
+    var bend = function (i) { return 0.014 * Math.sin(i * 0.045); }, s = t * 15, now = bend(s), slosh = -now * 26 + Math.sin(t * 5) * 0.05;
+    K.road(c, { w: w, h: h, view: view / 0.95, s: s, x: Math.sin(t * 0.6) * 0.2, curve: bend, height: function () { return 0; }, length: 1e6, sprites: [], tree: tree, speed: 0.4, colors: LOOKS[0], turn: Math.sin(t * 0.3) * 0.4,
+      car: function (cc, x, y, u) { K.car(cc, x, y - Math.abs(Math.sin(t * 15)) * u * 0.012, u * 0.6, { color: '#3f7fbf', lean: slosh * 0.12, roof: function (d, wd) {
+        pot(d, 0, -wd * 0.83, wd * 0.92, 0.84, slosh, 0, '#e2492f');
+        for (var i = 0; i < 3; i++) { var k = (t * 0.6 + i / 3) % 1; d.fillStyle = 'rgba(255,255,255,' + (0.55 * (1 - k)).toFixed(2) + ')'; d.beginPath(); d.arc((i - 1) * wd * 0.2 + Math.sin(k * 6 + i) * 5, -wd * (1.6 + k * 0.5), wd * (0.05 + k * 0.1), 0, 7); d.fill(); }
+      } }); } });
+  });
 
   // For tests: the run, and moving the clock by hand.
   window.__game = { run: function () { return run; }, start: start, advance: advance, steer: steer, pause: function () { cancelAnimationFrame(raf); } };

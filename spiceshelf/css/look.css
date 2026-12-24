@@ -1,0 +1,47 @@
+/* The look of Spice Shelf on top of style.css. The kitchen is painted by js/art.js. */
+body { background: #3f9f96; }
+#top h1 { font-family: var(--round); font-weight: 900; font-size: clamp(1.8rem, 9.4vw, 2.5rem); line-height: 1; letter-spacing: -.01em; color: #fff; transform: rotate(-2deg); --edge: #6b2f14;
+  text-shadow: 0 2px 0 var(--edge), 0 4px 0 var(--edge), 2px 2px 0 var(--edge), -2px 2px 0 var(--edge), 0 8px 12px rgba(0,0,0,.35); }
+#top h1 em { color: #ffcf4a; font-style: normal; }
+#streak, .icon { background: #fff6e4; border: 0; box-shadow: inset 0 2px 0 #fff, 0 3px 0 rgba(90,45,15,.55); } #streak.cold { filter: none; opacity: 1; color: #8a7a68; }
+.icon { width: 42px; height: 42px; }
+#modes { gap: 6px; background: rgba(20,60,64,.5); border-radius: 99px; padding: 5px; }
+#modes button { border: 0; border-radius: 99px; background: transparent; color: #fff; font-weight: 800; min-height: 42px; }
+#modes button.on { background: #ffcf4a; color: #5a2c12; box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 3px 0 #b8761a; }
+#status { color: #fff; opacity: 1; font-weight: 800; text-shadow: 0 1px 3px rgba(0,30,30,.7); padding: 2px 10px 22px; }
+#toast { z-index: 6; opacity: 0; top: auto; bottom: 74px; background: #5a2c12; font-weight: 800; text-align: center; box-shadow: 0 0 0 3px #ffcf4a, 0 8px 18px rgba(0,0,0,.4); } #toast.show { opacity: 1; }
+
+/* the cabinet */
+#shelf { border: 11px solid #a8602f; border-radius: 16px; gap: 34px; justify-content: space-evenly; padding: 22px 0 0; margin-bottom: 14px; position: relative;
+  background: linear-gradient(rgba(30,10,0,.55), rgba(30,10,0,0) 22%), repeating-linear-gradient(90deg, #7a4524 0 2px, #8f5630 2px 5px, #8a522d 5px 64px, #6b3a1c 64px 67px);
+  box-shadow: inset 0 0 0 3px #6b3a1c, inset 0 10px 26px rgba(30,10,0,.55), 0 0 0 3px #6b3a1c, 0 10px 0 #6b3a1c, 0 20px 26px rgba(0,30,30,.45); }
+#shelf::before { content: ""; position: absolute; left: -20px; right: -20px; top: -20px; height: 16px; border-radius: 8px 8px 4px 4px; background: linear-gradient(#d08a4e, #a8602f); box-shadow: 0 3px 0 #6b3a1c, inset 0 2px 0 rgba(255,255,255,.35); }
+.plank { padding: 0 4px 16px; }
+.plank::after { height: 17px; border-radius: 0; background: linear-gradient(#e8a868 0 4px, #c47f44 4px, #a8602f); box-shadow: 0 9px 12px rgba(20,5,0,.5); }
+
+/* the jars */
+.jar { border: 2.5px solid rgba(220,244,250,.75); border-top-width: 0; border-radius: 8px 8px 16px 16px; padding: 3px 3px 4px;
+  background: linear-gradient(90deg, rgba(230,248,255,.42), rgba(230,248,255,.12) 35%, rgba(230,248,255,.26)); box-shadow: 0 5px 5px rgba(20,5,0,.4); isolation: isolate; }
+.jar::before { left: -5px; right: -5px; top: -7px; height: 10px; border-radius: 6px; background: linear-gradient(#f2fbff, #a9cbd6); box-shadow: 0 2px 2px rgba(20,5,0,.3); z-index: 2; }
+.jar.sel { transform: translateY(-18px) rotate(-3deg); box-shadow: 0 20px 12px rgba(20,5,0,.35), 0 0 0 4px rgba(255,214,90,.75); }
+.jar.sel::before { background: linear-gradient(#ffe58a, #f0b02c); }
+.jar .glass { position: absolute; inset: 4px 3px 6px; pointer-events: none; border-radius: 5px 5px 12px 12px; z-index: 1;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 9%, rgba(255,255,255,.6) 10% 19%, rgba(255,255,255,0) 21% 25%, rgba(255,255,255,.3) 26% 29%, rgba(255,255,255,0) 30% 84%, rgba(40,10,0,.22)); }
+.scoop { background-size: 40px 40px; background-position: center; border-radius: 0; position: relative; }
+.scoop.top::before { content: ""; position: absolute; left: 0; right: 0; top: -4px; height: 9px; border-radius: 50%; background: inherit; filter: brightness(1.16); }
+.scoop.edge { box-shadow: 0 -2px 0 rgba(255,255,255,.3); }
+.scoop:first-child { border-radius: 0 0 11px 11px; }
+.jar.done::after { left: 0; right: 0; top: -23px; height: 21px; border-radius: 6px 6px 3px 3px; z-index: 1; background: radial-gradient(circle at 30% 40%, #8d5f36 1.4px, transparent 2px) 0 0/11px 9px, linear-gradient(#e2b27c, #b98552); box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 1px 0 #8d5f36; }
+.jar .tag { position: absolute; left: -2px; right: -2px; top: 44%; z-index: 2; background: #fff6e0; color: #6b3416; border-radius: 4px; font-size: calc(var(--jw) * .168); font-weight: 900; letter-spacing: -.02em; line-height: 1.05; text-align: center; padding: 5px 1px; box-shadow: inset 0 0 0 2px #fff6e0, inset 0 0 0 3px #d99a5a, 0 2px 3px rgba(20,5,0,.35); animation: lid .35s ease-out; }
+
+#tools button { border: 0; border-radius: 99px; min-height: 50px; background: #fff6e4; font-weight: 900; color: #6b3416; box-shadow: inset 0 3px 0 #fff, 0 4px 0 #8f5a30, 0 9px 12px rgba(60,25,0,.35); }
+#tools button:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 3px 0 #fff, 0 1px 0 #8f5a30; }
+#tools button:disabled { opacity: 1; color: #a8917c; background: #ead9bf; }
+.card { border-radius: 28px; box-shadow: inset 0 0 0 6px #fff, 0 8px 0 #c98a4b, 0 20px 44px rgba(0,0,0,.45); }
+.card h2 { font-weight: 900; font-size: 1.6rem; line-height: 1.1; }
+.card p { font-weight: 600; } .card p b { font-weight: 900; }
+.card .granny { width: 130px; height: 130px; display: block; margin: -84px auto 0; }
+.big { border-radius: 99px; font-weight: 900; box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 5px 0 #8a3617; }
+@media (min-width: 700px) { #shelf { margin-bottom: 20px; } }
+@media (max-height: 640px) { #shelf { gap: 26px; padding-top: 20px; } }
+@media (prefers-reduced-motion: reduce) { .jar .tag { animation: none; } }

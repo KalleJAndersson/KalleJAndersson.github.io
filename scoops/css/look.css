@@ -1,0 +1,26 @@
+/* The look of Two Scoops, Please! on top of style.css. Pictures are in js/art.js. */
+:root { --edge: #b32a63; }
+html { background: #ffe0a0; } body { background: none; } #app { background: none; }
+#title { background: none; padding: 14px 16px calc(20px + env(safe-area-inset-bottom)); align-items: stretch; }
+#title .card { background: none; box-shadow: none; padding: 0; margin: 0 auto; display: flex; flex-direction: column; align-items: center; max-height: none; overflow: visible; }
+#title h1 em { color: #fff3a0; font-style: normal; display: block; }
+#title h1 { flex: none; }
+.track { flex: 1 1 auto; min-height: 190px; width: 100%; }
+#title .tag { background: rgba(255,253,244,.92); color: #8a3a5a; opacity: 1; border-radius: 99px; padding: 5px 16px; margin: 10px 0 14px; }
+#title .how { background: rgba(255,253,244,.95); border-radius: 20px; padding: 14px 16px 10px 34px; }
+.big { height: 58px; border-radius: 99px; background: #ff5c93; --accent2: #b32a63; font-size: 1.35rem; text-shadow: 0 2px 0 rgba(140,20,70,.45); }
+#title .big { width: min(100%, 320px); margin-bottom: 14px; }
+#title .small { opacity: 1; font-weight: 800; color: #7a3a2a; background: rgba(255,253,244,.85); border-radius: 99px; padding: 5px 14px; margin: 4px 0 0; } #title #bestLine:empty { display: none; }
+#topbar { background: rgba(255,253,244,.94); margin: 8px 8px 0; border-radius: 20px 20px 0 0; box-shadow: inset 0 2px 0 #fff; } .stat { font-weight: 900; } .stat .k { opacity: .8; font-weight: 800; }
+#goalBar { height: 22px; border-radius: 99px; box-shadow: inset 0 2px 3px rgba(120,40,70,.25); } #goalText { line-height: 22px; font-weight: 900; } #goalFill { border-radius: 99px; }
+.icon { box-shadow: 0 3px 0 rgba(150,60,90,.3); width: 42px; height: 42px; }
+#view { padding: 0 8px; }
+#controls { background: linear-gradient(#e59a5e, #c9763f); margin: 0 8px; border-radius: 0 0 22px 22px; padding: 10px 10px 14px; box-shadow: 0 6px 0 #9a5228, 0 14px 22px rgba(90,40,10,.35); margin-bottom: 14px; }
+.tub { height: 70px; border-radius: 18px; border: 0; font-weight: 900; box-shadow: inset 0 0 0 4px rgba(255,255,255,.75), inset 0 -9px 0 rgba(60,20,40,.1), 0 5px 0 var(--fd), 0 8px 10px rgba(80,30,0,.3); }
+#controls .tub .blob { width: 52px; height: 32px; opacity: 1; background: rgba(255,255,255,.75) !important; border-radius: 16px; box-shadow: none; } .tub .blob canvas { display: block; margin: 0 3px; width: 46px; height: 32px; }
+.tub:active { transform: translateY(3px); box-shadow: inset 0 0 0 4px rgba(255,255,255,.75), 0 2px 0 var(--fd); }
+.tub.next { outline-color: #fff; box-shadow: inset 0 0 0 4px rgba(255,255,255,.75), 0 0 0 8px #ff3d7f, 0 0 22px 8px rgba(255,255,255,.7); outline-offset: 0; }
+.row button { border-radius: 99px; height: 46px; font-weight: 900; background: #fffdf4; box-shadow: inset 0 2px 0 #fff, 0 4px 0 #9a5228; } #serveBtn { background: #ffd23f; } .row button[disabled] { opacity: 1; color: rgba(90,59,74,.45); background: #f7d9b5; box-shadow: none; }
+#shop { background: rgba(40,20,60,.4); } #shop .card { border-radius: 28px; box-shadow: inset 0 0 0 6px #ffe3ec, 0 14px 40px rgba(60,20,50,.4); } h2 { font-weight: 900; font-size: 1.7rem; } .up { border-radius: 18px; } .up button { border-radius: 99px; box-shadow: 0 3px 0 #c98a1a; font-weight: 900; }
+#payout .log canvas { display: block; }
+@media (max-height: 640px) { #title h1 { font-size: 2.5rem; } .track { min-height: 170px; } #title .tag { margin: 6px 0 10px; } }

@@ -1,0 +1,13 @@
+/* Germ Rocket in its rooms (js/art.js). */
+:root { --edge: #3f7d2c; --logo: #f4ffd9; --chip: rgba(43,35,80,.68); --accent2: #d08a10; }
+body { background: #6f4026; }
+.track { height: max(180px, 27vh); flex: none; }
+#title { justify-content: safe center; } #title > :first-child { margin-top: auto; } #title > :last-child { margin-bottom: auto; }
+.pic { background: rgba(255,253,244,.95); color: #2b2350; box-shadow: 0 4px 0 rgba(43,20,40,.4); padding: 6px 4px; } .pic span { height: 48px; display: grid; place-items: center; } .pic b { opacity: 1; }
+.rooms button, .shop button { background: #fffdf4; color: #2b2350; box-shadow: 0 4px 0 rgba(43,20,40,.45); font-weight: 800; }
+.rooms button span { height: 38px; display: grid; place-items: center; } .shop button b { height: 40px; display: grid; place-items: center; }
+.rooms button:disabled, .shop button:disabled { opacity: 1; background: rgba(255,253,244,.62); } .shop button i { color: #a8660a; } .shop button.max i { color: #2f7fc0; }
+.rooms button.on { box-shadow: 0 4px 0 #b87908; }
+.coins, .best, #end .quip, #end h2, #end .endScore { color: #fff; opacity: 1; font-style: normal; text-shadow: 0 2px 4px rgba(20,8,30,.75); }
+.hud { text-shadow: none; padding: 0 12px; } .hud button { background: var(--chip); }
+#end { background: rgba(30,14,40,.45); }

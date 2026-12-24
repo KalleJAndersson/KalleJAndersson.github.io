@@ -1,0 +1,26 @@
+/* The look of Hedgelight on top of style.css. Everything painted is in js/art.js. */
+:root { --edge: #7a2f5a; }
+.screen { background: none; }
+#home h1 { font-weight: 900; font-size: clamp(3rem, 16vw, 4.8rem); line-height: 1; letter-spacing: -.02em; margin: max(20px, 5dvh) 0 12px; color: #ffcf4a; transform: rotate(-3deg);
+  text-shadow: 0 2px 0 var(--edge), 0 4px 0 var(--edge), 0 6px 0 var(--edge), 2px 3px 0 var(--edge), -2px 3px 0 var(--edge), 0 0 34px rgba(255,190,80,.65); }
+#home h1 em { color: #fff; }
+.tag { opacity: 1; font-weight: 700; text-shadow: 0 1px 4px #15164a, 0 0 10px #15164a; margin-bottom: 14px; }
+.card { background: rgba(38,40,104,.93); border-radius: 24px; box-shadow: inset 0 2px 0 rgba(255,255,255,.2), 0 5px 0 #15164a, 0 12px 22px rgba(5,5,40,.5); }
+.card.daily { background: linear-gradient(#ffd25e, #ffb03a); color: #4a2440; border: 0; box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 5px 0 #b0602a, 0 0 34px rgba(255,190,80,.5); } .card.daily .streak { color: #8a2f4a; } .card.daily .sub { opacity: 1; }
+.card .big { font-weight: 900; }
+.how { background: rgba(38,40,104,.9); border-radius: 18px; }
+
+.icon { background: rgba(24,24,72,.8); border-radius: 14px; width: 44px; height: 44px; box-shadow: inset 0 2px 0 rgba(255,255,255,.16), 0 3px 0 rgba(5,5,30,.6); }
+.mid { background: rgba(24,24,72,.72); border-radius: 16px; padding: 4px 14px 9px; } #clock { font-weight: 900; }
+.bar { height: 9px; border-radius: 99px; background: rgba(255,255,255,.16); } .bar.xp { height: 8px; } .bar > div { border-radius: 99px; }
+#nightFill { background: linear-gradient(90deg, #7a6af0, #ff9a7a, #ffd25e); } #xpFill { background: linear-gradient(#c8f6ff, #5fd0f5); box-shadow: 0 0 8px rgba(120,225,255,.7); }
+#banner { background: rgba(24,24,72,.9); border-radius: 99px; font-weight: 900; padding: 10px 20px; box-shadow: 0 0 0 3px rgba(255,210,94,.75), 0 8px 20px rgba(0,0,20,.5); }
+.overlay { background: rgba(10,10,46,.78); }
+.panel h2 { font-weight: 900; font-size: 2.1rem; text-shadow: 0 3px 0 var(--edge); }
+.choice { background: linear-gradient(#3a3d92, #2c2e76); border-radius: 22px; box-shadow: inset 0 2px 0 rgba(255,255,255,.22), 0 5px 0 #15164a; padding: 11px 14px; }
+.choice .ic { width: 62px; height: 62px; flex: none; border-radius: 18px; background: #1d1e58; box-shadow: inset 0 3px 6px rgba(0,0,20,.5); display: grid; place-items: center; } .choice .ic canvas { width: 54px; height: 54px; display: block; }
+.choice b { font-weight: 900; font-size: 1.12rem; } .choice small { font-weight: 600; }
+.choice .new { background: #ffcf4a; color: #4a2440; border-radius: 99px; padding: 2px 8px; font-weight: 900; }
+#endCard .panel { background: #2c2e76; border-radius: 28px; box-shadow: inset 0 0 0 5px rgba(255,255,255,.16), 0 8px 0 #15164a; }
+.row button { border-radius: 99px; font-weight: 900; background: #ffcf4a; box-shadow: inset 0 3px 0 rgba(255,255,255,.5), 0 4px 0 #b0602a; } .row button.ghost { box-shadow: 0 4px 0 #15164a; }
+@media (max-height: 640px) { #home h1 { font-size: 2.8rem; margin: 10px 0 6px; } .card { padding: 10px 16px; margin: 5px 0; } .tag { margin-bottom: 8px; font-size: .9rem; } }

@@ -307,6 +307,9 @@
     'boobreakfast':    daily('boobreakfast', brain('boobreakfast', 30, 6)),
     'handsfull':       daily('handsfull', brain('handsfull', 30, 6)),
     'gravytrain':      daily('gravytrain', brain('gravytrain', 30, 6)),
+    'greaseglory':     daily('greaseglory', brain('greaseglory', 30, 6)),
+    'lootbehold':      daily('lootbehold', brain('lootbehold', 30, 6)),
+    'outtolaunch':     daily('outtolaunch', brain('outtolaunch', 30, 6)),
     // Sports (25 Dec), same frame
     'nothingbutnest':  daily('nothingbutnest', brain('nothingbutnest', 30, 6)),
     'gnomeadvantage':  daily('gnomeadvantage', brain('gnomeadvantage', 30, 6)),

@@ -100,7 +100,7 @@
   function foodEl(food) {
     var f = document.createElement('div');
     var F = PP.FOODS[food];
-    f.className = 'food'; f.style.background = F.color; f.textContent = F.emoji;
+    f.className = 'food'; Art.tile(f, F, $('board').clientWidth / 8 || 44);
     return f;
   }
   function renderBoard() {
@@ -132,7 +132,7 @@
       var d = document.createElement('div');
       var on = p.cells.some(function (x) { return x[0] === r && x[1] === c; });
       d.className = on ? 'pc' : 'gap';
-      if (on) { d.style.background = F.color; d.textContent = F.emoji; d.style.fontSize = (cellPx * 0.6) + 'px'; }
+      if (on) { Art.tile(d, F, cellPx); }
       el.appendChild(d);
     }
     return el;

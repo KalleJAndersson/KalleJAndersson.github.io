@@ -1,0 +1,40 @@
+/* The look of Picnic Pack on top of style.css. The meadow is painted by js/art.js. */
+:root { --edge: #a8322c; }
+body { background: #6cc050; }
+#home h1 { font-family: var(--round); font-weight: 900; font-size: clamp(3rem, 16vw, 4.6rem); line-height: .9; letter-spacing: -.01em; color: #fff; transform: rotate(-3deg); margin: max(18px, 3.2dvh) 0 12px;
+  text-shadow: 0 2px 0 var(--edge), 0 4px 0 var(--edge), 0 6px 0 var(--edge), 2px 3px 0 var(--edge), -2px 3px 0 var(--edge), 0 12px 18px rgba(0,0,0,.3); }
+#home h1 em { color: #ffe25a; }
+.tag { background: rgba(255,250,240,.88); border-radius: 18px; padding: 7px 16px; margin-bottom: 12px; font-size: .95rem; line-height: 1.3; }
+.card { border-radius: 24px; box-shadow: inset 0 3px 0 #fff, 0 5px 0 #cfa56e, 0 12px 20px rgba(20,60,20,.28); display: grid; grid-template-columns: 62px 1fr; column-gap: 12px; align-items: center; }
+.card > .ic { grid-row: 1 / span 3; width: 60px; height: 60px; } .card > .ic canvas { display: block; }
+.card > .big, .card > .sub, .card > .streak { grid-column: 2; } .card .streak:empty { display: none; }
+.card .big { font-weight: 900; color: #8f3a22; }
+.card.daily { background: linear-gradient(#fffaf0f2, #fffaf0f2) padding-box, repeating-conic-gradient(#e2453f 0 25%, #fff 0 50%) 0 0/16px 16px border-box; border: 7px solid transparent; }
+.how { background: rgba(255,250,240,.9); border-radius: 18px; }
+
+.icon { border-radius: 14px; box-shadow: inset 0 2px 0 #fff, 0 4px 0 #cfa56e; }
+.scorebox, .goalbox { background: rgba(255,250,240,.92); border-radius: 16px; padding: 5px 8px 6px; box-shadow: 0 3px 0 rgba(60,100,40,.35); min-height: 50px; justify-content: center; }
+.scorebox b { font-weight: 900; font-size: 1.75rem; color: #c23a33; } .goalbox b { font-weight: 900; }
+#goalBar { height: 12px; border-radius: 99px; background: rgba(30,80,40,.35); box-shadow: inset 0 2px 3px rgba(0,0,0,.25); padding: 2px; }
+#goalFill { border-radius: 99px; background: linear-gradient(#ffe37a, #ffb52e); }
+
+#board { padding: 11px; gap: 2px; border-radius: 18px; background: linear-gradient(#f2b3a6, #f2b3a6) content-box, repeating-conic-gradient(#e2453f 0 25%, #fff6ea 0 50%) 0 0/14px 14px; box-shadow: inset 0 0 0 3px #c23a33, 0 7px 0 #a8322c, 0 16px 26px rgba(20,60,20,.4); }
+.cell { border-radius: 7px; }
+.cell.lt { background: #fff8ec; } .cell.dk { background: #fbdcd2; }
+.food, .piece .pc { border-radius: 9px; background: radial-gradient(circle at 34% 22%, rgba(255,255,255,.75), rgba(255,255,255,.22) 46%, rgba(255,255,255,0) 72%), var(--c);
+  box-shadow: inset 0 -4px 0 rgba(60,10,30,.2), inset 0 2px 0 rgba(255,255,255,.65), 0 2px 3px rgba(80,20,20,.28); }
+.food .pic, .piece .pic { display: block; max-width: 100%; }
+.cell.willclear .food { box-shadow: 0 0 0 3px #fff inset, 0 0 12px #ffe25a; }
+
+/* the open basket the treats wait in */
+#tray { flex: 0 1 190px; border: 7px solid #a8683a; border-radius: 26px; margin-bottom: 26px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.18), transparent 60%), repeating-linear-gradient(90deg, rgba(110,60,20,.28) 0 3px, transparent 3px 22px), repeating-linear-gradient(0deg, #e3b272 0 9px, #cf9650 9px 11px, #d9a562 11px 20px, #bf8542 20px 22px);
+  box-shadow: inset 0 8px 16px rgba(80,40,10,.45), 0 0 0 3px #7d4d22, 0 8px 0 #6b3f1a, 0 18px 24px rgba(20,60,20,.35); }
+.piece { filter: drop-shadow(0 5px 3px rgba(70,30,0,.4)); }
+.piece.nofit { filter: grayscale(.7); }
+#toast { font-weight: 900; font-size: 2.2rem; }
+.panel { border-radius: 28px; box-shadow: inset 0 0 0 6px #fff, 0 7px 0 #cfa56e, 0 18px 44px rgba(0,0,0,.45); }
+.panel h2 { font-weight: 900; }
+.panel .row button { border-radius: 99px; font-weight: 900; box-shadow: inset 0 3px 0 rgba(255,255,255,.4), 0 4px 0 #a8322c; }
+.panel .row button.ghost { box-shadow: inset 0 3px 0 #fff, 0 4px 0 #cfa56e; }
+@media (max-height: 640px) { #home h1 { font-size: 2.6rem; margin: 10px 0 8px; } .card { padding: 9px 14px; margin: 5px 0; } }

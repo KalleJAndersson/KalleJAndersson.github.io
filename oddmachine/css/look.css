@@ -1,0 +1,23 @@
+/* The Odd Machine in the workshop (js/art.js). */
+:root { --edge: #3b1f5c; --logo: #ffe9b0; --panel: rgba(30,16,52,.5); --chip: rgba(30,16,52,.7); }
+body { background: #4a2a22; }
+.hero svg { width: min(330px, 84vw); overflow: visible; filter: drop-shadow(0 8px 8px rgba(20,8,40,.35)); }
+.body { animation: hum 2.2s ease-in-out infinite; transform-origin: 50% 100%; } @keyframes hum { 50% { transform: scale(1.012, .985); } }
+.gear { animation: turn 6s linear infinite; } .gear.back { animation-direction: reverse; } @keyframes turn { to { transform: rotate(360deg); } }
+.machine.run .gear { animation-duration: .9s; } .machine.run .bulb { animation-duration: .2s; }
+.bulb { animation: lamp 1.2s infinite alternate; } @keyframes lamp { from { opacity: .3; } }
+.belt { animation: roll 1.2s linear infinite; } @keyframes roll { to { stroke-dashoffset: -14; } }
+.spark { animation: lamp .16s infinite alternate; }
+.antenna { transform-origin: 62px 26px; animation: wag 1.8s ease-in-out infinite; } @keyframes wag { 50% { transform: rotate(9deg); } }
+.smoke { animation: smoke 2.7s linear infinite; opacity: 0; } .s2 { animation-delay: -.9s; } .s3 { animation-delay: -1.8s; } @keyframes smoke { 0% { opacity: .75; transform: none; } 100% { opacity: 0; transform: translate(16px, -34px); } }
+.look { animation: look 5s ease-in-out infinite; } @keyframes look { 0%, 30%, 100% { transform: none; } 40%, 60% { transform: translate(-5px, 1px); } 70%, 90% { transform: translate(4px, -2px); } }
+.pic { background: #fff6e4; color: #33254d; box-shadow: 0 4px 0 rgba(30,16,52,.5); } .pic span { height: 44px; display: grid; place-items: center; } .pic .item { width: 72px; height: 50px; }
+.entry, .options button, .machine .in, .machine .out { background: linear-gradient(#fffdf4, #ffeccb); }
+.entry { border-radius: 12px; box-shadow: 0 3px 0 rgba(30,16,52,.45), inset 0 0 0 2px #fff; } .entry i { font-family: var(--round); color: #a0672a; opacity: 1; } .entry .arr { color: #cf7043; opacity: 1; }
+#play .tape { margin-top: auto; } #play .options { margin-bottom: auto; }
+.machine { flex-basis: 236px; } .machine svg.body { overflow: visible; }
+.machine .in, .machine .out { border-radius: 16px; box-shadow: 0 5px 0 rgba(30,16,52,.45), inset 0 0 0 3px #fff; color: #cf7043; }
+.options button { border-radius: 20px; box-shadow: 0 5px 0 #3a1f1a, inset 0 0 0 3px #fff; transition: transform .08s; } .options button:active { transform: translateY(4px); }
+.options button.right { background: linear-gradient(#ecffe9, #bff0c4); } .options button.wrong { background: linear-gradient(#fff0ee, #ffc9c2); }
+#play .sm-bet { color: #fff; }
+@media (prefers-reduced-motion: reduce) { .gear, .belt, .smoke, .bulb, .spark { animation: none; } }

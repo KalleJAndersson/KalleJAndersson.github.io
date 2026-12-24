@@ -8,17 +8,19 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#c8553d">
   <link rel="stylesheet" href="../shared/racekit.css">
+  <link rel="stylesheet" href="../shared/scenery.css">
+  <link rel="stylesheet" href="../shared/racelook.css">
   <link rel="stylesheet" href="css/style.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/soupdelivery.png?v=eedfd510">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/soupdelivery.png?v=eedfd510">
+  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/soupdelivery.png?v=b4ad2851">
+  <link rel="apple-touch-icon" href="/planner/thumbs/icons/soupdelivery.png?v=b4ad2851">
   <meta name="apple-mobile-web-app-title" content="Soup Delivery GP">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VB Arcade">
   <meta property="og:title" content="Soup Delivery GP">
   <meta property="og:url" content="https://kallejandersson.github.io/soupdelivery/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/soupdelivery.jpg?v=eedfd510">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/soupdelivery.jpg?v=b4ad2851">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -27,11 +29,11 @@
 <body>
   <section id="title" class="screen show">
     <h1>Soup Delivery<br>GP</h1>
-    <canvas id="titlePot" class="titlePot" aria-hidden="true"></canvas>
+    <div class="track"></div>
     <div class="pics" aria-hidden="true">
-      <div class="pic"><span>👇</span><b>Hold to drive</b></div>
-      <div class="pic"><span>👆</span><b>Slide to steer</b></div>
-      <div class="pic"><span>✋</span><b>Lift to brake</b></div>
+      <div class="pic"><span data-toon="👇" data-size="44"></span><b>Hold to drive</b></div>
+      <div class="pic"><span data-toon="👆" data-size="44"></span><b>Slide to steer</b></div>
+      <div class="pic"><span data-toon="✋" data-size="44"></span><b>Lift to brake</b></div>
     </div>
     <button id="playBtn" class="big">▶ Play</button>
     <p class="best" id="titleStars"></p>
@@ -47,7 +49,7 @@
       <button id="muteBtn"></button>
     </div>
     <div class="soup"><i id="soupFill"></i><b id="soupMin"></b><em id="soupPct"></em></div>
-    <div class="route"><i id="routeDot">🚗</i><b>🏠</b></div>
+    <div class="route"><i id="routeDot" data-toon="🚗" data-size="26"></i><b data-toon="🏠" data-size="26"></b></div>
     <div id="toast" class="toast"></div>
     <div id="result" class="result">
       <h2 id="resTitle"></h2>
@@ -61,6 +63,8 @@
   </section>
 
   <script src="js/phone.js"></script>
+  <script src="../shared/scenery.js"></script>
+  <script src="../shared/toons.js"></script>
   <script src="../shared/racekit.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/game.js"></script>

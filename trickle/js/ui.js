@@ -7,23 +7,10 @@
   const $ = (id) => document.getElementById(id);
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
-  // Where each restoration sits in the garden scene (percent of scene box).
-  const SPOT = { path: [50, 82], roses: [18, 62], bench: [32, 78], birdhouse: [82, 30], sunflowers: [88, 64],
-    pond: [70, 82], hive: [10, 82], lanterns: [50, 46], tea: [66, 60], tree: [12, 34], fountain: [44, 64] };
-  const WEEDS = [[24, 50], [58, 52], [80, 50], [38, 90], [92, 88], [6, 56], [74, 70]];
-
   function renderHome() {
     const done = new Set(st.bought);
-    const sc = $('scene');
-    let html = '<div class="cottage">🏡</div>';
-    if (!done.has('weeds')) for (const [x, y] of WEEDS) html += `<span class="weed" style="left:${x}%;top:${y}%">🥀</span>`;
-    for (const it of R.RESTORE) {
-      const p = SPOT[it.id]; if (!p) continue;
-      html += `<span class="item ${done.has(it.id) ? '' : 'off'}" style="left:${p[0]}%;top:${p[1]}%">${it.icon}</span>`;
-    }
-    sc.innerHTML = html;
+    Art.garden($('scene'), st.bought);
     const f = st.bought.length / R.RESTORE.length;
-    sc.style.filter = `saturate(${0.35 + 0.75 * f}) brightness(${0.85 + 0.2 * f})`;
     $('sceneNote').textContent = f === 1 ? "Granny Wren's garden is whole again. Thank you!" :
       `${st.bought.length} of ${R.RESTORE.length} mended. Earn stars to restore the rest.`;
     $('wallet').textContent = '⭐ ' + R.wallet(st);
@@ -36,9 +23,10 @@
     $('dailyBtn').disabled = doneToday;
     $('shop').innerHTML = R.RESTORE.map((it) => {
       const own = done.has(it.id);
-      return `<li class="${own ? 'done' : ''}"><span class="ic">${it.icon}</span><span class="nm">${it.name}</span>` +
+      return `<li class="${own ? 'done' : ''}"><span class="ic" data-pic="${it.id}"></span><span class="nm">${it.name}</span>` +
         (own ? '<span>✓</span>' : `<button data-buy="${it.id}" ${R.wallet(st) < it.cost ? 'disabled' : ''}>⭐ ${it.cost}</button>`) + '</li>';
     }).join('');
+    document.querySelectorAll('[data-pic]').forEach((e) => e.appendChild(Art.icon(e.dataset.pic)));
     let lv = '';
     for (let n = 1; n <= R.LEVEL_COUNT; n++) {
       const b = st.best[n] || 0;
@@ -58,12 +46,12 @@
   $('dailyBtn').onclick = () => start('daily');
 
   // ---- puzzle board ----
-  let p, mode, taps, anim = {}, done;
+  let p, mode, taps, anim = {}, bloom = {}, done;
   const cv = $('board'), ctx = cv.getContext('2d');
   let cell = 60;
 
   function start(m) {
-    mode = m; taps = 0; done = false; anim = {};
+    mode = m; taps = 0; done = false; anim = {}; bloom = {};
     p = m === 'daily' ? R.daily(today()) : R.level(m);
     $('playTitle').textContent = m === 'daily' ? 'Daily bed · ' + today() : 'Level ' + m;
     $('home').classList.add('hidden'); $('play').classList.remove('hidden');
@@ -76,7 +64,7 @@
     cv.style.width = '100%';
     const wpx = cv.clientWidth || 360;
     const top = cv.getBoundingClientRect().top + window.scrollY;
-    const hpx = Math.max(160, window.innerHeight - top - 90);
+    const hpx = Math.max(160, window.innerHeight - top - 120);
     cell = Math.max(28, Math.floor(Math.min(wpx / p.w, hpx / p.h)));
     const dpr = window.devicePixelRatio || 1;
     cv.style.width = cell * p.w + 'px';
@@ -95,26 +83,21 @@
     let busy = false;
     for (let i = 0; i < p.w * p.h; i++) {
       const x = (i % p.w) * cell, y = ((i / p.w) | 0) * cell, c = cell / 2;
-      ctx.fillStyle = (i + ((i / p.w) | 0)) % 2 ? '#8b6a45' : '#94734c';
-      ctx.fillRect(x, y, cell, cell);
+      Scenery.put(ctx, Art.soil(cell, (i + ((i / p.w) | 0)) % 2), x + c, y + c, 1);
       let ang = 0;
       const a = anim[i];
       if (a) { const t = Math.min(1, (now - a) / 120); ang = (t - 1) * Math.PI / 2; if (t < 1) busy = true; else delete anim[i]; }
-      ctx.save(); ctx.translate(x + c, y + c); ctx.rotate(ang);
       const m = p.tiles[i];
-      ctx.lineCap = 'round';
-      for (const [b, dx, dy] of [[1, 0, -1], [2, 1, 0], [4, 0, 1], [8, -1, 0]]) {
-        if (!(m & b)) continue;
-        ctx.strokeStyle = '#5b4630'; ctx.lineWidth = cell * 0.3;
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(dx * c, dy * c); ctx.stroke();
-        ctx.strokeStyle = wet[i] ? '#4aa3d8' : '#c9b48a'; ctx.lineWidth = cell * 0.17;
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(dx * c, dy * c); ctx.stroke();
+      if (m) Scenery.put(ctx, Art.pipe(cell, m, !!wet[i]), x + c, y + c, 1, ang);
+      if (i === p.src) Art.well(ctx, x + c, y + c, cell);
+      else if (p.flowers.includes(i)) {
+        // a flower that has just got water jumps up
+        if (wet[i] && !bloom[i]) bloom[i] = now;
+        if (!wet[i]) delete bloom[i];
+        const t = bloom[i] ? Math.min(1, (now - bloom[i]) / 420) : 1;
+        if (t < 1) busy = true;
+        Art.plant(ctx, x + c, y + c, cell, !!wet[i], Math.sin(t * 9) * (1 - t) * 0.4);
       }
-      ctx.restore();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      if (i === p.src) { ctx.font = cell * 0.5 + 'px serif'; ctx.fillText('🪣', x + c, y + c); }
-      else if (p.flowers.includes(i)) { ctx.font = cell * 0.46 + 'px serif'; ctx.fillText(wet[i] ? '🌷' : '🌱', x + c, y + c); }
-      else { ctx.fillStyle = wet[i] ? '#4aa3d8' : '#c9b48a'; ctx.beginPath(); ctx.arc(x + c, y + c, cell * 0.09, 0, 7); ctx.fill(); }
     }
     if (busy) requestAnimationFrame(draw);
   }
@@ -164,7 +147,7 @@
       () => { $('shareBtn').textContent = 'Copied!'; }, () => { prompt('Copy your result:', t); });
   };
   function home() { $('play').classList.add('hidden'); $('home').classList.remove('hidden'); renderHome(); }
-  const relayout = () => { if (p && !$('play').classList.contains('hidden')) { layout(); draw(); } };
+  const relayout = () => { if (!$('home').classList.contains('hidden')) Art.garden($('scene'), st.bought); if (p && !$('play').classList.contains('hidden')) { layout(); draw(); } };
   window.addEventListener('resize', relayout);
   window.addEventListener('orientationchange', () => setTimeout(relayout, 150));
 
