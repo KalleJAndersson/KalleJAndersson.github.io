@@ -10,15 +10,17 @@
 (function (root) {
   'use strict';
   var ATTRS = ['bg', 'ink', 'shape', 'rot', 'count'];
-  var SIZES = { bg: 5, ink: 4, shape: 8, rot: 4, count: 5 };
-  var TURNING = [4, 5, 6, 7];      // shapes that look different when turned
-  var PLAIN = [0, 1, 2, 3];
+  var SIZES = { bg: 6, ink: 4, shape: 16, rot: 4, count: 5 };
+  var TURNING = [4, 5, 6, 7, 12, 13, 14, 15];      // shapes that look different when turned
+  var PLAIN = [0, 1, 2, 3, 8, 9, 10, 11];
 
   // One line per level. rules: attribute -> kind of rule. holes, or moth (one patch is wrong).
   //   stripe = same along a row or a column, diag = three taking turns along the diagonals, check = every other,
   //   mirror = left side reflected, turn = a quarter turn per step, sum = first + second = third
   //   ring = frames from the edge to the middle, snake = in turn along one row and back along the next,
   //   minus = first - second = third, fold = mirrored both ways (folded in four)
+  //   blocks = squares of two by two, spin = the same upside down, zigzag = mountains, spiral = in turn along a spiral,
+  //   corner = folded corner to corner, once = every one once in each row and column, climb = one more (or less) per step
   var LEVELS = [
     { r: 3, c: 3, holes: 1, opts: 3, rules: { shape: 'stripe' } },
     { r: 3, c: 3, holes: 2, opts: 4, rules: { shape: 'stripe', bg: 'cross' } },
@@ -55,7 +57,31 @@
     { r: 5, c: 5, holes: 5, opts: 6, rules: { rot: 'turn', shape: 'ring', bg: 'snake' } },
     { r: 5, c: 5, holes: 5, opts: 6, rules: { shape: 'fold', ink: 'fold', bg: 'diag' } },
     { r: 5, c: 5, moth: true, rules: { shape: 'snake', bg: 'diag', ink: 'ring' } },
-    { r: 6, c: 6, holes: 6, opts: 6, rules: { rot: 'turn', shape: 'snake', bg: 'ring', ink: 'check' } }
+    { r: 6, c: 6, holes: 6, opts: 6, rules: { rot: 'turn', shape: 'snake', bg: 'ring', ink: 'check' } },
+    { r: 4, c: 4, holes: 3, opts: 4, rules: { shape: 'blocks' } },
+    { r: 5, c: 5, holes: 4, opts: 6, rules: { shape: 'mirror', bg: 'check', ink: 'stripe' } },
+    { r: 4, c: 4, holes: 3, opts: 5, rules: { shape: 'spin', bg: 'spin' } },
+    { r: 6, c: 5, moth: true, rules: { shape: 'blocks', bg: 'diag' } },
+    { r: 4, c: 4, holes: 3, opts: 4, rules: { shape: 'once' } },
+    { r: 5, c: 5, holes: 4, opts: 6, rules: { rot: 'turn', bg: 'blocks' } },
+    { r: 4, c: 3, holes: 2, opts: 5, rules: { count: 'climb', bg: 'stripe' } },
+    { r: 4, c: 4, moth: true, rules: { shape: 'once', bg: 'stripe' } },
+    { r: 5, c: 5, holes: 4, opts: 5, rules: { shape: 'zigzag' } },
+    { r: 5, c: 5, holes: 5, opts: 6, rules: { shape: 'spin', ink: 'spin', bg: 'stripe' } },
+    { r: 4, c: 4, holes: 4, opts: 6, rules: { shape: 'once', bg: 'check' } },
+    { r: 5, c: 5, moth: true, rules: { shape: 'zigzag', bg: 'check' } },
+    { r: 5, c: 5, holes: 4, opts: 5, rules: { shape: 'spiral' } },
+    { r: 4, c: 4, holes: 4, opts: 6, rules: { count: 'climb', shape: 'check', bg: 'stripe' } },
+    { r: 5, c: 5, holes: 5, opts: 6, rules: { shape: 'corner', bg: 'corner' } },
+    { r: 6, c: 6, moth: true, rules: { shape: 'spiral', bg: 'blocks' } },
+    { r: 5, c: 5, holes: 5, opts: 6, rules: { shape: 'once', bg: 'ring' } },
+    { r: 5, c: 5, holes: 5, opts: 6, rules: { rot: 'turn', shape: 'zigzag', bg: 'cross' } },
+    { r: 6, c: 6, holes: 6, opts: 6, rules: { shape: 'blocks', bg: 'zigzag', ink: 'stripe' } },
+    { r: 5, c: 5, moth: true, rules: { shape: 'once', bg: 'diag', ink: 'ring' } },
+    { r: 5, c: 5, holes: 6, opts: 6, rules: { shape: 'corner', ink: 'corner', bg: 'spiral' } },
+    { r: 5, c: 4, holes: 5, opts: 6, rules: { count: 'climb', shape: 'diag', bg: 'snake' } },
+    { r: 6, c: 6, moth: true, rules: { rot: 'turn', shape: 'spiral', bg: 'zigzag', ink: 'check' } },
+    { r: 6, c: 6, holes: 8, opts: 6, rules: { rot: 'turn', shape: 'zigzag', bg: 'spiral', ink: 'blocks' } }
   ];
   // Only in expert mode, numbered on from the levels above. Append new ones at the end.
   var EXTRA = [
@@ -87,6 +113,20 @@
   function snake(r, c, R, C, down) {
     return down ? c * R + (c % 2 ? R - 1 - r : r) : r * C + (r % 2 ? C - 1 - c : c);
   }
+  function blocks(r, c) { return (r >> 1) + (c >> 1); }
+  // Up and down like mountains; side = the mountains lie on their side.
+  function zigzag(r, c, R, C, side) { return side ? c + Math.abs(r - (R >> 1)) : r + Math.abs(c - (C >> 1)); }
+  // How far along the spiral a patch lies, from the top left corner to the middle.
+  function spiral(r, c, R, C, down) {
+    if (down) return spiral(c, r, C, R);
+    var n = 0;
+    for (var k = ring(r, c, R, C), i = 0; i < k; i++) n += 2 * (R - 2 * i + C - 2 * i) - 4;
+    r -= k; c -= k; R -= 2 * k; C -= 2 * k;
+    if (r === 0) return n + c;
+    if (c === C - 1) return n + C - 1 + r;
+    if (r === R - 1) return n + C + R - 2 + C - 1 - c;
+    return n + 2 * C + R - 3 + R - 1 - r;
+  }
   function same(p, q) { return ATTRS.every(function (k) { return p[k] === q[k]; }); }
   function copy(p) { var q = {}; ATTRS.forEach(function (k) { q[k] = p[k]; }); return q; }
 
@@ -102,6 +142,8 @@
       var dir = rand() < 0.5 ? 1 : 2, start = Math.floor(rand() * 4), turn = rand() < 0.5 ? 1 : 3, tr = rand() < 0.5 ? 1 : 0;
       var sums = range(R).map(function () { var a = 1 + Math.floor(rand() * 3); return [a, 1 + Math.floor(rand() * (5 - a - 0.001))]; });
       var half = range(R * C).map(function () { return pool[Math.floor(rand() * Math.min(4, pool.length))]; });
+      var rows = shuffle(range(R), rand), cols = shuffle(range(C), rand);
+      var step = rand() < 0.5 ? 1 : -1, first = range(R).map(function () { var a = 1 + Math.floor(rand() * (6 - C)); return step > 0 ? a : 6 - a; });
       cells.forEach(function (cell, i) {
         var r = Math.floor(i / C), c = i % C, v = base;
         if (kind === 'stripe') v = pool[(down ? c : r) % p];
@@ -113,6 +155,13 @@
         if (kind === 'fold') v = half[Math.min(r, R - 1 - r) * C + Math.min(c, C - 1 - c)];
         if (kind === 'ring') v = pool[ring(r, c, R, C)];
         if (kind === 'snake') v = pool[snake(r, c, R, C, down) % 3];
+        if (kind === 'blocks') v = pool[blocks(r, c) % p];
+        if (kind === 'zigzag') v = pool[zigzag(r, c, R, C, down) % 3];
+        if (kind === 'spiral') v = pool[spiral(r, c, R, C, down) % 3];
+        if (kind === 'spin') v = half[Math.min(i, R * C - 1 - i)];
+        if (kind === 'corner') v = half[Math.min(r, c) * C + Math.max(r, c)];
+        if (kind === 'once') v = pool[(rows[r] + cols[c]) % C];
+        if (kind === 'climb') v = first[r] + step * c;
         if (kind === 'minus') v = c === 0 ? sums[r][0] + sums[r][1] : c === 1 ? sums[r][0] : sums[r][1];
         if (kind === 'sum') v = c === 0 ? sums[r][0] : c === 1 ? sums[r][1] : sums[r][0] + sums[r][1];
         cell[k] = v;
@@ -138,9 +187,11 @@
       if (ok && h in val) out[val[h]] = true;
     }
     for (p = 1; p <= 4; p++) for (a = 0; a < p; a++) for (b = 0; b < p; b++) groups(function (r, c) { return (a * r + b * c) % p; });
-    for (p = 2; p <= 4; p++) for (a = 0; a < 2; a++) groups(function (r, c) { return snake(r, c, R, C, a) % p; });
+    for (p = 2; p <= 4; p++) for (a = 0; a < 2; a++) [snake, zigzag, spiral].forEach(function (way) { groups(function (r, c) { return way(r, c, R, C, a) % p; }); });
+    for (p = 2; p <= 3; p++) groups(function (r, c) { return blocks(r, c) % p; });
     groups(function (r, c) { return ring(r, c, R, C); });
-    if (!noMirror) [function (r, c) { return r * C + C - 1 - c; }, function (r, c) { return (R - 1 - r) * C + c; }].forEach(function (flip) {
+    if (!noMirror) [function (r, c) { return r * C + C - 1 - c; }, function (r, c) { return (R - 1 - r) * C + c; },
+      function (r, c) { return n - 1 - (r * C + c); }].concat(R === C ? [function (r, c) { return c * C + r; }, function (r, c) { return (C - 1 - c) * C + R - 1 - r; }] : []).forEach(function (flip) {
       var fits = true;
       for (i = 0; i < n && fits; i++) {
         var j = flip(Math.floor(i / C), i % C);
@@ -148,6 +199,30 @@
       }
       var m = flip(Math.floor(at / C), at % C);
       if (fits && m !== at && seen(m)) out[cells[m][k]] = true;
+    });
+    // Each one once in every row and column: what is left for this patch?
+    if (R === C) {
+      var kinds = {}, once = true, taken = {}, ar = Math.floor(at / C), ac = at % C;
+      for (i = 0; i < n; i++) if (seen(i)) {
+        var v = cells[i][k], r = Math.floor(i / C), c = i % C;
+        kinds[v] = kinds[v] || {};
+        if (kinds[v]['r' + r] || kinds[v]['c' + c]) once = false;
+        kinds[v]['r' + r] = kinds[v]['c' + c] = true;
+        if (r === ar || c === ac) taken[v] = true;
+      }
+      var free = Object.keys(kinds).filter(function (x) { return !taken[x]; });
+      if (once && Object.keys(kinds).length === C && free.length === 1) out[free[0]] = true;
+    }
+    // Along every row one more, or one less, each time.
+    if (k === 'count') [1, -1].forEach(function (d) {
+      var start = {}, climbs = true;
+      for (i = 0; i < n; i++) if (seen(i)) {
+        var row = Math.floor(i / C), s = cells[i][k] - d * (i % C);
+        if (row in start && start[row] !== s) climbs = false;
+        start[row] = s;
+      }
+      var mine = Math.floor(at / C);
+      if (climbs && mine in start) out[start[mine] + d * (at % C)] = true;
     });
     if (k === 'count' && C === 3) {
       // In each row the patch in column `big` is the other two together: 2 = plus, 0 = minus.
@@ -193,7 +268,7 @@
       for (var i = 0; i < times; i++) {
         var k = vary[Math.floor(rand() * vary.length)];
         if (k === 'rot' || (k === 'count' && tries > 40)) o[k] = k === 'rot' ? Math.floor(rand() * 4) : 1 + Math.floor(rand() * 5);
-        else if (tries > 60 && k === 'shape') o[k] = (q.spec.rules.rot ? TURNING : PLAIN)[Math.floor(rand() * 4)];
+        else if (tries > 60 && k === 'shape') o[k] = (q.spec.rules.rot ? TURNING : PLAIN)[Math.floor(rand() * PLAIN.length)];
         else if (tries > 60) o[k] = Math.floor(rand() * SIZES[k]);
         else o[k] = used[k][Math.floor(rand() * used[k].length)];
       }

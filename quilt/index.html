@@ -10,14 +10,14 @@
   <link rel="stylesheet" href="css/style.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/quilt.png?v=02154e0f">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/quilt.png?v=02154e0f">
+  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/quilt.png?v=e36f2731">
+  <link rel="apple-touch-icon" href="/planner/thumbs/icons/quilt.png?v=e36f2731">
   <meta name="apple-mobile-web-app-title" content="Grandma’s Quilt">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VB Arcade">
   <meta property="og:title" content="Grandma’s Quilt">
   <meta property="og:url" content="https://kallejandersson.github.io/quilt/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/quilt.jpg?v=02154e0f">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/quilt.jpg?v=e36f2731">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,6 +34,7 @@
     <h1>Grandma’s Quilt</h1>
     <button id="playBtn" class="big">▶ Play</button>
     <button id="expertBtn" type="button"></button>
+    <div id="tallyBox" data-qs-keep><b id="tally"></b><span id="tallyNote"></span></div>
     <div id="levels" class="levels" aria-label="Levels"></div>
   </section>
 
@@ -59,9 +60,13 @@
       <h2 id="resTitle"></h2>
       <div id="resStars"></div>
       <p id="resQuip"></p>
+      <p id="resTime"></p>
       <div id="resSmart"></div>
       <button id="nextBtn" class="big">▶ Next</button>
-      <button id="retryBtn" class="big alt">↻ Again</button>
+      <div class="resRow">
+        <button id="retryBtn" class="big alt">↻ Again</button>
+        <button id="homeBtn" class="big alt" aria-label="Home">🏠</button>
+      </div>
     </div>
   </section>
 

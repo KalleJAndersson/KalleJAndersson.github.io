@@ -135,3 +135,10 @@ svg { display: block; width: 100%; height: 100%; }
 }
 /* the extra quilts from Grandma's secret chest (expert mode) */
 .levels .extra { background: #4b2e83; box-shadow: inset 0 0 0 2px #ffd166; color: #ffd166; }
+/* stars and total time, as the leaderboard ranks them */
+#tallyBox { max-width: 330px; } #tally, #tallyNote { display: block; } #tally { font-size: 1.1rem; font-variant-numeric: tabular-nums; } #tallyNote { font-size: .85rem; opacity: .85; }
+#tally:empty, #tallyNote:empty { display: none; }
+.levels .untimed::before { content: '⏱'; position: absolute; top: -5px; right: -3px; font-size: .7rem; }
+.levels .extra:disabled { font-size: .8rem; }
+.panel #resTime { font-weight: 800; font-size: .98rem; font-variant-numeric: tabular-nums; }
+.resRow { display: flex; gap: 8px; flex: none; } .resRow #retryBtn { min-width: 140px; } .resRow #homeBtn { min-width: 62px; padding: 10px 14px; }

@@ -39,11 +39,13 @@ test('a moth quilt has exactly one spoiled patch', function () {
   });
 });
 
-test('36 levels and 6 extra; the first 24 are still the ones people have stars on', function () {
-  assert.strictEqual(R.LEVELS.length, 36);
+test('60 levels and 6 extra; the first 36 are still the ones people have stars on', function () {
+  assert.strictEqual(R.LEVELS.length, 60);
   assert.strictEqual(R.EXTRA.length, 6);
   assert.deepStrictEqual(R.LEVELS[0].rules, { shape: 'stripe' });
   assert.deepStrictEqual(R.LEVELS[23].rules, { rot: 'turn', shape: 'diag', bg: 'diag', ink: 'check' });
+  assert.deepStrictEqual(R.LEVELS[35].rules, { rot: 'turn', shape: 'snake', bg: 'ring', ink: 'check' });
+  assert.strictEqual(3 * (R.LEVELS.length + R.EXTRA.length), 198);
 });
 
 test('the new patterns: frames, snake, take away, folded in four', function () {
@@ -56,6 +58,35 @@ test('the new patterns: frames, snake, take away, folded in four', function () {
   rows(27, 'count').forEach(function (r) { assert.strictEqual(r[0] - r[1], r[2]); });
   var o = rows(29, 'shape');
   assert.deepStrictEqual(o[0], o[4]); assert.deepStrictEqual(o[1], o[3]); assert.deepStrictEqual(o[1], o[1].slice().reverse());
+});
+
+test('blocks, upside down, once each, climbing, zigzag, spiral, corner to corner', function () {
+  function each(n, k, fn) {
+    for (var s = 0; s < SEEDS; s++) {
+      var q = quilts[(n - 1) * SEEDS + s];
+      fn(function (r, c) { return q.cells[r * q.c + c][k]; }, q);
+    }
+  }
+  each(37, 'shape', function (v) { assert.ok(v(0, 0) === v(1, 1) && v(0, 1) === v(1, 0) && v(0, 0) === v(0, 1) && v(0, 0) !== v(0, 2) && v(2, 2) === v(3, 3)); });
+  each(39, 'shape', function (v) { for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) assert.strictEqual(v(r, c), v(3 - r, 3 - c)); });
+  each(41, 'shape', function (v) {
+    for (var i = 0; i < 4; i++) {
+      assert.strictEqual(new Set([0, 1, 2, 3].map(function (c) { return v(i, c); })).size, 4);
+      assert.strictEqual(new Set([0, 1, 2, 3].map(function (r) { return v(r, i); })).size, 4);
+    }
+  });
+  each(43, 'count', function (v) { var d = v(0, 1) - v(0, 0); assert.strictEqual(Math.abs(d), 1); for (var r = 0; r < 4; r++) assert.ok(v(r, 1) - v(r, 0) === d && v(r, 2) - v(r, 1) === d); });
+  each(45, 'shape', function (v) {
+    var up = [0, 1, 2, 3, 4].every(function (r) { return v(r, 0) === v(r, 4) && v(r, 1) === v(r, 3); }), side = [0, 1, 2, 3, 4].every(function (c) { return v(0, c) === v(4, c) && v(1, c) === v(3, c); });
+    assert.ok(up || side);
+  });
+  var way = [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [4, 3], [4, 2], [4, 1], [4, 0], [3, 0], [2, 0], [1, 0], [1, 1], [1, 2], [1, 3], [2, 3], [3, 3], [3, 2], [3, 1], [2, 1], [2, 2]];
+  each(49, 'shape', function (v) {
+    assert.ok([0, 1].some(function (turned) {
+      return way.every(function (p, i) { var a = way[i % 3]; return turned ? v(p[1], p[0]) === v(a[1], a[0]) : v(p[0], p[1]) === v(a[0], a[1]); });
+    }));
+  });
+  each(51, 'bg', function (v) { for (var r = 0; r < 5; r++) for (var c = 0; c < 5; c++) assert.strictEqual(v(r, c), v(c, r)); });
 });
 
 test('sewing and spotting', function () {
