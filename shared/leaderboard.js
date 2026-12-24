@@ -305,7 +305,7 @@
                          function (day) { var s = J('picnicpack-v1'); return s && s.daily && s.daily.times ? s.daily.times[day] : null; }),
     'spiceshelf':      timed({ unit: ['shelves sorted', 'hyllor sorterade'], best: function () { var s = J('spiceshelf.v1'); return s ? s.level - 1 : 0; } }, clockOf('spiceshelf')),
     'trickle':         { unit: ['stars', 'stjärnor'], best: function () { var s = J('trickle.v1'); return s ? sum(s.best) + (s.dew || 0) : 0; } },
-    'loppis':          timed({ unit: ['days solved', 'dagar lösta'], best: function () { var s = J('loppis.v1'); return s && s.stats ? s.stats.won : 0; } }, clockOf('loppis')),
+    'loppis':          timed(brain('loppis', 30, 6), clockOf('loppis')),
     'croft':           { unit: ['coins earned', 'mynt intjänat'], best: function () { var s = J('thimblecroft-v1'); return s && s.stats ? s.stats.coinsEarned : 0; } },
     'pebblelane':      timed({ unit: ['cases solved', 'fall lösta'], best: function () { var s = J('pebblelane.v1'); return s && s.stats ? s.stats.won : 0; } }, clockOf('pebblelane')),
     'hedgelight':      { unit: ['points', 'poäng'], best: function () { var s = J('hedgelight-v1'); return s ? s.best : 0; }, today: own('hedgelight-v1', 'daily') },

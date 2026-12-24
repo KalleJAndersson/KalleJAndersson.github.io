@@ -1,8 +1,9 @@
-/* Loppislådan rules. No DOM, so Node tests can run it. */
+/* Flea Market Crates rules. No DOM, so Node tests can run it. */
 (function (root) {
   'use strict';
   var START = Date.UTC(2026, 11, 17); // day 1
-  var COINS = 4;                      // wrong guesses allowed
+  var COINS = 4;                      // the last coin gone ends the round
+  var EXPERT_COINS = 2;               // on the expert levels
   var EMOJI = ['🍊', '🍐', '🫐', '🍒'];
 
   // Day number from the player's own calendar date, so the puzzle changes at their midnight.
@@ -35,11 +36,29 @@
     });
   }
 
-  function puzzleFor(day, list) {
-    var groups = parse(list[(day - 1) % list.length]);
-    var all = [];
+  function build(raw, seed) {
+    var groups = parse(raw), all = [];
     groups.forEach(function (g) { all = all.concat(g.words); });
-    return { day: day, groups: groups, order: shuffle(all, rng(day * 7919 + 17)) };
+    return { groups: groups, order: shuffle(all, rng(seed)), coins: COINS };
+  }
+  function puzzleFor(day, list) {
+    var p = build(list[(day - 1) % list.length], day * 7919 + 17);
+    p.day = day;
+    return p;
+  }
+  // i counts from 0; the expert levels come after the ordinary ones.
+  function levelFor(i, puzzles) {
+    var n = puzzles.levels.length, p = build(i < n ? puzzles.levels[i] : puzzles.extra[i - n], (i + 1) * 104729 + 5);
+    if (i >= n) p.coins = EXPERT_COINS;
+    return p;
+  }
+  // Perfect gives three stars, one wrong crate two, more than that one.
+  function starsFor(mistakes) { return mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1; }
+
+  // A saved, unfinished day only fits if its words are still on the table
+  // (the puzzles were in Swedish until 24 Dec 2026).
+  function fits(p, st) {
+    return !!st && st.day === p.day && (st.done || st.order.every(function (w) { return groupOf(p, w) >= 0; }));
   }
 
   function groupOf(p, word) {
@@ -70,14 +89,14 @@
       return { correct: gi };
     }
     st.mistakes++;
-    if (st.mistakes >= COINS) st.done = true;
+    if (st.mistakes >= p.coins) st.done = true;
     return { wrong: true, oneAway: best === 3, lost: st.done };
   }
 
   function shareText(st, streak) {
-    var lines = ['Loppislådan #' + st.day + ' ' + (st.won ? '🧺 ' + (COINS - st.mistakes) + '/' + COINS + ' mynt kvar' : '🪙 slut på mynt')];
+    var lines = ['Flea Market Crates #' + st.day + ' ' + (st.won ? '🧺 ' + (COINS - st.mistakes) + '/' + COINS + ' coins left' : '🪙 out of coins')];
     st.guesses.forEach(function (g) { lines.push(g.map(function (l) { return EMOJI[l]; }).join('')); });
-    if (streak > 0) lines.push('🔥 ' + streak + (streak === 1 ? ' dag' : ' dagar') + ' i rad');
+    if (streak > 0) lines.push('🔥 ' + streak + (streak === 1 ? ' day' : ' days') + ' in a row');
     return lines.join('\n');
   }
 
@@ -110,7 +129,7 @@
     return stats.lastWonDay >= today - 1 || graceOk(stats.lastWonDay, stats.graceAt, today) ? stats.streak : 0;
   }
 
-  var api = { START: START, COINS: COINS, EMOJI: EMOJI, dayNumber: dayNumber, parse: parse, puzzleFor: puzzleFor,
+  var api = { START: START, COINS: COINS, EXPERT_COINS: EXPERT_COINS, EMOJI: EMOJI, levelFor: levelFor, starsFor: starsFor, fits: fits, dayNumber: dayNumber, parse: parse, puzzleFor: puzzleFor,
     groupOf: groupOf, newState: newState, guess: guess, shareText: shareText, newStats: newStats,
     finish: finish, currentStreak: currentStreak, graceOk: graceOk, shuffle: shuffle, rng: rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
