@@ -464,7 +464,9 @@
     '.lb-card{background:#fffdf7;color:#2b2622;border-radius:18px;width:100%;max-width:380px;max-height:92vh;overflow:auto;padding:16px;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.4)}' +
     '.lb-card h2{margin:0 34px 2px 0;font-size:20px}' +
     '.lb-sub{margin:0 0 10px;font-size:13px;opacity:.7}' +
-    '.lb-x{float:right;border:none;background:#eee5d8;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;color:#2b2622}' +
+    // Games style every <button> (and iPhones pad them), so undo that in here: it pushed the ✕ off its circle.
+    '.lb-ov button{box-shadow:none;transform:none}' +
+    '.lb-ov .lb-x{float:right;display:flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;padding:0;min-width:0;min-height:0;border:none;background:#eee5d8;border-radius:50%;width:32px;height:32px;font:18px/1 system-ui,sans-serif;letter-spacing:0;cursor:pointer;color:#2b2622}' +
     '.lb-tabs{display:flex;gap:6px;margin:6px 0 8px}' +
     '.lb-tabs button{flex:1;border:2px solid #e4d5bd;background:#fff;border-radius:999px;padding:6px;font:600 14px system-ui,sans-serif;cursor:pointer;color:#2b2622}' +
     '.lb-tabs button.on{background:#ffcf4a;border-color:#e0a81a}' +

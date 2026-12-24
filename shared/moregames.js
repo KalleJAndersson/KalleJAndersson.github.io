@@ -67,7 +67,8 @@
     '.mg-ov{position:fixed;inset:0;z-index:9300;background:rgba(15,15,25,.72);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;font:16px/1.35 system-ui,-apple-system,Segoe UI,sans-serif}' +
     '.mg-card{background:#fffdf7;color:#2b2622;border-radius:18px;width:100%;max-width:380px;max-height:92vh;overflow:auto;padding:16px;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.4)}' +
     '.mg-card h2{margin:0 40px 12px 0;font:700 20px/1.3 system-ui,sans-serif;color:#2b2622}' +
-    '.mg-x{float:right;border:none;background:#eee5d8;border-radius:50%;width:36px;height:36px;padding:0;font-size:18px;cursor:pointer;color:#2b2622}' +
+    // Undo the game's own <button> look, so the ✕ sits in the middle of its circle.
+    '.mg-ov .mg-x{float:right;display:flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;padding:0;min-width:0;min-height:0;border:none;box-shadow:none;transform:none;background:#eee5d8;border-radius:50%;width:36px;height:36px;font:18px/1 system-ui,sans-serif;letter-spacing:0;cursor:pointer;color:#2b2622}' +
     '.mg-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
     '.mg-two:empty{display:none}' +
     '.mg-game{display:block;border:2px solid #e4d5bd;border-radius:12px;overflow:hidden;background:#fff;color:#2b2622;text-decoration:none;font-weight:700;font-size:14px}' +
