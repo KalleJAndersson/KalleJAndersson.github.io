@@ -119,7 +119,7 @@
     if (m === 'hit') lose(g, ev);
     if (m === 'heal') { f.hp = Math.min(f.max, f.hp + Math.round(f.max * 0.14)); }
     if (m === 'steal') { var q = g.belt.pop(); back(g, [q]); ev.push({ e: 'back', ids: [q.id] }); }
-    if (m === 'lock') { var list = free(g), n = Math.min(3, list.length - 4), ids = []; while (n-- > 0) { var r = list.splice(Math.floor(g.rand() * list.length), 1)[0]; r.lock = 6; ids.push(r.id); } ev.push({ e: 'lock', ids: ids, how: f.lock }); }
+    if (m === 'lock') { var list = free(g), n = Math.min(3, list.length - 4), ids = []; while (n-- > 0) { var r = list.splice(Math.floor(g.rand() * list.length), 1)[0]; r.lock = 6; r.how = f.lock; ids.push(r.id); } ev.push({ e: 'lock', ids: ids, how: f.lock }); }
     if (m === 'mix') { var on = free(g), ks = on.map(function (q) { return q.kind; }); for (var i = ks.length - 1; i > 0; i--) { var j = Math.floor(g.rand() * (i + 1)), t = ks[i]; ks[i] = ks[j]; ks[j] = t; } on.forEach(function (q, i) { q.kind = ks[i]; }); ev.push({ e: 'mix', ids: on.map(function (q) { return q.id; }) }); }
   }
   function back(g, list) { list.forEach(function (r, i) { r.gone = false; r.lock = 0; r.z = g.top++; r.x = W / 2 + (i - (list.length - 1) / 2) * g.size * 0.98; r.y = H * 0.5 + (i % 2 ? -12 : 10); r.rot = (g.rand() - 0.5) * 0.6; g.left++; }); }
