@@ -199,6 +199,7 @@ table.fit tbody tr:hover td { background: #fff1f8; }
 .playing-as { margin-left: auto; display: flex; align-items: center; gap: 6px 10px; color: #fff; text-shadow: 1px 1px 0 #9e0b52; }
 .playing-as[hidden] { display: none; }
 .playing-as p { margin: 0; }
+.playing-as .my-points { margin-left: 6px; font-weight: bold; color: #fff36b; white-space: nowrap; }
 .playing-as form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .playing-as input { width: 11em; }
 
@@ -354,6 +355,7 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
   .playing-as { gap: 8px; }
   .playing-as p { text-align: right; line-height: 1.25; }
   .playing-as p span { display: block; font-size: .75rem; }
+  .playing-as .my-points { margin-left: 0; }
   .playing-as .btn { padding: 4px 8px; font-size: .8rem; }
   .playing-as input { width: 8.5em; }
   .hall-body { padding: 8px 10px 0; }

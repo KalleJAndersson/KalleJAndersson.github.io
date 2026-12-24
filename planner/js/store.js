@@ -559,7 +559,25 @@
   // The same list with more about each player, for the members' Trends page:
   // challenges (points from finished challenges, already in points), lastBest (when their
   // newest best score was set, '' without one) and seeded (one of the made-up starting players).
-  function playerStats(scores, gameIds) { return rankPlayers(scores, gameIds); }
+  function playerStats(scores, gameIds) {
+    return rankPlayers(scores, gameIds).map(function (p) { delete p.c; return p; });
+  }
+
+  // One player's own line in that ranking, for the banner: { points, games, place }.
+  // All 0 for someone who is not in it yet. Same rule in worker/guest-mailbox.js (a test keeps them in step).
+  function playerStanding(scores, gameIds, cid) {
+    var me = rankPlayers(scores, gameIds).filter(function (p) { return p.c === cid; })[0];
+    return me ? { points: me.points, games: me.games, place: me.place } : { points: 0, games: 0, place: 0 };
+  }
+
+  // The same line worked out from the public ranking, which has names but no visitor ids: for a
+  // mailbox that does not send it. players: playerRanking's list or null, scored: this browser has
+  // sent a best score. Returns null when it can't be told: not loaded, or not exactly one with the name.
+  function standingByName(players, name, scored) {
+    if (!scored) return { points: 0, games: 0, place: 0 };
+    var same = (players || []).filter(function (p) { return playerName(p.name) === name; });
+    return same.length === 1 ? { points: same[0].points, games: same[0].games, place: same[0].place } : null;
+  }
 
   function rankPlayers(scores, gameIds) {
     var games = (scores && scores.games) || {};
@@ -596,7 +614,7 @@
     });
     var out = Object.keys(by).map(function (c) {
       var p = by[c], extra = bonus[c] && bonus[c].n > 0 ? bonus[c].n : 0;
-      return { name: p.name, points: p.points + extra, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won,
+      return { c: c, name: p.name, points: p.points + extra, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won,
         challenges: extra, lastBest: p.at || '', seeded: /^seed/.test(c) };
     }).sort(function (a, b) {
       return b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || a.name.localeCompare(b.name);
@@ -723,7 +741,7 @@
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
     guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
-    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerStats: playerStats, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
+    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerStats: playerStats, playerStanding: playerStanding, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
     rankScores: rankScores, autoRank: autoRank, RANK_WEIGHTS: RANK_WEIGHTS,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };

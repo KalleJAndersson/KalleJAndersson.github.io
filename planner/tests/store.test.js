@@ -453,4 +453,16 @@ test('player statistics: the Hall of Fame list with more about each player', fun
   assert.strictEqual(S.playerRanking(scores, ['a', 'b'])[0].seeded, undefined);
 });
 
+test('your own points: by visitor id, or by name from a list without ids', function () {
+  var scores = { games: { a: { best: [{ c: 'p1', n: 'Anna', s: 9 }, { c: 'p2', n: 'The Sleepy Pla', s: 5 }] } }, bonus: { p2: { n: 2, name: 'x' } } };
+  assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'p2'), { points: 3, games: 1, place: 1 });
+  assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'new'), { points: 0, games: 0, place: 0 });
+  assert.strictEqual(JSON.stringify(S.playerStats(scores, ['a'])).indexOf('p2'), -1, 'no visitor ids');
+  var list = S.playerRanking(scores, ['a']), name = 'The Sleepy Player';
+  assert.deepStrictEqual(S.standingByName(list, name, true), { points: 3, games: 1, place: 1 });
+  assert.deepStrictEqual(S.standingByName(list, name, false), { points: 0, games: 0, place: 0 }, 'a new player who got a taken name');
+  assert.strictEqual(S.standingByName(list.concat(list), name, true), null, 'two with the name');
+  assert.strictEqual(S.standingByName(null, name, true), null, 'not loaded yet');
+});
+
 console.log(passed + ' tests passed');
