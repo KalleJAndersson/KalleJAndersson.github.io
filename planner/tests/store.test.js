@@ -341,16 +341,14 @@ test('player: the link tag and what a game\'s answer changes', () => {
   assert.deepStrictEqual([r.cid, r.name], ['visitor001', 'The Shy Player']);
 });
 
-test('shelves: the choice buttons narrow the list, removed games are skipped', () => {
+test('shelves: lists of games, removed games are skipped', () => {
   const d = S.normalize({ games: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }, { id: 'c', title: 'C' }],
     shelves: [{ id: 'quick', label: 'Quick', icon: 'x', games: ['c', 'gone', 'a'] }, { id: 'broken' }, null, { id: 'big', category: 'Big' }] });
   d.games[1].categories = ['Big'];
-  assert.deepStrictEqual(S.query(d, { shelf: 'big' }, 'rank').map(g => g.id), ['b'], 'a shelf can follow a category');
+  assert.deepStrictEqual(S.shelfGames(d, 'big').map(g => g.id), ['b'], 'a shelf can follow a category');
   assert.deepStrictEqual(d.shelves.map(s => s.id), ['quick', 'big']);
   assert.deepStrictEqual(S.shelfGames(d, 'quick').map(g => g.id), ['c', 'a']);
   assert.deepStrictEqual(S.shelfGames(d, 'none'), []);
-  assert.deepStrictEqual(S.query(d, { shelf: 'quick' }, 'rank').map(g => g.id), ['a', 'c']);
-  assert.strictEqual(S.query(d, {}, 'rank').length, 3);
   assert.deepStrictEqual(S.normalize({}).shelves, []);
 });
 

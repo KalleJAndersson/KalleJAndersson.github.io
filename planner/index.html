@@ -60,12 +60,11 @@
       <h2 id="daily-title">📅 Today's challenges</h2>
       <div class="start-row" id="daily-row"><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span></div>
     </section>
-    <!-- A few easy games and big choice buttons for new players, filled by renderStart() in js/app.js
-         from "shelves" in planner.json. Drawn here with empty places so nothing jumps when they load. -->
+    <!-- Six games a day, filled by renderStart() in js/app.js
+         Drawn here with empty places so nothing jumps when they load. -->
     <section class="start" id="start" aria-labelledby="start-title">
       <h2 id="start-title">⭐ Today's suggestions</h2>
       <div class="start-row" id="start-row"><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span></div>
-      <div class="start-picks" id="start-picks"></div>
     </section>
     <div id="booting" class="booting" role="status"><p>Loading the games…</p></div>
     <section class="toolbar">
@@ -93,7 +92,6 @@
       <label class="check member-only open-filter"><input type="checkbox" id="f-open"> 🟠 Only games with comments not implemented</label>
     </section>
     <p class="notice" id="notice" hidden></p>
-    <p class="picked" id="picked" hidden></p>
     <section class="grid" id="grid"></section>
     <p class="muted empty" id="empty" hidden>No games match.</p>
     <section id="removed" class="removed" hidden></section>

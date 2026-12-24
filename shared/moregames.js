@@ -22,7 +22,7 @@
     var m = /^https:\/\/kallejandersson\.github\.io\/([A-Za-z0-9_-]+)\/(?:index\.html)?$/.exec((g && g.url) || '');
     return m ? m[1] : '';
   }
-  // The n games most like the one in `folder`: same choice buttons on the planner ("Party",
+  // The n games most like the one in `folder`: same shelves in planner.json ("Party",
   // "Kids", ...) count most, then same categories. Games not played yet go first, then the
   // planner's ranking decides. opts: { phone, seen(folder), n }.
   function similar(data, folder, opts) {
