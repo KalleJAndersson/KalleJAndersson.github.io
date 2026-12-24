@@ -380,7 +380,7 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
 #signin-form { clear: both; }
 .dlg-x:hover, .dlg-x:focus-visible { filter: brightness(1.1); }
 
-/* Suggestions row: easy games and big choice buttons for new players */
+/* Suggestions row: six games a day; the rows above it look the same */
 .start { margin: 14px 20px 0; min-width: 0; }
 .start[hidden] { display: none; }
 .start h2 { margin: 0 0 8px; font-family: var(--pixel); font-weight: normal; font-size: 1.15rem; color: var(--pink-dark); }
@@ -408,16 +408,9 @@ a.start-card:hover, a.start-card:focus-visible { border-color: var(--pink); }
   display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.05rem; line-height: 1;
   color: #fff; background: #35a853; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4);
 }
-.start-picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; min-height: 46px; }
-.pick { min-height: 46px; padding: 4px 6px; font-size: 1.02rem; white-space: nowrap; }
-.pick.on { background: var(--pink); color: #fff; border-color: var(--pink-dark); text-shadow: none; }
-.picked { margin: 12px 20px 0; }
-.picked[hidden] { display: none; }
 @media (max-width: 560px) {
   .start { margin: 10px 12px 0; }
   .start-row { margin-right: -12px; padding-right: 12px; }
-  .picked { margin: 10px 12px 0; }
-  .pick { padding: 4px 2px; font-size: .95rem; line-height: 1.15; white-space: normal; }
 }
 
 /* Phones, players: search, then category and phone side by side, then sort */

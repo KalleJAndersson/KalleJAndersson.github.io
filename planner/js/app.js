@@ -32,7 +32,6 @@
     plays: null,         // members: plays.json itself, for the suggestions row
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
     hallTab: 'players',  // phone: which half of the Hall of Fame shows
-    shelf: '',           // the choice button that is on ("2 minutes", "Party", ...), an id from shelves
     filter: { text: '', category: '', status: '', priority: '', mobile: '', sort: 'rank', unrated: false, open: false }
   };
 
@@ -799,12 +798,10 @@
     for (var i = 0; i < n; i++) $('again-row').appendChild(el('span', { class: 'start-card' }));
   }
 
-  // The suggestions row (six new games a day) and the big buttons that narrow the list below.
-  // A hidden shelf has no button; the games' 🎮 More games sheet uses it to find similar ones.
+  // The suggestions row: six new games a day.
   function renderStart(d) {
-    var picks = d.shelves.filter(function (s) { return s.id !== 'start' && !s.hidden && S.shelfGames(d, s.id).length; });
     var easy = S.suggestions(d, S.swedishDay(), state.plays).filter(function (g) { return safeUrl(g.url); });
-    $('start').hidden = !easy.length && !picks.length;
+    $('start').hidden = !easy.length;
     var top = d.shelves.filter(function (s) { return s.id === 'start'; })[0];
     if (top) $('start-title').textContent = top.icon + ' ' + top.label;
     var known = !!(state.guest || state.plays); // members: wait for the plays
@@ -813,24 +810,6 @@
         function () { return easy.map(function (g) { return startCard(g); }); });
     }
     renderMine(d, easy, known);
-    $('start-picks').textContent = '';
-    picks.forEach(function (s) {
-      var on = state.shelf === s.id;
-      $('start-picks').appendChild(el('button', {
-        type: 'button', class: 'btn pick' + (on ? ' on' : ''), 'aria-pressed': String(on), text: s.icon + ' ' + s.label,
-        onclick: function () { pickShelf(on ? '' : s.id); }
-      }));
-    });
-  }
-
-  // Shows one shelf's games. Other filters are cleared, so the button never gives an empty list.
-  function pickShelf(id) {
-    state.shelf = id;
-    if (id) clearFilters();
-    var d = view();
-    renderStart(d);
-    renderGrid(d);
-    if (id) scrollToEl($('picked'));
   }
 
   function clearFilters() {
@@ -847,7 +826,6 @@
 
   // The button in the Hall of Fame: all games, most played first, and down to them.
   function sortByPlays() {
-    state.shelf = '';
     clearFilters();
     state.filter.sort = $('f-sort').value = 'played';
     var d = view();
@@ -856,23 +834,13 @@
     scrollToEl($('grid'));
   }
 
-  function renderPicked(d, count) {
-    var s = d.shelves.filter(function (x) { return x.id === state.shelf; })[0], box = $('picked');
-    box.hidden = !s;
-    box.textContent = '';
-    if (!s) return;
-    box.appendChild(el('b', { text: s.icon + ' ' + s.label }));
-    box.appendChild(document.createTextNode(' · ' + count + (count === 1 ? ' game ' : ' games ')));
-    box.appendChild(el('button', { type: 'button', class: 'btn', text: '✕ Show all games', onclick: function () { pickShelf(''); } }));
-  }
-
   function renderGrid(d) {
     var f = state.filter;
     var games = state.guest
-      ? S.query(d, { text: f.text, category: f.category, mobile: f.mobile, shelf: state.shelf }, f.sort === 'rating' ? 'rank' : f.sort, state.played)
+      ? S.query(d, { text: f.text, category: f.category, mobile: f.mobile }, f.sort === 'rating' ? 'rank' : f.sort, state.played)
       : S.query(d, {
         text: f.text, category: f.category, status: f.status, priority: f.priority, mobile: f.mobile,
-        onlyUnratedBy: f.unrated ? state.user.login : null, openComments: f.open, shelf: state.shelf
+        onlyUnratedBy: f.unrated ? state.user.login : null, openComments: f.open
       }, f.sort, state.played);
     var guest = state.guest;
     // Sorted on most played, the cards carry the same places as that list.
@@ -931,7 +899,6 @@
       ]));
     });
     $('empty').hidden = games.length > 0;
-    renderPicked(d, games.length);
     renderRemoved(d);
   }
 

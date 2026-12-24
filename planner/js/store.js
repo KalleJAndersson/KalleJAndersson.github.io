@@ -22,7 +22,7 @@
     d.games = Array.isArray(d.games) ? d.games : [];
     // Games taken off the site: kept for members with why, so we learn from them (20 Dec 2026).
     d.removedGames = Array.isArray(d.removedGames) ? d.removedGames : [];
-    // The suggestions row and the big choice buttons: [{ id, label, icon, games: [ids] or category }].
+    // Lists of games, for the rows on the page and the games' More games sheet: [{ id, label, icon, games: [ids] or category }].
     d.shelves = (Array.isArray(d.shelves) ? d.shelves : []).filter(function (s) { return s && s.id && (Array.isArray(s.games) || s.category); });
     d.games.forEach(function (g) {
       g.categories = Array.isArray(g.categories) ? g.categories : [];
@@ -463,15 +463,12 @@
     return kept.concat(fresh, also).map(function (g) { return { game: g, done: finished(g, day) }; });
   }
 
-  // filter.shelf: only the games of that shelf (see shelfGames).
   // played: mostPlayed's list, for the 'played' sort. Games not shown on that list go last.
   function query(data, filter, sort, played) {
     var d = normalize(data);
     filter = filter || {};
     var text = (filter.text || '').toLowerCase();
-    var shelf = filter.shelf ? shelfGames(d, filter.shelf).map(function (g) { return g.id; }) : null;
     var list = d.games.filter(function (g) {
-      if (shelf && shelf.indexOf(g.id) === -1) return false;
       if (filter.category && g.categories.indexOf(filter.category) === -1) return false;
       if (filter.status && g.status !== filter.status) return false;
       if (filter.priority && g.priority !== filter.priority) return false;
