@@ -34,7 +34,7 @@
     el.className = 'gran talk ' + (cls || '') + (prop ? ' holds' : '');
     $('granFace').innerHTML = FACES[mood] || (FACES[mood] = G.face(mood));
     $('granSays').textContent = text;
-    if (prop) $('granProp').textContent = prop;
+    if (prop) { $('granProp').textContent = ''; $('granProp').appendChild(Toons.el(prop, 46)); }
     hush = secs;
   }
   function quiet() {
@@ -48,26 +48,29 @@
   var st = K.stage($('stage')), screen = 'title', run = null, last = 0, raf = 0, bits = [], frameDt = 0, shake = 0;
   var steer = K.steer($('stage'), { max: 0.8, active: function () { return screen === 'play' && run && !run.over; } });
   var COLORS = { sky: ['#7ec8f2', '#fde8c4'], hills: '#8fb59a', grass: ['#7cc05c', '#74b755'], road: ['#666a75', '#61656f'], kerb: ['#f5efe2', '#d9534f'], line: '#e9e5d8' };
-  var DUSK = { sky: ['#5b4b8a', '#f7a977'], hills: '#7c6a94', grass: ['#6a9a62', '#63925b'], road: ['#5a5a6a', '#555565'], kerb: ['#f5efe2', '#c84b6a'], line: '#e3dccb' };
-  var NIGHT = { sun: '#f1eed8', cloud: 'rgba(190,190,230,.25)', sky: ['#141a3c', '#40386e'], hills: '#2c2f57', grass: ['#2f5a4a', '#2b5344'], road: ['#3e4152', '#3a3d4d'], kerb: ['#cfcadb', '#9b3b58'], line: '#b9b5c9' };
+  var DUSK = { peak: ['#7a68a8', '#957cb8', '#ffd9c0'], sky: ['#5b4b8a', '#f7a977'], hills: '#7c6a94', grass: ['#6a9a62', '#63925b'], road: ['#5a5a6a', '#555565'], kerb: ['#f5efe2', '#c84b6a'], line: '#e3dccb' };
+  var NIGHT = { stars: true, peak: ['#2a2f5c', '#363c70', '#8f97c9'], woods: 'rgba(10,15,40,.5)', sun: '#f1eed8', cloud: 'rgba(190,190,230,.25)', sky: ['#141a3c', '#40386e'], hills: '#2c2f57', grass: ['#2f5a4a', '#2b5344'], road: ['#3e4152', '#3a3d4d'], kerb: ['#cfcadb', '#9b3b58'], line: '#b9b5c9' };
   var TINTS = ['#6fd3ff', '#ffd166', '#9be564', '#ff9ecd', '#c3a6ff', '#ffb27a', '#7ff0d0', '#f4f1a1', '#ff8c8c', '#b8c6ff'];
   function curve(i) { var a = i / R.LEN * Math.PI * 2; return 0.0075 * Math.sin(a * 2 + 0.6) + 0.005 * Math.sin(a * 3); }
   function height(i) { var a = i / R.LEN * Math.PI * 2; return 1.5 * Math.sin(a * 2) + 0.7 * Math.sin(a * 5 + 1); }
   function tree(i, side) {
     var k = ((i * 7 + (side > 0 ? 3 : 0)) % 31 + 31) % 31;
-    if (k > 3) return null;
+    if (k > 3) return k % 3 === 0 && k < 26 ? { icon: k % 2 ? 'bush' : 'flowers', size: k % 2 ? 0.6 : 0.42, x: 1.45 + k * 0.07 } : null;
     return { icon: ['🌳', '🌲', '🌻', '🌳'][k], size: k === 2 ? 0.8 : 2.1, x: 1.7 + (k * 0.5) };
   }
 
+  function eyesOn(c, w) {   // two eyes in the front window
+    [-1, 1].forEach(function (k) {
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(k * w * 0.12, -w * 0.62, w * 0.1, 0, 7); c.fill();
+      c.fillStyle = '#2b2350'; c.beginPath(); c.arc(k * w * 0.12, -w * 0.6, w * 0.055, 0, 7); c.fill();
+    });
+  }
   function ghostSprite(g) {
     var tint = TINTS[(g.lap - 1) % TINTS.length];
     return { s: R.ghostAt(g, run.f) * R.LEN, x: R.ghostX(g, run.f), draw: function (c, x, y, u) {
       var wd = Math.max(13, u * 0.48);
       c.globalAlpha *= 0.82;
-      K.car(c, x, y - Math.sin(run.t * 5 + g.lap) * wd * 0.03, wd, { color: tint, front: true, window: function (cc, w) {
-        cc.fillStyle = '#2b2622';
-        [-1, 1].forEach(function (k) { cc.beginPath(); cc.arc(k * w * 0.11, -w * 0.64, w * 0.055, 0, 7); cc.fill(); });
-      } });
+      K.car(c, x, y - Math.sin(run.t * 5 + g.lap) * wd * 0.03, wd, { color: tint, front: true, window: eyesOn });
       c.globalAlpha = 1;
       var px = Math.max(11, u * 0.13);
       c.font = '900 ' + px + 'px system-ui'; c.textAlign = 'center'; c.lineWidth = px * 0.25; c.strokeStyle = '#2b2622'; c.fillStyle = tint;
@@ -206,8 +209,18 @@
   $('backBtn').addEventListener('click', function () { run = null; K.engine(0); show('title'); });
   document.addEventListener('visibilitychange', function () { last = performance.now(); });
   K.muteButton($('muteBtn'));
-  $('titleGran').innerHTML = G.face('happy');
   titleBest(); quiet();
+  Toons.fill(document);
+
+  // ---------- the title: Grandma out of the roof, and the ghosts of old laps coming the other way ----------
+  var gran = new Image();
+  gran.src = 'data:image/svg+xml,' + encodeURIComponent(G.face('happy').replace(/<svg/, '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"').replace(/(<svg[^>]*>)/, '$1<style>.ln{fill:none;stroke:#6b3a2c;stroke-width:2.6;stroke-linecap:round}.br{fill:none;stroke:#c3bdd0;stroke-width:3.4;stroke-linecap:round}.br.dark{stroke:#6e6780;stroke-width:4.5}.gm-eyes{fill:#3b2430}</style>'));
+  K.living(function (c, w, h, view, t) {
+    var s = t * 13, x = Math.sin(t * 0.7) * 0.42, lean = Math.cos(t * 0.7) * 0.05;
+    var ghosts = [0, 1, 2].map(function (i) { return { s: s + 70 - ((t * 17 + i * 29) % 87), x: [-0.55, 0.5, 0.1][i] * (i === 2 ? Math.sin(t) : 1), draw: function (cc, px, py, u) { if (u < 6) return; cc.globalAlpha *= 0.85; K.car(cc, px, py, u * 0.42, { color: TINTS[i * 3], front: true, window: eyesOn }); } }; });
+    K.road(c, { w: w, h: h, view: view / 0.95, s: s, x: x, curve: curve, height: function () { return 0; }, length: R.LEN, loop: true, sprites: ghosts, tree: tree, speed: 0.4, colors: COLORS, turn: Math.sin(t * 0.2) * 0.3,
+      car: function (cc, px, py, u) { K.car(cc, px, py - Math.abs(Math.sin(t * 15)) * u * 0.012, u * 0.62, { color: '#e4573d', lean: lean, behind: function (d, wd) { if (gran.complete && gran.width) { d.save(); d.translate(0, -wd * 0.72); d.rotate(Math.sin(t * 2.2) * 0.07); d.drawImage(gran, -wd * 0.46, -wd * 0.78, wd * 0.92, wd * 0.92 * gran.height / gran.width); d.restore(); } } }); } });
+  });
 
   // For tests: the run, and moving the clock by hand.
   window.__game = { run: function () { return run; }, advance: advance, steer: steer, pause: function () { cancelAnimationFrame(raf); } };

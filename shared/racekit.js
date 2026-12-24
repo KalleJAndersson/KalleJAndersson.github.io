@@ -28,8 +28,13 @@
       cv = icons[key] = root.document.createElement('canvas');
       cv.width = cv.height = Math.ceil(px * 1.3);
       var c = cv.getContext('2d');
-      c.font = px + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#000';
-      c.fillText(char, cv.width / 2, px * 1.05);
+      var T = root.Toons;                 // a drawing from toons.js where there is one
+      if (T && T.folk[char]) T.person(c, char, cv.width / 2, px * 1.04, px * 0.95, { arms: 'up' });
+      else if (T && T.has(char)) T.draw(c, char, cv.width / 2, px * 0.57, px);
+      else {
+        c.font = px + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#000';
+        c.fillText(char, cv.width / 2, px * 1.05);
+      }
     }
     var full = size * 1.3;
     ctx.drawImage(cv, x - full / 2, y - size * 1.05, full, full);
@@ -39,37 +44,56 @@
   // screen so it can slide sideways in the bends.
   var backs = [];
   function backdrop(w, h, hor, U, C) {
-    var hit = backs.filter(function (b) { return b.w === w && b.h === h && b.C === C; })[0];
+    var hit = backs.filter(function (b) { return b.w === w && b.hor === hor && b.C === C; })[0];
     if (hit) return hit.cv;
     var cv = root.document.createElement('canvas'), c = cv.getContext('2d'), wide = Math.ceil(w * 1.5), i;
     cv.width = wide; cv.height = Math.ceil(hor + 4);
     var sky = c.createLinearGradient(0, 0, 0, hor);
     sky.addColorStop(0, C.sky[0]); sky.addColorStop(1, C.sky[1]);
     c.fillStyle = sky; c.fillRect(0, 0, wide, hor + 4);
-    var sx = wide * 0.64, sy = hor * 0.62, sr = 26 * U, glow = c.createRadialGradient(sx, sy, sr * 0.5, sx, sy, sr * 4);
-    glow.addColorStop(0, 'rgba(255,250,215,.75)'); glow.addColorStop(1, 'rgba(255,250,215,0)');
+    var sx = wide * 0.64, sy = hor * 0.62, sr = 26 * U, glow = c.createRadialGradient(sx, sy, sr * 0.5, sx, sy, sr * 5);
+    glow.addColorStop(0, 'rgba(255,250,215,.9)'); glow.addColorStop(0.4, 'rgba(255,250,215,.28)'); glow.addColorStop(1, 'rgba(255,250,215,0)');
     c.fillStyle = glow; c.fillRect(0, 0, wide, hor + 4);
     c.fillStyle = C.sun || '#fff6d0'; c.beginPath(); c.arc(sx, sy, sr, 0, 7); c.fill();
-    c.fillStyle = C.cloud || 'rgba(255,255,255,.75)';
+    if (C.stars) for (i = 0; i < 90; i++) { c.globalAlpha = 0.3 + (i * 37 % 10) / 14; c.fillStyle = '#fff'; c.beginPath(); c.arc((i * 197) % wide, (i * 71) % (hor * 0.8), i % 7 ? 1 : 1.8, 0, 7); c.fill(); }
+    c.globalAlpha = 1;
     for (i = 0; i < wide / (150 * U); i++) {
-      var x = (i * 151 + 40) * U, y = hor * (0.42 + 0.3 * ((i * 37) % 10) / 10), r = (11 + (i * 13) % 9) * U;
-      [[0, 0, 1], [1.1, 0.2, 0.8], [-1.1, 0.25, 0.75], [2, 0.45, 0.5], [-1.9, 0.5, 0.45]].forEach(function (b) { c.beginPath(); c.arc(x + b[0] * r, y + b[1] * r, r * b[2], 0, 7); c.fill(); });
+      var x = (i * 151 + 40) * U, y = hor * (0.34 + 0.3 * ((i * 37) % 10) / 10), r = (12 + (i * 13) % 11) * U;
+      [[0.22, 'rgba(90,110,170,.16)'], [0, C.cloud || 'rgba(255,255,255,.95)']].forEach(function (layer) {
+        c.fillStyle = layer[1]; c.beginPath();
+        [[0, -0.25, 1.1], [1.15, 0.1, 0.85], [-1.15, 0.15, 0.8], [2, 0.42, 0.5], [-1.95, 0.45, 0.48], [0, 0.45, 0.5], [0.9, 0.5, 0.45], [-0.9, 0.5, 0.45]].forEach(function (b) { c.moveTo(x + b[0] * r, y); c.arc(x + b[0] * r, y + (b[1] + layer[0]) * r, r * b[2], 0, 7); });
+        c.fill();
+      });
     }
-    [[0.55, 30, 15, 70], [1, 16, 11, 45]].forEach(function (l, k) {
-      c.globalAlpha = l[0]; c.fillStyle = C.hills; c.beginPath(); c.moveTo(0, hor + 4);
-      for (var hx = 0; hx <= wide + 12; hx += 12) {
-        var a = hx / (l[3] * U) + k * 2;
-        c.lineTo(hx, hor - (l[1] + l[2] * Math.sin(a) + l[2] * 0.6 * Math.sin(a * 2.3 + 1)) * U);
+    // far mountains with light on one side, then two rows of hills with trees on them
+    var peak = C.peak || ['#a9bfe0', '#c6d6ee', '#fff'], step = 92 * U;
+    for (i = -1; i < wide / step + 1; i++) {
+      var mx = i * step + (i * 53 % 30) * U, mh = (46 + (i * 41 + 60) % 34) * U, mw = 78 * U;
+      c.fillStyle = peak[0]; c.beginPath(); c.moveTo(mx - mw, hor + 4); c.lineTo(mx, hor - mh); c.lineTo(mx + mw, hor + 4); c.fill();
+      c.fillStyle = peak[1]; c.beginPath(); c.moveTo(mx, hor - mh); c.lineTo(mx + 8 * U, hor - mh * 0.5); c.lineTo(mx - 6 * U, hor - mh * 0.3); c.lineTo(mx + 10 * U, hor + 4); c.lineTo(mx + mw, hor + 4); c.fill();
+      c.fillStyle = peak[2]; c.beginPath(); c.moveTo(mx, hor - mh); c.lineTo(mx + mw * 0.25, hor - mh * 0.75); c.lineTo(mx + 7 * U, hor - mh * 0.8); c.lineTo(mx, hor - mh * 0.68); c.lineTo(mx - 7 * U, hor - mh * 0.8); c.lineTo(mx - mw * 0.25, hor - mh * 0.75); c.fill();
+    }
+    [[0.62, 24, 10, 70], [1, 11, 8, 45]].forEach(function (l, k) {
+      function top(hx) { var a = hx / (l[3] * U) + k * 2; return hor - (l[1] + l[2] * Math.sin(a) + l[2] * 0.6 * Math.sin(a * 2.3 + 1)) * U; }
+      c.fillStyle = k ? C.hills : (C.hills2 || C.hills); if (!k && !C.hills2) c.globalAlpha = 0.6; 
+      c.beginPath(); c.moveTo(0, hor + 4);
+      for (var hx = 0; hx <= wide + 12; hx += 12) c.lineTo(hx, top(hx));
+      c.lineTo(wide + 12, hor + 4); c.fill(); c.globalAlpha = 1;
+      if (k) for (i = 0; i < wide / (17 * U); i++) if ((i * 29) % 7 < 4) {
+        var tx = (i * 17 + (i * 31) % 11) * U, ty = top(tx) + 3 * U, tr = (4 + (i * 13) % 5) * U;
+        c.fillStyle = C.woods || 'rgba(30,80,60,.45)'; c.beginPath();
+        if (i % 3) c.arc(tx, ty - tr, tr, 0, 7); else { c.moveTo(tx - tr, ty); c.lineTo(tx, ty - tr * 3); c.lineTo(tx + tr, ty); }
+        c.fill();
       }
-      c.lineTo(wide + 12, hor + 4); c.fill();
     });
-    backs.push({ w: w, h: h, C: C, cv: cv });
+    backs.push({ w: w, hor: hor, C: C, cv: cv });
     if (backs.length > 4) backs.shift();
     return cv;
   }
 
   // ---------- the road ----------
   // view: { w, h, s, x, curve(i), height(i), length, loop, sprites: [{ s, x, draw(ctx, px, py, u, z) }],
+  //         view: height of the picture when the canvas goes on below it (title screens),
   //         car(ctx, px, py, u), tree(i, side) -> { icon, size, x }, colors, finish, speed 0..1 }
   // u is the size on screen of one world unit at that distance.
   var pts = [];
@@ -77,7 +101,8 @@
   function wrap(i, n) { return ((i % n) + n) % n; }
   function road(ctx, v) {
     var w = v.w, h = v.h, C = v.colors, fast = v.speed || 0;
-    var U = Math.min(w / 390, h / 640), hor = Math.round(h * 0.36);
+    var see = v.view || h;                              // view: fit the picture in this height, the road runs on below it
+    var U = Math.min(w / 390, see / 640), hor = Math.round(see * 0.36);
     var f = 480 * U * (1 - 0.1 * fast);                 // the view widens with speed
     var base = Math.floor(v.s), frac = v.s - base, camX = v.x * 0.8, n;
     var back = backdrop(w, h, hor, U, C), slide = w * 0.25 * (1 + Math.max(-1, Math.min(1, v.turn || 0)));
@@ -125,6 +150,7 @@
         var band = wrap(i >> 2, 2);
         ctx.fillStyle = C.grass[band]; ctx.fillRect(0, q.y - 1, w, Math.min(h, a.y) - q.y + 2);
         quad(a, q, -1, 1, C.road[band]);
+        if (n < 45) { ctx.globalAlpha = 0.1; quad(a, q, -0.62, -0.34, '#14141c'); quad(a, q, 0.34, 0.62, '#14141c'); ctx.globalAlpha = 1; }   // worn by wheels
         var kerb = wrap(i >> 1, 2) ? C.kerb[0] : C.kerb[1];
         quad(a, q, -1.14, -0.99, kerb); quad(a, q, 0.99, 1.14, kerb);
         if (n < 60) { quad(a, q, -0.93, -0.905, C.line); quad(a, q, 0.905, 0.93, C.line); }
@@ -142,10 +168,11 @@
         }
         ctx.globalAlpha = 1;
       }
-      if (v.tree && near > 0) for (var side = -1; side < 2; side += 2) {
-        var t = v.tree(i, side);
+      var rows = w > h ? 3 : 1;                                       // wide screens show more land beside the road
+      if (v.tree && near > 0) for (var side = -1; side < 2; side += 2) for (var row = 0; row < rows; row++) {
+        var t = v.tree(i + row * 17, side);
         if (!t || a.u < 3) continue;
-        var tx = a.x + side * t.x * a.u, big = a.u * t.size;
+        var tx = a.x + side * (t.x + row * 2.4) * a.u, big = a.u * t.size;
         if (tx < -big || tx > w + big) continue;
         ctx.globalAlpha = near;
         icon(ctx, t.icon, tx, a.y + big * 0.04, big);
@@ -190,34 +217,69 @@
   }
 
   // ---------- a car ----------
-  // Bottom centre at (x, y), wd wide. o: { color, lean, front, brake, ghost, roof(ctx, wd), window(ctx, wd) }
+  // Bottom centre at (x, y), wd wide. o: { color, lean, front, brake, behind(ctx, wd), roof(ctx, wd), window(ctx, wd) }
   function box(ctx, x, y, w, h, r) {
     ctx.beginPath(); ctx.moveTo(x + r, y);
     ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
+  function part(ctx, fill, x, y, w, h, r) { ctx.fillStyle = fill; box(ctx, x, y, w, h, r); ctx.fill(); }
   function car(ctx, x, y, wd, o) {
-    ctx.save(); ctx.translate(x, y);
-    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, wd * 0.58, wd * 0.09, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#1c1c22';
-    [-1, 1].forEach(function (k) { box(ctx, k * wd * 0.36 - wd * 0.1, -wd * 0.2, wd * 0.2, wd * 0.21, wd * 0.05); ctx.fill(); });
+    ctx.save(); ctx.translate(x, y); ctx.scale(wd / 100, wd / 100);      // below, the car is 100 wide
+    ctx.fillStyle = 'rgba(10,8,30,.32)'; ctx.beginPath(); ctx.ellipse(0, 0, 62, 10, 0, 0, 7); ctx.fill();
+    [-1, 1].forEach(function (k) {
+      part(ctx, '#17161f', k * 37 - 11, -24, 22, 25, 6); part(ctx, '#34323f', k * 37 - 7, -24, 4, 24, 1); part(ctx, '#34323f', k * 37 + 3, -24, 4, 24, 1);
+    });
     ctx.rotate(o.lean || 0);
-    // cabin, then body
-    ctx.fillStyle = o.color; box(ctx, -wd * 0.38, -wd * 0.86, wd * 0.76, wd * 0.5, wd * 0.16); ctx.fill();
-    ctx.fillStyle = 'rgba(0,0,0,.14)'; box(ctx, -wd * 0.38, -wd * 0.86, wd * 0.76, wd * 0.5, wd * 0.16); ctx.fill();
-    ctx.fillStyle = o.front ? '#cfeaf5' : '#2a3a4a'; box(ctx, -wd * 0.31, -wd * 0.79, wd * 0.62, wd * 0.32, wd * 0.09); ctx.fill();
-    if (o.window) o.window(ctx, wd);
-    ctx.fillStyle = o.color; box(ctx, -wd * 0.5, -wd * 0.5, wd, wd * 0.38, wd * 0.12); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.25)'; box(ctx, -wd * 0.44, -wd * 0.48, wd * 0.88, wd * 0.07, wd * 0.03); ctx.fill();
-    ctx.fillStyle = 'rgba(0,0,0,.16)'; box(ctx, -wd * 0.5, -wd * 0.29, wd, wd * 0.17, wd * 0.08); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.moveTo(-wd * 0.24, -wd * 0.79); ctx.lineTo(-wd * 0.12, -wd * 0.79); ctx.lineTo(-wd * 0.2, -wd * 0.49); ctx.lineTo(-wd * 0.31, -wd * 0.49); ctx.fill();
-    ctx.fillStyle = '#e8e4da'; box(ctx, -wd * 0.52, -wd * 0.2, wd * 1.04, wd * 0.08, wd * 0.04); ctx.fill();
-    ctx.fillStyle = '#fff'; box(ctx, -wd * 0.15, -wd * 0.36, wd * 0.3, wd * 0.12, wd * 0.02); ctx.fill();
-    ctx.fillStyle = '#2b2622'; ctx.fillRect(-wd * 0.1, -wd * 0.315, wd * 0.2, wd * 0.03);
-    ctx.fillStyle = o.front ? '#fff6b0' : o.brake ? '#ff3b30' : '#a8262a';
-    [-1, 1].forEach(function (k) { ctx.beginPath(); ctx.arc(k * wd * 0.37, -wd * 0.33, wd * (o.brake ? 0.085 : 0.07), 0, 7); ctx.fill(); });
-    if (o.roof) o.roof(ctx, wd);
+    if (o.behind) o.behind(ctx, 100);
+    // cabin
+    part(ctx, o.color, -39, -87, 78, 52, 17); part(ctx, 'rgba(15,5,40,.2)', -39, -87, 78, 52, 17);
+    part(ctx, o.color, -36, -88, 72, 12, 6); part(ctx, 'rgba(255,255,255,.4)', -30, -87, 60, 4, 2);
+    part(ctx, 'rgba(10,5,30,.45)', -33, -80, 66, 35, 10);
+    part(ctx, o.front ? '#cdeefc' : '#31465e', -31, -78, 62, 32, 8);
+    if (!o.front) part(ctx, '#4d6b8a', -31, -60, 62, 14, 6);
+    if (o.window) o.window(ctx, 100);
+    ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.beginPath(); ctx.moveTo(-23, -78); ctx.lineTo(-9, -78); ctx.lineTo(-18, -46); ctx.lineTo(-31, -46); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-4, -78); ctx.lineTo(0, -78); ctx.lineTo(-9, -46); ctx.lineTo(-13, -46); ctx.fill();
+    // mirrors, body
+    [-1, 1].forEach(function (k) { part(ctx, o.color, k * 47 - 6, -60, 12, 9, 4); part(ctx, 'rgba(15,5,40,.25)', k * 47 - 6, -55, 12, 4, 2); });
+    part(ctx, o.color, -51, -52, 102, 40, 14);
+    part(ctx, 'rgba(255,255,255,.18)', -47, -51, 94, 17, 10); part(ctx, 'rgba(255,255,255,.55)', -42, -50, 84, 4, 2);
+    part(ctx, 'rgba(15,5,40,.22)', -51, -28, 102, 16, 9);
+    if (!o.front) part(ctx, 'rgba(15,5,40,.28)', -30, -44, 60, 1.6, 0.8);
+    // bumper, plate, lights
+    part(ctx, '#9aa1b2', -53, -20, 106, 10, 5); part(ctx, '#f4f2ec', -53, -21, 106, 6, 3);
+    if (!o.front) part(ctx, '#6c7284', 24, -10, 12, 5, 2.5);
+    part(ctx, '#2b2350', -17, -38, 34, 14, 3); part(ctx, '#fff', -15.5, -36.5, 31, 11, 2); part(ctx, '#2b2350', -10, -32.5, 20, 3, 1);
+    [-1, 1].forEach(function (k) {
+      ctx.fillStyle = 'rgba(15,5,40,.35)'; ctx.beginPath(); ctx.arc(k * 38, -34, o.brake ? 10.5 : 9.5, 0, 7); ctx.fill();
+      ctx.fillStyle = o.front ? '#fff6b0' : o.brake ? '#ff3b30' : '#c42a34'; ctx.beginPath(); ctx.arc(k * 38, -34, o.brake ? 9 : 8, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.beginPath(); ctx.arc(k * 38 - 2.5, -36.5, 2.4, 0, 7); ctx.fill();
+      if (o.brake && !o.front) { ctx.fillStyle = 'rgba(255,60,40,.25)'; ctx.beginPath(); ctx.arc(k * 38, -34, 19, 0, 7); ctx.fill(); }
+    });
+    if (o.roof) o.roof(ctx, 100);
     ctx.restore();
+  }
+
+  // ---------- the title screen ----------
+  // The game's own road behind the page. paint(ctx, w, h, view, t) every frame while the title is showing;
+  // view = where the empty .track element on the page ends, so the car can drive just above the buttons.
+  function living(paint) {
+    var doc = root.document, page = doc.getElementById('title'), cv = doc.createElement('canvas'), c = cv.getContext('2d', { alpha: false }), track = page.querySelector('.track'), w = 0, h = 0, last = 0, t = 0;
+    cv.id = 'living'; cv.setAttribute('aria-hidden', 'true');
+    doc.body.insertBefore(cv, doc.body.firstChild);
+    function fit() {
+      w = root.innerWidth; h = root.innerHeight;
+      var d = Math.min(2, root.devicePixelRatio || 1, Math.sqrt(2e6 / (w * h)));
+      cv.width = Math.round(w * d); cv.height = Math.round(h * d); c.setTransform(d, 0, 0, d, 0, 0); last = 0;
+    }
+    function frame(now) {
+      root.requestAnimationFrame(frame);
+      if (doc.hidden || !page.classList.contains('show') || now - last < 30 || (calm && last)) return;
+      t += last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
+      paint(c, w, h, track.getBoundingClientRect().bottom + page.scrollTop, calm ? 2 : t);
+    }
+    root.addEventListener('resize', fit); fit(); root.requestAnimationFrame(frame);
   }
 
   // ---------- one-thumb steering ----------
@@ -378,6 +440,6 @@
     })(n);
   }
 
-  root.RaceKit = { road: road, car: car, icon: icon, burst: burst, puffs: puffs, engine: engine, text: text, box: box, steer: steer, sfx: sfx, muteButton: muteButton,
+  root.RaceKit = { road: road, car: car, living: living, icon: icon, burst: burst, puffs: puffs, engine: engine, text: text, box: box, steer: steer, sfx: sfx, muteButton: muteButton,
     stage: stage, saves: saves, next: next, grid: grid };
 })(window);

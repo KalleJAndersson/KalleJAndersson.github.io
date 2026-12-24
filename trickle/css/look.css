@@ -1,0 +1,24 @@
+/* The look of Trickle & Bloom on top of style.css. Everything painted is in js/art.js. */
+html { background: #5cb850; } body { background: none; font-family: var(--round); }
+#home h1 { font-weight: 900; font-size: clamp(1.7rem, 8.8vw, 2.5rem); line-height: 1; letter-spacing: -.02em; color: #fff; overflow: visible; white-space: normal; transform: rotate(-2deg); --edge: #1f5f4a; margin: 8px 0 14px;
+  text-shadow: 0 2px 0 var(--edge), 0 4px 0 var(--edge), 2px 2px 0 var(--edge), -2px 2px 0 var(--edge), 0 9px 14px rgba(0,0,0,.35); }
+.top { margin-bottom: 8px; } .pills { flex-direction: column; } .pill { border: 0; box-shadow: inset 0 2px 0 #fff, 0 3px 0 rgba(20,80,50,.4); font-weight: 900; }
+.scene { display: block; width: 100%; aspect-ratio: 8 / 5; max-height: none; background: none; border: 7px solid #fffaf0; border-radius: 26px; box-shadow: 0 6px 0 #cdb98a, 0 16px 26px rgba(10,60,30,.4); }
+#sceneNote { background: rgba(255,250,240,.92); color: #3f5a34; border-radius: 99px; padding: 6px 14px; font-size: .88rem; margin: 14px auto 6px; width: fit-content; }
+button { border-radius: 99px; font-weight: 900; }
+button.big { min-height: 58px; background: #ff7a4a; --accent2: #b8451c; } button.big.alt { background: #ffcf3a; color: #5a3a10; --accent2: #c08a12; }
+button.big:disabled { opacity: 1; background: #dfe8cf; color: #6b7a5a; --accent2: #a5b58c; }
+#home h2 { color: #fff; font-weight: 900; font-size: 1.35rem; text-shadow: 0 2px 0 rgba(15,70,40,.75), 0 3px 8px rgba(0,0,0,.35); margin: 24px 4px 10px; }
+.shop { gap: 9px; } .shop li { border: 0; border-radius: 20px; background: #fffaf0; padding: 8px 12px 8px 8px; box-shadow: inset 0 2px 0 #fff, 0 4px 0 rgba(20,80,50,.4); font-weight: 800; }
+.shop li .ic { width: 52px; height: 52px; border-radius: 15px; background: linear-gradient(#cdefff, #c5ec9c); flex: none; overflow: hidden; } .shop .pic { width: 52px; height: 52px; display: block; }
+.shop li.done { opacity: 1; background: #d9f2c0; } .shop li.done > span:last-child { color: #2f8f4a; font-size: 1.4rem; font-weight: 900; padding-right: 8px; }
+.shop li button { background: #ff7a4a; box-shadow: inset 0 2px 0 rgba(255,255,255,.4), 0 3px 0 #b8451c; min-height: 42px; } .shop li button:disabled { opacity: 1; background: #e8e0cc; color: #8a7d62; box-shadow: none; }
+.levels { background: rgba(15,75,50,.4); } .levels button { border: 0; min-height: 50px; padding: 5px 0; } .levels button.cur { background: #ffcf3a; color: #5a3a10; } .levels button .s { color: #f0a010; font-size: .72rem; }
+#home > .note.small { background: rgba(255,250,240,.9); border-radius: 18px; padding: 10px 16px; margin-top: 18px; }
+#play h1 { color: #fff; font-weight: 900; font-size: 1.5rem; text-shadow: 0 2px 0 #1f5f4a, 0 3px 10px rgba(0,0,0,.4); }
+button.icon { border: 0; border-radius: 15px; width: 46px; height: 46px; box-shadow: inset 0 2px 0 #fff, 0 4px 0 rgba(20,80,50,.45); }
+#play .hud > span { min-height: 40px; background: rgba(15,75,50,.72); } #play .hud { margin: 10px 2px 18px; }
+#board { box-sizing: content-box; border-radius: 8px; background: #87603d; outline: 11px solid #b8763e; outline-offset: -1px; box-shadow: 0 0 0 13px #7a4520, 0 21px 0 -2px #7a4520, 0 34px 26px rgba(10,50,20,.45); }
+#play .note { background: rgba(255,250,240,.9); width: fit-content; margin: 40px auto 0; border-radius: 99px; padding: 5px 16px; }
+#play { padding: 0 8px; }
+.card { border-radius: 28px; box-shadow: inset 0 0 0 6px #fff, 0 8px 0 #cdb98a, 0 20px 44px rgba(0,0,0,.45); } .card h2 { font-weight: 900; font-size: 1.5rem; margin: 6px 0; }

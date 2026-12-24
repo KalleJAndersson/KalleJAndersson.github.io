@@ -8,16 +8,18 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#3a2a5e">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../shared/scenery.css">
+  <link rel="stylesheet" href="css/look.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/whoflops.png?v=b28e4506">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/whoflops.png?v=b28e4506">
+  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/whoflops.png?v=0b385bec">
+  <link rel="apple-touch-icon" href="/planner/thumbs/icons/whoflops.png?v=0b385bec">
   <meta name="apple-mobile-web-app-title" content="Who Flops First">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VB Arcade">
   <meta property="og:title" content="Who Flops First">
   <meta property="og:url" content="https://kallejandersson.github.io/whoflops/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/whoflops.jpg?v=b28e4506">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/whoflops.jpg?v=0b385bec">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -26,10 +28,11 @@
 <body>
   <section id="title" class="screen show">
     <h1>Who Flops<br>First?</h1>
+    <div class="track" aria-hidden="true"></div>
     <div class="pics" aria-hidden="true">
-      <div class="pic"><span>👀</span><b>Look</b></div>
-      <div class="pic"><span>👆</span><b>Pick one</b></div>
-      <div class="pic"><span>💨</span><b>Shove!</b></div>
+      <div class="pic"><span data-toon="👀"></span><b>Look</b></div>
+      <div class="pic"><span data-toon="👆"></span><b>Pick one</b></div>
+      <div class="pic"><span data-toon="💨"></span><b>Shove!</b></div>
     </div>
     <button id="playBtn" class="big">▶ Play</button>
     <p class="best" id="titleStars"></p>
@@ -60,6 +63,9 @@
 
   <script src="js/phone.js"></script>
   <script src="js/rules.js"></script>
+  <script src="../shared/scenery.js"></script>
+  <script src="../shared/toons.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/game.js"></script>
   <script src="../shared/leaderboard.js" defer></script>
   <script src="../js/quickstart.js" defer></script>

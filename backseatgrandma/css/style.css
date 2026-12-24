@@ -1,6 +1,5 @@
 /* Shared look in ../shared/racekit.css */
-:root { --bg: #8a5fa8; --bg2: #3a2350; }
-.titleGran { width: 150px; }
+:root { --bg: #7cc05c; --bg2: #3a2350; --edge: #7a2352; }
 .gm { display: block; width: 100%; }
 .gm .ln { fill: none; stroke: #6b3a2c; stroke-width: 2.6; stroke-linecap: round; }
 .gm .br { fill: none; stroke: #c3bdd0; stroke-width: 3.4; stroke-linecap: round; }
@@ -13,7 +12,7 @@
 .gran { position: absolute; top: calc(62px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(94vw, 420px);
   display: flex; align-items: center; pointer-events: none; }
 .gran .face { width: 92px; flex: none; }
-.gran .prop { width: 58px; height: 58px; flex: none; margin-left: -22px; align-self: flex-end; font-size: 2.3rem; line-height: 58px; text-align: center; z-index: 1;
+.gran .prop { width: 58px; height: 58px; flex: none; margin-left: -22px; align-self: flex-end; display: grid; place-items: center; z-index: 1;
   border-radius: 50%; background: #fff8ea; box-shadow: 0 3px 8px rgba(0,0,0,.35); visibility: hidden; }
 .gran.holds .prop { visibility: visible; animation: hold .25s ease-out; }
 @keyframes hold { from { transform: scale(.2); } }

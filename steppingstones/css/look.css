@@ -1,0 +1,35 @@
+/* Stepping Stones over the pond (js/art.js). */
+:root { --edge: #1d5a4c; --logo: #fffbe0; --panel: rgba(13,70,84,.42); --chip: rgba(13,60,66,.6); }
+body { background: #3f9148; }
+.hero { font-size: 1rem; width: 300px; flex: none; }
+.lily { position: relative; width: 230px; margin: 0 auto; padding-top: 118px; animation: bobpad 4s ease-in-out infinite; }
+.lily > svg:first-child { display: block; width: 100%; }
+.lily .frogpic { position: absolute; left: 50%; top: 0; width: 152px; margin-left: -76px; }
+.frogpic { display: block; width: 100%; overflow: visible; } .frogpic .body { transform-origin: 50px 92px; animation: breathe 2.6s ease-in-out infinite; }
+.frogpic.sit .eyes { transform-origin: 50px 24px; animation: blink 4.2s infinite; }
+@keyframes breathe { 50% { transform: scale(1.03, .97); } }
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+@keyframes bobpad { 50% { transform: translateY(5px) rotate(-1deg); } }
+.hero .row { display: flex; justify-content: center; gap: 14px; margin-top: 2px; }
+.hero .row i { position: relative; width: 74px; font-style: normal; animation: bobpad 3.4s ease-in-out infinite; } .hero .row i:nth-child(2) { animation-delay: -1s; margin-top: 10px; } .hero .row i:nth-child(3) { animation-delay: -2s; }
+.hero .row b { position: absolute; inset: 0 0 14%; display: grid; place-items: center; font-size: 1.6rem; font-weight: 900; }
+.pic { background: rgba(255,253,242,.93); color: #17443f; box-shadow: 0 4px 0 rgba(13,60,66,.35); }
+.pic span { height: 44px; display: grid; place-items: center; } .pic span svg { height: 44px; width: auto; }
+.pic .sign { height: auto; }
+.pic .sign, .goal { background: linear-gradient(#e3b06d, #c98d4a); border: 3px solid #7d5330; color: #4a2c14; font-weight: 900; border-radius: 10px; padding: 0 12px; font-size: 1.4rem; box-shadow: inset 0 3px 0 rgba(255,255,255,.4), 0 3px 0 #5f3d21; }
+.goal { font-size: 1.9rem; padding: 0 20px; }
+.river { background: none; box-shadow: none; overflow: visible; border-radius: 0; }
+.bank, .bank.far, .bank.near, .far.open { background: none; border: 0; } .bank.far { z-index: 3; }
+.far.open .goal { background: linear-gradient(#ffe88a, #ffc93a); box-shadow: inset 0 3px 0 rgba(255,255,255,.6), 0 3px 0 #a5773f, 0 0 0 7px rgba(255,244,170,.5); }
+.stone, .stone.minus, .stone.times { background: none; box-shadow: none; border-radius: 0; animation: sway 3.6s ease-in-out infinite; animation-delay: calc(var(--n) * -.8s); }
+@keyframes sway { 50% { translate: 0 3px; } }
+.stone .rock { position: absolute; left: 0; top: 0; width: 100%; overflow: visible; } .stone em { position: relative; font-style: normal; font-weight: 900; display: block; margin-top: -10%; text-shadow: 0 1px 0 rgba(255,255,255,.6); }
+.stone.can { outline: 0; } .stone.can .ring { stroke: #fff7b0; stroke-width: 5; opacity: 1; animation: ripple 1.3s ease-out infinite; transform-origin: 50px 60px; }
+@keyframes ripple { from { transform: scale(.86); opacity: 1; } to { transform: scale(1.14); opacity: .1; } }
+.stone.sunk { transform: scale(.8) translateY(8px); opacity: .32; }
+.stone .fly { width: 42%; right: -8%; top: -14%; } .stone .fly svg { display: block; width: 100%; } .fly .wings { animation: flap .12s infinite alternate; } @keyframes flap { to { opacity: .35; } }
+.frog span { margin: 0 auto; } .frog b { background: #fffdf2; color: #17443f; border: 3px solid #2f7a45; font-weight: 900; font-size: 1.15rem; padding: 0 11px; top: -24px; z-index: 2; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+.splash { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 4px solid #fff; animation: splash .8s ease-out both; pointer-events: none; }
+@keyframes splash { from { scale: .5; opacity: .9; } to { scale: 1.5; opacity: 0; } }
+.tools button { background: #fffdf2; color: #17443f; font-weight: 900; box-shadow: 0 4px 0 rgba(13,60,66,.4); }
+#play .river { margin-top: auto; } #play .tools { margin-bottom: auto; }

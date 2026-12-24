@@ -1,0 +1,15 @@
+/* Yeet the Teeth in the house (js/art.js). */
+:root { --edge: #8c3a5e; --panel: rgba(86,38,30,.45); --chip: rgba(43,35,80,.68); --accent2: #d08a10; }
+body { background: #7d4a2c; }
+#title h1, h1 { transform: rotate(-3deg); }
+#title { justify-content: safe center; } .track { height: max(190px, 28vh); flex: none; }
+#title > :first-child { margin-top: auto; } #title > :last-child { margin-bottom: auto; }
+.pic { background: rgba(255,253,244,.95); color: #2b2350; box-shadow: 0 4px 0 rgba(86,38,30,.4); padding: 6px 4px; } .pic span { height: 50px; display: grid; place-items: center; } .pic b { opacity: 1; }
+#play { justify-content: center; } #stage { position: relative; }
+.hud { text-shadow: none; padding: 0 12px; } #ask { font-size: 1.05rem; }
+.hud button { background: var(--chip); }
+.result { background: #fffaf0; color: #2b2350; } .quip { font-style: normal; } .quip .toon { display: block; margin: 6px auto 0; }
+#end .quip, #end h2, #end .endScore { color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.5); }
+.levels { grid-template-columns: repeat(6, 44px); } .levels button { height: 44px; } .levels button:disabled { font-size: .85rem; }
+.best { opacity: 1; }
+#ask { gap: 6px; padding: 2px 12px; }
