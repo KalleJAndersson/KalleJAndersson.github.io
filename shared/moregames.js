@@ -28,7 +28,7 @@
   function similar(data, folder, opts) {
     opts = opts || {};
     var games = (data && data.games) || [], rank = (data && data.ranking) || [];
-    var shelves = ((data && data.shelves) || []).filter(function (s) { return s && Array.isArray(s.games) && s.id !== 'start'; });
+    var shelves = ((data && data.shelves) || []).filter(function (s) { return s && Array.isArray(s.games) && s.id !== 'start' && s.id !== 'daily'; });
     var me = games.filter(function (g) { return folderOf(g) === folder; })[0];
     function kids(g) { return shelves.some(function (s) { return s.id === 'kids' && s.games.indexOf(g.id) >= 0; }); }
     function place(g) { var i = rank.indexOf(g.id); return i < 0 ? 1e6 : i; }

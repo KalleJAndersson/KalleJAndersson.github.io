@@ -8,7 +8,8 @@
 //   - the game tells this page (postMessage to the tab that opened it) who the player is and which
 //     scores it has sent. A player the games already know keeps that name and id, here too.
 // The games' half is in shared/mailbox.js on the site. Saved under the same names as there:
-// "lb.name", "mb.cid" and "lb.sent.<game>"; "lb.renamed" = a name changed here that the games
+// "lb.name", "mb.cid", "lb.sent.<game>", "mb.last.<game>" (when it was last played, ms) and
+// "mb.daily.<game>" (days its daily was finished, newest first); "lb.renamed" = a name changed here that the games
 // have not confirmed yet. On the games' own address (the internal copy) the storage is shared
 // and nothing needs handing over.
 (function (root, factory) {
@@ -56,7 +57,43 @@
     return out;
   }
 
-  var api = { WORDS: WORDS, GAMES: GAMES, tag: tag, merge: merge, randomName: randomName };
+  // When games were played and dailies finished, from a game's message: { key to save: text }.
+  // have: what is saved here ({ key: text }); only what is newer comes back.
+  function marks(have, msg) {
+    var out = {}, soon = Date.now() + 864e5;
+    var each = function (o, f) {
+      Object.keys(o && typeof o === 'object' ? o : {}).slice(0, 300).forEach(function (k) { if (/^[A-Za-z0-9_-]{1,60}$/.test(k)) f(k, o[k]); });
+    };
+    each(msg.last, function (k, v) {
+      if (typeof v === 'number' && v > (Number(have['mb.last.' + k]) || 0) && v < soon) out['mb.last.' + k] = String(v);
+    });
+    each(msg.daily, function (k, v) {
+      if (/^\d{4}-\d\d-\d\d(,\d{4}-\d\d-\d\d)?$/.test(v) && v > (have['mb.daily.' + k] || '')) out['mb.daily.' + k] = v;
+    });
+    return out;
+  }
+
+  // What this browser knows, for the rows on top of the page: { last: { folder: ms }, days: { folder: [day] } }.
+  // all: { key: text }. Scores sent before the games kept these marks tell the day at least.
+  function history(all) {
+    var last = {}, days = {};
+    Object.keys(all).forEach(function (k) {
+      var m = /^(lb\.sent|mb\.last|mb\.daily)\.([A-Za-z0-9_-]+)(\.finish)?$/.exec(k), e;
+      if (!m) return;
+      var f = m[2];
+      if (m[1] === 'mb.last') last[f] = Math.max(last[f] || 0, Number(all[k]) || 0);
+      else if (m[1] === 'mb.daily') days[f] = (days[f] || []).concat(all[k].split(','));
+      else {
+        try { e = JSON.parse(all[k]) || {}; } catch (err) { return; }
+        if (!/^\d{4}-\d\d-\d\d$/.test(e.day || '')) return;
+        last[f] = Math.max(last[f] || 0, Date.parse(e.day) || 0);
+        if (e.today > 0) days[f] = (days[f] || []).concat(e.day);
+      }
+    });
+    return { last: last, days: days };
+  }
+
+  var api = { marks: marks, history: history, WORDS: WORDS, GAMES: GAMES, tag: tag, merge: merge, randomName: randomName };
   if (typeof window === 'undefined') return api;
 
   // ---- Browser ----------------------------------------------------------------
@@ -89,7 +126,10 @@
     if (!away) return;
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a.play, a.thumb-link, a.start-card, a.win-game');
-      if (!a || a.origin !== GAMES || a.hash || !api.name() || !CID.test(api.cid())) return;
+      if (!a || a.origin !== GAMES) return;
+      var folder = S.folderOf({ url: a.origin + a.pathname });
+      if (folder) { set('mb.last.' + folder, String(Date.now())); setTimeout(changed, 0); }
+      if (a.hash || !api.name() || !CID.test(api.cid())) return;
       var href = a.getAttribute('href'), rel = a.rel;
       a.rel = 'opener'; // lets the game answer
       a.href = href + tag({ cid: api.cid(), name: api.name(), renamed: !!get('lb.renamed') });
@@ -103,6 +143,11 @@
       var r = merge({ cid: api.cid(), name: api.name(), renamed: !!get('lb.renamed'), sent: sent }, m);
       set('mb.cid', r.cid); set('lb.name', r.name); set('lb.renamed', r.renamed ? '1' : '');
       Object.keys(r.sent).forEach(function (k) { set(k, r.sent[k]); });
+      var have = {};
+      Object.keys(m.last || {}).forEach(function (k) { have['mb.last.' + k] = get('mb.last.' + k); });
+      Object.keys(m.daily || {}).forEach(function (k) { have['mb.daily.' + k] = get('mb.daily.' + k); });
+      var news = marks(have, m);
+      Object.keys(news).forEach(function (k) { set(k, news[k]); });
       if (r.tell && e.source) e.source.postMessage({ type: 'vb-rename', name: r.tell }, GAMES);
       changed();
     });

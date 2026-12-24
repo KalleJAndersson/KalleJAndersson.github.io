@@ -45,6 +45,16 @@
 
   <!-- Planner. "loading" shows only the Hall of Fame and the loading line until the games are in. -->
   <main id="planner" class="loading">
+    <!-- The player's own games and the daily challenges, filled by renderMine() in js/app.js.
+         "Continue playing" stays hidden for someone who has not played yet. -->
+    <section class="start again" id="again" aria-labelledby="again-title" hidden>
+      <h2 id="again-title">🕹️ Continue playing</h2>
+      <div class="start-row" id="again-row"></div>
+    </section>
+    <section class="start" id="daily" aria-labelledby="daily-title">
+      <h2 id="daily-title">📅 Today's challenges</h2>
+      <div class="start-row" id="daily-row"><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span></div>
+    </section>
     <!-- A few easy games and big choice buttons for new players, filled by renderStart() in js/app.js
          from "shelves" in planner.json. Drawn here with empty places so nothing jumps when they load. -->
     <section class="start" id="start" aria-labelledby="start-title">

@@ -392,4 +392,46 @@ test('games can be sorted on most played, those off that list last', () => {
   assert.deepStrictEqual(S.query(d, {}, 'played', null).map(g => g.id), d.ranking, 'plays not known yet');
 });
 
+test('continue playing: the latest games first, only ones on the list', () => {
+  const url = f => 'https://kallejandersson.github.io/' + f + '/';
+  const d = S.normalize({ games: ['a', 'b', 'c'].map(id => ({ id: 'id-' + id, title: id, url: url(id) })) });
+  assert.deepStrictEqual(S.recentGames(d, { a: 5, c: 9, gone: 99 }).map(g => g.id), ['id-c', 'id-a']);
+  assert.deepStrictEqual(S.recentGames(d, { a: 5, c: 9 }, 1).map(g => g.id), ['id-c']);
+  assert.deepStrictEqual(S.recentGames(d, {}), []);
+});
+
+test('daily challenges: six a day for everyone, streaks are always there', () => {
+  const ids = Array.from({ length: 20 }, (_, i) => 'g' + i);
+  const d = S.normalize({ games: ids.map(id => ({ id, title: id, mobile: id === 'g3' ? 'no' : 'yes', url: 'https://kallejandersson.github.io/' + id + '/' })),
+    shelves: [{ id: 'daily', games: ids.concat('gone') }] });
+  const row = (day, days, skip) => S.challenges(d, day, days, skip).map(c => c.game.id + (c.done ? '+' : ''));
+  const plain = row('2026-12-24', {});
+  assert.strictEqual(plain.length, 6);
+  assert.notDeepStrictEqual(plain, row('2026-12-25', {}), 'new ones the next day');
+  assert.ok(!row('2026-12-24', {}, [plain[0]]).includes(plain[0]), 'not a game that is suggested too');
+  for (let i = 0; i < 40; i++) assert.ok(!row(S.addDays('2026-12-24', i), {}).includes('g3'), 'desktop games are not picked');
+  const other = ids.find(id => !plain.includes(id) && id !== 'g3');
+  // A streak game leads, and finishing it moves nothing.
+  const before = row('2026-12-24', { [other]: ['2026-12-23'] });
+  assert.strictEqual(before[0], other);
+  assert.strictEqual(before.length, 6);
+  assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-24', '2026-12-23'] }), [other + '+'].concat(before.slice(1)));
+  // Finishing a picked one only adds the tick; one from outside the row is added last.
+  assert.deepStrictEqual(row('2026-12-24', { [plain[2]]: ['2026-12-24'] }), plain.map((x, i) => i === 2 ? x + '+' : x));
+  assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-24'] }), plain.concat(other + '+'));
+  assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-20'] }), plain, 'an old day is no streak');
+});
+
+test('what the games tell about plays and dailies', () => {
+  const P = require('../js/player.js'), now = Date.now();
+  const have = { 'mb.last.a': '100', 'mb.daily.a': '2026-12-23' };
+  assert.deepStrictEqual(P.marks(have, { last: { a: 50, b: 7, c: 'x', d: now + 9e9, 'bad key!': 3 }, daily: { a: '2026-12-24,2026-12-23', b: 'nope' } }),
+    { 'mb.last.b': '7', 'mb.daily.a': '2026-12-24,2026-12-23' });
+  assert.deepStrictEqual(P.marks(have, {}), {}, 'an older game page says nothing');
+  assert.deepStrictEqual(P.history({
+    'mb.last.a': '1e15', 'mb.daily.a': '2026-12-24,2026-12-23', 'lb.name': 'x', 'lb.sent.bad': '{',
+    'lb.sent.a': '{"best":3,"today":0,"day":"2026-12-22"}', 'lb.sent.b': '{"best":3,"today":8,"day":"2026-12-22"}', 'lb.sent.r.finish': '{"best":3,"day":"2026-12-21"}'
+  }), { last: { a: 1e15, b: Date.parse('2026-12-22'), r: Date.parse('2026-12-21') }, days: { a: ['2026-12-24', '2026-12-23'], b: ['2026-12-22'] } });
+});
+
 console.log(passed + ' tests passed');

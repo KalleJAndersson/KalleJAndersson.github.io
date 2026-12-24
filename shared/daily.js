@@ -91,6 +91,7 @@
     var box = el('div', 'dailyRun');
     box.style.cssText = 'margin-top:10px;text-align:center';
     g.btn = el('button', opts.btnClass || opts.after.className);
+    g.btn.setAttribute('data-daily', ''); // where the arcade's "Today's challenges" leads (mailbox.js)
     g.line = el('p', 'small');
     g.line.style.margin = '6px 0 0';
     box.appendChild(g.btn); box.appendChild(g.line);

@@ -394,6 +394,20 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
 .start-card:empty::after { content: "\00a0"; padding: 6px 8px; font-size: .92rem; line-height: 1.2; min-height: 2.4em; }
 .start-name { padding: 6px 8px; font-weight: bold; font-size: .92rem; line-height: 1.2; min-height: 2.4em; }
 a.start-card:hover, a.start-card:focus-visible { border-color: var(--pink); }
+/* Continue playing: low cards, picture beside the name, so the rest of the page stays high up */
+.again .start-row { grid-auto-columns: minmax(168px, 260px); }
+.again .start-card { flex-direction: row; align-items: center; min-height: 50px; }
+.again .start-card img, .again .start-card:empty::before { width: 72px; height: 50px; flex: none; aspect-ratio: auto; }
+.again .start-card:empty::before { background: none; }
+.again .start-card:empty::after { min-height: 0; }
+.again .start-name { min-height: 0; min-width: 0; padding: 4px 8px; font-size: .88rem; }
+/* A finished daily challenge */
+.start-card.done { border-color: #35a853; }
+.start-done {
+  position: absolute; top: 5px; right: 5px; width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.05rem; line-height: 1;
+  color: #fff; background: #35a853; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4);
+}
 .start-picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; min-height: 46px; }
 .pick { min-height: 46px; padding: 4px 6px; font-size: 1.02rem; white-space: nowrap; }
 .pick.on { background: var(--pink); color: #fff; border-color: var(--pink-dark); text-shadow: none; }

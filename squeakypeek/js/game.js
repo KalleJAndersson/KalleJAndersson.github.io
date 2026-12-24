@@ -463,6 +463,7 @@
     var done = S.win.done, score = SP.dailyScore(done);
     var st = dailyState(), r = DailyRun.record(st, dailyKey, score);
     save('daily.' + GAME, st);
+    if (window.Mailbox) Mailbox.dailyDone(); // a miss counts too: one try a day
     if (window.Leaderboard && Leaderboard.poll) Leaderboard.poll();   // reads daily.squeakypeek for today's board
     mode = 'end';
     document.body.classList.remove('night');
