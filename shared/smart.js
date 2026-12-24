@@ -10,7 +10,8 @@
  * It also shows Leaderboard.compare and opens expert mode for the top 10%.
  *
  *   Smart.expert(button, { min: 10, rule: 'One heart', on: fn(isOn) })   the title's 🎓 button
- *       with score: fn, expert mode opens at `min` of that score instead of for the top 10%
+ *       with score: fn, expert mode opens at `min` of that score instead of for the top 10%,
+ *       also for players who were in the top 10% before
  *   Smart.bet(box)              "I'm sure" switch; .settle(right) after each answer
  *
  * Save: localStorage "smart.<game>" { tried, solved, expert, points, sure, fact }.
@@ -172,29 +173,30 @@
   // Returns true when it opened just now.
   // With gate.score the player's own score decides, however good the others are.
   function check(s) {
-    if (gate && gate.score && !st.expert) {
-      var open = gate.score() >= gate.min;
-      if (open) { st.expert = true; store(); }
+    if (gate && gate.score) {
+      var fresh = isOpen() && !st.byScore;
+      if (fresh) { st.expert = st.byScore = true; store(); }
       draw(s);
-      return open;
+      return fresh;
     }
     if (!gate || st.expert || !s) { draw(s); return false; }
     if (!(s.score >= gate.min && root.Leaderboard.rules.topTenth(s))) { draw(s); return false; }
     st.expert = true; store(); draw(s);
     return true;
   }
+  function isOpen() { return gate && gate.score ? gate.score() >= gate.min : !!st.expert; }
   var on = false, lastPlace = null;
   function draw(s) {
     if (!gate) return;
     if (s) lastPlace = s;
     var b = gate.button;
-    b.className = 'sm-expert' + (st.expert ? on ? ' on' : '' : ' locked');
-    b.textContent = !st.expert ? '🔒 Expert mode' + (gate.score ? ' · ' + gate.score() + ' of ' + gate.min + ' ⭐' : '') : gate.label ? gate.label : on ? '🎓 Expert mode is on' : '🎓 Expert mode';
+    b.className = 'sm-expert' + (isOpen() ? on ? ' on' : '' : ' locked');
+    b.textContent = !isOpen() ? '🔒 Expert mode' + (gate.score ? ' · ' + gate.score() + ' of ' + gate.min + ' ⭐' : '') : gate.label ? gate.label : on ? '🎓 Expert mode is on' : '🎓 Expert mode';
     if (!gate.label) b.setAttribute('aria-pressed', on);
     // What makes it harder, under the button.
     if (b.parentNode && gate.rule) {
       if (gate.note.parentNode !== b.parentNode) b.parentNode.insertBefore(gate.note, b.nextSibling);
-      gate.note.textContent = st.expert && (on || gate.label) ? gate.rule : '';
+      gate.note.textContent = isOpen() && (on || gate.label) ? gate.rule : '';
     }
   }
   function why() {
@@ -209,7 +211,7 @@
     gate = { button: button, min: o.min, unit: o.unit || 'stars', label: o.label, rule: o.rule, score: o.score, extra: o.extra, on: o.on, note: el('div', 'sm-rule') };
     gate.note.setAttribute('data-qs-keep', ''); // js/quickstart.js must not fold it away
     button.addEventListener('click', function () {
-      if (!st.expert) { button.textContent = '🔒 ' + why(); setTimeout(function () { draw(); }, 4000); return; }
+      if (!isOpen()) { button.textContent = '🔒 ' + why(); setTimeout(function () { draw(); }, 4000); return; }
       if (!o.label) on = !on;
       draw(); o.on(on);
     });
