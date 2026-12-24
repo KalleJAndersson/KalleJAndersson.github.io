@@ -4,10 +4,10 @@
  * the result panel. The game itself only draws a level and calls win / miss.
  *
  *   Shell.init({ levels: 24, start: function (level) {...}, twist: function (level) { return {pic or html, text, go} or null; } })
- *   extra: 6, expertStars: 60   levels after the last one, only in expert mode; both open at 60 stars
+ *   extra: 6, expertStars: 60   expert levels after the last one, open from 60 stars; the ordinary levels never change
  *   Shell.miss()  -> true when the last heart is gone
  *   Shell.win(quip, taps, title) / Shell.lose(quip, title)   title is optional; taps = the fewest taps that solve it
- *   Shell.expert() -> true in expert mode: one heart, own stars (shared/smart.js)
+ *   Shell.expert() -> true while an extra level is played: one heart
  *   Shell.wait(ms) -> promise that never resolves once the player has left the level
  */
 (function () {
@@ -15,7 +15,7 @@
   var GAME = (/\/([^\/]+)\/(index\.html)?$/.exec(location.pathname) || [])[1] || 'game';
   var KEY = GAME + '.v1', HEARTS = 3;
   var $ = function (id) { return document.getElementById(id); };
-  var opt = null, level = 1, misses = 0, token = 0, over = false, expert = false;
+  var opt = null, level = 1, misses = 0, token = 0, over = false;
 
   // stars[i] = best stars on level i + 1 (0 = not finished); the same shape as the other level games.
   var save = { stars: [], plays: 0 };
@@ -26,29 +26,34 @@
   function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } }
 
   // Extra levels have a list of their own, so more ordinary levels can be added later.
+  // save.expert: stars from 22-24 Dec 2026, when expert mode was a harder copy of every level. They still count.
   if (!Array.isArray(save.expert)) save.expert = [];
   if (!Array.isArray(save.extra)) save.extra = [];
   function isExtra(n) { return n > opt.levels; }
-  function list(n) { return isExtra(n) ? save.extra : expert ? save.expert : save.stars; }
+  function list(n) { return isExtra(n) ? save.extra : save.stars; }
   function slot(n) { return isExtra(n) ? n - opt.levels - 1 : n - 1; }
   function name(n) { return isExtra(n) ? 'X' + (n - opt.levels) : String(n); }
   // All stars, as the leaderboard counts them.
   function total() {
     return save.stars.concat(save.expert, save.extra).reduce(function (t, v) { return t + (Number(v) || 0); }, 0);
   }
-  // Someone can be in expert mode from before with fewer stars: the extra levels still wait for them.
-  function count() { return opt.levels + (expert ? opt.extra : 0); }
-  function reach() { return expert && total() >= opt.expertStars ? count() : opt.levels; }
-  function full() { return expert ? 1 : HEARTS; }
+  function count() { return opt.levels + opt.extra; }
+  function reach() { return total() >= opt.expertStars ? count() : opt.levels; }
+  function full() { return isExtra(level) ? 1 : HEARTS; }
   function starsOf(n) { return list(n)[slot(n)] || 0; }
-  // In expert mode every level that is solved in the normal game is open too.
   function opened(n) {
     if (isExtra(n)) return n <= reach();
-    return n === 1 || starsOf(n - 1) > 0 || (expert && save.stars[n - 1] > 0);
+    return n === 1 || starsOf(n - 1) > 0 || starsOf(n) > 0 || save.expert[n - 2] > 0;
   }
   function nextLevel() {
     for (var n = 1; n <= reach(); n++) if (!starsOf(n)) return n;
     return reach();
+  }
+
+  // Where the 🎓 button goes: the first extra level without stars.
+  function nextExtra() {
+    for (var n = opt.levels + 1; n < count(); n++) if (!starsOf(n)) return n;
+    return starsOf(count()) ? opt.levels + 1 : count();
   }
 
   function show(name) {
@@ -64,7 +69,7 @@
       if (isExtra(n)) { b.classList.add('extra'); if (!opened(n)) b.textContent = opt.expertStars + '⭐'; }
       b.disabled = !opened(n);
       if (n === next) b.classList.add('next');
-      if (starsOf(n)) b.dataset.stars = expert ? '🎓' : '⭐⭐⭐'.slice(0, starsOf(n));
+      if (starsOf(n)) b.dataset.stars = '⭐⭐⭐'.slice(0, starsOf(n));
       b.setAttribute('aria-label', 'Level ' + name(n) + (starsOf(n) ? ', ' + starsOf(n) + ' stars' : ''));
       (function (k) { b.addEventListener('click', function () { play(k); }); })(n);
       box.appendChild(b);
@@ -79,7 +84,7 @@
     token++; level = n; misses = 0; over = false;
     $('result').classList.remove('show');
     $('card').classList.remove('show');
-    $('lvl').textContent = (expert ? '🎓 ' : '') + opt.levelName + ' ' + name(n);
+    $('lvl').textContent = (isExtra(n) ? '🎓 ' : '') + opt.levelName + ' ' + name(n);
     ask('');
     hearts();
     show('play');
@@ -102,7 +107,7 @@
   function finish(won, title, quip, taps) {
     if (over) return;
     over = true;
-    var stars = !won ? 0 : expert ? HEARTS : HEARTS - misses;
+    var stars = !won ? 0 : isExtra(level) ? HEARTS : HEARTS - misses;
     save.plays++;
     if (stars > starsOf(level)) {
       var to = list(level);
@@ -112,13 +117,13 @@
     store();
     var last = level >= reach();
     $('resTitle').textContent = title;
-    $('resStars').textContent = !won ? '' : expert ? '🎓' : '⭐⭐⭐'.slice(0, stars);
+    $('resStars').textContent = !won ? '' : '⭐⭐⭐'.slice(0, stars);
     $('resQuip').textContent = quip || '';
     $('nextBtn').style.display = won && !last ? '' : 'none';
     $('retryBtn').style.display = won && stars === HEARTS && !last ? 'none' : '';
     $('result').classList.add('show');
     $('result').scrollTop = 0;
-    if (window.Smart) Smart.result($('resSmart'), { level: isExtra(level) ? 'extra' + (level - opt.levels) : expert ? 'x' + level : level, won: won, fact: true,
+    if (window.Smart) Smart.result($('resSmart'), { level: isExtra(level) ? 'extra' + (level - opt.levels) : level, won: won, fact: true,
       perfect: won && taps ? { you: taps + misses, best: taps, unit: 'taps', one: 'tap' } : null });
     if (window.Mailbox) Mailbox.finished();
   }
@@ -132,12 +137,12 @@
       $('nextBtn').addEventListener('click', function () { play(level + 1); });
       $('retryBtn').addEventListener('click', function () { play(level); });
       $('cardBtn').addEventListener('click', function () { $('card').classList.remove('show'); opt.start(level); });
-      if (window.Smart) Smart.expert($('expertBtn'), { min: opt.expertStars, score: total, extra: opt.extra, rule: opt.expertRule, on: function (on) { expert = on; home(); } });
+      if (window.Smart) Smart.expert($('expertBtn'), { min: opt.expertStars, score: total, extra: opt.extra, label: opt.expertLabel, rule: opt.expertRule, on: function () { play(nextExtra()); } });
       home();
     },
     ask: ask,
     name: name,
-    expert: function () { return expert; },
+    expert: function () { return isExtra(level); },
     miss: miss,
     misses: function () { return misses; },
     win: function (quip, taps, title) { finish(true, title || (misses ? 'Well done!' : 'Perfect!'), quip, taps); },

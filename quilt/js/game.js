@@ -95,7 +95,7 @@
     } else { choose(q.holes[0]); }
     if (Shell.expert()) countdown(n, q.moth >= 0 ? Math.max(25, q.cells.length) : 15 + 5 * q.holes.length);
   }
-  // Expert mode: the quilt has to be whole before the time is up.
+  // Expert quilts: the quilt has to be whole before the time is up.
   function countdown(n, secs) {
     var mine = q;
     function tick() {
@@ -224,6 +224,6 @@
     var t = TWISTS[n], mean = G.temper() > 3 ? 1 : 0;
     return t ? { html: '<div class="granFace">' + G.face(G.look('start')) + '</div>' + (t.pic ? '<span>' + t.pic + '</span>' : ''), text: G.fill(t.say[mean]), go: t.go ? t.go[mean] : '🧵 Yes, Grandma' } : null;
   }
-  Shell.init({ levels: R.LEVELS.length, extra: R.EXTRA.length, expertStars: 60, levelName: 'Quilt', expertRule: 'One heart, and the clock is ticking', start: start, blank: blank, home: hello, twist: twist });
+  Shell.init({ levels: R.LEVELS.length, extra: R.EXTRA.length, expertStars: 60, levelName: 'Quilt', expertLabel: '🎓 Expert quilts', expertRule: '6 extra quilts. One heart, and the clock is ticking', start: start, blank: blank, home: hello, twist: twist });
   window.__game = { quilt: function () { return q; }, now: function () { return now; }, ready: function () { return taps; } };
 })();
