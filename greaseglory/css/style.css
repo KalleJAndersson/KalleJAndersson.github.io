@@ -1,0 +1,3 @@
+:root { --bg: #1f2f42; --edge: #c93c10; --accent: #ffcf4a; --accent2: #d99a1c; --alt: #fff4dc; --alt2: #d9a86a; --mapbg: rgba(24,32,44,.95); }
+#title { background: linear-gradient(rgba(10,14,22,.35), rgba(10,14,22,0) 34%, rgba(10,14,22,0) 62%, rgba(10,14,22,.55) 94%); }
+@media (min-width: 900px) { #play .hud { left: auto; right: 0; margin: 0; width: 580px; padding: 0 24px; } #play .toast { left: auto; width: 580px; } }
