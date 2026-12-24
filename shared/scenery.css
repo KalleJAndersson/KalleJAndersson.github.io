@@ -27,3 +27,4 @@ body { font-family: var(--round); font-weight: 700; }
 #title .best, #title #tallyNote { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.65); }
 @media (prefers-reduced-motion: reduce) { .levels button.next, .result { animation: none; } }
 #expertBtn { background: rgba(255,253,244,.94); color: #3a2a63; border-color: #8a6fc4; font-weight: 800; } #expertBtn.locked { opacity: 1; background: rgba(255,253,244,.72); }
+.qs-toggle { background: rgba(255,253,244,.94) !important; color: #4a3a5a !important; opacity: 1 !important; border: 0 !important; border-radius: 99px !important; min-height: 36px; font-weight: 800 !important; box-shadow: 0 3px 0 rgba(30,20,50,.25) !important; }

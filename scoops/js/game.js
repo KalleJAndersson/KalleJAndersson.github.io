@@ -27,7 +27,8 @@
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(H * scale * dpr);
   }
-  window.addEventListener('resize', resize);
+  // the canvas also changes size when the top row and the tubs come and go
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas); else window.addEventListener('resize', resize);
 
   function rimY() { return H - 158; }
   function scoopY(i) { return rimY() - R * 0.5 - i * R * 1.42; }
@@ -90,7 +91,9 @@
       b.dataset.flavor = id;
       b.style.setProperty('--fl', f.color);
       b.style.setProperty('--fd', f.dark);
-      b.innerHTML = '<span class="blob" style="background:' + f.color + '"></span>' + f.name + '<span class="key">' + (i + 1) + '</span>';
+      b.innerHTML = '<span class="blob"></span>' + f.name + '<span class="key">' + (i + 1) + '</span>';
+      var pic = document.createElement('canvas'), pc = pic.getContext('2d'); pic.width = 138; pic.height = 96;
+      Art.scoop(pc, f, 69, 66, 52, 0, 0); b.firstChild.appendChild(pic);
       b.addEventListener('pointerdown', function (e) { e.preventDefault(); tapTub(id); });
       box.appendChild(b);
     });
@@ -109,13 +112,16 @@
     var st = '';
     for (var i = 0; i < 3; i++) st += '<span class="' + (i < res.stars ? 'pop' : 'dim') + '" style="animation-delay:' + (0.75 + i * 0.25) + 's">⭐</span>';
     $('starsRow').innerHTML = st;
-    var faces = { delighted: '😍', happy: '😊', meh: '😐', grumpy: '😠' };
-    var log = day.log.map(function (l) { return '<span title="' + l.name + '">' + (l.left ? '🚶' : faces[l.mood]) + '</span>'; }).join('');
+    var log = day.log.map(function (l, i) { return '<span title="' + l.name + '" data-guest="' + i + '"></span>'; }).join('');
     $('payout').innerHTML = '<div class="log">' + log + '</div>' +
       'You earned <b>' + day.earned + '</b> coins (goal ' + day.target + ').' +
       (day.perfect ? ' ' + day.perfect + ' perfect cone' + (day.perfect > 1 ? 's' : '') + '!' : '') +
       (res.bonus ? '<br>Star bonus: <b>+' + res.bonus + '</b>' : '') +
       (day.left ? '<br>' + day.left + ' guest' + (day.left > 1 ? 's' : '') + ' got tired of waiting.' : '');
+    [].forEach.call($('payout').querySelectorAll('[data-guest]'), function (e) {
+      var l = day.log[+e.dataset.guest], cv = document.createElement('canvas'); cv.width = 96; cv.height = 96; cv.style.width = cv.style.height = '46px';
+      Art.guest(cv.getContext('2d'), 48, 50, day.queue[+e.dataset.guest].look, l.left ? 'grumpy' : l.mood, 0.62); e.appendChild(cv);
+    });
     $('weekBanner').classList.toggle('hidden', !res.weekDone || !!dailyKey);
     $('shopItems').classList.toggle('hidden', !!dailyKey);
     $('sCoins').parentNode.parentNode.classList.toggle('hidden', !!dailyKey);
@@ -309,38 +315,12 @@
 
   // ------------------------------------------------------------ drawing
 
-  function scoopPath(x, y, r, melt) {
-    // a scoop: a round top with a wavy, slightly flattened bottom edge
-    var flat = 1 - 0.18 * melt;
-    g.beginPath();
-    g.moveTo(x - r, y);
-    g.bezierCurveTo(x - r, y - r * 1.25 * flat, x + r, y - r * 1.25 * flat, x + r, y);
-    var waves = 5;
-    for (var i = 0; i < waves; i++) {
-      var x0 = x + r - (2 * r) * (i / waves), x1 = x + r - (2 * r) * ((i + 1) / waves);
-      g.quadraticCurveTo((x0 + x1) / 2, y + r * (0.42 + 0.25 * melt), x1, y + r * 0.12);
-    }
-    g.closePath();
-  }
-
   function drawScoop(fid, x, y, r, melt, rot) {
     var f = SC.FLAVOR[fid];
+    Art.scoop(g, f, x, y, r, rot, melt || 0);
     g.save();
     g.translate(x, y);
     if (rot) g.rotate(rot);
-    scoopPath(0, 0, r, melt || 0);
-    g.fillStyle = f.color; g.fill();
-    g.lineWidth = Math.max(1.5, r * 0.07); g.strokeStyle = f.dark; g.stroke();
-    // shine
-    g.fillStyle = 'rgba(255,255,255,.45)';
-    g.beginPath(); g.ellipse(-r * 0.38, -r * 0.5, r * 0.22, r * 0.12, -0.6, 0, Math.PI * 2); g.fill();
-    // speckles for chocolate chips / berries
-    if (fid === 'chocolate' || fid === 'blueberry' || fid === 'mint') {
-      g.fillStyle = fid === 'mint' ? '#5b3a2a' : f.dark;
-      [[-0.3, -0.1], [0.25, -0.35], [0.4, 0.05], [-0.05, -0.55], [0.05, 0.1]].forEach(function (p) {
-        g.fillRect(p[0] * r, p[1] * r, r * 0.09, r * 0.07);
-      });
-    }
     // a little face, so every scoop is a character (worried when it melts)
     var m = melt || 0;
     g.fillStyle = '#3b2430';
@@ -368,73 +348,10 @@
 
   function drawCone(x, y, s, waffle) {
     s = s || 1;
-    var w = R * 1.0 * s * (1 + 0.08 * (waffle || 0)), h = R * 2.4 * s;
-    g.save();
-    g.beginPath();
-    g.moveTo(x - w, y); g.lineTo(x + w, y); g.lineTo(x, y + h); g.closePath();
-    g.fillStyle = '#e9b36a'; g.fill();
-    g.save(); g.clip();
-    g.strokeStyle = '#c98a3e'; g.lineWidth = 2 * s;
-    for (var i = -6; i <= 6; i++) {
-      g.beginPath(); g.moveTo(x + i * 14 * s, y); g.lineTo(x + i * 14 * s + h * 0.6, y + h); g.stroke();
-      g.beginPath(); g.moveTo(x + i * 14 * s, y); g.lineTo(x + i * 14 * s - h * 0.6, y + h); g.stroke();
-    }
-    g.restore();
-    g.fillStyle = '#d99b50';
-    g.fillRect(x - w - 3 * s, y - 4 * s, (w + 3 * s) * 2, 9 * s);
-    g.restore();
+    Art.cone(g, x, y, R * s * (1 + 0.08 * (waffle || 0)), R * 2.4 * s);
   }
 
-  var LOOKS = [
-    { skin: '#ffd9b8', hair: '#4a2f22', hat: 'cap', hatC: '#5fb3e8' },
-    { skin: '#8d5a3b', hair: '#1f1410', hat: 'bun', hatC: '#ff7aa2' },
-    { skin: '#f6c7a0', hair: '#e7a34a', hat: 'sun', hatC: '#fff3a6' },
-    { skin: '#c68b5e', hair: '#2b1a12', hat: 'none', hatC: '' },
-    { skin: '#ffe2c9', hair: '#b0603a', hat: 'bow', hatC: '#7fd1b0' },
-    { skin: '#a8714f', hair: '#6b6b6b', hat: 'cap', hatC: '#ffb347' }
-  ];
-
-  function drawGuest(x, y, look, mood, s) {
-    var L = LOOKS[look % LOOKS.length];
-    s = s || 1;
-    g.save(); g.translate(x, y); g.scale(s, s);
-    // shirt
-    g.fillStyle = ['#ff9ab8', '#7fc8f8', '#ffd166', '#9be7b0', '#c3a6ff', '#ffb38a'][look % 6];
-    g.beginPath(); g.ellipse(0, 95, 62, 50, 0, Math.PI, 0); g.fill();
-    // hair back
-    g.fillStyle = L.hair;
-    g.beginPath(); g.arc(0, 0, 50, 0, Math.PI * 2); g.fill();
-    // face
-    g.fillStyle = L.skin;
-    g.beginPath(); g.arc(0, 8, 44, 0, Math.PI * 2); g.fill();
-    g.fillStyle = L.hair;
-    g.beginPath(); g.ellipse(0, -28, 44, 18, 0, Math.PI, 0); g.fill();
-    // eyes
-    g.fillStyle = '#3a2a30';
-    var eyeY = 4;
-    if (mood === 'delighted') {
-      g.strokeStyle = '#3a2a30'; g.lineWidth = 3;
-      [-15, 15].forEach(function (ex) { g.beginPath(); g.arc(ex, eyeY + 3, 6, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); });
-    } else {
-      [-15, 15].forEach(function (ex) { g.beginPath(); g.arc(ex, eyeY, 4.5, 0, Math.PI * 2); g.fill(); });
-    }
-    // cheeks
-    g.fillStyle = 'rgba(255,120,150,.35)';
-    g.beginPath(); g.arc(-26, 20, 7, 0, Math.PI * 2); g.arc(26, 20, 7, 0, Math.PI * 2); g.fill();
-    // mouth
-    g.strokeStyle = '#3a2a30'; g.lineWidth = 3; g.beginPath();
-    if (mood === 'delighted' || mood === 'happy') g.arc(0, 22, 12, 0.15 * Math.PI, 0.85 * Math.PI);
-    else if (mood === 'meh' || mood === 'waiting') { g.moveTo(-9, 30); g.lineTo(9, 30); }
-    else g.arc(0, 38, 11, 1.2 * Math.PI, 1.8 * Math.PI);
-    g.stroke();
-    // headwear
-    g.fillStyle = L.hatC;
-    if (L.hat === 'cap') { g.beginPath(); g.ellipse(0, -30, 46, 22, 0, Math.PI, 0); g.fill(); g.fillRect(-4, -32, 62, 8); }
-    else if (L.hat === 'bun') { g.fillStyle = L.hair; g.beginPath(); g.arc(0, -52, 16, 0, Math.PI * 2); g.fill(); g.fillStyle = L.hatC; g.fillRect(-10, -42, 20, 6); }
-    else if (L.hat === 'sun') { g.beginPath(); g.ellipse(0, -30, 70, 14, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(0, -36, 38, 24, 0, Math.PI, 0); g.fill(); g.fillStyle = '#ff7aa2'; g.fillRect(-38, -38, 76, 6); }
-    else if (L.hat === 'bow') { g.beginPath(); g.moveTo(20, -40); g.lineTo(44, -54); g.lineTo(44, -26); g.closePath(); g.moveTo(20, -40); g.lineTo(-4, -54); g.lineTo(-4, -26); g.closePath(); g.fill(); }
-    g.restore();
-  }
+  function drawGuest(x, y, look, mood, s) { g.save(); g.beginPath(); g.rect(-300, 0, 900, 222); g.clip(); Art.guest(g, x, y, look, mood, s || 1); g.restore(); }
 
   function roundRect(x, y, w, h, r) {
     g.beginPath();
@@ -442,30 +359,9 @@
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
   }
 
-  function drawBackdrop() {
-    // sea and sand stripes behind the stand
-    var sky = g.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#bfe9ff'); sky.addColorStop(0.42, '#e8f7ff'); sky.addColorStop(0.43, '#8fd3e8'); sky.addColorStop(0.5, '#bde8f2');
-    sky.addColorStop(0.51, '#fff1cf'); sky.addColorStop(1, '#ffe2a8');
-    g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    // sun
-    g.fillStyle = 'rgba(255,200,40,.95)';
-    g.beginPath(); g.arc(470, 70, 34, 0, Math.PI * 2); g.fill();
-    // a smiling sun
-    g.strokeStyle = '#c77800'; g.lineWidth = 3; g.lineCap = 'round';
-    g.beginPath(); g.arc(470, 72, 14, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
-    g.fillStyle = '#c77800'; g.beginPath(); g.arc(461, 63, 3, 0, Math.PI * 2); g.arc(479, 63, 3, 0, Math.PI * 2); g.fill();
-    // awning
-    var aw = 0;
-    for (var x = 0; x < W; x += 54) {
-      g.fillStyle = (aw % 2) ? '#fff' : ['#ff5c93', '#ffb000', '#3ccf6e', '#2f9bff', '#a66bff'][(aw >> 1) % 5]; aw++;
-      g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 54, 0); g.lineTo(x + 54, 22); g.arc(x + 27, 22, 27, 0, Math.PI); g.closePath(); g.fill();
-    }
-    // counter
-    g.fillStyle = '#ffffff';
-    g.fillRect(0, H - 40, W, 40);
-    g.fillStyle = '#ff9ab8';
-    g.fillRect(0, H - 40, W, 8);
+  function drawBackdrop() {       // the beach itself is behind the page (art.js)
+    g.clearRect(0, 0, W, H);
+    if (mode !== 'title') Art.stand(g, W, H);
   }
 
   function drawTicket(c) {
@@ -494,17 +390,23 @@
     });
     // words
     g.fillStyle = '#5a3b4a'; g.textAlign = 'left'; g.textBaseline = 'top';
-    g.font = 'bold 22px "Trebuchet MS", sans-serif';
+    g.font = '900 22px ui-rounded, "Nunito", "Trebuchet MS", sans-serif';
     g.fillText(c.name + ' would like:', x + 118, y + 14);
-    g.font = '19px "Trebuchet MS", sans-serif';
+    g.font = '700 20px ui-rounded, "Nunito", "Trebuchet MS", sans-serif';
     var lines = c.order.slice().reverse().map(function (f) { return SC.FLAVOR[f].name; });
     lines.forEach(function (t, i) { g.fillText((lines.length > 1 && i === lines.length - 1 ? 'and ' : '') + t, x + 118, y + 46 + i * 21); });
   }
 
+  // The ledge the guest leans on.
+  function drawLedge() {
+    g.fillStyle = 'rgba(80,30,20,.22)'; roundRect(18, 222, 176, 26, 10); g.fill();
+    g.fillStyle = '#c9763f'; roundRect(16, 214, 180, 27, 10); g.fill();
+    g.fillStyle = '#ffd9ae'; roundRect(16, 212, 180, 21, 10); g.fill();
+  }
   function drawPatience() {
     var f = Math.max(0, day.waitLeft / day.waitMax);
-    var x = 34, y = 222, w = 140, h = 12;
-    g.fillStyle = 'rgba(255,255,255,.8)'; roundRect(x, y, w, h, 6); g.fill();
+    var x = 36, y = 217, w = 140, h = 12;
+    g.fillStyle = 'rgba(120,60,40,.35)'; roundRect(x, y, w, h, 6); g.fill();
     g.fillStyle = f > 0.5 ? '#7fd1b0' : f > 0.25 ? '#ffc861' : '#ff7a8a';
     roundRect(x, y, Math.max(h, w * f), h, 6); g.fill();
   }
@@ -512,7 +414,7 @@
   function draw() {
     g.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
     drawBackdrop();
-    if (!day || mode === 'title') { drawTitleArt(); return; }
+    if (!day || mode === 'title') return;
 
     var c = SC.current(day);
     var handing = leaving && leaving.t < 0.55;
@@ -522,11 +424,13 @@
       var f = day.waitLeft / day.waitMax;
       var slide = Math.max(0, pause) / 0.45;
       drawGuest(104 - slide * 200, 130, c.look, f > 0.5 ? 'happy' : f > 0.25 ? 'waiting' : 'grumpy');
+      drawLedge();
       if (!slide) { drawTicket(c); drawPatience(); }
     }
     if (leaving) {
       var lt = Math.min(1, leaving.t);
       drawGuest(104 - Math.max(0, lt - 0.5) * 2 * 240, 130, leaving.look, leaving.mood);
+      if (!c || pause >= 0.45) drawLedge();
       if (lt < 0.55) {
         // the handed-over cone flies to the guest
         var k = lt / 0.55, cx = W / 2 + (130 - W / 2) * k, cy = rimY() + (210 - rimY()) * k, s = 1 - 0.55 * k;
@@ -563,6 +467,7 @@
         drawScoop(sc.flavor, stackX(sc.x), y, R, sc.melt);
       });
       if (run.day === 1 && day.idx === 0 && st.length === 0 && pause <= 0) {
+        g.fillStyle = 'rgba(255,253,244,.92)'; roundRect(W / 2 - 176, 278, 352, 58, 22); g.fill();
         g.fillStyle = '#5a3b4a'; g.font = 'bold 17px "Trebuchet MS", sans-serif'; g.textAlign = 'center';
         g.fillText('Tap ' + SC.FLAVOR[c.order[0]].name + ' when the scooper', W / 2, 300);
         g.fillText('is over the cone', W / 2, 322);
@@ -598,27 +503,20 @@
     g.setLineDash([]);
     // pendulum arm from the awning
     var px = W / 2, py = 30;
-    g.strokeStyle = '#9aa7b3'; g.lineWidth = 6; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(px, py); g.lineTo(sx, sy - 18); g.stroke();
-    g.fillStyle = '#7d8a96'; g.beginPath(); g.arc(px, py, 8, 0, Math.PI * 2); g.fill();
+    g.lineCap = 'round';
+    [['#5f6f86', 11], ['#a9b8cc', 7], ['#eef4fb', 2.4]].forEach(function (k) { g.strokeStyle = k[0]; g.lineWidth = k[1]; g.beginPath(); g.moveTo(px, py); g.lineTo(sx, sy - 18); g.stroke(); });
+    [['#5f6f86', 13], ['#ffd23f', 9], ['#fff3b8', 4]].forEach(function (k) { g.fillStyle = k[0]; g.beginPath(); g.arc(px, py + 14, k[1], 0, 7); g.fill(); });
     // scoop head
-    g.fillStyle = '#c9d3dc';
-    g.beginPath(); g.arc(sx, sy - 6, 26, 0, Math.PI); g.closePath(); g.fill();
-    g.strokeStyle = '#8796a3'; g.lineWidth = 3; g.stroke();
+    [['#5f6f86', 31], ['#c9d6e6', 27.5]].forEach(function (k) { g.fillStyle = k[0]; g.beginPath(); g.arc(sx, sy - 6, k[1], 0, Math.PI); g.closePath(); g.fill(); });
+    g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(sx, sy - 6, 20, 2.1, 2.8); g.stroke();
+    roundRect(sx - 34, sy - 12, 68, 8, 4); g.fillStyle = '#7d8ea8'; g.fill();
     // next flavor ghost in the scoop
     var n = st.length;
     if (n < c.order.length) {
-      g.globalAlpha = 0.35;
+      g.globalAlpha = 0.75;
       drawScoop(c.order[n], sx, sy - 6, 18, 0);
       g.globalAlpha = 1;
     }
-  }
-
-  function drawTitleArt() {
-    drawCone(W / 2, rimY(), 1, 0);
-    ['vanilla', 'strawberry', 'chocolate', 'mint'].forEach(function (f, i) {
-      drawScoop(f, W / 2 + Math.sin(i * 2 + performance.now() / 900) * 6, scoopY(i), R, 0);
-    });
   }
 
   // ------------------------------------------------------------ loop

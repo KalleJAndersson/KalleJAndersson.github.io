@@ -1,0 +1,35 @@
+/* The look of Jam Jar Jumble on top of style.css. Pictures are in js/art.js. */
+:root { --edge: #8a1a3c; }
+html { background: #ffe0b0; } body { background: none; }
+#title { background: none; padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); align-items: stretch; }
+#title .card { background: none; border: 0; box-shadow: none; padding: 0; margin: 0 auto; }
+#title h1 em { color: #ffd84a; }
+#title h1 { flex: none; font-size: clamp(2.9rem, 15.5vw, 4.6rem); }
+.track { flex: 1 1 auto; min-height: 210px; width: 100%; }
+#title .tag { background: rgba(255,253,244,.95); color: #8a2a3a; border-radius: 99px; padding: 5px 16px; margin: 14px 0 12px; font-size: 1rem; }
+#title .how { background: rgba(255,253,244,.96); border-radius: 20px; padding: 14px 16px 8px 34px; } #title .small { background: rgba(255,253,244,.9); border-radius: 99px; padding: 4px 14px; opacity: 1; } #title #bestLine:empty { display: none; }
+button { border-width: 0; border-radius: 99px; font-weight: 900; box-shadow: inset 0 2px 0 #fff, 0 4px 0 #b5633a; min-height: 44px; }
+button.big { border: 0; background: linear-gradient(#ff6a7c, #e8324f); --accent2: #96193a; text-shadow: 0 2px 0 rgba(110,10,40,.5); }
+#title button.big, #title #startBtn { display: flex; align-items: center; justify-content: center; gap: 10px; width: min(100%, 300px); } #title #startBtn { font-size: 1.1rem; min-height: 52px; margin-top: 14px; }
+#title button canvas { display: block; }
+button.icon { width: 44px; height: 44px; }
+.pill { border: 0; background: #fffaf0; box-shadow: inset 0 2px 0 #fff, 0 3px 0 #d99a62; font-weight: 900; min-height: 38px; display: flex; align-items: center; }
+#lidBar { border: 0; height: 24px; box-shadow: inset 0 2px 4px rgba(110,50,10,.35), 0 0 0 3px #fffaf0; border-radius: 99px; margin-top: 10px; background: #e8c49a; } #lidText { line-height: 24px; font-weight: 900; } #lidFill { border-radius: 99px; background: linear-gradient(#ffd76a, #ffab3a); } #lidFill.late { background: linear-gradient(#ff8a7a, #e83a4a); }
+#goalLine { font-weight: 800; margin-top: 8px; } #goalLine b { color: #c01f44; }
+.task { border-width: 0; font-weight: 900; box-shadow: 0 0 0 2px #e8b47a inset; }
+.tool { border-radius: 18px; padding: 5px 2px; font-weight: 900; } .tool .ic { height: 30px; } .tool .ic canvas { display: block; } .tool b { box-shadow: 0 0 0 2px #fff; }
+.tool.armed { box-shadow: inset 0 0 0 3px #3d9bd0, 0 4px 0 #2a6f96; }
+#sealBtn { background: linear-gradient(#ffe37a, #ffb52e); box-shadow: inset 0 3px 0 rgba(255,255,255,.6), 0 4px 0 #b8761a; border-radius: 18px; font-size: 1.15rem; }
+#toast { top: 138px; background: #5a2436; border-radius: 99px; font-weight: 800; box-shadow: 0 0 0 3px #ffd84a, 0 8px 18px rgba(60,10,20,.4); padding: 9px 18px; }
+#shop, #lvl, #over { background: rgba(70,20,30,.5); }
+#shop .card, #lvl .card, #over .card { border: 0; border-radius: 28px; box-shadow: inset 0 0 0 6px #fff, 0 8px 0 #d99a62, 0 20px 44px rgba(60,10,20,.45); } h2 { font-weight: 900; line-height: 1.1; }
+.side { border-radius: 18px; font-weight: 600; } .side b { font-weight: 900; } .side .ic canvas { display: block; } .offer { border-radius: 18px; }
+/* the path */
+.map-top { background: linear-gradient(#ff6a7c, #e8324f); color: #fff; font-weight: 900; font-size: 1.25rem; box-shadow: 0 5px 0 #96193a, 0 9px 16px rgba(60,20,10,.35); z-index: 2; position: relative; text-shadow: 0 2px 0 rgba(110,10,40,.5); } .map-top .icon { text-shadow: none; }
+#path { background: #8bd05f; }
+.node { border: 0; width: 66px; height: 66px; margin: -33px 0 0 -33px; font-weight: 900; font-size: 1.5rem; background: radial-gradient(circle at 36% 26%, #ffb0b8 0 9%, #ff5a6e 32%, #e02a48); box-shadow: 0 0 0 5px #fffaf0, 0 6px 0 5px #96193a, 0 12px 14px 3px rgba(40,60,10,.35); text-shadow: 0 2px 0 rgba(110,10,40,.5); }
+.node.done { background: radial-gradient(circle at 36% 26%, #fff3b8 0 9%, #ffd23f 34%, #f0a01e); box-shadow: 0 0 0 5px #fffaf0, 0 6px 0 5px #a8660a, 0 12px 14px 3px rgba(40,60,10,.35); }
+.node.locked { background: #c9b9a2; opacity: 1; box-shadow: 0 0 0 5px #efe4d0, 0 5px 0 5px #9a8a72; } .node.locked canvas { display: block; margin: auto; }
+.node .st { bottom: -26px; font-size: 1.1rem; background: #fffaf0; border-radius: 99px; padding: 0 7px; line-height: 1.25; text-shadow: none; } .node .st .off { color: #dccdb6; }
+.node .ic { right: -16px; top: -14px; display: flex; } .node .ic canvas { display: block; }
+@media (max-height: 640px) { #title h1 { font-size: 2.6rem; } .track { min-height: 190px; } #title .tag { margin: 8px 0; } }
