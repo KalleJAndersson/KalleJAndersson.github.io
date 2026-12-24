@@ -1,12 +1,13 @@
 // Trends page for signed-in members. The analytics (data/analytics.json), the
-// play counts from the games (data/plays.json) and the game list live in the private repository, so they are only fetched with the
+// play counts from the games (data/plays.json), the players' scores (data/scores.json) and the game list live in the private repository, so they are only fetched with the
 // member's own token; guests get a sign-in prompt and no content.
 (function () {
   'use strict';
 
   var GH = window.PlannerGitHub;
+  var S = window.PlannerStore;
   var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
-  var TABS = ['overview', 'plays', 'market', 'personas', 'fit', 'mechanics', 'money'];
+  var TABS = ['overview', 'plays', 'players', 'market', 'personas', 'fit', 'mechanics', 'money'];
 
   function $(id) { return document.getElementById(id); }
 
@@ -458,6 +459,44 @@
     if (plays.updated) root.appendChild(el('p', { class: 'muted small', text: 'Last play counted ' + plays.updated.replace('T', ' ').slice(0, 16) + ' UTC.' }));
   }
 
+  // ---- Players: everyone on the world boards, ranked as in the Hall of Fame ---
+  // scores: data/scores.json, null when it could not be read.
+
+  function renderPlayers(scores, games) {
+    var root = $('players-body');
+    var players = S.playerStats(scores, games.map(function (g) { return g.id; }));
+    if (!players.length) {
+      root.appendChild(el('p', { class: 'card muted', text: scores ? 'No players on a world board yet.' : 'Could not load the players. Reload the page to try again.' }));
+      return;
+    }
+    var from = new Date(Date.now() - 7 * 864e5).toISOString();
+    var real = players.filter(function (p) { return !p.seeded; });
+    [[real.length, 'Players'], [real.filter(function (p) { return p.lastBest >= from; }).length, 'With a new best score, last 7 days']].forEach(function (t) {
+      $('players-tiles').appendChild(el('div', { class: 'card tile' }, [
+        el('div', { class: 'value', text: t[0].toLocaleString('en-US') }),
+        el('div', { class: 'label', text: t[1] })
+      ]));
+    });
+    var heads = [['Player'], ['Points', 'The same points as in the Hall of Fame'], ['Games', 'Games with a score on the world board'],
+      ['Wins', 'Games where the player is number one'], ['Top 3', 'Games where the player is first, second or third'],
+      ['Challenges', 'Points from finished daily challenges, included in Points'], ['Latest best score', 'When the player last set a new best score']];
+    root.appendChild(el('div', { class: 'table-wrap' }, [el('table', { class: 'fit players' }, [
+      el('thead', null, [el('tr', null, heads.map(function (h) { return el('th', { text: h[0], title: h[1] }); }))]),
+      el('tbody', null, players.map(function (p) {
+        return el('tr', null, [
+          el('td', null, [el('span', { class: 'muted', text: '#' + p.place + ' ' }), el('b', { text: S.playerName(p.name) || 'No name' }),
+            p.seeded ? el('span', { class: 'muted small', text: ' (made up)' }) : null]),
+          el('td', null, [el('b', { text: String(p.points) })]),
+          el('td', { text: String(p.games) }),
+          el('td', { text: String(p.wins) }),
+          el('td', { text: String(p.podiums) }),
+          el('td', { text: String(p.challenges) }),
+          el('td', { text: p.lastBest && !p.seeded ? S.swedishDay(new Date(p.lastBest)) : '–' })
+        ]);
+      }))
+    ])]));
+  }
+
   // ---- Start ----------------------------------------------------------------
 
   function start() {
@@ -474,7 +513,8 @@
     // Play counts are optional: the page still works before the first game has sent any.
     var plays = new GH.GitHubFile(Object.assign({ path: dir + 'plays.json' }, opts));
     var playsLoad = plays.load().catch(function () { return { data: null }; });
-    Promise.all([analytics.load(), planner.load(), playsLoad]).then(function (res) {
+    var scoresLoad = new GH.GitHubFile(Object.assign({ path: dir + 'scores.json' }, opts)).load().catch(function () { return { data: null }; });
+    Promise.all([analytics.load(), planner.load(), playsLoad, scoresLoad]).then(function (res) {
       var a = res[0].data;
       if (!a) { gate('No trends yet', 'There is no analytics.json next to the planner data in ' + cfg.owner + '/' + cfg.repo + '.', false); return; }
       var games = ((res[1].data && res[1].data.games) || []).filter(function (g) { return g && g.id && g.title; });
@@ -485,6 +525,7 @@
       renderMechanics(a, games);
       renderMoney(a, games);
       renderPlays(res[2].data, games);
+      renderPlayers(res[3].data, games);
       $('gate').hidden = true;
       $('content').hidden = false;
       window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });

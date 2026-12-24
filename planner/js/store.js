@@ -551,6 +551,17 @@
   // finishDaily in worker/guest-mailbox.js, also for a player who is on no board yet.
   // gameIds: only these games count (the games in the planner). Visitor ids are not returned.
   function playerRanking(scores, gameIds) {
+    return rankPlayers(scores, gameIds).map(function (p) {
+      return { name: p.name, points: p.points, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won, place: p.place };
+    });
+  }
+
+  // The same list with more about each player, for the members' Trends page:
+  // challenges (points from finished challenges, already in points), lastBest (when their
+  // newest best score was set, '' without one) and seeded (one of the made-up starting players).
+  function playerStats(scores, gameIds) { return rankPlayers(scores, gameIds); }
+
+  function rankPlayers(scores, gameIds) {
     var games = (scores && scores.games) || {};
     var banned = {};
     (Array.isArray(scores && scores.hiddenPlayers) ? scores.hiddenPlayers : []).forEach(function (c) { banned[c] = true; });
@@ -584,8 +595,9 @@
       if (!by[c] && bonus[c].n > 0 && !hidden[c]) by[c] = { name: String(bonus[c].name || ''), points: 0, games: 0, wins: 0, podiums: 0, won: [] };
     });
     var out = Object.keys(by).map(function (c) {
-      var p = by[c];
-      return { name: p.name, points: p.points + (bonus[c] && bonus[c].n > 0 ? bonus[c].n : 0), games: p.games, wins: p.wins, podiums: p.podiums, won: p.won };
+      var p = by[c], extra = bonus[c] && bonus[c].n > 0 ? bonus[c].n : 0;
+      return { name: p.name, points: p.points + extra, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won,
+        challenges: extra, lastBest: p.at || '', seeded: /^seed/.test(c) };
     }).sort(function (a, b) {
       return b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || a.name.localeCompare(b.name);
     });
@@ -711,7 +723,7 @@
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
     guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
-    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
+    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerStats: playerStats, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
     rankScores: rankScores, autoRank: autoRank, RANK_WEIGHTS: RANK_WEIGHTS,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };
