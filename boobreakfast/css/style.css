@@ -1,0 +1,4 @@
+:root { --bg: #2a1f52; --edge: #6a2f8f; --accent: #ffcf4a; --accent2: #d99a1c; --alt: #c9a6ff; --alt2: #8a5fd0; --mapbg: rgba(28,20,62,.9); }
+#title { background: linear-gradient(rgba(20,12,50,.25), rgba(20,12,50,0) 26%, rgba(20,12,50,0) 60%, rgba(20,12,50,.55) 88%); }
+h1 small { display: block; font-size: .5em; letter-spacing: .02em; }
+#moons { min-width: 84px; background: rgba(255,217,79,.24); }
