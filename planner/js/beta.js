@@ -1,4 +1,4 @@
-// Beta test page for signed-in members: which 10 games go to a Google Play closed
+// Beta test page for signed-in members: which games go to a Google Play closed
 // test, the day 1 / day 7 / day 14 questionnaire, and what input matters most.
 // The plan (data/beta.json) and the game list live in the private repository, so
 // they are only fetched with the member's own token.
@@ -191,7 +191,7 @@
         el('ol', { class: 'qs' }, qs)
       ]));
     });
-    $('stage-list').appendChild(el('p', { class: 'small muted', text: 'Each form ends with the extra questions for the games the tester played. They are listed on the 📱 The 10 games tab and included when you copy.' }));
+    $('stage-list').appendChild(el('p', { class: 'small muted', text: 'Each form ends with the extra questions for the games the tester played. They are listed on the 📱 The games tab and included when you copy.' }));
   }
 
   // ---- Most valuable + run it -----------------------------------------------

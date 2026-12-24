@@ -11,8 +11,7 @@
  * file reads it (the READERS table below), keeps the player's best, and shows a
  * small 🏆 button that opens the board. "Share" makes a link that carries
  * every score this phone knows for the game; opening the link (or pasting it)
- * merges those scores in, so a group chat builds one board together, the same
- * way Morning Brook's daily board works.
+ * merges those scores in, so a group chat builds one board together.
  *
  * A game whose score is not in its save calls Leaderboard.submit(game, score).
  * Games with a daily run also get a "Today" tab.
@@ -279,8 +278,6 @@
     // The daily race: total time, 30 s added per hint (R.raceTotal in loshu/js/rules.js).
     'loshu':           timed({ brain: true, unit: ['stars', 'stjärnor'], best: function () { var s = J('riverTurtle.save.v1'); return s ? sum(s.stars) + 3 * (s.expert || 0) : 0; } },
                          function (day) { var s = J('riverTurtle.save.v1'), e = s && s.race && s.race[day]; return e && e.done ? ((e.ms || 0) + (e.hints || 0) * 30000) / 1000 : 0; }),
-    'brook':           timed({ unit: ['brooks solved', 'bäckar lösta'], best: function () { var s = J('morning-brook-v1'); return s ? s.played : 0; } },
-                         function (day) { var s = J('morning-brook-v1'), d = s && s.days && s.days[day]; return d && d.mine ? d.mine.sec : 0; }),
     // Brain games (22 Dec)
     'oddmachine':      brain('oddmachine', 30, 6),
     'marketscales':    brain('marketscales', 30, 6),
