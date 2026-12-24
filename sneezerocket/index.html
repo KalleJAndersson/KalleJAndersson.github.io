@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#4a3a2a">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../shared/scenery.css">
+  <link rel="stylesheet" href="css/look.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
   <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/sneezerocket.png?v=0f4c234a">
@@ -25,11 +27,12 @@
 </head>
 <body>
   <section id="title" class="screen show">
-    <h1>Germ<br>Rocket 🦠</h1>
+    <h1>Germ<br>Rocket</h1>
+    <div class="track" aria-hidden="true"></div>
     <div class="pics" aria-hidden="true">
-      <div class="pic"><span>👇</span><b>Hold: ah… ah…</b></div>
-      <div class="pic"><span>🤧</span><b>Let go!</b></div>
-      <div class="pic"><span>🌶️</span><b>Tap: boost</b></div>
+      <div class="pic"><span data-toon="👆"></span><b>Hold: ah… ah…</b></div>
+      <div class="pic"><span data-toon="💥"></span><b>Let go!</b></div>
+      <div class="pic"><span data-toon="🌶️"></span><b>Tap: boost</b></div>
     </div>
     <button id="playBtn" class="big">▶ Play</button>
     <p class="best" id="titleBest"></p>
@@ -59,6 +62,9 @@
 
   <script src="js/phone.js"></script>
   <script src="js/rules.js"></script>
+  <script src="../shared/scenery.js"></script>
+  <script src="../shared/toons.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/game.js"></script>
   <script src="../shared/leaderboard.js" defer></script>
   <script src="../js/quickstart.js" defer></script>

@@ -1,0 +1,29 @@
+/* The page over a Scenery background: cartoon logo, chunky buttons, level tiles, cards.
+   Load it after the game's own style.css. A game picks its colours:
+   --edge   the solid shadow under the logo      --logo   logo colour (white)
+   --tile   level tiles                          --chip   top row and small buttons
+   --panel  the sheet the levels lie on */
+:root { --logo: #fff; --edge: #2b2350; --tile: #fffdf4; --tileink: #2f2a3a; --chip: rgba(24,22,48,.55); --panel: rgba(24,22,48,.34);
+  --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { font-family: var(--round); font-weight: 700; }
+#title h1 { font-weight: 900; font-size: clamp(2.7rem, 13.5vw, 4.2rem); line-height: .92; letter-spacing: -.01em; color: var(--logo); transform: rotate(-3deg); margin: 10px 0 4px; max-width: 460px; text-wrap: balance;
+  text-shadow: 0 2px 0 var(--edge), 0 4px 0 var(--edge), 0 6px 0 var(--edge), 2px 3px 0 var(--edge), -2px 3px 0 var(--edge), 0 12px 18px rgba(0,0,0,.35); }
+.big { font-weight: 900; border-radius: 999px; box-shadow: inset 0 3px 0 rgba(255,255,255,.45), 0 5px 0 var(--accent2), 0 10px 18px rgba(0,0,0,.28); transition: transform .08s, box-shadow .08s; }
+.big:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255,255,255,.3), 0 1px 0 var(--accent2), 0 3px 8px rgba(0,0,0,.25); }
+#title .big, .big#nextBtn, .big#playBtn { min-height: 58px; }
+#title .big { min-width: 230px; min-height: 60px; font-size: 1.45rem; }
+.levels button { border-radius: 14px; background: var(--tile); color: var(--tileink); font-weight: 900; box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 4px 0 rgba(0,0,0,.24); transition: transform .08s; }
+.levels button:not(:disabled):active { transform: translateY(3px); }
+.levels button:disabled { opacity: 1; background: rgba(255,255,255,.26); color: rgba(255,255,255,.75); box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
+.levels button.next { background: var(--accent); color: #2b2622; animation: nextup 1.6s ease-in-out infinite; }
+@keyframes nextup { 50% { box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 4px 0 rgba(0,0,0,.24), 0 0 0 5px rgba(255,255,255,.4); } }
+.levels { background: var(--panel); border-radius: 24px; padding: 16px 12px 20px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.14); }
+.hud button { background: var(--chip); color: #fff; border-radius: 14px; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+.hud > span { background: var(--chip); color: #fff; border-radius: 14px; min-height: 44px; padding: 0 14px; display: flex; align-items: center; justify-content: center; }
+.hud > span:empty { visibility: hidden; }
+.ask { background: var(--chip); color: #fff; border-radius: 999px; padding: 7px 18px; }
+.ask:empty { visibility: hidden; }
+.result { border-radius: 28px; box-shadow: 0 0 0 100vmax rgba(12,10,30,.45), inset 0 0 0 5px rgba(255,255,255,.7), 0 14px 40px rgba(0,0,0,.45); animation: rise .38s cubic-bezier(.2,1.4,.4,1); }
+#title .best, #title #tallyNote { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.65); }
+@media (prefers-reduced-motion: reduce) { .levels button.next, .result { animation: none; } }
+#expertBtn { background: rgba(255,253,244,.94); color: #3a2a63; border-color: #8a6fc4; font-weight: 800; } #expertBtn.locked { opacity: 1; background: rgba(255,253,244,.72); }

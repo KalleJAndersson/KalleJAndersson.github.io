@@ -37,7 +37,9 @@
   function startLevel(k) {
     n = k; lv = R.LEVELS[k - 1];
     phase = 'angle'; clock = 0; tau = 0; shot = null; ghost = null; throws = 0; shout = null; parts = [];
-    $('ask').textContent = lv.t + ' → ' + lv.into;
+    $('ask').textContent = '';
+    [Toons.el(lv.t, 34), document.createTextNode('▸'), Toons.el(lv.icon, 34)].forEach(function (e) { $('ask').appendChild(e); });
+    Art.room(LOOK[k - 1][0]);
     $('lvl').textContent = k + '/' + N;
     $('result').classList.remove('show');
     show('play'); fit();
@@ -85,12 +87,12 @@
     if (window.Leaderboard) Leaderboard.poll();
     if (window.Mailbox) Mailbox.finished();
     if (navigator.vibrate) navigator.vibrate([20, 40, 30]);
-    shout = { text: 'PLOP! 🎉', x: shot.x, y: lv.tgt.y - 40, at: clock }; doneAt = clock;
+    shout = { text: 'PLOP!', x: shot.x, y: lv.tgt.y - 40, at: clock }; doneAt = clock;
     burst(shot.x, lv.tgt.y, 40, ['#ffcf4a', '#e8453c', '#4cc26b', '#3e8ed0', '#b45ad6'], 260);
     celebrate();
     var st = R.stars(throws);
     $('resTitle').textContent = new Array(st + 1).join('⭐') + new Array(4 - st).join('☆');
-    $('resQuip').textContent = (throws === 1 ? 'First try! ' : throws + ' throws. ') + lv.t + ' is home in ' + lv.into + '.';
+    $('resQuip').textContent = (throws === 1 ? 'First try! ' : throws + ' throws. ') + 'Home in ' + lv.into + '.';
     $('nextBtn').style.display = n < N ? '' : 'none';
     $('retryBtn').textContent = '↻ Replay';
     $('result').classList.add('show');
@@ -98,13 +100,7 @@
   }
 
   // ---------- drawing ----------
-  // Rooms and homes are only looks: which room a level is in, and the colour and style of the home.
-  var ROOMS = {
-    living: { wall: ['#f3dfc1', '#e6c79d'], stripe: 'rgba(170,110,60,.07)', floor: '#9a6a43', plank: '#86593a', skirting: '#f8efe0' },
-    kitchen: { wall: ['#e9f1e4', '#cfe0c6'], tile: 'rgba(255,255,255,.5)', floor: '#c9b28f', plank: '#b39c79', skirting: '#ffffff' },
-    bath: { wall: ['#dff1f7', '#bfe0ec'], tile: 'rgba(255,255,255,.55)', floor: '#e8e2da', plank: '#d2cabe', skirting: '#ffffff' },
-    garden: { sky: ['#9fd7ff', '#e5f6ff'], floor: '#6fae4a', plank: '#5e9a3d' }
-  };
+  // Rooms and homes are only looks: which room a level is in (js/art.js), and the colour and style of the home.
   var LOOK = [ // per level: room, home colour, style (glass, solid, woven, metal)
     ['bath', '#cdefff', 'glass'], ['living', '#c98f52', 'solid'], ['living', '#c9a063', 'woven'], ['bath', '#e7c58f', 'woven'],
     ['kitchen', '#8a99a6', 'metal'], ['kitchen', '#3b3b3b', 'metal'], ['garden', '#5b7fa6', 'metal'], ['bath', '#ffffff', 'solid'],
@@ -112,6 +108,7 @@
     ['kitchen', '#cdefff', 'glass'], ['bath', '#f2c94c', 'solid'], ['garden', '#3e8ed0', 'glass'], ['kitchen', '#9aa5ad', 'metal'],
     ['living', '#ffffff', 'solid'], ['living', '#c9a063', 'woven'], ['garden', '#b5563c', 'solid'], ['living', '#b0283a', 'solid']
   ];
+  var FONT = 'ui-rounded, "Arial Rounded MT Bold", system-ui';
   var parts = [], throwAt = -9, doneAt = -9;
   // After a hit the game loop stops; keep the confetti and wobble going a moment.
   function celebrate() {
@@ -125,16 +122,16 @@
   }
 
   function draw() {
-    var look = LOOK[n - 1] || LOOK[0], room = ROOMS[look[0]];
-    drawRoom(room);
+    var look = LOOK[n - 1] || LOOK[0];
+    ctx.clearRect(0, 0, W, H);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (lv.wind) drawWind();
     (lv.pads || []).forEach(drawPad);
     (lv.walls || []).forEach(function (b) { drawBlock(b, look[0]); });
     drawTarget(look);
     if (ghost) {
-      ctx.fillStyle = 'rgba(60,40,20,.28)';
-      ghost.forEach(function (p, i) { if (i % 2 === 0) { ctx.beginPath(); ctx.arc(p[0], p[1], 2.2, 0, 7); ctx.fill(); } });
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      ghost.forEach(function (p, i) { if (i % 2 === 0) { ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, 7); ctx.fill(); } });
     }
     drawThrower();
     if (phase === 'angle' || phase === 'power') drawAim();
@@ -148,60 +145,16 @@
     if (shout && clock - shout.at < 0.9) {
       var k = (clock - shout.at) / 0.9, sc = 1 + Math.max(0, 0.3 - k) * 2;
       ctx.save(); ctx.translate(Math.max(70, Math.min(W - 70, shout.x)), shout.y - k * 30); ctx.scale(sc, sc); ctx.rotate(-0.08);
-      ctx.font = '900 28px system-ui'; ctx.lineWidth = 6; ctx.strokeStyle = '#2b2622'; ctx.fillStyle = '#ffcf4a';
+      ctx.font = '900 32px ' + FONT; ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.strokeStyle = '#2b2350'; ctx.fillStyle = '#ffcf4a';
       ctx.strokeText(shout.text, 0, 0); ctx.fillText(shout.text, 0, 0); ctx.restore();
     }
-    var tip = phase === 'angle' ? '👆 Tap to set the angle' : phase === 'power' ? '👆 Tap to YEET!' : '';
+    var tip = phase === 'angle' ? 'Tap to set the angle' : phase === 'power' ? 'Tap to YEET!' : '';
     if (tip) {
-      ctx.font = 'bold 15px system-ui'; var w = ctx.measureText(tip).width + 24;
-      ctx.fillStyle = 'rgba(255,255,255,.85)'; pill(W / 2 - w / 2, 64, w, 28, 14); ctx.fill();
-      ctx.fillStyle = '#4a3020'; ctx.fillText(tip, W / 2, 79);
+      ctx.font = '900 16px ' + FONT; var w = ctx.measureText(tip).width + 30;
+      ctx.fillStyle = '#fffdf4'; pill(W / 2 - w / 2, 64, w, 28, 14); ctx.fill();
+      ctx.fillStyle = '#2b2350'; ctx.fillText(tip, W / 2, 79);
     }
-    if (throws) { ctx.font = 'bold 13px system-ui'; ctx.fillStyle = 'rgba(60,35,15,.6)'; ctx.fillText('Throws: ' + throws, W / 2, 104); }
-  }
-
-  function drawRoom(room) {
-    var F = R.FLOOR;
-    if (room.sky) {
-      var g = ctx.createLinearGradient(0, 0, 0, F); g.addColorStop(0, room.sky[0]); g.addColorStop(1, room.sky[1]);
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, F);
-      ctx.fillStyle = 'rgba(255,255,255,.9)';
-      [[70, 150, 1], [250, 110, 1.3], [320, 210, .8]].forEach(function (c) {
-        var x = (c[0] + clock * 6 * c[2]) % (W + 80) - 40;
-        ctx.beginPath(); ctx.arc(x, c[1], 16 * c[2], 0, 7); ctx.arc(x + 18 * c[2], c[1] - 8 * c[2], 20 * c[2], 0, 7); ctx.arc(x + 38 * c[2], c[1], 15 * c[2], 0, 7); ctx.fill();
-      });
-      ctx.fillStyle = '#8bc46a'; ctx.beginPath(); ctx.ellipse(90, F + 10, 160, 60, 0, Math.PI, 0); ctx.fill();
-      ctx.fillStyle = '#7ab85a'; ctx.beginPath(); ctx.ellipse(300, F + 14, 140, 48, 0, Math.PI, 0); ctx.fill();
-      // fence
-      ctx.fillStyle = '#f4ead8';
-      for (var fx = 6; fx < W; fx += 22) { ctx.fillRect(fx, F - 54, 12, 54); ctx.beginPath(); ctx.moveTo(fx, F - 54); ctx.lineTo(fx + 6, F - 62); ctx.lineTo(fx + 12, F - 54); ctx.fill(); }
-      ctx.fillRect(0, F - 44, W, 6); ctx.fillRect(0, F - 20, W, 6);
-    } else {
-      var gw = ctx.createLinearGradient(0, 0, 0, F); gw.addColorStop(0, room.wall[0]); gw.addColorStop(1, room.wall[1]);
-      ctx.fillStyle = gw; ctx.fillRect(0, 0, W, F);
-      if (room.stripe) { ctx.fillStyle = room.stripe; for (var x = 0; x < W; x += 36) ctx.fillRect(x, 0, 16, F); }
-      if (room.tile) {
-        ctx.strokeStyle = room.tile; ctx.lineWidth = 2;
-        for (var ty = F - 220; ty < F; ty += 30) { ctx.beginPath(); ctx.moveTo(0, ty); ctx.lineTo(W, ty); ctx.stroke(); }
-        for (var tx = 0; tx < W; tx += 30) { ctx.beginPath(); ctx.moveTo(tx, F - 220); ctx.lineTo(tx, F); ctx.stroke(); }
-      }
-      // a window and a picture, for a lived-in room
-      ctx.fillStyle = '#fff'; pill(118, 128, 96, 110, 8); ctx.fill();
-      var gs = ctx.createLinearGradient(0, 134, 0, 232); gs.addColorStop(0, '#9fd7ff'); gs.addColorStop(1, '#dff3ff');
-      ctx.fillStyle = gs; ctx.fillRect(124, 134, 84, 98);
-      ctx.fillStyle = '#fff'; ctx.fillRect(164, 134, 4, 98); ctx.fillRect(124, 180, 84, 4);
-      ctx.fillStyle = 'rgba(214,92,92,.85)'; ctx.beginPath(); ctx.moveTo(112, 122); ctx.quadraticCurveTo(130, 190, 116, 248); ctx.lineTo(108, 248); ctx.lineTo(108, 122); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(220, 122); ctx.quadraticCurveTo(202, 190, 216, 248); ctx.lineTo(224, 248); ctx.lineTo(224, 122); ctx.fill();
-      ctx.fillStyle = '#7a5230'; ctx.fillRect(104, 118, 124, 6);
-      ctx.fillStyle = '#b8864b'; pill(268, 150, 56, 44, 4); ctx.fill(); ctx.fillStyle = '#fff6e0'; ctx.fillRect(273, 155, 46, 34);
-      ctx.font = '22px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('👵', 296, 173);
-      ctx.fillStyle = room.skirting; ctx.fillRect(0, F - 12, W, 12);
-    }
-    // floor
-    ctx.fillStyle = room.floor; ctx.fillRect(0, F, W, H - F);
-    ctx.strokeStyle = room.plank; ctx.lineWidth = 2;
-    for (var py = F + 12; py < H; py += 14) { ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke(); }
-    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, F, W, 4);
+    if (throws) { ctx.font = '900 14px ' + FONT; ctx.fillStyle = '#2b2350'; ctx.fillText('Throws: ' + throws, W / 2, 104); }
   }
 
   function drawBlock(b, room) {
@@ -264,9 +217,11 @@
     pill(L - 3, top - 2, Rr - L + 6, 8, 4); ctx.fill();
     // label: what this home is
     var s = Math.max(16, Math.min(30, g.h * 0.6, g.w * 0.6));
-    ctx.font = s + 'px system-ui'; ctx.fillStyle = '#000';
-    ctx.fillText(lv.icon, x, top + 4 + (bot - top) / 2 + 2);
-    if (g.amp) { ctx.font = 'bold 14px system-ui'; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillText('⟷', x, bot + 14); }
+    var my = top + 4 + (bot - top) / 2;
+    ctx.fillStyle = 'rgba(40,20,50,.2)'; ctx.beginPath(); ctx.arc(x, my + 2, s * 0.72, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fffdf4'; ctx.beginPath(); ctx.arc(x, my, s * 0.72, 0, 7); ctx.fill();
+    Toons.draw(ctx, lv.icon, x, my, s * 1.02);
+    if (g.amp) { ctx.font = 'bold 14px system-ui'; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillText('◂  ▸', x, bot + 14); }
     ctx.restore();
   }
 
@@ -288,23 +243,15 @@
     }
   }
 
-  // The thrower: a little cartoon person whose arm follows the aim and whips forward on a throw.
+  // The thrower: the arm follows the aim and whips forward on a throw.
   function drawThrower() {
-    var bx = 30, by = R.FLOOR, k = Math.max(0, 1 - (clock - throwAt) / 0.35);
-    ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(bx, by + 2, 20, 4, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#3d5a99'; ctx.fillRect(bx - 9, by - 22, 7, 22); ctx.fillRect(bx + 2, by - 22, 7, 22); // legs
-    ctx.fillStyle = '#e8645a'; pill(bx - 13, by - 52, 26, 32, 10); ctx.fill(); // shirt
-    ctx.fillStyle = '#f2c79a'; ctx.beginPath(); ctx.arc(bx, by - 64, 13, 0, 7); ctx.fill(); // head
-    ctx.fillStyle = '#6b4226'; ctx.beginPath(); ctx.arc(bx, by - 68, 13, Math.PI, 0); ctx.fill(); // hair
-    ctx.fillStyle = '#2b2622'; ctx.beginPath(); ctx.arc(bx + 4, by - 64, 1.8, 0, 7); ctx.arc(bx + 9, by - 64, 1.8, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#2b2622'; ctx.lineWidth = 1.5; ctx.beginPath();
-    if (phase === 'power') ctx.arc(bx + 7, by - 58, 3, 0, Math.PI); else ctx.arc(bx + 7, by - 57, 2.5, Math.PI, 0);
-    ctx.stroke();
-    // arm from the shoulder toward the launch point (or flung forward after a throw)
-    var sx = bx + 6, sy = by - 46, a = (phase === 'angle' || phase === 'power' ? angle : 20 - k * 60) * Math.PI / 180;
-    var ex = sx + Math.cos(a) * 20, ey = sy - Math.sin(a) * 20;
-    ctx.strokeStyle = '#f2c79a'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+    var bx = 30, by = R.FLOOR + 3, k = Math.max(0, 1 - (clock - throwAt) / 0.35), aim = phase === 'angle' || phase === 'power';
+    ctx.fillStyle = 'rgba(40,20,50,.2)'; ctx.beginPath(); ctx.ellipse(bx, by, 24, 5, 0, 0, 7); ctx.fill();
+    Toons.person(ctx, '🧒', bx, by, 104, { mood: phase === 'power' ? 'shock' : phase === 'missed' ? 'dizzy' : undefined, rot: aim ? -0.05 : k * 0.25 });
+    var sx = bx + 12, sy = by - 42, a = (aim ? angle : 20 - k * 60) * Math.PI / 180, ex = sx + Math.cos(a) * 21, ey = sy - Math.sin(a) * 21;
+    ctx.lineCap = 'round'; ctx.strokeStyle = '#d98f16'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.strokeStyle = '#ffb52e'; ctx.lineWidth = 9; ctx.stroke();
+    ctx.fillStyle = '#f5c79c'; ctx.beginPath(); ctx.arc(ex, ey, 6, 0, 7); ctx.fill();
   }
 
   function drawThing() {
@@ -317,8 +264,8 @@
     var sp = Math.min(1, Math.hypot(th.vx || 0, th.vy || 0) / 900);
     ctx.save(); ctx.translate(th.x, th.y); ctx.rotate(th.spin);
     ctx.scale(1 + sp * 0.15, 1 - sp * 0.1);
-    ctx.fillStyle = '#000'; ctx.font = '28px system-ui'; ctx.fillText(lv.t, 0, 1); ctx.restore();
-    if (th.y < 0) { ctx.font = '16px system-ui'; ctx.fillText('⬆️' + lv.t, th.x, 14); }
+    Toons.draw(ctx, lv.t, 0, 0, 34); ctx.restore();
+    if (th.y < 0) { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2b2350'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(th.x - 9, 14); ctx.lineTo(th.x, 2); ctx.lineTo(th.x + 9, 14); ctx.closePath(); ctx.stroke(); ctx.fill(); Toons.draw(ctx, lv.t, th.x, 30, 24); }
   }
 
   function drawAim() {
@@ -338,7 +285,7 @@
       ctx.fillStyle = 'rgba(255,255,255,.75)'; pill(bx - 3, top - 3, 22, hgt + 6, 11); ctx.fill();
       var gr = ctx.createLinearGradient(0, top + hgt, 0, top); gr.addColorStop(0, '#4cc26b'); gr.addColorStop(0.6, '#ffcf4a'); gr.addColorStop(1, '#e8453c');
       ctx.fillStyle = gr; pill(bx, top + hgt - hgt * power, 16, Math.max(8, hgt * power), 8); ctx.fill();
-      ctx.font = '16px system-ui'; ctx.fillText('💪', bx + 8, top - 16);
+      Toons.draw(ctx, '⚡', bx + 8, top - 20, 26);
     }
   }
 
@@ -387,4 +334,5 @@
   $('backBtn').addEventListener('click', home);
   $('homeBtn').addEventListener('click', home);
   levelsGrid();
+  Toons.fill();
 })();

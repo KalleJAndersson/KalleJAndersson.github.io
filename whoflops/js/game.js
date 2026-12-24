@@ -45,6 +45,7 @@
     $('ask').textContent = level.mode === 'first' ? 'Who flops FIRST?' : 'Who flops LAST?';
     $('lvl').textContent = n + '/' + R.LEVELS;
     $('result').classList.remove('show');
+    Art.theme(level.theme.id);
     show('play');
     fit();
     draw();
@@ -95,105 +96,92 @@
     $('resQuip').textContent = right
       ? (race.used ? 'With ' + race.used + ' little shove' + (race.used > 1 ? 's' : '') + '. Nobody saw. Probably.' :
         pickOne(['Flawless flop forecasting.', 'You saw that banana coming.', 'A true student of disaster.', 'No shoves needed!']))
-      : 'It was ' + who + '. ' + hint();
+      : 'It was this one. ' + hint();
+    if (!right) $('resQuip').appendChild(Toons.el(who, 64));
     $('nextBtn').style.display = right ? '' : 'none';
     $('retryBtn').textContent = right ? '↻ Replay' : '↻ Try again';
     $('result').classList.add('show');
     if (right && level.n === R.LEVELS) setTimeout(function () { $('endStars').textContent = R.starCount(save); show('end'); }, 900);
   }
   function hint() {
-    var rc = R.recipe(level.n), tips = ['Count the ▲ speed marks.', 'Distance AND speed!', 'Tap a runner to shove them 💨'];
-    if (rc.slow) tips.push('🍯 glue halves their speed.');
-    if (rc.fast) tips.push('❄️ ice doubles their speed.');
-    if (rc.nap) tips.push('💤 benches cost them ' + R.NAP + ' s.');
-    if (rc.wait) tips.push('Mind the ⏰ late starters.');
+    var rc = R.recipe(level.n), tips = ['Count the ▲ speed marks.', 'Distance AND speed!', 'Tap a runner to shove them'];
+    if (rc.slow) tips.push('Honey halves their speed.');
+    if (rc.fast) tips.push('Ice doubles their speed.');
+    if (rc.nap) tips.push('A nap on a chair costs them ' + R.NAP + ' s.');
+    if (rc.wait) tips.push('Mind the late starters.');
     return pickOne(tips);
   }
   function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
 
   // ---------- drawing ----------
+  // The ground is painted on the page behind (js/art.js); this canvas holds the lanes, the people and the things.
+  var INK = '#2b2350';
+  function label(t, x, y, size, color) {
+    ctx.font = '900 ' + size + 'px ui-rounded, "Arial Rounded MT Bold", system-ui'; ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.3;
+    ctx.strokeStyle = INK; ctx.strokeText(t, x, y); ctx.fillStyle = color || '#fff'; ctx.fillText(t, x, y);
+  }
   function draw() {
-    var th = level.theme;
-    ctx.fillStyle = th.ground; ctx.fillRect(0, 0, W, H);
+    var L = Art.look();
+    ctx.clearRect(0, 0, W, H);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     level.lanes.forEach(function (l, i) {
-      var x = laneX(i), top = START_Y - l.hazardAt;
-      ctx.fillStyle = th.lane;
-      round(x - 36, top - 28, 72, START_Y - top + 52, 14); ctx.fill();
+      var x = laneX(i), top = START_Y - l.hazardAt, tall = START_Y - top + 52;
+      ctx.fillStyle = 'rgba(30,20,60,.2)'; round(x - 38, top - 26, 78, tall + 6, 18); ctx.fill();
+      ctx.fillStyle = L.edge; round(x - 38, top - 30, 76, tall + 4, 18); ctx.fill();
+      ctx.fillStyle = L.lane; round(x - 34, top - 26, 68, tall - 4, 14); ctx.fill();
+      ctx.fillStyle = L.dot;
+      for (var d = 0; d < l.hazardAt; d += 26) { ctx.beginPath(); ctx.ellipse(x + (d * 7 + i * 13) % 50 - 25, START_Y - d, 5, 2.6, 0, 0, 7); ctx.fill(); }
       l.zones.forEach(function (z) {
-        var y1 = START_Y - Math.min(z.to, l.hazardAt), y2 = START_Y - z.from;
-        ctx.fillStyle = z.kind === 'slow' ? 'rgba(150,90,20,.75)' : 'rgba(220,250,255,.9)';
-        round(x - 32, y1, 64, y2 - y1, 8); ctx.fill();
-        ctx.font = '18px system-ui';
-        for (var y = y1 + 14; y < y2 - 6; y += 30) ctx.fillText(z.kind === 'slow' ? '🍯' : '❄️', x + (y % 60 < 30 ? -12 : 12), y);
+        var y1 = START_Y - Math.min(z.to, l.hazardAt), y2 = START_Y - z.from, slow = z.kind === 'slow', y;
+        ctx.fillStyle = slow ? '#d98a1a' : '#8fd6f5'; round(x - 33, y1, 66, y2 - y1, 12); ctx.fill();
+        ctx.fillStyle = slow ? '#f7b733' : '#dff6ff'; round(x - 30, y1 + 2, 60, y2 - y1 - 7, 10); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.55)';
+        for (y = y1 + 12; y < y2 - 8; y += 22) { ctx.beginPath(); ctx.ellipse(x + (y % 44 < 22 ? -17 : 14), y, slow ? 7 : 11, slow ? 3.4 : 2, slow ? 0 : -0.5, 0, 7); ctx.fill(); }
+        Toons.draw(ctx, slow ? '🍯' : '❄️', x, (y1 + y2) / 2, Math.min(30, y2 - y1 - 4));
       });
-      l.naps.forEach(function (at) {
-        ctx.font = '22px system-ui'; ctx.fillText('🪑', x, START_Y - at);
-        ctx.font = '12px system-ui'; ctx.fillText('💤', x + 18, START_Y - at - 10);
-      });
-      ctx.font = '38px system-ui';
-      ctx.fillText(th.hazard, x, top);
-      if (phase === 'pick' || i === picked) {
-        if (i === picked) { ctx.strokeStyle = '#ffcf4a'; ctx.lineWidth = 4; round(x - 36, top - 28, 72, START_Y - top + 52, 14); ctx.stroke(); }
-      }
-      // speed marks at the start line
-      ctx.font = 'bold 16px system-ui'; ctx.fillStyle = '#2b2622';
-      ctx.fillText(new Array(l.speed + 1).join('▲'), x, START_Y + 36);
-      drawPerson(l, i);
+      l.naps.forEach(function (at) { Toons.draw(ctx, '🪑', x, START_Y - at - 10, 40); label('z', x + 22, START_Y - at - 24, 15, '#bfe6ff'); });
+      Toons.draw(ctx, level.theme.hazard, x, top - 2, 48);
+      if (i === picked) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; round(x - 37, top - 29, 74, tall + 2, 17); ctx.stroke(); ctx.strokeStyle = '#ffcf4a'; ctx.lineWidth = 4; ctx.stroke(); }
+      // the start line, and the speed marks under it
+      for (var q = 0; q < 14; q++) { ctx.fillStyle = (q + (q > 6 ? 1 : 0)) % 2 ? '#fff' : INK; ctx.fillRect(x - 31.5 + q % 7 * 9, START_Y + 6 + (q > 6 ? 4.5 : 0), 9, 4.5); }
+      for (var v = 0; v < l.speed; v++) { var ax = x + (v - (l.speed - 1) / 2) * 15; ctx.fillStyle = '#e2453c'; ctx.beginPath(); ctx.moveTo(ax - 7, START_Y + 41); ctx.lineTo(ax, START_Y + 28); ctx.lineTo(ax + 7, START_Y + 41); ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.fill(); }
     });
+    level.lanes.forEach(drawPerson);
     // legend
     var rc = R.recipe(level.n);
-    var leg = ['▲ = speed'];
-    if (rc.slow) leg.push('🍯 slow');
-    if (rc.fast) leg.push('❄️ fast');
-    if (rc.nap) leg.push('🪑 nap');
-    if (rc.wait) leg.push('⏰ late');
-    ctx.font = '14px system-ui'; ctx.fillStyle = 'rgba(0,0,0,.6)';
-    ctx.fillText(leg.join('   '), W / 2, H - 16);
-    ctx.font = 'bold 15px system-ui'; ctx.fillStyle = 'rgba(0,0,0,.55)';
-    if (phase === 'pick') ctx.fillText('Tap the one you think ' + (level.mode === 'first' ? 'goes down first' : 'lasts longest'), W / 2, 74);
-    else if (phase === 'run') ctx.fillText(race.shoves ? 'Tap a runner to shove them: ' + new Array(race.shoves + 1).join('💨') : 'No shoves left!', W / 2, 74);
+    var leg = ['▲ speed'];
+    if (rc.slow) leg.push('honey: slow');
+    if (rc.fast) leg.push('ice: fast');
+    if (rc.nap) leg.push('chair: nap');
+    if (rc.wait) leg.push('zz: late');
+    label(leg.join('   '), W / 2, H - 14, leg.length > 4 ? 12 : 14);
+    if (phase === 'pick') label('Tap the one you think ' + (level.mode === 'first' ? 'goes down first' : 'lasts longest'), W / 2, 76, 15, '#ffe27a');
+    else if (phase === 'run') {
+      label(race.shoves ? 'Tap a runner to shove them' : 'No shoves left!', W / 2 - race.shoves * 13, 76, 15, '#ffe27a');
+      for (var k = 0; k < race.shoves; k++) Toons.draw(ctx, '💨', W / 2 + 108 + k * 26 - race.shoves * 9, 76, 26);
+    }
     shoveFx.forEach(function (f) {
       var r = race.runners[f.i], y = START_Y - r.pos;
-      ctx.globalAlpha = 1 - f.age / 0.6; ctx.font = '26px system-ui';
-      ctx.fillText('💨', laneX(f.i), y + 30 + f.age * 40); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 1 - f.age / 0.6; ctx.save(); ctx.translate(laneX(f.i), y + 30 + f.age * 40); ctx.rotate(-1.57); Toons.draw(ctx, '💨', 0, 0, 40); ctx.restore(); ctx.globalAlpha = 1;
     });
   }
 
   function drawPerson(l, i) {
-    var r = race.runners[i], now = t();
-    var x = laneX(i), y = START_Y - r.pos, rot = 0, hop = 0;
-    var ft = r.flopT;
+    var r = race.runners[i], now = t(), size = 62;
+    var x = laneX(i), y = START_Y - r.pos + 10, ft = r.flopT;
+    ctx.fillStyle = 'rgba(30,20,60,.22)'; ctx.beginPath(); ctx.ellipse(x, y - 1, 17, 5, 0, 0, 7); ctx.fill();
     if (ft >= 0) {
-      var k = Math.min(1, (now - ft) / 0.7);
-      hop = Math.sin(Math.PI * k) * 55; rot = k * Math.PI * 2.5;
-      if (k >= 1) rot = Math.PI / 2;
-    } else if (phase === 'run' && now >= l.wait && now >= r.napUntil) {
-      hop = Math.abs(Math.sin(now * (6 + l.speed * 2))) * 4; // trot
+      var k = Math.min(1, (now - ft) / 0.7), hop = Math.sin(Math.PI * k) * 55;
+      Toons.person(ctx, l.who, x, y - hop, size, { rot: k >= 1 ? Math.PI / 2 : k * Math.PI * 2.5, mood: k < 1 ? 'shock' : 'dizzy', arms: 'up' });
+      if (k >= 1) Toons.draw(ctx, '💫', x + 20, y - 34 + Math.sin(now * 7) * 2, 28);
+      if (now - ft < 1.2) label(quips[i], x, y - 78, 16, '#ffe27a');
+    } else {
+      var late = l.wait && now < l.wait && !r.started, nap = now < r.napUntil, moving = phase === 'run' && !late && !nap;
+      Toons.person(ctx, l.who, x, y, size, { run: moving ? now * (1.2 + l.speed * 0.5) : undefined, mood: nap || late ? 'sleep' : undefined });
+      if (nap) label('zzz', x + 22, y - 62, 15, '#bfe6ff');
+      if (late) { label('zz', x + 24, y - 60, 13, '#bfe6ff'); label(String(Math.ceil(l.wait - now)), x - 24, y - 56, 18, '#ffb0a5'); }
     }
-    ctx.save();
-    ctx.translate(x, y - 8 - hop);
-    ctx.rotate(rot);
-    ctx.font = '34px system-ui';
-    ctx.fillText(l.who, 0, 0);
-    ctx.restore();
-    if (ft >= 0) {
-      ctx.font = '18px system-ui';
-      ctx.fillText('💫', x + 14, y - 34 - hop);
-      if (now - ft < 1.2) {
-        ctx.font = 'bold 15px system-ui'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2b2622'; ctx.lineWidth = 3;
-        ctx.strokeText(quips[i], x, y - 56); ctx.fillText(quips[i], x, y - 56);
-      }
-    }
-    if (now < r.napUntil) { ctx.font = 'bold 14px system-ui'; ctx.fillStyle = '#2b2622'; ctx.fillText('zzz', x + 20, y - 30); }
-    if (l.wait && now < l.wait && !r.started) {
-      ctx.font = 'bold 16px system-ui'; ctx.fillStyle = '#2b2622';
-      ctx.fillText('⏰' + Math.ceil(l.wait - now), x, y - 40);
-      ctx.font = '14px system-ui'; ctx.fillText('💤', x + 16, y - 22);
-    }
-    if (phase === 'done' && i === R.outcome(race)) {
-      ctx.font = '22px system-ui'; ctx.fillText(level.mode === 'first' ? '🥇' : '🏁', x - 22, y - 30);
-    }
+    if (phase === 'done' && i === R.outcome(race)) Toons.draw(ctx, level.mode === 'first' ? '⭐' : '🏁', x - 22, y - 46, 30);
   }
 
   function round(x, y, w, h, r) {
@@ -234,4 +222,5 @@
   $('backBtn').addEventListener('click', home);
   $('homeBtn').addEventListener('click', home);
   levelsGrid();
+  Toons.fill();
 })();

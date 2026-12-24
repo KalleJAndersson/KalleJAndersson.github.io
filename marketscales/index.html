@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#7a3b2e">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../shared/scenery.css">
+  <link rel="stylesheet" href="css/look.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
   <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/marketscales.png?v=0586fcf8">
@@ -28,9 +30,9 @@
     <h1>Market Scales</h1>
     <div id="hero" class="hero" aria-hidden="true"></div>
     <div class="pics" aria-hidden="true">
-      <div class="pic"><span>⚖️</span><b>Compare</b></div>
-      <div class="pic"><span>🍎</span><b>Swap fruit</b></div>
-      <div class="pic"><span>✅</span><b>Balance</b></div>
+      <div class="pic"><span data-art="scale"></span><b>Compare</b></div>
+      <div class="pic"><span data-art="fruit"></span><b>Swap fruit</b></div>
+      <div class="pic"><span data-art="ok"></span><b>Balance</b></div>
     </div>
     <button id="playBtn" class="big">▶ Play</button>
     <button id="expertBtn" type="button"></button>
@@ -66,6 +68,8 @@
   <script src="js/levels.js"></script>
   <script src="../shared/smart.js"></script>
   <script src="js/shell.js"></script>
+  <script src="../shared/scenery.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/game.js"></script>
   <script src="../js/quickstart.js" defer></script>
   <script src="../shared/mailbox.js" defer></script>
