@@ -50,6 +50,7 @@ shows the VB Arcade logo.
 | Play counts ("played" / "finished" for the planner's Trends) | `../shared/mailbox.js` | keep |
 | 🎮 More games tab after a round (two similar games + all games on vp-planner) | `../shared/moregames.js`, loaded by `mailbox.js` | keep (off: `<html data-moregames="off">`) |
 | Home screen icon + link preview (VB Arcade look) | `VB icons` tags in `index.html` | keep |
+| Level games: title, level map, stars + times, expert levels, twist cards, result card, badges, daily run, leaderboard-ready save, all in one frame | `../shared/levelkit.js` + `levelkit.css` (not wired, see `handsfull/` or `gravytrain/`) | optional |
 | Action games drawn on a canvas: ready-made pictures, steady loop, sharpness that adapts so it does not lag, thumb steering, puffs, sounds, title/end look | `../shared/actionkit.js` + `actionkit.css` (not wired, see `dustbunny/` or `chillhill/`) | optional |
 | Badges | `BADGES` in `js/rules.js` | leave the list empty |
 

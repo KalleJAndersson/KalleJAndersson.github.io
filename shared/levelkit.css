@@ -23,3 +23,4 @@
 .won { padding: 6px 12px; border-radius: 12px; background: #ffedb8; font-size: 1rem; }
 #dailyOut, #smartOut { width: 100%; }
 @media (max-height: 640px) { #title { gap: 6px; padding-top: 10px; } }
+#dailyOut button { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 8px 20px; margin-left: 6px; background: #2f9e6e; color: #fff; cursor: pointer; }

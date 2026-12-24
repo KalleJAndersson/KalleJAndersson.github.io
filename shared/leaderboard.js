@@ -303,6 +303,10 @@
     'spiceshelf':      timed({ unit: ['shelves sorted', 'hyllor sorterade'], best: function () { var s = J('spiceshelf.v1'); return s ? s.level - 1 : 0; } }, clockOf('spiceshelf')),
     'trickle':         { unit: ['stars', 'stjärnor'], best: function () { var s = J('trickle.v1'); return s ? sum(s.best) + (s.dew || 0) : 0; } },
     'loppis':          timed(brain('loppis', 30, 6), clockOf('loppis')),
+    // Merge, tile match and kitchen (24 Dec): shared/levelkit.js saves the stars and times
+    'boobreakfast':    daily('boobreakfast', brain('boobreakfast', 30, 6)),
+    'handsfull':       daily('handsfull', brain('handsfull', 30, 6)),
+    'gravytrain':      daily('gravytrain', brain('gravytrain', 30, 6)),
     'croft':           { unit: ['coins earned', 'mynt intjänat'], best: function () { var s = J('thimblecroft-v1'); return s && s.stats ? s.stats.coinsEarned : 0; } },
     'pebblelane':      timed({ unit: ['cases solved', 'fall lösta'], best: function () { var s = J('pebblelane.v1'); return s && s.stats ? s.stats.won : 0; } }, clockOf('pebblelane')),
     'hedgelight':      { unit: ['points', 'poäng'], best: function () { var s = J('hedgelight-v1'); return s ? s.best : 0; }, today: own('hedgelight-v1', 'daily') },

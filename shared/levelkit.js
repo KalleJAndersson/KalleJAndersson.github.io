@@ -122,7 +122,7 @@
       over = true; doc.body.classList.add('done');
       var n = round.n, timed = '', stars = res.won ? Math.max(1, Math.min(3, res.stars)) : 0, fresh = [];
       res.stars = stars; res.round = round; save.plays++;
-      if (round.daily) { save.dailies++; if (res.secs) timed = '⏱ ' + clock(res.secs); }
+      if (round.daily) save.dailies++;      // daily.js shows the time
       else if (res.won) {
         var had = starsOf(n), best = timeOf(n), secs = Math.min(SLOWEST, Math.max(0.1, Math.round(res.secs * 10) / 10));
         timed = '⏱ ' + clock(secs);
@@ -145,7 +145,7 @@
       if (round.daily && root.DailyRun) root.DailyRun.finish(GAME, round.daily, Math.max(1, res.points || 0), $('dailyOut'));
       if (root.Leaderboard) root.Leaderboard.poll();
       if (root.Smart && !round.daily) root.Smart.result($('smartOut'), { level: isExtra(n) ? 'extra' + (n - o.levels) : n, won: !!res.won });
-      if (root.Mailbox) root.Mailbox.finished();
+      if (root.Mailbox && !round.daily) root.Mailbox.finished();      // daily.js reports its own rounds
     }
 
     // ---------- buttons ----------

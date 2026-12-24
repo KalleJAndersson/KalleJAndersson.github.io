@@ -143,7 +143,7 @@
       if (e.e === 'station') K.sfx('bell');
       if (e.e === 'cow') { K.sfx('moo'); moo = 1.6; }
       if (e.e === 'tunnel') K.sfx('horn', 0.8);
-      if (e.e === 'won') { ended = 1.6; K.sfx('win'); leanTo = 0; }
+      if (e.e === 'won') { hud(); ended = 1.6; K.sfx('win'); leanTo = 0; }
       if (e.e === 'lost') { ended = 1.6; K.sfx('lose'); leanTo = 0; }
     });
     g.ev.length = 0;
