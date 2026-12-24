@@ -43,13 +43,22 @@ test('three misses break the machine', function () {
   assert.strictEqual(R.stars(run), 0);
 });
 
-test('expert: five right in a row, and one miss ends it', function () {
-  R.LEVELS.forEach(function (l, i) {
-    var run = R.newRun(i, 5, true);
-    for (var n = 0; n < 5; n++) { assert.ok(!run.over); R.answer(run, rightOne(run)); if (!run.over) assert.ok(R.ask(run)); }
-    assert.ok(run.over && run.right === 5, 'level ' + (i + 1));
+test('extra machines: fair questions, five right in a row, and one miss ends it', function () {
+  assert.strictEqual(R.EXTRA.length, 6);
+  R.EXTRA.forEach(function (l, i) {
+    for (var seed = 1; seed <= 200; seed++) {
+      var run = R.newRun(30 + i, seed), name = 'X' + (i + 1) + ' seed ' + seed;
+      assert.strictEqual(run.level, l);
+      for (var n = 0; n < 5; n++) {
+        assert.ok(!run.over, name);
+        assert.strictEqual(new Set(run.options.map(JSON.stringify)).size, 4, name);
+        R.answer(run, rightOne(run));
+        if (!run.over) assert.ok(R.ask(run), name + ' ran out of questions');
+      }
+      assert.ok(run.over && run.right === 5, name);
+    }
   });
-  var bad = R.newRun(0, 3, true);
+  var bad = R.newRun(30, 3);
   R.answer(bad, (rightOne(bad) + 1) % 4);
   assert.ok(bad.over);
 });

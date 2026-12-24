@@ -18,6 +18,11 @@ var TIERS = [
   [5, 4, 4, 9, 1, 1, 2, 0, 2, 2],
   [5, 4, 5, 9, 3, 2, 2, 1, 3, 2]
 ];
+// Only in expert mode, where you cannot go back: one single answer, and more flies.
+var EXTRA = [
+  [3, 4, 5, 9, 3, 3, 2, 2, 4, 1],
+  [3, 5, 5, 9, 6, 3, 3, 2, 4, 1]
+];
 function make(t) {
   var w = t[1], h = t[2], n = w * h;
   for (;;) {
@@ -42,9 +47,11 @@ function make(t) {
     if (ok.length) return { target: +ok[int(0, ok.length - 1)], rows: rows };
   }
 }
-var levels = [];
-TIERS.forEach(function (t) { for (var i = 0; i < t[0]; i++) levels.push(make(t)); });
-var body = levels.map(function (l) { return '  ' + JSON.stringify(l).replace(/"/g, "'").replace("'target'", 'target').replace("'rows'", 'rows'); }).join(',\n');
+function all(tiers) { var out = []; tiers.forEach(function (t) { for (var i = 0; i < t[0]; i++) out.push(make(t)); }); return out; }
+var levels = all(TIERS), extra = all(EXTRA);
+function text(list) { return list.map(function (l) { return '  ' + JSON.stringify(l).replace(/"/g, "'").replace("'target'", 'target').replace("'rows'", 'rows'); }).join(',\n'); }
 fs.writeFileSync(path.join(__dirname, '../js/levels.js'),
-  '/* Made by tools/make-levels.js. See rules.js for what the stones mean. */\nvar LEVELS = [\n' + body + '\n];\nif (typeof module !== \'undefined\') module.exports = LEVELS;\n');
-console.log(levels.length + ' levels');
+  '/* Made by tools/make-levels.js. See rules.js for what the stones mean. */\nvar LEVELS = [\n' + text(levels) +
+  '\n];\n// Only in expert mode, numbered on from LEVELS.\nvar EXTRA_LEVELS = [\n' + text(extra) +
+  '\n];\nif (typeof module !== \'undefined\') { module.exports = LEVELS; LEVELS.EXTRA = EXTRA_LEVELS; }\n');
+console.log(levels.length + ' levels and ' + extra.length + ' extra');

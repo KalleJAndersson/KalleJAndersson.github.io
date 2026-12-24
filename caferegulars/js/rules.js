@@ -11,6 +11,15 @@
 (function (root) {
   'use strict';
   var LEVELS = 24;
+  // Only in expert mode, numbered on from LEVELS: more swaps, and quicker orders. Append new ones at the end.
+  var EXTRA = [
+    { swaps: 3, changes: 2, same: true, papers: false, show: 620, swapTime: 400 },
+    { swaps: 4, changes: 2, same: false, papers: true, show: 620, swapTime: 400 },
+    { swaps: 4, changes: 3, same: false, papers: false, show: 600, swapTime: 390 },
+    { swaps: 4, changes: 2, same: true, papers: true, show: 600, swapTime: 380 },
+    { swaps: 5, changes: 3, same: false, papers: false, show: 580, swapTime: 370 },
+    { swaps: 5, changes: 3, same: true, papers: true, show: 560, swapTime: 360 }
+  ];
   var DISHES = [
     { id: 'coffee', pic: '☕' }, { id: 'cake', pic: '🍰' }, { id: 'croissant', pic: '🥐' }, { id: 'ice cream', pic: '🍦' },
     { id: 'pretzel', pic: '🥨' }, { id: 'tea', pic: '🫖' }, { id: 'sandwich', pic: '🥪' }, { id: 'doughnut', pic: '🍩' },
@@ -51,6 +60,8 @@
   function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
 
   function config(n) {
+    var x = EXTRA[n - LEVELS - 1];
+    if (x) return { guests: 6, menu: DISHES.length, swaps: x.swaps, changes: x.changes, same: x.same, papers: x.papers, usuals: 2, show: x.show, swapTime: x.swapTime };
     var guests = n < 3 ? 3 : n < 10 ? 4 : n < 18 ? 5 : 6;
     return {
       guests: guests,
@@ -67,10 +78,12 @@
   function met(n) { return REGULARS.filter(function (r) { return r.day < n; }); }
   function meeting(n) { return REGULARS.filter(function (r) { return r.day === n; })[0] || null; }
 
-  function newDay(n, seed) {
+  // reached: the day the player has come to. The extra days can open before every regular
+  // has been introduced, and nobody may order "the usual" before that.
+  function newDay(n, seed, reached) {
     var rand = rng(seed), c = config(n), fresh = meeting(n);
     // Yesterday's new regular always comes back the day after.
-    var known = shuffle(met(n), rand).sort(function (a, b) { return (b.day === n - 1) - (a.day === n - 1); }).slice(0, c.usuals);
+    var known = shuffle(met(n > LEVELS && reached ? Math.min(n, reached) : n), rand).sort(function (a, b) { return (b.day === n - 1) - (a.day === n - 1); }).slice(0, c.usuals);
     var people = known.map(function (r) { return { face: r.face, name: r.name, usual: r.dish }; });
     if (fresh) people.push({ face: fresh.face, name: fresh.name, usual: fresh.dish, fresh: true });
     shuffle(GUESTS, rand).slice(0, c.guests - people.length).forEach(function (f) { people.push({ face: f }); });
@@ -138,7 +151,7 @@
   // The guest who rings next.
   function next(day) { return day.queue.filter(function (w) { return day.served.indexOf(w) < 0; })[0]; }
 
-  var api = { LEVELS: LEVELS, DISHES: DISHES, REGULARS: REGULARS, GUESTS: GUESTS, SPOTS: SPOTS, rng: rng, shuffle: shuffle, config: config, met: met, meeting: meeting,
+  var api = { LEVELS: LEVELS, EXTRA: EXTRA, DISHES: DISHES, REGULARS: REGULARS, GUESTS: GUESTS, SPOTS: SPOTS, rng: rng, shuffle: shuffle, config: config, met: met, meeting: meeting,
     newDay: newDay, serve: serve, next: next };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;

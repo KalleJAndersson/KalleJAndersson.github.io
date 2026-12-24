@@ -4,6 +4,16 @@
 (function (root) {
   'use strict';
   var LEVELS = 24, SEATS = 8;
+  // Only in expert mode, numbered on from LEVELS: busier than the last ordinary night, and
+  // everyone moves faster. Append new ones at the end.
+  var EXTRA = [
+    { ask: 'on', left: 8, stops: 7, hop: 420 },
+    { ask: 'off', left: 6, stops: 7, hop: 410 },
+    { ask: 'order', left: 6, stops: 7, hop: 400 },
+    { ask: 'on', left: 8, stops: 8, hop: 380 },
+    { ask: 'off', left: 6, stops: 8, hop: 370 },
+    { ask: 'order', left: 7, stops: 8, hop: 360 }
+  ];
   var ANIMALS = ['🐻', '🦊', '🐸', '🐰', '🐷', '🐼', '🐯', '🐔', '🐮', '🐵', '🐨', '🦁', '🐶', '🐱', '🐭', '🦉'];
   var SCARVES = ['', 'red', 'blue'];
 
@@ -25,6 +35,8 @@
   // ask: 'on' = who is still on board, 'off' = who went home, 'order' = on board, first on first.
   // The party game picks the question itself (want).
   function config(n, want) {
+    var x = EXTRA[n - LEVELS - 1];
+    if (x) return { ask: x.ask, stops: x.stops, left: x.left, see: false, scarves: x.ask !== 'order', back: x.ask === 'on', hop: x.hop, tray: 14 };
     var ask = 'on';
     if (n >= 9 && n % 5 === 4) ask = 'off';
     if (n >= 11 && n % 5 === 1) ask = 'order';
@@ -100,7 +112,7 @@
     return 'right';
   }
 
-  var api = { LEVELS: LEVELS, SEATS: SEATS, ANIMALS: ANIMALS, rng: rng, shuffle: shuffle, config: config, newRide: newRide, tap: tap };
+  var api = { LEVELS: LEVELS, EXTRA: EXTRA, SEATS: SEATS, ANIMALS: ANIMALS, rng: rng, shuffle: shuffle, config: config, newRide: newRide, tap: tap };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;
 })(this);

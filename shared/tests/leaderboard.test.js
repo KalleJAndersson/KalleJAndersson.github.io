@@ -93,7 +93,7 @@ test('race boards: total on-screen play time to finish, only runs seen from the 
 });
 
 test('Grandma\'s Quilt: stars first, then the lowest total time, 198 stars at most', function () {
-  var fill = function (n, v) { return Array(n).fill(v); }, score = L.quiltScore;
+  var fill = function (n, v) { return Array(n).fill(v); }, score = function (s) { return L.levelScore(s, 60, 6); };
   var full = { stars: fill(60, 3), times: fill(60, 20), extra: fill(6, 3), extraTimes: fill(6, 40) };
   assert.deepStrictEqual(L.splitStars(score(full)), { stars: 198, secs: 1440 });
   assert.strictEqual(L.READERS.quilt.fmtBest(score(full)), '198 ⭐ · ⏱ 24:00');
@@ -107,6 +107,28 @@ test('Grandma\'s Quilt: stars first, then the lowest total time, 198 stars at mo
   assert.ok(score({ stars: [1] }) > 234, 'passes every score from before, which were plain stars');
   assert.strictEqual(L.READERS.quilt.fmtBest(108), '108 ⭐');
   assert.strictEqual(score({ stars: [] }), 0);
+});
+
+test('the other level games: old expert stars do not count, and the level counts match the games', function () {
+  var store = {};
+  global.localStorage = { getItem: function (k) { return k in store ? store[k] : null; } };
+  var games = { nightbus: 24, caferegulars: 24, oddmachine: 30, marketscales: 30, steppingstones: 30 };
+  Object.keys(games).forEach(function (g) {
+    var R = require('../../' + g + '/js/rules.js'), file = R.LEVELS ? null : require('../../' + g + '/js/levels.js');
+    var levels = file || R.LEVELS, extra = file ? file.EXTRA : R.EXTRA, n = levels.length || levels, r = L.READERS[g];
+    assert.strictEqual(n, games[g], g); assert.strictEqual(extra.length, 6, g);
+    // the array saves and the ones keyed by level, both with more than there is
+    [Array(99).fill(3), Object.assign({}, Array(99).fill(3))].forEach(function (all) {
+      store[g + '.v1'] = JSON.stringify({ stars: all, extra: all, expert: all });
+      assert.strictEqual(L.splitStars(r.best()).stars, 3 * (n + 6), g + ' has no more stars than its levels give');
+      store[g + '.v1'] = JSON.stringify({ stars: [3, 2], expert: all });
+      assert.strictEqual(r.fmtBest(r.best()), '5 ⭐ · ⏱ 20:00', g);
+      var slow = r.best();
+      store[g + '.v1'] = JSON.stringify({ stars: [3, 2], times: [9.5, 20] });
+      assert.ok(r.best() > slow, g + ': same stars, the faster wins');
+    });
+  });
+  delete global.localStorage;
 });
 
 test('names given to new players survive the 14 character limit', function () {

@@ -65,3 +65,9 @@ h2 { margin: 0; font-size: 1.9rem; }
 .shake { animation: shake .35s; }
 .tools { display: flex; gap: 10px; flex: none; }
 .tools button { min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--soft); font-weight: 700; } .tools button:disabled { opacity: .45; }
+/* the extra expert levels, and the times */
+.levels .extra { background: #4b2e83; box-shadow: inset 0 0 0 2px #ffd166; color: #ffd166; }
+.levels .extra:disabled { font-size: .8rem; }
+.levels .untimed::before { content: '⏱'; position: absolute; top: -5px; right: -3px; font-size: .7rem; }
+#titleStars, #resTime { font-variant-numeric: tabular-nums; } #tallyNote { max-width: 330px; margin: 0; text-align: center; font-size: .85rem; opacity: .85; }
+#tallyNote:empty, #resTime:empty { display: none; } #resTime { font-weight: 800; }

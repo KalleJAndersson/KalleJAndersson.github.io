@@ -14,7 +14,8 @@ test('the heavier side goes down', function () {
 
 test('every level can be worked out from its clues, and needs all of them', function () {
   assert.strictEqual(LEVELS.length, 30);
-  LEVELS.forEach(function (l, i) {
+  assert.strictEqual(LEVELS.EXTRA.length, 6);
+  LEVELS.concat(LEVELS.EXTRA).forEach(function (l, i) {
     var name = 'level ' + (i + 1);
     assert.ok(R.fits(l.clues, l.w), name + ' clues are true');
     var a = R.answers(l, l.clues, 14);
@@ -33,6 +34,6 @@ test('three tries, one star less each time', function () {
 
 test('the fewest pieces that balance', function () {
   assert.strictEqual(R.fewest({ left: ['melon'], w: { melon: 4, apple: 2, lemon: 1 }, stock: { apple: 2, lemon: 4 } }), 2);
-  LEVELS.forEach(function (l, i) { assert.ok(R.fewest(l) <= 6, 'level ' + (i + 1)); });
+  LEVELS.concat(LEVELS.EXTRA).forEach(function (l, i) { assert.ok(R.fewest(l) <= 6, 'level ' + (i + 1)); });
 });
 console.log(passed + ' passed');

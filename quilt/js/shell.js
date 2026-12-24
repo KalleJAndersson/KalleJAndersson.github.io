@@ -1,5 +1,4 @@
-/* shell.js: the frame around a level game (own copy per game: nightbus, caferegulars, quilt;
- * only quilt has the extra expert levels, opened by stars).
+/* shell.js: the frame around a level game (own copy per game: nightbus, caferegulars, quilt).
  * Title with a level grid, saved stars, three hearts, a card for each new twist and
  * the result panel. The game itself only draws a level and calls win / miss.
  *
@@ -7,7 +6,7 @@
  *   extra: 6, expertStars: 140   expert levels after the last one, open from 140 stars; the ordinary levels never change
  *   Shell.miss()  -> true when the last heart is gone
  *   Shell.win(quip, taps, title, secs) / Shell.lose(quip, title)   title is optional; taps = the fewest taps that solve it;
- *       secs = how long it took: with equal stars the lowest sum of best times wins (shared/leaderboard.js, quiltScore)
+ *       secs = how long it took: with equal stars the lowest sum of best times wins (shared/leaderboard.js, levelScore)
  *   Shell.expert() -> true while an extra level is played: one heart
  *   Shell.wait(ms) -> promise that never resolves once the player has left the level
  */

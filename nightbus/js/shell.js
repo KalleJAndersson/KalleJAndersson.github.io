@@ -3,9 +3,11 @@
  * the result panel. The game itself only draws a level and calls win / miss.
  *
  *   Shell.init({ levels: 24, start: function (level) {...}, twist: function (level) { return {pic, text} or null; } })
+ *   extra: 6, expertStars: 50   expert levels after the last one, open from 140 stars; the ordinary levels never change
  *   Shell.miss()  -> true when the last heart is gone
- *   Shell.win(quip, taps) / Shell.lose(quip)   taps = the fewest taps that solve it
- *   Shell.expert() -> true in expert mode: one heart, own stars (shared/smart.js)
+ *   Shell.win(quip, taps, secs) / Shell.lose(quip)   taps = the fewest taps that solve it;
+ *       secs = how long it took: with equal stars the lowest sum of best times wins (shared/leaderboard.js, levelScore)
+ *   Shell.expert() -> true while an extra level is played: one heart
  *   Shell.wait(ms) -> promise that never resolves once the player has left the level
  */
 (function () {
@@ -13,7 +15,7 @@
   var GAME = (/\/([^\/]+)\/(index\.html)?$/.exec(location.pathname) || [])[1] || 'game';
   var KEY = GAME + '.v1', HEARTS = 3;
   var $ = function (id) { return document.getElementById(id); };
-  var opt = null, level = 1, misses = 0, token = 0, over = false, expert = false;
+  var opt = null, level = 1, misses = 0, token = 0, over = false;
 
   // stars[i] = best stars on level i + 1 (0 = not finished); the same shape as the other level games.
   var save = { stars: [], plays: 0 };
@@ -23,15 +25,49 @@
   } catch (e) { /* fresh */ }
   function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } }
 
+  // Extra levels have a list of their own, so more ordinary levels can be added later.
+  // save.expert: stars from 22-24 Dec 2026, when expert mode was a harder copy of every level.
+  // They count for nothing now, but the levels they opened stay open.
   if (!Array.isArray(save.expert)) save.expert = [];
-  function list() { return expert ? save.expert : save.stars; }
-  function full() { return expert ? 1 : HEARTS; }
-  function starsOf(n) { return list()[n - 1] || 0; }
-  // In expert mode every level that is solved in the normal game is open too.
-  function opened(n) { return n === 1 || starsOf(n - 1) > 0 || (expert && save.stars[n - 1] > 0); }
+  if (!Array.isArray(save.extra)) save.extra = [];
+  // Best time in seconds on each level, next to its stars: from a win with as many stars as shown.
+  // Levels won before 24 Dec 2026 have none; the leaderboard counts those as SLOWEST.
+  if (!Array.isArray(save.times)) save.times = [];
+  if (!Array.isArray(save.extraTimes)) save.extraTimes = [];
+  var SLOWEST = 600;
+  function times(n) { return isExtra(n) ? save.extraTimes : save.times; }
+  function timeOf(n) { return Number(times(n)[slot(n)]) || 0; }
+  function put(to, i, v) { while (to.length < i) to.push(0); to[i] = v; }
+  function clock(s) {
+    var t = Math.round(s * 10), m = Math.floor(t / 600), sec = (t % 600) / 10;
+    if (m >= 60) return Math.floor(m / 60) + ' h ' + m % 60 + ' min';
+    return m + ':' + (sec < 10 ? '0' : '') + sec.toFixed(1);
+  }
+  function isExtra(n) { return n > opt.levels; }
+  function list(n) { return isExtra(n) ? save.extra : save.stars; }
+  function slot(n) { return isExtra(n) ? n - opt.levels - 1 : n - 1; }
+  function name(n) { return isExtra(n) ? 'X' + (n - opt.levels) : String(n); }
+  // The stars that open the extra levels.
+  function total() {
+    return save.stars.concat(save.extra).reduce(function (t, v) { return t + (Number(v) || 0); }, 0);
+  }
+  function count() { return opt.levels + opt.extra; }
+  function reach() { return total() >= opt.expertStars ? count() : opt.levels; }
+  function full() { return isExtra(level) ? 1 : HEARTS; }
+  function starsOf(n) { return list(n)[slot(n)] || 0; }
+  function opened(n) {
+    if (isExtra(n)) return n <= reach() || starsOf(n) > 0;
+    return n === 1 || starsOf(n - 1) > 0 || starsOf(n) > 0 || save.expert[n - 2] > 0;
+  }
   function nextLevel() {
-    for (var n = 1; n <= opt.levels; n++) if (!starsOf(n)) return n;
-    return opt.levels;
+    for (var n = 1; n <= reach(); n++) if (!starsOf(n)) return n;
+    return reach();
+  }
+
+  // Where the 🎓 button goes: the first extra level without stars.
+  function nextExtra() {
+    for (var n = opt.levels + 1; n < count(); n++) if (!starsOf(n)) return n;
+    return starsOf(count()) ? opt.levels + 1 : count();
   }
 
   function show(name) {
@@ -41,19 +77,35 @@
     token++;
     var box = $('levels'), next = nextLevel();
     box.innerHTML = '';
-    for (var n = 1; n <= opt.levels; n++) {
+    for (var n = 1; n <= count(); n++) {
       var b = document.createElement('button');
-      b.textContent = n;
+      b.textContent = name(n);
+      if (isExtra(n)) { b.classList.add('extra'); if (!opened(n)) b.textContent = opt.expertStars + '⭐'; }
       b.disabled = !opened(n);
       if (n === next) b.classList.add('next');
-      if (starsOf(n)) b.dataset.stars = expert ? '🎓' : '⭐⭐⭐'.slice(0, starsOf(n));
-      b.setAttribute('aria-label', 'Level ' + n + (starsOf(n) ? ', ' + starsOf(n) + ' stars' : ''));
+      if (starsOf(n)) b.dataset.stars = '⭐⭐⭐'.slice(0, starsOf(n));
+      if (starsOf(n) && !timeOf(n)) b.classList.add('untimed');
+      b.setAttribute('aria-label', 'Level ' + name(n) + (starsOf(n) ? ', ' + starsOf(n) + ' stars' : ''));
       (function (k) { b.addEventListener('click', function () { play(k); }); })(n);
       box.appendChild(b);
     }
-    $('playBtn').textContent = next > 1 ? '▶ ' + opt.levelName + ' ' + next : '▶ Play';
+    $('playBtn').textContent = next > 1 ? '▶ ' + opt.levelName + ' ' + name(next) : '▶ Play';
+    tally();
     if (opt.home) opt.home(save);
     show('title');
+  }
+
+  // What the leaderboard goes by: stars first, then the total time.
+  function tally() {
+    var stars = 0, secs = 0, untimed = 0;
+    for (var n = 1; n <= count(); n++) if (starsOf(n)) {
+      stars += starsOf(n);
+      secs += timeOf(n) || SLOWEST;
+      if (!timeOf(n)) untimed++;
+    }
+    $('tally').textContent = stars ? '⭐ ' + stars + ' of ' + HEARTS * count() + ' · ⏱ ' + clock(secs) : '';
+    $('tallyNote').textContent = !stars ? '' : untimed ? 'No time yet on ' + untimed + (untimed === 1 ? ' night' : ' nights') + ' (marked ⏱). Each counts as 10 minutes until you win it again.'
+      : 'Most stars wins. Same stars? The fastest wins.';
   }
 
   function hearts() { $('hearts').textContent = '❤️❤️❤️'.slice(0, 2 * (full() - misses)) + '🤍🤍🤍'.slice(0, 2 * misses); }
@@ -61,7 +113,7 @@
     token++; level = n; misses = 0; over = false;
     $('result').classList.remove('show');
     $('card').classList.remove('show');
-    $('lvl').textContent = (expert ? '🎓 ' : '') + opt.levelName + ' ' + n;
+    $('lvl').textContent = (isExtra(n) ? '🎓 ' : '') + opt.levelName + ' ' + name(n);
     ask('');
     hearts();
     show('play');
@@ -80,25 +132,32 @@
     if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
     return misses >= full();
   }
-  function finish(won, title, quip, taps) {
+  function finish(won, title, quip, taps, secs) {
     if (over) return;
     over = true;
-    var stars = !won ? 0 : expert ? HEARTS : HEARTS - misses;
+    var stars = !won ? 0 : isExtra(level) ? HEARTS : HEARTS - misses;
     save.plays++;
-    if (stars > starsOf(level)) {
-      for (var i = list().length; i < level; i++) list()[i] = 0;
-      list()[level - 1] = stars;
+    var had = starsOf(level), best = timeOf(level), timed = '';
+    if (won && secs) {
+      secs = Math.min(SLOWEST, Math.max(0.1, Math.round(secs * 10) / 10));
+      timed = '⏱ ' + clock(secs);
+      if (stars < had) timed += ' · only a win with ' + had + ' stars can beat your time';
+      else if (stars > had || !best || secs < best) {
+        put(times(level), slot(level), secs);
+        if (stars === had && best) timed += ' · new best! Before: ' + clock(best);
+      } else timed += ' · your best: ' + clock(best);
     }
+    if (stars > had) put(list(level), slot(level), stars);
     store();
-    var last = level >= opt.levels;
+    var last = level >= reach();
     $('resTitle').textContent = title;
-    $('resStars').textContent = !won ? '' : expert ? '🎓' : '⭐⭐⭐'.slice(0, stars);
+    $('resStars').textContent = !won ? '' : '⭐⭐⭐'.slice(0, stars);
     $('resQuip').textContent = quip || '';
+    $('resTime').textContent = timed;
     $('nextBtn').style.display = won && !last ? '' : 'none';
-    $('retryBtn').style.display = won && stars === HEARTS && !last ? 'none' : '';
     $('result').classList.add('show');
     $('result').scrollTop = 0;
-    if (window.Smart) Smart.result($('resSmart'), { level: expert ? 'x' + level : level, won: won, fact: true,
+    if (window.Smart) Smart.result($('resSmart'), { level: isExtra(level) ? 'extra' + (level - opt.levels) : level, won: won, fact: true,
       perfect: won && taps ? { you: taps + misses, best: taps, unit: 'taps', one: 'tap' } : null });
     if (window.Mailbox) Mailbox.finished();
   }
@@ -106,18 +165,20 @@
   window.Shell = {
     init: function (o) {
       opt = o;
+      opt.extra = o.extra || 0;
       $('playBtn').addEventListener('click', function () { play(nextLevel()); });
       $('backBtn').addEventListener('click', home);
       $('nextBtn').addEventListener('click', function () { play(level + 1); });
       $('retryBtn').addEventListener('click', function () { play(level); });
       $('cardBtn').addEventListener('click', function () { $('card').classList.remove('show'); opt.start(level); });
-      if (window.Smart) Smart.expert($('expertBtn'), { min: 30, rule: opt.expertRule, on: function (on) { expert = on; home(); } });
+      if (window.Smart) Smart.expert($('expertBtn'), { min: opt.expertStars, score: total, extra: opt.extra, label: opt.expertLabel, rule: opt.expertRule, on: function () { play(nextExtra()); } });
       home();
     },
     ask: ask,
-    expert: function () { return expert; },
+    name: name,
+    expert: function () { return isExtra(level); },
     miss: miss,
-    win: function (quip, taps) { finish(true, misses ? 'Well done!' : 'Perfect!', quip, taps); },
+    win: function (quip, taps, secs) { finish(true, misses ? 'Well done!' : 'Perfect!', quip, taps, secs); },
     lose: function (quip) { finish(false, 'Oh dear!', quip); },
     wait: function (ms) {
       var mine = token;

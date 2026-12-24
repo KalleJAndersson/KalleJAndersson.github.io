@@ -6,7 +6,7 @@
   var g, path, backs, size, stones, frog, far, done;
 
   $('hero').textContent = '🐸';
-  var shell = window.Shell({ levels: LEVELS.length, expertRule: 'No going back', start: start });
+  var shell = window.Shell({ levels: LEVELS.length, extra: EXTRA_LEVELS.length, expertStars: 63, expertRule: '6 extra rivers. No going back', start: start });
 
   var HELP = {
     0: 'Hop across so the stones add up to the sign',
@@ -19,7 +19,7 @@
 
   function start(i) {
     level = i;
-    g = R.parse(LEVELS[i]);
+    g = R.parse(LEVELS.concat(EXTRA_LEVELS)[i]);
     path = []; backs = 0; done = false;
     idle = shell.expert() ? 'Reach exactly ' + g.target + '. No going back!' : HELP[i] || 'Reach exactly ' + g.target;
     build();

@@ -41,11 +41,12 @@
     '<rect x="58" y="150" width="20" height="16" rx="4" fill="#8d5a1c"/><rect x="142" y="150" width="20" height="16" rx="4" fill="#8d5a1c"/></svg>';
 
   $('hero').innerHTML = MACHINE;
-  var shell = window.Shell({ levels: R.LEVELS.length, expertRule: 'Five right in a row, no mistakes', start: start });
-  var run, busy, bet = window.Smart && Smart.bet($('bet'));
+  var shell = window.Shell({ levels: R.LEVELS.length, extra: R.EXTRA.length, expertStars: 63, expertRule: '6 extra machines. Five right in a row, no mistakes', start: start });
+  var run, at = 0, busy, bet = window.Smart && Smart.bet($('bet'));
 
   function start(i) {
-    run = R.newRun(i, Math.floor(Math.random() * 1e9), shell.expert());
+    at = i;
+    run = R.newRun(i, Math.floor(Math.random() * 1e9));
     if (bet) bet.start();
     draw();
   }
@@ -93,7 +94,7 @@
     // No fair question left: new examples, same score.
     function again() {
       var old = run;
-      run = R.newRun(R.LEVELS.indexOf(old.level), Date.now(), shell.expert());
+      run = R.newRun(at, Date.now());
       run.right = old.right; run.misses = old.misses;
       draw();
     }

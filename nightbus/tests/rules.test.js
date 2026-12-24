@@ -4,7 +4,7 @@ var assert = require('assert');
 var R = require('../js/rules.js');
 var passed = 0;
 function test(name, fn) { fn(); passed++; console.log('ok -', name); }
-function each(fn) { for (var n = 1; n <= R.LEVELS; n++) for (var s = 1; s <= 200; s++) fn(R.newRide(n, n * 1000 + s), n); }
+function each(fn) { for (var n = 1; n <= R.LEVELS + R.EXTRA.length; n++) for (var s = 1; s <= 200; s++) fn(R.newRide(n, n * 1000 + s), n); }
 
 test('the same seed gives the same ride', function () {
   assert.deepStrictEqual(R.newRide(12, 5), R.newRide(12, 5));

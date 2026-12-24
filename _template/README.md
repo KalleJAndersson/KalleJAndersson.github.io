@@ -45,7 +45,7 @@ shows the VB Arcade logo.
 | Daily run, streak with grace day, Share | `../shared/daily.js` | delete script line |
 | Picture guided start (spotlight + hand) | `../shared/guide.js` + `js/guide.js` | delete both script lines |
 | 🏆 Leaderboard: 🌍 world board + 👥 friends links | `../shared/leaderboard.js` | delete script line |
-| How you rank after a round, "only 4% solved this", best possible result, expert mode for the top 10%, bets, facts | `../shared/smart.js` | delete script line |
+| How you rank after a round, "only 4% solved this", best possible result, expert mode (rules below), bets, facts | `../shared/smart.js` | delete script line |
 | Time and ranking for a daily puzzle with one answer | `../shared/dayclock.js` (not wired, see its first lines) | leave out |
 | Play counts ("played" / "finished" for the planner's Trends) | `../shared/mailbox.js` | keep |
 | 🎮 More games tab after a round (two similar games + all games on vp-planner) | `../shared/moregames.js`, loaded by `mailbox.js` | keep (off: `<html data-moregames="off">`) |
@@ -71,6 +71,14 @@ must make it when a round is won **and** when it is lost. Members see them in th
   and run `node shared/tests/leaderboard.test.js`. Without it the 🏆 button
   does not show. The board then has 🌍 Everyone (scores of all players, saved
   through the guest mailbox) and 👥 Friends (share links).
+- **Expert mode** in a level game (rule from 24 Dec 2026, after it went wrong in six games):
+  - The ordinary levels, their stars and their numbers never change, and are never swapped for harder copies.
+  - Expert mode only **adds** levels at the end (X1 to X6), saved in lists of their own (`extra`, `extraTimes`).
+  - It opens for **everyone** at about 70% of the ordinary stars, never only for the top 10%:
+    `Smart.expert(button, { min: 63, score: totalStars, extra: 6, label: '🎓 Expert levels', ... })`.
+  - No level gives stars twice. With equal stars the fastest total time wins: in `READERS` write
+    `'mygame': brain('mygame', 30, 6)` (ordinary levels, extra levels).
+  - Copy `js/shell.js` from `oddmachine/` (stars) or `quilt/` (hearts and twist cards): both do all of this.
 - **Guide:** rewrite the steps in `js/guide.js`. Each step waits for a real
   action that `game.js` reports with `emit('...')`.
 - **Daily:** `DailyRun.mount` gives the day's seed; use only `Rules.rng(seed)`
