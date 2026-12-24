@@ -5,6 +5,9 @@ var M = require('../moregames.js');
 var passed = 0;
 function test(name, fn) { fn(); passed++; console.log('ok -', name); }
 
+// Games built on shared/levelkit.js get the daily button and the end of a round from there.
+var kit = function (dir) { return /shared\/levelkit\.js/.test(fs.readFileSync(path.join(dir, 'index.html'), 'utf8')) ? fs.readFileSync(path.join(__dirname, '..', 'levelkit.js'), 'utf8') : ''; };
+
 var url = function (f) { return 'https://kallejandersson.github.io/' + f + '/'; };
 var data = {
   ranking: ['party1', 'top', 'cozy2', 'cozy1', 'kid2', 'kid1', 'desk'],
@@ -41,7 +44,7 @@ test('every game with a daily score marks the button that starts the daily', () 
   Object.keys(READERS).filter(g => READERS[g].today && fs.existsSync(path.join(__dirname, '../..', g))).forEach(g => {
     const dir = path.join(__dirname, '../..', g), js = path.join(dir, 'js');
     const text = [path.join(dir, 'index.html')].concat(fs.readdirSync(js).filter(f => f.endsWith('.js')).map(f => path.join(js, f)))
-      .map(f => fs.readFileSync(f, 'utf8')).join('\n');
+      .map(f => fs.readFileSync(f, 'utf8')).join('\n') + kit(dir);
     // Gossip on Pebble Lane opens with the daily case, so there is nothing to press.
     assert.ok(/data-daily|DailyRun\.mount/.test(text) || g === 'pebblelane', g + ' has no data-daily');
   });
@@ -59,6 +62,7 @@ test('every game that loads the mailbox reports the end of a round', function ()
       });
     };
     dir(path.join(site, f));
+    code.push(kit(path.join(site, f)));
     if (!/Mailbox\.finished\(|Leaderboard\.submit\(/.test(code.join('\n'))) missing.push(f);
   });
   assert.deepStrictEqual(missing, []);

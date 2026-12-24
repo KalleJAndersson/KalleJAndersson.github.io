@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" data-phone="portrait">
+<head>
+  <meta charset="utf-8">
+  <title>The Gravy Train · run the restaurant on a moving train</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#5a221c">
+  <link rel="stylesheet" href="../shared/playkit.css">
+  <link rel="stylesheet" href="../shared/levelkit.css">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- VB icons (planner/tools/icons.js) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/planner/icons/vb-192.png">
+  <link rel="apple-touch-icon" href="/planner/icons/vb-180.png">
+  <meta property="og:site_name" content="VB Arcade">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/icons/vb-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /VB icons -->
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <!-- shared/levelkit.js adds the buttons, the level map, the top row and the cards -->
+  <section id="title" class="screen show">
+    <h1><small>The</small>Gravy<br>Train</h1>
+  </section>
+
+  <script src="js/phone.js"></script>
+  <script src="../shared/playkit.js"></script>
+  <script src="../shared/daily.js"></script>
+  <script src="../shared/smart.js"></script>
+  <script src="../shared/levelkit.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/things.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/game.js"></script>
+  <script src="../shared/leaderboard.js" defer></script>
+  <script src="../js/quickstart.js" defer></script>
+  <script src="../shared/mailbox.js" defer></script>
+</body>
+</html>

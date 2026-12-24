@@ -131,6 +131,19 @@ test('the other level games: old expert stars do not count, and the level counts
   delete global.localStorage;
 });
 
+test('games on shared/levelkit.js: the board counts the levels the game has', function () {
+  var store = {}, fs = require('fs');
+  global.localStorage = { getItem: function (k) { return k in store ? store[k] : null; } };
+  ['boobreakfast', 'handsfull', 'gravytrain'].forEach(function (g) {
+    var m = /levels: (\d+), extra: (\d+)/.exec(fs.readFileSync(__dirname + '/../../' + g + '/js/game.js', 'utf8')), all = Array(99).fill(3);
+    store[g + '.v1'] = JSON.stringify({ stars: all, extra: all });
+    assert.strictEqual(L.splitStars(L.READERS[g].best()).stars, 3 * (+m[1] + +m[2]), g);
+    store['daily.' + g] = JSON.stringify({ scores: { 20261224: 50 }, times: { 20261224: 61 } });
+    assert.ok(L.READERS[g].today && L.READERS[g].todayUnit, g + ' has a board for today');
+  });
+  delete global.localStorage;
+});
+
 test('names given to new players survive the 14 character limit', function () {
   var words = {}, store = {};
   global.localStorage = { getItem: function (k) { return k in store ? store[k] : null; }, setItem: function (k, v) { store[k] = String(v); } };

@@ -1,0 +1,5 @@
+:root { --bg: #5a221c; --edge: #a83a24; --accent: #ffcf4a; --accent2: #d99a1c; --alt: #fff4e0; --alt2: #d9b48a; --mapbg: rgba(74,28,22,.94); }
+#title { background: linear-gradient(rgba(60,20,10,.12), rgba(60,20,10,0) 30%, rgba(60,20,10,0) 62%, rgba(60,20,10,.4) 92%); }
+h1 small { display: block; font-size: .46em; }
+#hearts { letter-spacing: 1px; font-size: .95rem; }
+.hud { width: min(100%, 600px); }

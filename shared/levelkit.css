@@ -1,0 +1,26 @@
+/* Look of the frame in levelkit.js. Load after playkit.css; the game sets its colours after this. */
+#title { justify-content: flex-start; gap: 10px; padding-top: calc(5vh + env(safe-area-inset-top)); }
+#title .gap { flex: 1 1 auto; }
+#title .dailyRun { margin-top: 2px !important; }
+#title .dailyRun .small { font-size: .85rem; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.small { font-size: .9rem; opacity: .9; }
+.under { display: flex; gap: 10px; min-height: 40px; }
+.pill { min-height: 40px; padding: 6px 16px; border: 0; border-radius: 999px; background: rgba(20,24,40,.55); color: #fff; font-weight: 900; font-size: 1rem; display: inline-flex; align-items: center; }
+#levels { display: none; justify-content: flex-start; background: var(--mapbg, rgba(20,20,40,.86)); gap: 12px; }
+#levels.show { display: flex; }
+.maptop { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: 1.15rem; }
+#map { width: 100%; }
+#map h3 { margin: 14px 0 7px; font-size: 1rem; font-weight: 900; text-align: left; opacity: .95; }
+#levels .levels { display: grid; }
+.badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font-size: 1.5rem; }
+.badges span { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.1); filter: grayscale(1); opacity: .45; cursor: pointer; }
+.badges span.have { background: rgba(255,207,74,.3); filter: none; opacity: 1; }
+#twistPic { font-size: 3rem; line-height: 1.1; }
+#twistPic canvas, #resPic canvas { display: block; max-width: 100%; height: auto; }
+#twistText { font-size: 1.15rem; }
+#resPic:empty, #resStars:empty, #resQuip:empty, #resTime:empty, #resBadges:empty { display: none; }
+#resPic canvas { border-radius: 14px; }
+.won { padding: 6px 12px; border-radius: 12px; background: #ffedb8; font-size: 1rem; }
+#dailyOut, #smartOut { width: 100%; }
+@media (max-height: 640px) { #title { gap: 6px; padding-top: 10px; } }
+#dailyOut button { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 8px 20px; margin-left: 6px; background: #2f9e6e; color: #fff; cursor: pointer; }
