@@ -29,6 +29,8 @@
     ranking: null,       // players' world ranking [{ place, name, points, games, wins, podiums }]
     today: null,         // player of the day { day, name, points, games }; null: an older mailbox doesn't say
     me: null,         // this player's own line in the ranking { cid, points, games, place }, null until known
+    cup: null,        // the weekly cup as the mailbox tells it (GET /ranking), null: none or an older mailbox
+    saves: false,     // the mailbox can keep a player's progress for a new phone
     challengePoints: false, // the mailbox gives a point for a finished challenge (an older one doesn't)
     hallStatus: 'loading', // 'loading' until the first fresh ranking, then 'ready', 'failed' or 'off' (no ranking to ask for)
     plays: null,         // members: plays.json itself, for the suggestions row
@@ -280,12 +282,13 @@
           state.today = saved.today || null;
           state.challengePoints = !!saved.challengePoints;
           state.me = saved.me || null;
+          state.cup = saved.cup || null; state.saves = !!saved.saves;
           renderHall();
         }
       } catch (e) { /* ignore */ }
     }
     var p, cid = lsGet('mb.cid');
-    var mine = function (m) { return m && typeof m.points === 'number' ? { cid: cid, points: m.points, games: m.games, place: m.place } : null; };
+    var mine = function (m) { return m && typeof m.points === 'number' ? { cid: cid, points: m.points, games: m.games, place: m.place, cups: m.cups } : null; };
     var ids = function () { return view().games.map(function (g) { return g.id; }); };
     if (state.file) {
       var f = state.file;
@@ -294,15 +297,16 @@
         return new GH.GitHubFile({ token: f.token, owner: f.owner, repo: f.repo, branch: f.branch, path: dir + name }).load();
       };
       // Whether challenges give points is up to the mailbox, so ask it. Once a point is saved the answer is known anyway.
+      // It also tells about the weekly cup.
       // It never holds up the Hall of Fame for more than a few seconds.
-      var gives = !guestApi() ? false : Promise.race([
-        fetch(guestApi() + '/ranking', { cache: 'no-store' })
-          .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return !!(j && j.challengePoints); }, function () { return false; }),
-        new Promise(function (done) { setTimeout(done, 4000, false); })
+      var asked = !guestApi() ? {} : Promise.race([
+        fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j || {}; }, function () { return {}; }),
+        new Promise(function (done) { setTimeout(done, 4000, {}); })
       ]);
-      p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), gives]).then(function (res) {
+      p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), asked]).then(function (res) {
         state.plays = res[1].data || {};
-        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(S.playerStanding(res[0].data, ids(), cid)), challengePoints: res[2] || !!(res[0].data && res[0].data.bonus) };
+        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(S.playerStanding(res[0].data, ids(), cid)), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, saves: !!res[2].saves };
       });
     } else if (state.guest && guestApi()) {
       p = fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
@@ -310,7 +314,7 @@
         .then(function (j) {
           if (!j || !Array.isArray(j.players)) return null;
           // An older mailbox sends no games: count every game from 3 so the list still shows.
-          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), challengePoints: !!j.challengePoints };
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), challengePoints: !!j.challengePoints, cup: j.cup || null, saves: !!j.saves };
         });
     } else {
       p = Promise.resolve(null);
@@ -333,8 +337,9 @@
       }
       var playsChanged = JSON.stringify(r.games) !== JSON.stringify(state.played);
       state.ranking = r.players; state.played = r.games; state.today = r.today; state.me = r.me; state.challengePoints = r.challengePoints;
+      state.cup = r.cup; state.saves = r.saves;
       state.hallStatus = 'ready';
-      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints })); } catch (e) { /* private mode */ }
+      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints, cup: r.cup, saves: r.saves })); } catch (e) { /* private mode */ }
       // Plays move the automatic game ranking too (render() does not draw the Hall of Fame).
       if (playsChanged) render(); else renderStart(view());
       renderHall();
@@ -372,7 +377,7 @@
     if (!edit) {
       var me = myStanding(name);
       root.appendChild(el('p', {}, [
-        el('span', { text: 'You are playing as' }), ' ', el('b', { text: name }),
+        el('span', { text: 'You are playing as' }), ' ', el('b', { text: name }), me && me.cups ? ' ' : null, me ? cupsEl(me.cups) : null,
         me ? ' ' : null,
         me ? el('span', { class: 'my-points', text: plural(me.points, 'pt', 'pts') + ' · ' + plural(me.games, 'game', 'games') }) : null
       ]));
@@ -496,7 +501,7 @@
       var i = list.indexOf(p);
       return el('div', { class: 'step step-' + (i + 1) + (p.won ? ' has-wins' : ''), 'data-player': String(i) }, [
         el('div', { class: 'who-medal', text: MEDALS[i] }),
-        hallNameEl(p),
+        cupName(p),
         el('div', { class: 'hall-points' }, [el('b', { text: String(p.points) }), ' pts']),
         el('div', { class: 'hall-sub', text: plural(p.wins, 'win', 'wins') + ' · ' + plural(p.games, 'game', 'games') }),
         el('div', { class: 'block', text: String(p.place) })
@@ -541,7 +546,7 @@
       rest.length ? el('ol', { class: 'hall-list hall-players', start: '4' }, rest.map(function (p) {
         return el('li', { class: p.won ? 'has-wins' : '', 'data-player': String(list.indexOf(p)) }, [
           el('span', { class: 'hall-place', text: '#' + p.place }),
-          hallNameEl(p),
+          cupName(p),
           el('span', { class: 'hall-bar' }, [el('i', { style: 'width:' + Math.max(4, Math.round(100 * p.points / best)) + '%' })]),
           el('span', { class: 'hall-points' }, [el('b', { text: String(p.points) }), ' pts']),
           el('span', { class: 'hall-sub', text: plural(p.wins, 'win', 'wins') + ' · ' + plural(p.games, 'game', 'games') })
@@ -571,6 +576,12 @@
     return p.won ? el('button', { type: 'button', class: 'hall-name', text: name, 'aria-haspopup': 'dialog', 'aria-label': name + ', number one in ' + plural(p.wins, 'game', 'games') })
       : el('span', { class: 'hall-name', text: name, title: name });
   }
+
+  // 🏆 beside the name of someone who has won weekly cups, with the number when it is more than one.
+  function cupsEl(n) {
+    return n ? el('span', { class: 'cups', title: plural(n, 'weekly cup', 'weekly cups') + ' won', role: 'img', 'aria-label': plural(n, 'weekly cup', 'weekly cups') + ' won', text: '🏆' + (n > 1 ? n : '') }) : null;
+  }
+  function cupName(p) { return p.cups ? el('div', { class: 'hall-cup-name' }, [hallNameEl(p), cupsEl(p.cups)]) : hallNameEl(p); }
 
   function closeWins() {
     clearTimeout(wins.timer);
@@ -813,6 +824,7 @@
     var mine = played();
     var again = S.recentGames(d, mine.last, CONTINUE).filter(function (g) { return safeUrl(g.url); });
     $('again').hidden = !again.length;
+    renderKeep(again.length > 0);
     fillRow($('again-row'), again.map(function (g) { return g.id; }).join(' '), function () { return again.map(function (g) { return startCard(g); }); });
     if (!known) return;
     var today = S.challenges(d, todayYmd(), mine.days);
@@ -831,8 +843,47 @@
     for (var i = 0; i < n; i++) $('again-row').appendChild(el('span', { class: 'start-card' }));
   }
 
+  // The weekly cup, right under the Hall of Fame. Hidden without a mailbox that has one, when the
+  // answer is from last week, or when its game is no longer in the arcade.
+  function renderCup(d) {
+    var c = state.cup, g = c && c.week === S.cupWeek() ? S.findGame(d, c.game) : null, root = $('cup');
+    root.hidden = !g || !safeUrl(g.url);
+    if (root.hidden) return;
+    var key = JSON.stringify([c, g.title, S.swedishDay()]);
+    if (root.getAttribute('data-cup') === key) return;
+    root.setAttribute('data-cup', key);
+    var left = Math.round((Date.parse(S.addDays(c.week, 6)) - Date.parse(S.swedishDay())) / 864e5), src = thumbFor(g);
+    var row = function (place, name, score, cups, me) {
+      return el('li', { class: me ? 'me' : '' }, [el('span', { class: 'cup-place', text: MEDALS[place - 1] || '#' + place }),
+        el('span', { class: 'cup-name' }, [S.playerName(name), cups ? ' ' : null, cupsEl(cups)]), el('span', { class: 'cup-score', text: S.cupScore(score) })]);
+    };
+    var you = c.you, rows = c.list.slice(0, 3).map(function (p, i) { return row(i + 1, p.name, p.score, p.cups, you && you.place === i + 1); });
+    if (you && you.place > 3) rows.push(row(you.place, S.playerName(lsGet(LS_PLAYER)), you.score, state.me && state.me.cups, true));
+    root.textContent = '';
+    root.appendChild(el('div', { class: 'cup-head' }, [
+      el('h2', { id: 'cup-title', text: '🏆 Weekly cup' }),
+      el('span', { class: 'cup-ends', text: left > 1 ? left + ' days left' : left === 1 ? 'Ends tomorrow' : 'Last day!' })
+    ]));
+    root.appendChild(el('div', { class: 'cup-body' }, [
+      src ? el('img', { class: 'cup-pic', src: src, alt: '', onerror: function (e) { e.target.remove(); } }) : null,
+      el('div', { class: 'cup-game' }, [
+        el('b', { text: g.title }),
+        el('a', { class: 'btn primary play', href: safeUrl(g.url) + '?cup', target: '_blank', rel: 'noopener', text: '▶ Play the cup' })
+      ]),
+      rows.length ? el('ol', { class: 'cup-list' }, rows) : el('p', { class: 'cup-empty', text: 'Nobody has played yet. Take the lead!' })
+    ]));
+    if (c.last) root.appendChild(el('p', { class: 'cup-last' }, ['Last winner: ', el('b', { text: S.playerName(c.last.name) }), ' 🏆', c.last.title ? ' in ' + c.last.title : '']));
+  }
+
+  // The way to a new phone: progress.html on the games' address, where the saves are.
+  function renderKeep(any) {
+    $('keep').hidden = !state.saves;
+    $('keep-link').textContent = any ? '📱 New phone? Take your progress along' : '📱 Played on another phone? Bring your progress';
+  }
+
   // The suggestions row: six new games a day.
   function renderStart(d) {
+    renderCup(d);
     var easy = S.suggestions(d, S.swedishDay(), state.plays).filter(function (g) { return safeUrl(g.url); });
     $('start').hidden = !easy.length;
     var top = d.shelves.filter(function (s) { return s.id === 'start'; })[0];

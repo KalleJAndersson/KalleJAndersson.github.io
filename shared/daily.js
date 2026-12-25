@@ -5,6 +5,7 @@
  * Time counts too: equal scores go to the faster run (seconds with the page on
  * screen, from the start button or from "again" to the finish). After a run the
  * player sees how it went against everyone else (shared/leaderboard.js).
+ * The weekly cup (shared/cup.js) is played as a daily run with the key '<Monday>-cup'.
  * The rules part has no DOM so Node can test it; the DOM helpers below only
  * run in the browser. Save: localStorage "daily.<game>". */
 (function (root) {
@@ -19,7 +20,8 @@
     return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
   }
   // The day as players see it: '2026-12-25' -> '25 Dec' ('25 dec' in Swedish).
-  function date(k, lang) { var p = k.split('-'); return +p[2] + ' ' + (MONTHS[lang] || MONTHS.en)[p[1] - 1]; }
+  function date(k, lang) { if (isCup(k)) return '🏆 Cup'; var p = k.split('-'); return +p[2] + ' ' + (MONTHS[lang] || MONTHS.en)[p[1] - 1]; }
+  function isCup(k) { return /-cup$/.test(k); }
   function seed(game, k) {
     var h = 2166136261, s = game + ':' + k;
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -98,9 +100,11 @@
     g.line.style.margin = '6px 0 0';
     box.appendChild(g.btn); box.appendChild(g.line);
     opts.after.parentNode.insertBefore(box, opts.after.nextSibling);
-    g.btn.addEventListener('click', function () { var k = key(); startClock(); opts.onPlay(seed(opts.game, k), k); });
+    g.btn.addEventListener('click', function () { play(opts.game, key()); });
     refresh(opts.game);
   }
+  function play(game, k) { startClock(); games[game].opts.onPlay(seed(game, k), k); }
+  function mounted(game) { return games[game]; }
   function refresh(game) {
     var g = games[game]; if (!g) return;
     var st = load(game), k = key(), s = shown(st, k), done = k in st.scores;
@@ -111,6 +115,11 @@
   // Records a finished daily run and appends the result + Share button to `into`.
   function finish(game, k, score, into) {
     if (typeof window !== 'undefined' && window.Mailbox) window.Mailbox.finished(); // play count
+    if (isCup(k)) {
+      window.WeeklyCup.finish(k, score, stopClock(), into);
+      return { first: false, streak: shown(load(game), key()), score: Math.round(score) };
+    }
+    if (into && into.querySelector('.cupResult')) into.querySelector('.cupResult').remove();
     var st = load(game), r = record(st, k, Math.round(score), stopClock());
     store(game, st);
     refresh(game);
@@ -142,7 +151,7 @@
   }
 
   var api = { key: key, gap: gap, date: date, seed: seed, fresh: fresh, graceOk: graceOk,
-    record: record, shown: shown, shareText: shareText, mount: mount, refresh: refresh, finish: finish };
+    record: record, shown: shown, shareText: shareText, mount: mount, isCup: isCup, play: play, mounted: mounted, refresh: refresh, finish: finish };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DailyRun = api;
 })(this);
