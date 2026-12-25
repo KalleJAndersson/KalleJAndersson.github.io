@@ -1,0 +1,28 @@
+/* Night Bus over the town at night (js/art.js), on top of style.css and shared/scenery.css. Solo game only. */
+:root { --edge: #7c1f33; --logo: #fff3cf; --panel: #fff6e0; --chip: rgba(16,18,60,.66); --accent: #ffd25e; --accent2: #b9852a; }
+body { background: #24244a; }
+#title .art { width: min(88%, 320px); margin-top: 4px; animation: idle 1.1s ease-in-out infinite alternate; }
+@keyframes idle { to { transform: translateY(2px); } }
+#title .pic { background: rgba(255,250,236,.95); color: #2a2350; box-shadow: 0 4px 0 rgba(10,10,40,.45); }
+#title .pic span { height: 44px; display: grid; place-items: center; } .pic .an { width: 40px; height: 40px; }
+.levels { background: rgba(16,18,60,.55); } .levels button { background: #fff6e0; }
+.levels .extra, .levels .extra:disabled { background: #4b2e83; color: #ffd166; }
+#title .big.alt { min-height: 50px; font-size: 1.1rem; background: #7a4fc0; color: #fff; box-shadow: inset 0 3px 0 rgba(255,255,255,.3), 0 5px 0 #4a2c80; }
+#title #tallyBox { background: rgba(16,18,60,.6); border-radius: 18px; padding: 6px 16px; } #title #tallyBox:not(:has(b:not(:empty))) { display: none; }
+.panel { background: var(--panel); }
+.panel .big.alt { box-shadow: 0 4px 0 #b9a9d2; }
+
+/* While the bus drives there is nothing to tap, so the street gets the room. */
+#play { padding-left: 0; padding-right: 0; } #play .hud, #play .tray { padding-left: 14px; padding-right: 14px; }
+#ask { background: var(--chip); border-radius: 99px; padding: 6px 18px; margin: 8px 0; }
+#ask:empty { visibility: hidden; }
+#stage { width: 100%; border-radius: 0; height: min(84cqw, 45vh); transition: height .55s ease-in-out; }
+@media (max-width: 559px) { #stage:has(+ .tray:empty) { height: min(142cqw, 66vh); } #stage:has(+ .tray:empty) #bus { width: 94%; } }
+#bus { transition: width .55s ease-in-out; }
+#sky { background: linear-gradient(#141a55, #4a408f 60%, #c98098); }
+#road { background: linear-gradient(#b7aace 0 6%, #4b4a63 6% 14%, #8d86a3 14% 60%, #6f6888 60%); }
+.moon { width: 56px; height: 56px; }
+@media (min-width: 560px) { #stage { border-radius: 26px; box-shadow: 0 0 0 5px rgba(255,255,255,.16); } }
+.tray button { background: linear-gradient(#fffdf4, #ffeec8); border-radius: 20px; box-shadow: inset 0 2px 0 #fff, 0 5px 0 #a996cf, 0 9px 12px rgba(10,8,40,.3); }
+.tray .an { width: 1.45em; height: 1.45em; }
+.tray .yes { background: #a5e6a1; }

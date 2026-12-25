@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2433; font-family: "Trebuchet MS", "Segoe UI", sans-serif; color: #2a2a2a; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2433; font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; color: #2a2a2a; }
 #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
 #game.dragging { cursor: grabbing; }
 /* Before Go the crowd is blurred so nobody can search the map early. */
@@ -8,7 +8,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2433; fon
 .hidden { display: none !important; }
 
 #hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  padding: 8px 12px; background: rgba(20, 26, 40, 0.82); color: #fff; pointer-events: none; }
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: rgba(20, 26, 40, 0.82); color: #fff; pointer-events: none; }
 #hud > * { pointer-events: auto; }
 .hud-left { display: flex; align-items: center; gap: 10px; }
 .mini-portrait { background: #fff7e3; border-radius: 6px; }
@@ -32,7 +32,7 @@ h2 { margin: 6px 0; color: #17a3a0; }
 .sub { margin: 6px 0 14px; font-size: 17px; }
 .wanted { display: flex; gap: 16px; align-items: center; justify-content: center; text-align: left; }
 .wanted ul { margin: 0; padding-left: 18px; line-height: 1.6; }
-.portrait { background: radial-gradient(circle, #fff 0%, #f6e7c0 100%); border-radius: 12px; border: 2px solid #e3b22b; }
+.portrait { width: 180px; height: 210px; background: radial-gradient(circle, #fff 0%, #f6e7c0 100%); border-radius: 12px; border: 2px solid #e3b22b; }
 .rules { font-size: 14px; line-height: 1.45; color: #555; }
 .level-tag { font-size: 13px; text-transform: uppercase; letter-spacing: 2px; color: #b5862a; }
 button.big { font: inherit; font-size: 20px; font-weight: bold; border: 0; border-radius: 12px; padding: 12px 34px; margin-top: 10px;
@@ -51,3 +51,23 @@ button.big:active { transform: translateY(3px); box-shadow: 0 1px 0 #0f6f6d; }
   .hud-mid .label { display: none; }
   .mini-portrait { display: none; }
 }
+
+/* ---------- the start screen: a poster in the middle of the crowd ---------- */
+#game.still { transition: none; }
+#title { background: none; border: 0; box-shadow: none; padding: 16px 20px; width: min(440px, 100vw); max-height: 100dvh; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#title h1 { font-weight: 900; font-size: clamp(3rem, 16vw, 4.6rem); line-height: .86; color: #fff; transform: rotate(-3deg); margin: 6px 0 10px;
+  text-shadow: 0 2px 0 #0d5654, 0 4px 0 #0d5654, 0 6px 0 #0d5654, 2px 3px 0 #0d5654, -2px 3px 0 #0d5654, 3px 0 0 #0d5654, -3px 0 0 #0d5654, 0 -2px 0 #0d5654, 0 12px 18px rgba(0,0,0,.4); }
+#title h1 span { display: block; color: #ffd45a; }
+#title .wanted { position: relative; flex-direction: column; gap: 8px; padding: 14px 18px; background: #fff7e3; border-radius: 10px; transform: rotate(1.2deg); box-shadow: 0 0 0 5px #fff, 0 14px 30px rgba(0,0,0,.4); }
+#title .wanted::before { content: ''; position: absolute; top: -13px; left: 50%; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9d8f, #d8433b 60%, #96231f); box-shadow: 0 4px 5px rgba(0,0,0,.35); }
+#title .rules { margin: 0; padding: 12px 16px; background: #fff7e3; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+#title .big, #intro .big, #found .big, #end .big { min-width: 220px; min-height: 60px; border-radius: 999px; font-size: 1.4rem; font-weight: 900; box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 5px 0 #0f6f6d, 0 10px 18px rgba(0,0,0,.28); }
+#title .link { font: inherit; font-weight: 800; min-height: 44px; border: 0; border-radius: 99px; padding: 8px 18px; background: rgba(255,247,227,.94); color: #0d5654; cursor: pointer; }
+#title .best { margin: 0; padding: 4px 14px; border-radius: 99px; background: rgba(20,26,40,.7); color: #fff; font-weight: 700; } #title .best:empty { display: none; }
+#intro, #found, #end { border: 0; border-radius: 28px; box-shadow: inset 0 0 0 5px #fff, 0 14px 40px rgba(0,0,0,.45); }
+#intro h2, #found h2, #end h2 { font-size: 1.9rem; font-weight: 900; }
+.hud-right button { min-width: 44px; min-height: 44px; border-radius: 14px; font-weight: 900; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+@media (max-height: 640px) { #title .portrait { width: 120px; height: 140px; } #title h1 { font-size: 2.8rem; } #title { gap: 8px; } }
+
+.qs-toggle { background: rgba(255,247,227,.94) !important; opacity: 1 !important; border: 0 !important; font-weight: 800 !important; min-height: 36px; box-shadow: 0 3px 0 rgba(20,60,60,.25); }
+#hud-level { white-space: nowrap; font-size: .95rem; }

@@ -23,7 +23,7 @@
   function today() { return R.dayKey(new Date()); }
   function hourNow() { var d = new Date(); return d.getHours() + d.getMinutes() / 60; }
   function monthSeason() { var m = new Date().getMonth(); return m <= 1 || m === 11 ? 'winter' : m <= 4 ? 'spring' : m <= 7 ? 'summer' : 'autumn'; }
-  function emoji(k) { return E.KINDS[k].e; }
+  function emoji(k) { return Animals.svg(E.KINDS[k].e); }   // drawn, the same on every phone (shared/animals.js)
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
   function starsHtml(n) { var s = ''; for (var i = 0; i < 3; i++) s += i < n ? '★' : '<span class="off">★</span>'; return s; }
@@ -227,7 +227,8 @@
     placeAll(false);
     updateCount();
     lastAction = performance.now();
-    showIntro(true);
+    // the very first crossing starts at once, with its one line of help over the river
+    if (def.id === 's1' && !save.stars.s1) { bubble(def.intro, ''); clearTimeout(bubbleTimer); } else showIntro(true);
   }
 
   DayClock.watch(function () { return play && play.daily && !play.done; }, 'play-count', ['modal']);
@@ -252,7 +253,7 @@
       '<p class="small">' + esc(head) + '</p><div class="modal-cast">' + play.p.cast.map(emoji).join('') + '</div>' +
       (first ? '<p>' + esc(intro) + '</p>' : '') +
       '<ul class="rules">' + ruleLines().map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
-      '<p class="small">Tap passengers to put them in the boat or take them out. Everyone goes to the far bank (the top). Fewest crossings for ★★★.</p>',
+      (first ? '' : '<p class="small">Tap passengers to put them in the boat or take them out. Everyone goes to the far bank (the top). Fewest crossings for ★★★.</p>'),
       [{ text: first ? 'Let’s row' : 'Back to the river' }]);
   }
 
@@ -483,7 +484,7 @@
     var names = [];
     var same = g === groupMask();
     play.p.cast.forEach(function (k, i) {
-      if (g & (1 << i)) { tokenEls[i].classList.add('hint'); names.push(emoji(k)); }
+      if (g & (1 << i)) { tokenEls[i].classList.add('hint'); names.push(E.KINDS[k].e); }
     });
     if (same) $('btn-row').classList.add('hint');
     bubble((same ? 'Just right. Row! ' : 'Try sending ') + names.join(' + ') + (same ? '' : ' next.') + ' (' + path.length + ' crossing' + (path.length > 1 ? 's' : '') + ' to go from here.)', 'soft');
@@ -499,7 +500,7 @@
 
   function think(i, text) {
     var t = document.createElement('span');
-    t.className = 'think'; t.textContent = text;
+    t.className = 'think'; t.textContent = text; if (text.indexOf('💭') === 0) t.innerHTML = '💭' + Animals.svg(text.slice(2));
     tokenEls[i].appendChild(t);
   }
 
@@ -510,7 +511,7 @@
     if (reason.t === 'eats' || reason.t === 'outnumber') {
       var firstA = true;
       here.forEach(function (i) {
-        if (p.cast[i] === reason.a) { tokenEls[i].classList.add('eyeing'); if (firstA) think(i, '💭' + emoji(reason.b)); firstA = false; }
+        if (p.cast[i] === reason.a) { tokenEls[i].classList.add('eyeing'); if (firstA) think(i, '💭' + E.KINDS[reason.b].e); firstA = false; }
         if (p.cast[i] === reason.b) tokenEls[i].classList.add('scared');
       });
     } else if (reason.t === 'lonely') {
@@ -618,9 +619,8 @@
     ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 4, 30, 13, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#a87445'; ctx.beginPath(); ctx.ellipse(x, y, 30, 13, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#6e4526'; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.font = '17px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('🧑‍🌾', x - 10, y);
-    if (ph < 0.5) ctx.fillText(bannerBoat[trip], x + 11, y);
+    ctx.drawImage(Animals.img('🧑‍🌾'), x - 25, y - 18, 25, 27.5);
+    if (ph < 0.5) ctx.drawImage(Animals.img(bannerBoat[trip]), x + 1, y - 17, 23, 25.3);
   }
   function ease(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
 
@@ -662,6 +662,7 @@
         { text: 'Start over', fn: function () { Store.clear(); save = R.newSave(); persist(); renderTop(); showPage('river'); } }
       ]);
     };
+    $('btn-splash').onclick = function () { A.init(); A.tap(); $('splash').classList.add('hidden'); openPuzzle(LV.LEVELS[0], { season: 'spring' }); };
     $('btn-back').onclick = function () { A.tap(); closePuzzle(); };
     $('btn-rules').onclick = function () { A.tap(); showIntro(false); };
     $('rules-strip').onclick = function () { A.tap(); showIntro(false); };
@@ -681,7 +682,11 @@
 
     renderTop();
     showPage('river');
-    if (!save.seenIntro) welcome();
+    if (!save.seenIntro) {
+      save.seenIntro = true; persist();
+      // a new player meets the picture first; the way to today's challenge leads past it
+      if (!/[?&]daily/.test(location.search)) $('splash').classList.remove('hidden');
+    }
     else {
       var w = 0; R.VILLAGE.forEach(function (b) { w += R.waiting(save, b.id, Date.now()); });
       if (w) setTimeout(function () { toast('While you were away: 🧺 ' + w + ' waiting in the Village', 'gold'); }, 600);

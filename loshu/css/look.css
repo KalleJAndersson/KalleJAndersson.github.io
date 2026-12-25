@@ -1,0 +1,35 @@
+/* The River Turtle: a bright river valley (js/art.js paints it). */
+html { background: #3fb0b8; } body { background: none; }
+body, button { font-family: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+.splash { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(7vh + env(safe-area-inset-top)) 16px calc(6vh + env(safe-area-inset-bottom)); text-align: center; }
+.splash h1 { margin: 0; font-weight: 900; line-height: .86; letter-spacing: -.02em; color: #fff; transform: rotate(-3deg); }
+.splash h1 em { display: block; font-style: normal; color: #ffe169; }
+.splash-go { border: 0; border-radius: 99px; min-height: 62px; min-width: 250px; padding: 12px 30px; font-size: 1.4rem; font-weight: 900; color: #4a2508; background: linear-gradient(#ffe07a, #ffbf36); box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 5px 0 #c9801a, 0 12px 20px rgba(10,50,70,.35); animation: splashgo 1.9s ease-in-out infinite; }
+.splash-go:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255,255,255,.4), 0 1px 0 #c9801a; }
+@keyframes splashgo { 50% { box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 5px 0 #c9801a, 0 0 0 9px rgba(255,240,170,.45); } }
+@media (prefers-reduced-motion: reduce) { .splash-go { animation: none; } }
+body[data-at=title] .app, body[data-at=play] .app { visibility: hidden; }
+.splash h1 { font-size: clamp(3.2rem, 18.5vw, 6rem); text-shadow: 0 -2px 0 #1c6a5b, 3px 0 0 #1c6a5b, -3px 0 0 #1c6a5b, 2px 4px 0 #1c6a5b, -2px 4px 0 #1c6a5b, 0 7px 0 #1c6a5b, 0 10px 0 #10473d, 0 18px 22px rgba(10,60,60,.35); } .splash h1 em { font-size: 1.22em; }
+@media (max-height: 640px) { .splash { padding-top: 14px; padding-bottom: 14px; } .splash h1 { font-size: 3.3rem; } .splash-go { min-height: 54px; } }
+.top h1 { font-weight: 900; font-size: clamp(.92rem, 4.7vw, 1.45rem); color: #fff; text-shadow: 0 2px 0 #1c6a5b, 0 4px 0 #10473d; }
+.chip { padding: 3px clamp(5px, 2vw, 9px); background: #fffaf0; color: #4a2c12; border: 0; font-weight: 900; box-shadow: 0 3px 0 rgba(10,80,80,.4); }
+.scene-wrap { border: 5px solid #fffaf0; border-radius: 26px; box-shadow: 0 5px 0 rgba(10,80,80,.35); overflow: hidden; } #scene { border-radius: 0; box-shadow: none; }
+.bubble { font-style: normal; font-weight: 800; background: #fffaf0; border-radius: 18px; }
+.basket, .card { background: #fffaf0; border-radius: 24px; box-shadow: 0 5px 0 rgba(10,80,80,.35); } .basket { font-weight: 700; } .basket-go { font-weight: 900; }
+.card h3 { font-weight: 900; font-size: 1.2rem; } .card.locked { opacity: .82; } .part-head { background: rgba(255,250,240,.92); color: #4a2c12; border-radius: 20px; padding: 10px 14px; }
+.shell-btn { font-weight: 900; font-size: 1.3rem; background: radial-gradient(circle at 50% 30%, #a6df7f, #5fae5a 72%); box-shadow: inset 0 -5px 0 rgba(20,80,40,.3), 0 4px 0 #3b7f45; } .shell-btn.solved { background: radial-gradient(circle at 50% 30%, #ffe48a, #f2b12e 72%); box-shadow: inset 0 -5px 0 rgba(140,80,10,.25), 0 4px 0 #b97a1a; } .shell-btn.locked { background: #e9e0cd; box-shadow: none; font-size: 1rem; }
+button.main { font-weight: 900; color: #4a2508; background: linear-gradient(#ffe07a, #ffbf36); box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 4px 0 #c9801a; } button.soft { background: #dff3ee; color: #1c5a50; font-weight: 800; }
+.bottom-nav { background: #fffaf0; border: 0; box-shadow: 0 -4px 0 rgba(10,80,80,.2); } .bottom-nav .nav { color: #8a7458; font-weight: 800; border-radius: 16px; } .bottom-nav .nav span { filter: none; } .bottom-nav .nav.active { color: #4a2c12; background: #ffe9a6; }
+/* the shell on the table */
+.play { background: none; } .play-name { color: #fff; font-weight: 900; font-size: 1.25rem; text-shadow: 0 2px 0 #10473d; } .play-target { color: #fff; opacity: 1; font-weight: 700; font-size: 1rem; } .play-target b { font-size: 1.5rem; color: #ffe169; text-shadow: 0 2px 0 #10473d; } .play-moves { color: #fff; font-weight: 700; }
+.icon-btn { background: #fffaf0; color: #4a2c12; font-weight: 900; box-shadow: 0 3px 0 rgba(10,80,80,.4); }
+.play-tip { background: #fffaf0; border-radius: 20px; padding: 10px 16px; font-size: .95rem; font-style: normal; font-weight: 700; color: #4a2c12; text-align: center; box-shadow: 0 4px 0 rgba(10,80,80,.35); }
+.shell-bg { border-radius: 34px; background: radial-gradient(circle at 50% 36%, #f0c47c, #d79a50 70%, #b9763f); box-shadow: inset 0 0 0 6px #a8703a, 0 0 0 7px #7cc870, 0 9px 0 7px #3f7a4a, 0 20px 26px rgba(10,60,70,.35); }
+.cell { background: rgba(110,60,20,.34); border-radius: 18px; } .cell .stone { width: 90%; height: 90%; }
+.stone, .cell .stone { border-radius: 32%; font-weight: 900; color: #6b3a1c; background: linear-gradient(#fffdf4, #ffeec9); box-shadow: 0 4px 0 #cfa765, 0 7px 8px rgba(60,30,10,.25); }
+.cell.given .stone { color: #2c6a4a; background: linear-gradient(#e6f7d4, #bfe3a4); box-shadow: 0 3px 0 #7fae66; } .cell.hinted .stone { background: linear-gradient(#ffeaa0, #ffd257); box-shadow: 0 3px 0 #c9911f; }
+.sum { color: #fff; font-weight: 800; font-size: 1.05rem; } .sum.ok { color: #ffe169; font-weight: 900; } .sum.over { color: #ffd0c4; }
+.tray { background: rgba(255,250,240,.3); border-radius: 26px; box-shadow: none; margin-top: 18px; } .tray .stone { width: 56px; height: 52px; font-size: 1.45rem; } .tray .empty-note { color: #fff; font-style: normal; }
+.act { background: #fffaf0; font-weight: 800; border-radius: 22px; box-shadow: 0 4px 0 rgba(10,80,80,.4); } .act:disabled { opacity: .7; }
+.modal-card { background: #fffaf0; border-radius: 30px; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 7px #f0cf9c, 0 18px 50px rgba(10,60,60,.5); padding: 24px 22px 20px; } .modal-card h2 { font-weight: 900; font-size: 1.6rem; color: #1c6a5b; }
+@media (min-width: 900px) { .app { max-width: 620px; } }

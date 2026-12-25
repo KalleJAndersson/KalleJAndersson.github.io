@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var W = 960, H = 640, CX = 480, CY = 338, LID_R = 262;
+  var W = 960, H = 640, CX = 480, CY = 338, LID_R = 262, UP = false;   // fit() sets all but LID_R
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage'), canvas = $('view'), ctx = canvas.getContext('2d');
 
@@ -24,15 +24,22 @@
 
   var pixelScale = 1;
   function fit() {
-    // on a phone held sideways the stage gets wider than the 960 px play area, so the HUD
-    // can move out to the sides (see phone.js and style.css)
-    var SW = window.PHONE ? PHONE.wideWidth(W, H) : W;
-    stage.style.width = SW + 'px';
-    var s = Math.min(window.innerWidth / SW, window.innerHeight / H);
-    stage.style.transform = 'scale(' + s + ') translate(-' + SW / 2 + 'px,-' + H / 2 + 'px)';
+    // the stage has the shape of the window: 600 wide in an upright window (controls under the bin),
+    // otherwise at least 960 x 640 (controls at the sides)
+    var iw = window.innerWidth, ih = window.innerHeight, was = UP;
+    UP = iw / ih < 0.8;
+    if (UP) { W = 600; H = Math.max(940, 600 * ih / iw); } else { W = Math.max(960, 640 * iw / ih); H = Math.max(640, 960 * ih / iw); }
+    CX = W / 2; CY = UP ? Math.max(396, H * 0.375) : H / 2 + 14;
+    document.documentElement.classList.toggle('up', UP);
+    stage.style.setProperty('--under', Math.round(CY + LID_R + 22) + 'px');
+    stage.style.width = canvas.style.width = W + 'px'; stage.style.height = canvas.style.height = H + 'px';
+    var s = Math.min(iw / W, ih / H);
+    stage.style.transform = 'scale(' + s + ') translate(-' + W / 2 + 'px,-' + H / 2 + 'px)';
     pixelScale = Math.min(3, s * (window.devicePixelRatio || 1));
     canvas.width = Math.round(W * pixelScale);
     canvas.height = Math.round(H * pixelScale);
+    bgCache = null;
+    if (mode === 'map' && was !== UP) openMap();
   }
   window.addEventListener('resize', fit);
   fit();
@@ -99,68 +106,31 @@
     if (bgCache && bgNight !== isNight()) bgCache = null;
     if (!bgCache) {
       bgNight = isNight();
-      bgCache = document.createElement('canvas');
-      bgCache.width = W; bgCache.height = H;
-      var g = bgCache.getContext('2d');
-      var grad = g.createLinearGradient(0, 0, 0, H);
-      if (bgNight) {
-        // the Night Fair: deep blue sky, stars and a big moon
-        grad.addColorStop(0, '#0b1030'); grad.addColorStop(0.6, '#1b1748'); grad.addColorStop(1, '#120c2a');
-      } else {
-        grad.addColorStop(0, '#2b1450'); grad.addColorStop(0.6, '#4a1d5e'); grad.addColorStop(1, '#2a1238');
-      }
-      g.fillStyle = grad; g.fillRect(0, 0, W, H);
-      if (bgNight) {
-        var sr = CC.rng(99);
-        for (var st = 0; st < 90; st++) {
-          g.globalAlpha = sr.range(0.25, 0.9); g.fillStyle = '#fff';
-          g.beginPath(); g.arc(sr.range(0, W), sr.range(0, H), sr.range(0.6, 1.8), 0, 6.3); g.fill();
-        }
-        g.globalAlpha = 1;
-        var mg = g.createRadialGradient(110, 90, 10, 110, 90, 90);
-        mg.addColorStop(0, 'rgba(255,244,200,0.35)'); mg.addColorStop(1, 'rgba(255,244,200,0)');
-        g.fillStyle = mg; g.fillRect(20, 0, 180, 180);
-        g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(110, 90, 34, 0, 6.3); g.fill();
-        g.fillStyle = 'rgba(200,180,120,0.35)';
-        [[98, 80, 7], [122, 100, 5], [112, 74, 4]].forEach(function (c) { g.beginPath(); g.arc(c[0], c[1], c[2], 0, 6.3); g.fill(); });
-      }
-      // fairground string lights
-      for (var row = 0; row < 2; row++) {
-        for (var i = 0; i < 24; i++) {
-          var x = i * 42 + 10 + row * 21, y = 120 + row * 400 + Math.sin(i * 0.9) * 10;
-          var col = ['#ffd84d', '#ff7ab8', '#7fe3ff', '#a6ff8a'][(i + row) % 4];
-          var lg = g.createRadialGradient(x, y, 0, x, y, 14);
-          lg.addColorStop(0, col); lg.addColorStop(1, 'rgba(0,0,0,0)');
-          g.globalAlpha = 0.35; g.fillStyle = lg; g.fillRect(x - 14, y - 14, 28, 28);
-          g.globalAlpha = 0.9; g.fillStyle = col; g.beginPath(); g.arc(x, y, 2.5, 0, 6.3); g.fill();
-        }
-      }
-      g.globalAlpha = 1;
-      // bin lid
-      var lid = g.createRadialGradient(CX - 60, CY - 80, 30, CX, CY, LID_R);
-      lid.addColorStop(0, '#9fb6c2'); lid.addColorStop(0.7, '#6c8796'); lid.addColorStop(1, '#3e5361');
-      g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.arc(CX + 6, CY + 10, LID_R + 8, 0, 6.3); g.fill();
-      g.fillStyle = lid; g.beginPath(); g.arc(CX, CY, LID_R, 0, 6.3); g.fill();
-      g.strokeStyle = '#2d3e4a'; g.lineWidth = 8; g.stroke();
-      g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 2;
-      g.beginPath(); g.arc(CX, CY, LID_R - 14, 0, 6.3); g.stroke();
-      // rivets
-      for (var k = 0; k < 12; k++) {
-        var a = k / 12 * 6.283;
-        g.fillStyle = '#c9d8df';
-        g.beginPath(); g.arc(CX + Math.cos(a) * (LID_R - 24), CY + Math.sin(a) * (LID_R - 24), 3, 0, 6.3); g.fill();
-      }
+      var layer = function (draw) {
+        var cv = document.createElement('canvas'), k = Math.min(2, pixelScale);
+        cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+        var g = cv.getContext('2d'); g.scale(k, k); draw(g);
+        return cv;
+      };
+      bgCache = {
+        sky: layer(function (g) { CCArt.sky(g, W, H, bgNight, UP); }),
+        front: layer(function (g) { CCArt.front(g, W, H, bgNight, UP); }),
+        lid: layer(function (g) { CCArt.lid(g, CX, CY, LID_R); })
+      };
     }
-    ctx.drawImage(bgCache, 0, 0);
+    ctx.drawImage(bgCache.sky, 0, 0, W, H);
+    CCArt.wheel(ctx, UP ? W * 0.72 : W * 0.63, UP ? H * 0.52 : H * 0.5, UP ? 170 : 165, performance.now() / 1000, bgNight);
+    ctx.drawImage(bgCache.front, 0, 0, W, H);
+    if (mode === 'aim' || mode === 'anim' || mode === 'shop' || mode === 'over') ctx.drawImage(bgCache.lid, 0, 0, W, H);
   }
 
   function drawHole(poly) {
     ctx.save();
     polyPath(poly);
     var g = ctx.createRadialGradient(CX, CY, 10, CX, CY, 220);
-    g.addColorStop(0, '#05010a'); g.addColorStop(1, '#1d1626');
+    g.addColorStop(0, '#1b0730'); g.addColorStop(1, '#3a1650');
     ctx.fillStyle = g; ctx.fill();
-    ctx.strokeStyle = '#25333d'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.strokeStyle = '#1f6f7c'; ctx.lineWidth = 7; ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.restore();
   }
@@ -254,9 +224,9 @@
       var pop = Math.min(1, f.t * 6);
       ctx.save();
       ctx.globalAlpha = f.t > 1 ? 1 - (f.t - 1) / 0.4 : 1;
-      ctx.font = 'bold ' + Math.round(f.size * (0.6 + 0.4 * pop)) + 'px "Trebuchet MS", sans-serif';
+      ctx.font = '900 ' + Math.round(f.size * (0.6 + 0.4 * pop)) + 'px ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif';
       ctx.textAlign = 'center';
-      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(40,10,50,0.8)';
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(80,16,80,0.95)';
       ctx.strokeText(f.text, f.x, f.y - f.t * 40);
       ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y - f.t * 40);
       ctx.restore();
@@ -418,9 +388,12 @@
 
   var titleCandy = null;
   function drawTitleCandy(now) {
-    if (!titleCandy) { titleCandy = CC.makeCandy(CC.rng(7), { goldChance: 0.03 }); titleCandy.y = 30; }
-    titleCandy.angle = now / 4000;
-    drawCandy(titleCandy, { scale: 1.05, alpha: 0.35 });
+    if (!titleCandy) { titleCandy = CC.makeCandy(CC.rng(7), { goldChance: 0.03 }); titleCandy.x = titleCandy.y = 0; }
+    var k = UP ? 0.95 : 1.15, x = UP ? CX : W * 0.25, y = (UP ? H * 0.475 : H * 0.4) + Math.sin(now / 900) * 6;
+    titleCandy.angle = Math.sin(now / 1700) * 0.07;
+    CCArt.cone(ctx, x, y + 125 * k, k);
+    drawCandy(titleCandy, { scale: k, ox: x - CX, oy: y - CY, noShadow: true, noStick: true });
+    Scenery.face(ctx, x, y - 4, 2.7, 'smile', '#5a1746');
   }
 
   // ------------------------------------------------------------ input
@@ -435,7 +408,7 @@
     var removed = CC.pluck(S, w.x, w.y);
     if (!removed.length) return;
     SFX.pluck();
-    var target = { x: 820, y: 34 };
+    var target = { x: W - 140, y: 34 };
     removed.forEach(function (p) {
       var pw = CC.puffWorld(S.candy, p);
       particles.push({ x0: CX + pw.x, y0: CY + pw.y, x: CX + pw.x, y: CY + pw.y, r: pw.r, t: 0, life: 0.55 + Math.random() * 0.2, sprite: spriteFor(p), target: target, wob: (Math.random() - 0.5) * 80 });
@@ -450,7 +423,7 @@
     pointer.x = p.x; pointer.y = p.y; pointer.down = true; pointer.inside = true;
     canvas.setPointerCapture(e.pointerId);
     var w = toWorld(p.x, p.y), c = S.candy;
-    if (Math.hypot(w.x - c.x, w.y - c.y) < 20) {
+    if (Math.hypot(w.x - c.x, w.y - c.y) < (e.pointerType === 'touch' ? 34 : 20)) {
       pointer.dragCandy = true;
       pointer.offX = c.x - w.x; pointer.offY = c.y - w.y;
     } else {
@@ -610,7 +583,7 @@
     spawnT = 0; ev = null; particles = []; floaters = [];
     show(null);
     syncHud();
-    floater('Round 1: hints are on. Pluck the red-ringed bits!', CX, 120, '#fff', 20);
+    floater('Round 1: hints are on. Pluck the red-ringed bits!', CX, UP ? 176 : 120, '#fff', 20);
   }
 
   function openShop() {
@@ -713,26 +686,31 @@
   }
 
   var STEP = 92, PAD = 70;
-  function nodeY(n, h) { return h * (0.52 + 0.27 * Math.sin(n * 0.9)); }
+  // The road winds from left to right, or from the bottom up in an upright window.
+  function nodeAt(n, w, h) {
+    var along = PAD + STEP * (n - 1);
+    return UP ? { x: w * (0.5 + 0.3 * Math.sin(n * 0.9)), y: h - along } : { x: along, y: h * (0.52 + 0.27 * Math.sin(n * 0.9)) };
+  }
   function openMap() {
     mode = 'map';
     show('map');
-    var box = $('mapPath'), h = $('mapScroll').clientHeight || 520;
+    var box = $('mapPath'), w = $('mapScroll').clientWidth || W, h = $('mapScroll').clientHeight || 520, long = PAD * 2 + STEP * (CCPath.COUNT - 1);
+    if (UP) h = long; else w = long;
     box.innerHTML = '';
-    box.style.width = (PAD * 2 + STEP * (CCPath.COUNT - 1)) + 'px';
-    CCPath.WORLDS.forEach(function (w, i) {
+    box.style.width = w + 'px'; box.style.height = h + 'px';
+    CCPath.WORLDS.forEach(function (wd, i) {
       var d = document.createElement('div');
       d.className = 'world';
-      d.style.left = (i ? PAD + STEP * (i * 10 - 0.5) : 0) + 'px';
-      d.style.width = (STEP * 10) + 'px';
-      d.style.background = 'linear-gradient(180deg, ' + w.color + '33, transparent 70%)';
-      d.innerHTML = '<b>' + w.icon + ' ' + w.name + '</b>';
+      var from = i ? PAD + STEP * (i * 10 - 0.5) : 0, to = i === 5 ? long : PAD + STEP * (i * 10 + 9.5);
+      if (UP) { d.style.top = h - to + 'px'; d.style.height = to - from + 'px'; } else { d.style.left = from + 'px'; d.style.width = to - from + 'px'; }
+      d.style.background = wd.color + (i % 2 ? '4d' : '66');
+      d.innerHTML = '<b>' + wd.icon + ' ' + wd.name + '</b>';
       box.appendChild(d);
     });
     // the candy-stripe road between the nodes
-    var svg = '<svg width="' + box.style.width.replace('px', '') + '" height="' + h + '" style="position:absolute;left:0;top:0">';
+    var svg = '<svg width="' + w + '" height="' + h + '" style="position:absolute;left:0;top:0">';
     var pts = [];
-    for (var n = 1; n <= CCPath.COUNT; n++) pts.push((PAD + STEP * (n - 1)) + ',' + nodeY(n, h).toFixed(1));
+    for (var n = 1; n <= CCPath.COUNT; n++) { var q = nodeAt(n, w, h); pts.push(q.x.toFixed(1) + ',' + q.y.toFixed(1)); }
     svg += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>';
     svg += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#ff8cc6" stroke-width="16" stroke-dasharray="14 14" stroke-linejoin="round"/></svg>';
     box.insertAdjacentHTML('beforeend', svg);
@@ -740,8 +718,9 @@
     CCPath.LEVELS.forEach(function (L) {
       var b = document.createElement('button'), open = CCPath.unlocked(prog, L.n), st = prog.stars[L.n] || 0;
       b.className = 'node' + (L.boss ? ' boss' : '') + (open ? '' : ' locked') + (L.n === cur ? ' current' : '');
-      b.style.left = (PAD + STEP * (L.n - 1)) + 'px';
-      b.style.top = nodeY(L.n, h) + 'px';
+      var at = nodeAt(L.n, w, h);
+      b.style.left = at.x + 'px';
+      b.style.top = at.y + 'px';
       b.innerHTML = (open ? (L.boss ? '👹' : '') + L.n : '🔒') +
         (open && st ? '<span class="st">' + '⭐'.repeat(st) + '</span>' : '') +
         (L.shape && L.n > 1 && open ? '<span class="sh">new: ' + CC.SHAPES[L.shape].label + '</span>' : '');
@@ -751,7 +730,8 @@
     });
     $('mapStars').textContent = '⭐ ' + CCPath.totalStars(prog) + ' / ' + CCPath.COUNT * 3;
     var sc = $('mapScroll');
-    sc.scrollLeft = Math.max(0, PAD + STEP * (cur - 1) - sc.clientWidth / 2);
+    var here = nodeAt(cur, w, h);
+    if (UP) sc.scrollTop = here.y - sc.clientHeight * 0.6; else sc.scrollLeft = here.x - sc.clientWidth / 2;
   }
 
   function startPath(n) {
@@ -767,7 +747,7 @@
     if (L.boss) msg += ': ' + CC.BOSSES[L.boss].name + '!';
     else if (L.shape && n > 1) msg += ': new hole, ' + CC.SHAPES[L.shape].label + '!';
     else if (n === 1) msg += ': pluck the red-ringed bits!';
-    floater(msg, CX, 120, '#fff', 22);
+    floater(msg, CX, UP ? 176 : 120, '#fff', 22);
     if (L.gifts.length) floater('Free power' + (L.gifts.length > 1 ? 's' : '') + ': ' + L.gifts.map(function (g) { return CC.POWERS[g].name; }).join(' + '), CX, 156, '#ffd84d', 18);
   }
 

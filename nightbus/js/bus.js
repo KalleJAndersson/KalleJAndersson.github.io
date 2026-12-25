@@ -8,18 +8,25 @@
   // ---------- the bus ----------
   // Eight windows: five upstairs, three downstairs beside the door. Units are the SVG's own.
   var WIN = [[20, 24], [78, 24], [136, 24], [194, 24], [252, 24], [20, 92], [78, 92], [136, 92]];
+  var made = 0;   // every bus needs its own gradient id
   function busSvg() {
+    var g = 'busred' + ++made;
     return '<svg viewBox="0 0 330 200">' +
+      '<defs><linearGradient id="' + g + '" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0604f"/><stop offset=".5" stop-color="#d8433b"/><stop offset="1" stop-color="#b93335"/></linearGradient><linearGradient id="' + g + 'b"><stop stop-color="#fff0a8" stop-opacity=".5"/><stop offset="1" stop-color="#fff0a8" stop-opacity="0"/></linearGradient></defs>' +
       '<ellipse cx="165" cy="188" rx="150" ry="9" fill="#0005"/>' +
-      '<rect x="6" y="8" width="314" height="164" rx="24" fill="#d8433b"/>' +
-      '<rect x="6" y="74" width="314" height="11" fill="#ffe9c2"/>' +
-      '<rect x="6" y="146" width="314" height="26" rx="12" fill="#a92e2f"/>' +
-      '<rect x="258" y="92" width="50" height="40" rx="8" fill="#ffeeb0" class="cab"/>' +
-      '<text x="283" y="123" font-size="27" text-anchor="middle">🦔</text>' +
+      '<path d="M316 140L396 122V186L316 162Z" fill="url(#' + g + 'b)"/>' +
+      '<rect x="6" y="8" width="314" height="164" rx="24" fill="url(#' + g + ')"/>' +
+      '<rect x="24" y="11" width="278" height="6" rx="3" fill="#fff" opacity=".35"/>' +
+      '<rect x="6" y="72" width="314" height="15" fill="#ffe9c2"/><rect x="6" y="84" width="314" height="3" fill="#dcb67c"/>' +
+      '<rect x="6" y="146" width="314" height="26" rx="12" fill="#8f2430"/><rect x="6" y="146" width="314" height="5" fill="#ffd25e"/>' +
+      '<rect x="256" y="90" width="54" height="44" rx="10" fill="#7c1f2c"/><rect x="259" y="93" width="48" height="38" rx="8" fill="#ffeeb0" class="cab"/>' +
+      '<g transform="translate(265 95) scale(.36)">' + Animals.inner('🦔') + '</g>' +
+      '<path d="M264 96l12 0-10 22-6 0v-16q0-6 4-6Z" fill="#fff" opacity=".3"/>' +
+      WIN.map(function (w) { return '<rect x="' + (w[0] - 3.5) + '" y="' + (w[1] - 3.5) + '" width="57" height="49" rx="12" fill="#7c1f2c"/>'; }).join('') +
       '<g class="door"><rect x="200" y="92" width="48" height="78" rx="7" fill="#2a1a2c"/>' +
       '<rect class="leaf l" x="200" y="92" width="24" height="78" rx="5" fill="#7fb7c9" stroke="#8a2527" stroke-width="3"/>' +
       '<rect class="leaf r" x="224" y="92" width="24" height="78" rx="5" fill="#7fb7c9" stroke="#8a2527" stroke-width="3"/></g>' +
-      '<circle cx="315" cy="152" r="7" fill="#fff3b8"/>' +
+      '<circle cx="314" cy="153" r="9" fill="#7c1f2c"/><circle cx="315" cy="153" r="7" fill="#fff3b8"/><rect x="3" y="146" width="8" height="13" rx="4" fill="#ff8a5c"/>' +
       [66, 278].map(function (x) {
         return '<g class="wheel" style="transform-origin:' + x + 'px 172px"><circle cx="' + x + '" cy="172" r="21" fill="#231d2e"/><circle cx="' + x + '" cy="172" r="10" fill="#c9c4d4"/><path d="M' + (x - 9) + ' 172h18M' + x + ' 163v18" stroke="#77708a" stroke-width="3"/></g>';
       }).join('') + '</svg>' +
@@ -29,7 +36,7 @@
   }
   function face(id) {
     var p = ride.riders[id];
-    return '<span class="animal">' + p.animal + (p.scarf ? '<i class="scarf ' + p.scarf + '"></i>' : '') + '</span>';
+    return '<span class="animal">' + Animals.svg(p.animal) + (p.scarf ? '<i class="scarf ' + p.scarf + '"></i>' : '') + '</span>';
   }
   function label(id) { var p = ride.riders[id]; return p.animal + (p.scarf ? ' with a ' + p.scarf + ' scarf' : ''); }
   function wins() { return [].slice.call($('bus').querySelectorAll('.win')); }
@@ -66,7 +73,7 @@
     return d;
   }
   function sneak(who) {
-    var d = walker('<span class="animal">' + who + '</span>', 'sneak');
+    var d = walker('<span class="animal">' + Animals.svg(who) + '</span>', 'sneak');
     setTimeout(function () { d.remove(); }, 1100);
   }
 

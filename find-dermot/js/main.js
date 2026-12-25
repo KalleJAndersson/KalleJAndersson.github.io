@@ -3,7 +3,7 @@
   'use strict';
   var R = window.DermotRules, D = window.DermotDraw;
   var W = R.WORLD.w, H = R.WORLD.h;
-  var BEST_KEY = 'findDermot.best';
+  var BEST_KEY = 'findDermot.best', RUN_KEY = 'findDermot.run';
 
   var canvas = document.getElementById('game');
   var ctx = canvas.getContext('2d');
@@ -27,6 +27,7 @@
   var cam = { scale: 1, x: 0, y: 0, min: 1, max: 6 };
   var dpr = 1, viewW = 0, viewH = 0, topInset = 0;
   var dirty = true;
+  var CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   // ---------- portraits ----------
   function drawPortrait(c) {
@@ -47,7 +48,10 @@
     viewW = window.innerWidth; viewH = window.innerHeight;
     canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr);
     topInset = hud.classList.contains('hidden') ? 0 : hud.offsetHeight;
-    var fit = Math.min(viewW / W, (viewH - topInset) / H);
+    // Computers show the whole map. An upright phone would only get a thin strip of it,
+    // so there the map fills the screen and you drag it sideways.
+    var a = viewW / W, b = (viewH - topInset) / H;
+    var fit = viewW < viewH ? Math.max(a, b) : Math.min(a, b);
     var wasMin = cam.scale <= cam.min + 1e-6;
     cam.min = fit; cam.max = fit * 6;
     if (wasMin || cam.scale < cam.min) cam.scale = cam.min;
@@ -70,13 +74,18 @@
     clampCam();
     dirty = true;
   }
-  function resetCam() { cam.scale = cam.min; cam.x = 0; cam.y = 0; clampCam(); dirty = true; }
+  function resetCam(at) {
+    cam.scale = cam.min;
+    cam.x = (at ? at.x : W / 2) - viewW / cam.scale / 2; cam.y = (at ? at.y : H / 2) - (viewH - topInset) / cam.scale / 2;
+    clampCam(); dirty = true;
+  }
 
   // ---------- screens ----------
   function show(id) {
     ['title', 'intro', 'found', 'end'].forEach(function (p) { $(p).classList.toggle('hidden', p !== id); });
     // Blur the map whenever a dialog covers it, except after a find (so you see Dermot).
-    canvas.classList.toggle('veiled', id === 'title' || id === 'intro' || id === 'end');
+    canvas.classList.toggle('veiled', id === 'intro' || id === 'end');
+    canvas.classList.toggle('still', id === 'title');
   }
   function setHud(on) { hud.classList.toggle('hidden', !on); resize(); }
 
@@ -84,6 +93,20 @@
   function showBest() {
     var b = loadBest();
     $('best').textContent = b ? 'Best total: ' + b + ' points' : '';
+    var n = state.results.length;
+    $('btn-start').textContent = n ? '▶ Level ' + (n + 1) : '▶ Start';
+    $('btn-over').classList.toggle('hidden', !n);
+  }
+  // A half-finished run waits until next time: ten levels are a lot for one bus ride.
+  function saveRun() {
+    try { localStorage.setItem(RUN_KEY, JSON.stringify(state.results)); } catch (e) { /* private mode */ }
+  }
+  function loadRun() {
+    try {
+      var r = JSON.parse(localStorage.getItem(RUN_KEY));
+      if (Array.isArray(r) && r.length < R.LEVELS.length && r.every(function (x) { return x && isFinite(x.points) && isFinite(x.time); })) return r;
+    } catch (e) { /* none */ }
+    return [];
   }
 
   function buildLevel(i) {
@@ -98,6 +121,9 @@
     bctx.scale(bs, bs);
     D.drawBackground(bctx, state.scene);
     state.bg = bg;
+    var small = state.small = document.createElement('canvas');
+    small.width = 240; small.height = Math.round(240 * H / W);
+    small.getContext('2d').drawImage(bg, 0, 0, small.width, small.height);
   }
 
   function startIntro(i) {
@@ -127,6 +153,7 @@
     state.foundAt = performance.now();
     var pts = R.levelScore(state.elapsed, state.penalty);
     state.results.push({ name: R.LEVELS[state.levelIndex].name, time: state.elapsed, penalty: state.penalty, points: pts });
+    saveRun();
     // Zoom in on him so the player sees who they found.
     var d = state.scene.dermot;
     cam.scale = Math.max(cam.scale, Math.min(cam.max, cam.min * 3));
@@ -145,6 +172,7 @@
   function showEnd() {
     if (window.Mailbox) Mailbox.finished(); // the round is over
     state.screen = 'end';
+    try { localStorage.removeItem(RUN_KEY); } catch (e) { /* private mode */ }
     setHud(false);
     var total = 0, rows = '';
     state.results.forEach(function (r) {
@@ -235,10 +263,11 @@
     var h = R.hintCircle(state.scene);
     h.t = performance.now();
     state.hint = h;
-    resetCam();
+    resetCam(h);
   }
 
-  $('btn-start').onclick = function () { state.results = []; startIntro(0); };
+  $('btn-start').onclick = function () { startIntro(state.results.length); };
+  $('btn-over').onclick = function () { state.results = []; saveRun(); startIntro(0); };
   $('btn-go').onclick = startPlay;
   $('btn-next').onclick = function () {
     if (state.levelIndex + 1 < R.LEVELS.length) startIntro(state.levelIndex + 1);
@@ -308,9 +337,38 @@
       ctx.beginPath(); ctx.arc(d.x, d.y - 24, 34 + Math.sin(pulse * 5) * 4, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.restore();
+    if (state.screen === 'play') miniMap();
+  }
+
+  // Which part of the map you are looking at, when it does not all fit.
+  function miniMap() {
+    var vw = viewW / cam.scale, vh = (viewH - topInset) / cam.scale;
+    if (vw > W * 0.95 && vh > H * 0.95) return;
+    var w = Math.min(120, viewW * 0.3), k = w / W, h = H * k, x = 12, y = viewH - h - 16;
+    ctx.fillStyle = '#fff7e3'; ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
+    ctx.drawImage(state.small, x, y, w, h);
+    ctx.fillStyle = 'rgba(20,26,40,.45)'; ctx.fillRect(x, y, w, h);
+    var l = Math.max(0, cam.x), t = Math.max(0, cam.y), rw = Math.min(W - l, vw), rh = Math.min(H - t, vh);
+    ctx.drawImage(state.small, l / W * state.small.width, t / H * state.small.height, rw / W * state.small.width, rh / H * state.small.height, x + l * k, y + t * k, rw * k, rh * k);
+    ctx.strokeStyle = '#ffd45a'; ctx.lineWidth = 2.5; ctx.strokeRect(x + l * k, y + t * k, rw * k, rh * k);
+  }
+
+  // The start screen: the crowd on the beach drifts slowly past.
+  var crowd = null;
+  function drift(now) {
+    if (!crowd) {
+      crowd = document.createElement('canvas'); crowd.width = W * 2; crowd.height = H * 2;
+      var c = crowd.getContext('2d'); c.scale(2, 2);
+      c.drawImage(state.bg, 0, 0, W, H); D.drawScene(c, state.scene, state.list);
+    }
+    var s = Math.max(viewW / W, viewH / H) * 1.25, x = (W - viewW / s) * (0.5 + 0.5 * Math.sin(CALM ? 0 : now / 14000)), y = (H - viewH / s) * 0.6;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.drawImage(crowd, x * 2, y * 2, viewW / s * 2, viewH / s * 2, 0, 0, viewW, viewH);
   }
 
   function frame(now) {
+    if (state.screen === 'title') { drift(now); requestAnimationFrame(frame); return; }
+    crowd = null;
     if (state.screen === 'play') {
       var dt = Math.min(0.25, (now - state.lastTick) / 1000);
       state.elapsed += dt;
@@ -323,8 +381,8 @@
     requestAnimationFrame(frame);
   }
 
-  // A blurred-looking preview scene behind the title screen.
-  buildLevel(0);
+  state.results = loadRun();
+  buildLevel(0);   // the crowd behind the start screen; every level gets a new one when it starts
   show('title');
   showBest();
   resize();

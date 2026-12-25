@@ -98,7 +98,7 @@
     c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     var hour = this.hour(), sky = skyAt(hour), night = 1 - sky.light;
     var flood = this.flood, B = this.built;
-    var grey = flood * 0.4; // rainy greyness while the flood is high
+    var grey = flood * 0.2; // rainy greyness while the flood is high
     var top = mixArr(sky.top, [96, 104, 118].map(function (v) { return v * (0.4 + sky.light * 0.6); }), grey);
     var hor = mixArr(sky.hor, [150, 156, 164].map(function (v) { return v * (0.4 + sky.light * 0.6); }), grey);
 
@@ -161,7 +161,7 @@
 
     // the river (wider and browner in flood)
     var widen = 1 + flood * 1.4;
-    var water = mixArr([84, 146, 176], [132, 120, 92], flood * 0.7);
+    var water = mixArr([84, 146, 176], [104, 150, 160], flood * 0.7);
     var rg = c.createLinearGradient(0, HORIZON, 0, H);
     rg.addColorStop(0, shade(mixArr(water, hor, 0.4))); rg.addColorStop(1, shade(water));
     c.fillStyle = rg;

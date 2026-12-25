@@ -28,12 +28,6 @@ button.on { background: #ffd98a; border-color: #8a5a10; box-shadow: 0 1px 0 #8a5
 #title h1 em { color: #b5521b; font-style: normal; }
 #title .tag { margin: -8px 0 4px; font-size: 20px; color: #5a4128; font-style: italic; }
 
-#title .strip { display: flex; align-items: center; gap: 8px; background: rgba(255, 250, 238, .92); padding: 10px 14px; border-radius: 14px; border: 2px solid rgba(109, 84, 52, .35); }
-#title .strip > i { font-style: normal; font-size: 26px; color: #b5521b; }
-#title .step { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-#title .step canvas { width: 120px; height: 70px; border-radius: 9px; background: #f6e3b9; box-shadow: inset 0 0 0 2px rgba(109, 84, 52, .3); }
-#title .step.goal canvas { box-shadow: inset 0 0 0 3px #e2a21f; }
-#title .step b { font-size: 15px; }
 #challengeIn { background: #ffe39a; border: 2px solid #8a5a10; font-size: 16px; }
 #challengeTag { background: #ffe39a; border: 2px solid #8a5a10; border-radius: 10px; padding: 4px 10px; font-weight: bold; font-size: 15px; }
 #introPics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -95,7 +89,6 @@ button.nudge::after { content: '👇'; position: absolute; left: 50%; top: -34px
 .touchOnly { display: none; }
 .phone #stage { border-radius: 0; }
 .phone #title h1 { font-size: 92px; }
-.phone #title .strip { zoom: 1.3; }
 .phone #challengeTag { font-size: 14px; }
 .phone .screen .row button { zoom: 1.4; }
 .phone #levelGrid { grid-template-columns: repeat(5, 172px); gap: 10px; }

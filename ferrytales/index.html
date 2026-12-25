@@ -9,16 +9,17 @@
   <meta name="description" content="A cozy river-crossing puzzle for your phone: the wolf, the goat and the cabbage, and many more.">
   <title>Ferry Tales</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/look.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/ferrytales.png?v=904aacb4">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/ferrytales.png?v=904aacb4">
+  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/ferrytales.png?v=47f5e367">
+  <link rel="apple-touch-icon" href="/planner/thumbs/icons/ferrytales.png?v=47f5e367">
   <meta name="apple-mobile-web-app-title" content="Ferry Tales">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VB Arcade">
   <meta property="og:title" content="Ferry Tales">
   <meta property="og:url" content="https://kallejandersson.github.io/ferrytales/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/ferrytales.jpg?v=904aacb4">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/ferrytales.jpg?v=47f5e367">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -98,6 +99,11 @@
     </div>
   </div>
 
+  <section id="splash" class="splash hidden">
+    <h1>Ferry <em>Tales</em></h1>
+    <button id="btn-splash" class="splash-go">▶ Take the oars</button>
+  </section>
+
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <h2 id="modal-title"></h2>
@@ -116,6 +122,9 @@
   <script src="js/audio.js"></script>
   <script src="js/scene.js"></script>
   <script src="../shared/dayclock.js"></script>
+  <script src="../shared/scenery.js"></script>
+  <script src="../shared/animals.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/ui.js"></script>
 <script src="../shared/leaderboard.js" defer data-lb-y="30%"></script>
 <script src="../js/quickstart.js" defer></script>

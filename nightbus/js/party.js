@@ -452,8 +452,9 @@
   $('homeArt').innerHTML = '<div class="bus">' + Bus.svg() + '</div>';
   ['🐻', '🦊', '', '🐸', '🐰', '', '🐷', ''].forEach(function (a, i) {
     var w = $('homeArt').querySelectorAll('.win')[i];
-    if (a) { w.classList.add('lit'); w.querySelector('b').textContent = a; } else w.classList.add('full', 'asleep');
+    if (a) { w.classList.add('lit'); w.querySelector('b').innerHTML = '<span class="animal">' + Animals.svg(a) + '</span>'; } else w.classList.add('full', 'asleep');
   });
+  [].forEach.call(document.querySelectorAll('.modes span'), function (e) { e.innerHTML = Array.from(e.textContent).map(function (a) { return '<i>' + Animals.svg(a) + '</i>'; }).join(''); });
   $('name').value = store(localStorage, 'nightbus.name');
   var room = /[?&]room=([A-Za-z]{4})/.exec(location.search);
   if (room) {

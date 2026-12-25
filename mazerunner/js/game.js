@@ -238,10 +238,11 @@
     var cfg = S.cfg, th = MJ.THEMES[cfg.theme], prev = S.level > 1 ? MJ.levelConfig(S.level - 1) : { moves: [] };
     var fresh = cfg.moves.filter(function (m) { return prev.moves.indexOf(m) < 0; });
     var world = Math.ceil(cfg.n / MJ.LEVELS_PER_WORLD);
+    $('card').style.setProperty('--wall', th.wall);
     var html = '<div class="small">Level ' + cfg.n + (cfg.n > MJ.LEVELS.length ? ' (endless)'
       : ' · world ' + world + ' of ' + MJ.WORLDS.length + ' · maze ' + ((cfg.n - 1) % MJ.LEVELS_PER_WORLD + 1) + '/' + MJ.LEVELS_PER_WORLD) + (S.expert ? ' · 🎓 expert' : '') + '</div>' +
       '<div class="big">' + th.name + '</div>' +
-      '<p>Something lurks here: <b>' + th.monster.name + '</b>.</p>' +
+      '<canvas id="lurker" width="240" height="240"></canvas><p class="who">Something lurks here: <b>' + th.monster.name + '</b>.</p>' +
       (th.tip && cfg.n <= MJ.LEVELS.length ? '<p class="small">' + th.tip + '</p>' : '');
     if (fresh.length && cfg.n > 1) { // level 1 shows the turn pictures instead
       html += '<div>' + fresh.map(function (m) {
@@ -258,6 +259,7 @@
     }
     html += '<p>You can look for up to <b>' + cfg.view + ' s</b>. Hide the maze sooner for a bigger bonus.</p>';
     card(html, [['Show me the maze', startViewing]]);
+    D.drawMonster($('lurker').getContext('2d'), th.monster, 120, 124, 178, 0);
   }
 
   // ---------------------------------------------------------------- phase: view
@@ -540,7 +542,7 @@
 
   // ---------------------------------------------------------------- drawing
 
-  var titleMaze = MJ.makeMaze(MJ.levelConfig(7), 3);
+  var titleMaze = MJ.makeMaze(MJ.levelConfig(4), 3);
   var lastTime = 0, clock = 0;
 
   function frame(now) {
@@ -560,11 +562,23 @@
     ctx.imageSmoothingEnabled = true;
     if (phase === 'title' || !S) {
       drawFirstPerson(titleMaze, titleCam(), false);
+      if (!$('title').classList.contains('hidden')) drawLurker();
       return;
     }
     if (phase === 'view') { D.drawMap(ctx, S.maze, W, mapBox.h, { top: mapBox.top, junctions: S.level === 1 }); return; }
     if (phase === 'plan' || phase === 'intro') { D.drawMap(ctx, S.maze, W, mapBox.h, { top: mapBox.top, hidden: true }); return; }
     if (R) drawFirstPerson(S.maze, R.cam, true);
+  }
+
+  // Start screen: something comes closer down the path, and is gone again. A new one every time.
+  var LURKERS = Object.keys(MJ.THEMES).map(function (k) { return MJ.THEMES[k].monster; });
+  var CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function drawLurker() {
+    var u = CALM ? 0.6 : (clock % 7) / 7, a = Math.min(1, u * 4, (1 - u) * 14);
+    var near = u * u, tall = H > W, size = (tall ? W * 0.5 : H * 0.3) * (0.25 + 0.75 * near);
+    ctx.save(); ctx.globalAlpha = Math.max(0, a);
+    D.drawMonster(ctx, LURKERS[CALM ? 0 : Math.floor(clock / 7) % LURKERS.length], W / 2 + Math.sin(clock * 1.3) * 8, H * (tall ? 0.44 : 0.47), size, CALM ? 0 : clock * 0.25);
+    ctx.restore();
   }
 
   function titleCam() {

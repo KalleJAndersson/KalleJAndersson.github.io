@@ -132,3 +132,4 @@ html.tv { font-size: clamp(16px, 2.5vh, 30px); }
 .tv #play #after { grid-column: 2; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .tv #mine:empty { display: none; }
 .tv #podium { max-width: 34rem; }
+.modes span { display: flex; justify-content: center; align-items: center; gap: 2px; } .modes i { font-style: normal; }

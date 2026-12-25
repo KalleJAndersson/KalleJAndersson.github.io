@@ -1021,14 +1021,9 @@
   function welcome() {
     if (!state.seenIntro) {
       state.seenIntro = true;
-      var pages = STORY.LEGEND;
-      var showPage = function (i) {
-        modal(i === 0 ? 'The River Turtle' : '', '<p>' + pages[i] + '</p>', [
-          i < pages.length - 1 ? { text: 'Go on', fn: function () { showPage(i + 1); } } : { text: 'Help the turtle', fn: function () { openLevel(0); } }
-        ]);
-      };
-      showPage(0);
       save();
+      // a new player meets the picture first (the story is under Legend); links to a race or a friend's board lead past it
+      if (!/[?&]daily/.test(location.search) && location.hash.length < 2) $('splash').classList.remove('hidden');
       return;
     }
     var away = now() - (state.lastSeen || now());
@@ -1071,6 +1066,11 @@
     $('btn-basket').onclick = collectBasket;
     $('chip-streak').onclick = function () { A.init(); A.tap(); showPerks(); };
     $('scene').addEventListener('click', tapScene);
+    $('btn-splash').onclick = function () {
+      A.init(); A.tap(); $('splash').classList.add('hidden');
+      state.seenChapters = state.seenChapters || {}; state.seenChapters[0] = true;   // straight to the first shell, no card in between
+      openLevel(0);
+    };
     $('btn-back').onclick = function () { A.tap(); closePlay(); };
     $('btn-undo').onclick = function () { if (play && R.undo(play.board)) { pick = null; A.lift(); afterChange(-1, null); } };
     $('btn-clear').onclick = function () {
@@ -1107,7 +1107,7 @@
     // test hook: ?play=<level id> opens a level directly
     if (q.has('play')) {
       var idx = LEVELS.map(function (l) { return l.id; }).indexOf(q.get('play'));
-      if (idx >= 0) { closeModal(); openLevel(idx); closeModal(); }
+      if (idx >= 0) { $('splash').classList.add('hidden'); closeModal(); openLevel(idx); closeModal(); }
     }
   }
 

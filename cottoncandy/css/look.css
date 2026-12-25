@@ -1,0 +1,65 @@
+/* Cotton Candy Toss: at the fair (js/art.js paints it). html.up = an upright window, the controls sit under the bin. */
+html, body { background: #5a2f96; }
+body { font-family: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+#stage { border-radius: 0; box-shadow: none; } canvas { left: 0; }
+
+button { border: 0; border-radius: 99px; font-weight: 900; color: #6b1d55; background: linear-gradient(#fff, #ffe3f1); box-shadow: inset 0 2px 0 #fff, 0 4px 0 #c04c8c; }
+button:active { box-shadow: 0 1px 0 #c04c8c; }
+button.big, #throwBtn { color: #5a2408; background: linear-gradient(#ffe57d, #ffbe3a); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), 0 5px 0 #c97a1a, 0 10px 18px rgba(60, 10, 60, .3); }
+button.big:active, #throwBtn:active { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .4), 0 1px 0 #c97a1a; }
+button.big.alt { color: #0f4f66; background: linear-gradient(#d3f8ff, #79d9f0); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), 0 5px 0 #2b86a6, 0 10px 18px rgba(60, 10, 60, .3); }
+.btnTag { color: #b14612; } #stage button.icon { border-radius: 50%; width: 44px; height: 44px; }
+
+/* title: the candy on the left, the logo and the buttons on the right */
+#title { background: none; left: 47%; padding: 20px 30px 20px 0; gap: 14px; overflow-y: auto; justify-content: safe center; }
+h1, .phone h1 { font-weight: 900; font-size: 104px; line-height: .84; letter-spacing: -.02em; text-align: center; color: #fff; transform: rotate(-3deg);
+  text-shadow: 0 -3px 0 #a92a75, 4px 0 0 #a92a75, -4px 0 0 #a92a75, 3px 4px 0 #a92a75, -3px 4px 0 #a92a75, 0 7px 0 #a92a75, 0 10px 0 #7a1a58, 0 20px 24px rgba(50, 10, 60, .35); }
+h1 em { color: #ffe169; text-shadow: inherit; }
+.tag, .phone .tag { margin: 8px 0 4px; padding: 6px 22px; border-radius: 99px; background: rgba(255, 250, 244, .95); color: #6b1d55; font-weight: 800; font-size: 20px; opacity: 1; }
+.how, .phone .how { background: #fffaf4; color: #5a1746; border-radius: 24px; padding: 18px 22px 16px 40px; margin: 0; font-size: 18px; max-width: 560px; box-shadow: 0 10px 30px rgba(50, 10, 60, .4); }
+#title .row { flex-wrap: wrap; } #title .qs-toggle { background: rgba(255, 250, 244, .95) !important; color: #6b1d55 !important; border: 0 !important; opacity: 1 !important; min-height: 40px; font-weight: 800 !important; box-shadow: 0 3px 0 #c04c8c !important; }
+#title .small { margin: 0; padding: 4px 16px; border-radius: 99px; background: rgba(255, 250, 244, .9); color: #6b1d55; opacity: 1; font-weight: 800; } #title .small:empty { display: none; }
+
+/* in play */
+.stat, #quota, #readout, .perk, #holeInfo { background: #fffaf4; color: #6b1d55; opacity: 1; box-shadow: 0 3px 0 rgba(80, 15, 80, .4); }
+.stat { border-radius: 16px; font-weight: 900; } .stat .k { font-weight: 800; opacity: .7; letter-spacing: 0; } .stat.coin span:last-child { color: #c77700; }
+#quota { border: 0; height: 34px; border-radius: 99px; } #quotaFill { background: linear-gradient(#ffb3d6, #ff7ab8); } #quotaText { line-height: 34px; color: #5a1746; text-shadow: none; font-weight: 900; }
+#holeInfo { border-radius: 14px; padding: 4px 14px; } .perk { border-left: 0; border-radius: 99px; padding: 4px 12px; font-weight: 800; }
+#boss { background: #d92f6e; border: 0; border-radius: 99px; padding: 5px 16px; font-weight: 800; box-shadow: 0 3px 0 #8c1546; }
+#readout { border-radius: 99px; padding: 6px 18px; font-weight: 700; } #readout .bad { color: #d81e4a; } #readout .good { color: #128a4a; }
+.power { border-radius: 16px; background: rgba(255, 250, 244, .28); border: 2px dashed rgba(255, 250, 244, .6); }
+.power.full { background: linear-gradient(#eafcff, #a5e8f7); color: #0f4f66; border: 0; box-shadow: 0 4px 0 #2b86a6; }
+
+/* the other pages */
+.screen { background: rgba(74, 24, 104, .82); }
+h2 { font-weight: 900; font-size: 40px; color: #fff; text-shadow: 0 3px 0 #a92a75, 0 5px 0 #7a1a58; }
+.card { border: 0; border-radius: 22px; background: #fffaf4; color: #5a1746; box-shadow: 0 5px 0 #c04c8c; padding: 14px; } .card.power { background: #e9fbff; box-shadow: 0 5px 0 #2b86a6; border: 0; }
+#payout { background: rgba(255, 250, 244, .14); border-radius: 18px; padding: 8px 18px; }
+#map { background: linear-gradient(#ffd0e6, #cfeefe); }
+.mapTop { padding-bottom: 12px; background: none; } .mapStars { background: #fffaf4; color: #a35c00; border-radius: 99px; padding: 5px 16px; margin-right: 44px; }
+.world { border-left: 3px dashed rgba(255, 255, 255, .8); } .world b { color: #7a1a58; background: rgba(255, 250, 244, .85); border-radius: 99px; padding: 5px 16px; font-weight: 900; }
+.node { border-radius: 50%; font-weight: 900; } .node.locked { background: #f3e2f2; color: #a98bb0; box-shadow: 0 4px 0 #cdb0d2; opacity: 1; } .node.current { outline: 0; background: linear-gradient(#ffe57d, #ffbe3a); box-shadow: 0 0 0 6px #fff, 0 6px 0 6px #c97a1a; }
+.node.boss:not(.locked) { background: linear-gradient(#ffc2cf, #ff7f9c); } .node .sh { color: #7a1a58; font-weight: 800; }
+
+/* a computer: keep the controls near the bin on a very wide window */
+html:not(.phone):not(.up) #topbar, html:not(.phone):not(.up) #bottombar { left: max(16px, 50% - 640px); right: max(16px, 50% - 640px); }
+.phone:not(.up) #title .row > button { zoom: 1.15; } .phone:not(.up) #title { gap: 10px; }
+
+/* ---------- upright ---------- */
+.up #title { left: 0; padding: 74px 20px 34px; justify-content: flex-start; gap: 16px; }
+.up h1 { font-size: 132px; } .up .tag { font-size: 26px; margin-bottom: auto; }
+.up #title .row { flex-direction: column; gap: 18px; width: 460px; } .up #title .row > button { zoom: 1; width: 100%; font-size: 32px; padding: 17px 26px; } .up #title .row .qs-toggle { width: auto; font-size: 22px !important; }
+.up .how { font-size: 24px; } .up .small { font-size: 22px; }
+.up #topbar { zoom: 1.3; left: 10px; right: 10px; gap: 7px; } .up .stat { min-width: 58px; padding: 4px 9px; }
+.up #holeInfo { zoom: 1.25; right: 12px; top: 64px; } .up #boss { zoom: 1.15; top: 74px; left: 12px; transform: none; max-width: 330px; white-space: normal; border-radius: 16px; line-height: 1.15; }
+.up #readout { zoom: 1.3; bottom: auto; top: calc(var(--under) / 1.3); }
+.up #perkList { zoom: 1.2; left: 12px; right: 12px; width: auto; top: calc((var(--under) + 58px) / 1.2); flex-flow: row wrap; justify-content: center; }
+.up #bottombar { zoom: 1.35; left: 14px; right: 14px; bottom: 26px; height: auto; flex-wrap: wrap; gap: 16px 12px; }
+.up #powerSlots { width: 100%; } .up .power { flex: 1; width: auto; } .up #stage #spin button { width: 62px; height: 62px; font-size: 30px; } .up #throwBtn { flex: 1; font-size: 30px; min-height: 62px; }
+.up .screen { overflow-y: auto; } .up #shop, .up #over, .up #pathEnd { padding: 70px 24px 40px; }
+.up h2 { text-align: center; } .up #shopItems { flex-wrap: wrap; justify-content: center; } .up .card, .up .card.power { zoom: 1.25; flex: none; width: 200px; min-height: 0; }
+.up #shop .row { flex-wrap: wrap; justify-content: center; gap: 16px; padding-top: 18px; } .up #nextInfo { order: -1; flex: 1 0 100%; font-size: 22px; } .up #payout, .up #owned, .up #overText, .up #peText { font-size: 23px; } .up h3 { font-size: 26px; } .up .coinTag { font-size: 24px; }
+.up .screen .row > button, .up .screen > button { zoom: 1; font-size: 27px; padding: 14px 24px; } .up #pathEnd .row { flex-wrap: wrap; width: 460px; } .up #peNext { order: -1; flex: 1 0 100%; } .up #pathEnd .row > button { flex: 1; }
+.up #map { padding-top: 18px; } .up #mapScroll { overflow: hidden auto; } .up .mapTop h2 { font-size: 42px; } .up .node { zoom: 1; width: 78px; height: 78px; margin: -39px 0 0 -39px; font-size: 28px; }
+.up .world { left: 0; right: 0; top: auto; bottom: auto; border-left: 0; border-top: 3px dashed rgba(255, 255, 255, .8); } .up .world b { font-size: 25px; top: 12px; }
+.up #pathEnd .row #peNext { flex: 1 0 100%; }
