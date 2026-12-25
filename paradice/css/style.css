@@ -1,0 +1,25 @@
+:root { --bg: #7fa8f0; --edge: #6a4fc0; --accent: #ffcf4a; --accent2: #d9861c; --alt: #c9b6ff; --alt2: #8f74d8; }
+h1.drawn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#title .row { display: flex; gap: 10px; width: 100%; max-width: 330px; }
+#title .row .big { flex: 1 1 0; min-width: 0; padding: 8px 6px; min-height: 48px; font-size: 1.02rem; background: #fff; --accent2: #c3b5e6; }
+#dare { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#dare p { padding: 6px 14px; border-radius: 14px; background: rgba(48,34,92,.6); }
+#dare .big { background: #ff7a9c; color: #fff; --accent2: #c9436a; }
+#tools { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(100%, 440px); padding: 0 14px; display: flex; gap: 10px; }
+#tools button { border: 0; border-radius: 999px; min-height: 58px; font-weight: 900; font-variant-numeric: tabular-nums; }
+#roll { flex: 1 1 auto; font-size: 1.3rem; background: var(--accent); color: #2f2a3a; box-shadow: 0 5px 0 var(--accent2), 0 9px 16px rgba(60,40,110,.3); }
+#roll:disabled { background: rgba(72,54,120,.55); color: #fff; box-shadow: none; opacity: 1; }
+#wish { flex: 0 0 82px; font-size: 1.2rem; background: #fff; color: #3a2d56; box-shadow: 0 5px 0 #c3b5e6, 0 9px 16px rgba(60,40,110,.3); }
+#wish.on { background: #a874f0; color: #fff; box-shadow: 0 5px 0 #6a35c0; }
+#wish:disabled { opacity: .5; }
+#tools button:active:not(:disabled) { translate: 0 3px; }
+.done #tools { display: none; }
+#versus { position: absolute; top: calc(58px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+.done #versus { display: none; }
+#versus span { white-space: nowrap; min-width: 118px; padding: 7px 14px; border-radius: 999px; background: rgba(48,34,92,.42); font-weight: 900; font-variant-numeric: tabular-nums; }
+#versus span.on { background: #fff; color: #3a2d56; box-shadow: 0 0 0 3px var(--accent); }
+#challenge { background: #ff7a9c; color: #fff; --accent2: #c9436a; font-size: 1.05rem; min-height: 48px; }
+#play .toast { top: 17%; }
+@media (max-height: 700px) { #tools { bottom: calc(10px + env(safe-area-inset-bottom)); } #tools button { min-height: 50px; } }
+#roll.nudge { animation: nudge 1.1s ease-in-out infinite; }
+@keyframes nudge { 0%, 60%, 100% { transform: none; } 30% { transform: scale(1.07); } }

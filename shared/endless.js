@@ -1,5 +1,5 @@
 /* endless.js: the frame around an endless highscore game drawn with playkit.js (hedgehogpinball,
- * slothinahurry, cattower): one round that gets harder until it is lost, no levels, no highest score.
+ * slothinahurry, cattower, shorething, bubblesqueak, paradice): one round that gets harder until it is lost, no levels, no highest score.
  * It writes the page around the canvas: title, top row and result card, and keeps the best round in
  * <folder>.v1 as { best }, which shared/leaderboard.js reads.
  *
@@ -7,11 +7,12 @@
  *     hud: '<span id="balls"></span>',     // the game's own things in the top row
  *     dailyLabel: 'Forest of the day',
  *     badges: [{ id, icon, name, test: function (result, kit) {...} }],
- *     start: function (round) {...},       // round: { daily: day key or null, seed }
+ *     start: function (round) {...},       // round: { daily: day key or null, seed }; may set round.casual
  *     home: function () {...}              // the title is showing
  *   });
  *   kit.score(points)                      every frame: counts up, and says so when the old best is passed
  *   kit.finish({ score, title, quip, pic, ... })   the round is over; badges see this object
+ *                                          casual: true for a round that must not count as a best (two on one phone)
  *   kit.once(key)                          true until kit.once(key, true) has been called: for helpers shown to new players
  *   kit.own, kit.put()                     free place in the save
  *   var fx = EndlessKit.fx()               fx.burst, fx.ring, fx.word, then fx.draw(ctx, dt) every frame
@@ -57,7 +58,7 @@
     function begin(r) {
       round = r; over = false; shown = 0; passed = !save.best || !!r.daily; doc.body.classList.remove('done');
       $('card').classList.remove('show'); $('dailyOut').textContent = ''; $('rankOut').textContent = ''; K.text($('score'), '0');
-      K.show('play'); o.start(r);
+      K.show('play'); o.start(r); if (r.casual) passed = true;
     }
     function play() { begin({ daily: null, seed: (Date.now() ^ Math.random() * 1e9) >>> 0 || 1 }); }
     function score(points) {
@@ -66,17 +67,17 @@
     }
     function finish(res) {
       if (over || !round) return;
-      over = true; var before = save.best, best = res.score > before, fresh = [], mine = round;
-      res.score = Math.max(0, Math.round(res.score)); res.round = round; save.plays++; save.best = Math.max(before, res.score);
-      o.badges.forEach(function (b) { if (save.badges.indexOf(b.id) < 0 && b.test(res, api)) { save.badges.push(b.id); fresh.push(b); } });
+      over = true; var before = save.best, best = !res.casual && res.score > before, fresh = [], mine = round;
+      res.score = Math.max(0, Math.round(res.score)); res.round = round; save.plays++; if (!res.casual) save.best = Math.max(before, res.score);
+      if (!res.casual) o.badges.forEach(function (b) { if (save.badges.indexOf(b.id) < 0 && b.test(res, api)) { save.badges.push(b.id); fresh.push(b); } });
       put(); K.text($('score'), num(res.score));
       $('resTitle').textContent = best && before ? 'New best!' : res.title; $('resScore').textContent = num(res.score); $('resQuip').textContent = res.quip || '';
-      $('resBest').textContent = !before ? '' : best ? 'Before: ' + num(before) : '🏅 ' + num(before);
+      $('resBest').textContent = !before || res.casual ? '' : best ? 'Before: ' + num(before) : '🏅 ' + num(before);
       $('resPic').textContent = ''; if (res.pic) $('resPic').appendChild(res.pic);
       $('resBadges').textContent = fresh.map(function (b) { return b.icon + ' ' + b.name; }).join('  ');
       setTimeout(function () { if (round === mine && over) { $('card').classList.add('show'); $('card').scrollTop = 0; doc.body.classList.add('done'); } }, res.wait || 700);
       if (round.daily && root.DailyRun) root.DailyRun.finish(GAME, round.daily, Math.max(1, res.score), $('dailyOut'));
-      if (root.Leaderboard) { root.Leaderboard.poll(); if (!round.daily && root.Leaderboard.compare) root.Leaderboard.compare($('rankOut'), 'best'); }
+      if (root.Leaderboard && !res.casual) { root.Leaderboard.poll(); if (!round.daily && root.Leaderboard.compare) root.Leaderboard.compare($('rankOut'), 'best'); }
       if (root.Mailbox && !round.daily) root.Mailbox.finished();      // daily.js reports its own rounds
     }
 
