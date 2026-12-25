@@ -28,6 +28,7 @@
     guestPosts: null,    // { games: { id: { average, count, comments } } } from the guest mailbox
     ranking: null,       // players' world ranking [{ place, name, points, games, wins, podiums }]
     today: null,         // player of the day { day, name, points, games }; null: an older mailbox doesn't say
+    me: null,         // this player's own line in the ranking { cid, points, games, place }, null until known
     challengePoints: false, // the mailbox gives a point for a finished challenge (an older one doesn't)
     hallStatus: 'loading', // 'loading' until the first fresh ranking, then 'ready', 'failed' or 'off' (no ranking to ask for)
     plays: null,         // members: plays.json itself, for the suggestions row
@@ -278,11 +279,13 @@
           state.played = Array.isArray(saved.games) ? saved.games : null;
           state.today = saved.today || null;
           state.challengePoints = !!saved.challengePoints;
+          state.me = saved.me || null;
           renderHall();
         }
       } catch (e) { /* ignore */ }
     }
-    var p;
+    var p, cid = lsGet('mb.cid');
+    var mine = function (m) { return m && typeof m.points === 'number' ? { cid: cid, points: m.points, games: m.games, place: m.place } : null; };
     var ids = function () { return view().games.map(function (g) { return g.id; }); };
     if (state.file) {
       var f = state.file;
@@ -299,15 +302,15 @@
       ]);
       p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), gives]).then(function (res) {
         state.plays = res[1].data || {};
-        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), challengePoints: res[2] || !!(res[0].data && res[0].data.bonus) };
+        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(S.playerStanding(res[0].data, ids(), cid)), challengePoints: res[2] || !!(res[0].data && res[0].data.bonus) };
       });
     } else if (state.guest && guestApi()) {
-      p = fetch(guestApi() + '/ranking', { cache: 'no-store' })
+      p = fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
           if (!j || !Array.isArray(j.players)) return null;
           // An older mailbox sends no games: count every game from 3 so the list still shows.
-          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, challengePoints: !!j.challengePoints };
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), challengePoints: !!j.challengePoints };
         });
     } else {
       p = Promise.resolve(null);
@@ -329,9 +332,9 @@
         return false;
       }
       var playsChanged = JSON.stringify(r.games) !== JSON.stringify(state.played);
-      state.ranking = r.players; state.played = r.games; state.today = r.today; state.challengePoints = r.challengePoints;
+      state.ranking = r.players; state.played = r.games; state.today = r.today; state.me = r.me; state.challengePoints = r.challengePoints;
       state.hallStatus = 'ready';
-      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, challengePoints: r.challengePoints })); } catch (e) { /* private mode */ }
+      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints })); } catch (e) { /* private mode */ }
       // Plays move the automatic game ranking too (render() does not draw the Hall of Fame).
       if (playsChanged) render(); else renderStart(view());
       renderHall();
@@ -346,6 +349,18 @@
 
   function lsGet(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
 
+  // The player's own points and games, as the Hall of Fame counts them: its list only shows the top.
+  // Returns { points, games } or null while they are not known.
+  function myStanding(name) {
+    if (!state.file && !guestApi()) return null;
+    if (state.me && state.me.cid === lsGet('mb.cid')) return state.me;
+    var sent = lsAll('lb.sent.');
+    var scored = Object.keys(sent).some(function (k) {
+      try { return JSON.parse(sent[k]).best > 0; } catch (e) { return false; }
+    });
+    return S.standingByName(state.ranking, name, scored);
+  }
+
   function renderPlayingAs(edit) {
     var root = $('playing-as');
     // Redraws from other tabs or a refresh must not throw away what is being typed.
@@ -355,7 +370,12 @@
     root.hidden = !name;
     if (!name) return;
     if (!edit) {
-      root.appendChild(el('p', {}, [el('span', { text: 'You are playing as' }), ' ', el('b', { text: name })]));
+      var me = myStanding(name);
+      root.appendChild(el('p', {}, [
+        el('span', { text: 'You are playing as' }), ' ', el('b', { text: name }),
+        me ? ' ' : null,
+        me ? el('span', { class: 'my-points', text: plural(me.points, 'pt', 'pts') + ' · ' + plural(me.games, 'game', 'games') }) : null
+      ]));
       root.appendChild(el('button', { type: 'button', class: 'btn', text: 'Change name', onclick: function () { renderPlayingAs(true); } }));
       return;
     }
@@ -457,6 +477,7 @@
   function hallTabs() { return !!(window.matchMedia && window.matchMedia('(max-width: 1000px)').matches); }
 
   function renderHall() {
+    renderPlayingAs(); // the player's own points come with the ranking
     var root = $('hall');
     var list = state.ranking || [];
     var d = view();
