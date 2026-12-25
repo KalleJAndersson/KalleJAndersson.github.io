@@ -26,10 +26,39 @@ test('badges are read from each kind of save, won ones first', function () {
     'peasantsBargain.save.v1': { achievements: { row1: true } }, 'daily.scoops': { best: 7 }, 'mb.last.a': 1, 'mb.seen.a': 1, 'mb.last.b': 1, 'mb.last.c': 1, 'mb.last.d': 1, 'mb.seen.e': 1 };
   var g = T.badges(Book, reader(o), Object.keys(o)), by = {};
   g.forEach(function (x) { by[x.folder] = x.won; });
-  assert.strictEqual(g[0].folder, ''); assert.strictEqual(g[0].won, 3); // 5 games, 3 and 7 days
+  assert.strictEqual(g[0].folder, ''); assert.strictEqual(g[0].won, 3, g[0].badges.filter(function (b) { return b.won; }).map(function (b) { return b.id; }).join()); // 5 games, 3 and 7 days
   assert.strictEqual(g[1].folder, 'cattower');
   assert.deepStrictEqual([by.cattower, by.burrow, by.iceroad, by['rice-chessboard'], by.drawbridge], [2, 1, 1, 1, 0]);
   assert.doesNotThrow(function () { T.badges(Book, reader({ 'burrow-v1': 'x', 'cattower.v1': 5 }), []); });
+});
+
+test('what is counted across the games: days, the best day of each kind, and only once per game', function () {
+  var S = require('../arcadestats.js'), s = null, at = function (d, h) { return new Date(2026, 11, d, h || 12); };
+  var add = function (e) { s = S.count(s, e); };
+  add({ game: 'a', at: at(20), secs: 1500 }); add({ game: 'a', at: at(20), secs: 300, beat: true, daily: 2 }); add({ game: 'a', at: at(20), beat: true });
+  add({ game: 'b', at: at(20), beat: true }); add({ game: 'c', at: at(20) });
+  add({ game: 'a', at: at(21), secs: 60, last: +at(20) });
+  assert.deepStrictEqual(s, { secs: 1860, days: 2, day: '2026-12-21', now: { secs: 60, games: ['a'], beat: [], daily: 0 }, top: { secs: 1800, games: 3, beat: 2, daily: 2 },
+    fav: { a: 2, b: 1, c: 1 }, early: false, xmas: false, back: false });
+  add({ game: 'b', at: at(28, 5), last: +at(20) });
+  assert.deepStrictEqual([s.back, s.early, s.xmas, s.days], [true, true, false, 3]);
+  add({ game: 'b', at: at(25) });
+  assert.ok(s.xmas);
+  assert.ok(P.ours('mb.stats') && P.ours('mb.arcade'));
+});
+
+test('arcade badges: progress is told, and a won one stays', function () {
+  var see = function (o, more) { var by = {}; T.badges({}, reader(o), Object.keys(o), more)[0].badges.forEach(function (b) { by[b.id] = b; }); return by; };
+  var o = { 'mb.stats': { secs: 1800, days: 2, top: { secs: 1740, games: 3, beat: 2, daily: 0 }, fav: { a: 2 } }, 'mb.first.a': { at: +new Date(2026, 11, 20, 9) }, 'mb.first.b': { at: +new Date(2026, 11, 20, 20) }, 'mb.first.c': { at: 0 }, 'mb.pets': ['x'] };
+  var b = see(o, { cups: 1, tried: 2, kinds: 3 }), won = Object.keys(b).filter(function (k) { return b[k].won; });
+  assert.deepStrictEqual(won, ['min30', 'day3', 'first1', 'firstday', 'cup1', 'pet1']);
+  assert.deepStrictEqual([b.hours5.how, b.hourday.how, b.beat3.how, b.kinds.how, b.min30.how, b.xmas.how], ['0 / 5 hours', '29 / 60 minutes', '2 / 3', '2 / 3', '', '']);
+  assert.ok(see(o, { tried: 3, kinds: 3 }).kinds.won && !see({}).kinds.won, 'not won while the arcade list is unknown');
+  assert.ok(see({ 'mb.arcade': ['kinds'] }, { tried: 3, kinds: 4 }).kinds.won);
+  assert.strictEqual(new Set(T.ARCADE.map(function (x) { return x.id; })).size, T.ARCADE.length);
+  assert.strictEqual(new Set(T.ARCADE.map(function (x) { return x.icon; })).size, T.ARCADE.length);
+  var games = [{ f: 'a', categories: ['Puzzle', 'Party'] }, { f: 'b', categories: ['Cozy'] }, { f: '', categories: ['X'] }];
+  assert.deepStrictEqual(T.tried(games, function (g) { return g.f; }, ['mb.last.a']), { tried: 1, kinds: 2 });
 });
 
 test('a first place is kept for good, with its first day and its highest score', function () {
