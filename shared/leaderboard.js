@@ -258,7 +258,7 @@
   }
   // If a game gets more levels, change its numbers in READERS too.
   function brain(game, levels, extra) {
-    return { brain: true, starTime: true, unit: ['most stars, then the fastest total time', 'flest stjärnor, sedan snabbast totaltid'],
+    return { brain: true, starTime: true, max: 3 * (levels + extra), unit: ['most stars, then the fastest total time', 'flest stjärnor, sedan snabbast totaltid'],
       best: function () { return levelScore(J(game + '.v1'), levels, extra); },
       fmtBest: function (score) { var t = splitStars(score); return t.stars + ' ⭐' + (t.secs == null ? '' : ' · ⏱ ' + minSec(t.secs)); } };
   }
@@ -365,6 +365,19 @@
     'sneezerocket':    { unit: ['points', 'poäng'], best: function () { var s = J('sneezerocket.v1'); return s ? s.best : 0; } }
   };
 
+  // The most stars there are in the other star games (a new level there: change it here too, tests/leaderboard.test.js checks).
+  var MAX_STARS = { antbridge: 30, fossiljakt: 48, recyclingsorter: 33, queensgarden: 96, loshu: 432, bridges: 78, labyrinth: 90, ferrytales: 72,
+    trickle: 108, drawbridge: 36, oneplank: 72, iceroad: 30, whoflops: 90, yeetteeth: 60 };
+  // [stars won, stars there are], or null for a game without stars. For the "Stars left" filter.
+  function starsOf(game) {
+    var g = READERS[game], max = g && (g.max || MAX_STARS[game]), have;
+    if (!max) return null;
+    have = game === 'trickle' ? sum((J('trickle.v1') || {}).best) : g.best(); // its dewdrops are no stars
+    return [Math.min(max, g.starTime ? splitStars(have).stars : num(have)), max];
+  }
+  // How the scores are shown: 'race', 'star' or a unit. The arcade does the same with it (scoreText in its js/store.js).
+  function kindOf(game) { var g = READERS[game]; return !g ? '' : g.race ? 'race' : g.starTime ? 'star' : g.unit[0]; }
+
   // ---------- how good is that? ----------
   var PERCENT_FROM = 10;  // other players needed before a percentage says anything
   var SEEDED = ['puffinator', 'anthrax', 'vecnapal']; // made-up guests on the older boards
@@ -424,7 +437,7 @@
     withTime: withTime, splitTime: splitTime, minSec: minSec, timed: timed,
     starScore: starScore, splitStars: splitStars, levelScore: levelScore,
     dayKey: dayKey, cleanName: cleanName, firstPlace: firstPlace, fresh: fresh, merge: merge, record: record, rename: rename,
-    board: board, encode: encode, decode: decode, short: short, READERS: READERS,
+    board: board, encode: encode, decode: decode, short: short, READERS: READERS, MAX_STARS: MAX_STARS, starsOf: starsOf, kindOf: kindOf,
     raceStep: raceStep, raceSeconds: raceSeconds, clock: clock, RACE_BASE: RACE_BASE
   };
 

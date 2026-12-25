@@ -39,7 +39,7 @@
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
     hallTab: 'players',  // phone: which half of the Hall of Fame shows
     boardTab: 'hall',    // which part of the board shows: 'hall', 'cup' or 'titles'
-    filter: { text: '', category: '', status: '', priority: '', mobile: '', played: '', sort: 'rank', unrated: false, open: false }
+    filter: { text: '', category: '', status: '', priority: '', played: '', sort: 'rank', unrated: false, open: false }
   };
 
   // ---- Helpers -------------------------------------------------------------
@@ -765,6 +765,7 @@
 
   function renderFilters(d) {
     renderSorts();
+    $('f-played').value = state.filter.played = $('f-played').value === state.filter.played ? state.filter.played : '';
     fillSelect($('f-category'), 'All categories', d.categories, state.filter.category);
     fillSelect($('f-status'), 'Any status', d.statuses, state.filter.status);
     fillSelect($('f-priority'), 'Any priority', d.priorities, state.filter.priority);
@@ -890,6 +891,17 @@
       el('span', { class: 'hero-foot' }, [el('b', { class: 'hero-name', text: g.title }), el('span', { class: 'hero-go' }, [playIc(), last ? 'Keep playing' : 'Play'])])
     ]));
     return g;
+  }
+
+  // "Surprise me": the link always leads to a game already picked at random, and to another one after a press.
+  var surpriseId = '';
+  function renderSurprise(d, hero, again) {
+    var a = $('surprise'), my = myGames(d), g = again ? null : S.findGame(d, surpriseId);
+    if (!g || my[g.id] || g === hero) g = S.surprise(d, { mine: my, phone: matchMedia('(pointer: coarse) and (max-width: 900px)').matches, not: hero ? hero.id : '' });
+    a.hidden = !g;
+    surpriseId = g ? g.id : '';
+    if (g) a.href = safeUrl(g.url);
+    a.onclick = function () { setTimeout(function () { renderSurprise(here(view()), hero, true); }, 50); };
   }
 
   // The player's own rows: the games played last, and today's daily challenges with a ✓ on
@@ -1018,7 +1030,14 @@
   var LS_PLACES = 'planner.places', RIVALS = 3;
   function readPlaces() { try { return JSON.parse(lsGet(LS_PLACES)); } catch (e) { return null; } }
   function savePlaces(p) { try { localStorage.setItem(LS_PLACES, JSON.stringify(p)); } catch (e) { /* private mode */ } }
-  function notePassed(me) { if (me && me.boards) savePlaces(S.passed(readPlaces(), me.cid, me.boards)); }
+  function notePassed(me) {
+    if (!me || !me.boards) return;
+    savePlaces(S.passed(readPlaces(), me.cid, me.boards));
+    // First places are remembered, for the ones that are lost later.
+    var had = lsJson('planner.first', []), now = view().games.filter(function (g) { return S.folderOf(g) && (me.boards[g.id] || {}).place === 1; }).map(S.folderOf)
+      .filter(function (f) { return had.indexOf(f) < 0; });
+    if (now.length) try { localStorage.setItem('planner.first', JSON.stringify(had.concat(now).sort())); } catch (e) { /* private mode */ }
+  }
   function renderRivals(d) {
     var root = $('rivals'), kept = readPlaces(), mine = S.playerName(lsGet(LS_PLAYER)), lost = (kept && kept.cid === lsGet('mb.cid') && kept.lost) || {};
     // Lost first places first. The player's own other phone is no rival.
@@ -1096,6 +1115,7 @@
     d = here(d);
     var known = !!(state.guest || state.plays); // members: wait for the plays
     var hero = renderMine(d, known), fresh = howFar() < STEP.own;
+    renderSurprise(d, hero);
     var easy = S.suggestions(d, S.swedishDay(), state.plays).filter(function (g) { return safeUrl(g.url) && !(fresh && g === hero); });
     $('start').hidden = !easy.length;
     var top = d.shelves.filter(function (s) { return s.id === 'start'; })[0];
@@ -1130,9 +1150,9 @@
   }
 
   function clearFilters() {
-    ['f-text', 'f-category', 'f-status', 'f-priority', 'f-mobile', 'f-played'].forEach(function (f) { $(f).value = ''; });
+    ['f-text', 'f-category', 'f-status', 'f-priority', 'f-played'].forEach(function (f) { $(f).value = ''; });
     $('f-unrated').checked = $('f-open').checked = false;
-    ['text', 'category', 'status', 'priority', 'mobile', 'played'].forEach(function (k) { state.filter[k] = ''; });
+    ['text', 'category', 'status', 'priority', 'played'].forEach(function (k) { state.filter[k] = ''; });
     state.filter.unrated = state.filter.open = false;
   }
 
@@ -1152,7 +1172,7 @@
   }
 
   // A game as players see it: the picture plays, the rest opens the page about the game.
-  function playerCard(g, place) {
+  function playerCard(g, place, why) {
     var play = safeUrl(g.url), gi = guestInfo(g.id);
     var open = function () { openGame(g.id); };
     return el('article', { class: 'tile' }, [
@@ -1164,6 +1184,7 @@
       ]),
       el('button', { type: 'button', class: 'tile-text', onclick: open, 'aria-label': 'About ' + g.title }, [
         el('b', { text: g.title }),
+        why ? el('span', { class: 'tile-why', text: why }) : null,
         gi.average === null ? null : el('span', { class: 'tile-stars', text: '★ ' + gi.average.toFixed(1) }),
         g.description ? el('span', { class: 'desc', text: g.description }) : null
       ])
@@ -1171,7 +1192,17 @@
   }
 
   // The games the player has played and their place in them, for the filter. The list is drawn again when they change.
-  function myGames(d) { return S.playedGames(d, played().last, state.me && state.me.boards); }
+  function lsJson(k, none) { try { return JSON.parse(lsGet(k)) || none; } catch (e) { return none; } }
+  function myGames(d) {
+    var first = lsJson('planner.first', []).concat(Object.keys(lsAll('mb.first.')).map(function (k) { return k.slice(9); })), liked = {};
+    if (state.user && !state.guest) d.games.forEach(function (g) { var r = (g.ratings || {})[state.user.login]; if (r && r.score >= 4) liked[g.id] = true; });
+    return S.playedGames(d, played().last, state.me && state.me.boards, { first: first, stars: lsJson('planner.stars', {}), liked: liked });
+  }
+  // What there is to do in a game, for the filters that have more to say. my: from myGames.
+  function whyText(g, my) {
+    var kind = lsJson('planner.kinds', {})[S.folderOf(g)];
+    return S.playedWhy(state.filter.played, my[g.id], function (s) { return S.scoreText(kind, s); });
+  }
   function renderPlayed(d) {
     if (state.filter.played && JSON.stringify(myGames(here(d))) !== $('grid').getAttribute('data-mine')) renderGrid(d);
   }
@@ -1182,9 +1213,9 @@
     var f = state.filter, my = myGames(d);
     $('grid').setAttribute('data-mine', JSON.stringify(my));
     var games = state.guest
-      ? S.query(d, { text: f.text, category: f.category, mobile: f.mobile, played: f.played, mine: my }, f.sort === 'rating' ? 'rank' : f.sort, state.played)
+      ? S.query(d, { text: f.text, category: f.category, played: f.played, mine: my }, f.sort === 'rating' ? 'rank' : f.sort, state.played)
       : S.query(d, {
-        text: f.text, category: f.category, status: f.status, priority: f.priority, mobile: f.mobile, played: f.played, mine: my,
+        text: f.text, category: f.category, status: f.status, priority: f.priority, played: f.played, mine: my,
         onlyUnratedBy: f.unrated ? state.user.login : null, openComments: f.open
       }, f.sort, state.played);
     var guest = state.guest;
@@ -1200,7 +1231,7 @@
     var grid = $('grid');
     grid.textContent = '';
     games.forEach(function (g, i) {
-      if (guest) { grid.appendChild(playerCard(g, byPlays ? place[g.id] : S.rankOf(d, g.id))); return; }
+      if (guest) { grid.appendChild(playerCard(g, byPlays ? place[g.id] : S.rankOf(d, g.id), whyText(g, my))); return; }
       var avg = S.average(g);
       var mine = g.ratings[state.user.login];
       var play = safeUrl(g.url);
@@ -1225,6 +1256,7 @@
           g.releaseDate ? el('span', { class: 'released', title: 'Release date', text: 'Released ' + day(g.releaseDate) }) : null
         ]),
         commentFlag(cc),
+        whyText(g, my) ? el('div', { class: 'tile-why', text: whyText(g, my) }) : null,
         g.description ? el('div', { class: 'desc', text: g.description }) : null,
         g.categories.length ? el('div', { class: 'chips' },
           g.categories.map(function (c) { return el('span', { class: 'chip', text: c }); })) : null,
@@ -1244,6 +1276,7 @@
       ]));
     });
     $('empty').hidden = games.length > 0;
+    $('empty').textContent = f.played && !f.text && !f.category ? S.PLAYED.filter(function (p) { return p.key === f.played; })[0].none : 'No games match.';
     renderRemoved(d);
   }
 
@@ -1834,7 +1867,6 @@
       state.filter.category = $('f-category').value;
       state.filter.status = $('f-status').value;
       state.filter.priority = $('f-priority').value;
-      state.filter.mobile = $('f-mobile').value;
       state.filter.played = $('f-played').value;
       state.filter.sort = $('f-sort').value;
       state.filter.unrated = $('f-unrated').checked;
@@ -1842,7 +1874,8 @@
       try { localStorage.setItem(LS_FILTER, JSON.stringify(state.filter)); } catch (e) { /* ignore */ }
       if (state.user) renderGrid(view());
     }
-    ['f-text', 'f-category', 'f-status', 'f-priority', 'f-mobile', 'f-played', 'f-sort', 'f-unrated', 'f-open'].forEach(function (id) {
+    S.PLAYED.forEach(function (p) { $('f-played').appendChild(el('option', { value: p.key, text: p.name })); });
+    ['f-text', 'f-category', 'f-status', 'f-priority', 'f-played', 'f-sort', 'f-unrated', 'f-open'].forEach(function (id) {
       $(id).addEventListener(id === 'f-text' ? 'input' : 'change', onFilter);
     });
     try {
@@ -1851,7 +1884,6 @@
         state.filter = Object.assign(state.filter, saved);
         $('f-text').value = state.filter.text || '';
         $('f-sort').value = state.filter.sort || 'rank';
-        $('f-mobile').value = state.filter.mobile || '';
         $('f-played').value = state.filter.played || '';
         $('f-unrated').checked = !!state.filter.unrated;
         $('f-open').checked = !!state.filter.open;

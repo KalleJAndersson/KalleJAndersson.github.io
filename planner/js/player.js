@@ -75,6 +75,19 @@
     var w = msg.week, text = w && /^\d{4}-\d\d-\d\d$/.test(w.week) && Array.isArray(w.done) &&
       JSON.stringify({ week: w.week, done: w.done.filter(function (x) { return /^\d{4}-\d\d-\d\d [A-Za-z0-9_-]{1,60}$/.test(x); }).slice(0, 300) });
     if (text && text !== have['mb.week']) out['mb.week'] = text;
+    // For the filters on the games: where the player has been number one, the stars won, and how each game counts its scores.
+    var keep = function (key, v) { v = JSON.stringify(v); if (v !== have[key]) out[key] = v; };
+    if (Array.isArray(msg.first)) {
+      var old = [];
+      try { old = JSON.parse(have['planner.first']) || []; } catch (err) { /* none yet */ }
+      keep('planner.first', msg.first.filter(function (f) { return /^[A-Za-z0-9_-]{1,60}$/.test(f); }).concat(old).filter(function (f, i, a) { return a.indexOf(f) === i; }).sort().slice(0, 300));
+    }
+    if (msg.stars && typeof msg.stars === 'object') {
+      var stars = {}, kinds = {};
+      each(msg.stars, function (k, v) { if (Array.isArray(v) && v[0] >= 0 && v[1] > 0) stars[k] = [Number(v[0]), Number(v[1])]; });
+      each(msg.kinds, function (k, v) { if (typeof v === 'string') kinds[k] = v.slice(0, 40); });
+      keep('planner.stars', stars); keep('planner.kinds', kinds);
+    }
     return out;
   }
 
@@ -161,7 +174,7 @@
       var r = merge({ cid: api.cid(), name: api.name(), renamed: !!get('lb.renamed'), sent: sent }, m);
       set('mb.cid', r.cid); set('lb.name', r.name); set('lb.renamed', r.renamed ? '1' : '');
       Object.keys(r.sent).forEach(function (k) { set(k, r.sent[k]); });
-      var have = { 'mb.week': get('mb.week') };
+      var have = { 'mb.week': get('mb.week'), 'planner.first': get('planner.first'), 'planner.stars': get('planner.stars'), 'planner.kinds': get('planner.kinds') };
       Object.keys(m.last || {}).forEach(function (k) { have['mb.last.' + k] = get('mb.last.' + k); });
       Object.keys(m.daily || {}).forEach(function (k) { have['mb.daily.' + k] = get('mb.daily.' + k); });
       var news = marks(have, m);
