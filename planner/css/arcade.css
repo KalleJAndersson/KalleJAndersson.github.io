@@ -42,6 +42,7 @@
 .start-card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: #fff; border: 3px solid #fff; border-radius: 13px; box-shadow: var(--soft); color: #1b3f86; text-decoration: none; }
 .start-card img, .start-card:empty::before { content: ""; display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 9px 9px 0 0; }
 .start-card:empty::before { background: #eaf3ff; }
+.pic { background: #dfeaff; }
 .start-card:empty::after { content: "\00a0"; padding: 6px 8px; font-size: .95rem; line-height: 1.2; }
 .start-name { padding: 6px 7px 7px; font-weight: bold; font-size: .95rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.start-card:hover, a.start-card:focus-visible { border-color: var(--pink); }
@@ -97,6 +98,19 @@ body.guest .cat-chips { order: 3; flex: 1 1 100%; min-width: 0; display: flex; f
 .cat-chip:hover { border-color: var(--pink); }
 .cat-chip[aria-pressed=true] { background: var(--pink-dark); border-color: var(--pink-dark); color: #fff; }
 
+/* The play mark: a triangle with round corners in the colour of the text, or white on a green disc */
+.play-ic { display: inline-block; flex: none; width: .82em; height: .82em; margin-right: .42em; vertical-align: -.08em; background: currentColor;
+  --play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 4v12L15.5 10z' stroke='%23000' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E");
+  -webkit-mask: var(--play) center / contain no-repeat; mask: var(--play) center / contain no-repeat; }
+.play-ic.disc { position: relative; width: 1.4em; height: 1.4em; margin: -.2em .42em -.2em 0; vertical-align: -.2em; border-radius: 50%; -webkit-mask: none; mask: none;
+  background: linear-gradient(#93d823, #5fb000); box-shadow: inset 0 -1px 0 rgba(0,0,0,.18); }
+.play-ic.disc::before { content: ""; position: absolute; inset: 27%; left: 31%; background: #fff; -webkit-mask: var(--play) center / contain no-repeat; mask: var(--play) center / contain no-repeat; }
+.btn.play { white-space: nowrap; }
+/* Played before: the disc sits on the little picture, so the name keeps its room */
+.again .play-ic.disc { position: absolute; left: 18px; top: 50%; width: 22px; height: 22px; margin: -11px 0 0; border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.hall-plays .play-ic { margin: 0 0 0 .4em; }
+.tile-go .play-ic { width: 17px; height: 17px; margin: 0; }
+
 /* The games, for players */
 #planner .grid { padding: 16px 0 0; }
 .guest .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
@@ -106,7 +120,7 @@ body.guest .cat-chips { order: 3; flex: 1 1 100%; min-width: 0; display: flex; f
 .tile-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .tile-pic .rank { position: absolute; top: 6px; left: 6px; box-shadow: none; }
 .tile-desk { position: absolute; top: 5px; right: 6px; padding: 1px 6px; border-radius: 7px; background: rgba(255,255,255,.92); }
-.tile-go { position: absolute; right: 8px; bottom: 8px; width: 40px; height: 40px; padding-left: 3px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; color: #fff;
+.tile-go { position: absolute; right: 8px; bottom: 8px; width: 40px; height: 40px; padding-left: 2px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; color: #fff;
   background: linear-gradient(#93d823, #5fb000); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .tile-pic:hover .tile-go { filter: brightness(1.1); }
 .tile-text { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: baseline; gap: 3px 8px; width: 100%; padding: 9px 11px 11px; border: 0; background: none; font: inherit; text-align: left; color: #1b3f86; cursor: pointer; }

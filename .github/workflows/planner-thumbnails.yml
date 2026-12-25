@@ -43,6 +43,13 @@ jobs:
           NODE_PATH: /tmp/pw/node_modules
         run: node planner/tools/thumbs.js ${{ inputs.redo_all && '--all' || '' }}
 
+      - name: Make the small pictures for the cards
+        # From every new or retaken thumbnail.
+        if: success() || failure()
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: node planner/tools/small.js
+
       - name: Draw home screen icons and link previews
         # Games with a new or retaken thumbnail get a VB icon + link card, and the
         # tags for them in their index.html.

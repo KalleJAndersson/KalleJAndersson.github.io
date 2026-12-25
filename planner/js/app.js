@@ -73,11 +73,43 @@
     return m ? THUMBS + m[1] + '.jpg' : null;
   }
 
+  // Our own play mark (.play-ic in arcade.css): phones draw the ▶ character as an emoji. disc = white on a green disc.
+  function playIc(disc) { return el('i', { class: 'play-ic' + (disc ? ' disc' : ''), 'aria-hidden': 'true' }); }
+
+  // The picture on a card. Cards take the small one (planner/thumbs/small/), a third of the size, so a row is there
+  // quickly on a phone; the big one is used where it shows large, or when there is no small one yet.
+  // A picture that fails is tried again, as a phone loses its connection now and then. Until it is in, the card
+  // shows a light blue box (.pic).
+  var BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', RETRY = [1500, 5000, 15000];
+  function pic(g, attrs, big) {
+    var full = thumbFor(g);
+    if (!full) return null;
+    var small = !big && full.indexOf(THUMBS) === 0 ? THUMBS + 'small/' + full.slice(THUMBS.length).replace(/\.jpg$/, '.webp') : null;
+    var tries = 0, img = el('img', Object.assign({ alt: '' }, attrs));
+    img.classList.add('pic');
+    img.addEventListener('error', function () {
+      if (small && img.src === small) { small = null; img.src = full; return; }
+      if (img.src !== full) return;
+      img.src = BLANK; // no broken picture mark while it waits
+      img.classList.add('failed');
+      if (tries < RETRY.length) setTimeout(again, RETRY[tries++]);
+    });
+    function again() {
+      if (!img.classList.contains('failed')) return;
+      img.classList.remove('failed');
+      img.src = full;
+    }
+    img.retryPic = again;
+    img.src = small || full;
+    return img;
+  }
+  function retryPics() {
+    Array.prototype.forEach.call(document.querySelectorAll('img.pic.failed'), function (i) { i.retryPic(); });
+  }
+
   function thumbEl(g, href, big) {
-    var src = thumbFor(g);
-    if (!src) return null;
-    var img = el('img', { src: src, alt: 'Screenshot of ' + g.title, loading: 'lazy', class: 'thumb' + (big ? ' big' : '') });
-    img.addEventListener('error', function () { (img.parentNode && img.parentNode.tagName === 'A' ? img.parentNode : img).remove(); });
+    var img = pic(g, { alt: 'Screenshot of ' + g.title, loading: 'lazy', class: 'thumb' + (big ? ' big' : '') }, big);
+    if (!img) return null;
     if (!href) return img;
     return el('a', {
       href: href, target: '_blank', rel: 'noopener', class: 'thumb-link', title: 'Play ' + g.title,
@@ -547,7 +579,7 @@
         el('span', { class: 'hall-place', text: '#' + g.place }),
         el('button', { type: 'button', class: 'hall-game', text: titles[g.id], title: titles[g.id], onclick: function () { openGame(g.id); } }),
         el('span', { class: 'hall-bar' }, [el('i', { style: 'width:' + Math.max(4, Math.round(100 * g.plays / bestPlays)) + '%' })]),
-        el('span', { class: 'hall-plays' }, [el('b', { text: String(g.plays) }), ' ▶'])
+        el('span', { class: 'hall-plays' }, [el('b', { text: String(g.plays) }), playIc()])
       ]);
     });
     var gamesList = el('ol', { class: 'hall-list hall-games', 'aria-label': 'Most played games' }, gameRows);
@@ -615,7 +647,7 @@
         games.length ? ' is number one in ' + plural(games.length, 'game', 'games') : ' is not number one in any game yet']),
       games.length ? el('ul', {}, games.map(function (g) {
         var url = safeUrl(g.url);
-        return el('li', {}, [url ? el('a', { class: 'win-game', href: url, target: '_blank', rel: 'noopener', text: '▶ ' + g.title }) : el('span', { text: g.title })]);
+        return el('li', {}, [url ? el('a', { class: 'win-game', href: url, target: '_blank', rel: 'noopener' }, [playIc(), g.title]) : el('span', { text: g.title })]);
       })) : null,
       games.length ? el('p', { class: 'hall-wins-hint', text: 'Pick a game and take the top spot!' }) : null
     ]);
@@ -812,11 +844,11 @@
 
   function startCard(g, opts) {
     opts = opts || {};
-    var src = thumbFor(g), url = safeUrl(g.url);
+    var url = safeUrl(g.url);
     return el('a', { class: 'start-card' + (opts.done ? ' done' : ''), href: opts.daily ? url + '?daily' : url, target: '_blank', rel: 'noopener',
       title: (opts.done ? 'Done today: ' : 'Play ') + g.title }, [
-      src ? el('img', { src: src, alt: '', onerror: function (e) { e.target.remove(); } }) : null,
-      el('span', { class: 'start-name', text: '▶ ' + g.title }),
+      pic(g, { fetchpriority: 'high' }),
+      el('span', { class: 'start-name' }, [playIc(true), g.title]),
       opts.done ? el('span', { class: 'start-done', role: 'img', 'aria-label': opts.point ? 'Done today, 1 point' : 'Done today', text: opts.point ? '✓ +1' : '✓' })
         : opts.point ? el('span', { class: 'start-point', role: 'img', 'aria-label': '1 point for finishing it', text: '+1' }) : null
     ]);
@@ -847,7 +879,7 @@
 
   // The big game at the top: the one played last, or a good first one.
   function renderHero(d, last) {
-    var root = $('hero'), g = last || S.firstGame(d, S.swedishDay()) || d.games[0], src = g && thumbFor(g);
+    var root = $('hero'), g = last || S.firstGame(d, S.swedishDay()) || d.games[0];
     root.hidden = !g;
     var key = g ? g.id + (last ? '+' : '') : '';
     if (root.getAttribute('data-hero') === key) return g;
@@ -855,8 +887,8 @@
     root.textContent = '';
     if (!g) return null;
     root.appendChild(el('a', { class: 'hero-card play', href: safeUrl(g.url), target: '_blank', rel: 'noopener', 'aria-label': 'Play ' + g.title }, [
-      src ? el('img', { src: src, alt: '', onerror: function (e) { e.target.remove(); } }) : null,
-      el('span', { class: 'hero-foot' }, [el('b', { class: 'hero-name', text: g.title }), el('span', { class: 'hero-go', text: last ? '▶ Keep playing' : '▶ Play' })])
+      pic(g, { fetchpriority: 'high' }, true),
+      el('span', { class: 'hero-foot' }, [el('b', { class: 'hero-name', text: g.title }), el('span', { class: 'hero-go' }, [playIc(), last ? 'Keep playing' : 'Play'])])
     ]));
     return g;
   }
@@ -935,7 +967,7 @@
     var key = JSON.stringify([c, g.title, S.swedishDay()]);
     if (root.getAttribute('data-cup') === key) return;
     root.setAttribute('data-cup', key);
-    var left = Math.round((Date.parse(S.addDays(c.week, 6)) - Date.parse(S.swedishDay())) / 864e5), src = thumbFor(g);
+    var left = Math.round((Date.parse(S.addDays(c.week, 6)) - Date.parse(S.swedishDay())) / 864e5);
     var row = function (place, name, score, cups, me) {
       return el('li', { class: me ? 'me' : '' }, [el('span', { class: 'cup-place', text: MEDALS[place - 1] || '#' + place }),
         el('span', { class: 'cup-name' }, [S.playerName(name), cups ? ' ' : null, cupsEl(cups)]), el('span', { class: 'cup-score', text: S.cupScore(score) })]);
@@ -948,10 +980,10 @@
       el('span', { class: 'cup-ends', text: left > 1 ? left + ' days left' : left === 1 ? 'Ends tomorrow' : 'Last day!' })
     ]));
     root.appendChild(el('div', { class: 'cup-body' }, [
-      src ? el('img', { class: 'cup-pic', src: src, alt: '', onerror: function (e) { e.target.remove(); } }) : null,
+      pic(g, { class: 'cup-pic' }),
       el('div', { class: 'cup-game' }, [
         el('b', { text: g.title }),
-        el('a', { class: 'btn primary play', href: safeUrl(g.url) + '?cup', target: '_blank', rel: 'noopener', text: '▶ Play the cup' })
+        el('a', { class: 'btn primary play', href: safeUrl(g.url) + '?cup', target: '_blank', rel: 'noopener' }, [playIc(), 'Play the cup'])
       ]),
       rows.length ? el('ol', { class: 'cup-list' }, rows) : el('p', { class: 'cup-empty', text: 'Nobody has played yet. Take the lead!' })
     ]));
@@ -1001,11 +1033,10 @@
     root.textContent = '';
     root.appendChild(el('h2', { id: 'rivals-title', text: '⚔️ Someone beat your score!' }));
     root.appendChild(el('ul', {}, list.map(function (x) {
-      var src = thumbFor(x.g);
       return el('li', {}, [
-        src ? el('img', { src: src, alt: '', onerror: function (e) { e.target.remove(); } }) : null,
+        pic(x.g),
         el('p', {}, [el('b', { text: x.by }), x.was === 1 ? ' took your first place in ' : ' passed you in ', el('b', { text: x.g.title })]),
-        el('a', { class: 'btn primary play', href: safeUrl(x.g.url), target: '_blank', rel: 'noopener', text: '▶ Take it back' }),
+        el('a', { class: 'btn primary play', href: safeUrl(x.g.url), target: '_blank', rel: 'noopener' }, [playIc(), 'Take it back']),
         el('button', { type: 'button', class: 'rival-x', 'aria-label': 'Hide ' + x.g.title, title: 'Hide', text: '✕', onclick: function () {
           var p = readPlaces();
           if (p && p.lost) { delete p.lost[x.g.id]; savePlaces(p); }
@@ -1122,14 +1153,14 @@
 
   // A game as players see it: the picture plays, the rest opens the page about the game.
   function playerCard(g, place) {
-    var play = safeUrl(g.url), src = thumbFor(g), gi = guestInfo(g.id);
+    var play = safeUrl(g.url), gi = guestInfo(g.id);
     var open = function () { openGame(g.id); };
     return el('article', { class: 'tile' }, [
       el(play ? 'a' : 'div', { class: 'tile-pic play', href: play, target: '_blank', rel: 'noopener', 'aria-label': 'Play ' + g.title }, [
-        src ? el('img', { src: src, alt: '', loading: 'lazy', onerror: function (e) { e.target.remove(); } }) : null,
+        pic(g, { loading: 'lazy' }),
         place ? el('span', { class: 'rank', text: '#' + place }) : null,
         g.mobile === 'no' ? el('span', { class: 'tile-desk', title: MOBILE_TIP.no, text: '🖥️' }) : null,
-        play ? el('span', { class: 'tile-go', 'aria-hidden': 'true', text: '▶' }) : null
+        play ? el('span', { class: 'tile-go', 'aria-hidden': 'true' }, [playIc()]) : null
       ]),
       el('button', { type: 'button', class: 'tile-text', onclick: open, 'aria-label': 'About ' + g.title }, [
         el('b', { text: g.title }),
@@ -1198,11 +1229,11 @@
             g.comments.length + ' 💬', title: commentSummary(cc) })
         ]),
         play ? el('a', {
-          class: 'btn primary play', href: play, target: '_blank', rel: 'noopener', text: '▶ Play',
+          class: 'btn primary play', href: play, target: '_blank', rel: 'noopener',
           title: 'Open ' + g.title + ' in a new tab',
           onclick: function (e) { e.stopPropagation(); },
           onkeydown: function (e) { e.stopPropagation(); }
-        }) : null
+        }, [playIc(), 'Play']) : null
       ]));
     });
     $('empty').hidden = games.length > 0;
@@ -1334,7 +1365,7 @@
         el('div', { class: 'stack', style: 'gap:6px' }, [
           el('h2', { text: g.title }),
           el('div', { class: 'row muted small' }, [
-            play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener', text: '▶ Play' }) : null,
+            play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener' }, [playIc(), 'Play']) : null,
             mobileChip(g),
             g.releaseDate ? el('span', { text: 'Released ' + day(g.releaseDate) }) : null,
             g.addedBy ? el('span', { text: 'Added by ' + g.addedBy }) : null
@@ -1459,7 +1490,7 @@
         el('div', { class: 'stack', style: 'gap:6px' }, [
           el('h2', { text: g.title }),
           el('div', { class: 'row muted small' }, [
-            play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener', text: '▶ Play' }) : null,
+            play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener' }, [playIc(), 'Play']) : null,
             g.status ? el('span', { class: 'status', text: g.status }) : null,
             mobileChip(g),
             g.releaseDate ? el('span', { text: 'Released ' + day(g.releaseDate) }) : null
@@ -1825,6 +1856,7 @@
     }, REFRESH_MS);
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) return;
+      retryPics();
       if (state.file) refresh(true); else if (state.guest) { loadGuestPosts(); loadRanking(); renderStart(view()); }
     });
     window.addEventListener('beforeunload', function (e) {
@@ -1839,6 +1871,7 @@
   renderPlayingAs();
   // A game played in another tab.
   ['online', 'offline'].forEach(function (ev) { window.addEventListener(ev, function () { if (state.user) render(); }); });
+  window.addEventListener('online', retryPics);
   // Keeps the arcade itself on the phone (sw.js), on the players' address only.
   if ('serviceWorker' in navigator && location.origin !== P.GAMES && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { /* works without it */ });
   window.addEventListener('storage', function (e) { 
