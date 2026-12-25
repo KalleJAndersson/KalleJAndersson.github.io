@@ -6,6 +6,7 @@
   var GH = window.PlannerGitHub;
   var P = window.PlannerPlayer;
   var C = window.Creatures;
+  var N = window.Titles;
 
   var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
   var LS_TOKEN = 'planner.token';
@@ -283,7 +284,7 @@
           state.today = saved.today || null;
           state.challengePoints = !!saved.challengePoints;
           state.me = saved.me || null;
-          state.cup = saved.cup || null; state.saves = !!saved.saves;
+          state.cup = saved.cup || null; state.titles = saved.titles || null; state.saves = !!saved.saves;
           renderHall();
         }
       } catch (e) { /* ignore */ }
@@ -307,7 +308,7 @@
       ]);
       p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), asked]).then(function (res) {
         state.plays = res[1].data || {};
-        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(S.playerStanding(res[0].data, ids(), cid)), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, saves: !!res[2].saves };
+        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(S.playerStanding(res[0].data, ids(), cid)), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves };
       });
     } else if (state.guest && guestApi()) {
       p = fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
@@ -315,7 +316,7 @@
         .then(function (j) {
           if (!j || !Array.isArray(j.players)) return null;
           // An older mailbox sends no games: count every game from 3 so the list still shows.
-          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), challengePoints: !!j.challengePoints, cup: j.cup || null, saves: !!j.saves };
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves };
         });
     } else {
       p = Promise.resolve(null);
@@ -338,10 +339,10 @@
       }
       var playsChanged = JSON.stringify(r.games) !== JSON.stringify(state.played);
       state.ranking = r.players; state.played = r.games; state.today = r.today; state.me = r.me; state.challengePoints = r.challengePoints;
-      state.cup = r.cup; state.saves = r.saves;
+      state.cup = r.cup; state.titles = r.titles; state.saves = r.saves;
       notePassed(r.me);
       state.hallStatus = 'ready';
-      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints, cup: r.cup, saves: r.saves })); } catch (e) { /* private mode */ }
+      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints, cup: r.cup, titles: r.titles, saves: r.saves })); } catch (e) { /* private mode */ }
       // Plays move the automatic game ranking too (render() does not draw the Hall of Fame).
       if (playsChanged) render(); else renderStart(view());
       renderHall();
@@ -880,6 +881,32 @@
     if (c.last) root.appendChild(el('p', { class: 'cup-last' }, ['Last winner: ', el('b', { text: S.playerName(c.last.name) }), ' 🏆', c.last.title ? ' in ' + c.last.title : '']));
   }
 
+  // Who has the best scores in each category (S.titles), the player's own titles first, then the taken ones.
+  // A tap shows the games of that category. Hidden until the mailbox tells.
+  function renderTitles(d) {
+    var root = $('titles'), rank = function (t) { return t.mine ? 0 : t.name ? 1 : 2; };
+    var list = (Array.isArray(state.titles) ? state.titles : []).filter(function (t) { return d.categories.indexOf(t.category) >= 0; })
+      .map(function (t, i) { return { t: t, i: i }; }).sort(function (a, b) { return rank(a.t) - rank(b.t) || a.i - b.i; }).map(function (x) { return x.t; });
+    root.hidden = !list.length;
+    var key = JSON.stringify(list);
+    if (root.getAttribute('data-titles') === key) return;
+    root.setAttribute('data-titles', key);
+    root.textContent = '';
+    root.appendChild(el('h2', { id: 'titles-title', text: '👑 Best in every category' }));
+    root.appendChild(el('ul', { class: 'titles-row' }, list.map(function (t) {
+      return el('li', {}, [el('button', { type: 'button', class: t.mine ? 'mine' : '', title: 'Show the games in ' + t.category, onclick: function () {
+        $('f-category').value = t.category;
+        $('f-category').dispatchEvent(new Event('change'));
+        $('f-category').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      } }, [
+        el('span', { class: 'title-icon', text: N.icon(t.category) }),
+        el('b', { text: N.name(t.category) }),
+        el('span', { class: 'title-who', text: t.name ? S.playerName(t.name) : 'Nobody yet' }),
+        el('small', { text: !t.name ? 'Be the first!' : t.points + (t.points === 1 ? ' point' : ' points') })
+      ])]);
+    })));
+  }
+
   // "Someone beat your score", under the Hall of Fame. Which places the player had is kept in LS_PLACES
   // (S.passed). Hidden until the mailbox tells the places (me.boards).
   var LS_PLACES = 'planner.places', RIVALS = 3;
@@ -943,6 +970,7 @@
   function renderStart(d) {
     renderRivals(d);
     renderCup(d);
+    renderTitles(d);
     var easy = S.suggestions(d, S.swedishDay(), state.plays).filter(function (g) { return safeUrl(g.url); });
     $('start').hidden = !easy.length;
     var top = d.shelves.filter(function (s) { return s.id === 'start'; })[0];

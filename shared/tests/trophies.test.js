@@ -106,6 +106,7 @@ test('every week of six years has a creature of its own', function () {
     assert.ok(!seen[svg], w); seen[svg] = 1;
   }
   assert.strictEqual(fs.readFileSync(path.join(site, 'planner/js/creatures.js'), 'utf8'), fs.readFileSync(path.join(site, 'shared/creatures.js'), 'utf8'), 'the arcade has the same file');
+  assert.strictEqual(fs.readFileSync(path.join(site, 'planner/js/titles.js'), 'utf8'), fs.readFileSync(path.join(site, 'shared/titles.js'), 'utf8'), 'the arcade has the same titles');
 });
 
 test('category badges: bronze for playing, silver and gold for doing well, kept when games are added', function () {

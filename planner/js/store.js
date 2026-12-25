@@ -603,6 +603,31 @@
     return out;
   }
 
+  // The title of every category: whoever has the most points on the boards of its games, counted as in the ranking above but
+  // without challenge points. The made-up starting players (seed...) never hold one. Equal points: more first places, then more
+  // podiums, then who got there first. No title for Party (Kalle, 25 Dec 2026) and Best on desktop. Same rule in worker/guest-mailbox.js (a test).
+  // planner: { categories, games: [{ id, categories }] }. Returns [{ category, name, points, mine?, you: points }], name '' when nobody has it.
+  var NO_TITLE = ['Party', 'Best on desktop'];
+  function titles(scores, planner, cid) {
+    var games = (planner && planner.games) || [], boards = (scores && scores.games) || {};
+    return ((planner && planner.categories) || []).filter(function (c) { return NO_TITLE.indexOf(c) < 0; }).map(function (category) {
+      var ids = games.filter(function (g) { return (g.categories || []).indexOf(category) >= 0; }).map(function (g) { return g.id; });
+      var last = function (c) {
+        return ids.reduce(function (at, id) {
+          ((boards[id] && boards[id].best) || []).forEach(function (e) { if (e && e.c === c && String(e.at || '') > at) at = String(e.at); });
+          return at;
+        }, '');
+      };
+      var list = rankPlayers({ games: boards, hiddenPlayers: scores && scores.hiddenPlayers }, ids).filter(function (p) { return !/^seed/.test(p.c); }).sort(function (a, b) {
+        var x = last(a.c), y = last(b.c);
+        return b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || (x < y ? -1 : x > y ? 1 : 0);
+      });
+      var me = list.filter(function (p) { return p.c === cid; })[0], out = { category: category, name: list[0] ? list[0].name : '', points: list[0] ? list[0].points : 0, you: me ? me.points : 0 };
+      if (me && me === list[0]) out.mine = true;
+      return out;
+    });
+  }
+
   // Who passed the player since the last visit. was: { cid, places: { game: place }, lost: { game: { was, by } } }
   // as this returned it before, or null; boards: playerStanding's. A first visit, or another player on this
   // browser, only notes the places. A game stays in `lost` until the player is back at the old place,
@@ -791,7 +816,7 @@
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
     guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
-    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerStats: playerStats, playerStanding: playerStanding, passed: passed, cupWeek: cupWeek, cupScore: cupScore, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
+    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerStats: playerStats, playerStanding: playerStanding, titles: titles, passed: passed, cupWeek: cupWeek, cupScore: cupScore, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
     rankScores: rankScores, autoRank: autoRank, RANK_WEIGHTS: RANK_WEIGHTS,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };

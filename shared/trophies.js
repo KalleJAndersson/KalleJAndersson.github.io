@@ -6,7 +6,7 @@
  * - Immortal records: a first place on a game's world board. "mb.first.<folder>" = { at, score, title },
  *   written by shared/leaderboard.js. It stays when someone beats it. at is 0 when the day is not known.
  * - Badges: each game keeps its own in its save. shared/badgebook.js says which there are and where.
- * - Creatures of the week: shared/creatures.js.
+ * - Creatures of the week: shared/creatures.js. Titles (best in a category right now): shared/titles.js, nothing is saved.
  * - Category badges (the planner's own categories, so a new one gets its badges by itself): bronze for
  *   playing different games of it, silver and gold for doing well in them. Doing well = in the better half
  *   on the game's world board, first there once, or a badge won in the game. "mb.well" = [folder, ...] and
@@ -73,7 +73,7 @@
   //      well: from above, read, keys }.
   // Bronze: play a quarter of the games that work on a phone. Silver: do well in a quarter, gold: in half.
   // Never counted from more than MOST games. Returns [{ name, level: 0-3, goals: [n, n, n], now: [n, n, n] }].
-  var MOST = 15, NOT_A_KIND = ['Best on desktop']; // says where to play, not what kind of game it is
+  var MOST = 15, NOT_A_KIND = ['Best on desktop', 'Party']; // where to play is no kind of game, and Party has no prizes (Kalle, 25 Dec 2026)
   function categories(o) {
     var seen = {}, by = {}, kept = o.read('mb.cats') || {}, order = o.order || [];
     o.keys.forEach(function (k) { var m = /^mb\.(?:last|seen)\.(.+)$/.exec(k); if (m) seen[m[1]] = true; });

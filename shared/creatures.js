@@ -7,6 +7,8 @@
  *
  * Counting is done by shared/mailbox.js in the games: "mb.week" = { week, done: ['2026-12-25 scoops', ...] }
  * and "mb.pets" = [week, ...], the ones that were won.
+ * All are blob monsters of our own: no cats, dogs or other real animals, and nothing from Kongregate's Kongpanions
+ * (Kalle, 25 Dec 2026), so keep animal ears, antlers and the like off them.
  * No DOM. The arcade has its own copy, js/creatures.js in Peasant-s-Bargain/vp (planner/js/ here); a test keeps them equal. */
 (function (root) {
   'use strict';
@@ -67,13 +69,13 @@
 
   // On the head, drawn behind the body with y = 0 at the top of the head.
   var TOPS = [
-    function (c) { return both(path('M31 18L34 -14Q50 -10 57 8Z', c[0], c[1], 2.5) + path('M37 8L39 -5Q47 -2 51 5Z', c[3])); },                              // cat
+    function (c) { return path('M30 10Q32 -12 60 -13Q88 -12 90 10Z', c[3], c[1], 2.5) + path('M35 2Q60 10 85 2', null, c[1], 2.5) + el(60, -18, 7, 6.5, c[3], 'stroke="' + c[1] + '" stroke-width="2.5"'); }, // teapot lid
     function (c) { return both(path('M44 8Q28 -8 31 -24Q46 -20 50 4Z', '#fff3d6', '#d8b67c', 2.5)); },                                                     // horns
     function (c) { return both(path('M52 6Q48 -10 38 -17', null, c[1], 3.5) + el(37, -18, 6.5, 6.5, c[3], 'stroke="' + c[1] + '" stroke-width="2"')); },   // feelers
-    function (c) { return both(el(44, -9, 8.5, 21, c[0], 'transform="rotate(-10 44 -9)" stroke="' + c[1] + '" stroke-width="2.5"') + el(44, -8, 4, 14, c[2], 'transform="rotate(-10 44 -8)"')); }, // rabbit
+    function (c) { return path('M38 9Q40 -8 60 -8Q80 -8 82 9Z', c[3], c[1], 2.5) + path('M60 -8V-19', null, c[1], 3.5) + el(43, -20, 16, 4.8, c[2], 'transform="rotate(8 43 -20)" stroke="' + c[1] + '" stroke-width="2"') + el(77, -20, 16, 4.8, c[2], 'transform="rotate(-8 77 -20)" stroke="' + c[1] + '" stroke-width="2"') + el(60, -20, 4, 4, c[1]); }, // propeller
     function (c) { return path('M60 6V-10', null, '#4a9f3c', 4) + path('M60 -9Q42 -8 39 -23Q57 -26 60 -9Z', '#7fd35e', '#4a9f3c', 2) + path('M60 -9Q78 -6 83 -20Q66 -27 60 -9Z', '#9be27c', '#4a9f3c', 2); }, // sprout
-    function (c) { return path('M50 8L60 -25L70 8Z', c[3], c[1], 2.5) + path('M53.5 -3L65 -8M51.5 4L68 -1', null, c[1], 2); },                               // one horn
-    function (c) { return both(path('M46 8Q42 -8 32 -20M42 -3Q32 -4 25 -11M38 -11Q38 -18 42 -24', null, '#a8703c', 5)); },                                  // antlers
+    function (c) { return path('M51 8V-9Q60 -13 69 -9V8Z', '#fff6e0', '#d8b67c', 2.5) + path('M60 -11V-15', null, '#6b4a2f', 2.5) + path('M60 -13Q50 -18 60 -30Q70 -18 60 -13Z', '#ffc83d', '#f0802c', 2); }, // candle
+    function (c) { var s = ''; [-56, -28, 0, 28, 56].forEach(function (a) { s += el(60, -10, 7.5, 14, c[3], 'transform="rotate(' + a + ' 60 10)" stroke="' + c[1] + '" stroke-width="2.5"'); }); return s; }, // petals
     function (c) { return path('M34 10Q32 -8 43 -11Q46 -24 58 -19Q70 -28 76 -13Q88 -10 86 10Z', c[3], c[1], 2.5); },                                        // curls
     function (c) { return path('M36 10L34 -7L45 -2L51 -18L60 -5L70 -18L75 -2L87 -7L84 10Z', c[3], c[1], 2.5); }];                                         // spikes
   function santa() { return path('M33 9Q40 -26 76 -22Q95 -18 93 0Q82 -9 78 -5Q86 4 87 10Z', '#e2333f', '#a81826', 2.5) + el(94, 3, 7, 7, '#fff', 'stroke="#d5dbe8" stroke-width="1.5"') + '<rect x="29" y="4" width="62" height="13" rx="6.5" fill="#fff" stroke="#d5dbe8" stroke-width="1.5"/>'; }
@@ -124,11 +126,11 @@
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -8 128 126" aria-hidden="true"' + (shadow ? ' style="filter:brightness(0) opacity(.45)"' : '') + '>' + art + '</svg>';
   }
 
-  var A = 'Bo Mu Fli Zu Pom Grum Ti Wob Sno Ke Lu'.split(' '), Z = 'bble ddo zzle mpo ffin nki gglo'.split(' ');
+  var A = 'Bo Mu Fli Zu Pom Grum Ti Wob Sno Ke Lo'.split(' '), Z = 'bble ddo zzle mpo ffle nki gglo'.split(' ');
   function name(week) {
     var n = Math.round((Date.parse(week + 'T00:00:00Z') - FIRST) / 6048e5);
     var a = pick(A, n, 3), z = pick(Z, n, 2);
-    return /[aeiou]$/.test(a) ? a + z : a + { bble: 'ble', ddo: 'do', zzle: 'zle', mpo: 'po', ffin: 'fin', nki: 'ki', gglo: 'lo' }[z];
+    return /[aeiou]$/.test(a) ? a + z : a + { bble: 'ble', ddo: 'do', zzle: 'zle', mpo: 'po', ffle: 'fle', nki: 'ki', gglo: 'lo' }[z];
   }
 
   var api = { NEED: NEED, weekOf: weekOf, done: done, collect: collect, draw: draw, name: name };

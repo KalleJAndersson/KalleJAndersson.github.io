@@ -46,6 +46,12 @@
     .frame .none { width: 66px; height: 66px; border-radius: 50%; background: #3b2a7a; display: flex; align-items: center; justify-content: center; font-size: 30px; }
     .now .frame::before { content: '👑'; position: absolute; left: 0; right: 0; top: -25px; text-align: center; font-size: 27px; line-height: 1; }
     .now .stand::before { content: ''; position: absolute; left: 50%; bottom: -4px; width: 110px; height: 110px; margin-left: -55px; border-radius: 50%; background: radial-gradient(rgba(255,232,140,.75), transparent 68%); }
+    /* A title: a rosette with two ribbons. */
+    .rosette { position: relative; width: 78px; height: 78px; margin-bottom: 22px; border-radius: 50%; border: 7px dotted #ffd0e6; background: #ff53a6; background-clip: padding-box; display: flex; align-items: center; justify-content: center; }
+    .rosette::before { content: ''; position: absolute; z-index: 0; left: 6px; right: 6px; top: 46px; height: 44px; background: linear-gradient(90deg, #d6337f 44%, transparent 44% 56%, #d6337f 56%); clip-path: polygon(0 0, 100% 0, 100% 100%, 78% 80%, 56% 100%, 44% 100%, 22% 80%, 0 100%); }
+    .rosette span { position: relative; width: 56px; height: 56px; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 0 4px #ff53a6; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+    .kinds li.left { min-height: 38px; flex-wrap: wrap; padding: 4px 0; column-gap: 10px; }
+    .kinds li.left small { white-space: normal; }
     .ghost .stand > * { opacity: .5; filter: grayscale(1) brightness(.7); }
     .pet { width: 104px; height: 102px; margin-bottom: -3px; }
     .pet svg { display: block; width: 100%; height: 100%; }
@@ -94,6 +100,11 @@
     <div class="cabinet">
       <h2>Weekly cups</h2>
       <ul class="shelf" id="cups"></ul>
+      <div id="titlesBox" hidden>
+        <h2>Titles</h2>
+        <ul class="shelf" id="titles"></ul>
+        <details class="games" id="titlesMore"><summary>Titles to take</summary><section class="game"><ul class="kinds" id="titlesLeft"></ul></section></details>
+      </div>
       <h2>Immortal records</h2>
       <ul class="shelf" id="records"></ul>
       <h2>Creatures of the week</h2>
@@ -113,11 +124,12 @@
   <script src="shared/leaderboard.js"></script>
   <script src="shared/cup.js"></script>
   <script src="shared/creatures.js"></script>
+  <script src="shared/titles.js"></script>
   <script>
   (function () {
     'use strict';
-    var T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures;
-    var held = null, count = 0, live = null, arcade = null, boards = {}; // live: folders in the arcade now, null until they are known
+    var T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles;
+    var held = null, count = 0, live = null, arcade = null, boards = {}, titles = []; // live: folders in the arcade now, null until they are known
     var CUP = '<svg viewBox="0 0 92 106" aria-hidden="true"><defs><linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#b87a08"/><stop offset=".28" stop-color="#ffe98f"/><stop offset=".5" stop-color="#f6c02c"/><stop offset=".8" stop-color="#d9930f"/><stop offset="1" stop-color="#8f5a00"/></linearGradient></defs>' +
       '<path d="M22 14H8c-4 22 6 36 24 38M70 14h14c4 22-6 36-24 38" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>' +
       '<path d="M18 6h56c0 34-8 54-28 54S18 40 18 6z" fill="url(#gold)"/><ellipse cx="46" cy="7" rx="28" ry="5" fill="#8f5a00"/><ellipse cx="46" cy="6" rx="28" ry="4.5" fill="#ffe98f"/><ellipse cx="46" cy="7" rx="24" ry="3" fill="#a86c05"/>' +
@@ -212,6 +224,23 @@
       return card;
     }
 
+    // "Puzzler of the Arcade": the ones the player holds right now, and how far it is to the others, the closest first.
+    function rosette(icon) { var r = el('div', 'rosette'); r.appendChild(el('span', '', icon)); return r; }
+    function drawTitles() {
+      var mine = titles.filter(function (t) { return t.mine; }), gap = function (t) { return t.points - t.you + (t.name ? 1 : 0); };
+      var rest = titles.filter(function (t) { return !t.mine; }).sort(function (a, b) { return !!b.you - !!a.you || gap(a) - gap(b); });
+      $('titlesBox').hidden = !titles.length;
+      fill('titles', mine.length ? mine.map(function (t) { return item('title', rosette(N.icon(t.category)), '', [N.short(t.category), 'of the Arcade', t.points + (t.points === 1 ? ' point' : ' points')]); })
+        : [item('ghost', rosette('👑'), '', ['Be the best in a category'])]);
+      $('titlesMore').hidden = !rest.length;
+      fill('titlesLeft', rest.map(function (t) {
+        var li = el('li', 'left'), who = el('b', '', N.icon(t.category) + ' ' + N.short(t.category));
+        li.appendChild(who);
+        li.appendChild(el('small', '', t.name ? L.rules.cleanName(t.name) + ' ' + t.points + ', you ' + t.you : 'Nobody yet'));
+        return li;
+      }));
+    }
+
     function draw() {
       var cups = T.cups(read, count), records = T.records(read, keys(), held), badges = T.badges(window.BadgeBook, read, keys());
       var now = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -233,6 +262,7 @@
       fill('cups', cups.length ? cups.map(function (c) {
         return item('', cup(c.game), c.game, [c.title || 'Weekly cup', c.week && T.weekText(c.week), c.score ? C.show(c.score) : '']);
       }) : [item('ghost', cup(''), '', ['Win a weekly cup'])]);
+      drawTitles();
       fill('records', records.length ? records.map(function (r) {
         return item(r.now ? 'now' : '', frame(r.folder), r.folder, [r.title, L.showBest(r.folder, r.score), day(r.at)]);
       }) : [item('ghost', frame(''), '', ['Be number one in a game'])]);
@@ -260,6 +290,7 @@
         if (ranking) {
           var mine = (ranking.me && ranking.me.boards) || {};
           Object.keys(mine).forEach(function (id) { if (by[id] && by[id].folder) boards[by[id].folder] = mine[id]; });
+          titles = ranking.titles || [];
           count = (ranking.me && ranking.me.cups) || 0;
           C.keepWin(ranking.cup);
           var ids = games ? T.wins(ranking, L.rules.cleanName(name()), L.rules.cleanName) : null;

@@ -468,6 +468,24 @@ test('your own points: by visitor id, or by name from a list without ids', funct
   assert.strictEqual(S.standingByName(null, name, true), null, 'not loaded yet');
 });
 
+test('a title per category: the best real player, none for Party, and nobody loses one to the alphabet', function () {
+  var e = function (c, s, at) { return { c: c, n: c.toUpperCase(), s: s, at: at || '2026-12-20' }; };
+  var scores = { games: { a: { best: [e('zoe', 9, '2026-12-18'), e('seedx', 8), e('ann', 5)] }, b: { best: [e('ann', 9, '2026-12-19'), e('seedx', 8), e('zoe', 5, '2026-12-17')] },
+    c: { best: [e('seedx', 9), e('ann', 1)] }, d: { best: [e('seedx', 9)] } }, bonus: { ann: { n: 50, name: 'ANN' } } };
+  var planner = { categories: ['Sports', 'Words', 'Empty', 'Party', 'Best on desktop'], games: [{ id: 'a', categories: ['Sports', 'Party'] }, { id: 'b', categories: ['Sports'] }, { id: 'c', categories: ['Words'] }, { id: 'd', categories: ['Empty'] }] };
+  assert.deepStrictEqual(S.titles(scores, planner, 'ann'), [
+    { category: 'Sports', name: 'ZOE', points: 4, you: 4 }, // equal, but Zoe was there first
+    { category: 'Words', name: 'ANN', points: 1, you: 1, mine: true },
+    { category: 'Empty', name: '', points: 0, you: 0 }]);
+  scores.hiddenPlayers = ['zoe'];
+  assert.strictEqual(S.titles(scores, planner)[0].name, 'ANN');
+  assert.deepStrictEqual(S.titles(null, null), []);
+  var N = require('../js/titles.js'), real = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/planner.json'), 'utf8'));
+  S.titles({}, real).forEach(function (t) { assert.ok(N.NAMES[t.category], t.category + ' has a name in js/titles.js'); });
+  assert.strictEqual(N.name('Puzzle'), 'Puzzler of the Arcade');
+  assert.strictEqual(N.name('Zoo'), 'Zoo Champion of the Arcade');
+});
+
 test('someone beat your score: told once, until it is taken back or hidden', function () {
   var b = function (place, by, top) { return place === 1 ? { place: 1 } : { place: place, by: by, top: top || by }; };
   var one = S.passed(null, 'me', { a: b(1), b: b(3, 'Bo'), c: b(2, 'Cy') });
