@@ -3,7 +3,7 @@
  * - Weekly cups. "mb.cupwins" = [{ week, game, title, score }], written by shared/cup.js as soon as a
  *   game (or the shelf) hears that the player won. The mailbox also counts them (me.cups), so a win
  *   that was never seen here still gets its cup, only without the name of the game.
- * - Immortal records: a first place on a game's world board. "mb.first.<folder>" = { at, score, title },
+ * - World records (Kalle first called them "immortal" records): a first place on a game's world board. "mb.first.<folder>" = { at, score, title },
  *   written by shared/leaderboard.js. It stays when someone beats it. at is 0 when the day is not known.
  * - Badges: each game keeps its own in its save. shared/badgebook.js says which there are and where.
  * - Creatures of the week: shared/creatures.js. Titles (best in a category right now): shared/titles.js, nothing is saved.
@@ -106,7 +106,7 @@
     return list;
   }
 
-  // Immortal records. held: folders where the player is number one right now, or null when that is not known.
+  // World records. held: folders where the player is number one right now, or null when that is not known.
   // Those come first, then the newest.
   function records(read, keys, held) {
     return keys.map(function (k) {

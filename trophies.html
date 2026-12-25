@@ -40,7 +40,9 @@
     .plate b, .plate span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .plate b { font-size: 12px; }
 
-    /* An immortal record: the game's picture in a gold frame. A crown while it is still first. */
+    .about { margin: 0; padding: 8px 14px; background: #5c3218; color: #ffe9b8; font-size: 14px; text-align: center; text-wrap: balance; }
+
+    /* A world record: the game's picture in a gold frame. A crown while it is still first. */
     .frame { position: relative; width: 80px; height: 80px; margin-bottom: 3px; border-radius: 50%; padding: 7px; background: conic-gradient(#fff0ad, #c98d14, #ffe68a, #b87a08, #fff0ad, #c98d14, #ffe68a, #b87a08, #fff0ad); display: flex; }
     .frame img { width: 66px; height: 66px; border-radius: 50%; box-shadow: 0 0 0 2px #7d5200; background: #3b2a7a; }
     .frame .none { width: 66px; height: 66px; border-radius: 50%; background: #3b2a7a; display: flex; align-items: center; justify-content: center; font-size: 30px; }
@@ -105,7 +107,8 @@
         <ul class="shelf" id="titles"></ul>
         <details class="games" id="titlesMore"><summary>Titles to take</summary><section class="game"><ul class="kinds" id="titlesLeft"></ul></section></details>
       </div>
-      <h2>Immortal records</h2>
+      <h2>World records</h2>
+      <p class="about">Games where you have been number one in the world. They stay here forever, even if someone beats you. 👑 = you are still number one.</p>
       <ul class="shelf" id="records"></ul>
       <h2>Creatures of the week</h2>
       <ul class="shelf" id="pets"></ul>
@@ -256,7 +259,7 @@
       // Medals won before still count while the arcade's list is on its way.
       var won = badges.reduce(function (n, g) { return n + g.won; }, 0) + Object.keys(cats).reduce(function (n, c) { return n + cats[c]; }, 0);
       $('who').textContent = name();
-      fill('tally', [['🏆', cups.length, 'weekly cups'], ['👑', records.length, 'immortal records'], ['🐾', z.pets.length, 'creatures'], ['🏅', won, 'badges']].map(function (x) {
+      fill('tally', [['🏆', cups.length, 'weekly cups'], ['👑', records.length, 'world records'], ['🐾', z.pets.length, 'creatures'], ['🏅', won, 'badges']].map(function (x) {
         var li = el('li', '', x[0] + ' ' + x[1]); li.title = x[1] + ' ' + x[2]; li.setAttribute('aria-label', li.title); return li;
       }));
       fill('cups', cups.length ? cups.map(function (c) {
