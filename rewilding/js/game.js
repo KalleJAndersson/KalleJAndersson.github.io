@@ -440,5 +440,8 @@
 
   renderTop();
   showMap();
+  // a new player meets the picture first; its button opens the first reserve
+  $('btn-splash').onclick = function () { $('splash').classList.add('hidden'); startLevel(LEVELS[0]); };
+  if (!Object.keys(st.reserves).length) $('splash').classList.remove('hidden');
   welcomeBack();
 })();

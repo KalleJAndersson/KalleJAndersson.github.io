@@ -1,0 +1,16 @@
+/* Cartoon logo and chunky buttons, shared by the games that got a new look on 25 December.
+ *   <h1 class="ck">Name <em>of game</em></h1>    the logo; --edge and --edge2 are its solid shadow, --hot the second word
+ * A plain button is a cream pill. button.big (or .ck-go) is the yellow main button. A game's own css/look.css comes after this
+ * file and sets the colours: --edge, --edge2, --hot, --drop (shadow under buttons and cards), --ink (text). */
+:root { --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", system-ui, sans-serif; --edge: #2b4a9a; --edge2: #1b2f70; --hot: #ffe169; --drop: rgba(30,40,90,.4); --ink: #2b3460; --paper: #fffaf0; }
+body { font-family: var(--round); color: var(--ink); }
+.ck { font-family: var(--round); font-style: normal; font-weight: 900; font-size: clamp(56px, 17vw, 96px); line-height: .84; letter-spacing: -.02em; margin: 0; color: #fff; transform: rotate(-3deg); text-align: center; text-wrap: balance;
+  text-shadow: 0 -2px 0 var(--edge), 3px 0 0 var(--edge), -3px 0 0 var(--edge), 2px 4px 0 var(--edge), -2px 4px 0 var(--edge), 0 7px 0 var(--edge), 0 10px 0 var(--edge2), 0 16px 20px rgba(10,20,50,.3); }
+.ck em { font-style: normal; color: var(--hot); }
+button { font-family: inherit; font-weight: 800; color: var(--ink); background: var(--paper); border: 0; border-radius: 99px; box-shadow: 0 4px 0 var(--drop); }
+button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--drop); }
+button.big, .ck-go { font-weight: 900; color: #4a2508; background: linear-gradient(#ffe07a, #ffbf36); border: 0; border-radius: 99px; min-height: 56px; box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 5px 0 #c9801a; }
+button.big:active, .ck-go:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255,255,255,.4), 0 1px 0 #c9801a; }
+button.big:disabled, .ck-go:disabled { opacity: 1; background: #dcdde6; color: #8a8ea6; box-shadow: 0 4px 0 #b5b8ca; }
+.qs-toggle { background: var(--paper) !important; color: var(--ink) !important; opacity: 1 !important; border: 0 !important; border-radius: 99px !important; font-weight: 800 !important; box-shadow: 0 3px 0 var(--drop) !important; }
+.dailyRun p { font-weight: 800; }

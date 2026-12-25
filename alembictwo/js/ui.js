@@ -37,6 +37,7 @@
   }
   var modalDone = null;
   function modal(html, ok, onOk) {
+    $('modal').classList.remove('intro');
     $('modal-body').innerHTML = html;
     $('modal-ok').textContent = ok || 'Back to the lab';
     modalDone = onOk || null;
@@ -380,6 +381,7 @@
   function showWelcome() {
     modal('<h2>⚗️ The Alembic Works 2</h2>' + STRIP +
       '<div class="pic-line" data-qs-keep>👆 Just follow the hand.</div>', '▶ Start brewing', startGuide);
+    $('modal').classList.add('intro');  // the picture title (css/look.css, js/art.js)
   }
 
   function showHelp() {

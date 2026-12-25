@@ -42,7 +42,7 @@
       var b = document.createElement('button'), ch = T.CAST[p];
       b.className = 'who' + (p === current ? ' on' : '') + (st.accused.indexOf(p) >= 0 && p !== c.culprit ? ' out' : '') +
         (st.done && p === c.culprit ? ' guilty' : '');
-      b.innerHTML = '<span class="face" style="background:' + ch.color + '">' + ch.emoji + '</span>' + first(p);
+      b.innerHTML = '<span class="face" style="background:' + ch.color + '">' + LaneArt.face(p) + '</span>' + first(p);
       b.onclick = function () { open(p); };
       cast.appendChild(b);
     });

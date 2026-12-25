@@ -88,6 +88,7 @@
   }
 
   function modal(title, bodyHtml, buttons) {
+    $('modal').classList.remove('intro'); $('modal-title').className = '';
     $('modal-title').textContent = title;
     $('modal-body').innerHTML = bodyHtml;
     var box = $('modal-buttons');
@@ -96,7 +97,7 @@
       var el = document.createElement('button');
       el.textContent = b.label;
       el.className = b.cls || 'big';
-      el.onclick = function () { A.init(); $('modal').classList.add('hidden'); if (b.fn) b.fn(); };
+      el.onclick = function () { A.init(); $('modal').classList.add('hidden'); $('modal').classList.remove('intro'); if (b.fn) b.fn(); };
       box.appendChild(el);
     });
     $('modal').classList.remove('hidden');
@@ -331,6 +332,9 @@
     modal('🛕 Sixty-Four Golden Discs', STRIP +
       '<div class="pic-line" data-qs-keep>👆 Just follow the hand.</div>',
       [{ label: '▶ Start' }]);
+    $('modal-title').innerHTML = 'Sixty-Four <em>Golden Discs</em>';
+    $('modal-title').className = 'ck';
+    $('modal').classList.add('intro');  // the picture title (css/look.css, js/art.js)
   }
 
   function showLegend(first) {
