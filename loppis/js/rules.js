@@ -12,6 +12,9 @@
     return Math.max(1, Math.round((t - START) / 864e5) + 1);
   }
 
+  // day 9 -> '25 Dec'
+  function dateLabel(day) { var d = new Date(START + (day - 1) * 864e5); return d.getUTCDate() + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.getUTCMonth()]; }
+
   function rng(seed) {
     var a = seed >>> 0;
     return function () {
@@ -94,7 +97,7 @@
   }
 
   function shareText(st, streak) {
-    var lines = ['Flea Market Crates #' + st.day + ' ' + (st.won ? '🧺 ' + (COINS - st.mistakes) + '/' + COINS + ' coins left' : '🪙 out of coins')];
+    var lines = ['Flea Market Crates ' + dateLabel(st.day) + ' ' + (st.won ? '🧺 ' + (COINS - st.mistakes) + '/' + COINS + ' coins left' : '🪙 out of coins')];
     st.guesses.forEach(function (g) { lines.push(g.map(function (l) { return EMOJI[l]; }).join('')); });
     if (streak > 0) lines.push('🔥 ' + streak + (streak === 1 ? ' day' : ' days') + ' in a row');
     return lines.join('\n');
@@ -129,7 +132,7 @@
     return stats.lastWonDay >= today - 1 || graceOk(stats.lastWonDay, stats.graceAt, today) ? stats.streak : 0;
   }
 
-  var api = { START: START, COINS: COINS, EXPERT_COINS: EXPERT_COINS, EMOJI: EMOJI, levelFor: levelFor, starsFor: starsFor, fits: fits, dayNumber: dayNumber, parse: parse, puzzleFor: puzzleFor,
+  var api = { START: START, COINS: COINS, EXPERT_COINS: EXPERT_COINS, EMOJI: EMOJI, levelFor: levelFor, starsFor: starsFor, fits: fits, dayNumber: dayNumber, dateLabel: dateLabel, parse: parse, puzzleFor: puzzleFor,
     groupOf: groupOf, newState: newState, guess: guess, shareText: shareText, newStats: newStats,
     finish: finish, currentStreak: currentStreak, graceOk: graceOk, shuffle: shuffle, rng: rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

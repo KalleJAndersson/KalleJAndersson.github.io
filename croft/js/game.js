@@ -190,7 +190,7 @@
       html += '<p><small>Everyone gets the same letter today. Send it before midnight to keep your streak. Reward ' + L.reward + '🪙 + ' + Math.min(st + 1, 7) * 5 + '🪙 streak bonus.</small></p>' +
         '<button class="btn" id="sendBtn"' + (TC.canFill(s, L.want) ? '' : ' disabled') + '>Send the basket</button>';
     }
-    sheet('✉️ Today\'s letter #' + L.n, html);
+    sheet('✉️ Today\'s letter ' + L.date, html);
     if ($('sendBtn')) $('sendBtn').onclick = function () {
       var r = TC.sendLetter(s, k);
       if (!r.ok) return toast(r.why);

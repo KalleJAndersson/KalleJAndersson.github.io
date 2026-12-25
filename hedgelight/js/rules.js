@@ -274,7 +274,8 @@
     return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
   }
   function dailySeed(key) { return seedOf('hedgelight-' + key); }
-  function dailyNumber(key) { return daysBetween('2026-12-17', key) + 1; }
+  // '2026-12-25' -> '25 Dec'
+  function dateLabel(key) { var p = key.split('-'); return +p[2] + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[p[1] - 1]; }
 
   function newSave() {
     return { best: 0, runs: 0, dawns: 0, sound: true, daily: { last: '', streak: 0, bestStreak: 0, scores: {}, done: {} } };
@@ -312,7 +313,7 @@
   function shareText(key, g, streak) {
     var build = Object.keys(g.lv).map(function (k) { return UPGRADES[k].icon + g.lv[k]; }).join(' ');
     var hearts = !g.won ? '' : g.p.hp > 8 ? '❤️×' + g.p.hp : '❤️'.repeat(g.p.hp);
-    return 'Hedgelight #' + dailyNumber(key) + '\n' +
+    return 'Hedgelight ' + dateLabel(key) + '\n' +
       (g.won ? '🌅 Made it to dawn ' + hearts : '🌑 Lost the light at ' + clock(g.t)) + '\n' +
       '🦋 ' + g.kills + ' moths · ' + score(g) + ' pts' + (streak ? ' · 🔥' + streak : '') + '\n' +
       build + '\nkallejandersson.github.io/hedgelight/';
@@ -322,7 +323,7 @@
     DT: DT, NIGHT: NIGHT, BOSS_AT: BOSS_AT, ENEMIES: ENEMIES, UPGRADES: UPGRADES, MAX_LEVEL: MAX_LEVEL,
     seedOf: seedOf, newRun: newRun, step: step, choose: choose, offerText: offerText, score: score,
     glowR: glowR, emberR: emberR, flyCount: flyCount, magnet: magnet, xpFor: xpFor, clock: clock,
-    dateKey: dateKey, daysBetween: daysBetween, graceOk: graceOk, dailySeed: dailySeed, dailyNumber: dailyNumber,
+    dateKey: dateKey, daysBetween: daysBetween, graceOk: graceOk, dailySeed: dailySeed, dateLabel: dateLabel,
     newSave: newSave, finishDaily: finishDaily, streakAlive: streakAlive, shownStreak: shownStreak, shareText: shareText
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

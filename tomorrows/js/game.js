@@ -121,7 +121,7 @@
     $('roomHint').textContent = filled === 0 ? '👆 Tap a + to put your things in your shelter' : filled < 3 ? '👆 Keep decorating. It is yours!' : '';
     var done = s.dailyDone[day.key], g = day.goal, gp = TT.PARAM[g.p];
     var goalTxt = gp.icon + ' ' + (g.min !== undefined ? '≥ ' + TT.fmt(g.p, g.min) : '≤ ' + TT.fmt(g.p, g.max));
-    $('dayCard').innerHTML = '<div class="ic">' + day.start.icon + '</div><div><div class="t">Day ' + day.number + ': ' + esc(day.start.name) + '</div>' +
+    $('dayCard').innerHTML = '<div class="ic">' + day.start.icon + '</div><div><div class="t">' + day.date + ': ' + esc(day.start.name) + '</div>' +
       '<div class="hint" style="text-align:left">' + esc(day.start.text) + '</div>' +
       '<div class="goal"><span class="' + (done && done.thriveOk ? 'ok' : '') + '">🌟 ≥ ' + day.thrive + '%</span><span class="' + (done && done.paramOk ? 'ok' : '') + '">' + goalTxt + '</span>' +
       (done ? '<span>' + (done.met ? '✅' : '☑️') + '</span>' : '') + '</div></div>';

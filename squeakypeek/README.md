@@ -41,7 +41,7 @@ sounds are synthesized.
   and every hazard. Each tower unlocks the next. Save: `sp.tower`.
 - **Daily window.** One seeded window a day, one try, streak with a grace day (shared/daily.js,
   save `daily.squeakypeek`). Score = fewest swipes, then time left; the 🏆 Today tab shows it as
-  swipes. Share text: `Squeaky Peek daily #N 🧽🧽 2 swipes…`.
+  swipes. Share text: `Squeaky Peek daily 25 Dec 🧽🧽 2 swipes…`.
 - **Party** (`party.html`): one big screen hosts, phones join with a code or QR (PeerJS, same
   setup as Find Dermot 2, ids `sppeek-CODE`). Each round one player cleans on their phone and the
   swipes show on the big screen; everyone else guesses on their phone. Guessers: 500 + up to 500

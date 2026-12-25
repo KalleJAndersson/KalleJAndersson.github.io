@@ -68,7 +68,7 @@ test('clues are collected as you ask, and every voice line fills in', function (
   assert.strictEqual(R.ask(st, c.people[0], 'where'), false);
   assert.strictEqual(R.ask(st, c.people[0], 'where'), true);
   assert.strictEqual(R.clues(c, st).length, 1);
-  assert.ok(/Pebble Lane #2/.test(R.shareText(st, 3)));
+  assert.ok(/Pebble Lane 18 Dec/.test(R.shareText(st, 3)));
   Object.keys(T.CAST).forEach(function (id) {
     ['hello', 'back', 'streak', 'where', 'seenAt', 'seenNot', 'again', 'mood', 'gossip', 'wronged', 'confess', 'after'].forEach(function (k) {
       T.CAST[id][k].forEach(function (_, i) {

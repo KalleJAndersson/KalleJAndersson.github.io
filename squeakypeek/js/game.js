@@ -83,7 +83,7 @@
       $('hStreet').textContent = st.def.name;
       $('hWin').textContent = def.boss ? 'The Penthouse!' : 'Floor ' + (st.index + 1) + ' of ' + st.def.windows;
     } else if (game === 'daily') {
-      $('hStreet').textContent = '📅 Daily window #' + DailyRun.number(dailyKey);
+      $('hStreet').textContent = '📅 Daily ' + DailyRun.date(dailyKey);
       $('hWin').textContent = 'One try. Fewest swipes wins.';
     } else {
       $('hStreet').textContent = st.def.name;
@@ -423,7 +423,7 @@
   function refreshDaily() {
     var k = DailyRun.key(), st = dailyState(), s = DailyRun.shown(st, k);
     var played = dailyPlayed(k), sc = st.scores[k];
-    $('dailyBtn').textContent = '📅 Daily window #' + DailyRun.number(k);
+    $('dailyBtn').textContent = '📅 Daily window ' + DailyRun.date(k);
     var res = played ? (sc ? '✓ Today: ' + swipesText(SP.dailyFromScore(sc)) + '. ' : '✓ Today: missed it. ') : 'Same window for everyone today. One try. ';
     $('dailyLine').textContent = res + (s ? '🔥 ' + s + (s === 1 ? ' day' : ' days') + ' in a row' : 'Play it to start a streak');
     $('dailyShare').classList.toggle('hidden', !played);
@@ -435,7 +435,7 @@
   function dailyShareText() {
     var k = DailyRun.key(), st = dailyState(), d = SP.dailyFromScore(st.scores[k]), s = DailyRun.shown(st, k);
     var sponges = d ? '🧽'.repeat(Math.max(1, d.used)) : '🙈';
-    return TITLE + ' daily #' + DailyRun.number(k) + '\n' + sponges + ' ' + (d ? swipesText(d) : 'the resident waved first') +
+    return TITLE + ' daily ' + DailyRun.date(k) + '\n' + sponges + ' ' + (d ? swipesText(d) : 'the resident waved first') +
       (s ? ' · 🔥' + s : '') + '\nCan you peek with fewer? ' + URL;
   }
   function shareDaily(btn) {
@@ -468,7 +468,7 @@
     mode = 'end';
     document.body.classList.remove('night');
     show('end');
-    $('endTitle').textContent = '📅 Daily window #' + DailyRun.number(dailyKey);
+    $('endTitle').textContent = '📅 Daily window ' + DailyRun.date(dailyKey);
     $('endBig').textContent = score ? '🧽'.repeat(Math.max(1, done.used)) : '🙈';
     $('endText').textContent = (score ? 'You peeked with ' + swipesText(SP.dailyFromScore(score)) + '.' : 'Not this time.') +
       ' 🔥 ' + r.streak + (r.streak === 1 ? ' day' : ' days') + ' in a row. Tap 🏆 to see who used the fewest swipes today.';

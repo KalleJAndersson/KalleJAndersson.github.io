@@ -49,7 +49,7 @@ test('balance: wide spread, and every postcard can be reached', function () {
 test('daily world is the same for everyone on a day', function () {
   var a = TT.daily('2026-12-17'), b = TT.daily('2026-12-17');
   assert.deepStrictEqual(a, b);
-  assert.strictEqual(a.number, 1);
+  assert.strictEqual(a.date, '17 Dec');
   assert(TT.STARTS.indexOf(a.start) >= 0);
 });
 
@@ -97,7 +97,7 @@ test('every postcard and badge has a shelter item', function () {
 test('share text has the bar, the made-up note and no spoilers of choices', function () {
   var r = TT.simulate({}, { seed: 2 });
   var t = TT.shareText(r, TT.daily('2026-12-20'), 3, 'x');
-  assert(/#4 🔥3/.test(t));
+  assert(/Tomorrows 20 Dec 🔥3/.test(t));
   assert(/made-up/.test(t));
   assert.strictEqual(Array.from(TT.bar(r.odds)).length, 10);
 });

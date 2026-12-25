@@ -178,7 +178,8 @@
     return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
   }
   function dailySeed(key) { return seedOf('picnic-' + key); }
-  function dailyNumber(key) { return daysBetween('2026-12-17', key) + 1; }
+  // '2026-12-25' -> '25 Dec'
+  function dateLabel(key) { var p = key.split('-'); return +p[2] + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[p[1] - 1]; }
 
   function newSave() {
     return { best: 0, games: 0, daily: { last: '', streak: 0, bestStreak: 0, scores: {}, done: {} }, sound: true, current: null, dailyRun: null };
@@ -223,7 +224,7 @@
     var st = stars(score);
     var row = '';
     for (var i = 0; i < Math.min(lines, 30); i++) { row += '🧺'; if (i % 10 === 9) row += '\n'; }
-    return 'Picnic Pack #' + dailyNumber(key) + '\n' +
+    return 'Picnic Pack ' + dateLabel(key) + '\n' +
       (st ? '⭐'.repeat(st) + '☆'.repeat(3 - st) : '🐜 picnic spoiled') + ' ' + score + ' pts' +
       (streak ? ' · 🔥' + streak : '') + '\n' + row.trim() +
       (lines > 30 ? ' +' + (lines - 30) : '') + '\nkallejandersson.github.io/picnic/';
@@ -233,7 +234,7 @@
     SIZE: SIZE, DAILY_TARGET: DAILY_TARGET, FOODS: FOODS, PIECES: PIECES,
     newGame: newGame, canPlace: canPlace, fitsAnywhere: fitsAnywhere, hasMove: hasMove,
     linesAfter: linesAfter, place: place, clearPoints: clearPoints, seedOf: seedOf,
-    dateKey: dateKey, daysBetween: daysBetween, graceOk: graceOk, dailySeed: dailySeed, dailyNumber: dailyNumber,
+    dateKey: dateKey, daysBetween: daysBetween, graceOk: graceOk, dailySeed: dailySeed, dateLabel: dateLabel,
     newSave: newSave, finishDaily: finishDaily, streakAlive: streakAlive, shownStreak: shownStreak,
     stars: stars, shareText: shareText
   };

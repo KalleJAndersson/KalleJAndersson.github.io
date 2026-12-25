@@ -443,7 +443,7 @@
     var d = HW.daily(seed);
     S.play = newPlay('daily', d.level, d.botSide);
     S.play.halves[d.botSide] = d.bot; S.play.shouts[d.botSide] = d.shout; S.play.key = key; S.play.second = true;
-    passCard('🦫', 'Daily canyon #' + DailyRun.number(key) + ': ' + d.level.name,
+    passCard('🦫', 'Daily canyon ' + DailyRun.date(key) + ': ' + d.level.name,
       'Bo the beaver built the ' + SIDE[d.botSide].side + ' half and shouted ' + bandName(d.shout) + '. Build the ' + SIDE[d.you].side + ' half and meet Bo!',
       'Build my half', function () { startBuild(d.you); });
   }

@@ -102,7 +102,7 @@ test('daily streak counts days that reach dawn, in a row', function () {
 test('share text has the night number, result and build', function () {
   var g = HL.newRun(8); g.won = true; g.over = true; g.kills = 321; g.lv.glow = 3;
   var txt = HL.shareText('2026-12-18', g, 4);
-  assert(/Hedgelight #2/.test(txt));
+  assert(/Hedgelight 18 Dec/.test(txt));
   assert(/dawn/.test(txt) && /321 moths/.test(txt) && /🔥4/.test(txt) && /🔆3/.test(txt));
 });
 

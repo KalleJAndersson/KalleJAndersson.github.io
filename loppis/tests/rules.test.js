@@ -45,7 +45,7 @@ test('a perfect game wins with every coin left and shares four rows', function (
   assert.ok(st.won && st.done);
   assert.strictEqual(st.order.length, 0);
   var s = R.shareText(st, 3).split('\n');
-  assert.strictEqual(s[0], 'Flea Market Crates #1 🧺 4/4 coins left');
+  assert.strictEqual(s[0], 'Flea Market Crates 17 Dec 🧺 4/4 coins left');
   assert.strictEqual(s[1], '🍒🍒🍒🍒');
   assert.strictEqual(s[5], '🔥 3 days in a row');
 });

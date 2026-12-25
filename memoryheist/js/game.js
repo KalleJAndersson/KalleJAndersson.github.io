@@ -79,7 +79,7 @@
     li = i; world = null; catches = 0; flashesUsed = 0;
     lv = dailyKey ? Object.assign({}, LEVELS[i], { peek: Math.max(2, LEVELS[i].peek - 1) }) : LEVELS[i];
     mode = 'brief';
-    $('bNum').textContent = dailyKey ? '📅 Daily vault #' + DailyRun.number(dailyKey) : 'Vault ' + (i + 1) + ' of ' + LEVELS.length;
+    $('bNum').textContent = dailyKey ? '📅 Daily vault ' + DailyRun.date(dailyKey) : 'Vault ' + (i + 1) + ' of ' + LEVELS.length;
     $('bName').textContent = lv.name;
     $('bTip').textContent = lv.tip;
     $('bPeek').textContent = lv.peek;

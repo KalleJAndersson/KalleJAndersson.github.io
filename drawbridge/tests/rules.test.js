@@ -148,7 +148,7 @@ test('badges come from what happened in the shift', function () {
 test('the share text has stars, score and a crossing row, and no spoilers', function () {
   var st = solo('lift'); st.won = true; st.par = 100; st.score = 120; st.log = ['T+', 'S+', 'T-'];
   st.crossed = { train: 2, ship: 1, smooth: 2 };
-  var t = DR.shareText(st, 'Daily #2', ' · 🔥3');
+  var t = DR.shareText(st, 'Daily 18 Dec', ' · 🔥3');
   assert(/⭐⭐⭐/.test(t) && /120 pts/.test(t) && /🚂⛵🚂·/.test(t) && /🔥3/.test(t) && /Smooth 2\/3/.test(t));
 });
 

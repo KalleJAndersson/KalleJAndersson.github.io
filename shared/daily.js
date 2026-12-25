@@ -9,7 +9,8 @@
  * run in the browser. Save: localStorage "daily.<game>". */
 (function (root) {
   'use strict';
-  var FIRST = '2026-12-17';
+  var MONTHS = { en: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),
+    sv: 'jan feb mar apr maj jun jul aug sep okt nov dec'.split(' ') };
 
   function two(n) { return (n < 10 ? '0' : '') + n; }
   function key(d) { d = d || new Date(); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
@@ -17,7 +18,8 @@
     var pa = a.split('-').map(Number), pb = b.split('-').map(Number);
     return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
   }
-  function number(k) { return gap(FIRST, k) + 1; }
+  // The day as players see it: '2026-12-25' -> '25 Dec' ('25 dec' in Swedish).
+  function date(k, lang) { var p = k.split('-'); return +p[2] + ' ' + (MONTHS[lang] || MONTHS.en)[p[1] - 1]; }
   function seed(game, k) {
     var h = 2166136261, s = game + ':' + k;
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -52,7 +54,7 @@
     return g <= 1 || graceOk(st.last, st.graceAt, k) ? st.streak : 0;
   }
   function shareText(title, url, k, score, streak) {
-    return title + ' daily #' + number(k) + '\n' + score.toLocaleString('en') + ' points' +
+    return title + ' daily ' + date(k) + '\n' + score.toLocaleString('en') + ' points' +
       (streak ? ' · 🔥' + streak : '') + '\n' + url;
   }
 
@@ -102,7 +104,7 @@
   function refresh(game) {
     var g = games[game]; if (!g) return;
     var st = load(game), k = key(), s = shown(st, k), done = k in st.scores;
-    g.btn.textContent = '📅 ' + (g.opts.label || 'Daily run') + ' #' + number(k);
+    g.btn.textContent = '📅 ' + (g.opts.label || 'Daily run') + ' ' + date(k);
     g.line.textContent = (done ? '✓ Today: ' + st.scores[k].toLocaleString('en') + ' points. ' : 'Same run for everyone today. ') +
       (s ? '🔥 ' + s + (s === 1 ? ' day' : ' days') + ' in a row' : 'Finish it to start a streak');
   }
@@ -118,7 +120,7 @@
     var g = games[game] || { opts: { title: game, url: location.href } };
     var p = el('p', 'dailyResult');
     p.style.cssText = 'margin:10px 0';
-    p.appendChild(document.createTextNode('📅 Daily #' + number(k) + ': best today ' + r.score.toLocaleString('en') +
+    p.appendChild(document.createTextNode('📅 Daily ' + date(k) + ': best today ' + r.score.toLocaleString('en') +
       ' · 🔥 ' + r.streak + (r.streak === 1 ? ' day ' : ' days ')));
     var b = el('button', '', 'Share');
     b.style.cssText = 'font-size:14px;padding:4px 12px;margin-left:6px';
@@ -139,7 +141,7 @@
     return r;
   }
 
-  var api = { key: key, gap: gap, number: number, seed: seed, fresh: fresh, graceOk: graceOk,
+  var api = { key: key, gap: gap, date: date, seed: seed, fresh: fresh, graceOk: graceOk,
     record: record, shown: shown, shareText: shareText, mount: mount, refresh: refresh, finish: finish };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DailyRun = api;

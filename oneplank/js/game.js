@@ -52,7 +52,7 @@
     var n = nextIndex();
     $('playLbl').textContent = n < 0 ? 'Play' : n === 0 ? 'Play' : 'Bridge ' + (n + 1);
     var k = R.dayKey(), st = R.streakNow(save.daily, k), done = save.daily.done[k];
-    $('dailyName').textContent = 'Daily bridge #' + R.dayNumber(k);
+    $('dailyName').textContent = 'Daily bridge ' + R.dateLabel(k);
     $('dailySub').textContent = done ? 'Done today · best ' + save.daily.scores[k] : 'Same bridge for everyone today';
     $('streakTxt').textContent = st ? '🔥' + st : '';
     $('starsSub').textContent = '⭐ ' + R.totalStars(save) + ' / ' + LEVELS.length * 3;
@@ -337,7 +337,7 @@
   $('resHome').onclick = function () { $('result').classList.add('hidden'); show('home'); };
   $('resShare').onclick = function () {
     var j = cur.result, url = 'https://kallejandersson.github.io/oneplank/';
-    var name = cur.mode === 'daily' ? 'Daily #' + R.dayNumber(cur.day) + ' · ' + cur.score + ' pts' : 'Bridge ' + (cur.idx + 1);
+    var name = cur.mode === 'daily' ? 'Daily ' + R.dateLabel(cur.day) + ' · ' + cur.score + ' pts' : 'Bridge ' + (cur.idx + 1);
     var text = R.shareText(name, j.stars, j.left, cur.secs, cur.mode === 'daily' ? cur.streak : 0, url);
     save.stats.shares++; store(); checkBadges();
     if (navigator.share) { navigator.share({ text: text }).catch(function () { /* closed */ }); return; }

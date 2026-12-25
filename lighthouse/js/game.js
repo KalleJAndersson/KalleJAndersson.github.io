@@ -178,7 +178,7 @@
     AU.startAmbience();
     show('hud');
     mode = 'play';
-    $('nightName').textContent = (dailyKey ? '📅 ' + DailyRun.number(dailyKey) : t('night', { n: n + 1 })) + ' · ' + night.cfg.name[save.lang];
+    $('nightName').textContent = (dailyKey ? '📅 ' + DailyRun.date(dailyKey, save.lang) : t('night', { n: n + 1 })) + ' · ' + night.cfg.name[save.lang];
     if (n === 0) tip('tipAim');
   }
   function clampAim(a) { if (a > Math.PI / 2) a -= Math.PI * 2; return Math.max(-Math.PI - 0.25, Math.min(0.25, a)); }
@@ -227,7 +227,7 @@
     var sc = LP.score(night);
     AU.stopAmbience();
     if (sc.passed) AU.sfx.dawn(); else AU.sfx.sad();
-    $('logNum').textContent = '📅 Daily storm #' + DailyRun.number(dailyKey);
+    $('logNum').textContent = '📅 Daily storm ' + DailyRun.date(dailyKey, save.lang);
     $('logTitle').textContent = night.cfg.name[save.lang];
     $('logStars').innerHTML = stars(sc.stars);
     $('logText').textContent = '⛵ ' + sc.saved + ' / ' + sc.total + (sc.rescued ? ' · 🛟 ' + sc.rescued : '');

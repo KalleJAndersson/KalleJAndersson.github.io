@@ -7,8 +7,8 @@ test('the seed is the same for everyone on a day and differs per game and day', 
   assert.strictEqual(D.seed('scoops', '2026-12-20'), D.seed('scoops', '2026-12-20'));
   assert.notStrictEqual(D.seed('scoops', '2026-12-20'), D.seed('scoops', '2026-12-21'));
   assert.notStrictEqual(D.seed('scoops', '2026-12-20'), D.seed('poppost', '2026-12-20'));
-  assert.strictEqual(D.number('2026-12-17'), 1);
-  assert.strictEqual(D.number('2027-01-01'), 16);
+  assert.strictEqual(D.date('2026-12-25'), '25 Dec');
+  assert.strictEqual(D.date('2027-05-01', 'sv'), '1 maj');
 });
 
 test('streak grows on following days, keeps the best score, forgives one missed day a week', function () {
@@ -29,7 +29,7 @@ test('streak grows on following days, keeps the best score, forgives one missed 
 
 test('share text has no spoilers and fits a chat', function () {
   var t = D.shareText('Pop Post', 'kallejandersson.github.io/poppost/', '2026-12-18', 12345, 2);
-  assert.strictEqual(t, 'Pop Post daily #2\n12,345 points · 🔥2\nkallejandersson.github.io/poppost/');
+  assert.strictEqual(t, 'Pop Post daily 18 Dec\n12,345 points · 🔥2\nkallejandersson.github.io/poppost/');
 });
 
 console.log(passed + ' tests passed');

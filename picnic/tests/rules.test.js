@@ -79,12 +79,12 @@ test('daily streak grows on consecutive days and restarts after a gap', function
 test('streak works across month and year ends', function () {
   assert.strictEqual(PP.daysBetween('2026-12-31', '2027-01-01'), 1);
   assert.strictEqual(PP.daysBetween('2027-02-28', '2027-03-01'), 1);
-  assert.strictEqual(PP.dailyNumber('2026-12-17'), 1);
+  assert.strictEqual(PP.dateLabel('2026-12-17'), '17 Dec');
 });
 
 test('share text has stars, score and streak', function () {
   var t = PP.shareText('2026-12-18', 2600, 3, 12);
-  assert(t.indexOf('#2') > 0 && t.indexOf('⭐⭐☆') >= 0 && t.indexOf('🔥3') >= 0 && t.indexOf('2600') >= 0);
+  assert(t.indexOf('18 Dec') > 0 && t.indexOf('⭐⭐☆') >= 0 && t.indexOf('🔥3') >= 0 && t.indexOf('2600') >= 0);
 });
 
 test('balance: careful play clears the daily target most days, random play does not', function () {

@@ -42,7 +42,7 @@
   function begin(state) {
     st = state; picked = [];
     $('play').classList.toggle('day', daily);
-    $('sub').textContent = daily ? '#' + today + ' · ' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+    $('sub').textContent = daily ? new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
     window.scrollTo(0, 0);
     if (!save.seenHelp) { save.seenHelp = true; firstHelp = true; shell.store(); $('help').classList.remove('hidden'); }
     render();
