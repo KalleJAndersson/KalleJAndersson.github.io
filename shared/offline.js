@@ -66,7 +66,7 @@
     return Promise.all(lines);
   }
 
-  // Keeps these games (true: all of them). progress(done, total) counts files. Resolves with the kept folders.
+  // Keeps these games (true: all in the arcade). progress(done, total) counts files. Resolves with the kept folders.
   // A game counts as kept only when all its files are in. Whatever was finished before an error stays.
   function keep(which, progress) {
     if (!able) return Promise.reject(new Error('This browser can not keep games.'));
@@ -74,7 +74,7 @@
       var all = got[0], cache = got[1], have = saved();
       // Games taken off the arcade: forget them.
       Object.keys(have.games).forEach(function (f) { if (!all.games[f]) { delete have.games[f]; note(have); } });
-      var jobs = missing(all, have, which === true ? Object.keys(all.games) : which);
+      var jobs = missing(all, have, which === true ? Object.keys(all.games).filter(function (f) { return !all.games[f].unlisted; }) : which);
       var total = jobs.reduce(function (n, j) { return n + j.files.length; }, 0), done = 0;
       var tick = function () { done++; if (progress) progress(done, total); };
       return jobs.reduce(function (before, j) {

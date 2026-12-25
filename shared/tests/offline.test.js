@@ -29,6 +29,7 @@ test('every local file a game page asks for is in its list', function () {
 });
 test('a changed file gives the game a new version, and games for several phones are left out', function () {
   assert.ok(!now.games['find-dermot-2'] && !now.games['udda-ut']);
+  assert.ok(now.games.catchjack.unlisted && !now.games.quilt.unlisted, 'out of the arcade, still playable by link');
   assert.ok(/^[0-9a-f]{10}$/.test(now.shared.v));
 });
 test('the page and sw.js use the same cache', function () {

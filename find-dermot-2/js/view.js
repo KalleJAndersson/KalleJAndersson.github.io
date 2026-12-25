@@ -1,4 +1,4 @@
-/* Find Dermot 2: a pannable, zoomable scene on a canvas (used by host and phones). */
+/* Find Dermot: Hide & Seek Party: a pannable, zoomable scene on a canvas (used by host and phones). */
 (function (root) {
   'use strict';
   var R = root.PartyRules, D = root.PartyDraw;
@@ -43,7 +43,7 @@
     var W = this.scene ? this.scene.w : R.DIMS.w, H = this.scene ? this.scene.h : R.DIMS.h;
     var avail = this.vh - this.topInset - this.bottomInset;
     // behind a card the crowd covers the whole screen; in play the whole scene must fit
-    var full = /^(home|h-lobby|h-end|p-join|p-msg|p-place)$/.test(document.body.dataset.at || '');
+    var full = /^(home|h-lobby|h-end|s-end|p-join|p-msg|p-place)$/.test(document.body.dataset.at || '');
     var fit = Math[full ? 'max' : 'min'](this.vw / W, avail / H);
     var c = this.cam, wasMin = c.scale <= c.min + 1e-6;
     c.min = fit; c.max = Math.max(fit * 7, 3);

@@ -1,4 +1,4 @@
-/* Squeaky Peek Party: a sunny house front (js/art.js paints it), rounded cards and chunky buttons. */
+/* Photo Peek Party: a sunny house front (js/art.js paints it), rounded cards and chunky buttons. */
 :root { --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", system-ui, sans-serif; }
 html { background: #ffb48c; } body, body.pparty { background: none; font-family: var(--round); color: #2b3460; }
 button { color: #2b3460; background: #fffaf0; border: 0; border-radius: 99px; font-weight: 800; box-shadow: 0 4px 0 rgba(130,50,50,.4); } button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(130,50,50,.4); }

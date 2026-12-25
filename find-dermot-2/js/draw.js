@@ -1,4 +1,4 @@
-/* Find Dermot 2: everything is drawn in code, no image files. */
+/* Find Dermot: Hide & Seek Party: everything is drawn in code, no image files. */
 (function (root) {
   'use strict';
   var R = root.PartyRules;

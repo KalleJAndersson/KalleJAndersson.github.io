@@ -1,5 +1,5 @@
 /*
- * Find Dermot 2: Hide & Seek Party. Rules, looks, scenes and scoring.
+ * Find Dermot: Hide & Seek Party. Rules, looks, scenes and scoring.
  * One player dresses Dermot up and hides him; everyone else hunts for him
  * on their own phone. No DOM here, so Node can test it.
  */
@@ -219,9 +219,39 @@
     return null;
   }
 
+  function randomSpot(rng, scene) {
+    for (var tries = 0; tries < 300; tries++) {
+      var x = 14 + rng() * (DIMS.w - 28), y = scene.place.top + 50 + rng() * (DIMS.h - 62 - scene.place.top);
+      if (spotOk(scene, x, y)) return { x: x, y: y };
+    }
+    return null;
+  }
+  // Someone in Dermot's clothes with only two or three things changed.
+  function lookalike(rng, look) {
+    var p = Object.assign({}, look), left = ATTR_KEYS.slice(), n = 2 + Math.floor(rng() * 2);
+    while (n-- > 0) reroll(rng, p, left.splice(Math.floor(rng() * left.length), 1)[0]);
+    makeDifferent(rng, p, look);
+    return p;
+  }
+
+  // ---------- playing alone ----------
+  // One round in each of the 8 places, in a new order every time, with more and more lookalikes.
+  var SOLO_DOUBLES = [0, 1, 2, 4, 6, 8, 10, 12];
+  function soloRounds(seed) {
+    var rng = makeRng(seed), left = PLACES.slice();
+    return SOLO_DOUBLES.map(function (doubles) {
+      var place = left.splice(Math.floor(rng() * left.length), 1)[0];
+      var r = { place: place.id, seed: Math.floor(rng() * 2147483647), look: randomLook(rng), doubles: doubles };
+      var pos = randomSpot(rng, generateScene(r.place, r.seed, r.look, null));
+      r.pos = { x: pos.x, y: pos.y, flip: rng() < 0.5 };
+      return r;
+    });
+  }
+
   // The crowd for a place. Same place + seed + look gives the same crowd on
   // every device. With pos given, Dermot stands there and nobody covers his head.
-  function generateScene(placeId, seed, look, pos) {
+  // doubles (playing alone): that many people who wear almost the same as he does.
+  function generateScene(placeId, seed, look, pos, doubles) {
     var place = placeById(placeId);
     look = cleanLook(look);
     var rng = makeRng(seed);
@@ -239,6 +269,10 @@
       makeDifferent(rng, p, look);
       p.x = s.x; p.y = s.y;
       scene.people.push(p);
+    }
+    for (var n = 0; n < (doubles || 0); n++) {
+      var at = randomSpot(rng, scene);
+      if (at) scene.people.push(Object.assign(lookalike(rng, look), at, { flip: rng() < 0.5 }));
     }
     if (pos) {
       var d = Object.assign({}, look, { x: pos.x, y: pos.y, flip: !!pos.flip, dermot: true });
@@ -337,7 +371,7 @@
     WARDROBE: WARDROBE, PALETTE: PALETTE, CLASSIC: CLASSIC, PLACES: PLACES, PROP_SIZES: PROP_SIZES, PERSON_BOX: PERSON_BOX,
     ATTRS: ATTRS, MIN_DIFF: MIN_DIFF, LOOK_KEYS: LOOK_KEYS, COLOR_KEYS: COLOR_KEYS,
     makeRng: makeRng, cleanLook: cleanLook, randomLook: randomLook, sameCount: sameCount, placeById: placeById,
-    generateScene: generateScene, spotOk: spotOk, nearestSpot: nearestSpot, hitBox: hitBox, isHit: isHit, personAt: personAt,
+    soloRounds: soloRounds, generateScene: generateScene, spotOk: spotOk, nearestSpot: nearestSpot, hitBox: hitBox, isHit: isHit, personAt: personAt,
     seekPoints: seekPoints, hidePoints: hidePoints, scoreRound: scoreRound, turnOrder: turnOrder, standings: standings,
     roomCode: roomCode, cleanCode: cleanCode, cleanName: cleanName, propRect: propRect, rectsOverlap: rectsOverlap
   };

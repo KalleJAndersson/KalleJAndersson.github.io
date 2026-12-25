@@ -133,7 +133,10 @@ function gameCard(thumb, name) {
 </div>`);
 }
 
+// Two games called Find Dermot would look the same on a home screen.
+const FULL_NAMES = { 'find-dermot-2': 'Find Dermot: Hide & Seek Party' };
 function gameName(html, folder) {
+  if (FULL_NAMES[folder]) return FULL_NAMES[folder];
   const m = html.match(/<title>([^<]*)<\/title>/i);
   const t = m ? unesc(m[1]).trim() : folder;
   return t.split(/ · | – | - |: | \(/)[0].trim() || folder;

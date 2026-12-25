@@ -115,4 +115,21 @@ test('room codes are 4 easy letters', function () {
   assert.ok(R.cleanName('A very long name indeed').length <= 12);
 });
 
+test('alone: all 8 places once, one Dermot each, and lookalikes that still differ', function () {
+  for (var seed = 1; seed < 30; seed++) {
+    var rounds = R.soloRounds(seed);
+    assert.strictEqual(Object.keys(rounds.reduce(function (o, r) { o[r.place] = 1; return o; }, {})).length, 8);
+    rounds.forEach(function (r) {
+      var plain = R.generateScene(r.place, r.seed, r.look, r.pos), s = R.generateScene(r.place, r.seed, r.look, r.pos, r.doubles);
+      assert.ok(R.spotOk(s, r.pos.x, r.pos.y));
+      assert.ok(R.isHit(s, r.pos.x, r.pos.y - 24));
+      assert.ok(s.people.length <= plain.people.length + r.doubles);
+      s.people.forEach(function (p) { if (!p.dermot) assert.ok(R.sameCount(p, r.look) <= Object.keys(R.ATTRS).length - R.MIN_DIFF); });
+      var near = s.people.filter(function (p) { return !p.dermot && R.sameCount(p, r.look) >= 5; }).length;
+      assert.ok(near >= r.doubles - 2, near + ' lookalikes of ' + r.doubles);
+    });
+  }
+  assert.deepStrictEqual(R.soloRounds(4), R.soloRounds(4));
+});
+
 console.log(passed + ' tests passed');

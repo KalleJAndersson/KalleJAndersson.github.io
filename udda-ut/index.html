@@ -10,14 +10,14 @@
   <link rel="stylesheet" href="css/look.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/udda-ut.png?v=a3f403d6">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/udda-ut.png?v=a3f403d6">
+  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/udda-ut.png?v=e5855010">
+  <link rel="apple-touch-icon" href="/planner/thumbs/icons/udda-ut.png?v=e5855010">
   <meta name="apple-mobile-web-app-title" content="Odd Duck Out">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VB Arcade">
   <meta property="og:title" content="Odd Duck Out">
   <meta property="og:url" content="https://kallejandersson.github.io/udda-ut/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/udda-ut.jpg?v=a3f403d6">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/udda-ut.jpg?v=e5855010">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,6 +34,7 @@
     <div class="pond" aria-hidden="true"><span class="duckie">🦆</span></div>
     <p class="tag" data-qs-keep>Fyra saker. En ska bort. Vilken?</p>
     <div class="choices">
+      <button id="go-alone" class="pbig mint"><span class="ic">🔍</span><span><b>Spela själv</b><small>hitta rätt sak</small></span></button>
       <button id="go-host" class="pbig coral"><span class="ic">📺</span><span><b>Starta party</b><small>på tv:n eller datorn</small></span></button>
       <button id="go-join" class="pbig lilac"><span class="ic">📱</span><span><b>Gå med</b><small>med din mobil</small></span></button>
       <button id="go-solo" class="pbig gold"><span class="ic">🔁</span><span><b>En enhet</b><small>skicka runt mobilen</small></span></button>
@@ -61,8 +62,10 @@
   <script src="js/party-ui.js"></script>
   <script src="js/host.js"></script>
   <script src="js/phone.js"></script>
+  <script src="js/alone.js"></script>
   <script src="js/start.js"></script>
 <script src="../js/quickstart.js" defer></script>
 <script src="../shared/mailbox.js" defer></script>
+<script src="../shared/leaderboard.js" defer></script>
 </body>
 </html>

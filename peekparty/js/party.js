@@ -1,5 +1,5 @@
 /*
- * Squeaky Peek Party: everyone plays on their own phone. One phone starts the
+ * Photo Peek Party: everyone plays on their own phone. One phone starts the
  * party (it hosts and plays too), the others join with a 4-letter code or QR.
  *
  *  prep   everyone adds 1-3 photos from their phone + a question and answer each
@@ -680,7 +680,7 @@
   function shareText() {
     var f = P.st && P.st.final;
     if (!f) return '';
-    var text = '🧽📸 Squeaky Peek Party\n';
+    var text = '🧽📸 Photo Peek Party\n';
     f.list.forEach(function (p, i) { text += (['🥇', '🥈', '🥉'][i] || (i + 1) + '.') + ' ' + p.name + ' ' + p.total + '\n'; });
     return text + SITE;
   }

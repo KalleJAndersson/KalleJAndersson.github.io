@@ -270,6 +270,9 @@
     'cottoncandy':     daily('cottoncandy', { dailyIsBest: true, unit: ['points', 'poäng'], best: function () { return N('cc.best'); } }),
     'mazerunner':      { brain: true, unit: ['points', 'poäng'], best: function () { var s = J('mj.save'); return s ? s.best : 0; } },
     'find-dermot':     { unit: ['points', 'poäng'], best: function () { return N('findDermot.best'); } },
+    // The two phone party games, played alone (25 Dec): the best run of 8 hunts, and of 15 clues
+    'find-dermot-2':   { unit: ['points', 'poäng'], best: function () { var s = J('find-dermot-2.v1'); return s ? s.best : 0; } },
+    'udda-ut':         { brain: true, unit: ['points', 'poäng'], best: function () { var s = J('udda-ut.v1'); return s ? s.best : 0; } },
     'sheepfarmer':      race('sheepfarmer', { key: 'fleeceToFortune.save.v1', fresh: 100, progress: function (s) { return s.earned; }, done: function (s) { return s.earned >= 1e11; } }, FINISH),
     'fossiljakt':      { unit: ['stars', 'stjärnor'], best: function () { var s = J('fossiljakt.save.v1'); return s ? sum(s.col, function (e) { return e.best; }) : 0; } },
     'recyclingsorter': daily('recyclingsorter', { unit: ['stars', 'stjärnor'], best: stars('recyclingsorter.v1') }),

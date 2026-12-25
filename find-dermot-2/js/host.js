@@ -1,4 +1,4 @@
-/* Find Dermot 2: the host screen (TV or laptop). It runs the game and
+/* Find Dermot: Hide & Seek Party: the host screen (TV or laptop). It runs the game and
  * every phone follows the state it broadcasts. */
 (function (root) {
   'use strict';
@@ -295,7 +295,7 @@
     };
     $('h-again').onclick = startGame;
     $('h-share').onclick = function () {
-      var st = S.final, text = '🙈🔍 Find Dermot 2 party results\n';
+      var st = S.final, text = '🙈🔍 Find Dermot: Hide & Seek Party\n';
       st.list.forEach(function (p, i) { text += (['🥇', '🥈', '🥉'][i] || (i + 1) + '.') + ' ' + p.name + ' ' + p.total + '\n'; });
       text += 'https://kallejandersson.github.io/find-dermot-2/';
       if (navigator.share) navigator.share({ text: text }).catch(function () {});
