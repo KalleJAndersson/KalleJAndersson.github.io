@@ -108,4 +108,30 @@ test('every week of six years has a creature of its own', function () {
   assert.strictEqual(fs.readFileSync(path.join(site, 'planner/js/creatures.js'), 'utf8'), fs.readFileSync(path.join(site, 'shared/creatures.js'), 'utf8'), 'the arcade has the same file');
 });
 
+test('category badges: bronze for playing, silver and gold for doing well, kept when games are added', function () {
+  var g = function (n, cats, mobile) { return { f: 'g' + n, categories: cats, mobile: mobile || 'yes' }; }, games = [], o = {}, well = [], i;
+  for (i = 0; i < 20; i++) games.push(g(i, i < 5 ? ['Puzzle', 'Idle', 'Best on desktop'] : ['Puzzle']));
+  games.push(g(20, ['Idle'], 'no'), { f: '', categories: ['Idle'] }, g(21, ['Tiny']));
+  o['mb.last.g0'] = o['mb.seen.g0'] = o['mb.last.g9'] = 1;
+  var see = function () {
+    return T.categories({ games: games, order: ['Idle', 'Puzzle'], folderOf: function (x) { return x.f; }, can: function (f) { return f !== 'g4'; }, well: well, read: reader(o), keys: Object.keys(o) })
+      .map(function (c) { return [c.name, c.goals.join(), c.now.join(), c.level]; });
+  };
+  assert.deepStrictEqual(see(), [['Idle', '2,1,2', '1,0,0', 0], ['Puzzle', '4,4,8', '2,0,0', 0]]);
+  o['mb.last.g20'] = 1; // a computer game counts, but nobody needs it
+  assert.deepStrictEqual(see()[0], ['Idle', '2,1,2', '2,0,0', 1]);
+  well = ['g0', 'g1'];
+  assert.deepStrictEqual(see()[0], ['Idle', '2,1,2', '3,2,2', 3]);
+  o['mb.cats'] = { Idle: 3 }; well = [];
+  assert.strictEqual(see()[0][3], 3);
+  ['mb.cats', 'mb.well'].forEach(function (k) { assert.ok(P.ours(k)); });
+  assert.deepStrictEqual(T.categories({ games: null, well: [], read: reader({}), keys: [] }), []);
+});
+
+test('doing well: the better half, a first place or a badge, and it stays', function () {
+  var b = function (place, of) { return { place: place, of: of }; };
+  assert.deepStrictEqual(T.well(['old'], { a: b(1, 1), b: b(2, 2), c: b(2, 3), d: b(5, 10), e: b(6, 10) }, ['mb.first.f'], [{ folder: 'g', won: 1 }, { folder: 'h', won: 0 }, { folder: '', won: 3 }]),
+    ['a', 'c', 'd', 'f', 'g', 'old']);
+});
+
 console.log(passed + ' tests passed');

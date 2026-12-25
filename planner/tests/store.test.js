@@ -457,7 +457,7 @@ test('player statistics: the Hall of Fame list with more about each player', fun
 
 test('your own points: by visitor id, or by name from a list without ids', function () {
   var scores = { games: { a: { best: [{ c: 'p1', n: 'Anna', s: 9 }, { c: 'p2', n: 'The Sleepy Pla', s: 5 }] } }, bonus: { p2: { n: 2, name: 'x' } } };
-  assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'p2'), { points: 3, games: 1, place: 1, boards: { a: { place: 2, by: 'Anna', top: 'Anna' } } });
+  assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'p2'), { points: 3, games: 1, place: 1, boards: { a: { place: 2, of: 2, by: 'Anna', top: 'Anna' } } });
   assert.strictEqual(JSON.stringify(S.playerRanking(scores, ['a']).concat(S.playerStats(scores, ['a']))).indexOf('boards'), -1, 'places are only for the player');
   assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'new'), { points: 0, games: 0, place: 0 });
   assert.strictEqual(JSON.stringify(S.playerStats(scores, ['a'])).indexOf('p2'), -1, 'no visitor ids');

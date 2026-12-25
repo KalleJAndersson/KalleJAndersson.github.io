@@ -65,6 +65,11 @@
     .medal.won i { border: 3px solid #b87a08; background: radial-gradient(circle at 35% 25%, #fffbe0, #ffd65a 60%, #eeb021); box-shadow: 0 2px 3px rgba(80,50,0,.45), inset 0 0 0 1px #fff3b8; }
     .medal.won i span { filter: none; opacity: 1; }
     .medal[aria-pressed=true] { background: #ff53a6; }
+    .kinds { list-style: none; margin: 0; padding: 0; }
+    .kinds li { display: flex; align-items: center; gap: 6px; border-top: 1px solid #ecd7a2; }
+    .kinds li:first-child { border-top: 0; }
+    .kinds b { flex: 1; min-width: 0; }
+    .kinds small { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .say { margin: 4px 0 2px; font-size: 14px; min-height: 19px; }
     .say:empty { display: none; }
     details { margin-top: 2px; }
@@ -112,7 +117,7 @@
   (function () {
     'use strict';
     var T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures;
-    var held = null, count = 0, live = null; // live: folders in the arcade now, null until they are known
+    var held = null, count = 0, live = null, arcade = null, boards = {}; // live: folders in the arcade now, null until they are known
     var CUP = '<svg viewBox="0 0 92 106" aria-hidden="true"><defs><linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#b87a08"/><stop offset=".28" stop-color="#ffe98f"/><stop offset=".5" stop-color="#f6c02c"/><stop offset=".8" stop-color="#d9930f"/><stop offset="1" stop-color="#8f5a00"/></linearGradient></defs>' +
       '<path d="M22 14H8c-4 22 6 36 24 38M70 14h14c4 22-6 36-24 38" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>' +
       '<path d="M18 6h56c0 34-8 54-28 54S18 40 18 6z" fill="url(#gold)"/><ellipse cx="46" cy="7" rx="28" ry="5" fill="#8f5a00"/><ellipse cx="46" cy="6" rx="28" ry="4.5" fill="#ffe98f"/><ellipse cx="46" cy="7" rx="24" ry="3" fill="#a86c05"/>' +
@@ -153,6 +158,45 @@
     function pet(week, shadow) { var p = el('div', 'pet'); p.innerHTML = Z.draw(week, shadow); return p; }
     function fill(id, list) { var box = $(id); box.textContent = ''; list.forEach(function (e) { box.appendChild(e); }); }
 
+    // A round badge that tells what it is for in `say` when it is tapped; one at a time in `row`.
+    function medal(b, row, say) {
+      var m = el('button', 'medal' + (b.won ? ' won' : '')), i = el('i');
+      var text = b.name + (b.how ? ': ' + b.how : '');
+      m.type = 'button'; m.title = text;
+      m.setAttribute('aria-label', text + (b.won ? ', won' : ', not won yet'));
+      m.setAttribute('aria-pressed', 'false');
+      i.appendChild(el('span', '', b.icon)); m.appendChild(i);
+      m.addEventListener('click', function () {
+        var on = m.getAttribute('aria-pressed') === 'true';
+        row.querySelectorAll('[aria-pressed=true]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        m.setAttribute('aria-pressed', String(!on));
+        say.textContent = on ? '' : (b.won ? '✓ ' : '') + text;
+      });
+      return m;
+    }
+
+    // Bronze, silver and gold in every category.
+    function kindCard(kinds) {
+      var card = el('section', 'game'), head = el('h3', 'game-head'), list = el('ul', 'kinds'), say = el('p', 'say');
+      var how = function (k, i) {
+        return i ? 'do well in ' + k.goals[i] + (k.goals[i] === 1 ? ' game' : ' games') + ' (be in the better half of the players, or win a badge)' : 'play ' + k.goals[0] + ' different games';
+      };
+      head.appendChild(el('b', '', 'Categories'));
+      head.appendChild(el('span', '', kinds.reduce(function (n, k) { return n + k.level; }, 0) + ' / ' + 3 * kinds.length));
+      say.setAttribute('aria-live', 'polite');
+      kinds.forEach(function (k) {
+        var li = el('li'), at = Math.min(2, k.level);
+        li.appendChild(el('b', '', k.name));
+        li.appendChild(el('small', '', k.level === 3 ? '' : k.now[at] + ' / ' + k.goals[at]));
+        ['🥉 Bronze', '🥈 Silver', '🥇 Gold'].forEach(function (t, i) {
+          li.appendChild(medal({ icon: t.split(' ')[0], name: t.split(' ')[1] + ' in ' + k.name, how: how(k, i), won: k.level > i }, list, say));
+        });
+        list.appendChild(li);
+      });
+      card.appendChild(head); card.appendChild(list); card.appendChild(say);
+      return card;
+    }
+
     function badgeCard(g) {
       var card = el('section', 'game'), head = el('h3', 'game-head'), row = el('div', 'medals'), say = el('p', 'say');
       if (g.folder) head.appendChild(pic(g.folder, null));
@@ -162,19 +206,7 @@
       head.appendChild(el('span', '', g.won + ' / ' + g.badges.length));
       say.setAttribute('aria-live', 'polite');
       g.badges.forEach(function (b) {
-        var m = el('button', 'medal' + (b.won ? ' won' : '')), i = el('i');
-        var text = b.name + (b.how ? ': ' + b.how : '');
-        m.type = 'button'; m.title = text;
-        m.setAttribute('aria-label', text + (b.won ? ', won' : ', not won yet'));
-        m.setAttribute('aria-pressed', 'false');
-        i.appendChild(el('span', '', b.icon)); m.appendChild(i);
-        m.addEventListener('click', function () {
-          var on = m.getAttribute('aria-pressed') === 'true';
-          row.querySelectorAll('[aria-pressed=true]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
-          m.setAttribute('aria-pressed', String(!on));
-          say.textContent = on ? '' : (b.won ? '✓ ' : '') + text;
-        });
-        row.appendChild(m);
+        row.appendChild(medal(b, row, say));
       });
       card.appendChild(head); card.appendChild(row); card.appendChild(say);
       return card;
@@ -184,7 +216,16 @@
       var cups = T.cups(read, count), records = T.records(read, keys(), held), badges = T.badges(window.BadgeBook, read, keys());
       var now = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
       var z = Z.collect(read, write, M.dailyMarks(), now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate()));
-      var won = badges.reduce(function (n, g) { return n + g.won; }, 0);
+      var well = T.well(read('mb.well'), boards, keys(), badges);
+      write('mb.well', well);
+      var kinds = !arcade ? [] : T.categories({
+        games: arcade.games, order: arcade.categories, folderOf: window.MoreGames.folderOf, well: well, read: read, keys: keys(),
+        can: function (f) { return !!(L.rules.READERS[f] || window.BadgeBook[f]); }
+      }), cats = read('mb.cats') || {};
+      kinds.forEach(function (k) { if (k.level) cats[k.name] = k.level; });
+      if (kinds.length) write('mb.cats', cats);
+      // Medals won before still count while the arcade's list is on its way.
+      var won = badges.reduce(function (n, g) { return n + g.won; }, 0) + Object.keys(cats).reduce(function (n, c) { return n + cats[c]; }, 0);
       $('who').textContent = name();
       fill('tally', [['🏆', cups.length, 'weekly cups'], ['👑', records.length, 'immortal records'], ['🐾', z.pets.length, 'creatures'], ['🏅', won, 'badges']].map(function (x) {
         var li = el('li', '', x[0] + ' ' + x[1]); li.title = x[1] + ' ' + x[2]; li.setAttribute('aria-label', li.title); return li;
@@ -199,7 +240,7 @@
       fill('pets', (z.won ? [] : [item('', pet(z.week, true), '', [Z.name(z.week), z.n + ' / ' + Z.NEED + ' challenges', T.weekText(z.week)])])
         .concat(z.pets.slice().sort().reverse().map(function (w) { return item('', pet(w), '', [Z.name(w), T.weekText(w)]); })));
       var first = badges.filter(function (g) { return !g.folder || g.won; }), rest = badges.filter(function (g) { return g.folder && !g.won; });
-      fill('badges', first.map(badgeCard));
+      fill('badges', (kinds.length ? [kindCard(kinds)] : []).concat(first.map(badgeCard)));
       fill('moreBadges', rest.map(badgeCard));
       $('more').hidden = !rest.length;
       $('more').querySelector('summary').textContent = 'More badges to win in ' + rest.length + (rest.length === 1 ? ' game' : ' games');
@@ -212,10 +253,13 @@
       Promise.all([get(M.url + '/ranking?cid=' + encodeURIComponent(M.cid())), get(window.MoreGames.ARCADE + 'data/seed.json')]).then(function (got) {
         var ranking = got[0], games = got[1] && got[1].games, by = {};
         if (games) {
+          arcade = got[1];
           games.forEach(function (g) { by[g.id] = { folder: window.MoreGames.folderOf(g), title: g.title }; });
           live = games.map(window.MoreGames.folderOf);
         }
         if (ranking) {
+          var mine = (ranking.me && ranking.me.boards) || {};
+          Object.keys(mine).forEach(function (id) { if (by[id] && by[id].folder) boards[by[id].folder] = mine[id]; });
           count = (ranking.me && ranking.me.cups) || 0;
           C.keepWin(ranking.cup);
           var ids = games ? T.wins(ranking, L.rules.cleanName(name()), L.rules.cleanName) : null;

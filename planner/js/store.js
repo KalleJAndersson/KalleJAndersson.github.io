@@ -594,7 +594,7 @@
 
   // One player's own line in that ranking, for the banner: { points, games, place }.
   // All 0 for someone who is not in it yet. Same rule in worker/guest-mailbox.js (a test keeps them in step).
-  // boards: { game: { place, by, top } }: the player's place in every game they are in, and who is right ahead
+  // boards: { game: { place, of, by, top } }: the player's place in every game they are in, of how many, and who is right ahead
   // and first (names, left out for whoever is first themselves). The page sees from it who passed the player.
   function playerStanding(scores, gameIds, cid, week) {
     var me = rankPlayers(scores, gameIds).filter(function (p) { return p.c === cid; })[0], cups = trophies(scores, week)[cid];
@@ -653,7 +653,7 @@
         p.points += n - place;
         p.games++;
         if (place === 0) { p.wins++; p.won.push(id); }
-        p.boards[id] = place ? { place: place + 1, by: String(list[place - 1].n || ''), top: String(list[0].n || '') } : { place: 1 };
+        p.boards[id] = place ? { place: place + 1, of: n, by: String(list[place - 1].n || ''), top: String(list[0].n || '') } : { place: 1, of: n };
         if (place < 3) p.podiums++;
       });
     });
