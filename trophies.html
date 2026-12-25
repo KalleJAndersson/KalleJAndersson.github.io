@@ -58,8 +58,43 @@
     .points p b { display: block; font-size: 38px; line-height: 1.1; color: #fff36b; font-variant-numeric: tabular-nums; }
     .points .today b { color: #7ff0a8; }
     .points ul { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; }
-    .points li { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 9px; background: linear-gradient(#fff8e6, #ffe9b4); }
-    .points li b { margin-left: auto; font-variant-numeric: tabular-nums; }
+    .points li { min-width: 0; display: flex; }
+    .from { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 0; border-bottom: 4px solid #c98345; border-radius: 10px; background: linear-gradient(#fff8e6, #ffe9b4); color: #2a2470; font: inherit; line-height: 1.2; text-align: left; cursor: pointer; }
+    .from:hover { background: #fffbe0; }
+    .from:active { transform: translateY(2px); border-bottom-width: 2px; margin-bottom: 2px; }
+    .from i { font: normal 25px/1 system-ui, sans-serif; }
+    .from span { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
+    .from span b { display: block; }
+    @media (max-width: 480px) { .from { gap: 6px; padding: 8px 9px 8px 7px; font-size: 15px; } .from i { font-size: 21px; } .from span { white-space: nowrap; } }
+    .from::after, .row a::after { content: ''; flex: none; width: 8px; height: 8px; border: solid #b8451b; border-width: 3px 3px 0 0; transform: rotate(45deg); }
+    /* What is behind one of the numbers: a sheet with a list. */
+    #sheet { width: min(560px, 100%); max-width: 100%; height: min(860px, 88vh); max-height: none; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; background: #fff8e6; color: #2a2470; overflow: hidden; }
+    #sheet[open] { display: flex; flex-direction: column; }
+    #sheet::backdrop { background: rgba(20,12,50,.7); }
+    .sheet-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; background: #ff53a6; color: #fff; }
+    .sheet-head h2 { flex: 1; min-width: 0; padding: 0; background: none; border: 0; box-shadow: none; color: #fff; font-size: 20px; text-align: left; text-shadow: 1px 1px 0 #9e0b52; }
+    .sheet-head button { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #9e0b52; color: #fff; font: bold 19px/1 system-ui, sans-serif; cursor: pointer; }
+    .switch { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; padding: 10px 12px; }
+    .switch:empty { display: none; }
+    .switch button { min-height: 44px; padding: 6px; border: 2px solid #c98345; border-radius: 11px; background: #fff; color: #2a2470; font: 700 16px/1.2 system-ui, sans-serif; cursor: pointer; }
+    .switch button[aria-pressed=true] { background: #2b2358; border-color: #2b2358; color: #fff36b; }
+    #sheetSay { flex: none; margin: 0; padding: 12px 16px 4px; font-size: 17px; }
+    #sheetList { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; list-style: none; margin: 0; padding: 4px 12px max(20px, env(safe-area-inset-bottom)); }
+    .row { border-top: 1px solid #ecd7a2; }
+    .row:first-child { border-top: 0; }
+    .row > a, .row > div { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 6px 4px; color: inherit; text-decoration: none; }
+    .row a:hover b { text-decoration: underline; }
+    .row img, .row .art { flex: none; width: 46px; height: 46px; border-radius: 10px; }
+    .row .art { display: flex; align-items: center; justify-content: center; font-size: 28px; }
+    .row .art svg { width: 100%; height: 100%; }
+    .row span.what { flex: 1; min-width: 0; }
+    .row .what b, .row .what small { display: block; overflow-wrap: anywhere; }
+    .row .what small { font-size: 14px; color: #5c4a2a; }
+    .row strong { flex: none; padding: 3px 9px; border-radius: 99px; background: #2b2358; color: #7ff0a8; font-variant-numeric: tabular-nums; }
+    .row strong.could { background: #ecd7a2; color: #5c4a2a; }
+    .row.sub { border-top: 0; padding: 14px 4px 2px; font-weight: 700; font-size: 17px; }
+    .row.none { padding: 22px 4px; border: 0; text-align: center; }
+    @media (min-width: 700px) { #sheet { margin: auto; border-radius: 18px; } }
     /* Titles to take: a ribbon in grey, who has it and how far the player has come. */
     .take-head { margin: 2px 0 8px; color: #ffe9b8; font-size: 16px; text-align: center; }
     .takes { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
@@ -101,6 +136,7 @@
     details { margin-top: 2px; }
     summary { padding: 11px; border-radius: 10px; background: #ffeec4; color: #2a2470; font-weight: 700; text-align: center; cursor: pointer; margin-bottom: 8px; }
     .go { display: block; max-width: 420px; margin: 18px auto 0; padding: 13px; border: 3px solid #fff; border-radius: 14px; background: #ff53a6; color: #fff; font-weight: 700; font-size: 18px; text-align: center; text-decoration: none; }
+    #sheet a:focus-visible, #sheet button:focus-visible { outline-offset: -2px; }
     a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #2f7bff; outline-offset: 2px; }
     @media (min-width: 700px) {
       .shelf { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); padding: 0 12px; }
@@ -146,6 +182,12 @@
     </div>
     <a class="go" href="https://peasant-s-bargain.github.io/vp-planner/">▶ To the arcade</a>
   </main>
+  <dialog id="sheet" aria-labelledby="sheetTitle">
+    <div class="sheet-head"><h2 id="sheetTitle"></h2><button type="button" id="sheetX" aria-label="Close">✕</button></div>
+    <p id="sheetSay"></p>
+    <div class="switch" id="sheetSwitch" role="group" aria-label="Show"></div>
+    <ul id="sheetList"></ul>
+  </dialog>
   <script src="shared/badgebook.js"></script>
   <script src="shared/trophies.js"></script>
   <script src="shared/moregames.js"></script>
@@ -155,11 +197,12 @@
   <script src="shared/creatures.js"></script>
   <script src="shared/titles.js"></script>
   <script src="shared/awards.js"></script>
+  <script src="planner/js/store.js"></script>
   <script>
   (function () {
     'use strict';
     var T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles;
-    var held = null, count = 0, live = null, arcade = null, boards = {}, titles = []; // live: folders in the arcade now, null until they are known
+    var held = null, count = 0, live = null, arcade = null, boards = {}, titles = [], thisCup = null, kindsNow = [], badgesNow = []; // live: folders in the arcade now, null until they are known
     var CUP = '<svg viewBox="0 0 92 106" aria-hidden="true"><defs><linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#b87a08"/><stop offset=".28" stop-color="#ffe98f"/><stop offset=".5" stop-color="#f6c02c"/><stop offset=".8" stop-color="#d9930f"/><stop offset="1" stop-color="#8f5a00"/></linearGradient></defs>' +
       '<path d="M22 14H8c-4 22 6 36 24 38M70 14h14c4 22-6 36-24 38" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>' +
       '<path d="M18 6h56c0 34-8 54-28 54S18 40 18 6z" fill="url(#gold)"/><ellipse cx="46" cy="7" rx="28" ry="5" fill="#8f5a00"/><ellipse cx="46" cy="6" rx="28" ry="4.5" fill="#ffe98f"/><ellipse cx="46" cy="7" rx="24" ry="3" fill="#a86c05"/>' +
@@ -290,12 +333,14 @@
 
     function gameLink(folder) { return location.origin + '/' + folder + '/'; }
 
+    function today() { var now = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; }; return now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate()); }
+
     function draw() {
       var cups = T.cups(read, count), records = T.records(read, keys(), held), badges = T.badges(window.BadgeBook, read, keys(),
         Object.assign({ cups: cups.length }, arcade ? T.tried(arcade.games, window.MoreGames.folderOf, keys()) : {}));
       write('mb.arcade', badges[0].badges.filter(function (b) { return b.won; }).map(function (b) { return b.id; }));
-      var now = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
-      var z = Z.collect(read, write, M.dailyMarks(), now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate()));
+      badgesNow = badges;
+      var z = Z.collect(read, write, M.dailyMarks(), today());
       var well = T.well(read('mb.well'), boards, keys(), badges);
       write('mb.well', well);
       var kinds = !arcade ? [] : T.categories({
@@ -304,6 +349,7 @@
       }), cats = read('mb.cats') || {};
       kinds.forEach(function (k) { if (k.level) cats[k.name] = k.level; });
       if (kinds.length) write('mb.cats', cats);
+      kindsNow = kinds;
       // Medals won before still count while the arcade's list is on its way.
       var won = badges.reduce(function (n, g) { return n + g.won; }, 0) + Object.keys(cats).reduce(function (n, c) { return n + cats[c]; }, 0);
       $('who').textContent = name();
@@ -338,9 +384,117 @@
       $('pTotal').textContent = me.points;
       $('pPlace').textContent = me.place ? '#' + me.place + ' in the world' : 'points';
       $('pToday').textContent = '+' + e.today;
-      fill('pFrom', [['🎮 Games', e.games], ['📅 Challenges', e.challenges], ['🏅 Badges', e.badges], ['🏆 Cups', e.cups]].map(function (x) {
-        var li = el('li', '', x[0]); li.appendChild(el('b', '', x[1])); return li;
+      fill('pFrom', [['🎮', 'Games', e.games, gamesSheet], ['📅', 'Challenges', e.challenges, dailySheet], ['🏅', 'Badges', e.badges, badgeSheet], ['🏆', 'Cups', e.cups, cupSheet]].map(function (x) {
+        var li = el('li'), b = el('button', 'from'), text = el('span');
+        b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog');
+        b.appendChild(el('i', '', x[0])); text.appendChild(el('b', '', x[1])); text.appendChild(document.createTextNode(points(x[2]))); b.appendChild(text);
+        b.addEventListener('click', function () { openSheet(x[0] + ' ' + x[1], x[3](x[2])); });
+        li.appendChild(b); return li;
       }));
+    }
+    function points(n) { return n + (n === 1 ? ' point' : ' points'); }
+
+    // ---- What is behind each number ----
+    // r: { art: a picture (element), title, text, n: points it gave, or could: points it can give, href }
+    function row(r) {
+      var li = el('li', 'row'), box = el(r.href ? 'a' : 'div'), what = el('span', 'what');
+      if (r.href) box.href = r.href;
+      if (r.art) box.appendChild(r.art);
+      what.appendChild(el('b', '', r.title));
+      if (r.text) what.appendChild(el('small', '', r.text));
+      box.appendChild(what);
+      if (r.n) box.appendChild(el('strong', '', '+' + r.n));
+      else if (r.could) box.appendChild(el('strong', 'could', '+' + r.could));
+      li.appendChild(box);
+      return li;
+    }
+    function icon(t) { return el('span', 'art', t); }
+    function svg(html) { var s = el('span', 'art'); s.innerHTML = html; return s; } // our own drawings only
+    function count1(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+    // s: { say: how many it is, in words, parts: [[name, rows, text when there are none], ...] }, with a switch when
+    // there is more than one part.
+    function openSheet(title, s) {
+      var box = $('sheet'), parts = s.parts, buttons;
+      function show(i) {
+        buttons.forEach(function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
+        fill('sheetList', parts[i][1].length ? parts[i][1] : [el('li', 'row none', parts[i][2])]);
+        $('sheetList').scrollTop = 0;
+      }
+      $('sheetTitle').textContent = title;
+      $('sheetSay').textContent = s.say;
+      buttons = parts.length < 2 ? [] : parts.map(function (p, i) {
+        var b = el('button', '', p[0]); b.type = 'button';
+        b.addEventListener('click', function () { show(i); });
+        return b;
+      });
+      fill('sheetSwitch', buttons);
+      if (!box.open) box.showModal();
+      document.documentElement.style.overflow = 'hidden';
+      show(0);
+    }
+    $('sheetX').addEventListener('click', function () { $('sheet').close(); });
+    $('sheet').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+    $('sheet').addEventListener('close', function () { document.documentElement.style.overflow = ''; });
+
+    var LATER = { say: '', parts: [['', [], 'The list did not load. Check the internet and try again.']] };
+    // All games of the arcade: the played ones with the points each gave, and the others.
+    function gamesSheet(n) {
+      if (!arcade) return LATER;
+      var all = T.games(arcade.games, window.MoreGames.folderOf, boards, keys());
+      var line = function (g) {
+        return row({ art: pic(g.folder, icon('🎮')), title: g.title, n: g.points, href: g.url,
+          text: g.place ? '#' + g.place + ' of ' + g.of : g.played && L.rules.READERS[g.folder] ? 'No score yet' : '' });
+      };
+      var part = function (yes) { return all.filter(function (g) { return g.played === yes; }); };
+      var yes = part(true), no = part(false), gave = yes.filter(function (g) { return g.points; }).length;
+      return { say: 'You have played ' + yes.length + ' of ' + count1(all.length, 'game', 'games') + '. ' + (n ? count1(gave, 'game has', 'games have') + ' given you ' + points(n) + '.' : ''),
+        parts: [['Played (' + yes.length + ')', yes.map(line), 'No games played yet.'], ['Not played (' + no.length + ')', no.map(line), 'You have played every game!']] };
+    }
+    // Today's challenges, as on the arcade page.
+    function dailySheet(n) {
+      if (!arcade) return LATER;
+      var S = window.PlannerStore, marks = M.dailyMarks(), days = {};
+      Object.keys(marks).forEach(function (f) { days[f] = String(marks[f]).split(','); });
+      var list = S.challenges(S.normalize(arcade), today(), days).map(function (c) {
+        return row({ art: pic(S.folderOf(c.game), icon('📅')), title: c.game.title, text: c.done ? '✓ Finished today' : '', could: c.done ? 0 : 1, href: c.game.url });
+      });
+      return { say: (n ? count1(n, 'finished challenge has', 'finished challenges have') + ' given you ' + points(n) + '.' : 'No points from challenges yet. Every finished challenge gives 1.'),
+        parts: [['', [el('li', 'row sub', "Today's challenges")].concat(list), '']] };
+    }
+    // Won badges, medals and creatures with their points, and the ones left to win.
+    function badgeSheet(n) {
+      var won = [], left = [], medal = ['🥉 Bronze', '🥈 Silver', '🥇 Gold'], cats = read('mb.cats') || {}, pets = read('mb.pets');
+      var both = function (title, list) { // list: [{ won, icon or art, title, text, n }]
+        [[won, true], [left, false]].forEach(function (x) {
+          var some = list.filter(function (b) { return !!b.won === x[1]; });
+          if (!some.length) return;
+          x[0].push(el('li', 'row sub', title));
+          some.forEach(function (b) { x[0].push(row({ art: b.art || icon(b.icon), title: b.title, text: b.text, n: b.won ? b.n : 0, could: b.won ? 0 : b.n })); });
+        });
+      };
+      both('Creatures of the week', (Array.isArray(pets) ? pets : []).slice().sort().reverse().map(function (w) { return { won: true, art: svg(Z.draw(w, false)), title: Z.name(w), text: T.weekText(w), n: 1 }; }));
+      var names = kindsNow.length ? kindsNow.map(function (k) { return k.name; }) : Object.keys(cats), medals = [];
+      Object.keys(cats).forEach(function (c) { if (names.indexOf(c) < 0) names.push(c); });
+      names.forEach(function (c) {
+        medal.forEach(function (t, i) { medals.push({ won: (cats[c] || 0) > i, icon: t.split(' ')[0], title: t.split(' ')[1] + ' in ' + c, n: i + 1 }); });
+      });
+      both('Categories', medals);
+      badgesNow.forEach(function (g) {
+        both(g.title, g.badges.map(function (b) { return { won: b.won, icon: b.icon, title: b.name, text: b.how, n: 1 }; }));
+      });
+      var size = function (l) { return l.filter(function (e) { return !/sub/.test(e.className); }).length; };
+      return { say: 'You have won ' + count1(size(won), 'badge', 'badges') + '. ' + (n ? 'Badges have given you ' + points(n) + '.' : ''),
+        parts: [['Won (' + size(won) + ')', won, 'No badges won yet.'], ['To win (' + size(left) + ')', left, 'You have won them all!']] };
+    }
+    // The cups won, and the one to win this week.
+    function cupSheet(n) {
+      var cups = T.cups(read, count), list = cups.map(function (c) {
+        return row({ art: c.game ? pic(c.game, icon('🏆')) : icon('🏆'), title: c.title || 'Weekly cup', text: [c.week && T.weekText(c.week), c.score ? C.show(c.score) : ''].filter(Boolean).join(' · '), n: 5, href: c.game && playable(c.game) ? c.game + '/' : '' });
+      });
+      var g = thisCup && thisCup.week === C.week() && arcade && arcade.games.filter(function (x) { return x.id === thisCup.game; })[0];
+      if (g) list.unshift(row({ art: pic(window.MoreGames.folderOf(g), icon('🏆')), title: "This week's cup: " + g.title, text: thisCup.you ? 'You are #' + thisCup.you.place : 'You have not played it yet', could: 5, href: g.url + '?cup' }));
+      return { say: cups.length ? 'You have won ' + count1(cups.length, 'weekly cup', 'weekly cups') + (n ? ', and got ' + points(n) : '') + '.' : 'No weekly cups won yet. A cup gives 5 points.',
+        parts: [['', list, 'No cups won yet.']] };
     }
 
     // What the mailbox knows: cups won, and where the player is number one right now.
@@ -360,6 +514,7 @@
           titles = ranking.titles || [];
           count = (ranking.me && ranking.me.cups) || 0;
           C.keepWin(ranking.cup);
+          thisCup = ranking.cup;
           var ids = games ? T.wins(ranking, L.rules.cleanName(name()), L.rules.cleanName) : null;
           if (ids) {
             var first = ids.map(function (id) { return by[id]; }).filter(function (g) { return g && g.folder; }), add = T.missing(read, first);

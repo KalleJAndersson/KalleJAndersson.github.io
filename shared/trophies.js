@@ -130,6 +130,17 @@
     return out;
   }
 
+  // Every game of the arcade for the player: [{ title, url, folder, played, points, place, of }], most points first, then as in
+  // the arcade's list. boards: { folder: { place, of } }. On a board the last place gives 1 point and the first as many as
+  // there are players, so the points add up to "Games" in the Hall of Fame.
+  function games(list, folderOf, boards, keys) {
+    return (list || []).map(function (g, i) {
+      var f = folderOf(g), b = (f && boards[f]) || null;
+      return { title: g.title, url: g.url, folder: f, place: b ? b.place : 0, of: b ? b.of : 0, points: b ? b.of - b.place + 1 : 0, i: i,
+        played: !!b || (!!f && (keys.indexOf('mb.last.' + f) >= 0 || keys.indexOf('mb.seen.' + f) >= 0)) };
+    }).sort(function (a, b) { return b.points - a.points || a.i - b.i; });
+  }
+
   // The folders the player has done well in. have: the ones from before, boards: { folder: { place, of } },
   // groups: from badges() above.
   function well(have, boards, keys, groups) {
@@ -221,7 +232,7 @@
     return a.getUTCDate() + (a.getUTCMonth() === b.getUTCMonth() ? '' : ' ' + M[a.getUTCMonth()]) + '–' + end;
   }
 
-  var api = { ARCADE: ARCADE, facts: facts, tried: tried, wonIn: wonIn, badges: badges, awards: awards, well: well, categories: categories, cups: cups, records: records, wins: wins, missing: missing, weekText: weekText };
+  var api = { ARCADE: ARCADE, facts: facts, tried: tried, games: games, wonIn: wonIn, badges: badges, awards: awards, well: well, categories: categories, cups: cups, records: records, wins: wins, missing: missing, weekText: weekText };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Trophies = api;
 })(this);
