@@ -21,6 +21,10 @@ function entry(files) {
   return { v: h.digest('hex').slice(0, 10), kb: Math.ceil(bytes / 1024), files: files.map(f => f.replace(/(^|\/)index\.html$/, '$1')) };
 }
 
+// Not in the arcade (Kalle, 25 Dec 2026) but still played by link: they keep themselves on the phone like the
+// rest, and offline.html leaves them out of its list.
+const UNLISTED = ['bokstavsmasken', 'catchjack', 'tiokompisarna'];
+
 function build() {
   const games = {};
   fs.readdirSync(SITE, { withFileTypes: true }).forEach(d => {
@@ -38,7 +42,7 @@ function build() {
     });
     const name = ((/<title>([^<]*)<\/title>/i.exec(html) || [])[1] || d.name).split(/ [·–] |: | \(/)[0].trim()
       .replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, "'");
-    games[d.name] = Object.assign({ name }, entry(own.concat(lent, ['planner/thumbs/' + d.name + '.jpg', 'planner/thumbs/icons/' + d.name + '.png'])));
+    games[d.name] = Object.assign({ name }, UNLISTED.includes(d.name) ? { unlisted: true } : {}, entry(own.concat(lent, ['planner/thumbs/' + d.name + '.jpg', 'planner/thumbs/icons/' + d.name + '.png'])));
   });
   const shared = entry(walk('shared', ['shared/offline.json']).concat(walk('js').filter(f => /quickstart/.test(f)),
     ['offline.html', 'trophies.html', 'planner/icons/vb-32.png', 'planner/icons/vb-180.png', 'planner/icons/vb-192.png']));

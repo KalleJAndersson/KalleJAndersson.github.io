@@ -1,5 +1,5 @@
 /*
- * Squeaky Peek Party: rules with no DOM (Node tests: tests/rules.test.js).
+ * Photo Peek Party: rules with no DOM (Node tests: tests/rules.test.js).
  * Each player brings photos from their own phone and asks a question about each
  * one (where, when, who, what...). In a round, everyone else wipes a
  * dirty window on their own phone to peek at the photo and answers. The less

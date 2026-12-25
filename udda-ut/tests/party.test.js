@@ -174,4 +174,21 @@ test('a whole simulated mix party stays consistent', function () {
   assert.ok(Object.keys(score).some(function (p) { return score[p] > 0; }));
 });
 
+test('alone: 15 different sets, a clear clue each time, less and less time', function () {
+  UP.SOLO_SKIP.forEach(function (k) {
+    assert.ok(SETS.some(function (s) { return s.items.some(function (it) { return s.theme + ':' + it.n === k; }); }), k + ' is no item');
+  });
+  for (var seed = 1; seed < 200; seed++) {
+    var plan = UP.soloPlan(SETS, seed), sets = {}, last = 99;
+    assert.strictEqual(plan.length, UP.SOLO_ROUNDS);
+    plan.forEach(function (r) {
+      sets[r.set] = 1;
+      var set = SETS[r.set], it = set.items[r.order[r.clue]];
+      assert.ok(it.why && UP.SOLO_SKIP.indexOf(set.theme + ':' + it.n) < 0);
+      assert.ok(r.limit <= last && r.limit >= 7); last = r.limit;
+    });
+    assert.strictEqual(Object.keys(sets).length, UP.SOLO_ROUNDS);
+  }
+});
+
 console.log('\n' + passed + ' tests passed');

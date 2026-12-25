@@ -1,5 +1,5 @@
 /*
- * Squeaky Peek Party: words in English and Swedish. Each phone picks its own
+ * Photo Peek Party: words in English and Swedish. Each phone picks its own
  * language (saved as pp.lang), so one friend can play in Swedish while the
  * others play in English. The host only sends data; every phone writes its
  * own screens. In HTML: data-t="key" sets the text, data-tp="key" the placeholder.

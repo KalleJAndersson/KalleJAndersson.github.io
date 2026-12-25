@@ -115,6 +115,24 @@
     return rounds;
   }
 
+  /*
+   * Spela själv: 15 ledtrådar ur 15 olika lekar, med kortare och kortare tid.
+   * Ledtrådar som passar på mer än en av de fyra sakerna är inte med (i ett party avgör gruppen).
+   */
+  var SOLO_ROUNDS = 15;
+  var SOLO_SKIP = ['Mat:Pizza', 'Rymden:Månen', 'Småkryp:Fjäril', 'Kroppen:Öra', 'Röra på sig:Cykla', 'Vatten:Våg', 'Gult och lila:Majs',
+    'Sommar:Segelbåt', 'Dinosaurier och sånt:T-rex', 'Djurungar:Kyckling', 'På lekplatsen:Sandlåda', 'Bokstäver:L', 'Ord som rimmar:Ljus', 'Saker med hjul:Sparkcykel'];
+  function soloPlan(sets, seed) {
+    var rand = makeRng(seed);
+    return plan({ sets: sets, rounds: SOLO_ROUNDS, mode: 'clue', pids: ['me'], seed: seed }).map(function (r, i) {
+      var set = sets[r.set];
+      var ok = [0, 1, 2, 3].filter(function (slot) { return SOLO_SKIP.indexOf(set.theme + ':' + set.items[r.order[slot]].n) < 0; });
+      r.clue = ok[Math.floor(rand() * ok.length)];
+      r.limit = 14 - Math.floor(i / 2);   // 14 sekunder i början, 7 på slutet
+      return r;
+    });
+  }
+
   // Delar ut sakerna i Enas-läget: så jämnt som möjligt, i slumpad ordning.
   function assignOwners(pids, rand) {
     var owners = {};
@@ -308,7 +326,7 @@
     AGREE_ALL: AGREE_ALL, AGREE_KEEP: AGREE_KEEP, BONUS: BONUS, EGG: EGG, EGG_ALONE: EGG_ALONE,
     MODES: MODES, MIX_ORDER: MIX_ORDER, TILES: TILES, AVATARS: AVATARS,
     makeRng: makeRng, shuffle: shuffle, roomCode: roomCode, cleanCode: cleanCode, cleanName: cleanName, cleanAvatar: cleanAvatar,
-    modeFor: modeFor, plan: plan, assignOwners: assignOwners, tally: tally, leaders: leaders, speedPoints: speedPoints,
+    modeFor: modeFor, plan: plan, soloPlan: soloPlan, SOLO_ROUNDS: SOLO_ROUNDS, SOLO_SKIP: SOLO_SKIP, assignOwners: assignOwners, tally: tally, leaders: leaders, speedPoints: speedPoints,
     scoreRound: scoreRound, talkPrompt: talkPrompt, standings: standings
   };
 });

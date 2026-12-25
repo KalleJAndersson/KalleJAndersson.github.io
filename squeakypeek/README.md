@@ -42,20 +42,14 @@ sounds are synthesized.
 - **Daily window.** One seeded window a day, one try, streak with a grace day (shared/daily.js,
   save `daily.squeakypeek`). Score = fewest swipes, then time left; the 🏆 Today tab shows it as
   swipes. Share text: `Squeaky Peek daily 25 Dec 🧽🧽 2 swipes…`.
-- **Party** (`party.html`): one big screen hosts, phones join with a code or QR (PeerJS, same
-  setup as Find Dermot 2, ids `sppeek-CODE`). Each round one player cleans on their phone and the
-  swipes show on the big screen; everyone else guesses on their phone. Guessers: 500 + up to 500
-  for speed. Cleaner: 150 per right guesser + 40 per swipe they had left at that guess.
-  Local test: run a PeerJS server and open `party.html?peer=127.0.0.1:9000`.
 
 ## Files
 
 - `js/rules.js` — all rules, no DOM (global `SP`, or `require` in Node)
 - `js/draw.js` — draws a resident and their room on a canvas
 - `js/audio.js` — Web Audio squeaks, splashes and dings
-- `js/glass.js` — the window on screen: facade, grime, effects, swipe input (shared by game and party)
+- `js/glass.js` — the window on screen: facade, grime, effects, swipe input (also used by Photo Peek Party, `/peekparty/`)
 - `js/game.js` — screens, HUD and flow for streets, towers and the daily window
-- `js/party-rules.js`, `js/net.js`, `js/party.js` — party mode; `vendor/` PeerJS + qrcode (MIT)
-- `tests/party.test.js` — party scoring
+- `vendor/` PeerJS + qrcode (MIT), only used by `/peekparty/`; the party mode here was removed 25 Dec
 - `tests/rules.test.js` — `node squeakypeek/tests/rules.test.js`; includes a bot that
   wipes only the telling spots and must solve every window on every street within the swipes

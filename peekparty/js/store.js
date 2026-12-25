@@ -1,5 +1,5 @@
 /*
- * Squeaky Peek Party: the host's prepared photos, kept on the host's own phone
+ * Photo Peek Party: the host's prepared photos, kept on the host's own phone
  * (IndexedDB, never sent anywhere) so a party can be set up in advance.
  * Photos are already shrunk and EXIF-free JPEGs (see photo.js). They are cleared
  * when a game with them ends, or when the host deletes them.

@@ -1,4 +1,4 @@
-/* Sofa So Good: two phones talk straight to each other over WebRTC (same helper as Squeaky Peek Party).
+/* Sofa So Good: two phones talk straight to each other over WebRTC (same helper as Photo Peek Party).
  * PeerJS's free public broker only introduces them (room code -> peer id);
  * after that, game messages go device to device. No database, no accounts.
  * For local tests: ?peer=localhost:9000 points at your own PeerJS server. */

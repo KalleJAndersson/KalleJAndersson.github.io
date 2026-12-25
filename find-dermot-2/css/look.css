@@ -13,3 +13,9 @@ button.big { font-weight: 900; border-radius: 99px; min-height: 58px; padding: 1
 @media (min-width: 900px) and (max-height: 900px) { #home h1 { font-size: 96px; max-width: none; } }
 @media (max-height: 620px) { #home { padding: 14px; } #home h1 { font-size: 52px; } #home .sub { margin: 8px 0 4px; padding: 2px 14px; font-size: 15px; } #home .how { display: none; } }
 @media (max-width: 600px) { .panel:not(#home) h1 { font-size: 36px; white-space: nowrap; } }
+/* playing alone; the leaderboard tab only shows between games */
+.solo-bar { justify-content: center; } .solo-bar button.big { flex: 0 1 340px; margin: 0; } #s-text { flex: 1 1 100%; text-align: center; font-weight: 800; }
+.solo-points { font-size: 64px; font-weight: 900; line-height: 1; color: #ff3f98; } .solo-rounds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+.solo-rounds span { background: #fff; border-radius: 14px; padding: 5px 2px; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; } .solo-rounds b { display: block; font-size: 24px; }
+body:not([data-at="home"]):not([data-at="s-end"]) .lb-btn { display: none; }
+@media (max-height: 760px) and (max-width: 600px) { #home .how { display: none; } #home h1 { font-size: 17vw; } }

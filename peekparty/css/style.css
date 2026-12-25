@@ -1,4 +1,4 @@
-/* Squeaky Peek Party (/peekparty/): phones only. Builds on ../squeakypeek/css/style.css. */
+/* Photo Peek Party (/peekparty/): phones only. Builds on ../squeakypeek/css/style.css. */
 html, body { overflow: auto; }
 body.pparty { min-height: 100%; }
 .pp { max-width: 480px; margin: 0 auto; min-height: 100%; padding: calc(14px + env(safe-area-inset-top)) 14px 28px; text-align: center; }

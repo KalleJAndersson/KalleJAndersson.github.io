@@ -1,4 +1,4 @@
-/* Find Dermot 2: phones talk straight to the host screen over WebRTC.
+/* Find Dermot: Hide & Seek Party: phones talk straight to the host screen over WebRTC.
  * PeerJS's free public broker only introduces them (room code -> peer id);
  * after that, game messages go device to device. No database, no accounts.
  * For local tests: ?peer=localhost:9000 points at your own PeerJS server. */
