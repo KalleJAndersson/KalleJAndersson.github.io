@@ -513,9 +513,12 @@ test('the first big game: well ranked, quick, for one player on a phone, another
 test('played and not played: from this browser, or a score from another phone', function () {
   const d = { categories: ['Puzzle'], games: ['a', 'b', 'c'].map(id => ({ id: id, title: id, url: 'https://kallejandersson.github.io/' + id + '/', categories: ['Puzzle'] })) };
   const mine = S.playedGames(d, { a: 5, gone: 9 }, { c: { place: 2, of: 3 } });
-  assert.deepStrictEqual(mine, { a: true, c: true });
+  assert.deepStrictEqual(mine, { a: { place: 0 }, c: { place: 2 } });
   assert.deepStrictEqual(S.query(d, { played: 'yes', mine: mine }, 'title').map(g => g.id), ['a', 'c']);
   assert.deepStrictEqual(S.query(d, { played: 'no', mine: mine, category: 'Puzzle' }, 'title').map(g => g.id), ['b']);
+  const at = (what, places) => S.query(d, { played: what, mine: S.playedGames(d, { a: 5 }, places) }, 'title').map(g => g.id);
+  assert.deepStrictEqual(at('first', { b: { place: 1, of: 9 }, c: { place: 2, of: 9 } }), ['b']);
+  assert.deepStrictEqual(at('top5', { b: { place: 5, of: 9 }, c: { place: 6, of: 9 } }), ['b']);
   assert.strictEqual(S.query(d, { played: 'no' }).length, 3);
   assert.strictEqual(S.query(d, { played: '', mine: mine }).length, 3);
 });

@@ -461,11 +461,14 @@
       .sort(function (a, b) { return at(b) - at(a); }).slice(0, n || 6);
   }
 
-  // Which games the player has played: { id: true }. last: { folder: time in ms }, boards: the games with a
+  // Which games the player has played: { id: { place } }, place 0 without a score on the world board. last: { folder: time in ms }, boards: the games with a
   // score of theirs (playerStanding's), also from another phone.
   function playedGames(d, last, boards) {
     var out = {};
-    d.games.forEach(function (g) { if ((last || {})[folderOf(g)] > 0 || (boards || {})[g.id]) out[g.id] = true; });
+    d.games.forEach(function (g) {
+      var b = (boards || {})[g.id];
+      if ((last || {})[folderOf(g)] > 0 || b) out[g.id] = { place: b ? b.place : 0 };
+    });
     return out;
   }
 
@@ -495,7 +498,14 @@
     return kept.concat(fresh, also).map(function (g) { return { game: g, done: finished(g, day) }; });
   }
 
-  // filter.played: 'yes' or 'no', with filter.mine from playedGames.
+  // mine: a game in playedGames' answer.
+  function playedAs(what, mine) {
+    if (what === 'first') return !!mine && mine.place === 1;
+    if (what === 'top5') return !!mine && mine.place > 0 && mine.place <= 5;
+    return (what === 'yes') === !!mine;
+  }
+
+  // filter.played: 'yes', 'no', 'first' (number one now) or 'top5', with filter.mine from playedGames.
   // played: mostPlayed's list, for the 'played' sort. Games not shown on that list go last.
   function query(data, filter, sort, played) {
     var d = normalize(data);
@@ -506,7 +516,7 @@
       if (filter.status && g.status !== filter.status) return false;
       if (filter.priority && g.priority !== filter.priority) return false;
       if (filter.mobile && g.mobile !== filter.mobile) return false;
-      if (filter.played && (filter.played === 'yes') !== !!(filter.mine || {})[g.id]) return false;
+      if (filter.played && !playedAs(filter.played, (filter.mine || {})[g.id])) return false;
       if (filter.onlyUnratedBy && g.ratings[filter.onlyUnratedBy]) return false;
       if (filter.openComments && !openComments(g)) return false;
       if (text) {

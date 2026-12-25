@@ -76,6 +76,7 @@
     .sheet-head button { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #9e0b52; color: #fff; font: bold 19px/1 system-ui, sans-serif; cursor: pointer; }
     .switch { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; padding: 10px 12px; }
     .switch:empty { display: none; }
+    .switch:has(:nth-child(4)) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
     .switch button { min-height: 44px; padding: 6px; border: 2px solid #c98345; border-radius: 11px; background: #fff; color: #2a2470; font: 700 16px/1.2 system-ui, sans-serif; cursor: pointer; }
     .switch button[aria-pressed=true] { background: #2b2358; border-color: #2b2358; color: #fff36b; }
     #sheetSay { flex: none; margin: 0; padding: 12px 16px 4px; font-size: 17px; }
@@ -446,9 +447,11 @@
           text: g.place ? '#' + g.place + ' of ' + g.of : g.played && L.rules.READERS[g.folder] ? 'No score yet' : '' });
       };
       var part = function (yes) { return all.filter(function (g) { return g.played === yes; }); };
+      var top = function (n) { return all.filter(function (g) { return g.place && g.place <= n; }); }, first = top(1), five = top(5);
       var yes = part(true), no = part(false), gave = yes.filter(function (g) { return g.points; }).length;
       return { say: 'You have played ' + yes.length + ' of ' + count1(all.length, 'game', 'games') + '. ' + (n ? count1(gave, 'game has', 'games have') + ' given you ' + points(n) + '.' : ''),
-        parts: [['Played (' + yes.length + ')', yes.map(line), 'No games played yet.'], ['Not played (' + no.length + ')', no.map(line), 'You have played every game!']] };
+        parts: [['Played (' + yes.length + ')', yes.map(line), 'No games played yet.'], ['Not played (' + no.length + ')', no.map(line), 'You have played every game!'],
+          ['👑 #1 (' + first.length + ')', first.map(line), 'You are not number one in any game right now.'], ['⭐ Top 5 (' + five.length + ')', five.map(line), 'You are not in the top 5 in any game yet.']] };
     }
     // Today's challenges, as on the arcade page.
     function dailySheet(n) {
