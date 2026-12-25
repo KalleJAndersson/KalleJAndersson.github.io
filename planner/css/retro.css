@@ -357,7 +357,6 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
   .playing-as p { text-align: right; line-height: 1.25; }
   .playing-as p span { display: block; font-size: .75rem; }
   .playing-as .my-points { margin-left: 0; }
-  .playing-as p .my-dot { display: none; }
   .playing-as .btn { padding: 4px 8px; font-size: .8rem; text-align: center; }
   .playing-as:not(:has(form)) { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; }
   .playing-as:not(:has(form))[hidden] { display: none; }

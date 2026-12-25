@@ -415,8 +415,7 @@
       root.appendChild(el('p', {}, [
         el('span', { text: 'You are playing as' }), ' ', el('b', { text: name }), me && me.cups ? ' ' : null, me ? cupsEl(me.cups) : null,
         me ? ' ' : null,
-        me ? el('span', { class: 'my-points', text: plural(me.points, 'pt', 'pts') + (me.earned ? ' · +' + me.earned.today + ' today' : '') }) : null,
-        me ? el('span', { class: 'my-points my-games', }, [el('span', { class: 'my-dot', text: '· ' }), plural(me.games, 'game', 'games')]) : null
+        me ? el('span', { class: 'my-points', text: plural(me.points, 'pt', 'pts') + (me.earned ? ' · +' + me.earned.today + ' today' : '') }) : null
       ]));
       // On the games' address, where the badges are saved. js/player.js takes the player along.
       if (howFar()) root.appendChild(el('a', { class: 'btn shelf-link', href: P.GAMES + '/trophies.html', target: '_blank', rel: 'noopener', 'aria-label': 'Trophy shelf' }, ['🏆 ', el('span', { class: 'shelf-long', text: 'Trophy shelf' }), el('span', { class: 'shelf-short', text: 'Shelf' })]));
