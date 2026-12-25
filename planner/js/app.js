@@ -291,7 +291,7 @@
       } catch (e) { /* ignore */ }
     }
     var p, cid = lsGet('mb.cid');
-    var mine = function (m) { return m && typeof m.points === 'number' ? { cid: cid, points: m.points, games: m.games, place: m.place, cups: m.cups, boards: m.boards } : null; };
+    var mine = function (m) { return m && typeof m.points === 'number' ? { cid: cid, points: m.points, games: m.games, place: m.place, cups: m.cups, boards: m.boards, earned: m.earned } : null; };
     var ids = function () { return view().games.map(function (g) { return g.id; }); };
     if (state.file) {
       var f = state.file;
@@ -309,7 +309,7 @@
       ]);
       p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), asked]).then(function (res) {
         state.plays = res[1].data || {};
-        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(S.playerStanding(res[0].data, ids(), cid)), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves };
+        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves };
       });
     } else if (state.guest && guestApi()) {
       p = fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
@@ -383,7 +383,8 @@
       root.appendChild(el('p', {}, [
         el('span', { text: 'You are playing as' }), ' ', el('b', { text: name }), me && me.cups ? ' ' : null, me ? cupsEl(me.cups) : null,
         me ? ' ' : null,
-        me ? el('span', { class: 'my-points', text: plural(me.points, 'pt', 'pts') + ' · ' + plural(me.games, 'game', 'games') }) : null
+        me ? el('span', { class: 'my-points', text: plural(me.points, 'pt', 'pts') + (me.earned ? ' · +' + me.earned.today + ' today' : '') }) : null,
+        me ? el('span', { class: 'my-points my-games', }, [el('span', { class: 'my-dot', text: '· ' }), plural(me.games, 'game', 'games')]) : null
       ]));
       // On the games' address, where the badges are saved. js/player.js takes the player along.
       if (howFar()) root.appendChild(el('a', { class: 'btn shelf-link', href: P.GAMES + '/trophies.html', target: '_blank', rel: 'noopener', 'aria-label': 'Trophy shelf' }, ['🏆 ', el('span', { class: 'shelf-long', text: 'Trophy shelf' }), el('span', { class: 'shelf-short', text: 'Shelf' })]));

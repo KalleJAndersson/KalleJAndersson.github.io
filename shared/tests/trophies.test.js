@@ -61,6 +61,20 @@ test('arcade badges: progress is told, and a won one stays', function () {
   assert.deepStrictEqual(T.tried(games, function (g) { return g.f; }, ['mb.last.a']), { tried: 1, kinds: 2 });
 });
 
+test('points for awards: everything won is listed, sent once, and older ones first', function () {
+  var A = require('../awards.js'), o = { 'cattower.v1': { badges: ['save1', 'gone'] }, 'mb.arcade': ['cup1'], 'mb.cats': { 'Merge & match': 2 }, 'mb.pets': ['2026-12-21'] };
+  var have = T.awards(Book, reader(o), Object.keys(o));
+  assert.deepStrictEqual(have, ['vb:cup1', 'vb:pet1', 'cattower:save1', 'cat:Merge & match:1', 'cat:Merge & match:2', 'pet:2026-12-21']);
+  var s = { sent: [], old: have.slice(0, 2) }, n = A.next(have, s);
+  assert.deepStrictEqual(n, { ids: have.slice(0, 2), old: true });
+  s = A.mark(s, n.ids); n = A.next(have, s);
+  assert.deepStrictEqual(n, { ids: have.slice(2), old: false });
+  s = A.mark(A.mark(s, n.ids), n.ids);
+  assert.deepStrictEqual([s.sent.length, s.old.length, A.next(have, s)], [6, 0, null]);
+  assert.strictEqual(A.next(Array.from({ length: 200 }, function (_, i) { return 'a:' + i; }), s).ids.length, 80);
+  assert.ok(P.ours('mb.awarded'));
+});
+
 test('a first place is kept for good, with its first day and its highest score', function () {
   var b = function (you, scores) { return { best: scores.map(function (s) { return { name: 'x', score: s }; }), you: { best: you } }; };
   assert.deepStrictEqual(L.firstPlace(b(1, [50, 40]), null, 7), { at: 7, score: 50 });

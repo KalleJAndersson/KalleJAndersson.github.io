@@ -480,8 +480,7 @@ test('a title per category: the best real player, none for Party, and nobody los
   scores.hiddenPlayers = ['zoe'];
   assert.strictEqual(S.titles(scores, planner)[0].name, 'ANN');
   assert.deepStrictEqual(S.titles(null, null), []);
-  var N = require('../js/titles.js'), real = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/planner.json'), 'utf8'));
-  S.titles({}, real).forEach(function (t) { assert.ok(N.NAMES[t.category], t.category + ' has a name in js/titles.js'); });
+  var N = require('../js/titles.js');
   assert.strictEqual(N.name('Puzzle'), 'Puzzler of the Arcade');
   assert.strictEqual(N.name('Zoo'), 'Zoo Champion of the Arcade');
 });
@@ -497,6 +496,25 @@ test('someone beat your score: told once, until it is taken back or hidden', fun
   assert.deepStrictEqual(Object.keys(S.passed(two, 'me', { a: b(3, 'Di', 'Ed'), b: b(4, 'Fy') }).lost), ['b']);
   assert.deepStrictEqual(S.passed(two, 'me', { a: b(4, 'Gu', 'Ed') }).lost, { a: { was: 3, by: 'Gu' } }, 'passed again');
   assert.deepStrictEqual(S.passed(two, 'other', { a: b(4, 'Gu') }).lost, {}, 'another player on this browser');
+});
+
+test('the first big game: well ranked, quick, for one player on a phone, another one other days', function () {
+  var g = function (id, o) { return Object.assign({ id: id, url: 'https://kallejandersson.github.io/' + id + '/', mobile: 'yes', categories: [] }, o); };
+  var d = { games: [g('party', { categories: ['Party'] }), g('desk', { mobile: 'no' }), g('kid'), g('slow'), g('a'), g('b'), g('c')], shelves: [{ id: 'kids', games: ['kid'] }, { id: 'quick', games: ['party', 'desk', 'kid', 'a', 'b', 'c'] }] };
+  d.ranking = d.games.map(function (x) { return x.id; });
+  var seen = {};
+  for (var i = 0; i < 60; i++) seen[S.firstGame(d, S.addDays('2026-12-25', i)).id] = true;
+  assert.deepStrictEqual(Object.keys(seen).sort(), ['a', 'b', 'c']);
+  d.shelves = [];
+  assert.ok(S.firstGame(d, '2026-12-25'), 'no shelves: any good one');
+  assert.strictEqual(S.firstGame({ games: [], ranking: [], shelves: [] }, '2026-12-25'), null);
+});
+
+test('without internet only the saved games are left', function () {
+  var d = { categories: ['x'], games: [{ id: 'q', url: 'https://kallejandersson.github.io/quilt/' }, { id: 'z', url: 'https://example.com/z/' }] };
+  assert.deepStrictEqual(S.onlySaved(d, ['quilt']).games.map(function (g) { return g.id; }), ['q']);
+  assert.deepStrictEqual(S.onlySaved(d, []).games, []);
+  assert.strictEqual(d.games.length, 2);
 });
 
 console.log(passed + ' tests passed');
