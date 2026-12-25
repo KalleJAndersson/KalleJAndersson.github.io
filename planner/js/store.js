@@ -550,10 +550,39 @@
   // On top comes a point for each finished challenge: scores.bonus { cid: { n, name } }, counted by
   // finishDaily in worker/guest-mailbox.js, also for a player who is on no board yet.
   // gameIds: only these games count (the games in the planner). Visitor ids are not returned.
-  function playerRanking(scores, gameIds) {
+  // cups: weekly cups won, left out when there are none.
+  function playerRanking(scores, gameIds, week) {
+    var cups = trophies(scores, week);
     return rankPlayers(scores, gameIds).map(function (p) {
-      return { name: p.name, points: p.points, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won, place: p.place };
+      var out = { name: p.name, points: p.points, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won, place: p.place };
+      if (cups[p.c]) out.cups = cups[p.c];
+      return out;
     });
+  }
+
+  // ---- Weekly cup ----
+  // One game a week, Monday to Sunday Swedish time. The mailbox picks it and keeps the board (scores.cups);
+  // the page asks it (GET /ranking). Only what is needed to show it is here, same rules as in the mailbox.
+  // The Monday a date belongs to.
+  function cupWeek(date) {
+    var day = swedishDay(date);
+    return addDays(day, -((new Date(day + 'T12:00:00Z').getUTCDay() + 6) % 7));
+  }
+  // { visitor id: cups won }: the best player of every cup that is over.
+  function trophies(scores, week) {
+    var cups = (scores && scores.cups) || {}, now = week || cupWeek(), by = {};
+    var banned = Array.isArray(scores && scores.hiddenPlayers) ? scores.hiddenPlayers : [];
+    Object.keys(cups).forEach(function (w) {
+      if (w >= now) return;
+      var e = (cups[w].list || []).filter(function (x) { return x && !x.hidden && banned.indexOf(x.c) < 0 && x.s > 0; })[0];
+      if (e) by[e.c] = (by[e.c] || 0) + 1;
+    });
+    return by;
+  }
+  // A cup score is points * 10000 + seconds left of 9999 (the site's shared/cup.js): "1,234 · 1:20".
+  function cupScore(score) {
+    var secs = 9999 - score % 1e4, two = function (n) { return (n < 10 ? '0' : '') + n; };
+    return Math.floor(score / 1e4).toLocaleString('en') + (secs >= 9999 ? '' : ' · ' + Math.floor(secs / 60) + ':' + two(secs % 60));
   }
 
   // The same list with more about each player, for the members' Trends page:
@@ -565,9 +594,11 @@
 
   // One player's own line in that ranking, for the banner: { points, games, place }.
   // All 0 for someone who is not in it yet. Same rule in worker/guest-mailbox.js (a test keeps them in step).
-  function playerStanding(scores, gameIds, cid) {
-    var me = rankPlayers(scores, gameIds).filter(function (p) { return p.c === cid; })[0];
-    return me ? { points: me.points, games: me.games, place: me.place } : { points: 0, games: 0, place: 0 };
+  function playerStanding(scores, gameIds, cid, week) {
+    var me = rankPlayers(scores, gameIds).filter(function (p) { return p.c === cid; })[0], cups = trophies(scores, week)[cid];
+    var out = me ? { points: me.points, games: me.games, place: me.place } : { points: 0, games: 0, place: 0 };
+    if (cups) out.cups = cups;
+    return out;
   }
 
   // The same line worked out from the public ranking, which has names but no visitor ids: for a
@@ -741,7 +772,7 @@
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
     guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
-    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerStats: playerStats, playerStanding: playerStanding, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
+    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerStats: playerStats, playerStanding: playerStanding, cupWeek: cupWeek, cupScore: cupScore, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
     rankScores: rankScores, autoRank: autoRank, RANK_WEIGHTS: RANK_WEIGHTS,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };
