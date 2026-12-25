@@ -1,0 +1,169 @@
+/* Dark and space: two more looks for the arcade page (index.html). js/look.js sets data-look on <html>; without it
+   the page is the light one and nothing here but the switch applies. Both looks share the rules, each has its colours. */
+
+/* The switch in the banner */
+.looks { display: flex; flex: none; gap: 3px; padding: 3px; border-radius: 99px; background: rgba(60,5,45,.28); }
+.playing-as[hidden] + .looks { margin-left: auto; }
+.looks button { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 1.25rem; line-height: 1; cursor: pointer; }
+.looks button:hover { background: rgba(255,255,255,.3); }
+.looks button[aria-pressed=true] { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.looks button:focus-visible { outline: 3px solid #fff36b; outline-offset: 1px; }
+@media (max-width: 560px) {
+  /* Under the title, beside the player's name, so the banner keeps its height */
+  .topbar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; }
+  .topbar .playing-as { grid-column: 2; grid-row: 1 / 3; }
+  .looks { justify-self: start; padding: 2px; }
+  .looks button { width: 32px; height: 32px; }
+  .playing-as[hidden] + .looks { grid-column: 2; grid-row: 1; justify-self: end; }
+  .topbar-actions { grid-column: 1 / -1; }
+}
+
+html[data-look] {
+  color-scheme: dark;
+  --ink: #eceaf8; --muted: #aeabcb; --navy: #eceaf8; --blue: #8db8ff; --danger: #ff8d85; --accent: #ff7dbb;
+  --pink-dark: #ff9acb; --chip: var(--panel2); --card: var(--panel); --line: var(--edge);
+  --soft: 0 2px 0 rgba(0,0,0,.25), 0 6px 18px rgba(0,0,0,.35);
+}
+html[data-look=dark] { --bg: #15141d; --panel: #22202e; --panel2: #2e2b3d; --edge: #454159; --bar: linear-gradient(180deg, #4a2a5e, #2b1a3f); --board: linear-gradient(160deg, #2b2145, #3a2352 55%, #4a2143); }
+html[data-look=space] { --bg: #0b0a2a; --panel: #1b1849; --panel2: #2a2566; --edge: #5146a8; --bar: linear-gradient(100deg, #0b0a2a, #2c1a6b 55%, #6a1f7c); --board: linear-gradient(160deg, #1d1560, #3a1a7d 50%, #7a1f74); }
+html[data-look] body { background: var(--bg); }
+
+/* Banner */
+html[data-look] .topbar { background: var(--bar); box-shadow: 0 2px 0 rgba(0,0,0,.45); }
+html[data-look] .topbar::after { opacity: .45; }
+html[data-look] .topbar h1 { text-shadow: 2px 2px 0 rgba(0,0,0,.5); }
+html[data-look] .topbar h1::before, html[data-look] .topbar .muted, html[data-look] .who, html[data-look] .playing-as { text-shadow: 1px 1px 0 rgba(0,0,0,.5); }
+html[data-look] .looks { background: rgba(255,255,255,.13); }
+html[data-look] .looks button[aria-pressed=true] { background: rgba(255,255,255,.88); }
+
+/* Links, buttons and fields */
+html[data-look] a:not([class]) { color: var(--blue); }
+html[data-look] code { background: var(--panel2); border-color: var(--edge); }
+html[data-look] .btn:not(.primary):not(.ghost):not(.dlg-x):not(.armed) { color: var(--ink); border-color: var(--edge); background: linear-gradient(var(--panel2), var(--panel)); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); text-shadow: none; }
+html[data-look] .btn:not(.primary):not(.dlg-x):hover { border-color: var(--pink); color: #ffb3d9; }
+html[data-look] .btn.ghost { color: var(--ink); text-shadow: none; }
+html[data-look] .btn.danger:not(.armed) { color: var(--danger); }
+html[data-look] .btn.primary { color: #fff; background: linear-gradient(#5f9c10, #3f7a00); }
+html[data-look] :is(input, select, textarea) { background-color: var(--panel); border-color: var(--edge); color: var(--ink); box-shadow: none; }
+html[data-look] ::placeholder { color: var(--muted); opacity: 1; }
+html[data-look] label { color: var(--ink); }
+html[data-look] .open-filter { color: #ffb870; }
+html[data-look] .notice { background: #3a3016; color: #ffeeb8; }
+
+/* Games: the big one, the rows and the tiles */
+html[data-look] :is(.hero-card, .hero-wait, .start-card, .tile) { background: var(--panel); border-color: var(--panel); color: var(--ink); }
+html[data-look] :is(.hero-foot, .extras .keep-link) { background: var(--panel); }
+html[data-look] :is(.hero-card, a.start-card, .tile):hover, html[data-look] a.start-card:focus-visible { border-color: var(--pink); }
+html[data-look] .start-card.done { border-color: #35a853; }
+html[data-look] :is(.pic, .tile-pic), html[data-look] .start-card:empty::before { background: var(--panel2); }
+html[data-look] .hero-go { background: linear-gradient(#6aa81a, #437f00); box-shadow: 0 4px 0 #234700, inset 0 2px 0 rgba(255,255,255,.25); animation-name: go-dark; }
+@keyframes go-dark { 50% { box-shadow: 0 4px 0 #234700, inset 0 2px 0 rgba(255,255,255,.25), 0 0 0 8px rgba(147,216,35,.2); } }
+html[data-look] :is(.tile-text, .start-info, .keep-link, .creature) { color: var(--ink); }
+html[data-look] .tile-text .desc { color: var(--muted); }
+html[data-look] :is(.tile-stars, .avg .star) { color: #ffc94d; }
+html[data-look] .tile-desk { background: rgba(20,16,45,.85); }
+html[data-look] .rank { background: #c2136b; box-shadow: none; }
+html[data-look] .creature-pips i:not(.on) { background: var(--panel2); }
+/* The creature nobody has met yet is a shadow: a light one here */
+html[data-look] .creature-pic svg[style] { filter: brightness(0) invert(1) opacity(.35) !important; }
+html[data-look] .cat-chip { background: var(--panel); border-color: var(--edge); color: var(--ink); }
+html[data-look] .cat-chip:hover { border-color: var(--pink); }
+html[data-look] .cat-chip[aria-pressed=true] { background: #c2136b; border-color: #ff7dbb; color: #fff; }
+html[data-look] .offbar { background: var(--panel2); color: #fff; }
+
+/* The board */
+html[data-look] .hall { background: var(--board); border-color: var(--edge); }
+html[data-look] .podium .hall-name { text-shadow: 1px 1px 0 rgba(0,0,0,.5); }
+html[data-look] .board-tab { color: var(--ink); background: var(--panel); }
+html[data-look] .board-tab:hover { background: var(--panel2); }
+html[data-look] #tab-hall[aria-selected=true] { color: #fff36b; background: var(--panel2); border-color: var(--edge); }
+html[data-look] #tab-cup[aria-selected=true] { color: #ffd75e; background: #3a2f14; border-color: #a87c14; }
+html[data-look] #tab-titles[aria-selected=true] { color: var(--ink); background: var(--panel2); border-color: var(--edge); }
+html[data-look] .cup { background: #3a2f14; border-color: #a87c14; color: #fff3cf; }
+html[data-look] .cup h2 { color: #ffd75e; }
+html[data-look] :is(.cup-list li, .cup-empty) { background: rgba(0,0,0,.28); }
+html[data-look] .cup-list li.me { background: #7a5a0c; color: #fff; }
+html[data-look] .cup-ends { background: rgba(0,0,0,.45); }
+html[data-look] .titles { background: var(--panel2); border-color: var(--edge); }
+html[data-look] .titles-row button { background: var(--panel); border-color: var(--edge); color: var(--ink); }
+html[data-look] .titles-row button:hover { border-color: var(--pink); }
+html[data-look] .titles-row button.mine { background: #7a5a0c; border-color: #e0a81a; color: #fff; }
+html[data-look] .hall-wins { background: var(--panel); color: var(--ink); box-shadow: 0 0 0 2px #000, 4px 6px 14px rgba(0,0,0,.6); }
+html[data-look] .win-game { background: var(--panel2); color: var(--ink); }
+html[data-look] .win-game:is(:hover, :focus-visible) { background: #fff36b; color: #2a2470; }
+html[data-look] .hall-wins-hint { color: var(--muted); }
+html[data-look] .rivals { background: #3d1a2d; border-color: #b0316f; color: var(--ink); }
+html[data-look] .rivals li { background: rgba(0,0,0,.28); }
+html[data-look] .rival-x { color: var(--muted); }
+html[data-look] .rival-x:hover { background: rgba(255,255,255,.14); }
+
+/* Windows, and the full cards members see */
+html[data-look] .dlg { background: var(--panel); color: var(--ink); border-color: var(--edge); box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+html[data-look] .dlg::backdrop { background: rgba(5,4,18,.7); }
+html[data-look] .dlg h2 { background: var(--board); text-shadow: 1px 1px 0 rgba(0,0,0,.5); }
+html[data-look] :is(.section, .thumb-link) { border-color: var(--edge); }
+html[data-look] :is(.chip, button.chip):not(.on) { background: var(--panel2); border-color: var(--edge); color: var(--ink); box-shadow: none; }
+html[data-look] button.chip.on { background: #c2136b; }
+html[data-look] .stars button { text-shadow: none; }
+html[data-look] .stars button:not(.on) { color: #6b6690; }
+html[data-look] .comment { background: var(--panel2); border-color: var(--edge); }
+html[data-look] .comment.st-todo { background: #43301a; border-left-color: #e8801a; }
+html[data-look] .comment.st-done { background: #1d3a29; border-left-color: #2e9a4f; }
+html[data-look] .comment.guest-comment { border-left-color: #9a7cc4; }
+html[data-look] select.cstatus { color: #fff; }
+html[data-look] .cstatus-todo { background-color: #a35308; }
+html[data-look] .cstatus-done { background-color: #22753b; }
+html[data-look] select.cstatus option { background: var(--panel); color: var(--ink); }
+html[data-look] .cflag-done-n { color: #8fdca4; }
+html[data-look] .card { box-shadow: var(--soft); }
+html[data-look] .game-card { border-color: var(--edge); }
+html[data-look] .game-card:is(:hover, :focus-visible) { border-color: var(--pink); }
+html[data-look] .game-card.has-todo { background: #33291f; border-color: var(--orange); }
+html[data-look] .game-card > .meta:has(> .title-row) { background: var(--panel2); border-color: var(--edge); }
+html[data-look] .game-card h3 { color: var(--ink); text-shadow: none; }
+html[data-look] :is(.game-card .desc, .released) { color: var(--muted); }
+html[data-look] .avg { color: var(--ink); }
+html[data-look] .mover button { background: var(--panel2); border-color: var(--edge); color: var(--blue); }
+
+/* Space: the sky is behind the page, so the page itself has no ground of its own */
+html[data-look=space] body { background: none; }
+html[data-look=space] .topbar h1::before { content: "🪐 "; text-shadow: none; }
+html[data-look=space] :is(.hero-card, .hero-wait, .start-card:not(.done), .tile, .extras .keep-link) { border-color: var(--edge); }
+html[data-look=space] .extras .keep-link { border: 2px solid var(--edge); }
+html[data-look=space] :is(.hero-card, a.start-card, .tile):hover { border-color: #7fe3ff; box-shadow: 0 0 22px rgba(127,227,255,.45); }
+html[data-look=space] :is(.start h2, .all-title) { color: #7fe3ff; text-shadow: 0 0 12px rgba(127,227,255,.5); }
+html[data-look=space] .hero-card { box-shadow: 0 0 34px rgba(160,111,240,.5); }
+html[data-look=space] :is(.start-info, .creature p) { text-shadow: 0 0 4px #0b0a2a, 0 1px 2px #0b0a2a; }
+#space { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, #0b0a2a, #1a1050 55%, #3a1660); }
+#space > * { position: absolute; display: block; }
+.sky-stars { inset: 0; background:
+  radial-gradient(circle at 20px 30px, #fff 0 1px, transparent 1.7px), radial-gradient(circle at 130px 90px, #cfe6ff 0 1.3px, transparent 2px),
+  radial-gradient(circle at 70px 170px, #fff 0 .8px, transparent 1.5px), radial-gradient(circle at 210px 210px, #ffe9b8 0 1.2px, transparent 2px);
+  background-size: 240px 240px; }
+.sky-stars.twinkle { background:
+  radial-gradient(circle at 60px 80px, #fff 0 1.8px, transparent 2.6px), radial-gradient(circle at 260px 190px, #ffc6e6 0 1.6px, transparent 2.4px),
+  radial-gradient(circle at 170px 300px, #a8f0ff 0 1.8px, transparent 2.6px);
+  background-size: 340px 340px; animation: twinkle 3.6s ease-in-out infinite; }
+.sky-ringed { width: 300px; right: -70px; top: 90px; animation: float 14s ease-in-out infinite; }
+.sky-blue { width: 190px; left: -60px; bottom: 7%; animation: float 18s ease-in-out -5s infinite; }
+.sky-moon { width: 84px; right: 5%; bottom: 14%; animation: float 11s ease-in-out -3s infinite; }
+.sky-rocket { width: 92px; left: 0; top: 0; animation: fly 34s linear infinite; }
+.sky-rocket .flame { transform-origin: 34px 30px; animation: flame .25s ease-in-out infinite alternate; }
+.sky-shot { width: 130px; height: 2px; left: 0; top: 0; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff); opacity: 0; animation: shot 11s ease-in 3s infinite; }
+@keyframes twinkle { 50% { opacity: .25; } }
+@keyframes float { 50% { transform: translateY(-16px) rotate(4deg); } }
+@keyframes flame { to { transform: scaleX(.65); } }
+@keyframes fly { from { transform: translate(-140px, 88vh) rotate(-22deg); } 55%, to { transform: translate(calc(100vw + 60px), 12vh) rotate(-22deg); } }
+@keyframes shot { 0% { opacity: 0; transform: translate(70vw, 8vh) rotate(155deg); } 1% { opacity: 1; } 7%, 100% { opacity: 0; transform: translate(25vw, 38vh) rotate(155deg); } }
+@media (max-width: 760px) {
+  .sky-ringed { width: 190px; right: -60px; }
+  .sky-blue { width: 120px; left: -44px; }
+  .sky-moon { width: 56px; }
+  /* More text lies over them here */
+  .sky-ringed, .sky-blue, .sky-moon { opacity: .55; }
+  .sky-rocket { width: 66px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #space > *, .sky-rocket .flame { animation: none; }
+  .sky-rocket { transform: translate(8vw, 62vh) rotate(-22deg); }
+}
