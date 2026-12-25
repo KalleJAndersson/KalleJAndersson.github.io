@@ -355,6 +355,10 @@
     'shorething':       daily('shorething', { unit: ['points', 'poäng'], best: function () { var s = J('shorething.v1'); return s ? s.best : 0; } }),
     'bubblesqueak':     daily('bubblesqueak', { unit: ['points', 'poäng'], best: function () { var s = J('bubblesqueak.v1'); return s ? s.best : 0; } }),
     'paradice':         daily('paradice', { unit: ['points', 'poäng'], best: function () { var s = J('paradice.v1'); return s ? s.best : 0; } }),
+    'dayforknight':      daily('dayforknight', { unit: ['points', 'poäng'], best: function () { var s = J('dayforknight.v1'); return s ? s.best : 0; } }),
+    'icetomeetyou':      daily('icetomeetyou', { unit: ['points', 'poäng'], best: function () { var s = J('icetomeetyou.v1'); return s ? s.best : 0; } }),
+    'fauxpaws':          daily('fauxpaws', { unit: ['points', 'poäng'], best: function () { var s = J('fauxpaws.v1'); return s ? s.best : 0; } }),
+    'doorsandsnores':    daily('doorsandsnores', { unit: ['points', 'poäng'], best: function () { var s = J('doorsandsnores.v1'); return s ? s.best : 0; } }),
     'sneezerocket':    { unit: ['points', 'poäng'], best: function () { var s = J('sneezerocket.v1'); return s ? s.best : 0; } }
   };
 

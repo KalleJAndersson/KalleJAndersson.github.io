@@ -1,0 +1,4 @@
+:root { --bg: #2b1c3c; --edge: #7a3f9c; --accent: #ffcf4a; --accent2: #d9861c; --alt: #b8e08a; --alt2: #6f9c4a; }
+#mult { background: #ffcf4a; color: #2b2233; }
+#doors { padding: 0 9px; }
+#play .toast { left: 50%; right: auto; top: calc(100% - 172px); width: max-content; margin-left: -110px; min-width: 220px; padding: 7px 18px; border-radius: 999px; background: rgba(43,28,60,.88); font-size: 1.5rem; text-shadow: none; }

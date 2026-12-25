@@ -1,0 +1,4 @@
+:root { --bg: #2a1f70; --edge: #3a2a9c; --accent: #ffcf4a; --accent2: #d9861c; --alt: #c9b8ff; --alt2: #7a5fd9; }
+#hearts { gap: 3px; padding: 0 8px; }
+#hearts canvas { height: 21px; width: auto; }
+#mult { background: #ffcf4a; color: #2a1f70; }
