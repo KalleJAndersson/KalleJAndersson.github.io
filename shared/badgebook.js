@@ -50,6 +50,20 @@
       ["tower5","🧗","Reach the fifth tower",""],
       ["high18","🪐","Build 18 cats high",""],
       ["k25","👑","Score 25,000",""] ] },
+    "dayforknight": { title: "Day for Knight", save: "dayforknight.v1", at: "badges", badges: [
+      ["m250","🏰","Run 250 metres",""],
+      ["x5","✨","Reach ×5",""],
+      ["shh","🐉","Pass 5 sleeping dragons",""],
+      ["m750","🛡️","Run 750 metres",""],
+      ["clean","🌗","500 metres without a scratch",""],
+      ["k50","👑","Score 50,000",""] ] },
+    "doorsandsnores": { title: "Doors & Snores", save: "doorsandsnores.v1", at: "badges", badges: [
+      ["d5","🚪","Open 5 doors",""],
+      ["quiet8","🤫","8 doors without a sound",""],
+      ["fast","⚡","Open a door in 2 seconds",""],
+      ["two5","🔐","Open 5 doors with two locks",""],
+      ["d25","🏰","Open 25 doors",""],
+      ["k25","👑","Score 25,000",""] ] },
     "drawbridge": { title: "Drawbridge Rush", save: "drawbridgeRush.v1", at: "badges", badges: [
       ["first","🌉","First shift","Finish any shift"],
       ["perfect","🔒","Click!","A Perfect lock"],
@@ -64,6 +78,13 @@
       ["daily","📅","Today's shift","Finish a daily shift"],
       ["streak3","🔥","Three days","3-day daily streak"],
       ["streak7","🏆","Week keeper","7-day daily streak"] ] },
+    "fauxpaws": { title: "Faux Paws", save: "fauxpaws.v1", at: "badges", badges: [
+      ["copy5","🖼️","Sell 5 copies",""],
+      ["p90","🎨","A copy of 90%",""],
+      ["twist3","🪞","Sell 3 copies with a twist",""],
+      ["row3","🔥","Three masterpieces in a row",""],
+      ["copy20","🏛️","Sell 20 copies",""],
+      ["k15","👑","Score 15,000",""] ] },
     "gnomeadvantage": { title: "Gnome Advantage", save: "gnomeadvantage.v1", at: "badges", badges: [
       ["first","⚽","The first match",""],
       ["bend","🍌","Three curled goals in one match",""],
@@ -120,6 +141,13 @@
       ["streak3","🔥","Three Days","A 3 day daily streak."],
       ["streak7","🔥","Ice Road Week","A 7 day daily streak."],
       ["friend","🤝","Good Neighbour","Share a result with a friend."] ] },
+    "icetomeetyou": { title: "Ice to Meet You", save: "icetomeetyou.v1", at: "badges", badges: [
+      ["free5","🐧","Free 5 animals",""],
+      ["full","🚣","Fill the boat",""],
+      ["chain12","❄️","Break 12 blocks in one bounce",""],
+      ["free25","🦭","Free 25 animals",""],
+      ["min5","🌅","Stay afloat for 5 minutes",""],
+      ["k60","👑","Score 60,000",""] ] },
     "lootbehold": { title: "Loot & Behold", save: "lootbehold.v1", at: "badges", badges: [
       ["first","⚔️","Your first monster",""],
       ["combo","⚡","Three matches in quick succession",""],
