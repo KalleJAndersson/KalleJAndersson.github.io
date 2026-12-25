@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/planner.css">
   <link rel="stylesheet" href="css/retro.css">
   <link rel="stylesheet" href="css/arcade.css">
+  <link rel="stylesheet" href="css/looks.css">
   <!-- VB icons -->
   <link rel="icon" type="image/png" sizes="32x32" href="icons/vb-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/vb-192.png">
@@ -27,12 +28,20 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <!-- /VB icons -->
+  <!-- Here, not at the end: sets the chosen look before the page is drawn -->
+  <script src="js/look.js"></script>
 </head>
 <body>
   <header class="topbar">
     <h1>VB Arcade</h1>
     <!-- "You are playing as ...", filled by renderPlayingAs() in js/app.js -->
     <div class="playing-as" id="playing-as" hidden></div>
+    <!-- Light, dark or space: js/look.js -->
+    <div class="looks" id="looks" role="group" aria-label="Look of the page">
+      <button type="button" data-to="light" title="Light" aria-label="Light">☀️</button>
+      <button type="button" data-to="dark" title="Dark" aria-label="Dark">🌙</button>
+      <button type="button" data-to="space" title="Space" aria-label="Space">🚀</button>
+    </div>
     <div class="topbar-actions" id="topbar-actions" hidden>
       <button type="button" class="btn primary" id="btn-add">+ Add game</button>
       <button type="button" class="btn" id="btn-categories">Categories</button>
