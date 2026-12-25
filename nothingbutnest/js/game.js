@@ -67,8 +67,8 @@
   });
   cv.addEventListener('pointermove', function (e) {
     if (e.pointerId !== pid || !aim) return;
-    var dx = aim.x - e.clientX, dy = aim.y - e.clientY, d = Math.sqrt(dx * dx + dy * dy);
-    aim.power = d < 14 ? 0 : Math.min(1, (d - 8) / (Math.min(st.w, st.h, 460) * 0.46)); aim.angle = Math.atan2(dy, dx);
+    aim.power = Aim.pull(aim, { x: e.clientX, y: e.clientY }, st.w, st.h, Math.min(st.w, st.h, 460) * 0.46, 8);
+    aim.angle = Math.atan2(aim.y - e.clientY, aim.x - e.clientX);
   });
   function up(e) {
     if (e.pointerId !== pid) return;
