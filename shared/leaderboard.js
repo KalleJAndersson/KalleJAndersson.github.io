@@ -13,6 +13,8 @@
  * every score this phone knows for the game; opening the link (or pasting it)
  * merges those scores in, so a group chat builds one board together.
  *
+ * The picture behind "Share" and the "Can you beat me?" links (&vs=<name>) are in shared/winshare.js.
+ *
  * A game whose score is not in its save calls Leaderboard.submit(game, score).
  * Games with a daily run also get a "Today" tab.
  *
@@ -482,6 +484,7 @@
     // A score that went up means a round just ended: count it, and tell the world board.
     if (seen && (best > seen.best || (today > seen.today && day === seen.day)) && root.Mailbox) root.Mailbox.finished(true);
     seen = { best: best, today: today, day: day };
+    checkVs(best);
     sendWorld(name, best, today, day);
     // The comparison after a round says it already, and the toast would cover its buttons.
     // With starTime nearly every round is a new best, and the next one is already on the clock.
@@ -555,6 +558,26 @@
     var url = root.location.origin + root.location.pathname;
     return url + '#' + encode(GAME, load(GAME), dayKey());
   }
+  // The player's best here, for the picture to share (shared/winshare.js): { score, text, title, link }, or null.
+  // The link only carries the player and says who to beat.
+  function mine() {
+    if (!GAME || !READERS[GAME]) return null;
+    poll();
+    var name = getName(), e = load(GAME).entries.filter(function (x) { return same(x.name, name); })[0];
+    if (!e || !e.best) return null;
+    return { score: e.best, text: showBest(GAME, e.best, sv()), title: title(),
+      link: root.location.origin + root.location.pathname + '#' + encode(GAME, { entries: [e] }, dayKey()) + vs(name) };
+  }
+  function vs(name) { return '&vs=' + encodeURIComponent(name); }
+  function vsKey() { return 'lb.vs.' + GAME; }
+  // Has the player passed the friend whose link they opened? Tells winshare.js, which says so.
+  function checkVs(best) {
+    var v = J(vsKey());
+    if (!v || v.won || !(best > v.best)) return;
+    v.won = true;
+    try { localStorage.setItem(vsKey(), JSON.stringify(v)); } catch (e) { return; }
+    doc.dispatchEvent(new Event('vb-vs'));
+  }
   function shareText() {
     var st = load(GAME), name = getName(), day = dayKey();
     var list = board(st, mode, day), me = -1;
@@ -566,6 +589,7 @@
     return head + (line ? '\n' + line : '') + '\n' + T('Beat me and add your score:', 'Slå mig och lägg till din poäng:') + '\n' + shareLink();
   }
   function share(b) {
+    if (mode === 'best' && root.WinShare) { var link = shareLink() + vs(getName()); if (mine()) { close(); root.WinShare.score(link); return; } }
     var text = shareText();
     var copied = function () { b.textContent = T('✓ Copied! Paste it in a chat', '✓ Kopierat! Klistra in i en chatt'); };
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
@@ -859,9 +883,16 @@
   // Opening a shared link adds its scores and shows the board.
   function fromLink() {
     if (!/[#&]lb=/.test(root.location.hash)) return;
-    var n = importText(root.location.hash);
+    // From a "Can you beat me?" picture: tell who to beat instead of opening the board.
+    var who = /[#&]vs=([^&#]+)/.exec(root.location.hash), got = decode(root.location.hash), n;
+    try { who = who ? cleanName(decodeURIComponent(who[1])) : ''; } catch (e) { who = ''; }
+    n = importText(root.location.hash);
+    var rival = who && got && got.game === GAME && !same(who, getName()) ? got.entries.filter(function (e) { return same(e.name, who) && e.best > 0; })[0] : null;
     history.replaceState(null, '', root.location.pathname + root.location.search);
-    if (n) setTimeout(open, 400);
+    if (rival) {
+      try { localStorage.setItem(vsKey(), JSON.stringify({ name: rival.name, best: rival.best })); } catch (e) { /* private mode */ }
+      setTimeout(function () { doc.dispatchEvent(new Event('vb-vs')); }, 0);
+    } else if (n && !who) setTimeout(open, 400);
   }
 
   function mount() {
@@ -896,11 +927,11 @@
   }
 
   // How a best score of any game is written, for the trophy shelf.
-  function showBest(game, score) {
+  function showBest(game, score, inSwedish) {
     var g = READERS[game] || {};
-    return !score ? '' : g.fmtBest ? g.fmtBest(score) : short(score) + ' ' + (g.unit ? g.unit[0] : 'points');
+    return !score ? '' : g.fmtBest ? g.fmtBest(score) : short(score) + ' ' + (g.unit ? g.unit[inSwedish ? 1 : 0] : inSwedish ? 'poäng' : 'points');
   }
 
-  root.Leaderboard = { showBest: showBest, compare: compare, compareHtml: compareHtml, place: place, submit: submit, open: open, poll: poll, game: GAME, rules: api };
+  root.Leaderboard = { showBest: showBest, compare: compare, compareHtml: compareHtml, mine: mine, place: place, submit: submit, open: open, poll: poll, game: GAME, rules: api };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', mount); else mount();
 })(this);

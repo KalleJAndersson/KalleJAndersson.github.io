@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Play without internet · VB Arcade</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="planner/icons/vb-32.png">
+  <link rel="apple-touch-icon" href="planner/icons/vb-180.png">
+  <meta name="theme-color" content="#ff53a6">
+  <link rel="stylesheet" href="shared/scrollbar.css">
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; color: #2a2470; background: linear-gradient(#bfe7ff, #eaf7ff 420px, #fff3fa) fixed; font: 16px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    header { background: #ff53a6; color: #fff; padding: max(12px, env(safe-area-inset-top)) 16px 12px; border-bottom: 4px solid #9e0b52; text-align: center; }
+    h1 { margin: 0; font-size: 24px; text-shadow: 1px 1px 0 #9e0b52; }
+    main { max-width: 1100px; margin: 0 auto; padding: 16px 12px max(30px, env(safe-area-inset-bottom)); }
+    .box { max-width: 460px; margin: 0 auto; padding: 16px; border-radius: 18px; background: #fff; box-shadow: 0 8px 24px rgba(42,36,112,.14); text-align: center; }
+    .box p { margin: 0 0 12px; }
+    .box b { font-size: 20px; }
+    #all { width: 100%; min-height: 56px; border: 0; border-radius: 99px; font: 700 19px/1.2 system-ui, sans-serif; color: #fff; background: linear-gradient(#7fc41c, #4d9000); box-shadow: 0 4px 0 #35690a; cursor: pointer; }
+    #all:active { transform: translateY(3px); box-shadow: 0 1px 0 #35690a; }
+    .bar { height: 22px; margin: 6px 0 0; border-radius: 99px; background: #e4e8f7; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #29c4f0, #8fd400); transition: width .2s; }
+    h2 { margin: 24px 2px 10px; font-size: 19px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 11px; }
+    .grid a { display: block; border: 3px solid #fff; border-radius: 15px; overflow: hidden; background: #fff; color: #1b3f86; font-weight: 700; text-decoration: none; box-shadow: 0 4px 14px rgba(42,36,112,.13); }
+    .grid a:hover { border-color: #ff53a6; }
+    .grid img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #dfeaff; }
+    .grid span { display: block; padding: 8px 9px 10px; line-height: 1.2; }
+    .go { display: block; max-width: 420px; margin: 24px auto 0; padding: 13px; border-radius: 99px; background: #c2136b; color: #fff; font-weight: 700; font-size: 18px; text-align: center; text-decoration: none; }
+    :focus-visible { outline: 3px solid #2f7bff; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <header><h1>✈️ Play without internet</h1></header>
+  <main>
+    <div class="box" id="box">
+      <p id="say" role="status">…</p>
+      <button type="button" id="all" hidden></button>
+      <div class="bar" id="bar" hidden><i></i></div>
+    </div>
+    <h2 id="head" hidden></h2>
+    <div class="grid" id="grid"></div>
+    <a class="go" href="https://peasant-s-bargain.github.io/vp-planner/">▶ To the arcade</a>
+  </main>
+  <script src="shared/offline.js"></script>
+  <script src="shared/mailbox.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var O = window.Offline, all = null, busy = false;
+    function $(id) { return document.getElementById(id); }
+    function say(text) { $('say').textContent = text; }
+    function mb(kb) { return kb < 1024 ? '1 MB' : Math.round(kb / 1024) + ' MB'; }
+
+    function grid(folders) {
+      var list = folders.filter(function (f) { return all && all.games[f]; }).sort(function (a, b) { return all.games[a].name.localeCompare(all.games[b].name); });
+      $('head').hidden = !list.length;
+      $('head').textContent = '✓ Saved on this device (' + list.length + ')';
+      $('grid').textContent = '';
+      list.forEach(function (f) {
+        var a = document.createElement('a'), img = document.createElement('img'), t = document.createElement('span');
+        a.href = f + '/'; img.alt = ''; img.loading = 'lazy'; img.src = 'planner/thumbs/' + f + '.jpg'; t.textContent = all.games[f].name;
+        a.appendChild(img); a.appendChild(t); $('grid').appendChild(a);
+      });
+    }
+    function draw(folders) {
+      var off = navigator.onLine === false, jobs = all ? O.missing(all, O.saved(), Object.keys(all.games)) : [], n = all ? Object.keys(all.games).length : 0;
+      grid(folders);
+      $('bar').hidden = true;
+      $('all').hidden = off || !jobs.length;
+      $('all').textContent = (folders.length ? 'Save the rest' : 'Save all ' + n + ' games') + ' (' + mb(O.size(jobs)) + ')';
+      if (off || !all) say(folders.length ? 'No internet right now. Pick a game!' : 'No internet, and no games saved yet.');
+      else if (!jobs.length) say('✓ All games are saved. Have a nice trip!');
+      else say('Games you have opened are saved by themselves. Going on a trip? Save them all.');
+    }
+    function look() {
+      if (busy) return;
+      O.check().then(function (folders) {
+        return O.list().catch(O.keptList).then(function (l) { all = l; draw(folders); });
+      }).catch(function () { say('Could not read the games. Try again in a moment.'); });
+    }
+    function save() {
+      busy = true;
+      $('all').hidden = true; $('bar').hidden = false;
+      say('Saving… Keep this page open.');
+      // Ask the browser not to throw the games away when the device gets full.
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+      O.keep(true, function (done, total) {
+        $('bar').firstChild.style.width = 100 * done / total + '%';
+      }).then(function () { busy = false; look(); }, function () {
+        busy = false;
+        O.check().then(function (folders) { draw(folders); say('It stopped halfway. Check your connection and try again; what is saved stays.'); });
+      });
+    }
+    if (!O.able) { say('This browser can not save games. Try Safari or Chrome.'); return; }
+    navigator.serviceWorker.register('/sw.js');
+    $('all').addEventListener('click', save);
+    window.addEventListener('online', look);
+    window.addEventListener('offline', look);
+    look();
+  })();
+  </script>
+</body>
+</html>

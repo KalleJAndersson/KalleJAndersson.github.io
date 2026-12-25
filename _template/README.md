@@ -49,6 +49,8 @@ shows the VB Arcade logo.
 | Time and ranking for a daily puzzle with one answer | `../shared/dayclock.js` (not wired, see its first lines) | leave out |
 | Play counts ("played" / "finished" for the planner's Trends) | `../shared/mailbox.js` | keep |
 | 🎮 More games tab after a round (two similar games + all games on vp-planner) | `../shared/moregames.js`, loaded by `mailbox.js` | keep (off: `<html data-moregames="off">`) |
+| 📣 Share your win: picture with the score and a "Can you beat me?" link, from the tab after a round, the 🏆 board and the daily run. Needs the READERS entry in `shared/leaderboard.js` | `../shared/winshare.js`, loaded by `mailbox.js` | keep |
+| ✈️ Works without internet once opened. The files are listed by a workflow (`shared/tools/offline.js`), so keep everything the game needs in its own folder or in `shared/`, and nothing from other sites | `../shared/offline.js` + `/sw.js`, loaded by `mailbox.js` | keep |
 | Home screen icon + link preview (VB Arcade look) | `VB icons` tags in `index.html` | keep |
 | Level games: title, level map, stars + times, expert levels, twist cards, result card, badges, daily run, leaderboard-ready save, all in one frame | `../shared/levelkit.js` + `levelkit.css` (not wired, see `handsfull/` or `gravytrain/`) | optional |
 | Endless highscore games: title, top row, result card, best round, badges, daily run, leaderboard-ready save, puffs and floating points | `../shared/endless.js` + `endless.css`, after `playkit.js` (not wired, see `hedgehogpinball/` or `cattower/`; `paradice/` for two players and rounds that do not count) | optional |

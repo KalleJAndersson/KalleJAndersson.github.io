@@ -29,6 +29,8 @@
  * It loads shared/cup.js (the weekly cup) in games with a daily run. The arcade opens the week's game
  * with ?cup, which makes the button marked data-cup glow the way ?daily does.
  *
+ * It loads shared/offline.js, which keeps the game on the phone, and tells the planner which games are kept.
+ *
  * It also loads shared/moregames.js and tells it that the round is over, which shows the
  * 🎮 More games tab. Mailbox.finished(true) only counts: used when a score went up but
  * nobody knows if a round ended (the leaderboard's own check of the save).
@@ -143,7 +145,7 @@
         else if (k.indexOf('mb.daily.') === 0) daily[k.slice(9)] = localStorage.getItem(k);
       }
     } catch (e) { return; }
-    var msg = { type: 'vb-player', cid: cid(), name: ls('lb.name'), sent: sent, last: last, daily: daily, week: json('mb.week') };
+    var msg = { type: 'vb-player', cid: cid(), name: ls('lb.name'), sent: sent, last: last, daily: daily, week: json('mb.week'), saved: root.Offline ? root.Offline.folders() : undefined };
     text = JSON.stringify(msg);
     if (text === told) return;
     told = text;
@@ -341,6 +343,8 @@
       doc.head.appendChild(s);
     };
     add('moregames.js');
+    add('winshare.js'); // the picture to share after a round, and "Can you beat me?" links
+    if (!root.Offline) add('offline.js'); // keeps the game on the phone, to play without internet
     var cupToo = function () { if (GAME && root.DailyRun) add('cup.js'); };
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', cupToo); else cupToo();
   }

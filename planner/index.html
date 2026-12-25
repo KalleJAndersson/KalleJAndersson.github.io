@@ -5,10 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VB Arcade</title>
   <link rel="stylesheet" href="css/planner.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap">
   <link rel="stylesheet" href="css/retro.css">
+  <link rel="stylesheet" href="css/arcade.css">
   <!-- VB icons -->
   <link rel="icon" type="image/png" sizes="32x32" href="icons/vb-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/vb-192.png">
@@ -43,41 +41,58 @@
     </div>
   </header>
 
-  <!-- Planner. "loading" shows only the Hall of Fame and the loading line until the games are in. -->
+  <!-- Planner. "loading" shows only the first game, the empty places beside it and the loading line until the games are in.
+       How much of it shows depends on how many games the player has played: layout() in js/app.js. -->
   <main id="planner" class="loading">
-    <!-- Drawn here so it shows at once; renderHall() in js/app.js draws the same while the ranking loads -->
-    <section class="hall" id="hall" aria-label="Players' world ranking">
-      <div class="hall-head"><h2>🏆 Hall of Fame</h2></div>
-      <div class="hall-wait" role="status"><span class="spinner" aria-hidden="true"></span> Loading the ranking…</div>
+    <p class="offbar" id="offbar" role="status" hidden></p>
+
+    <!-- One big game to play right away, filled by renderHero(): the one played last, or a good first one. -->
+    <section class="now" id="now" aria-label="Play now">
+      <div id="hero" class="hero"><span class="hero-wait"></span></div>
+      <div class="side" id="side">
+        <!-- The player's own games and the daily challenges, filled by renderMine() in js/app.js. -->
+        <section class="start again" id="again" aria-labelledby="again-title" hidden>
+          <h2 id="again-title">🕹️ Continue playing</h2>
+          <div class="start-row" id="again-row"></div>
+        </section>
+        <section class="start" id="daily" aria-labelledby="daily-title" hidden>
+          <div class="daily-head">
+            <h2 id="daily-title">📅 Today's challenges</h2>
+            <p class="start-info" id="daily-point" hidden>Finish a challenge and get <b>+1 point</b> in the Hall of Fame!</p>
+          </div>
+          <div class="start-row" id="daily-row"></div>
+          <!-- The creature of the week, filled by renderCreature() in js/app.js -->
+          <div class="creature" id="creature" hidden></div>
+        </section>
+        <!-- Six games a day, filled by renderStart(). A new player sees them here, others under the board. -->
+        <section class="start" id="start" aria-labelledby="start-title">
+          <h2 id="start-title">⭐ Today's suggestions</h2>
+          <div class="start-row" id="start-row"><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span></div>
+        </section>
+      </div>
     </section>
+
     <!-- Who passed the player since the last visit. Filled by renderRivals() in js/app.js -->
     <section class="rivals" id="rivals" aria-labelledby="rivals-title" hidden></section>
-    <!-- One game a week, the same for everyone. Filled by renderCup() in js/app.js -->
-    <section class="cup" id="cup" aria-labelledby="cup-title" hidden></section>
-    <section class="titles" id="titles" aria-labelledby="titles-title" hidden></section>
-    <!-- The player's own games and the daily challenges, filled by renderMine() in js/app.js.
-         "Continue playing" stays hidden for someone who has not played yet. -->
-    <section class="start again" id="again" aria-labelledby="again-title" hidden>
-      <h2 id="again-title">🕹️ Continue playing</h2>
-      <div class="start-row" id="again-row"></div>
+
+    <!-- Hall of Fame, weekly cup and titles, one at a time: renderBoard() in js/app.js -->
+    <section class="board" id="board" aria-label="Who is best" hidden>
+      <div class="board-tabs" id="board-tabs" role="tablist"></div>
+      <section class="hall" id="hall" aria-label="Players' world ranking"></section>
+      <!-- One game a week, the same for everyone. Filled by renderCup() in js/app.js -->
+      <section class="cup" id="cup" aria-label="Weekly cup" hidden></section>
+      <section class="titles" id="titles" aria-label="Best in every category" hidden></section>
     </section>
-    <p class="keep" id="keep" hidden><a class="keep-link" id="keep-link" href="https://kallejandersson.github.io/progress.html" target="_blank" rel="noopener"></a></p>
-    <section class="start" id="daily" aria-labelledby="daily-title">
-      <h2 id="daily-title">📅 Today's challenges</h2>
-      <p class="start-info" id="daily-point" hidden>Finish a challenge and get <b>+1 point</b> in the Hall of Fame!</p>
-      <!-- The creature of the week, filled by renderCreature() in js/app.js -->
-      <div class="creature" id="creature"></div>
-      <div class="start-row" id="daily-row"><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span></div>
-    </section>
-    <!-- Six games a day, filled by renderStart() in js/app.js
-         Drawn here with empty places so nothing jumps when they load. -->
-    <section class="start" id="start" aria-labelledby="start-title">
-      <h2 id="start-title">⭐ Today's suggestions</h2>
-      <div class="start-row" id="start-row"><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span></div>
-    </section>
+
+    <p class="extras" id="extras"><a class="keep-link" id="offline-link" href="https://kallejandersson.github.io/offline.html" target="_blank" rel="noopener">✈️ Play without internet</a>
+      <a class="keep-link" id="keep-link" href="https://kallejandersson.github.io/progress.html" target="_blank" rel="noopener" hidden></a></p>
+
     <div id="booting" class="booting" role="status"><p>Loading the games…</p></div>
+    <h2 class="all-title" id="all-title">🎮 All games</h2>
     <section class="toolbar">
       <input type="search" id="f-text" placeholder="Search games">
+      <!-- The same choice as the category menu, for players: renderCats() fills it -->
+      <div class="cat-chips" id="cat-chips" role="group" aria-label="Category"></div>
       <select id="f-category" aria-label="Category"></select>
       <select id="f-priority" aria-label="Priority" class="member-only"></select>
       <select id="f-status" aria-label="Status" class="member-only"></select>

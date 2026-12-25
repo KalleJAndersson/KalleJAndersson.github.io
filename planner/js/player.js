@@ -166,6 +166,8 @@
       Object.keys(m.daily || {}).forEach(function (k) { have['mb.daily.' + k] = get('mb.daily.' + k); });
       var news = marks(have, m);
       Object.keys(news).forEach(function (k) { set(k, news[k]); });
+      // Which games this phone can play without internet (shared/offline.js).
+      if (Array.isArray(m.saved)) set('planner.saved', JSON.stringify(m.saved.filter(function (f) { return /^[A-Za-z0-9_-]{1,60}$/.test(f); }).slice(0, 300)));
       if (r.tell && e.source) e.source.postMessage({ type: 'vb-rename', name: r.tell }, GAMES);
       changed();
     });

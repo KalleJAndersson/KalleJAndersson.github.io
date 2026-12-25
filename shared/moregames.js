@@ -62,6 +62,7 @@
     '.mg-tab{position:fixed;z-index:9000;right:0;top:calc(44% + 52px);width:62px;padding:6px 4px 7px;border:2px solid #fff;border-right:none;border-radius:12px 0 0 12px;' +
     'background:#ff53a6;color:#fff;font:700 11px/1.15 system-ui,-apple-system,Segoe UI,sans-serif;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);animation:mg-in .35s ease-out}' +
     '.mg-tab b{display:block;font-size:19px;line-height:1.1}' +
+    '.mg-tab.mg-share{background:#fff36b;color:#2a2470;border-color:#ff53a6}' +
     '@keyframes mg-in{from{transform:translateX(100%)}to{transform:none}}' +
     '@media (prefers-reduced-motion:reduce){.mg-tab{animation:none}}' +
     '.mg-ov{position:fixed;inset:0;z-index:9300;background:rgba(15,15,25,.72);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;font:16px/1.35 system-ui,-apple-system,Segoe UI,sans-serif}' +
@@ -76,7 +77,7 @@
     '.mg-game span{display:block;padding:8px}' +
     '.mg-all{display:block;margin-top:12px;padding:12px;border-radius:12px;background:#ff53a6;color:#fff;text-align:center;text-decoration:none;font-weight:700}';
 
-  var tab = null, ov = null, list = null, timer = 0, styled = false;
+  var tab = null, shareTab = null, ov = null, list = null, timer = 0, styled = false;
   function style() {
     if (styled) return;
     styled = true;
@@ -87,10 +88,11 @@
     clearTimeout(timer);
     doc.removeEventListener('pointerdown', away, true);
     if (tab) { tab.remove(); tab = null; }
+    if (shareTab) { shareTab.remove(); shareTab = null; }
   }
   // Any tap outside this file's and the 🏆 board's own things means the player goes on playing.
   function away(e) {
-    if (e.target.closest && e.target.closest('.mg-tab,.mg-ov,.lb-ov,.lb-btn')) return;
+    if (e.target.closest && e.target.closest('.mg-tab,.mg-ov,.lb-ov,.lb-btn,.ws-ov')) return;
     hide();
   }
 
@@ -116,6 +118,18 @@
     }
     tab.addEventListener('click', function (e) { e.stopPropagation(); open(); });
     doc.body.appendChild(tab);
+    // 📣 Share, right under it, for a player with a score (shared/winshare.js).
+    if (root.WinShare && root.WinShare.ready()) {
+      shareTab = el('button', 'mg-tab mg-share');
+      shareTab.type = 'button';
+      shareTab.appendChild(el('b', '', '📣'));
+      shareTab.appendChild(doc.createTextNode(T('Share', 'Dela')));
+      shareTab.addEventListener('click', function (e) { e.stopPropagation(); hide(); root.WinShare.score(); });
+      doc.body.appendChild(shareTab);
+      var box = tab.getBoundingClientRect(), top = Math.min(box.top, root.innerHeight - box.height - shareTab.offsetHeight - 14);
+      tab.style.top = top + 'px';
+      shareTab.style.top = top + box.height + 6 + 'px';
+    }
     doc.addEventListener('pointerdown', away, true);
   }
 

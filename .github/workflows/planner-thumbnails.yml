@@ -51,13 +51,18 @@ jobs:
           NODE_PATH: /tmp/pw/node_modules
         run: node planner/tools/icons.js
 
+      - name: List the files of every game, for playing without internet
+        # After the icons, as they change the games' index.html.
+        if: success() || failure()
+        run: node shared/tools/offline.js
+
       - name: Commit new thumbnails
         # Keep the screenshots that worked even if one game failed.
         if: success() || failure()
         run: |
-          git add planner/thumbs '*/index.html'
+          git add planner/thumbs '*/index.html' shared/offline.json
           if git diff --cached --quiet; then
-            echo "No new thumbnails."
+            echo "Nothing new."
             exit 0
           fi
           git config user.name "github-actions[bot]"

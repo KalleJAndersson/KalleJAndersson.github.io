@@ -38,6 +38,7 @@
     plays: null,         // members: plays.json itself, for the suggestions row
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
     hallTab: 'players',  // phone: which half of the Hall of Fame shows
+    boardTab: 'hall',    // which part of the board shows: 'hall', 'cup' or 'titles'
     filter: { text: '', category: '', status: '', priority: '', mobile: '', sort: 'rank', unrated: false, open: false }
   };
 
@@ -378,14 +379,14 @@
     root.hidden = !name;
     if (!name) return;
     if (!edit) {
-      var me = myStanding(name);
+      var me = howFar() ? myStanding(name) : null;
       root.appendChild(el('p', {}, [
         el('span', { text: 'You are playing as' }), ' ', el('b', { text: name }), me && me.cups ? ' ' : null, me ? cupsEl(me.cups) : null,
         me ? ' ' : null,
         me ? el('span', { class: 'my-points', text: plural(me.points, 'pt', 'pts') + ' · ' + plural(me.games, 'game', 'games') }) : null
       ]));
       // On the games' address, where the badges are saved. js/player.js takes the player along.
-      root.appendChild(el('a', { class: 'btn shelf-link', href: P.GAMES + '/trophies.html', target: '_blank', rel: 'noopener', 'aria-label': 'Trophy shelf' }, ['🏆 ', el('span', { class: 'shelf-long', text: 'Trophy shelf' }), el('span', { class: 'shelf-short', text: 'Shelf' })]));
+      if (howFar()) root.appendChild(el('a', { class: 'btn shelf-link', href: P.GAMES + '/trophies.html', target: '_blank', rel: 'noopener', 'aria-label': 'Trophy shelf' }, ['🏆 ', el('span', { class: 'shelf-long', text: 'Trophy shelf' }), el('span', { class: 'shelf-short', text: 'Shelf' })]));
       root.appendChild(el('button', { type: 'button', class: 'btn', text: 'Change name', onclick: function () { renderPlayingAs(true); } }));
       return;
     }
@@ -488,6 +489,13 @@
 
   function renderHall() {
     renderPlayingAs(); // the player's own points come with the ranking
+    renderBoard(); // first, as the sizes need it on screen
+    var was = state.hallEmpty;
+    drawHall();
+    if (was !== state.hallEmpty) renderBoard();
+  }
+
+  function drawHall() {
     var root = $('hall');
     var list = state.ranking || [];
     var d = view();
@@ -496,8 +504,8 @@
     var played = S.mostPlayedShown(state.played).filter(function (g) { return titles[g.id]; });
     root.textContent = '';
     var none = !list.length && !played.length;
-    root.hidden = none && (state.hallStatus === 'ready' || state.hallStatus === 'off');
-    if (root.hidden) return;
+    state.hallEmpty = none && (state.hallStatus === 'ready' || state.hallStatus === 'off');
+    if (state.hallEmpty) return;
     if (none) { renderHallWait(root); return; }
     var nGames = d.games.length;
     var top = list.slice(0, 3);
@@ -821,40 +829,108 @@
     cards().forEach(function (c) { row.appendChild(c); });
   }
 
-  // The player's own rows under the Hall of Fame: the games played last, and today's daily challenges with a ✓ on
+  // ---- What shows, a bit at a time (Kalle, 25 Dec 2026) ----
+  // A new player meets one big game, a few more and all games. The rest comes as they play:
+  // after 1 game what they played, today's challenges and the Hall of Fame; after 3 the weekly cup and
+  // the creature of the week; after 5 who is best in every category. Members see everything.
+  var STEP = { own: 1, cup: 3, titles: 5 };
+  function howFar() { return state.file ? Infinity : Object.keys(played().last).length; }
+
+  // The suggestions sit beside the big game for a new player, and under the board for everyone else.
+  function layout() {
+    var fresh = howFar() < STEP.own, start = $('start');
+    $('planner').classList.toggle('fresh', fresh);
+    if (fresh) { if (start.parentNode !== $('side')) $('side').appendChild(start); }
+    else if (start.parentNode === $('side')) $('planner').insertBefore(start, $('extras'));
+  }
+
+  // The big game at the top: the one played last, or a good first one.
+  function renderHero(d, last) {
+    var root = $('hero'), g = last || S.firstGame(d, S.swedishDay()) || d.games[0], src = g && thumbFor(g);
+    root.hidden = !g;
+    var key = g ? g.id + (last ? '+' : '') : '';
+    if (root.getAttribute('data-hero') === key) return g;
+    root.setAttribute('data-hero', key);
+    root.textContent = '';
+    if (!g) return null;
+    root.appendChild(el('a', { class: 'hero-card play', href: safeUrl(g.url), target: '_blank', rel: 'noopener', 'aria-label': 'Play ' + g.title }, [
+      src ? el('img', { src: src, alt: '', onerror: function (e) { e.target.remove(); } }) : null,
+      el('span', { class: 'hero-foot' }, [el('b', { class: 'hero-name', text: g.title }), el('span', { class: 'hero-go', text: last ? '▶ Keep playing' : '▶ Play' })])
+    ]));
+    return g;
+  }
+
+  // The player's own rows: the games played last, and today's daily challenges with a ✓ on
   // the finished ones. What was played comes from the games themselves, see js/player.js.
-  var CONTINUE = 6;
+  var CONTINUE = 6; // the first of them is the big one
   function played() { return P.history(Object.assign(lsAll('lb.sent.'), lsAll('mb.last.'), lsAll('mb.daily.'))); }
   function renderMine(d, known) {
-    var mine = played();
+    var mine = played(), far = howFar();
     var again = S.recentGames(d, mine.last, CONTINUE).filter(function (g) { return safeUrl(g.url); });
-    $('again').hidden = !again.length;
+    var hero = renderHero(d, again[0]), more = again.slice(1);
+    $('again').hidden = !more.length;
     renderKeep(again.length > 0);
-    fillRow($('again-row'), again.map(function (g) { return g.id; }).join(' '), function () { return again.map(function (g) { return startCard(g); }); });
-    if (!known) return;
-    var today = S.challenges(d, todayYmd(), mine.days);
+    fillRow($('again-row'), more.map(function (g) { return g.id; }).join(' '), function () { return more.map(function (g) { return startCard(g); }); });
+    if (!known) return hero;
+    var today = far < STEP.own ? [] : S.challenges(d, todayYmd(), mine.days);
     $('daily').hidden = !today.length;
+    $('creature').hidden = far < STEP.cup;
     renderCreature();
     var point = state.challengePoints;
     $('daily-point').hidden = !point;
     fillRow($('daily-row'), (point ? 'points ' : '') + today.map(function (c) { return c.game.id + (c.done ? '+' : ''); }).join(' '), function () {
       return today.map(function (c) { return startCard(c.game, { daily: true, done: c.done, point: point }); });
     });
+    return hero;
+  }
+
+  // ---- The board: Hall of Fame, weekly cup and titles in one place, one at a time ----
+  // A dot marks a tab that is new to the player. Kept in LS_TABS until it is opened.
+  var LS_TABS = 'planner.tabs';
+  var BOARDS = [['hall', '🏆', 'Hall of Fame'], ['cup', '🥇', 'Weekly cup'], ['titles', '👑', 'Titles']];
+  function renderBoard() {
+    var far = howFar(), has = {
+      hall: far >= STEP.own && !state.hallEmpty,
+      cup: far >= STEP.cup && !!$('cup').firstChild,
+      titles: far >= STEP.titles && !!$('titles').firstChild
+    };
+    var tabs = BOARDS.filter(function (b) { return has[b[0]]; });
+    $('board').hidden = !tabs.length;
+    if (!tabs.length) return;
+    var on = has[state.boardTab] ? state.boardTab : tabs[0][0], opened = lsGet(LS_TABS).split(' ');
+    BOARDS.forEach(function (b) { $(b[0]).hidden = b[0] !== on; });
+    $('board').classList.toggle('tabbed', tabs.length > 1);
+    var bar = $('board-tabs'), focus = bar.contains(document.activeElement);
+    bar.hidden = tabs.length < 2;
+    bar.textContent = '';
+    tabs.forEach(function (b) {
+      var fresh = b[0] !== on && b[0] !== 'hall' && opened.indexOf(b[0]) < 0;
+      var t = el('button', { type: 'button', role: 'tab', class: 'board-tab' + (fresh ? ' fresh' : ''), id: 'tab-' + b[0], 'aria-selected': String(b[0] === on), 'aria-controls': b[0],
+        onclick: function () {
+          state.boardTab = b[0];
+          if (opened.indexOf(b[0]) < 0) try { localStorage.setItem(LS_TABS, opened.concat(b[0]).join(' ').trim()); } catch (e) { /* private mode */ }
+          closeWins();
+          renderBoard();
+          if (b[0] === 'hall') renderHall(); // its sizes need it on screen
+        } }, [el('span', { 'aria-hidden': 'true', text: b[1] }), ' ' + b[2]]);
+      bar.appendChild(t);
+      if (focus && b[0] === on) t.focus();
+    });
   }
 
   // Before the games are in: as many empty places as there will be cards, so nothing jumps.
   function holdContinue() {
     var n = Math.min(CONTINUE, Object.keys(played().last).length);
-    $('again').hidden = !n;
-    for (var i = 0; i < n; i++) $('again-row').appendChild(el('span', { class: 'start-card' }));
+    layout();
+    $('again').hidden = n < 2;
+    for (var i = 1; i < n; i++) $('again-row').appendChild(el('span', { class: 'start-card' }));
   }
 
-  // The weekly cup, right under the Hall of Fame. Hidden without a mailbox that has one, when the
+  // The weekly cup. Empty (so without a tab) without a mailbox that has one, when the
   // answer is from last week, or when its game is no longer in the arcade.
   function renderCup(d) {
     var c = state.cup, g = c && c.week === S.cupWeek() ? S.findGame(d, c.game) : null, root = $('cup');
-    root.hidden = !g || !safeUrl(g.url);
-    if (root.hidden) return;
+    if (!g || !safeUrl(g.url)) { root.textContent = ''; root.removeAttribute('data-cup'); return; }
     var key = JSON.stringify([c, g.title, S.swedishDay()]);
     if (root.getAttribute('data-cup') === key) return;
     root.setAttribute('data-cup', key);
@@ -867,7 +943,7 @@
     if (you && you.place > 3) rows.push(row(you.place, S.playerName(lsGet(LS_PLAYER)), you.score, state.me && state.me.cups, true));
     root.textContent = '';
     root.appendChild(el('div', { class: 'cup-head' }, [
-      el('h2', { id: 'cup-title', text: '🏆 Weekly cup' }),
+      el('h2', { text: '🏆 Weekly cup' }),
       el('span', { class: 'cup-ends', text: left > 1 ? left + ' days left' : left === 1 ? 'Ends tomorrow' : 'Last day!' })
     ]));
     root.appendChild(el('div', { class: 'cup-body' }, [
@@ -887,17 +963,15 @@
     var root = $('titles'), rank = function (t) { return t.mine ? 0 : t.name ? 1 : 2; };
     var list = (Array.isArray(state.titles) ? state.titles : []).filter(function (t) { return d.categories.indexOf(t.category) >= 0; })
       .map(function (t, i) { return { t: t, i: i }; }).sort(function (a, b) { return rank(a.t) - rank(b.t) || a.i - b.i; }).map(function (x) { return x.t; });
-    root.hidden = !list.length;
     var key = JSON.stringify(list);
     if (root.getAttribute('data-titles') === key) return;
     root.setAttribute('data-titles', key);
     root.textContent = '';
-    root.appendChild(el('h2', { id: 'titles-title', text: '👑 Best in every category' }));
+    if (!list.length) return;
     root.appendChild(el('ul', { class: 'titles-row' }, list.map(function (t) {
       return el('li', {}, [el('button', { type: 'button', class: t.mine ? 'mine' : '', title: 'Show the games in ' + t.category, onclick: function () {
-        $('f-category').value = t.category;
-        $('f-category').dispatchEvent(new Event('change'));
-        $('f-category').scrollIntoView({ block: 'start', behavior: 'smooth' });
+        pickCategory(t.category);
+        scrollToEl($('all-title'));
       } }, [
         el('span', { class: 'title-icon', text: N.icon(t.category) }),
         el('b', { text: N.name(t.category) }),
@@ -962,25 +1036,65 @@
 
   // The way to a new phone: progress.html on the games' address, where the saves are.
   function renderKeep(any) {
-    $('keep').hidden = !state.saves;
+    $('keep-link').hidden = !state.saves;
     $('keep-link').textContent = any ? '📱 New phone? Take your progress along' : '📱 Played on another phone? Bring your progress';
   }
 
-  // The suggestions row: six new games a day.
+  // ---- Without internet ----
+  // The games keep themselves on the phone (shared/offline.js on their address) and tell which ones through
+  // js/player.js. Without a connection the page shows only those.
+  var LS_SAVED = 'planner.saved';
+  function savedGames() { try { var a = JSON.parse(lsGet(LS_SAVED)); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function here(d) { return navigator.onLine === false ? S.onlySaved(d, savedGames()) : d; }
+  function renderOffline(d) {
+    var off = navigator.onLine === false, n = off ? here(d).games.length : 0;
+    document.body.classList.toggle('no-net', off);
+    $('offbar').hidden = !off;
+    $('offbar').textContent = !off ? '' : n ? '✈️ No internet. ' + (n === 1 ? 'This game works' : 'These ' + n + ' games work') + ' anyway!'
+      : '✈️ No internet, and no games saved yet.';
+  }
+
+  // Everything above the games. The suggestions are six new games a day.
   function renderStart(d) {
+    renderOffline(d);
+    layout();
     renderRivals(d);
     renderCup(d);
     renderTitles(d);
-    var easy = S.suggestions(d, S.swedishDay(), state.plays).filter(function (g) { return safeUrl(g.url); });
+    renderBoard();
+    d = here(d);
+    var known = !!(state.guest || state.plays); // members: wait for the plays
+    var hero = renderMine(d, known), fresh = howFar() < STEP.own;
+    var easy = S.suggestions(d, S.swedishDay(), state.plays).filter(function (g) { return safeUrl(g.url) && !(fresh && g === hero); });
     $('start').hidden = !easy.length;
     var top = d.shelves.filter(function (s) { return s.id === 'start'; })[0];
     if (top) $('start-title').textContent = top.icon + ' ' + top.label;
-    var known = !!(state.guest || state.plays); // members: wait for the plays
     if (known) {
       fillRow($('start-row'), easy.map(function (g) { return g.id + ' ' + g.title + ' ' + g.url; }).join('\n'),
         function () { return easy.map(function (g) { return startCard(g); }); });
     }
-    renderMine(d, known);
+  }
+
+  // The categories as buttons, for players; the menu does the same for members (and keeps the choice).
+  var CHIP_ICONS = { 'Party': '🎉', 'Best on desktop': '🖥️' };
+  function renderCatChips(d) {
+    var root = $('cat-chips'), have = d.categories.filter(function (c) { return d.games.some(function (g) { return g.categories.indexOf(c) >= 0; }); });
+    var key = have.join('|');
+    if (root.getAttribute('data-cats') !== key) {
+      root.setAttribute('data-cats', key);
+      root.textContent = '';
+      [''].concat(have).forEach(function (c) {
+        root.appendChild(el('button', { type: 'button', class: 'cat-chip', 'data-cat': c, onclick: function () { pickCategory(c); } },
+          [el('span', { 'aria-hidden': 'true', text: c ? CHIP_ICONS[c] || N.icon(c) : '🎮' }), ' ' + (c || 'All')]));
+      });
+    }
+    Array.prototype.forEach.call(root.children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cat') === state.filter.category)); });
+  }
+  function pickCategory(c) {
+    $('f-category').value = c;
+    $('f-category').dispatchEvent(new Event('change'));
+    var on = $('cat-chips').querySelector('[aria-pressed=true]');
+    if (on) $('cat-chips').scrollTo({ left: on.offsetLeft - 12, behavior: 'smooth' });
   }
 
   function clearFilters() {
@@ -1005,7 +1119,28 @@
     scrollToEl($('grid'));
   }
 
+  // A game as players see it: the picture plays, the rest opens the page about the game.
+  function playerCard(g, place) {
+    var play = safeUrl(g.url), src = thumbFor(g), gi = guestInfo(g.id);
+    var open = function () { openGame(g.id); };
+    return el('article', { class: 'tile' }, [
+      el(play ? 'a' : 'div', { class: 'tile-pic play', href: play, target: '_blank', rel: 'noopener', 'aria-label': 'Play ' + g.title }, [
+        src ? el('img', { src: src, alt: '', loading: 'lazy', onerror: function (e) { e.target.remove(); } }) : null,
+        place ? el('span', { class: 'rank', text: '#' + place }) : null,
+        g.mobile === 'no' ? el('span', { class: 'tile-desk', title: MOBILE_TIP.no, text: '🖥️' }) : null,
+        play ? el('span', { class: 'tile-go', 'aria-hidden': 'true', text: '▶' }) : null
+      ]),
+      el('button', { type: 'button', class: 'tile-text', onclick: open, 'aria-label': 'About ' + g.title }, [
+        el('b', { text: g.title }),
+        gi.average === null ? null : el('span', { class: 'tile-stars', text: '★ ' + gi.average.toFixed(1) }),
+        g.description ? el('span', { class: 'desc', text: g.description }) : null
+      ])
+    ]);
+  }
+
   function renderGrid(d) {
+    renderCatChips(d);
+    d = here(d);
     var f = state.filter;
     var games = state.guest
       ? S.query(d, { text: f.text, category: f.category, mobile: f.mobile }, f.sort === 'rating' ? 'rank' : f.sort, state.played)
@@ -1026,12 +1161,13 @@
     var grid = $('grid');
     grid.textContent = '';
     games.forEach(function (g, i) {
+      if (guest) { grid.appendChild(playerCard(g, byPlays ? place[g.id] : S.rankOf(d, g.id))); return; }
       var avg = S.average(g);
       var mine = g.ratings[state.user.login];
       var play = safeUrl(g.url);
       var cc = S.commentCounts(g);
       grid.appendChild(el('div', {
-        class: 'card game-card' + (!guest && cc.todo ? ' has-todo' : ''), tabindex: '0', role: 'button', 'aria-label': 'Open ' + g.title,
+        class: 'card game-card' + (cc.todo ? ' has-todo' : ''), tabindex: '0', role: 'button', 'aria-label': 'Open ' + g.title,
         onclick: function () { openGame(g.id); },
         onkeydown: function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); openGame(g.id); } }
       }, [
@@ -1044,18 +1180,17 @@
           ])
         ]),
         el('div', { class: 'chips' }, [
-          g.priority && !guest ? el('span', { class: 'prio prio-' + d.priorities.indexOf(g.priority), text: g.priority }) : null,
+          g.priority ? el('span', { class: 'prio prio-' + d.priorities.indexOf(g.priority), text: g.priority }) : null,
           g.status ? el('span', { class: 'status', text: g.status }) : null,
           mobileChip(g),
           g.releaseDate ? el('span', { class: 'released', title: 'Release date', text: 'Released ' + day(g.releaseDate) }) : null
         ]),
-        guest ? null : commentFlag(cc),
+        commentFlag(cc),
         g.description ? el('div', { class: 'desc', text: g.description }) : null,
         g.categories.length ? el('div', { class: 'chips' },
           g.categories.map(function (c) { return el('span', { class: 'chip', text: c }); })) : null,
-        guest ? (function () { var gi = guestInfo(g.id); return guestLine(gi.average, gi.count, gi.comments.length); })()
-          : guestLine(S.guestAverage(g), S.guestRatings(g).length, S.guestComments(g).length),
-        guest ? null : el('div', { class: 'meta' }, [
+        guestLine(S.guestAverage(g), S.guestRatings(g).length, S.guestComments(g).length),
+        el('div', { class: 'meta' }, [
           el('span', { class: 'avg' }, [el('span', { class: 'star', text: '★ ' }), starsText(avg),
             avg === null ? null : el('span', { class: 'muted', text: ' (' + S.ratingCount(g) + ')' })]),
           el('span', { text: (mine ? 'You: ' + mine.score + '★ · ' : 'Not rated by you · ') +
@@ -1702,6 +1837,9 @@
   holdContinue();
   renderPlayingAs();
   // A game played in another tab.
+  ['online', 'offline'].forEach(function (ev) { window.addEventListener(ev, function () { if (state.user) render(); }); });
+  // Keeps the arcade itself on the phone (sw.js), on the players' address only.
+  if ('serviceWorker' in navigator && location.origin !== P.GAMES && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { /* works without it */ });
   window.addEventListener('storage', function (e) { 
     if (e.key === LS_PLAYER) renderPlayingAs();
     if (/^mb\.(last|daily)\./.test(e.key || '') && state.user) renderStart(view());

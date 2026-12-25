@@ -52,6 +52,7 @@
     .rosette span { position: relative; width: 56px; height: 56px; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 0 4px #ff53a6; display: flex; align-items: center; justify-content: center; font-size: 30px; }
     .kinds li.left { min-height: 38px; flex-wrap: wrap; padding: 4px 0; column-gap: 10px; }
     .kinds li.left small { white-space: normal; }
+    .tell { position: absolute; right: 2px; top: 8px; z-index: 2; width: 36px; height: 36px; padding: 0; border: 2px solid #ff53a6; border-radius: 50%; background: #fff36b; font-size: 17px; line-height: 1; cursor: pointer; }
     .ghost .stand > * { opacity: .5; filter: grayscale(1) brightness(.7); }
     .pet { width: 104px; height: 102px; margin-bottom: -3px; }
     .pet svg { display: block; width: 100%; height: 100%; }
@@ -152,9 +153,15 @@
     function playable(folder) { return folder && (!live || live.indexOf(folder) >= 0); }
 
     // One thing on a shelf, with a brass plate that leads to the game.
-    function item(cls, thing, folder, lines) {
+    function item(cls, thing, folder, lines, tell) { // tell: what to share, see shared/winshare.js
       var li = el('li', 'item ' + cls), stand = el('div', 'stand'), plate = el(playable(folder) ? 'a' : 'div', 'plate');
       stand.appendChild(thing);
+      if (tell) {
+        var b = el('button', 'tell', '📣');
+        b.type = 'button'; b.setAttribute('aria-label', 'Share ' + tell.big); b.title = 'Share';
+        b.addEventListener('click', function () { if (window.WinShare) window.WinShare.trophy(tell); });
+        stand.appendChild(b);
+      }
       if (plate.tagName === 'A') plate.href = folder + '/';
       lines.filter(Boolean).forEach(function (t, i) { plate.appendChild(el(i || /ghost/.test(cls) ? 'span' : 'b', '', t)); });
       plate.title = lines.filter(Boolean).join(' · ');
@@ -230,7 +237,8 @@
       var mine = titles.filter(function (t) { return t.mine; }), gap = function (t) { return t.points - t.you + (t.name ? 1 : 0); };
       var rest = titles.filter(function (t) { return !t.mine; }).sort(function (a, b) { return !!b.you - !!a.you || gap(a) - gap(b); });
       $('titlesBox').hidden = !titles.length;
-      fill('titles', mine.length ? mine.map(function (t) { return item('title', rosette(N.icon(t.category)), '', [N.short(t.category), 'of the Arcade', t.points + (t.points === 1 ? ' point' : ' points')]); })
+      fill('titles', mine.length ? mine.map(function (t) { return item('title', rosette(N.icon(t.category)), '', [N.short(t.category), 'of the Arcade', t.points + (t.points === 1 ? ' point' : ' points')],
+        { art: N.icon(t.category), big: N.short(t.category), sub: 'of the Arcade', text: 'I am the ' + N.name(t.category) + '. Can you beat me?' }); })
         : [item('ghost', rosette('👑'), '', ['Be the best in a category'])]);
       $('titlesMore').hidden = !rest.length;
       fill('titlesLeft', rest.map(function (t) {
@@ -240,6 +248,8 @@
         return li;
       }));
     }
+
+    function gameLink(folder) { return location.origin + '/' + folder + '/'; }
 
     function draw() {
       var cups = T.cups(read, count), records = T.records(read, keys(), held), badges = T.badges(window.BadgeBook, read, keys());
@@ -260,15 +270,18 @@
         var li = el('li', '', x[0] + ' ' + x[1]); li.title = x[1] + ' ' + x[2]; li.setAttribute('aria-label', li.title); return li;
       }));
       fill('cups', cups.length ? cups.map(function (c) {
-        return item('', cup(c.game), c.game, [c.title || 'Weekly cup', c.week && T.weekText(c.week), c.score ? C.show(c.score) : '']);
+        return item('', cup(c.game), c.game, [c.title || 'Weekly cup', c.week && T.weekText(c.week), c.score ? C.show(c.score) : ''],
+          { game: c.game, art: c.game ? '' : '🏆', big: '🏆 Weekly cup', sub: 'Winner' + (c.title ? ' in ' + c.title : ''), link: c.game && playable(c.game) ? gameLink(c.game) : '', text: 'I won the weekly cup' + (c.title ? ' in ' + c.title : '') + ' at VB Arcade. Can you beat me?' });
       }) : [item('ghost', cup(''), '', ['Win a weekly cup'])]);
       drawTitles();
       fill('records', records.length ? records.map(function (r) {
-        return item(r.now ? 'now' : '', frame(r.folder), r.folder, [r.title, L.showBest(r.folder, r.score), day(r.at)]);
+        return item(r.now ? 'now' : '', frame(r.folder), r.folder, [r.title, L.showBest(r.folder, r.score), day(r.at)],
+          { game: r.folder, big: '👑 ' + (L.showBest(r.folder, r.score) || 'Number one'), sub: (r.score ? 'Number one in ' : 'in ') + r.title, link: playable(r.folder) ? gameLink(r.folder) : '', text: 'I was number one in ' + r.title + (r.score ? ' with ' + L.showBest(r.folder, r.score) : '') + '. Can you beat me?' });
       }) : [item('ghost', frame(''), '', ['Be number one in a game'])]);
       // This week's first: as a shadow until it is won.
       fill('pets', (z.won ? [] : [item('', pet(z.week, true), '', [Z.name(z.week), z.n + ' / ' + Z.NEED + ' challenges', T.weekText(z.week)])])
-        .concat(z.pets.slice().sort().reverse().map(function (w) { return item('', pet(w), '', [Z.name(w), T.weekText(w)]); })));
+        .concat(z.pets.slice().sort().reverse().map(function (w) { return item('', pet(w), '', [Z.name(w), T.weekText(w)],
+          { art: Z.draw(w, false), big: Z.name(w), sub: 'Creature of the week, ' + T.weekText(w), ask: 'Come and play!', text: 'I won ' + Z.name(w) + ', a creature of the week at VB Arcade. Come and play!' }); })));
       var first = badges.filter(function (g) { return !g.folder || g.won; }), rest = badges.filter(function (g) { return g.folder && !g.won; });
       fill('badges', (kinds.length ? [kindCard(kinds)] : []).concat(first.map(badgeCard)));
       fill('moreBadges', rest.map(badgeCard));
