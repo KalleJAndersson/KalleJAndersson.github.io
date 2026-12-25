@@ -1,0 +1,17 @@
+/* node fauxpaws/tests/rules.test.js   (tools/bot.js prints what copies are worth and how rounds go) */
+'use strict';
+var assert = require('assert'), R = require('../js/rules.js'), run = require('../tools/bot.js'), passed = 0;
+function test(name, fn) { fn(); passed++; console.log('ok -', name); }
+function draw(g) { while (g.phase !== 'draw') R.step(g, 0.05); }
+var round = []; for (var i = 0; i < 60; i++) round.push([50 + Math.cos(i / 9.55) * 40, 50 + Math.sin(i / 9.55) * 40]);
+
+test('every painting: a closed outline inside the canvas, enough of each kind', function () { var n = { 1: 0, 2: 0, 3: 0 }, ids = {}; R.LIST.forEach(function (s) { n[s.tier]++; assert.ok(!ids[s.id]); ids[s.id] = 1; var a = s.pts[0], b = s.pts[s.pts.length - 1]; assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.1, s.id + ' is open'); s.pts.forEach(function (p) { assert.ok(p[0] >= 0 && p[0] <= 100 && p[1] >= 0 && p[1] <= 100, s.id); }); }); assert.ok(n[1] > 6 && n[2] > 6 && n[3] > 6); });
+test('a perfect copy is worth 100, also when it is smaller, moved or drawn backwards', function () { R.LIST.forEach(function (s) { assert.strictEqual(R.compare(s.pts, s.pts).pct, 100, s.id); assert.ok(R.compare(s.pts.map(function (p) { return [p[0] * 0.7 + 25, p[1] * 0.7 + 5]; }).reverse(), s.pts).pct >= 99, s.id); }); });
+test('a plain oval is never a good copy', function () { R.LIST.forEach(function (s) { assert.ok(R.compare(round, s.pts).pct < 75, s.id); }); });
+test('a careful hand passes every painting at every stage, a sloppy one does not', function () { var r = R.rng(5); R.LIST.forEach(function (s) { var a = 0, b = 0, k; for (k = 0; k < 5; k++) { a += R.compare(run.hand(s.pts, 1.4, 0.15, r), s.pts).pct / 5; b += R.compare(run.hand(s.pts, 8, 1.2, r), s.pts).pct / 5; } assert.ok(a > 82, s.id + ' ' + a); assert.ok(b < 60, s.id + ' ' + b); }); });
+test('mirror and upside down are what is asked for, and never a painting that looks the same', function () { var s = R.LIST.filter(function (q) { return q.id === 'duck'; })[0]; ['mirror', 'flip'].forEach(function (t) { var w = R.wanted({ shape: s, twist: t }); assert.ok(R.compare(s.pts, w).pct < 60); assert.strictEqual(R.compare(w, w).pct, 100); }); R.LIST.filter(function (q) { return q.turned; }).forEach(function (q) { assert.ok(R.compare(q.pts, R.wanted({ shape: q, twist: 'mirror' })).pct < 82, q.id); }); });
+test('a tap or a short line does not count', function () { var g = R.newGame(1); draw(g); assert.strictEqual(R.finish(g, [[5, 5], [6, 6]]), null); assert.strictEqual(g.phase, 'draw'); });
+test('three bad copies end the round; a near perfect one calms the guard', function () { var g = R.newGame(1), tiny = []; for (var i = 0; i < 40; i++) tiny.push([10 + i * 2, 50 + (i % 2) * 3]); draw(g); R.finish(g, tiny); assert.strictEqual(g.strikes, 1); draw(g); R.finish(g, R.wanted(g.job)); assert.strictEqual(g.strikes, 0); for (i = 0; i < 3; i++) { draw(g); R.finish(g, tiny); } assert.ok(g.over); });
+test('running out of time counts as a bad copy', function () { var g = R.newGame(1); draw(g); while (g.phase === 'draw') R.step(g, 0.1); assert.strictEqual(g.strikes, 1); });
+test('better hands get more, and the same seed shows the same paintings', function () { function mid(w, s) { return [1, 2, 3, 4, 5].map(function (i) { return run(i, w, s, 200).score; }).sort(function (a, b) { return a - b; })[2]; } assert.ok(mid(2, 0.3) > mid(4.6, 0.8) * 2); assert.strictEqual(run(3, 2, 0.3, 90).score, run(3, 2, 0.3, 90).score); });
+console.log(passed + ' tests passed');
