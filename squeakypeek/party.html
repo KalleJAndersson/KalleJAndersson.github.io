@@ -7,11 +7,13 @@
   <title>Squeaky Peek Party</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/party.css">
+  <link rel="stylesheet" href="../shared/chunky.css">
+  <link rel="stylesheet" href="css/look.css">
 </head>
 <body class="party">
   <!-- ---------- start ---------- -->
   <section id="home" class="pp">
-    <h1>Squeaky <em>Peek</em><br><span class="tag">Party 🎉</span></h1>
+    <h1 class="ck">Squeaky <em>Peek</em><br><span class="tag">Party 🎉</span></h1>
     <canvas id="homeArt" class="art"></canvas>
     <button id="btnHost" class="big">📺 Host on this screen</button>
     <button id="btnJoin" class="big alt">📱 Join with my phone</button>
@@ -21,7 +23,7 @@
 
   <!-- ---------- host ---------- -->
   <section id="hLobby" class="pp wide hidden">
-    <h1>Squeaky <em>Peek</em> <span class="tag">Party</span></h1>
+    <h1 class="ck">Squeaky <em>Peek</em> <span class="tag">Party</span></h1>
     <div class="lobby">
       <div class="joinbox">
         <div class="lbl">Join on your phone</div>
@@ -101,6 +103,9 @@
 
   <script src="vendor/peerjs.min.js"></script>
   <script src="vendor/qrcode.js"></script>
+  <script src="../shared/scenery.js"></script>
+  <script src="../shared/toons.js"></script>
+  <script src="js/house.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/draw.js"></script>
   <script src="js/audio.js"></script>

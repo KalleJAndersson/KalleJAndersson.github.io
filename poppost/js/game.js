@@ -228,28 +228,13 @@
   // ------------------------------------------------------------ drawing
 
   function drawRoom(now) {
-    var grd = g.createLinearGradient(0, 0, 0, H);
-    grd.addColorStop(0, '#f8e7cf'); grd.addColorStop(1, '#efd2ac');
-    g.fillStyle = grd; g.fillRect(0, 0, W, H);
-    // Wallpaper stripes.
-    g.fillStyle = 'rgba(217, 139, 69, .06)';
-    for (var x = 0; x < W; x += 36) g.fillRect(x, 0, 18, L.beltY);
-    // Pigeonhole shelf in the back.
-    var sy = 118, sh = Math.max(0, L.beltY - L.bh - sy - 30);
-    if (sh > 30) {
-      g.fillStyle = 'rgba(150, 95, 50, .12)';
-      g.fillRect(12, sy, W - 24, sh);
-    }
-    // Floor.
-    g.fillStyle = '#c79a6b'; g.fillRect(0, L.beltY + 34, W, H - L.beltY);
-    g.fillStyle = 'rgba(0,0,0,.06)';
-    for (var fx2 = 0; fx2 < W; fx2 += 60) g.fillRect(fx2, L.beltY + 34, 2, H);
+    PostArt.room(g, W, H, L.beltY, L.beltY - L.bh);
   }
 
   function drawBelt(now) {
     var y = L.beltY;
-    g.fillStyle = '#5b4a3f'; g.fillRect(0, y, W, 26);
-    g.fillStyle = '#3e322b'; g.fillRect(0, y + 26, W, 10);
+    g.fillStyle = '#5b6393'; g.fillRect(0, y, W, 26); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(0, y, W, 4);
+    g.fillStyle = '#353c6b'; g.fillRect(0, y + 26, W, 12);
     // The belt jumps forward a little on each bump.
     var step = 0;
     if (play && play.phase === 'run') {
@@ -261,10 +246,10 @@
     for (var x = -(beltOffset % 28); x < W; x += 28) {
       g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x + 8, y + 22); g.stroke();
     }
-    g.fillStyle = '#2c241f';
+    g.fillStyle = '#ffd257';
     for (var rx = 18; rx < W; rx += 46) { g.beginPath(); g.arc(rx, y + 31, 6, 0, Math.PI * 2); g.fill(); }
     // Legs.
-    g.fillStyle = '#8f7766';
+    g.fillStyle = '#353c6b';
     g.fillRect(24, y + 36, 10, H); g.fillRect(W - 34, y + 36, 10, H);
   }
 
@@ -275,12 +260,10 @@
     g.fillStyle = 'rgba(0,0,0,.18)';
     g.fillRect(x + 6, L.beltY - 4, w - 6, 6);
     // Cardboard.
-    roundRect(x, y, w, h, 8);
-    g.fillStyle = '#cf9e66'; g.fill();
-    g.lineWidth = 3; g.strokeStyle = '#a87644'; g.stroke();
+    roundRect(x, y + 5, w, h, 20); g.fillStyle = '#a8683a'; g.fill();
+    roundRect(x, y, w, h, 20); g.fillStyle = '#eab678'; g.fill();
     // Inside of the box.
-    g.fillStyle = '#b58350';
-    g.fillRect(x + L.pad * 0.5, y + L.pad * 0.5, w - L.pad, h - L.pad);
+    roundRect(x + L.pad * 0.5, y + L.pad * 0.5, w - L.pad, h - L.pad, 14); g.fillStyle = '#c98a50'; g.fill();
 
     var p = play ? play.parcel : null;
     // The fragile thing inside, under the wrap.
@@ -314,14 +297,14 @@
       g.globalAlpha = s;
       var ok = play.result.intact;
       var txt = ok ? 'DELIVERED' : 'OOPS';
-      g.font = 'bold ' + Math.round(L.cell * 0.36) + 'px Trebuchet MS, sans-serif';
+      g.font = 'bold ' + Math.round(L.cell * 0.36) + 'px ui-rounded, "Arial Rounded MT Bold", Nunito, sans-serif';
       var tw = g.measureText(txt).width + 30;
       g.lineWidth = 5; g.strokeStyle = ok ? '#2e8b57' : '#c0392b';
       roundRect(-tw / 2, -L.cell * 0.45, tw, L.cell * 0.9, 10); g.stroke();
       g.fillStyle = ok ? '#2e8b57' : '#c0392b';
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(txt, 0, -L.cell * 0.1);
-      g.font = 'bold ' + Math.round(L.cell * 0.24) + 'px Trebuchet MS, sans-serif';
+      g.font = 'bold ' + Math.round(L.cell * 0.24) + 'px ui-rounded, "Arial Rounded MT Bold", Nunito, sans-serif';
       g.fillText(starText(play.result.stars), 0, L.cell * 0.24);
       g.restore();
     }
@@ -333,7 +316,7 @@
     g.globalAlpha = p.broken ? 0.55 : 0.9;
     g.font = Math.round(size) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(p.item.icon, cx, cy);
+    if (Toons.has(p.item.icon)) Toons.draw(g, p.item.icon, cx, cy, size); else g.fillText(p.item.icon, cx, cy);
     g.restore();
     // Cracks for each lost heart.
     var lost = (PP.BASE_HEARTS + (run.perks.doubleWrap ? 1 : 0)) - p.hearts;
@@ -410,7 +393,7 @@
       var a = (now - f.t) / f.life;
       g.globalAlpha = 1 - a;
       if (f.kind === 'text') {
-        g.font = 'bold 18px Trebuchet MS, sans-serif';
+        g.font = 'bold 18px ui-rounded, "Arial Rounded MT Bold", Nunito, sans-serif';
         g.textAlign = 'center'; g.textBaseline = 'middle';
         g.lineWidth = 4; g.strokeStyle = '#fff';
         var yy = f.y - a * 40;

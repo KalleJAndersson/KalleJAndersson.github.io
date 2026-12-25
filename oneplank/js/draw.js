@@ -18,7 +18,7 @@
     g.save();
     if (opt.alpha !== undefined) g.globalAlpha = opt.alpha;
     if (shape === 'c' || shape === 'b') {
-      g.fillStyle = shape === 'b' ? '#b9783d' : '#d39a55';
+      g.fillStyle = shape === 'b' ? '#cf8a48' : '#efb870';
       rr(g, x + p, y + p, w - 2 * p, h - 2 * p, s * 0.12); g.fill();
       g.strokeStyle = '#7a4a20'; g.lineWidth = Math.max(1.5, s * 0.08); g.stroke();
       var q = s * 0.22;
@@ -27,7 +27,7 @@
     } else {
       var vert = h > w;
       var grd = vert ? g.createLinearGradient(x, 0, x + w, 0) : g.createLinearGradient(0, y, 0, y + h);
-      grd.addColorStop(0, '#e2a865'); grd.addColorStop(1, '#b97636');
+      grd.addColorStop(0, '#f4c07a'); grd.addColorStop(1, '#d98a45');
       g.fillStyle = grd;
       rr(g, x + p, y + p * 1.5, w - 2 * p, h - 3 * p, s * 0.18); g.fill();
       g.strokeStyle = '#7a4a20'; g.lineWidth = Math.max(1.5, s * 0.07); g.stroke();
@@ -91,20 +91,13 @@
   D.scene = function (g, level, ox, oy, s, t, showZone) {
     var m = level.map, rows = m.length, cols = m[0].length;
     var w = cols * s, h = rows * s;
-    var sky = g.createLinearGradient(0, oy, 0, oy + h);
-    sky.addColorStop(0, '#bfe6fb'); sky.addColorStop(1, '#e9f7ff');
-    g.fillStyle = sky; g.fillRect(ox, oy, w, h);
-    // far hills
-    g.fillStyle = 'rgba(120,180,110,.35)';
-    g.beginPath(); g.moveTo(ox, oy + s * 3.2);
-    for (var i = 0; i <= 12; i++) g.lineTo(ox + w * i / 12, oy + s * (2.4 + Math.sin(i * 1.7) * 0.5));
-    g.lineTo(ox + w, oy + h); g.lineTo(ox, oy + h); g.fill();
+    PlankArt.backdrop(g, ox, oy, w, h, s);
     // the chasm behind the build zone
     for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
       var ch = m[y][x];
       if (ch === '.' || ch === '~') {
         var dep = y / rows;
-        g.fillStyle = 'rgba(70,90,110,' + (0.1 + dep * 0.35) + ')';
+        g.fillStyle = 'rgba(64,84,150,' + (0.06 + dep * 0.3) + ')';
         g.fillRect(ox + x * s, oy + y * s, s + 0.5, s + 0.5);
       }
     }
@@ -115,21 +108,19 @@
     // water
     for (x = 0; x < cols; x++) for (y = 0; y < rows; y++) if (m[y][x] === '~') {
       var wy = oy + y * s + Math.sin(t * 2 + x) * s * 0.06;
-      g.fillStyle = '#4fa3d9'; g.fillRect(ox + x * s, wy + s * 0.15, s + 0.5, oy + (y + 1) * s - wy - s * 0.15);
+      g.fillStyle = '#3fb6e6'; g.fillRect(ox + x * s, wy + s * 0.15, s + 0.5, oy + (y + 1) * s - wy - s * 0.15);
       g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(ox + x * s + s * ((t * 0.3 + x * 0.37) % 1) * 0.6, wy + s * 0.25, s * 0.25, s * 0.05);
     }
     // rock
     for (y = 0; y < rows; y++) for (x = 0; x < cols; x++) if (m[y][x] === '#') {
       var px = ox + x * s, py = oy + y * s;
-      g.fillStyle = ((x * 7 + y * 3) % 5 === 0) ? '#9c7a5b' : '#a8855f';
-      g.fillRect(px, py, s + 0.5, s + 0.5);
-      g.fillStyle = 'rgba(80,55,35,.25)';
-      g.beginPath(); g.arc(px + s * (0.3 + ((x * 13 + y * 7) % 5) / 12), py + s * (0.35 + ((x * 5 + y * 11) % 4) / 10), s * 0.09, 0, 7); g.fill();
+      g.fillStyle = '#b98058'; g.fillRect(px, py, s + 0.5, s + 0.5);
+      if ((x * 7 + y * 3) % 4 === 0) { g.fillStyle = 'rgba(110,60,50,.35)'; g.beginPath(); g.ellipse(px + s * 0.5, py + s * 0.62, s * 0.3, s * 0.2, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,220,180,.35)'; g.beginPath(); g.ellipse(px + s * 0.48, py + s * 0.58, s * 0.24, s * 0.14, 0, 0, 7); g.fill(); }
       var above = y > 0 ? m[y - 1][x] : ' ';
       if (above !== '#') {
-        g.fillStyle = above === ' ' || above === 'S' || above === 'G' ? '#6dbb4a' : '#8fae6a';
-        g.fillRect(px, py, s + 0.5, s * 0.22);
-        g.fillStyle = '#5aa33c';
+        g.fillStyle = above === ' ' || above === 'S' || above === 'G' ? '#7fcf58' : '#9cc26a';
+        g.fillRect(px, py, s + 0.5, s * 0.22); g.beginPath(); g.arc(px + s * 0.25, py + s * 0.2, s * 0.14, 0, 7); g.arc(px + s * 0.75, py + s * 0.2, s * 0.17, 0, 7); g.fill();
+        g.fillStyle = '#5fb548';
         for (var b = 0; b < 3; b++) { g.beginPath(); g.moveTo(px + s * (0.15 + b * 0.33), py + s * 0.2); g.lineTo(px + s * (0.22 + b * 0.33), py - s * 0.08); g.lineTo(px + s * (0.29 + b * 0.33), py + s * 0.2); g.fill(); }
       }
       // shade the side that faces the chasm

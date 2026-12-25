@@ -53,12 +53,15 @@
 
   // ---------- drawing ----------
   var PAL = {
-    day: { grass: '#7cbf5a', grass2: '#6aae4b', river: '#3f8fc7', river2: '#5aa6da', bank: '#c9b07a', tree: ['#3f7f4a', '#4f9a52', '#2f6b3d', '#5aa05a'], roof: ['#d0604a', '#4a6fd0', '#d09a3a', '#8a5ac0'], rail: '#6b5a48', sleeper: '#8a6d4f', sky: null },
+    day: { grass: '#93d36a', grass2: '#86c95e', river: '#3fb0e0', river2: '#8fdcf2', bank: '#f3dda4', tree: ['#3f9f58', '#57b562', '#2f8a56', '#74c25e'], roof: ['#ec5f4c', '#4f86e8', '#f2a93a', '#a06be0'], rail: '#6b5a48', sleeper: '#8a6d4f', sky: null },
     night: { grass: '#2c4a3a', grass2: '#27423a', river: '#1d3557', river2: '#27466e', bank: '#6e6450', tree: ['#1f3d30', '#25473a', '#183328', '#2b4f3d'], roof: ['#7a4038', '#38507a', '#7a6238', '#5a3f7a'], rail: '#4a4038', sleeper: '#5a4a3a', sky: '#0b1230' }
   };
   function pal() { return st && st.cfg.night ? PAL.night : PAL.day; }
 
   function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+
+  // a round treetop with a wavy edge
+  function blob(x, y, r, n) { cx.beginPath(); for (var i = 0; i < n; i++) { var a = i / n * 6.283; cx.moveTo(x, y); cx.arc(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.52, 0, 7); } cx.fill(); }
 
   function drawWorld(g, time) {
     var P = pal(), top = viewTop() - 10, bot = viewBottom() + 10, lft = viewLeft() - 10, rgt = viewRight() + 10;
@@ -69,6 +72,7 @@
     // banks + river
     cx.fillStyle = P.bank; cx.fillRect(RL - 7, top, RR - RL + 14, bot - top);
     cx.fillStyle = P.river; cx.fillRect(RL, top, RR - RL, bot - top);
+    cx.fillStyle = P.river2; cx.fillRect(RL, top, 5, bot - top); cx.fillRect(RR - 5, top, 5, bot - top); cx.fillStyle = 'rgba(255,255,255,.1)'; cx.fillRect(RL + 26, top, RR - RL - 52, bot - top);
     // ripples flowing down
     cx.strokeStyle = P.river2; cx.lineWidth = 2;
     for (var i = 0; i < 26; i++) {
@@ -80,14 +84,15 @@
       if (d.y < top - 30 || d.y > bot + 30) return;
       if (g && g.bridges.some(function (b) { return d.y > b.y - 62 && d.y < b.y + 30; })) return;
       if (d.k === 'tree') {
-        cx.fillStyle = 'rgba(0,0,0,.15)'; cx.beginPath(); cx.arc(d.x + 4, d.y + 4, 12 * d.s, 0, 7); cx.fill();
-        cx.fillStyle = P.tree[d.c]; cx.beginPath(); cx.arc(d.x, d.y, 12 * d.s, 0, 7); cx.fill();
-        cx.fillStyle = 'rgba(255,255,255,.12)'; cx.beginPath(); cx.arc(d.x - 4 * d.s, d.y - 4 * d.s, 5 * d.s, 0, 7); cx.fill();
+        cx.fillStyle = 'rgba(20,50,40,.2)'; cx.beginPath(); cx.arc(d.x + 4, d.y + 6, 15 * d.s, 0, 7); cx.fill();
+        cx.fillStyle = P.tree[d.c]; blob(d.x, d.y, 15 * d.s, 7);
+        cx.fillStyle = 'rgba(255,255,255,.2)'; blob(d.x - 3 * d.s, d.y - 4 * d.s, 8 * d.s, 5);
       } else if (d.k === 'house') {
-        var w = 22 * d.s, h = 18 * d.s;
-        cx.fillStyle = 'rgba(0,0,0,.15)'; cx.fillRect(d.x - w / 2 + 3, d.y - h / 2 + 3, w, h);
-        cx.fillStyle = P.roof[d.c]; cx.fillRect(d.x - w / 2, d.y - h / 2, w, h);
-        cx.fillStyle = 'rgba(0,0,0,.18)'; cx.fillRect(d.x, d.y - h / 2, w / 2, h);
+        var w = 32 * d.s, h = 25 * d.s;
+        cx.fillStyle = 'rgba(0,0,0,.15)'; rr(d.x - w / 2 + 3, d.y - h / 2 + 5, w, h, 4); cx.fill();
+        cx.fillStyle = P.roof[d.c]; rr(d.x - w / 2, d.y - h / 2, w, h, 4); cx.fill();
+        cx.fillStyle = 'rgba(255,255,255,.28)'; cx.fillRect(d.x - w / 2 + 2, d.y - 1.5, w - 4, 3); cx.fillStyle = 'rgba(40,20,60,.16)'; cx.fillRect(d.x - w / 2 + 1, d.y + 1.5, w - 2, h / 2 - 2);
+        cx.fillStyle = '#fff3da'; cx.fillRect(d.x + w * 0.18, d.y - h * 0.36, 5, 5);
         if (g && g.cfg.night) { cx.fillStyle = '#ffd98a'; cx.fillRect(d.x - 3, d.y + h / 2 - 1, 6, 3); }
       } else {
         cx.fillStyle = ['#ffd84a', '#ff8fb1', '#ffffff', '#c58bff'][d.c];

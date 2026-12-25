@@ -1,0 +1,7 @@
+/* Fånga Jack!: tecknad logga, klar skog bakom och runda knappar. */
+:root { --edge: #b8242c; --edge2: #751420; --drop: rgba(30,60,35,.4); --ink: #2f3a34; }
+#title { background: none; gap: 14px; } h1.ck { font-size: clamp(74px, 23vw, 118px); color: #fff; } .riders { margin-top: -4px; }
+.pic { background: #fffaf0; border-radius: 22px; box-shadow: 0 4px 0 var(--drop); } .pic b { font-weight: 900; } .round { background: #fffaf0; box-shadow: 0 4px 0 var(--drop); }
+.levels { background: rgba(255,250,240,.55); border-radius: 26px; padding: 12px 10px 15px; max-width: 330px; } .lvl { border-radius: 15px; box-shadow: 0 4px 0 rgba(0,0,0,.25); } .lvl.locked { background: rgba(255,250,240,.75); box-shadow: 0 3px 0 rgba(30,60,35,.2); } .lvl.locked b { font-size: .95rem; text-shadow: none; opacity: .55; }
+.big.alt { background: #fffaf0; box-shadow: 0 4px 0 var(--drop); } .card::before { border-radius: 36px; box-shadow: inset 0 0 0 6px #fff, inset 0 0 0 8px #f3cf97, 0 10px 0 rgba(30,50,30,.4); } .bell, .bell:active { box-shadow: 0 5px 0 #c9801a; } .lvlName { background: rgba(20,60,40,.55); font-weight: 900; }
+@media (max-height: 700px) { #title { gap: 8px; } h1.ck { font-size: 50px; } .riders { height: 80px; margin-top: -16px; } .lvl { height: 40px; } }

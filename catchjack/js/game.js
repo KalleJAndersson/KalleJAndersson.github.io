@@ -46,9 +46,10 @@
 
   // ---------- canvas ----------
   var cv = $('cv'), g = cv.getContext('2d'), W = 0, H = 0, DPR = 1;
+  var VIEW = 620;  // on a wide screen the forest goes on to the sides, the road keeps this scale
   function resize() {
     DPR = Math.min(2, window.devicePixelRatio || 1);
-    var w = Math.min(window.innerWidth, 620), h = window.innerHeight;
+    var w = window.innerWidth, h = window.innerHeight;
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
     cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
     W = w; H = h;
@@ -124,7 +125,7 @@
     var th = world.th, segs = run.track.segs;
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
     var boosting = run.boost > 0;
-    var F = W * (boosting ? 0.88 : 0.95);
+    var F = Math.min(W, VIEW) * (boosting ? 0.88 : 0.95);
     var horizon = H * 0.36;
     var camZ = run.z - CAMBACK;
     var groundLeah = segY(segs, run.z);
@@ -514,7 +515,7 @@
   var pressed = false;
   function steerTo(clientX) {
     var r = cv.getBoundingClientRect();
-    var f = (clientX - r.left) / r.width * 2 - 1;
+    var f = (clientX - r.left - r.width / 2) / Math.min(r.width, VIEW) * 2;
     R.steer(run, f * R.EDGE * 1.3);
   }
   cv.addEventListener('pointerdown', function (e) { if (mode !== 'ride' && mode !== 'count') return; pressed = true; steerTo(e.clientX); e.preventDefault(); });

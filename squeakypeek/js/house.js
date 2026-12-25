@@ -1,8 +1,10 @@
-/* Squeaky Peek Party: the house front behind every screen, with a window cleaner, painted with shared/scenery.js. */
+/* Squeaky Peek and its two party games: the house front behind every screen, with a window cleaner, painted with shared/scenery.js.
+ * The start screen is #title or #home. body.night turns the lights down. */
 (function () {
   'use strict';
   var S = Scenery, box = S.box, oval = S.oval, disc = S.disc, path = S.path, lin = S.lin;
-  function at() { var a = document.getElementById('home').classList.contains('hidden') ? 'in' : 'home'; if (document.body.dataset.at !== a) document.body.dataset.at = a; return a; }
+  var start = document.getElementById('title') || document.getElementById('home');
+  function at() { var a = start.classList.contains('hidden') ? 'in' : 'home'; if (document.body.dataset.at !== a) document.body.dataset.at = a; return document.body.classList.contains('night') ? 'night' : a; }
   function roof(h, s) { return s === 'home' ? h * 0.2 : h * 0.08; }
   var WHO = ['👵', '👨', '👧', '👴', '👩', '👦'];
   function pane(c, x, y, w, h, i, who) {
@@ -17,6 +19,7 @@
     for (i = 0; i < w / 34 + 1; i++) { path(c, 'M' + (i * 34 - 17) + ' ' + (y - 4) + ' h34 v18 a17 13 0 0 1 -34 0Z', i % 2 ? '#e8604c' : '#fffaf0'); } box(c, -5, y - 16, w + 10, 16, 0, '#c94a3c');
     if (w > 900) { var ww = Math.min(150, w * 0.115), hh = ww * 1.18, n = 0; [0.085, 0.225, 0.775, 0.915].forEach(function (q, col) { for (var v = y + 62; v + hh < h - 30; v += hh + 62) pane(c, w * q - ww / 2, v, ww, hh, n + col, WHO[n++ % WHO.length]); }); }
     else if (s === 'home') [[-0.06, 0.4], [0.92, 0.36], [-0.04, 0.66], [0.9, 0.7]].forEach(function (a, k) { pane(c, w * a[0], h * a[1], 62, 78, k, null); });
+    if (s === 'night') { c.fillStyle = 'rgba(28,26,84,.66)'; c.fillRect(0, 0, w, h); disc(c, w * 0.82, h * 0.045, 18, '#fff3c4'); }
   }
   function live(c, w, h, t, s) {
     if (w <= 900) { if (s === 'home') return; }
