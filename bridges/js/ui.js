@@ -930,7 +930,10 @@
 
     var firstTime = !state.seenIntro;
     state.seenIntro = true;
-    showTown();
+    // a new player meets the picture first, then the first walk; the letter waits in town
+    var meet = firstTime && !Object.keys(state.stars || {}).length && !/[?&]daily/.test(location.search);
+    $('btn-splash').onclick = function () { A.init(); $('splash').classList.add('hidden'); startLevel(D.LEVELS[0], 'level'); };
+    if (meet) { $('splash').classList.remove('hidden'); renderHome(); } else showTown();
     if (!firstTime && away.seconds > 300 && away.thaler >= 1) awayNote(away);
     save();
     requestAnimationFrame(frame);

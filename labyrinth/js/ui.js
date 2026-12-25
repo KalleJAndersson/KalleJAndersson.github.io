@@ -542,7 +542,9 @@
 
     renderTop();
     show('island');
-    if (fresh) showIntro();
+    // a new player meets the picture first, then the first room; the story is under Settings, The legend
+    $('btn-splash').onclick = function () { A.init(); A.tap(); $('splash').classList.add('hidden'); startRoom({ kind: 'story', index: 0, level: LEVELS[0] }); };
+    if (fresh && !/[?&]daily/.test(location.search)) $('splash').classList.remove('hidden');
     requestAnimationFrame(frame);
   }
 

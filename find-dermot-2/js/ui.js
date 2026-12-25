@@ -9,6 +9,8 @@
   function show(ids) {
     ids = [].concat(ids || []);
     SECTIONS.forEach(function (s) { $(s).classList.toggle('hidden', ids.indexOf(s) < 0); });
+    document.body.dataset.at = ids[0] || '';
+    if (root.UI.view) root.UI.view.resize();
   }
   var toastTimer;
   function toast(text, ms) {
@@ -55,8 +57,9 @@
   function start() {
     root.portrait($('home-face'), R.CLASSIC);
     var view = new root.SceneView($('view'), { noInput: true, slow: true });
+    root.UI.view = view;
     view.setScene(R.generateScene(R.PLACES[Math.floor(Math.random() * R.PLACES.length)].id, (Math.random() * 1e9) | 0, R.CLASSIC, null));
-    view.dim = 0.5;
+    view.dim = 0.3;
     $('btn-host').onclick = function () { sound.unlock(); view.dim = 0; root.Host.start(view); };
     $('btn-join').onclick = function () { sound.unlock(); view.dim = 0; root.Phone.start(view, ''); };
     var room = roomFromUrl();

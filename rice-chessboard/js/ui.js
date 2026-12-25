@@ -384,7 +384,8 @@
       (state.heirlooms.length ? ' · ' + state.heirlooms.map(function (id) { return G.findHeirloom(id).icon; }).join('') : '');
     leg.title = state.heirlooms.map(function (id) { var h = G.findHeirloom(id); return h.name + ': ' + h.text; }).join('\n');
     var kp = document.querySelector('.portrait.king');
-    kp.textContent = king.icon;
+    if (king.icon === '🤴') RiceArt.head(kp, '🤴'); else { kp.textContent = king.icon; kp.dataset.who = ''; }
+    RiceArt.head(document.querySelector('.portrait.peasant'), 'farmer');
     kp.title = king.name + '. ' + king.text;
 
     var home = STORY.homeFor(state.claimed);
@@ -423,10 +424,10 @@
     '<div class="pic-step"><span class="pic">🍚</span><b>Rice ×2</b></div><i>➜</i>' +
     '<div class="pic-step goal"><span class="pic">🤴</span><b>Square 64</b></div></div>';
 
+  // A new player meets the picture first, then the hand shows the way (js/guide.js).
   function showWelcome() {
-    modal('🍚 The Peasant\'s Bargain', STRIP +
-      '<div class="pic-line" data-qs-keep>👆 Just follow the hand.</div>',
-      [{ label: '▶ Start', primary: true }]);
+    $('splash').classList.remove('hidden');
+    $('btn-splash').onclick = function () { $('splash').classList.add('hidden'); };
   }
 
   function showMenu() {
@@ -728,7 +729,7 @@
       });
     });
     document.addEventListener('keydown', function (e) {
-      if (e.repeat || !$('modal').classList.contains('hidden')) return;
+      if (e.repeat || !$('modal').classList.contains('hidden') || !$('splash').classList.contains('hidden')) return;
       if (e.key === ' ' || e.key === 'b') { e.preventDefault(); onBow(); }
       if (e.key === 'c' || e.key === 'Enter') { e.preventDefault(); onClaim(); }
     });

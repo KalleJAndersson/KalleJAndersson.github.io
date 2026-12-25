@@ -72,7 +72,7 @@
       var d = g.children[i], ripe = t.t === 'crop' && TC.ripe(t);
       d.className = 'tile ' + t.t + (t.wet && !ripe ? ' wet' : '') + (ripe ? ' ripe' : '') + (t.t === 'crop' && !ripe && t.age === 0 ? ' small' : '') +
         (t.t === 'crop' && !ripe && !t.wet ? ' dry' : '') + (t.grown && !ripe ? ' bush' : '');
-      d.textContent = tileIcon(t);
+      var ic = tileIcon(t); if (d.dataset.ic !== ic) { d.dataset.ic = ic; d.innerHTML = CroftArt.pic(ic); }
     });
   }
   function drawYard(fresh) {
@@ -81,7 +81,7 @@
       var dec = TC.DECOR[id], p = SPOTS[dec.spot], el = document.createElement('div');
       el.className = 'spot' + (s.decor[id] ? '' : ' empty') + (fresh === id ? ' new' : '');
       el.style.left = p[0] + '%'; el.style.top = (s.decor[id] ? p[1] - 8 : p[1] + 20) + 'px';
-      if (s.decor[id]) el.textContent = dec.icon;
+      if (s.decor[id]) el.innerHTML = CroftArt.pic(dec.icon);
       box.appendChild(el);
     });
     $('cozyTxt').textContent = '🏡 cozy ' + TC.cozy(s);
@@ -92,7 +92,7 @@
       var c = TC.CROPS[id], b = document.createElement('button');
       b.className = 'seed' + (s.seedSel === id ? ' on' : '') + (s.coins < c.seed ? ' poor' : '');
       b.style.setProperty('--band', BAND[id] || '#8fc66a');
-      b.innerHTML = '<b>' + c.icon + '</b>' + c.seed + '🪙 · ' + c.grow + 'd' + (c.regrow ? '<i>♻ regrows</i>' : '');
+      b.innerHTML = '<b>' + CroftArt.pic(c.icon) + '</b>' + c.seed + '🪙 · ' + c.grow + 'd' + (c.regrow ? '<i>♻ regrows</i>' : '');
       b.addEventListener('click', function () { s.seedSel = id; store(); drawSeeds(); hint(); });
       box.appendChild(b);
     });
@@ -173,14 +173,14 @@
   function wantText(want) {
     return Object.keys(want).map(function (id) {
       var have = Math.min(s.basket[id] || 0, want[id]);
-      return want[id] + ' ' + TC.CROPS[id].icon + ' <small style="display:inline">(' + have + '/' + want[id] + ')</small>';
+      return want[id] + ' ' + CroftArt.pic(TC.CROPS[id].icon) + ' <small style="display:inline">(' + have + '/' + want[id] + ')</small>';
     }).join(' + ');
   }
 
   function showLetter() {
     var k = today(), L = TC.dailyLetter(k), f = TC.FOLK[L.who], done = s.daily.done[k], st = TC.shownStreak(s, k);
     var html = '<div class="letter">Dear neighbour,<br>' + L.text + ' ' +
-      Object.keys(L.want).map(function (id) { return L.want[id] + ' ' + TC.CROPS[id].name.toLowerCase() + (L.want[id] > 1 && id !== 'corn' ? 's' : '') + ' ' + TC.CROPS[id].icon; }).join(' and ') +
+      Object.keys(L.want).map(function (id) { return L.want[id] + ' ' + TC.CROPS[id].name.toLowerCase() + (L.want[id] > 1 && id !== 'corn' ? 's' : '') + ' ' + CroftArt.pic(TC.CROPS[id].icon); }).join(' and ') +
       '?<br>With love, ' + f.name + ' ' + f.icon + '</div>';
     html += '<p>Basket: ' + wantText(L.want) + '</p>';
     html += '<p class="streak">🔥 ' + st + ' day streak' + (s.daily.best > 1 ? ' · best ' + s.daily.best : '') + '</p>';
@@ -223,7 +223,7 @@
     var ids = Object.keys(s.basket).filter(function (id) { return s.basket[id] > 0; }), total = 0;
     var html = ids.map(function (id) {
       total += TC.CROPS[id].sell * s.basket[id];
-      return '<div class="row"><span class="who">' + TC.CROPS[id].icon + '</span><span class="txt"><b>' + s.basket[id] + ' × ' + TC.CROPS[id].name + '</b><small>' + TC.CROPS[id].sell + '🪙 each at the stall</small></span></div>';
+      return '<div class="row"><span class="who">' + CroftArt.pic(TC.CROPS[id].icon) + '</span><span class="txt"><b>' + s.basket[id] + ' × ' + TC.CROPS[id].name + '</b><small>' + TC.CROPS[id].sell + '🪙 each at the stall</small></span></div>';
     }).join('') || '<p>Your basket is empty. Pick ripe crops to fill it.</p>';
     if (total) html += '<button class="btn" id="sellBtn">Sell everything at the stall for ' + total + '🪙</button><p><small>Tip: keep some for requests and the daily letter.</small></p>';
     html += '<h3>Your croft</h3><p><small>' + s.stats.picked + ' picked · ' + s.stats.delivered + ' requests filled · ' + s.stats.coinsEarned + '🪙 earned</small></p>';

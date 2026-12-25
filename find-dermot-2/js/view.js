@@ -42,10 +42,13 @@
     this.canvas.width = Math.max(1, Math.round(r.width * dpr)); this.canvas.height = Math.max(1, Math.round(r.height * dpr));
     var W = this.scene ? this.scene.w : R.DIMS.w, H = this.scene ? this.scene.h : R.DIMS.h;
     var avail = this.vh - this.topInset - this.bottomInset;
-    var fit = Math.min(this.vw / W, avail / H);
+    // behind a card the crowd covers the whole screen; in play the whole scene must fit
+    var full = /^(home|h-lobby|h-end|p-join|p-msg|p-place)$/.test(document.body.dataset.at || '');
+    var fit = Math[full ? 'max' : 'min'](this.vw / W, avail / H);
     var c = this.cam, wasMin = c.scale <= c.min + 1e-6;
     c.min = fit; c.max = Math.max(fit * 7, 3);
     if (wasMin || c.scale < c.min) c.scale = c.min;
+    if (full) { c.x = (W - this.vw / c.scale) / 2; c.y = (H - avail / c.scale) / 2; }
     this.clamp(); this.dirty = true;
   };
   P.setInsets = function (top, bottom) { this.topInset = top || 0; this.bottomInset = bottom || 0; this.resize(); };
@@ -64,7 +67,7 @@
     this.clamp(); this.dirty = true;
   };
   P.zoomCenter = function (f) { this.zoomAt(this.vw / 2, this.topInset + (this.vh - this.topInset - this.bottomInset) / 2, f); };
-  P.reset = function () { this.cam.scale = this.cam.min; this.cam.x = 0; this.cam.y = 0; this.clamp(); this.dirty = true; };
+  P.reset = function () { this.cam.scale = this.cam.min; this.cam.x = 0; this.cam.y = 0; this.resize(); };
   // Fill the screen's height (phones in portrait), centred.
   P.cover = function () {
     var W = this.scene.w, H = this.scene.h, avail = this.vh - this.topInset - this.bottomInset;

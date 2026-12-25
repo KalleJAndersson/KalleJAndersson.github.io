@@ -186,7 +186,7 @@
 
     function drawWater(t) {
       var g = ctx.createLinearGradient(0, 0, 0, ch);
-      g.addColorStop(0, '#16213d'); g.addColorStop(0.5, '#1d2c4c'); g.addColorStop(1, '#141c34');
+      g.addColorStop(0, '#34409a'); g.addColorStop(0.5, '#3b4cae'); g.addColorStop(1, '#2c378c');
       ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
       // slow ripples
       ctx.strokeStyle = 'rgba(160,190,230,0.07)';
@@ -227,7 +227,7 @@
         var w = 7 + seeded(seed + k) * 5, h = 5 + seeded(seed + k + 0.5) * 5;
         var base = flip ? y0 : y1;
         var dir = flip ? 1 : -1;
-        var hue = ['#6b4a3a', '#7a5540', '#5e4a5a', '#80604a', '#56463e'][Math.floor(seeded(seed + k + 0.2) * 5)];
+        var hue = ['#c8604e', '#e0a04a', '#7f9ed0', '#9b7cc4', '#5fa59b'][Math.floor(seeded(seed + k + 0.2) * 5)];
         ctx.fillStyle = hue;
         ctx.fillRect(X(x), Y(flip ? base : base - h), U(w - 0.6), U(h));
         // roof
@@ -264,7 +264,7 @@
         ctx.lineTo(0, Y(BOTTOM_SHORE));
       }
       ctx.closePath();
-      ctx.fillStyle = '#d9e0ea'; ctx.fill();
+      ctx.fillStyle = '#eef4ff'; ctx.fill();
       ctx.restore();
       // quay wall
       ctx.strokeStyle = '#7b7f8f'; ctx.lineWidth = U(1.4);
@@ -332,7 +332,7 @@
       for (var i = 0; i < count; i++) {
         var x = n.x + (count === 1 ? 0 : (i === 0 ? -n.r * 0.3 : n.r * 0.32));
         var y = n.y - n.r * 0.12 - (i % 2) * 1.2;
-        var hue = ['#6b4a3a', '#7a5540', '#5e4a5a', '#80604a'][Math.floor(seeded(s + i) * 4)];
+        var hue = ['#c8604e', '#e0a04a', '#7f9ed0', '#9b7cc4'][Math.floor(seeded(s + i) * 4)];
         drawCottage(x, y, 4.6, 3.6, hue, seeded(s + i + 0.4) > 0.2);
       }
       if (n.r >= 10) {

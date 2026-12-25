@@ -62,14 +62,8 @@
   function drawScene(c, lake, o) {
     o = o || {};
     var season = o.season || 0, melt = o.melt == null ? 1 : o.melt, t = o.time || 0;
-    var g = c.createLinearGradient(0, 0, 0, WATER);
-    g.addColorStop(0, SKY[season][0]); g.addColorStop(1, SKY[season][1]);
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
-    // far hills
-    c.fillStyle = season === 2 ? '#9cc5a1' : '#dbe8f3';
-    c.beginPath(); c.moveTo(0, 170);
-    for (var x = 0; x <= W; x += 40) c.lineTo(x, 150 + Math.sin(x * 0.013 + 1) * 22 + Math.sin(x * 0.041) * 8);
-    c.lineTo(W, WATER); c.lineTo(0, WATER); c.fill();
+    var x;
+    Scenery.put(c, IceArt.backdrop(season, W, WATER), W / 2, WATER / 2);
     if (season < 2) { // snow flakes
       c.fillStyle = 'rgba(255,255,255,.8)';
       for (var i = 0; i < (season === 0 ? 40 : 12); i++) {
@@ -79,7 +73,7 @@
     }
     // water
     var wg = c.createLinearGradient(0, WATER, 0, H);
-    wg.addColorStop(0, season === 2 ? '#4f9bd6' : '#5d8fbf'); wg.addColorStop(1, '#1d4a77');
+    wg.addColorStop(0, season === 2 ? '#4fc0e0' : '#5aa9d6'); wg.addColorStop(1, '#2263a6');
     c.fillStyle = wg; c.fillRect(0, WATER, W, H - WATER);
     c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1.5;
     for (var k = 0; k < 6; k++) {
@@ -95,18 +89,16 @@
     // shores and rocks
     var sol = R.solidsOf(lake);
     sol.forEach(function (poly, i) {
-      c.fillStyle = i < 2 ? '#7a6a58' : '#8d99ae';
+      c.fillStyle = i < 2 ? '#a9785a' : '#8f9cc0';
       c.beginPath(); poly.forEach(function (p, j) { if (j) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath(); c.fill();
       if (i < 2) {
         // top cap: snow or grass
         var top = poly[0][1];
         c.fillStyle = season === 2 ? '#6fae4a' : season === 1 ? '#e9f0f2' : '#ffffff';
         var x0 = i === 0 ? 0 : poly[0][0], x1 = i === 0 ? poly[1][0] : W;
-        c.fillRect(x0, top - 2, x1 - x0, 9);
+        IceArt.cap(c, x0, x1, top, c.fillStyle);
         if (season === 1) { c.fillStyle = '#8aa36a'; for (var q = x0 + 6; q < x1; q += 26) c.fillRect(q, top + 2, 10, 4); }
-        // stripes
-        c.fillStyle = 'rgba(0,0,0,.12)';
-        for (var yy = top + 22; yy < H; yy += 22) c.fillRect(x0, yy, x1 - x0, 3);
+        IceArt.stones(c, x0, x1, top, H);
       } else {
         c.fillStyle = season === 2 ? 'rgba(255,255,255,.15)' : 'rgba(255,255,255,.9)';
         c.beginPath(); c.ellipse(poly[2][0], poly[2][1] + 3, 18, 5, 0, 0, 7); c.fill();
@@ -138,17 +130,11 @@
   }
   function drawTree(c, tx, lake, season) {
     var base = tx < W / 2 ? lake.left.y : lake.right.y, top = 64;
-    c.fillStyle = '#5b3d22'; c.fillRect(tx - 4, top, 8, base - top);
-    for (var i = 0; i < 4; i++) {
-      var y = top + 6 + i * 26, w = 18 + i * 8;
-      c.fillStyle = season === 2 ? '#2f6b3a' : '#2c5a3c';
-      c.beginPath(); c.moveTo(tx, y - 18); c.lineTo(tx - w, y + 16); c.lineTo(tx + w, y + 16); c.closePath(); c.fill();
-      if (season < 2) { c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.moveTo(tx, y - 18); c.lineTo(tx - w * 0.5, y); c.lineTo(tx + w * 0.5, y); c.closePath(); c.fill(); }
-    }
+    Scenery.pine(c, tx, base, (base - top) / 90, season === 2 ? '#4fae62' : '#3f9a78', season === 2 ? '#378c50' : '#2c7a63', season < 2 ? '#fff' : null);
   }
   var MAT_STYLE = {
-    plank: { w: 7, out: '#4a2f14', col: '#a8713b' },
-    pole: { w: 4, out: '#5a4524', col: '#d8b77a' },
+    plank: { w: 8, out: '#6b3a1c', col: '#d98f4a' },
+    pole: { w: 4, out: '#7a4d22', col: '#f2c46e' },
     cable: { w: 2.2, out: null, col: '#3b4452' }
   };
   function heat(u) {

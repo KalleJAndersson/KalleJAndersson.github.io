@@ -37,7 +37,7 @@
     fanfare: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.28, 'triangle', 0.09, i * 0.13); }); }
   };
 
-  var LOGO = '<span class="w1">Odd</span> <span class="duck">🦆</span><span class="w2">Duck</span> <span class="w3">Out</span>';
+  var LOGO = '<span class="w1">Odd</span> <span class="duck">' + (root.OddDuck ? root.OddDuck() : '🦆') + '</span><span class="w2">Duck</span> <span class="w3">Out</span>';
 
   // Ett kort med färgad form-bricka, stor emoji och namn.
   function tile(it, i, opts) {
