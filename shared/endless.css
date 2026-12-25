@@ -1,0 +1,22 @@
+/* Look of the frame in endless.js. Load after playkit.css; the game sets its colours after this. */
+#title { justify-content: flex-start; gap: 10px; padding-top: calc(5vh + env(safe-area-inset-top)); }
+#title .gap { flex: 1 1 auto; }
+#title .dailyRun { margin-top: 2px !important; }
+#title .dailyRun .small { font-size: .85rem; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+#title .best { min-height: 1.3em; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+#title .best:empty { display: none; }
+#score { font-size: 1.5rem; }
+@media (max-width: 420px) { .hud > #score { font-size: 1.3rem; padding: 0 4px; } }
+#resQuip, .won { max-width: 256px; }      /* clear of the 🎮 tab on a phone */
+.small { font-size: .9rem; opacity: .9; }
+.badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.badges button { width: 44px; height: 44px; padding: 0; border: 0; display: grid; place-items: center; border-radius: 50%; background: rgba(20,24,40,.5); font-size: 1.35rem; line-height: 1; }
+.badges button:not(.have) { filter: grayscale(1); opacity: .55; }
+.badges button.have { background: rgba(255,207,74,.55); }
+#play .toast { top: 15%; }
+#resPic canvas { display: block; max-width: 100%; height: auto; border-radius: 14px; }
+#resPic:empty, #resBest:empty, #resQuip:empty, #resBadges:empty { display: none; }
+.won { padding: 6px 12px; border-radius: 12px; background: #ffedb8; font-size: 1rem; }
+#dailyOut, #rankOut { width: 100%; }
+#dailyOut button { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 8px 20px !important; margin-left: 6px; background: #2f9e6e; color: #fff; }
+@media (max-height: 640px) { #title { gap: 6px; padding-top: 10px; } }

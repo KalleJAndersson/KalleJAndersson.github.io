@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" data-phone="portrait">
+<head>
+  <meta charset="utf-8">
+  <title>Cat Tower · one more cat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#8b6fc0">
+  <link rel="stylesheet" href="../shared/playkit.css">
+  <link rel="stylesheet" href="../shared/endless.css">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- VB icons (planner/tools/icons.js) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/planner/icons/vb-192.png">
+  <link rel="apple-touch-icon" href="/planner/icons/vb-180.png">
+  <meta property="og:site_name" content="VB Arcade">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/icons/vb-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /VB icons -->
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <!-- shared/endless.js adds the buttons, the top row and the result card -->
+  <section id="title" class="screen show">
+    <h1>Cat<br>Tower</h1>
+  </section>
+
+  <script src="js/phone.js"></script>
+  <script src="../shared/playkit.js"></script>
+  <script src="../shared/artkit.js"></script>
+  <script src="../shared/daily.js"></script>
+  <script src="../shared/endless.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/game.js"></script>
+  <script src="../shared/leaderboard.js" defer></script>
+  <script src="../js/quickstart.js" defer></script>
+  <script src="../shared/mailbox.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+:root { --bg: #0d1a33; --edge: #2b6b4f; --accent: #ffcf4a; --accent2: #d99a1c; --alt: #9fe0b4; --alt2: #4c9f6c; }
+#left { gap: 5px; }
+#mult { background: #ffcf4a; color: #2f2a3a; }
+#mult.up { animation: up .4s cubic-bezier(.2,1.8,.4,1); }
+@keyframes up { from { transform: scale(1.5); } }
+#left canvas { height: 26px; width: auto; }
