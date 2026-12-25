@@ -265,7 +265,7 @@
     post('/daily', { game: GAME, cid: cid(), name: nameMe(), day: day }).then(function (r) {
       ls('mb.point.' + GAME, day);
       dailyBusy = false;
-      if (r.point > 0) showPoint();
+      if (r.point > 0) showPoint(r.point, '🏆');
     }, function (err) {
       // Refused (such as by an older mailbox): not again on this page. Otherwise soon, a few times.
       if (err && err.status >= 400 && err.status < 500 && err.status !== 429) return;
@@ -273,10 +273,17 @@
     });
   }
 
-  function showPoint() {
+  // Points for a finished daily or a new badge. The next one waits until this one is gone.
+  var pointFree = 0;
+  function showPoint(n, icon) {
+    var now = Date.now(), wait = Math.max(0, pointFree - now);
+    pointFree = now + wait + 5200;
+    if (wait) setTimeout(function () { popPoint(n, icon); }, wait); else popPoint(n, icon);
+  }
+  function popPoint(n, icon) {
     var t = doc.createElement('div');
     t.setAttribute('role', 'status');
-    t.textContent = /^sv/i.test(doc.documentElement.lang || '') ? '🏆 +1 poäng i Hall of Fame!' : '🏆 +1 point in the Hall of Fame!';
+    t.textContent = /^sv/i.test(doc.documentElement.lang || '') ? icon + ' +' + n + ' poäng i Hall of Fame!' : icon + ' +' + n + (n === 1 ? ' point' : ' points') + ' in the Hall of Fame!';
     t.style.cssText = 'position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9250;background:#fff36b;color:#2a2470;' +
       'border:3px solid #ff53a6;border-radius:999px;padding:10px 18px;font:700 17px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;white-space:nowrap;' +
       'box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;transition:opacity .5s';
@@ -314,6 +321,9 @@
     return post('/cup', { game: GAME, cid: cid(), name: nameMe(), week: week, score: score });
   }
 
+  // Badges, medals and creatures that were won, for points in the Hall of Fame (shared/awards.js).
+  function awards(ids, old) { return post('/awards', { cid: cid(), name: nameMe(), ids: ids, old: !!old }); }
+
   // A player's progress, kept under a code (progress.html).
   function save(body) { return post('/save', body, true); }
   function load(code) { return post('/load', { code: code }); }
@@ -349,12 +359,13 @@
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', cupToo); else cupToo();
   }
 
-  var api = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  var api = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, showPoint: showPoint, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 
   welcome();
   showDaily();
   if (GAME) sendDaily(); // one from before that didn't get through
   root.Mailbox = api;
+  if (GAME && add) add('awards.js'); // points for new badges
   if (GAME && add) add('arcadestats.js'); // time played and more, for the badges on the trophy shelf
   if (root.opener) {
     root.addEventListener('message', function (e) {

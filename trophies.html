@@ -52,6 +52,14 @@
     .rosette { position: relative; width: 78px; height: 78px; margin-bottom: 22px; border-radius: 50%; border: 7px dotted #ffd0e6; background: #ff53a6; background-clip: padding-box; display: flex; align-items: center; justify-content: center; }
     .rosette::before { content: ''; position: absolute; z-index: 0; left: 6px; right: 6px; top: 46px; height: 44px; background: linear-gradient(90deg, #d6337f 44%, transparent 44% 56%, #d6337f 56%); clip-path: polygon(0 0, 100% 0, 100% 100%, 78% 80%, 56% 100%, 44% 100%, 22% 80%, 0 100%); }
     .rosette span { position: relative; width: 56px; height: 56px; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 0 4px #ff53a6; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+    /* The player's points: a lit scoreboard. */
+    .points { margin: 0; padding: 14px 10px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: radial-gradient(ellipse 60% 90% at 50% 0, rgba(255,214,130,.42), transparent), #5c3218; }
+    .points p { margin: 0; padding: 8px; border: 3px solid #d9a93f; border-radius: 12px; background: #2b2358; color: #fff; text-align: center; box-shadow: inset 0 0 18px rgba(0,0,0,.6); }
+    .points p b { display: block; font-size: 38px; line-height: 1.1; color: #fff36b; font-variant-numeric: tabular-nums; }
+    .points .today b { color: #7ff0a8; }
+    .points ul { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; }
+    .points li { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 9px; background: linear-gradient(#fff8e6, #ffe9b4); }
+    .points li b { margin-left: auto; font-variant-numeric: tabular-nums; }
     /* Titles to take: a ribbon in grey, who has it and how far the player has come. */
     .take-head { margin: 2px 0 8px; color: #ffe9b8; font-size: 16px; text-align: center; }
     .takes { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
@@ -110,6 +118,14 @@
   </header>
   <main>
     <div class="cabinet">
+      <div id="pointsBox" hidden>
+        <h2>Hall of Fame points</h2>
+        <div class="points">
+          <p class="total"><b id="pTotal"></b><span id="pPlace"></span></p>
+          <p class="today"><b id="pToday"></b><span>today</span></p>
+          <ul id="pFrom"></ul>
+        </div>
+      </div>
       <h2>Weekly cups</h2>
       <ul class="shelf" id="cups"></ul>
       <div id="titlesBox" hidden>
@@ -138,6 +154,7 @@
   <script src="shared/cup.js"></script>
   <script src="shared/creatures.js"></script>
   <script src="shared/titles.js"></script>
+  <script src="shared/awards.js"></script>
   <script>
   (function () {
     'use strict';
@@ -313,6 +330,19 @@
       $('more').querySelector('summary').textContent = 'More badges to win in ' + rest.length + (rest.length === 1 ? ' game' : ' games');
     }
 
+    // The player's Hall of Fame points, how many came today and from what. me: from the mailbox.
+    function drawPoints(me) {
+      var e = me && me.earned;
+      $('pointsBox').hidden = !e;
+      if (!e) return;
+      $('pTotal').textContent = me.points;
+      $('pPlace').textContent = me.place ? '#' + me.place + ' in the world' : 'points';
+      $('pToday').textContent = '+' + e.today;
+      fill('pFrom', [['🎮 Games', e.games], ['📅 Challenges', e.challenges], ['🏅 Badges', e.badges], ['🏆 Cups', e.cups]].map(function (x) {
+        var li = el('li', '', x[0]); li.appendChild(el('b', '', x[1])); return li;
+      }));
+    }
+
     // What the mailbox knows: cups won, and where the player is number one right now.
     function ask() {
       if (!M.live()) return;
@@ -338,13 +368,15 @@
           }
         }
         draw();
+        if (ranking) drawPoints(ranking.me);
+        window.Awards.sync(drawPoints);
       });
     }
 
     draw();
     ask();
     // Back from a game in another tab: there may be something new.
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) draw(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { draw(); ask(); } });
   })();
   </script>
 </body>

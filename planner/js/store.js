@@ -569,9 +569,10 @@
   // finishDaily in worker/guest-mailbox.js, also for a player who is on no board yet.
   // gameIds: only these games count (the games in the planner). Visitor ids are not returned.
   // cups: weekly cups won, left out when there are none.
+  // Badges, medals and creatures (scores.awards { cid: { n, name } }) and won cups give points in the same way.
   function playerRanking(scores, gameIds, week) {
     var cups = trophies(scores, week);
-    return rankPlayers(scores, gameIds).map(function (p) {
+    return rankPlayers(scores, gameIds, week).map(function (p) {
       var out = { name: p.name, points: p.points, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won, place: p.place };
       if (cups[p.c]) out.cups = cups[p.c];
       return out;
@@ -597,6 +598,12 @@
     });
     return by;
   }
+  // The name a cup winner plays under, for one who is on no board.
+  function cupName(scores, cid) {
+    var name = '';
+    Object.keys(scores.cups || {}).forEach(function (w) { (scores.cups[w].list || []).forEach(function (e) { if (e && e.c === cid && !name) name = e.n; }); });
+    return name;
+  }
   // A cup score is points * 10000 + seconds left of 9999 (the site's shared/cup.js): "1,234 · 1:20".
   function cupScore(score) {
     var secs = 9999 - score % 1e4, two = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -604,10 +611,10 @@
   }
 
   // The same list with more about each player, for the members' Trends page:
-  // challenges (points from finished challenges, already in points), lastBest (when their
+  // challenges and awards (points from finished challenges, and from badges and cups, already in points), lastBest (when their
   // newest best score was set, '' without one) and seeded (one of the made-up starting players).
   function playerStats(scores, gameIds) {
-    return rankPlayers(scores, gameIds).map(function (p) { delete p.c; delete p.boards; return p; });
+    return rankPlayers(scores, gameIds).map(function (p) { p.awards = p.from.badges + p.from.cups; delete p.c; delete p.boards; delete p.from; return p; });
   }
 
   // One player's own line in that ranking, for the banner: { points, games, place }.
@@ -615,10 +622,23 @@
   // boards: { game: { place, of, by, top } }: the player's place in every game they are in, of how many, and who is right ahead
   // and first (names, left out for whoever is first themselves). The page sees from it who passed the player.
   function playerStanding(scores, gameIds, cid, week) {
-    var me = rankPlayers(scores, gameIds).filter(function (p) { return p.c === cid; })[0], cups = trophies(scores, week)[cid];
+    var me = rankPlayers(scores, gameIds, week).filter(function (p) { return p.c === cid; })[0], cups = trophies(scores, week)[cid];
     var out = me ? { points: me.points, games: me.games, place: me.place, boards: me.boards } : { points: 0, games: 0, place: 0 };
     if (cups) out.cups = cups;
     return out;
+  }
+
+  // Where a player's points come from, and how many they collected today (Swedish time): { today, games, challenges, badges, cups }.
+  // Today = the total now minus the total when the day began, never below 0. The mailbox notes everybody's total with
+  // the first score of a day (scores.dayStart). Same rule in worker/guest-mailbox.js (a test).
+  function earned(scores, gameIds, cid, now) {
+    var at = now || new Date(), me = rankPlayers(scores, gameIds, cupWeek(at)).filter(function (p) { return p.c === cid; })[0];
+    if (!me) return { today: 0, games: 0, challenges: 0, badges: 0, cups: 0 };
+    var day = swedishDay(at), start = {};
+    if (scores.dayStart && scores.dayStart.day === day) start = scores.dayStart.points;
+    // No score yet today: only a cup that ended last night is new.
+    else rankPlayers(scores, gameIds, cupWeek(new Date(addDays(day, -1) + 'T12:00:00Z'))).forEach(function (p) { start[p.c] = p.points; });
+    return Object.assign({ today: Math.max(0, me.points - (start[cid] || 0)) }, me.from);
   }
 
   // The title of every category: whoever has the most points on the boards of its games, counted as in the ranking above but
@@ -671,7 +691,9 @@
     return same.length === 1 ? { points: same[0].points, games: same[0].games, place: same[0].place } : null;
   }
 
-  function rankPlayers(scores, gameIds) {
+  // from: where the points come from.
+  var CUP_POINTS = 5;
+  function rankPlayers(scores, gameIds, week) {
     var games = (scores && scores.games) || {};
     var banned = {};
     (Array.isArray(scores && scores.hiddenPlayers) ? scores.hiddenPlayers : []).forEach(function (c) { banned[c] = true; });
@@ -702,13 +724,22 @@
     });
     var bonus = (scores && scores.bonus) || {}, hidden = Object.assign({}, banned);
     Object.keys(games).forEach(function (id) { (games[id].best || []).forEach(function (e) { if (e && e.hidden) hidden[e.c] = true; }); });
-    Object.keys(bonus).forEach(function (c) {
-      if (!by[c] && bonus[c].n > 0 && !hidden[c]) by[c] = { name: String(bonus[c].name || ''), points: 0, games: 0, wins: 0, podiums: 0, won: [], boards: {} };
+    var awards = (scores && scores.awards) || {}, cups = trophies(scores, week), more = {};
+    function add(c, what, n, name) {
+      if (!(n > 0)) return;
+      var m = more[c] = more[c] || { name: '', challenges: 0, badges: 0, cups: 0 };
+      m[what] = n; m.name = m.name || String(name || '');
+    }
+    Object.keys(bonus).forEach(function (c) { add(c, 'challenges', bonus[c].n, bonus[c].name); });
+    Object.keys(awards).forEach(function (c) { add(c, 'badges', awards[c].n, awards[c].name); });
+    Object.keys(cups).forEach(function (c) { add(c, 'cups', cups[c] * CUP_POINTS, cupName(scores, c)); });
+    Object.keys(more).forEach(function (c) {
+      if (!by[c] && !hidden[c]) by[c] = { name: more[c].name, points: 0, games: 0, wins: 0, podiums: 0, won: [], boards: {} };
     });
     var out = Object.keys(by).map(function (c) {
-      var p = by[c], extra = bonus[c] && bonus[c].n > 0 ? bonus[c].n : 0;
-      return { c: c, name: p.name, points: p.points + extra, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won, boards: p.boards,
-        challenges: extra, lastBest: p.at || '', seeded: /^seed/.test(c) };
+      var p = by[c], m = more[c] || { challenges: 0, badges: 0, cups: 0 };
+      return { c: c, name: p.name, points: p.points + m.challenges + m.badges + m.cups, from: { games: p.points, challenges: m.challenges, badges: m.badges, cups: m.cups }, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won, boards: p.boards,
+        challenges: m.challenges, lastBest: p.at || '', seeded: /^seed/.test(c) };
     }).sort(function (a, b) {
       return b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || a.name.localeCompare(b.name);
     });
@@ -834,7 +865,7 @@
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
     guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
-    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerStats: playerStats, playerStanding: playerStanding, titles: titles, passed: passed, cupWeek: cupWeek, cupScore: cupScore, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
+    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerStats: playerStats, playerStanding: playerStanding, earned: earned, titles: titles, passed: passed, cupWeek: cupWeek, cupScore: cupScore, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
     rankScores: rankScores, autoRank: autoRank, RANK_WEIGHTS: RANK_WEIGHTS,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };

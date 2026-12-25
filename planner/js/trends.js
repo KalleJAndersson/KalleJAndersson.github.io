@@ -479,7 +479,7 @@
     });
     var heads = [['Player'], ['Points', 'The same points as in the Hall of Fame'], ['Games', 'Games with a score on the world board'],
       ['Wins', 'Games where the player is number one'], ['Top 3', 'Games where the player is first, second or third'],
-      ['Challenges', 'Points from finished daily challenges, included in Points'], ['Latest best score', 'When the player last set a new best score']];
+      ['Challenges', 'Points from finished daily challenges, included in Points'], ['Badges', 'Points from badges, medals, creatures and weekly cups, included in Points'], ['Latest best score', 'When the player last set a new best score']];
     root.appendChild(el('div', { class: 'table-wrap' }, [el('table', { class: 'fit players' }, [
       el('thead', null, [el('tr', null, heads.map(function (h) { return el('th', { text: h[0], title: h[1] }); }))]),
       el('tbody', null, players.map(function (p) {
@@ -491,6 +491,7 @@
           el('td', { text: String(p.wins) }),
           el('td', { text: String(p.podiums) }),
           el('td', { text: String(p.challenges) }),
+          el('td', { text: String(p.awards) }),
           el('td', { text: p.lastBest && !p.seeded ? S.swedishDay(new Date(p.lastBest)) : '–' })
         ]);
       }))

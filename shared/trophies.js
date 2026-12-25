@@ -113,9 +113,21 @@
     };
     var games = Object.keys(book).map(function (folder) {
       var g = book[folder], have = wonIn(read(g.save), g.at);
-      return group(folder, g.title, g.badges.map(function (b) { return { icon: b[1], name: b[2], how: b[3], won: have.indexOf(b[0]) >= 0 }; }));
+      return group(folder, g.title, g.badges.map(function (b) { return { id: b[0], icon: b[1], name: b[2], how: b[3], won: have.indexOf(b[0]) >= 0 }; }));
     }).sort(function (a, b) { return b.won - a.won || a.title.localeCompare(b.title); });
     return [group('', 'VB Arcade', arcade(read, keys, more))].concat(games);
+  }
+
+  // Everything won that gives points in the Hall of Fame, as the mailbox writes it: '<game folder>:<badge>', 'vb:<badge>'
+  // (the arcade's own), 'cat:<category>:<1-3>' (bronze, silver, gold), 'pet:<Monday>'.
+  function awards(book, read, keys) {
+    var out = [], cats = read('mb.cats') || {}, pets = read('mb.pets');
+    badges(book, read, keys).forEach(function (g) {
+      g.badges.forEach(function (b) { if (b.won) out.push((g.folder || 'vb') + ':' + b.id); });
+    });
+    Object.keys(cats).forEach(function (c) { for (var i = 1; i <= Math.min(3, cats[c]); i++) out.push('cat:' + c + ':' + i); });
+    (Array.isArray(pets) ? pets : []).forEach(function (w) { out.push('pet:' + w); });
+    return out;
   }
 
   // The folders the player has done well in. have: the ones from before, boards: { folder: { place, of } },
@@ -209,7 +221,7 @@
     return a.getUTCDate() + (a.getUTCMonth() === b.getUTCMonth() ? '' : ' ' + M[a.getUTCMonth()]) + '–' + end;
   }
 
-  var api = { ARCADE: ARCADE, facts: facts, tried: tried, wonIn: wonIn, badges: badges, well: well, categories: categories, cups: cups, records: records, wins: wins, missing: missing, weekText: weekText };
+  var api = { ARCADE: ARCADE, facts: facts, tried: tried, wonIn: wonIn, badges: badges, awards: awards, well: well, categories: categories, cups: cups, records: records, wins: wins, missing: missing, weekText: weekText };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Trophies = api;
 })(this);
