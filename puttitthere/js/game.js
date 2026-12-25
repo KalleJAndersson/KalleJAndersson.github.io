@@ -39,7 +39,8 @@
     $('strokes').hidden = $('againBtn').hidden = mode === 'build'; $('tools').hidden = mode !== 'build';
   }
   function begin(m, cells, look) { mode = m; K.show('play'); put(cells, look); hud(); }
-  function playLevel(n) { level = n; begin('level', HOLES[n - 1].cells, Math.floor((n - 1) / 6)); }
+  function playLevel(n) { level = n; begin('level', HOLES[n - 1].cells, lookOf(n)); }
+  function lookOf(n) { return n <= 18 ? Math.floor((n - 1) / 6) : n <= 24 ? 0 : n <= 32 ? 1 : 2; }     // meadow, beach, snow, twice
   function again() {
     if (mode === 'level') playLevel(level); else if (mode === 'test') begin('test', draft, 0); else if (mode === 'friend') begin('friend', friend.cells, 0);
   }
