@@ -94,8 +94,8 @@
     if (e.pointerId !== pid) return;
     if (mode === 'build') { paint(e, false); return; }
     if (!aim) return;
-    var dx = aim.x - e.clientX, dy = aim.y - e.clientY, d = Math.sqrt(dx * dx + dy * dy);
-    aim.power = d < 12 ? 0 : Math.min(1, (d - 6) / (Math.min(st.w, st.h, 460) * 0.42)); aim.angle = Math.atan2(dy, dx);
+    aim.power = R.pull(aim, { x: e.clientX, y: e.clientY }, st.w, st.h, Math.min(st.w, st.h, 460) * 0.42);
+    aim.angle = Math.atan2(aim.y - e.clientY, aim.x - e.clientX);
   });
   function up(e) {
     if (e.pointerId !== pid) return;

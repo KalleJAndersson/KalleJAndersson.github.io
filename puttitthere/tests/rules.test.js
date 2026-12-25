@@ -69,4 +69,25 @@ test('fewer strokes give more points and stars', function () {
   assert.ok(R.points(3, 1) > R.points(3, 2) && R.points(3, 2) > R.points(3, 3) && R.points(3, 9) > 0);
   assert.deepStrictEqual([R.stars(3, 2), R.stars(3, 3), R.stars(3, 6)], [3, 2, 1]);
 });
+test('full power is within reach wherever the ball lies, on small and large phones', function () {
+  [[320, 460], [375, 553], [390, 664], [390, 844], [430, 932], [844, 390]].forEach(function (z) {
+    var w = z[0], h = z[1], s = Math.min((w - 10) / R.W, (h - 80) / R.H), full = Math.min(w, h, 460) * 0.42;
+    var x0 = (w - s * R.W) / 2, y0 = 62 + (h - 80 - s * R.H) / 2;
+    [1.2, 4.5, 7.8].forEach(function (bx) { [1.2, 6.5, 11.8].forEach(function (by) {
+      for (var a = 0; a < 72; a++) {
+        var f = { x: x0 + bx * s, y: y0 + by * s }, ux = Math.cos(a * Math.PI / 36), uy = Math.sin(a * Math.PI / 36), last = 0, p = 0;
+        for (var d = 0; d < 1000; d++) {
+          var t = { x: f.x + ux * d, y: f.y + uy * d };
+          if (t.x < 5 || t.y < 5 || t.x > w - 5 || t.y > h - 5) break;
+          p = R.pull(f, t, w, h, full);
+          assert.ok(p >= last && p <= 1); last = p;
+        }
+        assert.ok(p > 0.999, [w, h, bx, by, a * 5, p].join(' '));
+      }
+    }); });
+  });
+});
+test('with room to spare a pull is as strong as it always was', function () {
+  for (var d = 12; d < 200; d += 4) assert.ok(Math.abs(R.pull({ x: 195, y: 400 }, { x: 195, y: 400 + d }, 390, 844, 164) - Math.min(1, (d - 6) / 164)) < 1e-9);
+});
 console.log(passed + ' passed');

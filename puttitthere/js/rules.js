@@ -56,6 +56,20 @@
   function millAngle(m, t) { return m.phase + t * m.spin; }
 
   function newBall(h) { return { x: h.tee.x, y: h.tee.y, vx: 0, vy: 0, t: 0, strokes: 0, moving: false, sunk: false, still: 0, shot: 0, home: { x: h.tee.x, y: h.tee.y }, inside: -1, events: [] }; }
+  // How hard a pull is, 0..1. from, to: where the finger went down and is now; w, h: the screen;
+  // full: the pull for full power when there is room. Close to an edge the first bit of a pull feels
+  // the same, then the power climbs faster, so it is full just before the finger runs out of screen.
+  var EDGE = 16, EDGE_DOWN = 26, SLACK = 6;
+  function pull(from, to, w, h, full) {
+    var dx = to.x - from.x, dy = to.y - from.y, d = Math.sqrt(dx * dx + dy * dy);
+    if (d < 12) return 0;
+    var rx = dx > 0 ? w - EDGE - from.x : from.x - EDGE, ry = dy > 0 ? h - EDGE_DOWN - from.y : from.y - EDGE;
+    var room = Math.min(dx ? rx * d / Math.abs(dx) : Infinity, dy ? ry * d / Math.abs(dy) : Infinity);
+    room = Math.min(full, Math.max(24, room - SLACK));
+    var u = Math.min(1, (d - SLACK) / room), k = room / full;
+    return k * u + (1 - k) * u * u * u;
+  }
+
   // power 0..1
   function putt(b, angle, power) {
     if (b.moving || b.sunk) return false;
@@ -190,6 +204,6 @@
   }
 
   var api = { W: W, H: H, BALL: BALL, CUP: CUP, VMAX: VMAX, STEP: STEP, MAX_STROKES: MAX_STROKES, TILES: TILES, LIMIT: LIMIT, CORNER: CORNER, SLOPE: SLOPE, problem: problem, build: build, free: free,
-    moverAt: moverAt, millAngle: millAngle, newBall: newBall, putt: putt, step: step, encode: encode, decode: decode, stars: stars, points: points, word: word };
+    moverAt: moverAt, millAngle: millAngle, newBall: newBall, putt: putt, pull: pull, step: step, encode: encode, decode: decode, stars: stars, points: points, word: word };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Rules = api;
 })(this);
