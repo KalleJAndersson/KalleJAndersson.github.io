@@ -7,20 +7,23 @@
 @keyframes nope { 25% { transform: translateX(-6px); background: #d3392c; } 75% { transform: translateX(6px); background: #d3392c; } }
 @media (max-width: 420px) { .hud { gap: 5px; } .hud > span { font-size: .98rem; padding: 5px 10px; } #snow { font-size: 1.1rem; } }
 
-/* phone: cards in a row under the hill */
-.shop { position: absolute; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; gap: 8px; justify-content: center; pointer-events: auto; }
-.card { position: relative; flex: 1; max-width: 150px; height: 100px; padding: 0 4px 5px; border: 3px solid transparent; border-radius: 18px; background: #fbfdff; color: #2b3354; box-shadow: 0 3px 0 rgba(40, 60, 110, .35); text-align: center; line-height: 1.12; touch-action: none; }
-.card canvas { display: block; width: 52px; height: 52px; margin: 0 auto -1px; pointer-events: none; }
-.card b { display: block; font-size: .85rem; font-weight: 900; }
-.card small { font-size: .72rem; font-weight: 700; color: #56608a; }
-.card i { position: absolute; top: 5px; left: 5px; padding: 1px 6px; border-radius: 9px; background: #2f7fd6; color: #fff; font-style: normal; font-weight: 900; font-size: .8rem; }
-.card.on { border-color: #ff8c2e; transform: translateY(-4px); }
+/* phone: two rows of four small cards under the hill, picture to the left */
+.shop { position: absolute; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 560px; margin: 0 auto; pointer-events: auto; }
+.card { position: relative; height: 50px; padding: 0 1px 0 32px; border: 2px solid transparent; border-radius: 13px; background: #fbfdff; color: #2b3354; box-shadow: 0 3px 0 rgba(40, 60, 110, .35); text-align: center; line-height: 1.12; touch-action: none; }
+.card canvas { position: absolute; left: -2px; top: -3px; width: 38px; height: 38px; pointer-events: none; }
+.card b { display: block; font-size: .68rem; font-weight: 900; white-space: nowrap; }
+.card b span { display: none; } .wide .card b span { display: inline; }   /* Big Bertha is just Bertha on a phone */
+.card small { display: block; font-size: .62rem; line-height: 1.05; font-weight: 700; color: #56608a; }
+.card i { position: absolute; bottom: 2px; left: 2px; padding: 0 4px; border-radius: 7px; background: #2f7fd6; color: #fff; font-style: normal; font-weight: 900; font-size: .64rem; }
+.card.on { border-color: #ff8c2e; transform: translateY(-3px); }
 .card.poor canvas, .card.poor b { opacity: .45; } .card.poor i { background: #8a94ad; }
-/* wide screens: cards in a column beside the hill */
-.wide .shop { left: var(--side); right: auto; top: 50%; bottom: auto; transform: translateY(-50%); flex-direction: column; width: 158px; }
-.wide .card { flex: none; width: 158px; max-width: none; height: 128px; }
-.wide .card canvas { width: 72px; height: 72px; }
-.wide .card.on { transform: translateX(-5px); }
+@media (max-width: 380px) { .shop { gap: 5px; } .card { padding-left: 30px; } .card b { font-size: .6rem; } .card small { font-size: .58rem; } }
+/* wide screens: two columns of cards beside the hill */
+.wide .shop { left: var(--side); right: auto; top: 50%; bottom: auto; transform: translateY(-50%); grid-template-columns: 1fr 1fr; margin: 0; width: 172px; }
+.wide .card { height: 112px; padding: 2px 2px 0; border-width: 3px; border-radius: 16px; }
+.wide .card b { font-size: .8rem; } .wide .card small { font-size: .7rem; } .wide .card i { top: 4px; bottom: auto; left: 4px; padding: 1px 5px; font-size: .74rem; }
+.wide .card canvas { position: static; display: block; margin: 0 auto -2px; width: 62px; height: 62px; }
+.wide .card.on { transform: translateX(-3px); }
 
 .next { position: absolute; right: var(--edge); bottom: var(--row); display: none; align-items: center; gap: 6px; min-height: 48px; padding: 4px 16px 4px 8px; border: 0; border-radius: 999px; background: #ff8c2e; color: #fff; font-weight: 900; font-size: 1.1rem; box-shadow: 0 4px 0 #c75d10; }
 .next.show { display: flex; }

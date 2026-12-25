@@ -27,6 +27,26 @@ test('a snowman on the road holds the hot things up until it has melted', functi
 test('hot things that reach the igloo cost lives', function () {
   var run = R.newRun(); run.wave = 1; R.foe(run, 'dragon', R.WAY.length - 0.1); go(run, 1); assert.strictEqual(run.lives, 5);
 });
+function one(kind, x, y) { var run = R.newRun({ rnd: rng(3) }); run.wave = 1; run.snow = 500; return { run: run, man: R.build(run, kind, x, y) }; }
+test('Triplet throws at three at once, Longshot at the strongest far away', function () {
+  var a = one('triplet', 2, 7), f = [0, 1, 2, 3].map(function (i) { return R.foe(a.run, 'kettle', 3 + i * 0.3); }); go(a.run, 0.4);
+  assert.strictEqual(a.run.balls.length, 3); assert.ok(a.run.balls.every(function (b) { return b.foe !== f[0]; }));
+  var b = one('longshot', 2, 6); R.foe(b.run, 'candle', 5); var big = R.foe(b.run, 'dragon', 1.2); go(b.run, 0.4);
+  assert.strictEqual(b.run.balls.length, 1); assert.strictEqual(b.run.balls[0].foe, big);
+});
+test('Wally holds the road longer than a thrower, but not for ever even when filled all the time', function () {
+  function held(kind, fill) { var a = one(kind, 1, 9), f = R.foe(a.run, 'chili', 0), n = 0; a.man.wait = 1e9; a.man.body = 20; while (f.s < 3 && n++ < 30 * 600) { if (fill) { a.run.snow = 100; a.man.body = Math.min(R.MEN[kind].max, a.man.body + 5 / 30); } R.step(a.run, 1 / 30); } return n / 30; }
+  assert.ok(held('wally') > held('thrower') * 1.3); assert.ok(held('wally', true) < 240);
+});
+test('Cloudia gives snow when a wave is cleared', function () {
+  function after(kind) { var a = one(kind, 0, 0); a.run.snow = a.run.calm = 0; R.step(a.run, 1 / 30); return a.run.snow; }
+  assert.strictEqual(Math.round(after('cloudia') - after('breezy')), 10);
+});
+test('Scoop fills up the one next to it, never another Scoop, and not from nothing', function () {
+  var a = one('scoop', 3, 3), t = R.build(a.run, 'thrower', 4, 4), s = R.build(a.run, 'scoop', 2, 3), away = R.build(a.run, 'thrower', 7, 7);
+  a.run.queue = [['candle', 1]]; a.run.gap = 1e6; t.body = away.body = 2; s.body = 5; go(a.run, 20);
+  assert.ok(t.body >= 20); assert.strictEqual(away.body, 2); assert.strictEqual(s.body, 5); assert.ok(a.man.body < 30 && a.man.body > 10);
+});
 test('doing nothing loses, a fair player gets well past the first dragon, and nobody plays for ever', function () {
   var idle = play(1, function () {}), all = [];
   for (var s = 1; s <= 10; s++) all.push(play(s, R.bot));
