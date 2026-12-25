@@ -8,6 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <title>The River Turtle</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/look.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
   <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/loshu.png?v=5126348a">
@@ -81,6 +82,11 @@
     </div>
   </section>
 
+  <section id="splash" class="splash hidden">
+    <h1>The River <em>Turtle</em></h1>
+    <button id="btn-splash" class="splash-go">▶ Help the turtle</button>
+  </section>
+
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <h2 id="modal-title"></h2>
@@ -100,6 +106,8 @@
   <script src="js/audio.js"></script>
   <script src="js/scene.js"></script>
   <script src="../shared/smart.js"></script>
+  <script src="../shared/scenery.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/ui.js"></script>
 <script src="../shared/leaderboard.js" defer></script>
 <script src="../js/quickstart.js" defer></script>

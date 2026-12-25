@@ -9,6 +9,7 @@
   <meta name="description" content="A cozy river-crossing puzzle for your phone: the wolf, the goat and the cabbage, and many more.">
   <title>Ferry Tales</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/look.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
   <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/ferrytales.png?v=904aacb4">
@@ -98,6 +99,11 @@
     </div>
   </div>
 
+  <section id="splash" class="splash hidden">
+    <h1>Ferry <em>Tales</em></h1>
+    <button id="btn-splash" class="splash-go">▶ Take the oars</button>
+  </section>
+
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <h2 id="modal-title"></h2>
@@ -116,6 +122,9 @@
   <script src="js/audio.js"></script>
   <script src="js/scene.js"></script>
   <script src="../shared/dayclock.js"></script>
+  <script src="../shared/scenery.js"></script>
+  <script src="../shared/animals.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/ui.js"></script>
 <script src="../shared/leaderboard.js" defer data-lb-y="30%"></script>
 <script src="../js/quickstart.js" defer></script>
