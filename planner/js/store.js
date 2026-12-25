@@ -589,15 +589,58 @@
   // challenges (points from finished challenges, already in points), lastBest (when their
   // newest best score was set, '' without one) and seeded (one of the made-up starting players).
   function playerStats(scores, gameIds) {
-    return rankPlayers(scores, gameIds).map(function (p) { delete p.c; return p; });
+    return rankPlayers(scores, gameIds).map(function (p) { delete p.c; delete p.boards; return p; });
   }
 
   // One player's own line in that ranking, for the banner: { points, games, place }.
   // All 0 for someone who is not in it yet. Same rule in worker/guest-mailbox.js (a test keeps them in step).
+  // boards: { game: { place, of, by, top } }: the player's place in every game they are in, of how many, and who is right ahead
+  // and first (names, left out for whoever is first themselves). The page sees from it who passed the player.
   function playerStanding(scores, gameIds, cid, week) {
     var me = rankPlayers(scores, gameIds).filter(function (p) { return p.c === cid; })[0], cups = trophies(scores, week)[cid];
-    var out = me ? { points: me.points, games: me.games, place: me.place } : { points: 0, games: 0, place: 0 };
+    var out = me ? { points: me.points, games: me.games, place: me.place, boards: me.boards } : { points: 0, games: 0, place: 0 };
     if (cups) out.cups = cups;
+    return out;
+  }
+
+  // The title of every category: whoever has the most points on the boards of its games, counted as in the ranking above but
+  // without challenge points. The made-up starting players (seed...) never hold one. Equal points: more first places, then more
+  // podiums, then who got there first. No title for Party (Kalle, 25 Dec 2026) and Best on desktop. Same rule in worker/guest-mailbox.js (a test).
+  // planner: { categories, games: [{ id, categories }] }. Returns [{ category, name, points, mine?, you: points }], name '' when nobody has it.
+  var NO_TITLE = ['Party', 'Best on desktop'];
+  function titles(scores, planner, cid) {
+    var games = (planner && planner.games) || [], boards = (scores && scores.games) || {};
+    return ((planner && planner.categories) || []).filter(function (c) { return NO_TITLE.indexOf(c) < 0; }).map(function (category) {
+      var ids = games.filter(function (g) { return (g.categories || []).indexOf(category) >= 0; }).map(function (g) { return g.id; });
+      var last = function (c) {
+        return ids.reduce(function (at, id) {
+          ((boards[id] && boards[id].best) || []).forEach(function (e) { if (e && e.c === c && String(e.at || '') > at) at = String(e.at); });
+          return at;
+        }, '');
+      };
+      var list = rankPlayers({ games: boards, hiddenPlayers: scores && scores.hiddenPlayers }, ids).filter(function (p) { return !/^seed/.test(p.c); }).sort(function (a, b) {
+        var x = last(a.c), y = last(b.c);
+        return b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || (x < y ? -1 : x > y ? 1 : 0);
+      });
+      var me = list.filter(function (p) { return p.c === cid; })[0], out = { category: category, name: list[0] ? list[0].name : '', points: list[0] ? list[0].points : 0, you: me ? me.points : 0 };
+      if (me && me === list[0]) out.mine = true;
+      return out;
+    });
+  }
+
+  // Who passed the player since the last visit. was: { cid, places: { game: place }, lost: { game: { was, by } } }
+  // as this returned it before, or null; boards: playerStanding's. A first visit, or another player on this
+  // browser, only notes the places. A game stays in `lost` until the player is back at the old place,
+  // or takes it off the list (then the next one to pass is told again). by: the new number one when
+  // the first place was lost, else the player right ahead.
+  function passed(was, cid, boards) {
+    var out = { cid: cid, places: {}, lost: {} };
+    if (!was || was.cid !== cid || !was.places) was = { places: {}, lost: {} };
+    Object.keys(boards || {}).forEach(function (id) {
+      var b = boards[id], before = (was.lost || {})[id], old = before ? before.was : was.places[id];
+      out.places[id] = b.place;
+      if (b.place > old) out.lost[id] = { was: old, by: old === 1 ? b.top : b.by };
+    });
     return out;
   }
 
@@ -630,22 +673,23 @@
       var n = list.length, place = 0;
       list.forEach(function (e, i) {
         if (i === 0 || e.s !== list[i - 1].s) place = i;
-        var p = by[e.c] = by[e.c] || { name: '', at: '', points: 0, games: 0, wins: 0, podiums: 0, won: [] };
+        var p = by[e.c] = by[e.c] || { name: '', at: '', points: 0, games: 0, wins: 0, podiums: 0, won: [], boards: {} };
         if (!p.name || String(e.at || '') >= p.at) { p.name = String(e.n || ''); p.at = String(e.at || ''); }
         p.points += n - place;
         p.games++;
         if (place === 0) { p.wins++; p.won.push(id); }
+        p.boards[id] = place ? { place: place + 1, of: n, by: String(list[place - 1].n || ''), top: String(list[0].n || '') } : { place: 1, of: n };
         if (place < 3) p.podiums++;
       });
     });
     var bonus = (scores && scores.bonus) || {}, hidden = Object.assign({}, banned);
     Object.keys(games).forEach(function (id) { (games[id].best || []).forEach(function (e) { if (e && e.hidden) hidden[e.c] = true; }); });
     Object.keys(bonus).forEach(function (c) {
-      if (!by[c] && bonus[c].n > 0 && !hidden[c]) by[c] = { name: String(bonus[c].name || ''), points: 0, games: 0, wins: 0, podiums: 0, won: [] };
+      if (!by[c] && bonus[c].n > 0 && !hidden[c]) by[c] = { name: String(bonus[c].name || ''), points: 0, games: 0, wins: 0, podiums: 0, won: [], boards: {} };
     });
     var out = Object.keys(by).map(function (c) {
       var p = by[c], extra = bonus[c] && bonus[c].n > 0 ? bonus[c].n : 0;
-      return { c: c, name: p.name, points: p.points + extra, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won,
+      return { c: c, name: p.name, points: p.points + extra, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won, boards: p.boards,
         challenges: extra, lastBest: p.at || '', seeded: /^seed/.test(c) };
     }).sort(function (a, b) {
       return b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || a.name.localeCompare(b.name);
@@ -772,7 +816,7 @@
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
     guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
-    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerStats: playerStats, playerStanding: playerStanding, cupWeek: cupWeek, cupScore: cupScore, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
+    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerStats: playerStats, playerStanding: playerStanding, titles: titles, passed: passed, cupWeek: cupWeek, cupScore: cupScore, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
     rankScores: rankScores, autoRank: autoRank, RANK_WEIGHTS: RANK_WEIGHTS,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };

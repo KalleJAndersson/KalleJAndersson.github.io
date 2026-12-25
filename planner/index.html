@@ -50,8 +50,11 @@
       <div class="hall-head"><h2>🏆 Hall of Fame</h2></div>
       <div class="hall-wait" role="status"><span class="spinner" aria-hidden="true"></span> Loading the ranking…</div>
     </section>
+    <!-- Who passed the player since the last visit. Filled by renderRivals() in js/app.js -->
+    <section class="rivals" id="rivals" aria-labelledby="rivals-title" hidden></section>
     <!-- One game a week, the same for everyone. Filled by renderCup() in js/app.js -->
     <section class="cup" id="cup" aria-labelledby="cup-title" hidden></section>
+    <section class="titles" id="titles" aria-labelledby="titles-title" hidden></section>
     <!-- The player's own games and the daily challenges, filled by renderMine() in js/app.js.
          "Continue playing" stays hidden for someone who has not played yet. -->
     <section class="start again" id="again" aria-labelledby="again-title" hidden>
@@ -62,6 +65,8 @@
     <section class="start" id="daily" aria-labelledby="daily-title">
       <h2 id="daily-title">📅 Today's challenges</h2>
       <p class="start-info" id="daily-point" hidden>Finish a challenge and get <b>+1 point</b> in the Hall of Fame!</p>
+      <!-- The creature of the week, filled by renderCreature() in js/app.js -->
+      <div class="creature" id="creature"></div>
       <div class="start-row" id="daily-row"><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span><span class="start-card"></span></div>
     </section>
     <!-- Six games a day, filled by renderStart() in js/app.js
@@ -185,6 +190,8 @@
   <script src="js/store.js"></script>
   <script src="js/github.js"></script>
   <script src="js/player.js"></script>
+  <script src="js/creatures.js"></script>
+  <script src="js/titles.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
