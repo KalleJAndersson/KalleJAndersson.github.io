@@ -7,6 +7,8 @@
   var NIGHT = 180;           // seconds until dawn
   var BOSS_AT = 120;
   var SPAWN_R = 430;         // enemies appear on a ring this far from the hedgehog
+  var MORNING = 6;           // endless: seconds of daylight and calm before the next night
+  var CROWD = 260;           // endless: never more foes than this at once, so phones keep up
   var FAR = 720;             // stragglers further than this are moved back ahead
 
   var ENEMIES = {
@@ -28,6 +30,12 @@
     wick:   { kind: 'passive', name: 'Bright wick', icon: '🕯️', desc: ['Everything fires 8% sooner'] },
     coals:  { kind: 'passive', name: 'Hot coals', icon: '♨️', desc: ['15% more damage'] }
   };
+  // Endless nights only, once fewer than three upgrades are left. These never run out.
+  var EXTRAS = {
+    flame: { icon: '🏮', name: 'Brighter flame', desc: '10% more damage' },
+    snack: { icon: '🍓', name: 'Midnight snack', desc: 'Heal 2 hearts' },
+    heart: { icon: '❤️', name: 'Big heart', desc: '+1 heart' }
+  };
   var MAX_LEVEL = 5;
 
   function seedOf(str) {
@@ -42,8 +50,9 @@
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
 
-  function newRun(seed) {
+  function newRun(seed, endless) {
     return {
+      endless: !!endless, nights: 0, bonus: 0, flame: 0, // nights = dawns reached in an endless run
       seed: seed, rng: seed >>> 0, t: 0, spawnT: 1, bossDone: false,
       p: { x: 0, y: 0, hp: 5, maxHp: 5, inv: 0, face: 1 },
       lv: { spark: 1 }, level: 1, xp: 0, xpNext: 5, offer: null, queued: 0,
@@ -54,7 +63,7 @@
   }
 
   function lvl(g, k) { return g.lv[k] || 0; }
-  function dmgMul(g) { return 1 + 0.15 * lvl(g, 'coals'); }
+  function dmgMul(g) { return (1 + 0.15 * lvl(g, 'coals')) * (1 + 0.1 * g.flame); }
   function cdMul(g) { return Math.pow(0.92, lvl(g, 'wick')); }
   function speed(g) { return 118 * (1 + 0.12 * lvl(g, 'paws')); }
   function magnet(g) { return 80 * (1 + 0.4 * lvl(g, 'dew')); }
@@ -64,19 +73,25 @@
   function emberR(g) { var l = lvl(g, 'ember'); return 86 + 16 * l + (l >= 5 ? 30 : 0); }
   function xpFor(level) { return 3 + Math.round(level * 2 + level * level * 0.12); }
 
+  // Endless: how far into the current night we are, and how strong the gloom has grown.
+  function nightT(g) { return g.t - g.nights * NIGHT; }
+  function waveT(g) { return g.nights ? 80 + nightT(g) * 0.6 + g.nights * 30 : g.t; } // each night starts calmer and ends fuller
+  function toughness(g) { return g.nights ? (1 + g.t / 160) * Math.pow(1.6, (g.t - NIGHT) / NIGHT) : 1 + g.t / 160; }
+
   function spawn(g, type, ang) {
     var base = ENEMIES[type];
     if (ang === undefined) ang = rand(g) * Math.PI * 2;
-    var hpMul = 1 + g.t / 160;
+    var hpMul = toughness(g);
     var f = { id: g.nextId++, type: type, x: g.p.x + Math.cos(ang) * SPAWN_R, y: g.p.y + Math.sin(ang) * SPAWN_R,
-      hp: base.hp * (type === 'boss' ? 1 : hpMul), r: base.r, spd: base.spd * (1 + g.t / 900), hit: 0, kx: 0, ky: 0 };
+      hp: base.hp * (type === 'boss' ? (g.nights ? hpMul / 1.75 : 1) : hpMul), r: base.r, spd: base.spd * (1 + (g.nights ? 0.2 + (g.t - NIGHT) / 1500 : g.t / 900)), hit: 0, kx: 0, ky: 0 };
     f.max = f.hp;
     g.foes.push(f);
     return f;
   }
 
   function spawnWave(g) {
-    var t = g.t;
+    if (g.endless && g.foes.length > CROWD) return;
+    var t = waveT(g);
     var n = 1 + Math.floor(t / 70);
     for (var i = 0; i < n; i++) spawn(g, 'moth');
     if (t > 35 && rand(g) < 0.35) { // a little swarm of wisps from one side
@@ -135,7 +150,8 @@
     if (g.over || g.offer) return;
     var p = g.p;
     g.t += DT;
-    if (g.t >= NIGHT) { g.t = NIGHT; g.over = true; g.won = true; g.fx.push({ k: 'dawn' }); return; }
+    if (g.endless) { if (nightT(g) >= NIGHT) morning(g); }
+    else if (g.t >= NIGHT) { g.t = NIGHT; g.over = true; g.won = true; g.fx.push({ k: 'dawn' }); return; }
 
     // move
     var ix = input ? input.x : 0, iy = input ? input.y : 0, m = Math.sqrt(ix * ix + iy * iy);
@@ -146,8 +162,8 @@
 
     // spawn
     g.spawnT -= DT;
-    if (g.spawnT <= 0) { spawnWave(g); g.spawnT += spawnGap(g.t); }
-    if (!g.bossDone && g.t >= BOSS_AT) { g.bossDone = true; spawn(g, 'boss'); g.fx.push({ k: 'bossIn' }); }
+    if (g.spawnT <= 0) { spawnWave(g); g.spawnT += spawnGap(waveT(g)); }
+    if (!g.bossDone && nightT(g) >= BOSS_AT) { g.bossDone = true; for (var b = 0; b < 1 + Math.floor(g.nights / 2); b++) spawn(g, 'boss'); g.fx.push({ k: 'bossIn' }); }
 
     // weapons
     g.cd.spark -= DT;
@@ -236,17 +252,32 @@
     if (g.queued && !g.offer) openOffer(g);
   }
 
+  // Endless: dawn burns the gloom away, heals a heart and pays the same bonus as winning a night. Then it gets dark again.
+  function morning(g) {
+    g.bonus += dawnBonus(g);
+    g.nights++;
+    g.p.hp = Math.min(g.p.maxHp, g.p.hp + 1);
+    g.foes.forEach(function (f) { g.fx.push({ k: 'pop', x: f.x, y: f.y, type: f.type }); if (f.type !== 'boss') dropAt(g, f.x, f.y, 'dew', ENEMIES[f.type].xp); });
+    g.foes = [];
+    g.spawnT = MORNING; g.bossDone = false;
+    g.fx.push({ k: 'morning' });
+  }
+  // A night that was won can go on as an endless one.
+  function goOn(g) { g.over = g.won = false; g.endless = true; morning(g); }
+  function dawnBonus(g) { return 1500 + g.p.hp * 200; }
+
   function canTake(g, k) { return lvl(g, k) < MAX_LEVEL; }
   function openOffer(g) {
     var pool = Object.keys(UPGRADES).filter(function (k) { return canTake(g, k); });
     var pick = [];
     while (pick.length < 3 && pool.length) pick.push(pool.splice(Math.floor(rand(g) * pool.length), 1)[0]);
+    if (g.endless) ['flame', 'snack', 'heart'].forEach(function (k) { if (pick.length < 3) pick.push(k); });
     if (!pick.length) pick = ['snack'];
     g.offer = pick;
     g.queued--;
   }
   function offerText(g, k) {
-    if (k === 'snack') return { icon: '🍓', name: 'Midnight snack', desc: 'Heal 2 hearts', level: 0 };
+    if (EXTRAS[k]) return { icon: EXTRAS[k].icon, name: EXTRAS[k].name, desc: EXTRAS[k].desc, level: 0 };
     var u = UPGRADES[k], l = lvl(g, k);
     return { icon: u.icon, name: u.name, desc: u.kind === 'weapon' ? u.desc[l] : u.desc[0], level: l + 1, isNew: l === 0 };
   }
@@ -254,6 +285,8 @@
     if (!g.offer) return;
     var k = g.offer[i];
     if (k === 'snack') g.p.hp = Math.min(g.p.maxHp, g.p.hp + 2);
+    else if (k === 'flame') g.flame++;
+    else if (k === 'heart') { g.p.maxHp++; g.p.hp++; }
     else {
       g.lv[k] = lvl(g, k) + 1;
       if (k === 'quills') { g.p.maxHp++; g.p.hp = Math.min(g.p.maxHp, g.p.hp + 1); }
@@ -262,7 +295,7 @@
     if (g.queued) openOffer(g);
   }
 
-  function score(g) { return g.kills * 10 + g.dew * 2 + Math.floor(g.t) * 5 + (g.won ? 1500 + g.p.hp * 200 : 0); }
+  function score(g) { return g.kills * 10 + g.dew * 2 + Math.floor(g.t) * 5 + g.bonus + (g.won ? dawnBonus(g) : 0); }
 
   // ---- dates, daily night and streaks ----
   function dateKey(d) {
@@ -320,8 +353,8 @@
   }
 
   var api = {
-    DT: DT, NIGHT: NIGHT, BOSS_AT: BOSS_AT, ENEMIES: ENEMIES, UPGRADES: UPGRADES, MAX_LEVEL: MAX_LEVEL,
-    seedOf: seedOf, newRun: newRun, step: step, choose: choose, offerText: offerText, score: score,
+    DT: DT, NIGHT: NIGHT, MORNING: MORNING, BOSS_AT: BOSS_AT, ENEMIES: ENEMIES, UPGRADES: UPGRADES, MAX_LEVEL: MAX_LEVEL,
+    seedOf: seedOf, newRun: newRun, step: step, goOn: goOn, nightT: nightT, choose: choose, offerText: offerText, score: score,
     glowR: glowR, emberR: emberR, flyCount: flyCount, magnet: magnet, xpFor: xpFor, clock: clock,
     dateKey: dateKey, daysBetween: daysBetween, graceOk: graceOk, dailySeed: dailySeed, dateLabel: dateLabel,
     newSave: newSave, finishDaily: finishDaily, streakAlive: streakAlive, shownStreak: shownStreak, shareText: shareText

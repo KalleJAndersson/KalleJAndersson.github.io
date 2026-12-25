@@ -34,9 +34,13 @@
       <span class="sub" id="dailySub"></span>
       <span class="streak" id="streakLine"></span>
     </button>
+    <button class="card hidden" id="goOnBtn">
+      <span class="big">Continue</span>
+      <span class="sub" id="goOnSub"></span>
+    </button>
     <button class="card" id="freeBtn">
-      <span class="big">Any night</span>
-      <span class="sub" id="freeSub">A fresh random night. Best score is kept.</span>
+      <span class="big">Endless night</span>
+      <span class="sub" id="freeSub">How long can you last?</span>
     </button>
     <details class="how">
       <summary>How to play</summary>
@@ -45,13 +49,14 @@
         <li>Your lantern <b>fights by itself</b>. You just stay out of reach.</li>
         <li>Moths drop <b>dew</b> 💧. Collect it to grow and pick one of three upgrades.</li>
         <li>A big moth comes at 2:00. Reach <b>dawn at 3:00</b> to win the night.</li>
+        <li><b>Endless night</b> goes on after dawn, and every night is harder. Leave any time and continue later.</li>
         <li>Everyone gets the same <b>night each day</b>. Reach dawn to keep your 🔥 streak.</li>
       </ul>
     </details>
   </section>
 
   <div id="hud" class="hidden">
-    <button class="icon" id="homeBtn" title="Give up">⌂</button>
+    <button class="icon" id="homeBtn" title="Home">⌂</button>
     <div class="mid">
       <div id="clock">0:00</div>
       <div class="bar"><div id="nightFill"></div><span class="sun">🌅</span></div>
@@ -78,6 +83,7 @@
       <div id="endCompare"></div>
       <pre id="shareBox" class="hidden"></pre>
       <div class="row">
+        <button id="onBtn" class="hidden">Keep going</button>
         <button id="shareBtn" class="hidden">Share result</button>
         <button id="againBtn">Try again</button>
         <button id="endHomeBtn" class="ghost">Home</button>
