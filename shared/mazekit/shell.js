@@ -291,7 +291,7 @@
         if (e.e === 'over') calmEnd = 1.3;
       });
     }
-    function word(t, x, y, color) { if (words.length > 8) words.shift(); words.push({ t: t, x: Math.max(50, Math.min(st.w - 50, x)), y: y, c: color, n: 0 }); }
+    function word(t, x, y, color) { if (words.length > 8) words.shift(); var half = Math.min(st.w / 2, 12 + t.length * 6.4); words.push({ t: t, x: Math.max(half, Math.min(st.w - half, x)), y: y, c: color, n: 0 }); }
     function chips(fresh) {
       var box = $('chips'), most = 0, i;
       if (fresh) { box.textContent = ''; seats.forEach(function (s, k) { var d = el('div'); d.style.background = D.COLORS[k]; d.innerHTML = N.svg(s.look); d.appendChild(el('span')); box.appendChild(d); }); }
