@@ -1,0 +1,12 @@
+:root { --bg: #173a52; --edge: #1f4e79; --accent: #ffcf4a; --accent2: #d9861c; --alt: #ff9ec4; --alt2: #cf5f8d; }
+h1.drawn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#wheel canvas { height: 22px; width: auto; display: block; }
+.hud > #wheel { padding: 0 8px; }
+/* the cheese: how many there are, and how many mice are left until the next one */
+#cheese { position: absolute; left: calc(50% + min(50vw, 190px) - 80px); bottom: calc(14px + env(safe-area-inset-bottom)); width: 68px; height: 68px; padding: 0; border: 0; border-radius: 50%; background: conic-gradient(#ffcf4a var(--full, 0%), rgba(16,42,62,.55) 0); font-weight: 900; font-size: 1.15rem; color: #2f2a3a; filter: drop-shadow(0 4px 5px rgba(0,20,40,.35)); }
+#cheese span { position: absolute; inset: 6px; border-radius: 50%; background: #fff8e2; display: grid; place-items: center; }
+#cheese.on span { background: #ffcf4a; }
+#cheese.none span { background: #cfd8de; opacity: .85; }
+#cheese:active { translate: 0 3px; }
+.done #cheese { display: none; }
+#play .toast { top: 46%; }
