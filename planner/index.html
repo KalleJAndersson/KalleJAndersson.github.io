@@ -50,12 +50,15 @@
       <div class="hall-head"><h2>🏆 Hall of Fame</h2></div>
       <div class="hall-wait" role="status"><span class="spinner" aria-hidden="true"></span> Loading the ranking…</div>
     </section>
+    <!-- One game a week, the same for everyone. Filled by renderCup() in js/app.js -->
+    <section class="cup" id="cup" aria-labelledby="cup-title" hidden></section>
     <!-- The player's own games and the daily challenges, filled by renderMine() in js/app.js.
          "Continue playing" stays hidden for someone who has not played yet. -->
     <section class="start again" id="again" aria-labelledby="again-title" hidden>
       <h2 id="again-title">🕹️ Continue playing</h2>
       <div class="start-row" id="again-row"></div>
     </section>
+    <p class="keep" id="keep" hidden><a class="keep-link" id="keep-link" href="https://kallejandersson.github.io/progress.html" target="_blank" rel="noopener"></a></p>
     <section class="start" id="daily" aria-labelledby="daily-title">
       <h2 id="daily-title">📅 Today's challenges</h2>
       <p class="start-info" id="daily-point" hidden>Finish a challenge and get <b>+1 point</b> in the Hall of Fame!</p>

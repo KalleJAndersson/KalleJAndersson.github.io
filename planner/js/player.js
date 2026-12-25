@@ -105,8 +105,21 @@
   api.name = function () { return S.playerName(get('lb.name')); };
   api.cid = function () { return get('mb.cid'); };
 
+  // Back from progress.html on the games' address, where a player from another phone was put in:
+  // its link ends like the ▶ Play links do. Only trusted when the visitor really comes from there.
+  function welcome() {
+    var m = /^#vp\.([A-Za-z0-9_-]{8,40})\.0\.((?:[0-9a-f]{2}){1,20})$/.exec(location.hash || '');
+    if (!m) return;
+    window.history.replaceState(window.history.state, '', location.pathname + location.search);
+    if (!away || String(document.referrer).indexOf(GAMES + '/') !== 0) return;
+    var name = S.playerName(m[2].replace(/../g, function (h) { return String.fromCharCode(parseInt(h, 16)); }));
+    set('mb.cid', m[1]);
+    if (name) { set('lb.name', name); set('lb.renamed', ''); }
+  }
+
   // First visit: a name and an id. A guest who has rated games keeps the id they had.
   api.start = function () {
+    welcome();
     if (!CID.test(get('mb.cid'))) {
       var g = {};
       try { g = JSON.parse(get('planner.guest')) || {}; } catch (e) { /* none */ }
@@ -125,7 +138,7 @@
   api.connect = function (changed) {
     if (!away) return;
     document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a.play, a.thumb-link, a.start-card, a.win-game');
+      var a = e.target.closest && e.target.closest('a.play, a.thumb-link, a.start-card, a.win-game, a.keep-link');
       if (!a || a.origin !== GAMES) return;
       var folder = S.folderOf({ url: a.origin + a.pathname });
       if (folder) { set('mb.last.' + folder, String(Date.now())); setTimeout(changed, 0); }

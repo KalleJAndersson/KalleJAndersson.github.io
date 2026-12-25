@@ -729,7 +729,7 @@
     list.slice(0, 50).forEach(function (e, i) {
       var li = el('li', isMe(e, i) ? 'me' : '');
       li.appendChild(el('span', 'lb-r', i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1)));
-      li.appendChild(el('span', 'lb-n', cleanName(e.name)));
+      li.appendChild(el('span', 'lb-n', cleanName(e.name) + (e.cups ? ' 🏆' + (e.cups > 1 ? e.cups : '') : ''))); // weekly cups won
       li.appendChild(el('span', 'lb-s', fmt(e.score)));
       ol.appendChild(li);
     });

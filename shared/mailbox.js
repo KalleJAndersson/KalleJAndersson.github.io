@@ -23,6 +23,9 @@
  * A game reports the end of a round with Mailbox.finished(). DailyRun.finish,
  * Leaderboard.submit and a new score in the leaderboard already do it.
  *
+ * It loads shared/cup.js (the weekly cup) in games with a daily run. The arcade opens the week's game
+ * with ?cup, which makes the button marked data-cup glow the way ?daily does.
+ *
  * It also loads shared/moregames.js and tells it that the round is over, which shows the
  * 🎮 More games tab. Mailbox.finished(true) only counts: used when a score went up but
  * nobody knows if a round ended (the leaderboard's own check of the save).
@@ -91,7 +94,9 @@
   // Opened from "Today's challenges": show the player where the daily starts, as soon as that
   // button is on screen (an introduction may come first), until it is pressed or gone again.
   function showDaily() {
-    if (!/[?&]daily(&|=|$)/.test(loc.search)) return;
+    var what = (/[?&](daily|cup)(&|=|$)/.exec(loc.search) || [])[1];
+    if (!what) return;
+    if (what === 'cup') root.MAILBOX_CUP = true; // for shared/cup.js
     root.history.replaceState(root.history.state, '', loc.pathname + loc.hash); // a copied link stays clean
     var css = doc.createElement('style');
     css.textContent = '.vb-daily{outline:4px solid #ff53a6!important;outline-offset:3px;animation:vb-daily 1.2s ease-in-out infinite!important}' +
@@ -112,7 +117,7 @@
         if (!isWay(at)) { stop(); return; } // the player started something else
         at.classList.remove('vb-daily'); // a first lesson came in between: the tab comes back after it
       }
-      var all = Array.prototype.filter.call(doc.querySelectorAll('[data-daily]'), onScreen);
+      var all = Array.prototype.filter.call(doc.querySelectorAll('[data-' + what + ']'), onScreen);
       at = all.filter(function (b) { return !isWay(b); })[0] || all[0] || null;
       if (!at) return;
       at.classList.add('vb-daily');
@@ -164,9 +169,10 @@
   }
 
   // text/plain keeps it a "simple" request: no extra CORS round trip.
-  function post(path, body) {
+  // Browsers refuse keepalive for more than 64 kB, so `big` goes without.
+  function post(path, body, big) {
     return fetch(URL_ + path, {
-      method: 'POST', body: JSON.stringify(body), keepalive: true,
+      method: 'POST', body: JSON.stringify(body), keepalive: !big,
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' }
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (j) {
@@ -259,6 +265,16 @@
     return get('/scores?game=' + encodeURIComponent(game) + '&day=' + encodeURIComponent(day || '') + '&cid=' + encodeURIComponent(cid()));
   }
 
+  // The weekly cup (shared/cup.js): this week's game and board, and a finished round.
+  function cup() { return get('/cup?cid=' + encodeURIComponent(cid())); }
+  function cupScore(week, score) {
+    return post('/cup', { game: GAME, cid: cid(), name: nameMe(), week: week, score: score });
+  }
+
+  // A player's progress, kept under a code (progress.html).
+  function save(body) { return post('/save', body, true); }
+  function load(code) { return post('/load', { code: code }); }
+
   // How many players tried and solved a level. Sends the player's first try and
   // first solve, answers { tried, solved } for everyone (the player included).
   function solve(game, level, tried, solved) {
@@ -276,10 +292,15 @@
 
   var self = doc.currentScript;
   if (self && self.src) {
-    var more = doc.createElement('script');
-    more.src = self.src.replace(/mailbox\.js.*$/, 'moregames.js');
-    more.async = true;
-    doc.head.appendChild(more);
+    var add = function (file) {
+      var s = doc.createElement('script');
+      s.src = self.src.replace(/mailbox\.js.*$/, file);
+      s.async = true;
+      doc.head.appendChild(s);
+    };
+    add('moregames.js');
+    var cupToo = function () { if (GAME && root.DailyRun) add('cup.js'); };
+    if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', cupToo); else cupToo();
   }
 
   welcome();
@@ -298,5 +319,5 @@
     root.addEventListener('pagehide', tell);
   }
 
-  root.Mailbox = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, dailyDone: dailyDone, score: score, board: board, solve: solve, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  root.Mailbox = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, dailyDone: dailyDone, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 })(this);

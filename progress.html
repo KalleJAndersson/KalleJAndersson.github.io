@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Keep your progress · VB Arcade</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="planner/icons/vb-32.png">
+  <meta name="theme-color" content="#ff53a6">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #8fd3ff linear-gradient(#5db8f5, #d6f1ff); color: #2a2470; font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    header { background: #ff53a6; color: #fff; padding: max(14px, env(safe-area-inset-top)) 16px 14px; border-bottom: 4px solid #9e0b52; text-align: center; }
+    h1 { margin: 0; font-size: 24px; }
+    header p { margin: 4px 0 0; }
+    main { max-width: 440px; margin: 0 auto; padding: 16px 14px 40px; display: grid; gap: 14px; }
+    section { background: #fff; border: 3px solid #2a2470; border-radius: 16px; padding: 16px; }
+    h2 { margin: 0 0 8px; font-size: 19px; }
+    p { margin: 0 0 12px; }
+    button, .go { display: block; width: 100%; min-height: 50px; padding: 12px; border: 3px solid #2a2470; border-radius: 14px; background: #ff53a6; color: #fff; font: 700 18px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+    button:disabled { opacity: .6; }
+    button.alt { background: #fff; color: #2a2470; margin-top: 10px; }
+    .code { margin: 4px 0 10px; text-align: center; font: 700 34px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 2px; white-space: nowrap; user-select: all; -webkit-user-select: all; }
+    input { width: 100%; margin-bottom: 10px; padding: 10px; border: 3px solid #2a2470; border-radius: 14px; text-align: center; text-transform: uppercase; font: 700 26px ui-monospace, Menlo, Consolas, monospace; letter-spacing: 2px; color: #2a2470; }
+    input::placeholder { color: #b9b6d6; }
+    .small { font-size: 14px; margin: 10px 0 0; }
+    .err { color: #b3123c; font-weight: 700; margin: 10px 0 0; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header><h1>Keep your progress</h1><p id="who"></p></header>
+  <main>
+    <section id="old">
+      <h2>📱 On your old phone</h2>
+      <p id="oldText">Get a code that holds your stars, streaks and scores in all games.</p>
+      <div id="codeBox" hidden>
+        <div class="code" id="code"></div>
+      </div>
+      <button id="saveBtn" type="button">Get my code</button>
+      <button id="shareBtn" type="button" class="alt" hidden>📤 Send it to myself</button>
+      <p class="small" id="savedAt" hidden></p>
+      <p class="err" id="saveErr" role="alert" hidden></p>
+    </section>
+    <section id="new">
+      <h2>✨ On your new phone</h2>
+      <form id="form">
+        <input id="in" aria-label="Your code" placeholder="ABCD-EFGH" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button id="loadBtn" type="submit">Bring back my progress</button>
+      </form>
+      <div id="found" hidden>
+        <p id="foundText"></p>
+        <button id="yesBtn" type="button">Yes, put it on this phone</button>
+        <button id="noBtn" type="button" class="alt">Cancel</button>
+      </div>
+      <p class="err" id="loadErr" role="alert" hidden></p>
+    </section>
+    <section id="done" hidden>
+      <h2>🎉 Welcome back!</h2>
+      <p id="doneText"></p>
+      <a class="go" id="goBtn" href="https://peasant-s-bargain.github.io/vp-planner/">▶ To the arcade</a>
+    </section>
+  </main>
+  <script src="shared/progress.js"></script>
+  <script src="shared/mailbox.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var P = window.Progress, M = window.Mailbox, found = null;
+    function $(id) { return document.getElementById(id); }
+    function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+    function set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+    function dash(c) { return c.slice(0, 4) + '-' + c.slice(4); }
+    function when(iso) { return new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+    function plural(n) { return n + (n === 1 ? ' game' : ' games'); }
+    function error(id, e) { $(id).textContent = e ? (e.status || e.plain ? e.message : 'Could not reach the arcade. Check your connection and try again.') : ''; $(id).hidden = !e; }
+    function plain(text) { var e = new Error(text); e.plain = true; return e; }
+    function hex(s) { return s.split('').map(function (c) { return ('0' + c.charCodeAt(0).toString(16)).slice(-2); }).join(''); }
+
+    function draw() {
+      var data = P.gather(localStorage), code = get('mb.code'), at = get('mb.savedAt');
+      $('who').textContent = get('lb.name') ? get('lb.name') + ' · ' + plural(P.games(data)) : '';
+      $('codeBox').hidden = $('shareBtn').hidden = !code;
+      $('code').textContent = code ? dash(code) : '';
+      $('saveBtn').textContent = code ? 'Save again' : 'Get my code';
+      $('oldText').textContent = code ? 'This is your code. Write it down, or send it to yourself.' : 'Get a code that holds your stars, streaks and scores in all games.';
+      $('savedAt').hidden = !at;
+      $('savedAt').textContent = at ? 'Saved ' + when(at) + '. What you play after that is not in it until you save again.' : '';
+    }
+
+    $('saveBtn').addEventListener('click', function () {
+      var data = P.gather(localStorage);
+      error('saveErr');
+      if (!P.games(data)) { error('saveErr', plain('There is nothing to save on this phone yet. Play a game first.')); return; }
+      M.nameMe();
+      $('saveBtn').disabled = true; $('saveBtn').textContent = 'Saving…';
+      P.pack(P.gather(localStorage)).then(function (p) {
+        return M.save({ cid: M.cid(), name: get('lb.name'), code: get('mb.code'), z: p.z, data: p.data });
+      }).then(function (r) { set('mb.code', r.code); set('mb.savedAt', r.at); }, function (e) { error('saveErr', e); })
+        .then(function () { $('saveBtn').disabled = false; draw(); });
+    });
+
+    $('shareBtn').addEventListener('click', function () {
+      var link = location.origin + location.pathname + '#code=' + get('mb.code');
+      var text = 'My VB Arcade code: ' + dash(get('mb.code')) + '\nOpen this on the new phone:\n' + link;
+      if (navigator.share) navigator.share({ text: text }).catch(function () {});
+      else navigator.clipboard.writeText(text).then(function () { $('shareBtn').textContent = '✓ Copied'; }, function () { error('saveErr', plain('Could not copy. Write the code down instead.')); });
+    });
+
+    $('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      error('loadErr');
+      var code = $('in').value.toUpperCase().replace(/[^0-9A-Z]/g, '');
+      if (code.length !== 8) { error('loadErr', plain('A code has 8 letters and digits.')); return; }
+      $('loadBtn').disabled = true; $('loadBtn').textContent = 'Looking…';
+      M.load(code).then(function (r) {
+        return P.unpack(r).then(function (data) {
+          found = { code: code, at: r.at, name: data['lb.name'] || r.name, data: data };
+          var mine = P.games(P.gather(localStorage));
+          $('foundText').textContent = found.name + ', ' + plural(P.games(data)) + ', saved ' + when(r.at) + '.' +
+            (mine ? ' It replaces the progress in the same games on this phone (' + plural(mine) + ' played here).' : '');
+          $('form').hidden = true; $('found').hidden = false;
+        }, function (err) { throw plain(/too old/.test(err.message) ? err.message : 'That progress could not be opened.'); });
+      }).catch(function (err) { error('loadErr', err); })
+        .then(function () { $('loadBtn').disabled = false; $('loadBtn').textContent = 'Bring back my progress'; });
+    });
+    $('noBtn').addEventListener('click', function () { $('form').hidden = false; $('found').hidden = true; found = null; });
+    $('yesBtn').addEventListener('click', function () {
+      try { P.restore(localStorage, found.data); } catch (e) { error('loadErr', plain('This phone has no room for it. Nothing was changed.')); return; }
+      set('mb.code', found.code); set('mb.savedAt', found.at);
+      $('doneText').textContent = 'You are ' + found.name + ' on this phone too, with ' + plural(P.games(found.data)) + '.';
+      // Tells the arcade, which is on another address, who is playing (its js/player.js).
+      $('goBtn').href += '#vp.' + M.cid() + '.0.' + hex(found.name);
+      $('old').hidden = $('new').hidden = true; $('done').hidden = false;
+      draw(); scrollTo(0, 0);
+    });
+
+    var link = /^#code=([0-9A-Za-z-]{8,12})$/.exec(location.hash);
+    if (link) { $('in').value = link[1]; history.replaceState(null, '', location.pathname); $('old').hidden = true; $('new').scrollIntoView(); }
+    draw();
+  })();
+  </script>
+</body>
+</html>
