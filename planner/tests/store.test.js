@@ -431,6 +431,8 @@ test('what the games tell about plays and dailies', () => {
   const have = { 'mb.last.a': '100', 'mb.daily.a': '2026-12-23' };
   assert.deepStrictEqual(P.marks(have, { last: { a: 50, b: 7, c: 'x', d: now + 9e9, 'bad key!': 3 }, daily: { a: '2026-12-24,2026-12-23', b: 'nope' } }),
     { 'mb.last.b': '7', 'mb.daily.a': '2026-12-24,2026-12-23' });
+  assert.deepStrictEqual(P.marks({}, { week: { week: '2026-12-21', done: ['2026-12-25 scoops', '<b>', 5] } }), { 'mb.week': '{"week":"2026-12-21","done":["2026-12-25 scoops"]}' });
+  assert.deepStrictEqual(P.marks({}, { week: { week: 'x', done: [] } }), {});
   assert.deepStrictEqual(P.marks(have, {}), {}, 'an older game page says nothing');
   assert.deepStrictEqual(P.history({
     'mb.last.a': '1e15', 'mb.daily.a': '2026-12-24,2026-12-23', 'lb.name': 'x', 'lb.sent.bad': '{',
@@ -455,7 +457,8 @@ test('player statistics: the Hall of Fame list with more about each player', fun
 
 test('your own points: by visitor id, or by name from a list without ids', function () {
   var scores = { games: { a: { best: [{ c: 'p1', n: 'Anna', s: 9 }, { c: 'p2', n: 'The Sleepy Pla', s: 5 }] } }, bonus: { p2: { n: 2, name: 'x' } } };
-  assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'p2'), { points: 3, games: 1, place: 1 });
+  assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'p2'), { points: 3, games: 1, place: 1, boards: { a: { place: 2, by: 'Anna', top: 'Anna' } } });
+  assert.strictEqual(JSON.stringify(S.playerRanking(scores, ['a']).concat(S.playerStats(scores, ['a']))).indexOf('boards'), -1, 'places are only for the player');
   assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'new'), { points: 0, games: 0, place: 0 });
   assert.strictEqual(JSON.stringify(S.playerStats(scores, ['a'])).indexOf('p2'), -1, 'no visitor ids');
   var list = S.playerRanking(scores, ['a']), name = 'The Sleepy Player';
@@ -463,6 +466,19 @@ test('your own points: by visitor id, or by name from a list without ids', funct
   assert.deepStrictEqual(S.standingByName(list, name, false), { points: 0, games: 0, place: 0 }, 'a new player who got a taken name');
   assert.strictEqual(S.standingByName(list.concat(list), name, true), null, 'two with the name');
   assert.strictEqual(S.standingByName(null, name, true), null, 'not loaded yet');
+});
+
+test('someone beat your score: told once, until it is taken back or hidden', function () {
+  var b = function (place, by, top) { return place === 1 ? { place: 1 } : { place: place, by: by, top: top || by }; };
+  var one = S.passed(null, 'me', { a: b(1), b: b(3, 'Bo'), c: b(2, 'Cy') });
+  assert.deepStrictEqual(one, { cid: 'me', places: { a: 1, b: 3, c: 2 }, lost: {} }, 'a first visit only looks');
+  var two = S.passed(one, 'me', { a: b(3, 'Di', 'Ed'), b: b(4, 'Fy', 'Ed'), c: b(1), d: b(9, 'Bo') });
+  assert.deepStrictEqual(two.lost, { a: { was: 1, by: 'Ed' }, b: { was: 3, by: 'Fy' } });
+  assert.deepStrictEqual(S.passed(two, 'me', { a: b(2, 'Ed'), b: b(3, 'Fy') }).lost, { a: { was: 1, by: 'Ed' } }, 'still not first; third again');
+  delete two.lost.a; // hidden by the player
+  assert.deepStrictEqual(Object.keys(S.passed(two, 'me', { a: b(3, 'Di', 'Ed'), b: b(4, 'Fy') }).lost), ['b']);
+  assert.deepStrictEqual(S.passed(two, 'me', { a: b(4, 'Gu', 'Ed') }).lost, { a: { was: 3, by: 'Gu' } }, 'passed again');
+  assert.deepStrictEqual(S.passed(two, 'other', { a: b(4, 'Gu') }).lost, {}, 'another player on this browser');
 });
 
 console.log(passed + ' tests passed');

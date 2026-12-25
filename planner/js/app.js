@@ -5,6 +5,7 @@
   var S = window.PlannerStore;
   var GH = window.PlannerGitHub;
   var P = window.PlannerPlayer;
+  var C = window.Creatures;
 
   var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
   var LS_TOKEN = 'planner.token';
@@ -288,7 +289,7 @@
       } catch (e) { /* ignore */ }
     }
     var p, cid = lsGet('mb.cid');
-    var mine = function (m) { return m && typeof m.points === 'number' ? { cid: cid, points: m.points, games: m.games, place: m.place, cups: m.cups } : null; };
+    var mine = function (m) { return m && typeof m.points === 'number' ? { cid: cid, points: m.points, games: m.games, place: m.place, cups: m.cups, boards: m.boards } : null; };
     var ids = function () { return view().games.map(function (g) { return g.id; }); };
     if (state.file) {
       var f = state.file;
@@ -338,6 +339,7 @@
       var playsChanged = JSON.stringify(r.games) !== JSON.stringify(state.played);
       state.ranking = r.players; state.played = r.games; state.today = r.today; state.me = r.me; state.challengePoints = r.challengePoints;
       state.cup = r.cup; state.saves = r.saves;
+      notePassed(r.me);
       state.hallStatus = 'ready';
       try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints, cup: r.cup, saves: r.saves })); } catch (e) { /* private mode */ }
       // Plays move the automatic game ranking too (render() does not draw the Hall of Fame).
@@ -381,6 +383,8 @@
         me ? ' ' : null,
         me ? el('span', { class: 'my-points', text: plural(me.points, 'pt', 'pts') + ' · ' + plural(me.games, 'game', 'games') }) : null
       ]));
+      // On the games' address, where the badges are saved. js/player.js takes the player along.
+      root.appendChild(el('a', { class: 'btn shelf-link', href: P.GAMES + '/trophies.html', target: '_blank', rel: 'noopener', 'aria-label': 'Trophy shelf' }, ['🏆 ', el('span', { class: 'shelf-long', text: 'Trophy shelf' }), el('span', { class: 'shelf-short', text: 'Shelf' })]));
       root.appendChild(el('button', { type: 'button', class: 'btn', text: 'Change name', onclick: function () { renderPlayingAs(true); } }));
       return;
     }
@@ -829,6 +833,7 @@
     if (!known) return;
     var today = S.challenges(d, todayYmd(), mine.days);
     $('daily').hidden = !today.length;
+    renderCreature();
     var point = state.challengePoints;
     $('daily-point').hidden = !point;
     fillRow($('daily-row'), (point ? 'points ' : '') + today.map(function (c) { return c.game.id + (c.done ? '+' : ''); }).join(' '), function () {
@@ -875,6 +880,59 @@
     if (c.last) root.appendChild(el('p', { class: 'cup-last' }, ['Last winner: ', el('b', { text: S.playerName(c.last.name) }), ' 🏆', c.last.title ? ' in ' + c.last.title : '']));
   }
 
+  // "Someone beat your score", under the Hall of Fame. Which places the player had is kept in LS_PLACES
+  // (S.passed). Hidden until the mailbox tells the places (me.boards).
+  var LS_PLACES = 'planner.places', RIVALS = 3;
+  function readPlaces() { try { return JSON.parse(lsGet(LS_PLACES)); } catch (e) { return null; } }
+  function savePlaces(p) { try { localStorage.setItem(LS_PLACES, JSON.stringify(p)); } catch (e) { /* private mode */ } }
+  function notePassed(me) { if (me && me.boards) savePlaces(S.passed(readPlaces(), me.cid, me.boards)); }
+  function renderRivals(d) {
+    var root = $('rivals'), kept = readPlaces(), mine = S.playerName(lsGet(LS_PLAYER)), lost = (kept && kept.cid === lsGet('mb.cid') && kept.lost) || {};
+    // Lost first places first. The player's own other phone is no rival.
+    var list = Object.keys(lost).map(function (id) { return { g: S.findGame(d, id), was: lost[id].was, by: S.playerName(lost[id].by) }; })
+      .filter(function (x) { return x.g && safeUrl(x.g.url) && x.by && x.by !== mine; })
+      .sort(function (a, b) { return a.was - b.was || a.g.title.localeCompare(b.g.title); }).slice(0, RIVALS);
+    root.hidden = !list.length;
+    var key = JSON.stringify(list.map(function (x) { return [x.g.id, x.g.title, x.was, x.by]; }));
+    if (root.getAttribute('data-rivals') === key) return;
+    root.setAttribute('data-rivals', key);
+    root.textContent = '';
+    root.appendChild(el('h2', { id: 'rivals-title', text: '⚔️ Someone beat your score!' }));
+    root.appendChild(el('ul', {}, list.map(function (x) {
+      var src = thumbFor(x.g);
+      return el('li', {}, [
+        src ? el('img', { src: src, alt: '', onerror: function (e) { e.target.remove(); } }) : null,
+        el('p', {}, [el('b', { text: x.by }), x.was === 1 ? ' took your first place in ' : ' passed you in ', el('b', { text: x.g.title })]),
+        el('a', { class: 'btn primary play', href: safeUrl(x.g.url), target: '_blank', rel: 'noopener', text: '▶ Take it back' }),
+        el('button', { type: 'button', class: 'rival-x', 'aria-label': 'Hide ' + x.g.title, title: 'Hide', text: '✕', onclick: function () {
+          var p = readPlaces();
+          if (p && p.lost) { delete p.lost[x.g.id]; savePlaces(p); }
+          renderRivals(d);
+        } })
+      ]);
+    })));
+  }
+
+  // The creature of the week, over today's challenges: a shadow until enough dailies are finished.
+  function renderCreature() {
+    var week = C.weekOf(todayYmd()), log = null, marks = {}, all = lsAll('mb.daily.');
+    try { log = JSON.parse(lsGet('mb.week')); } catch (e) { /* none */ }
+    Object.keys(all).forEach(function (k) { marks[k.slice(9)] = all[k]; });
+    var n = Math.min(C.NEED, C.done(week, log, marks).length), won = n >= C.NEED, root = $('creature'), key = week + ' ' + n;
+    if (root.getAttribute('data-creature') === key) return;
+    root.setAttribute('data-creature', key);
+    root.textContent = '';
+    var pic = el('span', { class: 'creature-pic' }), pips = [];
+    pic.innerHTML = C.draw(week, !won); // our own drawing, nothing from outside in it
+    for (var i = 0; i < C.NEED; i++) pips.push(el('i', { class: i < n ? 'on' : '' }));
+    root.appendChild(pic);
+    root.appendChild(el('div', {}, [
+      el('p', {}, won ? [el('b', { text: C.name(week) }), ' lives on your ', el('a', { class: 'shelf-link', href: P.GAMES + '/trophies.html', target: '_blank', rel: 'noopener', text: 'trophy shelf' }), ' now!']
+        : ['Finish ' + C.NEED + ' challenges this week and get ', el('b', { text: C.name(week) }), '. Only this week!']),
+      el('span', { class: 'creature-pips', role: 'img', 'aria-label': n + ' of ' + C.NEED + ' challenges finished' }, pips)
+    ]));
+  }
+
   // The way to a new phone: progress.html on the games' address, where the saves are.
   function renderKeep(any) {
     $('keep').hidden = !state.saves;
@@ -883,6 +941,7 @@
 
   // The suggestions row: six new games a day.
   function renderStart(d) {
+    renderRivals(d);
     renderCup(d);
     var easy = S.suggestions(d, S.swedishDay(), state.plays).filter(function (g) { return safeUrl(g.url); });
     $('start').hidden = !easy.length;

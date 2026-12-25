@@ -23,7 +23,8 @@
  *
  * The rules part has no DOM so Node can test it.
  * Save: localStorage "lb.<game>" (entries), "lb.name" (the player's name, shared by all games)
- * and "lb.sent.<game>" (the last score sent to the world board). */
+ * and "lb.sent.<game>" (the last score sent to the world board). A first place on the world board is kept
+ * for good in "mb.first.<game>" ({ at, score, title }), for the trophy shelf (shared/trophies.js). */
 (function (root) {
   'use strict';
 
@@ -64,6 +65,14 @@
       else if (day && day === cur.day) cur.today = Math.max(cur.today, today);
     });
     return order.map(function (k) { return by[k]; }).filter(function (e) { return e.best > 0 || e.today > 0; });
+  }
+
+  // The record to keep when the player is first on a world board (equal scores share the place), else null.
+  // old: the one kept before; it keeps its date, and only a higher score replaces it.
+  function firstPlace(b, old, now) {
+    var list = (b && b.best) || [], mine = list[((b && b.you) || {}).best - 1];
+    if (!mine || mine.score !== list[0].score || (old && old.score >= mine.score)) return null;
+    return { at: old ? old.at : now, score: mine.score };
   }
 
   // Records the player's own score. Returns true when it beat their old best.
@@ -405,7 +414,7 @@
     others: others, standing: standing, topTenth: topTenth, verdict: verdict, PERCENT_FROM: PERCENT_FROM,
     withTime: withTime, splitTime: splitTime, minSec: minSec, timed: timed,
     starScore: starScore, splitStars: splitStars, levelScore: levelScore,
-    dayKey: dayKey, cleanName: cleanName, fresh: fresh, merge: merge, record: record, rename: rename,
+    dayKey: dayKey, cleanName: cleanName, firstPlace: firstPlace, fresh: fresh, merge: merge, record: record, rename: rename,
     board: board, encode: encode, decode: decode, short: short, READERS: READERS,
     raceStep: raceStep, raceSeconds: raceSeconds, clock: clock, RACE_BASE: RACE_BASE
   };
@@ -534,6 +543,8 @@
   var btn = null, ov = null, mode = 'best', scope = 'world';
   function refreshDot(on) { if (btn) btn.classList.toggle('dot', !!on); }
   function toast(text) {
+    var old = doc.querySelector('.lb-toast');
+    if (old) old.remove();
     var t = el('div', 'lb-toast', text);
     doc.body.appendChild(t);
     setTimeout(function () { t.style.opacity = '0'; }, 2600);
@@ -581,6 +592,16 @@
   function sentKey() { return 'lb.sent.' + GAME + (R.race ? '.finish' : ''); }
   function getSent() { try { return JSON.parse(localStorage.getItem(sentKey())) || {}; } catch (e) { return {}; } }
 
+  // A new answer from the world board. A first place goes on the trophy shelf.
+  function takeWorld(b, day) {
+    world.data = b; world.at = Date.now(); world.day = day;
+    var old = J('mb.first.' + GAME), first = firstPlace(b, old, Date.now());
+    if (!first) return;
+    first.title = title();
+    try { localStorage.setItem('mb.first.' + GAME, JSON.stringify(first)); } catch (e) { return; }
+    if (!old) toast(T('👑 Number one! Saved on your trophy shelf.', '👑 Etta! Sparat i din troféhylla.'));
+  }
+
   // Sends the player's score when it beats what the world board already has from them.
   function sendWorld(name, best, today, day) {
     var M = root.Mailbox;
@@ -599,7 +620,7 @@
     world.busy = true;
     M.score(GAME, name, best, today, day).then(function (b) {
       try { localStorage.setItem(sentKey(), JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
-      world.data = b; world.at = Date.now(); world.day = day;
+      takeWorld(b, day);
       if (ov && scope === 'world') open();
     }, function (err) {
       // Wait a minute before trying again (two if the mailbox said slow down).
@@ -624,7 +645,7 @@
     if (world.data && world.day === day && Date.now() - world.at < 20e3) { draw(world.data); return; }
     box.appendChild(el('p', 'lb-empty', T('Loading…', 'Laddar…')));
     root.Mailbox.board(GAME, day).then(function (b) {
-      world.data = b; world.at = Date.now(); world.day = day;
+      takeWorld(b, day);
       if (box.isConnected) draw(b);
     }, function () {
       box.innerHTML = '';
@@ -645,7 +666,7 @@
     var day = dayKey(), score = myScore(kind);
     if (!score || !hasWorld()) return Promise.resolve(null);
     var got = world.data && world.day === day && Date.now() - world.at < 20e3 ? Promise.resolve(world.data)
-      : root.Mailbox.board(GAME, day).then(function (b) { world.data = b; world.at = Date.now(); world.day = day; return b; });
+      : root.Mailbox.board(GAME, day).then(function (b) { takeWorld(b, day); return b; });
     return got.then(function (b) {
       var st = standing(others(b, kind, getName()), score);
       st.score = score;
@@ -874,6 +895,12 @@
     root.addEventListener('pagehide', poll);
   }
 
-  root.Leaderboard = { compare: compare, compareHtml: compareHtml, place: place, submit: submit, open: open, poll: poll, game: GAME, rules: api };
+  // How a best score of any game is written, for the trophy shelf.
+  function showBest(game, score) {
+    var g = READERS[game] || {};
+    return !score ? '' : g.fmtBest ? g.fmtBest(score) : short(score) + ' ' + (g.unit ? g.unit[0] : 'points');
+  }
+
+  root.Leaderboard = { showBest: showBest, compare: compare, compareHtml: compareHtml, place: place, submit: submit, open: open, poll: poll, game: GAME, rules: api };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', mount); else mount();
 })(this);

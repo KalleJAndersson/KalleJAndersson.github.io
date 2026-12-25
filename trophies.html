@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Trophy shelf · VB Arcade</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="planner/icons/vb-32.png">
+  <link rel="apple-touch-icon" href="planner/icons/vb-180.png">
+  <meta name="theme-color" content="#ff53a6">
+  <link rel="stylesheet" href="shared/scrollbar.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: #2a2470; font: 16px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #2b2358 radial-gradient(ellipse at 50% 0, #6a55c4, #2b2358 720px) no-repeat; }
+    header { background: #ff53a6; color: #fff; padding: max(12px, env(safe-area-inset-top)) 16px 12px; border-bottom: 4px solid #9e0b52; text-align: center; }
+    h1 { margin: 0; font-size: 25px; text-shadow: 1px 1px 0 #9e0b52; }
+    #who { margin: 2px 0 8px; font-weight: 600; }
+    .tally { display: flex; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .tally li { padding: 3px 12px; border-radius: 999px; background: #9e0b52; font-weight: 700; font-variant-numeric: tabular-nums; }
+    main { max-width: 860px; margin: 0 auto; padding: 16px 10px max(30px, env(safe-area-inset-bottom)); }
+
+    /* The cabinet: a wooden frame, a lit back wall and planks with brass plates on the front edge. */
+    .cabinet { border: 12px solid #8a4f24; border-color: #a5632f #7c4520 #6a3918 #8f5427; border-radius: 14px; background: #4a2712; box-shadow: 0 14px 40px rgba(0,0,0,.5), inset 0 0 0 2px #4f2a11; overflow: hidden; }
+    h2 { margin: 0; padding: 7px 12px; font-size: 17px; color: #ffe9b8; text-align: center; text-shadow: 0 1px 2px #000;
+      background: linear-gradient(#94572a, #6d3c19); border-bottom: 2px solid #3a1d0b; box-shadow: 0 3px 8px rgba(0,0,0,.45); position: relative; }
+    .shelf { --stand: 118px; --plank: 58px; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); grid-auto-rows: calc(var(--stand) + var(--plank)); margin: 0; padding: 0 4px; list-style: none;
+      background:
+        repeating-linear-gradient(transparent 0 var(--stand), #c98345 var(--stand) calc(var(--stand) + 3px), #9a5a2a calc(var(--stand) + 3px) calc(var(--stand) + var(--plank) - 8px), #57300f calc(var(--stand) + var(--plank) - 8px) calc(var(--stand) + var(--plank))),
+        radial-gradient(ellipse 60% 90% at 50% 0, rgba(255,214,130,.42), transparent),
+        #5c3218; }
+    .item { min-width: 0; display: flex; flex-direction: column; align-items: center; }
+    .stand { position: relative; height: var(--stand); width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+    .stand > svg, .frame { filter: drop-shadow(0 5px 4px rgba(0,0,0,.5)); }
+    .stand > svg { width: 92px; height: 106px; display: block; }
+    .stand img { object-fit: cover; }
+    .cup img { position: absolute; left: 50%; bottom: 58px; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; border: 2px solid #8a5a00; }
+    .plate { width: calc(100% - 8px); max-width: 128px; height: calc(var(--plank) - 16px); margin-top: 5px; padding: 3px 5px; border-radius: 4px; text-align: center; font-size: 11px; line-height: 1.22; color: #3d2600;
+      background: linear-gradient(135deg, #f7dc8b, #d9a93f 55%, #f3d27a); box-shadow: 0 1px 2px rgba(0,0,0,.6), inset 0 0 0 1px #a87a1d; display: flex; flex-direction: column; justify-content: center; text-decoration: none; }
+    .plate b, .plate span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .plate b { font-size: 12px; }
+
+    /* An immortal record: the game's picture in a gold frame. A crown while it is still first. */
+    .frame { position: relative; width: 80px; height: 80px; margin-bottom: 3px; border-radius: 50%; padding: 7px; background: conic-gradient(#fff0ad, #c98d14, #ffe68a, #b87a08, #fff0ad, #c98d14, #ffe68a, #b87a08, #fff0ad); display: flex; }
+    .frame img { width: 66px; height: 66px; border-radius: 50%; box-shadow: 0 0 0 2px #7d5200; background: #3b2a7a; }
+    .frame .none { width: 66px; height: 66px; border-radius: 50%; background: #3b2a7a; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+    .now .frame::before { content: '👑'; position: absolute; left: 0; right: 0; top: -25px; text-align: center; font-size: 27px; line-height: 1; }
+    .now .stand::before { content: ''; position: absolute; left: 50%; bottom: -4px; width: 110px; height: 110px; margin-left: -55px; border-radius: 50%; background: radial-gradient(rgba(255,232,140,.75), transparent 68%); }
+    .ghost .stand > * { opacity: .5; filter: grayscale(1) brightness(.7); }
+    .pet { width: 104px; height: 102px; margin-bottom: -3px; }
+    .pet svg { display: block; width: 100%; height: 100%; }
+    .ghost .plate { background: #b99b6b; white-space: normal; }
+    .ghost .plate span { white-space: normal; font-size: 12px; }
+
+    .games { padding: 8px; background: #5c3218; }
+    .game { margin: 0 0 8px; border-radius: 10px; background: linear-gradient(#fff8e6, #ffeec4); border-bottom: 6px solid #c98345; box-shadow: 0 3px 5px rgba(0,0,0,.4); padding: 8px 10px 6px; }
+    .game-head { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 16px; }
+    .game-head img { width: 32px; height: 32px; border-radius: 8px; }
+    .game-head a { color: #2a2470; }
+    .game-head span { margin-left: auto; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .medals { display: flex; flex-wrap: wrap; gap: 2px; }
+    .medal { width: 46px; height: 46px; padding: 3px; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+    .medal i { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; font: normal 21px/1 system-ui, sans-serif; border: 2px dashed #c9b48a; }
+    .medal i span { filter: grayscale(1); opacity: .32; }
+    .medal.won i { border: 3px solid #b87a08; background: radial-gradient(circle at 35% 25%, #fffbe0, #ffd65a 60%, #eeb021); box-shadow: 0 2px 3px rgba(80,50,0,.45), inset 0 0 0 1px #fff3b8; }
+    .medal.won i span { filter: none; opacity: 1; }
+    .medal[aria-pressed=true] { background: #ff53a6; }
+    .say { margin: 4px 0 2px; font-size: 14px; min-height: 19px; }
+    .say:empty { display: none; }
+    details { margin-top: 2px; }
+    summary { padding: 11px; border-radius: 10px; background: #ffeec4; color: #2a2470; font-weight: 700; text-align: center; cursor: pointer; margin-bottom: 8px; }
+    .go { display: block; max-width: 420px; margin: 18px auto 0; padding: 13px; border: 3px solid #fff; border-radius: 14px; background: #ff53a6; color: #fff; font-weight: 700; font-size: 18px; text-align: center; text-decoration: none; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #2f7bff; outline-offset: 2px; }
+    @media (min-width: 700px) {
+      .shelf { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); padding: 0 12px; }
+      .games { padding: 12px 12px 6px; }
+      .grid { columns: 2; column-gap: 10px; }
+      .game { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏆 Trophy shelf</h1>
+    <p id="who"></p>
+    <ul class="tally" id="tally"></ul>
+  </header>
+  <main>
+    <div class="cabinet">
+      <h2>Weekly cups</h2>
+      <ul class="shelf" id="cups"></ul>
+      <h2>Immortal records</h2>
+      <ul class="shelf" id="records"></ul>
+      <h2>Creatures of the week</h2>
+      <ul class="shelf" id="pets"></ul>
+      <h2>Badges</h2>
+      <div class="games">
+        <div class="grid" id="badges"></div>
+        <details id="more"><summary></summary><div class="grid" id="moreBadges"></div></details>
+      </div>
+    </div>
+    <a class="go" href="https://peasant-s-bargain.github.io/vp-planner/">▶ To the arcade</a>
+  </main>
+  <script src="shared/badgebook.js"></script>
+  <script src="shared/trophies.js"></script>
+  <script src="shared/moregames.js"></script>
+  <script src="shared/mailbox.js"></script>
+  <script src="shared/leaderboard.js"></script>
+  <script src="shared/cup.js"></script>
+  <script src="shared/creatures.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures;
+    var held = null, count = 0, live = null; // live: folders in the arcade now, null until they are known
+    var CUP = '<svg viewBox="0 0 92 106" aria-hidden="true"><defs><linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#b87a08"/><stop offset=".28" stop-color="#ffe98f"/><stop offset=".5" stop-color="#f6c02c"/><stop offset=".8" stop-color="#d9930f"/><stop offset="1" stop-color="#8f5a00"/></linearGradient></defs>' +
+      '<path d="M22 14H8c-4 22 6 36 24 38M70 14h14c4 22-6 36-24 38" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M18 6h56c0 34-8 54-28 54S18 40 18 6z" fill="url(#gold)"/><ellipse cx="46" cy="7" rx="28" ry="5" fill="#8f5a00"/><ellipse cx="46" cy="6" rx="28" ry="4.5" fill="#ffe98f"/><ellipse cx="46" cy="7" rx="24" ry="3" fill="#a86c05"/>' +
+      '<path d="M41 58h10l3 20H38z" fill="url(#gold)"/><ellipse cx="46" cy="66" rx="9" ry="4" fill="url(#gold)"/><path d="M30 78h32l4 8H26z" fill="url(#gold)"/><path d="M20 86h52v18H20z" fill="#33203f"/><path d="M20 86h52v3H20z" fill="#5d4470"/></svg>';
+
+    function $(id) { return document.getElementById(id); }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+    function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+    function keys() { var out = []; try { for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch (e) { /* none */ } return out; }
+    function name() { try { return localStorage.getItem('lb.name') || ''; } catch (e) { return ''; } }
+    function day(ms) { return ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+    // The game's picture. `none` takes its place when there is none.
+    function pic(folder, none) {
+      if (!folder) return none;
+      var i = el('img'); i.alt = ''; i.src = 'planner/thumbs/icons/' + folder + '.png';
+      i.addEventListener('error', function () { if (none) i.replaceWith(none); else i.remove(); });
+      return i;
+    }
+    function playable(folder) { return folder && (!live || live.indexOf(folder) >= 0); }
+
+    // One thing on a shelf, with a brass plate that leads to the game.
+    function item(cls, thing, folder, lines) {
+      var li = el('li', 'item ' + cls), stand = el('div', 'stand'), plate = el(playable(folder) ? 'a' : 'div', 'plate');
+      stand.appendChild(thing);
+      if (plate.tagName === 'A') plate.href = folder + '/';
+      lines.filter(Boolean).forEach(function (t, i) { plate.appendChild(el(i || /ghost/.test(cls) ? 'span' : 'b', '', t)); });
+      plate.title = lines.filter(Boolean).join(' · ');
+      li.appendChild(stand); li.appendChild(plate);
+      return li;
+    }
+    function cup(folder) {
+      var box = el('div', 'stand cup'); box.innerHTML = CUP;
+      var p = pic(folder, null); if (p) box.appendChild(p);
+      return box;
+    }
+    function frame(folder) { var f = el('div', 'frame'); f.appendChild(pic(folder, el('span', 'none', '👑'))); return f; }
+    function pet(week, shadow) { var p = el('div', 'pet'); p.innerHTML = Z.draw(week, shadow); return p; }
+    function fill(id, list) { var box = $(id); box.textContent = ''; list.forEach(function (e) { box.appendChild(e); }); }
+
+    function badgeCard(g) {
+      var card = el('section', 'game'), head = el('h3', 'game-head'), row = el('div', 'medals'), say = el('p', 'say');
+      if (g.folder) head.appendChild(pic(g.folder, null));
+      var t = el(g.folder ? 'a' : 'b', '', g.title);
+      if (g.folder) t.href = g.folder + '/';
+      head.appendChild(t);
+      head.appendChild(el('span', '', g.won + ' / ' + g.badges.length));
+      say.setAttribute('aria-live', 'polite');
+      g.badges.forEach(function (b) {
+        var m = el('button', 'medal' + (b.won ? ' won' : '')), i = el('i');
+        var text = b.name + (b.how ? ': ' + b.how : '');
+        m.type = 'button'; m.title = text;
+        m.setAttribute('aria-label', text + (b.won ? ', won' : ', not won yet'));
+        m.setAttribute('aria-pressed', 'false');
+        i.appendChild(el('span', '', b.icon)); m.appendChild(i);
+        m.addEventListener('click', function () {
+          var on = m.getAttribute('aria-pressed') === 'true';
+          row.querySelectorAll('[aria-pressed=true]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+          m.setAttribute('aria-pressed', String(!on));
+          say.textContent = on ? '' : (b.won ? '✓ ' : '') + text;
+        });
+        row.appendChild(m);
+      });
+      card.appendChild(head); card.appendChild(row); card.appendChild(say);
+      return card;
+    }
+
+    function draw() {
+      var cups = T.cups(read, count), records = T.records(read, keys(), held), badges = T.badges(window.BadgeBook, read, keys());
+      var now = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
+      var z = Z.collect(read, write, M.dailyMarks(), now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate()));
+      var won = badges.reduce(function (n, g) { return n + g.won; }, 0);
+      $('who').textContent = name();
+      fill('tally', [['🏆', cups.length, 'weekly cups'], ['👑', records.length, 'immortal records'], ['🐾', z.pets.length, 'creatures'], ['🏅', won, 'badges']].map(function (x) {
+        var li = el('li', '', x[0] + ' ' + x[1]); li.title = x[1] + ' ' + x[2]; li.setAttribute('aria-label', li.title); return li;
+      }));
+      fill('cups', cups.length ? cups.map(function (c) {
+        return item('', cup(c.game), c.game, [c.title || 'Weekly cup', c.week && T.weekText(c.week), c.score ? C.show(c.score) : '']);
+      }) : [item('ghost', cup(''), '', ['Win a weekly cup'])]);
+      fill('records', records.length ? records.map(function (r) {
+        return item(r.now ? 'now' : '', frame(r.folder), r.folder, [r.title, L.showBest(r.folder, r.score), day(r.at)]);
+      }) : [item('ghost', frame(''), '', ['Be number one in a game'])]);
+      // This week's first: as a shadow until it is won.
+      fill('pets', (z.won ? [] : [item('', pet(z.week, true), '', [Z.name(z.week), z.n + ' / ' + Z.NEED + ' challenges', T.weekText(z.week)])])
+        .concat(z.pets.slice().sort().reverse().map(function (w) { return item('', pet(w), '', [Z.name(w), T.weekText(w)]); })));
+      var first = badges.filter(function (g) { return !g.folder || g.won; }), rest = badges.filter(function (g) { return g.folder && !g.won; });
+      fill('badges', first.map(badgeCard));
+      fill('moreBadges', rest.map(badgeCard));
+      $('more').hidden = !rest.length;
+      $('more').querySelector('summary').textContent = 'More badges to win in ' + rest.length + (rest.length === 1 ? ' game' : ' games');
+    }
+
+    // What the mailbox knows: cups won, and where the player is number one right now.
+    function ask() {
+      if (!M.live()) return;
+      var get = function (url) { return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+      Promise.all([get(M.url + '/ranking?cid=' + encodeURIComponent(M.cid())), get(window.MoreGames.ARCADE + 'data/seed.json')]).then(function (got) {
+        var ranking = got[0], games = got[1] && got[1].games, by = {};
+        if (games) {
+          games.forEach(function (g) { by[g.id] = { folder: window.MoreGames.folderOf(g), title: g.title }; });
+          live = games.map(window.MoreGames.folderOf);
+        }
+        if (ranking) {
+          count = (ranking.me && ranking.me.cups) || 0;
+          C.keepWin(ranking.cup);
+          var ids = games ? T.wins(ranking, L.rules.cleanName(name()), L.rules.cleanName) : null;
+          if (ids) {
+            var first = ids.map(function (id) { return by[id]; }).filter(function (g) { return g && g.folder; }), add = T.missing(read, first);
+            held = first.map(function (g) { return g.folder; });
+            Object.keys(add).forEach(function (k) { write(k, add[k]); });
+          }
+        }
+        draw();
+      });
+    }
+
+    draw();
+    ask();
+    // Back from a game in another tab: there may be something new.
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) draw(); });
+  })();
+  </script>
+</body>
+</html>

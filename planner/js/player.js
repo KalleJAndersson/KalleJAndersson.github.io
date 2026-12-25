@@ -9,7 +9,8 @@
 //     scores it has sent. A player the games already know keeps that name and id, here too.
 // The games' half is in shared/mailbox.js on the site. Saved under the same names as there:
 // "lb.name", "mb.cid", "lb.sent.<game>", "mb.last.<game>" (when it was last played, ms) and
-// "mb.daily.<game>" (days its daily was finished, newest first); "lb.renamed" = a name changed here that the games
+// "mb.daily.<game>" (days its daily was finished, newest first), "mb.week" (the week's finished dailies, for the
+// creature of the week, js/creatures.js); "lb.renamed" = a name changed here that the games
 // have not confirmed yet. On the games' own address (the internal copy) the storage is shared
 // and nothing needs handing over.
 (function (root, factory) {
@@ -70,6 +71,10 @@
     each(msg.daily, function (k, v) {
       if (/^\d{4}-\d\d-\d\d(,\d{4}-\d\d-\d\d)?$/.test(v) && v > (have['mb.daily.' + k] || '')) out['mb.daily.' + k] = v;
     });
+    // The finished dailies of the week, for the creature: the games know them all.
+    var w = msg.week, text = w && /^\d{4}-\d\d-\d\d$/.test(w.week) && Array.isArray(w.done) &&
+      JSON.stringify({ week: w.week, done: w.done.filter(function (x) { return /^\d{4}-\d\d-\d\d [A-Za-z0-9_-]{1,60}$/.test(x); }).slice(0, 300) });
+    if (text && text !== have['mb.week']) out['mb.week'] = text;
     return out;
   }
 
@@ -138,7 +143,7 @@
   api.connect = function (changed) {
     if (!away) return;
     document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a.play, a.thumb-link, a.start-card, a.win-game, a.keep-link');
+      var a = e.target.closest && e.target.closest('a.play, a.thumb-link, a.start-card, a.win-game, a.keep-link, a.shelf-link');
       if (!a || a.origin !== GAMES) return;
       var folder = S.folderOf({ url: a.origin + a.pathname });
       if (folder) { set('mb.last.' + folder, String(Date.now())); setTimeout(changed, 0); }
@@ -156,7 +161,7 @@
       var r = merge({ cid: api.cid(), name: api.name(), renamed: !!get('lb.renamed'), sent: sent }, m);
       set('mb.cid', r.cid); set('lb.name', r.name); set('lb.renamed', r.renamed ? '1' : '');
       Object.keys(r.sent).forEach(function (k) { set(k, r.sent[k]); });
-      var have = {};
+      var have = { 'mb.week': get('mb.week') };
       Object.keys(m.last || {}).forEach(function (k) { have['mb.last.' + k] = get('mb.last.' + k); });
       Object.keys(m.daily || {}).forEach(function (k) { have['mb.daily.' + k] = get('mb.daily.' + k); });
       var news = marks(have, m);

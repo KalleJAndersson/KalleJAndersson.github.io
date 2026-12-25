@@ -20,6 +20,9 @@
  *   player's challenges gives 1 point in the Hall of Fame: dailyDone() tells the mailbox, which
  *   decides, and the game shows "+1 point". One that did not get through is sent again later.
  *
+ * Each finished daily challenge also counts towards the creature of the week (shared/creatures.js,
+ * loaded when it is needed): dailyDone() keeps "mb.week" and "mb.pets", and shows how far the player is.
+ *
  * A game reports the end of a round with Mailbox.finished(). DailyRun.finish,
  * Leaderboard.submit and a new score in the leaderboard already do it.
  *
@@ -140,12 +143,14 @@
         else if (k.indexOf('mb.daily.') === 0) daily[k.slice(9)] = localStorage.getItem(k);
       }
     } catch (e) { return; }
-    var msg = { type: 'vb-player', cid: cid(), name: ls('lb.name'), sent: sent, last: last, daily: daily };
+    var msg = { type: 'vb-player', cid: cid(), name: ls('lb.name'), sent: sent, last: last, daily: daily, week: json('mb.week') };
     text = JSON.stringify(msg);
     if (text === told) return;
     told = text;
     try { root.opener.postMessage(msg, PLANNER); } catch (e) { /* that tab is gone */ }
   }
+
+  function json(k) { try { return JSON.parse(ls(k)); } catch (e) { return null; } }
 
   // The player's name. Someone without one gets a random name, which is kept.
   function nameMe() {
@@ -209,8 +214,44 @@
   function dailyDone() {
     if (!GAME) return;
     var day = dayKey(Date.now()), old = (ls('mb.daily.' + GAME) || '').split(',')[0];
-    if (old !== day) ls('mb.daily.' + GAME, day + (old ? ',' + old : ''));
+    if (old !== day) { ls('mb.daily.' + GAME, day + (old ? ',' + old : '')); creature(day); }
     sendDaily();
+  }
+
+  // "mb.daily.<game>" of every game: { game: '2026-12-25,2026-12-24' }.
+  function dailyMarks() {
+    var out = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k.indexOf('mb.daily.') === 0) out[k.slice(9)] = localStorage.getItem(k);
+      }
+    } catch (e) { /* private mode */ }
+    return out;
+  }
+  // One more finished challenge this week: count it for the creature of the week. When the file does
+  // not load, the marks still tell the next time.
+  function creature(day) {
+    if (!add) return;
+    add('creatures.js', function () {
+      var C = root.Creatures, had = json('mb.week'), r = C.collect(json, function (k, v) { ls(k, JSON.stringify(v)); }, dailyMarks(), day);
+      if (r.won && !r.fresh) return; // already home
+      if (had && had.week === r.week && had.done && had.done.length === r.n) return;
+      var sv = /^sv/i.test(doc.documentElement.lang || ''), t = doc.createElement('div'), pic = doc.createElement('span'), text = doc.createElement('span');
+      t.className = 'vb-creature';
+      t.setAttribute('role', 'status');
+      t.style.cssText = 'position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 56px);transform:translateX(-50%);z-index:9240;display:flex;align-items:center;gap:10px;box-sizing:border-box;width:max-content;max-width:94vw;' +
+        'background:#fff;color:#2a2470;border:3px solid #7a53c4;border-radius:18px;padding:6px 16px 6px 8px;font:700 16px/1.25 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;transition:opacity .5s';
+      pic.style.cssText = 'flex:none;width:' + (r.fresh ? 84 : 48) + 'px;height:' + (r.fresh ? 84 : 48) + 'px';
+      pic.innerHTML = C.draw(r.week, !r.fresh);
+      var name = C.name(r.week);
+      text.textContent = r.fresh ? (sv ? name + ' är din! Se troféhyllan.' : 'You got ' + name + '! See your trophy shelf.')
+        : (sv ? 'Veckans figur: ' : 'Creature of the week: ') + r.n + ' / ' + C.NEED;
+      t.appendChild(pic); t.appendChild(text);
+      doc.body.appendChild(t);
+      setTimeout(function () { t.style.opacity = '0'; }, r.fresh ? 6000 : 4500);
+      setTimeout(function () { t.remove(); }, r.fresh ? 6600 : 5100);
+    });
   }
 
   // Tells the mailbox about the finished daily, until it has answered once.
@@ -290,12 +331,13 @@
   }
   INPUTS.forEach(function (ev) { doc.addEventListener(ev, firstInput, true); });
 
-  var self = doc.currentScript;
+  var self = doc.currentScript, add = null;
   if (self && self.src) {
-    var add = function (file) {
+    add = function (file, then) {
       var s = doc.createElement('script');
       s.src = self.src.replace(/mailbox\.js.*$/, file);
       s.async = true;
+      if (then) s.onload = then;
       doc.head.appendChild(s);
     };
     add('moregames.js');
@@ -319,5 +361,5 @@
     root.addEventListener('pagehide', tell);
   }
 
-  root.Mailbox = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, dailyDone: dailyDone, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  root.Mailbox = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 })(this);

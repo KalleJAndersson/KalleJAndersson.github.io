@@ -11,7 +11,8 @@
  *
  * The score is points * 10000 + seconds left of 9999: more points win, equal points go to the faster round.
  * Save: localStorage "mb.cup" (the last answer from the mailbox) and "mb.mycup"
- * ({ week, game, score, sent }, the player's best round; one that did not get through is sent again). */
+ * ({ week, game, score, sent }, the player's best round; one that did not get through is sent again).
+ * A cup the player won goes into "mb.cupwins", for the trophy shelf (shared/trophies.js). */
 (function (root) {
   'use strict';
   var TIE = 1e4, AGAIN = 6 * 3600e3;
@@ -35,7 +36,17 @@
     return Math.floor(s / TIE).toLocaleString('en') + (secs >= TIE - 1 ? '' : ' · ' + Math.floor(secs / 60) + ':' + (secs % 60 < 10 ? '0' : '') + secs % 60);
   }
 
-  var api = { week: week, key: key, weekOf: weekOf, score: score, show: show };
+  // Did the player win the cup that ended last? cup: the mailbox's answer, mine: "mb.mycup", wins: "mb.cupwins",
+  // named: the winner has the player's name. Returns the new list of wins, or null when nothing is new.
+  function claim(cup, mine, wins, named) {
+    var last = cup && cup.last;
+    wins = Array.isArray(wins) ? wins : [];
+    if (!last || !mine || !named || mine.week !== last.week || mine.score !== last.score) return null;
+    if (wins.some(function (w) { return w.week === last.week; })) return null;
+    return wins.concat({ week: last.week, game: mine.game, title: last.title, score: last.score });
+  }
+
+  var api = { week: week, key: key, weekOf: weekOf, score: score, show: show, claim: claim };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   // ---------- browser ----------
@@ -47,7 +58,18 @@
   function mine(w) { var m = read('mb.mycup'); return m && m.week === w && m.game === M.game ? m : null; }
   function clean(n) { return root.Leaderboard ? root.Leaderboard.rules.cleanName(n) : n; }
 
+  // Before a round of the new week takes the place of "mb.mycup".
+  function keepWin(cup) {
+    var name = '';
+    try { name = localStorage.getItem('lb.name') || ''; } catch (e) { /* private mode */ }
+    var wins = claim(cup, read('mb.mycup'), read('mb.cupwins'), !!(cup && cup.last) && clean(cup.last.name) === clean(name));
+    if (wins) write('mb.cupwins', wins);
+  }
+  api.keepWin = keepWin;
+  if (!M.game) { root.WeeklyCup = api; return; } // the trophy shelf only needs the above
+
   function take(cup) {
+    keepWin(cup);
     now = cup;
     write('mb.cup', { at: Date.now(), cup: cup });
     mount(); draw();

@@ -356,7 +356,12 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
   .playing-as p { text-align: right; line-height: 1.25; }
   .playing-as p span { display: block; font-size: .75rem; }
   .playing-as .my-points { margin-left: 0; }
-  .playing-as .btn { padding: 4px 8px; font-size: .8rem; }
+  .playing-as .btn { padding: 4px 8px; font-size: .8rem; text-align: center; }
+  .playing-as:not(:has(form)) { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; }
+  .playing-as:not(:has(form))[hidden] { display: none; }
+  .playing-as:not(:has(form)) p { grid-row: 1 / 3; }
+  .shelf-long { display: none; }
+  .playing-as .shelf-short { display: inline; }
   .playing-as input { width: 8.5em; }
   .hall-body { padding: 8px 10px 0; }
   .hall-wait { min-height: 292px; }
@@ -412,6 +417,32 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
   .cup-game { flex: 1 1 0; }
   .cup-list { flex-basis: 100%; }
 }
+/* Someone beat your score */
+.rivals { margin: 14px 20px 0; padding: 10px 14px; background: #ffe3ee; border: 2px solid #d6337f; border-radius: 8px; color: #2a2470; box-shadow: 4px 4px 0 rgba(42,36,112,.2); }
+.rivals[hidden], .shelf-short { display: none; }
+.rivals h2 { margin: 0 0 8px; font-family: var(--pixel); font-weight: normal; font-size: 1.15rem; color: var(--pink-dark); }
+.rivals ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rivals li { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 6px; background: #fff; }
+.rivals img { width: 72px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 5px; flex: none; }
+.rivals p { margin: 0; flex: 1; min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
+.rivals .play { white-space: nowrap; }
+.rival-x { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: none; color: #6b659c; font-size: 1rem; cursor: pointer; flex: none; }
+.rival-x:hover { background: #ffe3ee; }
+@media (max-width: 560px) {
+  .rivals { margin: 10px 12px 0; padding: 9px 9px; }
+  .rivals li { gap: 7px; }
+  .rivals img { width: 46px; aspect-ratio: 1; }
+  .rivals .play { padding: 7px 8px; font-size: .88rem; }
+  .rival-x { width: 28px; }
+}
+/* The creature of the week, over today's challenges */
+.creature { display: flex; align-items: center; gap: 10px; min-height: 76px; margin: 0 0 8px; }
+.creature-pic { width: 76px; height: 76px; flex: none; }
+.creature-pic svg { display: block; width: 100%; height: 100%; }
+.creature p { margin: 0 0 5px; line-height: 1.3; }
+.creature-pips { display: flex; gap: 6px; }
+.creature-pips i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #7a53c4; background: #fff; }
+.creature-pips i.on { background: #ffd23f; }
 /* The way to a new phone */
 .keep { margin: 8px 20px 0; font-size: .92rem; }
 .keep-link { display: inline-block; padding: 5px 0; color: #1b3f86; }
