@@ -187,4 +187,29 @@ test('the games behind the points: what each one gave, and the ones not played',
   assert.strictEqual(list.reduce(function (n, x) { return n + x.points; }, 0), S.earned(scores, ['a', 'b', 'c'], 'me').games);
 });
 
+test('a link to the shelf: everything comes back, and only what can be on a shelf', function () {
+  var K = require('../shelflink.js'), B = require('../badgebook.js'), book = Object.assign({ vb: { badges: T.ARCADE.map(function (b) { return [b.id]; }) } }, B);
+  var day = Date.parse('2026-12-20'), s = {
+    name: 'Åsa Ek', day: '2026-12-25', points: { total: 193, place: 2, games: 116, challenges: 0, badges: 77, cups: 0 },
+    cups: [{ week: '2026-12-21', game: 'poppost', score: 12349999 }], titles: [{ category: 'Merge & match', points: 8 }],
+    records: [{ folder: 'cattower', score: 640, at: day, now: true }, { folder: 'quilt', score: 108999999, at: 0, now: false }],
+    pets: ['2026-12-21'], cats: { 'Idle / incremental': 2 }, badges: { vb: ['games5', T.ARCADE[T.ARCADE.length - 1].id], cattower: ['save1', 'k25'], burrow: ['first'] } };
+  var link = 'https://x/trophies.html#' + K.pack(s, book);
+  assert.ok(!/[\s"<>]/.test(link) && link.length < 500, link);
+  assert.deepStrictEqual(K.unpack(link, book), s);
+  // The shelf shows the same from it as from the saves
+  var o = K.store(s, book, function (f) { return f.toUpperCase(); }), read = reader(o), keys = Object.keys(o);
+  assert.deepStrictEqual(T.records(read, keys, ['cattower']).map(function (r) { return [r.title, r.score, r.now]; }), [['CATTOWER', 640, true], ['QUILT', 108999999, false]]);
+  assert.strictEqual(T.cups(read, 0)[0].title, 'POPPOST');
+  assert.deepStrictEqual(T.badges(B, read, keys, {}).filter(function (g) { return g.won; }).map(function (g) { return [g.folder, g.won]; }), [['', 4], ['cattower', 2], ['burrow', 1]], 'the arcade works out two more: a first place and a creature');
+  // Every badge there is
+  var all = {}; Object.keys(book).forEach(function (f) { all[f] = book[f].badges.map(function (b) { return b[0]; }); });
+  s.badges = all; assert.deepStrictEqual(K.unpack(K.pack(s, book), book).badges, all);
+  // Nonsense
+  assert.strictEqual(K.unpack('#lb=quilt&s=x', book), null);
+  assert.strictEqual(K.unpack('', book), null);
+  var bad = K.unpack('#shelf=1&n=%E0%A4%A&d=2026-12-25&p=1.2&c=2026-12-22.a.1~x.<b>.1&r=../../x.5.0.1~a%2Fb.1.0.0&w=2026-12-22~javascript&k=__proto__.3~Cozy.99&b=nope.z~constructor.z~cattower.!!', book);
+  assert.deepStrictEqual(bad, { name: '', day: '2026-12-25', points: null, cups: [], titles: [], records: [], pets: [], cats: { Cozy: 3 }, badges: { cattower: [] } });
+});
+
 console.log(passed + ' tests passed');
