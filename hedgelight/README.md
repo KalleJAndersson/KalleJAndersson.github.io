@@ -12,7 +12,7 @@ through a three-minute night of gloom moths. The lantern fights by itself; you o
   a dawn: the gloom burns away, one heart heals, the dawn bonus is paid, and a harder night follows (more bosses,
   health grows by 1.6 per night). When the upgrades run out, three small ones repeat for ever. A won daily night can
   go on as an endless run with "Keep going"; its daily score is already counted.
-- An endless run left halfway is kept in `hl-run` and shown as "Continue".
+- An endless run left halfway is kept in `hedgelight.run` and shown as "Continue".
 - Saved in localStorage (`hedgelight-v1`).
 
 Code: `js/rules.js` (no DOM, fixed 60 Hz step so a seed replays exactly), `js/game.js` (canvas, input, sound).

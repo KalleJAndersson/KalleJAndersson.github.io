@@ -6,7 +6,7 @@
   var cv = $('cv'), ctx = cv.getContext('2d');
   var save = load(), g = null, mode = 'daily', dayKey = HL.dateKey(new Date());
   var W = 0, H = 0, DPR = 1, S = 1, last = 0, acc = 0, running = false;
-  var RUN_KEY = 'hl-run';   // an endless run that was left halfway; not named after the game, so it stays out of progress codes
+  var RUN_KEY = 'hedgelight.run'; // an endless run that was left halfway
   var waiting = false;       // the night stands still until the first touch or key
   var stick = null, keys = {}, effects = [], shake = 0, bannerT = 0, dewTick = 0;
 
@@ -16,9 +16,10 @@
   }
   function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } }
 
+  function short(k, v) { return typeof v === 'number' ? Math.round(v * 100) / 100 : v; } // two decimals: a third of the size
   function keepRun() {
     if (!g || g.over || !g.endless) return;
-    try { localStorage.setItem(RUN_KEY, JSON.stringify(g)); } catch (e) { /* full or private */ }
+    try { localStorage.setItem(RUN_KEY, JSON.stringify(g, short)); } catch (e) { /* full or private */ }
   }
   function dropRun() { try { localStorage.removeItem(RUN_KEY); } catch (e) { /* ignore */ } }
   function keptRun() {
