@@ -93,8 +93,7 @@ a.start-card:hover, a.start-card:focus-visible { border-color: var(--pink); }
 .titles-row li { min-width: 0; }
 .titles-row button { width: 100%; background: #fff; }
 /* The tab says it already */
-.tabbed .hall-head h2, .tabbed .cup-head h2 { display: none; }
-.tabbed .cup-head { justify-content: flex-end; margin: 0 0 6px; }
+.tabbed .hall-head h2, .tabbed .cup-head { display: none; }
 
 .extras { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 0; }
 .extras .keep-link { padding: 9px 15px; border-radius: 99px; background: #fff; box-shadow: var(--soft); font-weight: bold; text-decoration: none; }

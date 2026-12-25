@@ -396,7 +396,8 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
 .cup-ends { padding: 2px 10px; border-radius: 14px; background: #2a2470; color: #fff36b; font-weight: bold; font-size: .88rem; white-space: nowrap; }
 .cup-body { display: flex; align-items: center; gap: 14px; }
 .cup-pic { width: 150px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; flex: none; }
-.cup-game { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; flex: 0 1 220px; font-size: 1.1rem; }
+.cup-game { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; flex: 0 1 240px; font-size: 1.1rem; }
+.cup-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .cup-list { list-style: none; margin: 0; padding: 0; flex: 1 1 260px; min-width: 0; display: grid; gap: 3px; }
 .cup-list li { display: flex; align-items: center; gap: 8px; padding: 3px 9px; border-radius: 5px; background: #fff; }
 .cup-list li.me { background: #ffe07a; font-weight: bold; }
@@ -404,7 +405,7 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
 .cup-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cup-score { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: .92rem; }
 .cup-empty, .cup-last { margin: 0; }
-.cup-empty { flex: 1; }
+.cup-empty { flex: 1; padding: 8px 10px; border-radius: 5px; background: #fff; text-align: center; }
 .cup-last { margin-top: 7px; font-size: .9rem; }
 /* The best player of every category */
 .titles { margin: 14px 20px 0; }
@@ -428,7 +429,8 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
   .cup-body { flex-wrap: wrap; gap: 9px 11px; }
   .cup-pic { width: 116px; }
   .cup-game { flex: 1 1 0; }
-  .cup-list { flex-basis: 100%; }
+  .cup-game .btn { align-self: stretch; }
+  .cup-list, .cup-empty { flex: 1 0 100%; box-sizing: border-box; }
 }
 /* Someone beat your score */
 .rivals { margin: 14px 20px 0; padding: 10px 14px; background: #ffe3ee; border: 2px solid #d6337f; border-radius: 8px; color: #2a2470; box-shadow: 4px 4px 0 rgba(42,36,112,.2); }

@@ -986,14 +986,14 @@
     var you = c.you, rows = c.list.slice(0, 3).map(function (p, i) { return row(i + 1, p.name, p.score, p.cups, you && you.place === i + 1); });
     if (you && you.place > 3) rows.push(row(you.place, S.playerName(lsGet(LS_PLAYER)), you.score, state.me && state.me.cups, true));
     root.textContent = '';
-    root.appendChild(el('div', { class: 'cup-head' }, [
-      el('h2', { text: '🏆 Weekly cup' }),
-      el('span', { class: 'cup-ends', text: left > 1 ? left + ' days left' : left === 1 ? 'Ends tomorrow' : 'Last day!' })
-    ]));
+    root.appendChild(el('div', { class: 'cup-head' }, [el('h2', { text: '🏆 Weekly cup' })]));
     root.appendChild(el('div', { class: 'cup-body' }, [
       pic(g, { class: 'cup-pic' }),
       el('div', { class: 'cup-game' }, [
-        el('b', { text: g.title }),
+        el('div', { class: 'cup-title' }, [
+          el('b', { text: g.title }),
+          el('span', { class: 'cup-ends', text: left > 1 ? left + ' days left' : left === 1 ? 'Ends tomorrow' : 'Last day!' })
+        ]),
         el('a', { class: 'btn primary play', href: safeUrl(g.url) + '?cup', target: '_blank', rel: 'noopener' }, [playIc(), 'Play the cup'])
       ]),
       rows.length ? el('ol', { class: 'cup-list' }, rows) : el('p', { class: 'cup-empty', text: 'Nobody has played yet. Take the lead!' })
