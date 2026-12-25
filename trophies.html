@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
   <title>Trophy shelf · VB Arcade</title>
+  <meta property="og:title" content="🏆 Trophy shelf · VB Arcade">
+  <meta property="og:description" content="Cups, titles, world records and badges.">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/icons/vb-card.jpg">
   <link rel="icon" type="image/png" sizes="32x32" href="planner/icons/vb-32.png">
   <link rel="apple-touch-icon" href="planner/icons/vb-180.png">
   <meta name="theme-color" content="#ff53a6">
@@ -16,6 +19,16 @@
     header { background: #ff53a6; color: #fff; padding: max(12px, env(safe-area-inset-top)) 16px 12px; border-bottom: 4px solid #9e0b52; text-align: center; }
     h1 { margin: 0; font-size: 25px; text-shadow: 1px 1px 0 #9e0b52; }
     #who { margin: 2px 0 8px; font-weight: 600; }
+    .show { margin: 10px 0 0; padding: 10px 20px; border: 0; border-bottom: 4px solid #c98a00; border-radius: 99px; background: #fff36b; color: #2a2470; font: 700 16px/1.2 system-ui, sans-serif; cursor: pointer; }
+    .show:active { transform: translateY(2px); }
+    [hidden] { display: none !important; }
+    /* Someone else's shelf, from a link: only what is on it. */
+    .friend .today, .friend .about { display: none; }
+    .friend .points .total { grid-column: 1 / -1; }
+    .friend .from { cursor: default; }
+    .friend .from:hover { background: linear-gradient(#fff8e6, #ffe9b4); }
+    .friend .from:active { transform: none; margin: 0; border-bottom-width: 4px; }
+    .friend .from::after { content: none; }
     .tally { display: flex; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
     .tally li { padding: 3px 12px; border-radius: 999px; background: #9e0b52; font-weight: 700; font-variant-numeric: tabular-nums; }
     main { max-width: 860px; margin: 0 auto; padding: 16px 10px max(30px, env(safe-area-inset-bottom)); }
@@ -151,9 +164,10 @@
 </head>
 <body>
   <header>
-    <h1>🏆 Trophy shelf</h1>
+    <h1 id="title">🏆 Trophy shelf</h1>
     <p id="who"></p>
     <ul class="tally" id="tally"></ul>
+    <button type="button" class="show" id="show">📣 Show it to a friend</button>
   </header>
   <main>
     <div class="cabinet">
@@ -183,6 +197,7 @@
         <details id="more"><summary></summary><div class="grid" id="moreBadges"></div></details>
       </div>
     </div>
+    <a class="go" id="own" href="trophies.html" hidden>🏆 See your own shelf</a>
     <a class="go" href="https://peasant-s-bargain.github.io/vp-planner/">▶ To the arcade</a>
   </main>
   <dialog id="sheet" aria-labelledby="sheetTitle">
@@ -203,6 +218,7 @@
   <script src="shared/titles.js"></script>
   <script src="shared/awards.js"></script>
   <script src="planner/js/store.js"></script>
+  <script src="shared/shelflink.js"></script>
   <script>
   (function () {
     'use strict';
@@ -213,12 +229,21 @@
       '<path d="M18 6h56c0 34-8 54-28 54S18 40 18 6z" fill="url(#gold)"/><ellipse cx="46" cy="7" rx="28" ry="5" fill="#8f5a00"/><ellipse cx="46" cy="6" rx="28" ry="4.5" fill="#ffe98f"/><ellipse cx="46" cy="7" rx="24" ry="3" fill="#a86c05"/>' +
       '<path d="M41 58h10l3 20H38z" fill="url(#gold)"/><ellipse cx="46" cy="66" rx="9" ry="4" fill="url(#gold)"/><path d="M30 78h32l4 8H26z" fill="url(#gold)"/><path d="M20 86h52v18H20z" fill="#33203f"/><path d="M20 86h52v3H20z" fill="#5d4470"/></svg>';
 
+    // A link to someone else's shelf (shared/shelflink.js): `friend` is what is in it, and the page reads from `saves` in
+    // place of the browser's own. Nothing is written or sent then.
+    var LINK = window.ShelfLink, BOOK = Object.assign({ vb: { badges: T.ARCADE.map(function (b) { return [b.id]; }) } }, window.BadgeBook);
+    var friend = LINK.unpack(location.hash, BOOK), saves = {}, me = null;
+    function gameTitle(f) {
+      var g = arcade && arcade.games.filter(function (x) { return window.MoreGames.folderOf(x) === f; })[0];
+      return g ? g.title : window.BadgeBook[f] ? window.BadgeBook[f].title : 'A game';
+    }
+
     function $(id) { return document.getElementById(id); }
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-    function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
-    function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
-    function keys() { var out = []; try { for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch (e) { /* none */ } return out; }
-    function name() { try { return localStorage.getItem('lb.name') || ''; } catch (e) { return ''; } }
+    function write(k, v) { if (friend) { saves[k] = v; return; } try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+    function read(k) { if (friend) return Object.prototype.hasOwnProperty.call(saves, k) ? saves[k] : null; try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+    function keys() { if (friend) return Object.keys(saves); var out = []; try { for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch (e) { /* none */ } return out; }
+    function name() { if (friend) return L.rules.cleanName(friend.name) || 'A friend'; try { return localStorage.getItem('lb.name') || ''; } catch (e) { return ''; } }
     function day(ms) { return ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
     // The game's picture. `none` takes its place when there is none.
     function pic(folder, none) {
@@ -233,7 +258,7 @@
     function item(cls, thing, folder, lines, tell) { // tell: what to share, see shared/winshare.js
       var li = el('li', 'item ' + cls), stand = el('div', 'stand'), plate = el(playable(folder) ? 'a' : 'div', 'plate');
       stand.appendChild(thing);
-      if (tell) {
+      if (tell && !friend) {
         var b = el('button', 'tell', '📣');
         b.type = 'button'; b.setAttribute('aria-label', 'Share ' + tell.big); b.title = 'Share';
         b.addEventListener('click', function () { if (window.WinShare) window.WinShare.trophy(tell); });
@@ -283,7 +308,7 @@
       kinds.forEach(function (k) {
         var li = el('li'), at = Math.min(2, k.level);
         li.appendChild(el('b', '', k.name));
-        li.appendChild(el('small', '', k.level === 3 ? '' : k.now[at] + ' / ' + k.goals[at]));
+        li.appendChild(el('small', '', k.level === 3 || friend ? '' : k.now[at] + ' / ' + k.goals[at]));
         ['🥉 Bronze', '🥈 Silver', '🥇 Gold'].forEach(function (t, i) {
           li.appendChild(medal({ icon: t.split(' ')[0], name: t.split(' ')[1] + ' in ' + k.name, how: how(k, i), won: k.level > i }, list, say));
         });
@@ -327,7 +352,7 @@
       fill('titles', mine.length ? mine.map(function (t) { return item('title', rosette(N.icon(t.category)), '', [N.short(t.category), 'of the Arcade', t.points + (t.points === 1 ? ' point' : ' points')],
         { art: N.icon(t.category), big: N.short(t.category), sub: 'of the Arcade', text: 'I am the ' + N.name(t.category) + '. Can you beat me?' }); })
         : [item('ghost', rosette('👑'), '', ['Be the best in a category'])]);
-      $('titlesMore').hidden = !rest.length;
+      $('titlesMore').hidden = !rest.length || !!friend;
       // The four closest ones, the rest behind a button.
       fill('titlesNear', rest.slice(0, 4).map(take));
       fill('titlesLeft', rest.slice(4).map(take));
@@ -341,11 +366,12 @@
     function today() { var now = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; }; return now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate()); }
 
     function draw() {
+      if (friend) saves = LINK.store(friend, BOOK, gameTitle);
       var cups = T.cups(read, count), records = T.records(read, keys(), held), badges = T.badges(window.BadgeBook, read, keys(),
         Object.assign({ cups: cups.length }, arcade ? T.tried(arcade.games, window.MoreGames.folderOf, keys()) : {}));
       write('mb.arcade', badges[0].badges.filter(function (b) { return b.won; }).map(function (b) { return b.id; }));
       badgesNow = badges;
-      var z = Z.collect(read, write, M.dailyMarks(), today());
+      var z = Z.collect(read, write, friend ? {} : M.dailyMarks(), today());
       var well = T.well(read('mb.well'), boards, keys(), badges);
       write('mb.well', well);
       var kinds = !arcade ? [] : T.categories({
@@ -371,18 +397,25 @@
           { game: r.folder, big: '👑 ' + (L.showBest(r.folder, r.score) || 'Number one'), sub: (r.score ? 'Number one in ' : 'in ') + r.title, link: playable(r.folder) ? gameLink(r.folder) : '', text: 'I was number one in ' + r.title + (r.score ? ' with ' + L.showBest(r.folder, r.score) : '') + '. Can you beat me?' });
       }) : [item('ghost', frame(''), '', ['Be number one in a game'])]);
       // This week's first: as a shadow until it is won.
-      fill('pets', (z.won ? [] : [item('', pet(z.week, true), '', [Z.name(z.week), z.n + ' / ' + Z.NEED + ' challenges', T.weekText(z.week)])])
+      fill('pets', (z.won || friend ? [] : [item('', pet(z.week, true), '', [Z.name(z.week), z.n + ' / ' + Z.NEED + ' challenges', T.weekText(z.week)])])
         .concat(z.pets.slice().sort().reverse().map(function (w) { return item('', pet(w), '', [Z.name(w), T.weekText(w)],
           { art: Z.draw(w, false), big: Z.name(w), sub: 'Creature of the week, ' + T.weekText(w), ask: 'Come and play!', text: 'I won ' + Z.name(w) + ', a creature of the week at VB Arcade. Come and play!' }); })));
       var first = badges.filter(function (g) { return !g.folder || g.won; }), rest = badges.filter(function (g) { return g.folder && !g.won; });
       fill('badges', (kinds.length ? [kindCard(kinds)] : []).concat(first.map(badgeCard)));
       fill('moreBadges', rest.map(badgeCard));
-      $('more').hidden = !rest.length;
+      $('more').hidden = !rest.length || !!friend;
+      if (friend) [['cups', cups.length], ['records', records.length], ['pets', z.pets.length], ['badges', won]].forEach(function (x) {
+        var part = $(x[0]).closest('.games') || $(x[0]), head = part.previousElementSibling;
+        if (head.className === 'about') head = head.previousElementSibling;
+        part.hidden = head.hidden = !x[1];
+      });
+      if (friend) $('titlesBox').hidden = !titles.length;
       $('more').querySelector('summary').textContent = 'More badges to win in ' + rest.length + (rest.length === 1 ? ' game' : ' games');
     }
 
     // The player's Hall of Fame points, how many came today and from what. me: from the mailbox.
-    function drawPoints(me) {
+    function drawPoints(mine) {
+      me = mine || me;
       var e = me && me.earned;
       $('pointsBox').hidden = !e;
       if (!e) return;
@@ -390,10 +423,10 @@
       $('pPlace').textContent = me.place ? '#' + me.place + ' in the world' : 'points';
       $('pToday').textContent = '+' + e.today;
       fill('pFrom', [['🎮', 'Games', e.games, gamesSheet], ['📅', 'Challenges', e.challenges, dailySheet], ['🏅', 'Badges', e.badges, badgeSheet], ['🏆', 'Cups', e.cups, cupSheet]].map(function (x) {
-        var li = el('li'), b = el('button', 'from'), text = el('span');
-        b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog');
+        var li = el('li'), b = el(friend ? 'div' : 'button', 'from'), text = el('span');
+        if (!friend) { b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); }
         b.appendChild(el('i', '', x[0])); text.appendChild(el('b', '', x[1])); text.appendChild(document.createTextNode(points(x[2]))); b.appendChild(text);
-        b.addEventListener('click', function () { openSheet(x[0] + ' ' + x[1], x[3](x[2])); });
+        if (!friend) b.addEventListener('click', function () { openSheet(x[0] + ' ' + x[1], x[3](x[2])); });
         li.appendChild(b); return li;
       }));
     }
@@ -544,6 +577,47 @@
         if (ranking) drawPoints(ranking.me);
         window.Awards.sync(drawPoints);
       });
+    }
+
+    // ---- Show it to a friend ----
+    // What is on this shelf right now, for the link.
+    function mine() {
+      var e = me && me.earned, badges = {};
+      T.badges(window.BadgeBook, read, keys(), {}).forEach(function (g) { if (g.won) badges[g.folder || 'vb'] = g.badges.filter(function (b) { return b.won; }).map(function (b) { return b.id; }); });
+      return {
+        name: M.nameMe(), day: today(), points: e ? { total: me.points, place: me.place, games: e.games, challenges: e.challenges, badges: e.badges, cups: e.cups } : null,
+        cups: T.cups(read, count), records: T.records(read, keys(), held), titles: titles.filter(function (t) { return t.mine; }),
+        pets: (read('mb.pets') || []).slice().sort(), cats: read('mb.cats') || {}, badges: badges
+      };
+    }
+    $('show').addEventListener('click', function () {
+      if (!window.WinShare) return;
+      var s = mine(), won = Object.keys(s.badges).reduce(function (n, f) { return n + s.badges[f].length; }, 0) + Object.keys(s.cats).reduce(function (n, c) { return n + s.cats[c]; }, 0);
+      var some = [[s.cups.length, 'cup'], [s.records.length, 'world record'], [won, 'badge']].filter(function (x) { return x[0]; }).map(function (x) { return count1(x[0], x[1], x[1] + 's'); }).join(' · ');
+      window.WinShare.trophy({ art: '🏆', big: s.points ? points(s.points.total) : 'My trophies', sub: some, ask: 'See my trophy shelf!',
+        link: location.origin + location.pathname + '#' + LINK.pack(s, BOOK), text: 'Look at my trophy shelf at VB Arcade!' });
+    });
+    // A link opened in a tab that already shows a shelf.
+    window.addEventListener('hashchange', function () { location.reload(); });
+
+    if (friend) {
+      document.body.className = 'friend';
+      $('title').textContent = '🏆 ' + name() + "'s trophy shelf";
+      document.title = $('title').textContent;
+      $('show').hidden = true; $('own').hidden = false;
+      held = friend.records.filter(function (r) { return r.now; }).map(function (r) { return r.folder; });
+      titles = friend.titles.filter(function (t) { return N.NAMES[t.category]; }).map(function (t) { return { category: t.category, name: name(), points: t.points, you: t.points, mine: true }; });
+      draw();
+      $('who').textContent = day(Date.parse(friend.day));
+      if (friend.points) drawPoints({ points: friend.points.total, place: friend.points.place, earned: Object.assign({ today: 0 }, friend.points) });
+      // The games' names, and which of them can be played.
+      fetch(window.MoreGames.ARCADE + 'data/seed.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (got) {
+        if (!got) return;
+        arcade = got; live = got.games.map(window.MoreGames.folderOf);
+        draw();
+        $('who').textContent = day(Date.parse(friend.day));
+      }).catch(function () { /* without internet: the names in the badge book */ });
+      return;
     }
 
     draw();
