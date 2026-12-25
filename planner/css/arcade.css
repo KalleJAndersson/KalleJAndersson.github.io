@@ -42,6 +42,7 @@
 .start-card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: #fff; border: 3px solid #fff; border-radius: 13px; box-shadow: var(--soft); color: #1b3f86; text-decoration: none; }
 .start-card img, .start-card:empty::before { content: ""; display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 9px 9px 0 0; }
 .start-card:empty::before { background: #eaf3ff; }
+.pic { background: #dfeaff; }
 .start-card:empty::after { content: "\00a0"; padding: 6px 8px; font-size: .95rem; line-height: 1.2; }
 .start-name { padding: 6px 7px 7px; font-weight: bold; font-size: .95rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.start-card:hover, a.start-card:focus-visible { border-color: var(--pink); }
