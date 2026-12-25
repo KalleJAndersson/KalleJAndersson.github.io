@@ -95,4 +95,4 @@ must make it when a round is won **and** when it is lost. Members see them in th
 - **Planner extras:** add the game's `gameMechanics` and `monetisation`
   entries in vp `data/analytics.json`.
 - **Wide fixed-stage game:** set `data-phone="landscape"` and size the stage
-  with `PHONE.wideWidth(w, h)` (see `theseus/` or `lighthouse/`).
+  with `PHONE.wideWidth(w, h)` (see `sandcastle/` or `antbridge/`).

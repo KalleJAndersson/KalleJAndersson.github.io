@@ -74,9 +74,9 @@ test('release dates: default to the day added, editable, validated, sortable', (
 
 test('ranking: move above, move to place, new and removed games', () => {
   assert.deepStrictEqual(seed.ranking, seed.games.map(g => g.id));
-  let d = S.moveGame('fossiljakt', 'plank-by-plank').apply(seed);
+  let d = S.moveGame('fossiljakt', 'the-peasants-bargain').apply(seed);
   assert.strictEqual(S.rankOf(d, 'fossiljakt'), 1);
-  assert.strictEqual(S.rankOf(d, 'plank-by-plank'), 2);
+  assert.strictEqual(S.rankOf(d, 'the-peasants-bargain'), 2);
   d = S.moveGame('fossiljakt', null).apply(d);
   assert.strictEqual(S.rankOf(d, 'fossiljakt'), N);
   d = S.moveTo('udda-ut', 2).apply(d);
@@ -85,20 +85,20 @@ test('ranking: move above, move to place, new and removed games', () => {
   assert.strictEqual(d.ranking[N - 1], 'udda-ut');
   d = S.addGame({ title: 'New one' }, 'a', 't').apply(d);
   assert.strictEqual(d.ranking[d.ranking.length - 1], 'new-one');
-  d = S.removeGame('biostack', 'Too slow to start', '2026-12-20T10:00:00Z').apply(d);
-  assert.ok(!d.ranking.includes('biostack'));
-  const gone = d.removedGames.find(g => g.id === 'biostack');
+  d = S.removeGame('fleece-to-fortune', 'Too slow to start', '2026-12-20T10:00:00Z').apply(d);
+  assert.ok(!d.ranking.includes('fleece-to-fortune'));
+  const gone = d.removedGames.find(g => g.id === 'fleece-to-fortune');
   assert.ok(gone && gone.removedReason === 'Too slow to start' && gone.removedAt === '2026-12-20', 'kept with its reason');
   assert.strictEqual(d.ranking.length, d.games.length);
   assert.deepStrictEqual(S.query(d, {}).map(g => g.id), d.ranking);
 });
 
 test('ranking: two friends reordering at once both take effect', () => {
-  const a = S.moveGame('udda-ut', 'plank-by-plank');   // Anna: Udda Ut to the top
-  const b = S.moveGame('biostack', null);              // Bo: BIOSTACK last
+  const a = S.moveGame('udda-ut', 'the-peasants-bargain');   // Anna: Udda Ut to the top
+  const b = S.moveGame('fleece-to-fortune', null);              // Bo: Fleece to Fortune last
   const d = b.apply(a.apply(seed));
   assert.strictEqual(d.ranking[0], 'udda-ut');
-  assert.strictEqual(d.ranking[N - 1], 'biostack');
+  assert.strictEqual(d.ranking[N - 1], 'fleece-to-fortune');
   assert.strictEqual(new Set(d.ranking).size, N);
 });
 
@@ -130,9 +130,9 @@ test('ranking: set automatically from ratings and plays', () => {
 test('priority: set, filter and sort', () => {
   let d = S.editGame('mazejogger', { priority: 'Must have' }).apply(seed);
   d = S.editGame('udda-ut', { priority: 'Low' }).apply(d);
-  d = S.editGame('biostack', { priority: 'High' }).apply(d);
-  assert.deepStrictEqual(S.query(d, {}, 'priority').slice(0, 3).map(g => g.id), ['mazejogger', 'biostack', 'udda-ut']);
-  assert.deepStrictEqual(S.query(d, { priority: 'High' }).map(g => g.id), ['biostack']);
+  d = S.editGame('fleece-to-fortune', { priority: 'High' }).apply(d);
+  assert.deepStrictEqual(S.query(d, {}, 'priority').slice(0, 3).map(g => g.id), ['mazejogger', 'fleece-to-fortune', 'udda-ut']);
+  assert.deepStrictEqual(S.query(d, { priority: 'High' }).map(g => g.id), ['fleece-to-fortune']);
   const added = S.addGame({ title: 'X', priority: 'Medium' }, 'a', 't').apply(d);
   assert.strictEqual(S.findGame(added, 'x').priority, 'Medium');
 });
@@ -165,37 +165,37 @@ test('two friends saving at once both keep their change (ops replay on latest da
 });
 
 test('comment status: todo by default, anyone can mark done, notes reply to a comment', () => {
-  let d = S.addComment('biostack', 'anna', 'Add sound', 't1', 'c1').apply(seed);
-  let c = S.findGame(d, 'biostack').comments.find(x => x.id === 'c1');
+  let d = S.addComment('fleece-to-fortune', 'anna', 'Add sound', 't1', 'c1').apply(seed);
+  let c = S.findGame(d, 'fleece-to-fortune').comments.find(x => x.id === 'c1');
   assert.strictEqual(c.status, 'todo');
-  assert.strictEqual(S.openComments(S.findGame(d, 'biostack')), 1);
-  assert.ok(S.query(d, { openComments: true }).some(g => g.id === 'biostack'));
-  d = S.setCommentStatus('biostack', 'c1', 'done', 'Claude', 't2').apply(d);
-  d = S.addComment('biostack', 'Claude', 'Added sound effects', 't2', 'c2', { status: 'note', replyTo: 'c1' }).apply(d);
-  const g = S.findGame(d, 'biostack');
+  assert.strictEqual(S.openComments(S.findGame(d, 'fleece-to-fortune')), 1);
+  assert.ok(S.query(d, { openComments: true }).some(g => g.id === 'fleece-to-fortune'));
+  d = S.setCommentStatus('fleece-to-fortune', 'c1', 'done', 'Claude', 't2').apply(d);
+  d = S.addComment('fleece-to-fortune', 'Claude', 'Added sound effects', 't2', 'c2', { status: 'note', replyTo: 'c1' }).apply(d);
+  const g = S.findGame(d, 'fleece-to-fortune');
   c = g.comments.find(x => x.id === 'c1');
   assert.deepStrictEqual([c.status, c.statusBy, c.statusAt], ['done', 'Claude', 't2']);
   const n = g.comments.find(x => x.id === 'c2');
   assert.deepStrictEqual([n.status, n.replyTo], ['note', 'c1']);
   assert.deepStrictEqual(S.commentCounts(g), { todo: 0, done: 1, note: 1 });
-  assert.ok(!S.query(d, { openComments: true }).some(x => x.id === 'biostack'));
+  assert.ok(!S.query(d, { openComments: true }).some(x => x.id === 'fleece-to-fortune'));
   // Unknown status or missing replyTo target are cleaned up.
-  d = S.addComment('biostack', 'bo', 'x', 't3', 'c3', { status: 'weird', replyTo: 'nope' }).apply(d);
-  const c3 = S.findGame(d, 'biostack').comments.find(x => x.id === 'c3');
+  d = S.addComment('fleece-to-fortune', 'bo', 'x', 't3', 'c3', { status: 'weird', replyTo: 'nope' }).apply(d);
+  const c3 = S.findGame(d, 'fleece-to-fortune').comments.find(x => x.id === 'c3');
   assert.strictEqual(c3.status, 'todo');
   assert.ok(!('replyTo' in c3));
-  assert.throws(() => S.setCommentStatus('biostack', 'gone', 'done', 'a', 't').apply(d), /deleted/);
+  assert.throws(() => S.setCommentStatus('fleece-to-fortune', 'gone', 'done', 'a', 't').apply(d), /deleted/);
   // Old comments without a status count as not implemented.
   assert.strictEqual(S.normalize({ games: [{ id: 'x', title: 'X', comments: [{ id: 'o', text: 'hi' }] }] }).games[0].comments[0].status, 'todo');
 });
 
 test('comments: only the author can delete', () => {
-  let d = S.addComment('biostack', 'anna', '  hi  ', 't', 'c1').apply(seed);
-  assert.strictEqual(S.findGame(d, 'biostack').comments[0].text, 'hi');
-  assert.throws(() => S.removeComment('biostack', 'c1', 'bo').apply(d), /own comments/);
-  d = S.removeComment('biostack', 'c1', 'anna').apply(d);
-  assert.strictEqual(S.findGame(d, 'biostack').comments.length, 0);
-  assert.throws(() => S.addComment('biostack', 'a', '   ', 't', 'c2').apply(d), /empty/);
+  let d = S.addComment('fleece-to-fortune', 'anna', '  hi  ', 't', 'c1').apply(seed);
+  assert.strictEqual(S.findGame(d, 'fleece-to-fortune').comments[0].text, 'hi');
+  assert.throws(() => S.removeComment('fleece-to-fortune', 'c1', 'bo').apply(d), /own comments/);
+  d = S.removeComment('fleece-to-fortune', 'c1', 'anna').apply(d);
+  assert.strictEqual(S.findGame(d, 'fleece-to-fortune').comments.length, 0);
+  assert.throws(() => S.addComment('fleece-to-fortune', 'a', '   ', 't', 'c2').apply(d), /empty/);
 });
 
 test('categories: tag, rename everywhere, delete everywhere', () => {
@@ -234,9 +234,9 @@ test('add, edit and remove games; ids stay unique', () => {
 
 test('query filters and sorts', () => {
   let d = S.rate('udda-ut', 'anna', 5, 't').apply(unrated);
-  d = S.rate('biostack', 'anna', 3, 't').apply(d);
+  d = S.rate('fleece-to-fortune', 'anna', 3, 't').apply(d);
   const byRating = S.query(d, {}, 'rating').map(g => g.id);
-  assert.deepStrictEqual(byRating.slice(0, 2), ['udda-ut', 'biostack']);
+  assert.deepStrictEqual(byRating.slice(0, 2), ['udda-ut', 'fleece-to-fortune']);
   assert.deepStrictEqual(S.query(d, { category: 'Party' }).map(g => g.id).sort(),
     seed.games.filter(g => g.categories.includes('Party')).map(g => g.id).sort());
   assert.strictEqual(S.query(d, { onlyUnratedBy: 'anna' }).length, N - 2);

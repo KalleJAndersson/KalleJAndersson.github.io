@@ -3,7 +3,7 @@
 //
 //   node planner/tools/thumbs.js            only games without a thumbnail
 //   node planner/tools/thumbs.js --all      redo every thumbnail
-//   node planner/tools/thumbs.js sandcastle theseus   just these folders
+//   node planner/tools/thumbs.js sandcastle hanoi   just these folders
 //
 // Needs Playwright with Chromium. Run from anywhere; paths are relative to this file.
 'use strict';

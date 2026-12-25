@@ -254,26 +254,18 @@
 
   // unit: [english, swedish]. best(): the score now (the board keeps the highest seen).
   var READERS = {
-    'theseus':         { unit: ['voyages', 'resor'] },
     'antbridge':       { unit: ['stars', 'stjärnor'], best: stars('antbridge.v1') },
     'rice-chessboard':  race('rice-chessboard', { key: 'peasantsBargain.save.v1', fresh: 1, progress: function (s) { return s.claimed; }, done: function (s) { return s.finished || s.claimed >= 64; } }, FINISH),
-    'body-sim':        { unit: ['BioScore', 'BioScore'], best: function () { var s = J('biostack.save.v1'); return s && s.day > 0 ? s.bioScore : 0; } },
     'cottoncandy':     daily('cottoncandy', { dailyIsBest: true, unit: ['points', 'poäng'], best: function () { return N('cc.best'); } }),
     'mazerunner':      { brain: true, unit: ['points', 'poäng'], best: function () { var s = J('mj.save'); return s ? s.best : 0; } },
     'find-dermot':     { unit: ['points', 'poäng'], best: function () { return N('findDermot.best'); } },
     'sheepfarmer':      race('sheepfarmer', { key: 'fleeceToFortune.save.v1', fresh: 100, progress: function (s) { return s.earned; }, done: function (s) { return s.earned >= 1e11; } }, FINISH),
     'fossiljakt':      { unit: ['stars', 'stjärnor'], best: function () { var s = J('fossiljakt.save.v1'); return s ? sum(s.col, function (e) { return e.best; }) : 0; } },
-    'memoryheist':     daily('memoryheist', { unit: ['points', 'poäng'], best: function () { var s = J('mh.progress'); return s ? sum(s.best, function (e) { return e && e.score; }) : 0; } }),
-    'gridbalancer':    { unit: ['stars', 'stjärnor'], best: stars('gridkeeper.v1') },
-    'lighthouse':      daily('lighthouse', { unit: ['stars', 'stjärnor'], best: stars('lamplight-point-v1', 'best') }),
     'recyclingsorter': daily('recyclingsorter', { unit: ['stars', 'stjärnor'], best: stars('recyclingsorter.v1') }),
-    'passwordvault':   { unit: ['stars', 'stjärnor'], best: stars('passwordvault-save-v1') },
     'rewilding':       { unit: ['BP earned', 'BP intjänat'], best: function () { var s = J('rewild-save-v1'); return s ? s.earned : 0; } },
     'sandcastle':      { unit: ['days', 'dagar'], best: function () { var s = J('beforeTheTide.v1'); return s ? s.bestDay : 0; } },
-    'alchemist':        race('alchemist', { key: 'alembicWorks.save.v1', fresh: 0, progress: function (s) { return count(s.known) - 4; }, done: function (s) { return s.won; } }, FINISH),
     'alembictwo':       race('alembictwo', { key: 'alembicWorks2.save.v1', fresh: 0, progress: function (s) { return count(s.known) - 4; }, done: function (s) { return s.won; } }, FINISH),
     'hanoi':            race('hanoi', { key: 'goldenDiscs.save.v1', fresh: 100, progress: function (s) { return s.moves; }, done: function (s) { return s.finished; } }, FINISH),
-    'sandreckoner':     race('sandreckoner', { key: 'sandReckoner.save.v1', fresh: 1000, progress: function (s) { return s.counted; }, done: function (s) { return s.finished; } }, FINISH),
     'queensgarden':    timed({ unit: ['stars', 'stjärnor'], best: stars('queensGarden.save.v1', 'solved') }, clockOf('queensgarden')),
     // The daily race: total time, 30 s added per hint (R.raceTotal in loshu/js/rules.js).
     'loshu':           timed({ brain: true, unit: ['stars', 'stjärnor'], best: function () { var s = J('riverTurtle.save.v1'); return s ? sum(s.stars) + 3 * (s.expert || 0) : 0; } },
@@ -317,11 +309,8 @@
     'croft':           { unit: ['coins earned', 'mynt intjänat'], best: function () { var s = J('thimblecroft-v1'); return s && s.stats ? s.stats.coinsEarned : 0; } },
     'pebblelane':      timed({ unit: ['cases solved', 'fall lösta'], best: function () { var s = J('pebblelane.v1'); return s && s.stats ? s.stats.won : 0; } }, clockOf('pebblelane')),
     'hedgelight':      { unit: ['points', 'poäng'], best: function () { var s = J('hedgelight-v1'); return s ? s.best : 0; }, today: own('hedgelight-v1', 'daily') },
-    'tomorrows':       { unit: ['badges', 'märken'], best: function () { var s = J('manytomorrows-v1'); return s ? count(s.badges) : 0; } },
     'burrow':          daily('burrow', { dailyIsBest: true, unit: ['points', 'poäng'], best: function () { var s = J('burrow-v1'); return s && s.profile ? s.profile.best : 0; } }),
     'drawbridge':      daily('drawbridge', { unit: ['stars', 'stjärnor'], best: stars('drawbridgeRush.v1') }),
-    'livingbridge':    daily('livingbridge', { unit: ['stars', 'stjärnor'], best: stars('livingbridge.v1') }),
-    'halfway':         daily('halfway', { unit: ['stars', 'stjärnor'], best: stars('halfway.v1') }),
     'oneplank':        { unit: ['stars', 'stjärnor'], best: stars('oneplank.v1'), today: own('oneplank.v1', 'daily') },
     // Ice Road: stars on the lakes; the daily lake has its own points board (1000 per season + coins left x10)
     'iceroad':         daily('iceroad', { unit: ['stars', 'stjärnor'], best: function () { var s = J('iceroad.v1'); return s ? sum(s.stars) : 0; } }),
