@@ -1,0 +1,62 @@
+/* The look the bomb maze games share, on top of playkit.css. Each game sets its own colours. */
+#title { justify-content: flex-start; gap: 10px; padding-top: calc(18px + env(safe-area-inset-top)); }
+#title .gap { flex: 1; }
+#title .row { display: flex; gap: 10px; justify-content: center; align-items: center; }
+.pics { display: flex; gap: 8px; }
+.pics div { width: 98px; padding: 6px 4px 7px; border-radius: 16px; background: rgba(20,14,34,.72); font-size: .82rem; line-height: 1.1; }
+.pics canvas { display: block; width: 72px; height: 54px; margin: 0 auto 3px; }
+.face { width: 62px; height: 58px; padding: 6px; border: 3px solid #fff; border-radius: 18px; background: var(--seat, #ff5a5f); box-shadow: 0 4px 0 rgba(0,0,0,.3); }
+.face svg, .chip svg, .who svg { display: block; width: 100%; height: 100%; }
+.keys { display: none; opacity: .9; font-size: .9rem; }
+.keys kbd { display: inline-block; min-width: 26px; padding: 2px 7px; margin: 0 1px; border-radius: 7px; background: rgba(20,14,34,.72); font: inherit; }
+@media (hover: hover) and (pointer: fine) { .keys { display: block; } }
+
+#chips { position: absolute; top: calc(58px + env(safe-area-inset-top)); left: 0; right: 0; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+.chip { display: flex; align-items: center; gap: 3px; height: 34px; min-width: 38px; padding: 2px 6px 2px 3px; border-radius: 12px; border: 2px solid rgba(255,255,255,.35); font-weight: 900; font-size: .95rem; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.chip svg { width: 27px; height: 27px; flex: none; }
+.chip.me { border-color: #fff; }
+.chip.out { opacity: .32; }
+.chip.top::after { content: ''; width: 8px; height: 8px; border-radius: 9px; background: #fff; }
+
+#pad { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; display: none; }
+.touch #pad { display: block; }
+#stick { position: absolute; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; border: 3px solid rgba(255,255,255,.4); background: rgba(20,14,34,.28); }
+#stick::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; opacity: .55;
+  background: radial-gradient(circle at 50% 6%, #fff 5px, transparent 6px), radial-gradient(circle at 50% 94%, #fff 5px, transparent 6px), radial-gradient(circle at 6% 50%, #fff 5px, transparent 6px), radial-gradient(circle at 94% 50%, #fff 5px, transparent 6px); }
+#stick i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+#drop { position: absolute; right: 22px; width: 112px; height: 112px; margin-top: -56px; padding: 0; border-radius: 50%; border: 7px solid var(--drop); background: #fff8ea; box-shadow: 0 7px 0 rgba(0,0,0,.32); pointer-events: auto; touch-action: none; }
+#drop canvas { width: 86px; height: 86px; display: block; margin: 0 auto; pointer-events: none; }
+#drop.down { transform: translateY(5px); box-shadow: 0 2px 0 rgba(0,0,0,.32); }
+#drop.none { filter: saturate(.3) brightness(.75); }
+#mine { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+#mine span { height: 28px; padding: 0 9px; border-radius: 10px; background: rgba(20,14,34,.6); font-size: .95rem; font-weight: 900; line-height: 28px; font-variant-numeric: tabular-nums; }
+#mine .bar { position: relative; min-width: 84px; overflow: hidden; }
+#mine .bar i { position: absolute; inset: 0; width: 0; background: var(--accent); opacity: .55; transition: width .15s; }
+#mine .bar b { position: relative; }
+
+#big { position: absolute; left: 0; right: 0; top: 34%; font-size: 5.4rem; font-weight: 900; line-height: 1; text-align: center; pointer-events: none; text-shadow: 0 4px 0 var(--edge), 0 8px 20px rgba(0,0,0,.5); }
+#big.pop { animation: bigpop .7s ease-out both; }
+@keyframes bigpop { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.15); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
+
+#card { max-height: 86vh; overflow-y: auto; }
+.list { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.who { display: flex; align-items: center; gap: 9px; padding: 4px 10px 4px 5px; border-radius: 14px; color: #fff; font-weight: 900; text-shadow: 0 1px 2px rgba(0,0,0,.4); text-align: left; }
+.who svg { width: 38px; height: 38px; flex: none; }
+.who b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who.win { outline: 3px solid #2f2a3a; }
+.who.gone { opacity: .45; }
+
+#lobby { background: var(--bg); gap: 12px; }
+#lobby h2 { color: #fff; }
+#lobby .ticket { display: flex; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 20px; background: var(--card); color: var(--cardink); }
+#qr { width: 128px; height: 128px; } #qr svg, #qr img, #qr canvas { width: 100%; height: 100%; display: block; }
+#code { font-size: 2.3rem; font-weight: 900; letter-spacing: .1em; }
+#lobby .big { min-width: 200px; }
+#lobby .small { min-width: 0; min-height: 44px; font-size: 1rem; padding: 6px 18px; }
+#people { width: min(100%, 340px); }
+#people button { width: 48px; height: 44px; padding: 3px; border: 2px solid #fff; border-radius: 12px; background: rgba(255,255,255,.25); }
+#people button svg { width: 100%; height: 100%; }
+#bots { display: flex; align-items: center; gap: 10px; }
+#bots button { width: 46px; height: 46px; border: 0; border-radius: 14px; background: var(--alt); color: #2f2a3a; font-size: 1.5rem; font-weight: 900; }
+#lobby input { width: 200px; min-height: 48px; padding: 6px 14px; border: 0; border-radius: 14px; font: inherit; font-size: 1.15rem; text-align: center; background: #fff; color: #2f2a3a; }
+#lobby input#type { width: 130px; text-transform: uppercase; letter-spacing: .12em; }

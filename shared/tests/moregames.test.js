@@ -5,10 +5,10 @@ var M = require('../moregames.js');
 var passed = 0;
 function test(name, fn) { fn(); passed++; console.log('ok -', name); }
 
-// Games built on shared/levelkit.js or shared/endless.js get the daily button and the end of a round from there.
+// Games built on shared/levelkit.js, shared/endless.js or shared/mazekit/shell.js get the daily button and the end of a round from there.
 var kit = function (dir) {
   var page = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
-  return ['levelkit', 'endless'].filter(function (k) { return page.indexOf('shared/' + k + '.js') >= 0; }).map(function (k) { return fs.readFileSync(path.join(__dirname, '..', k + '.js'), 'utf8'); }).join('\n');
+  return ['levelkit', 'endless', 'mazekit/shell'].filter(function (k) { return page.indexOf('shared/' + k + '.js') >= 0; }).map(function (k) { return fs.readFileSync(path.join(__dirname, '..', k + '.js'), 'utf8'); }).join('\n');
 };
 
 var url = function (f) { return 'https://kallejandersson.github.io/' + f + '/'; };

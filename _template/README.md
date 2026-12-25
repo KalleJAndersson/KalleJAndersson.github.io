@@ -57,6 +57,7 @@ shows the VB Arcade logo.
 | Endless highscore games: title, top row, result card, best round, badges, daily run, leaderboard-ready save, puffs and floating points | `../shared/endless.js` + `endless.css`, after `playkit.js` (not wired, see `hedgehogpinball/` or `cattower/`; `paradice/` for two players and rounds that do not count) | optional |
 | Pictures drawn in code: SVG paths, gradients, stickers with a rim, big rimmed words, ready-made pictures that copy fast | `../shared/artkit.js`, after `playkit.js` (not wired, see `lootbehold/js/draw.js`) | optional |
 | Action games drawn on a canvas: ready-made pictures, steady loop, sharpness that adapts so it does not lag, thumb steering, puffs, sounds, title/end look | `../shared/actionkit.js` + `actionkit.css` (not wired, see `dustbunny/` or `chillhill/`) | optional |
+| Bomb maze games for one player or up to six phones: board, walking, computer players, title, thumb stick, party lobby with QR code, crowns, leaderboard-ready save. A new game is a `rules.js`, a `draw.js` and a short `game.js` | `../shared/mazekit/` (not wired, see `kernelpanic/` or `todyefor/`) | optional |
 | Badges | `BADGES` in `js/rules.js`. They also show on the trophy shelf (`/trophies.html`): run `node shared/tools/badgebook.js` after adding or changing any (levelkit and endless games are found by themselves, others need a line in `OWN` there) | leave the list empty |
 
 `game.js` checks for each shared part before using it, so deleting a

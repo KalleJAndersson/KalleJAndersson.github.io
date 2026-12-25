@@ -371,6 +371,9 @@
     'sofasogood':      { unit: ['points', 'poäng'], best: function () { var s = J('sofasogood.v1'); return s ? s.points : 0; } },
     'goingup':         { unit: ['points', 'poäng'], best: function () { var s = J('goingup.v1'); return s ? s.points : 0; } },
     'royalflush':      { unit: ['points', 'poäng'], best: function () { var s = J('royalflush.v1'); return s ? s.best : 0; } },
+    // Bomb maze party games (26 Dec, shared/mazekit): the best run alone against the computer players, no highest score
+    'kernelpanic':     { unit: ['points', 'poäng'], best: function () { var s = J('kernelpanic.v1'); return s ? s.best : 0; } },
+    'todyefor':        { unit: ['points', 'poäng'], best: function () { var s = J('todyefor.v1'); return s ? s.best : 0; } },
     // Endless highscore games (25 Dec, shared/endless.js): the best round, no highest score
     'hedgehogpinball': daily('hedgehogpinball', { unit: ['points', 'poäng'], best: function () { var s = J('hedgehogpinball.v1'); return s ? s.best : 0; } }),
     'slothinahurry':   daily('slothinahurry', { unit: ['points', 'poäng'], best: function () { var s = J('slothinahurry.v1'); return s ? s.best : 0; } }),
