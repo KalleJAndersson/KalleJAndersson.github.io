@@ -1,5 +1,5 @@
 /*
- * Find Dermot 2: automated party playtest. One host screen and four phones play a whole game
+ * Find Dermot: Hide & Seek Party: automated party playtest. One host screen and four phones play a whole game
  * in headless Chromium, over a local PeerJS server, and it prints what happened.
  * It covers: joining by room link, hiding (random look, a place, a spot), seeking with a wrong
  * tap first, a seeker who never finds him (the host ends the round), a phone reloading between

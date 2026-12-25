@@ -1,9 +1,9 @@
-/* Find Dermot 2: shared screen helpers, sounds and the start screen. */
+/* Find Dermot: Hide & Seek Party: shared screen helpers, sounds and the start screen. */
 (function (root) {
   'use strict';
   var R = root.PartyRules;
   var $ = function (id) { return document.getElementById(id); };
-  var SECTIONS = ['home', 'h-lobby', 'h-side', 'h-end', 'p-join', 'p-msg', 'p-dress', 'p-place', 'p-hud', 'p-bottom', 'p-wanted'];
+  var SECTIONS = ['home', 'h-lobby', 'h-side', 'h-end', 'p-join', 'p-msg', 'p-dress', 'p-place', 'p-hud', 'p-bottom', 'p-wanted', 's-bar', 's-end'];
   var COLORS = ['#ff4fa3', '#3b6fd6', '#2e9e57', '#f39c12', '#8e44ad', '#17a3a0', '#d63a2f', '#6d4c33'];
 
   function show(ids) {
@@ -60,6 +60,7 @@
     root.UI.view = view;
     view.setScene(R.generateScene(R.PLACES[Math.floor(Math.random() * R.PLACES.length)].id, (Math.random() * 1e9) | 0, R.CLASSIC, null));
     view.dim = 0.3;
+    $('btn-solo').onclick = function () { sound.unlock(); view.dim = 0; root.Solo.start(view); };
     $('btn-host').onclick = function () { sound.unlock(); view.dim = 0; root.Host.start(view); };
     $('btn-join').onclick = function () { sound.unlock(); view.dim = 0; root.Phone.start(view, ''); };
     var room = roomFromUrl();

@@ -1,4 +1,4 @@
-/* Find Dermot 2: a player's phone. Joins the host, dresses up and hides
+/* Find Dermot: Hide & Seek Party: a player's phone. Joins the host, dresses up and hides
  * Dermot on its turn, and hunts for him on everyone else's turn. */
 (function (root) {
   'use strict';
@@ -243,14 +243,20 @@
   // ---------- seekers ----------
   var FAN_LINES = ['Who, me?', 'Nope!', 'Not Dermot!', 'Close, but no.', 'I\'m Kevin.', 'Wrong person!', 'Hey!', 'Do I look like him?'];
   function startSeek() {
+    hunt(st, function (secs) { net.send({ t: 'found', secs: secs }); },
+      function () { msg('⌛', 'Time\'s up!', 'Let\'s see where he was…', st.look); });
+  }
+  // One hunt on this screen, also used when playing alone (js/solo.js).
+  // round: { place, seed, look, pos, startIn, doubles }. Calls found(seconds) or timeUp().
+  function hunt(round, found, timeUp) {
     stopPlay();
-    var scene = R.generateScene(st.place, st.seed, st.look, st.pos);
+    var scene = R.generateScene(round.place, round.seed, round.look, round.pos, round.doubles);
     view.setScene(scene); view.dim = 0.6;
-    seek = { scene: scene, start: 0, penalty: 0, wrong: 0, done: false };
+    seek = { scene: scene, start: 0, penalty: 0, wrong: 0, done: false, found: found, timeUp: timeUp };
     U.show('p-wanted');
-    root.portrait($('p-wanted-face'), st.look);
-    root.portrait($('p-hud-face'), st.look);
-    var startAt = Date.now() + st.startIn * 1000, mySeek = seek;
+    root.portrait($('p-wanted-face'), round.look);
+    root.portrait($('p-hud-face'), round.look);
+    var startAt = Date.now() + round.startIn * 1000, mySeek = seek;
     (function count() {
       if (seek !== mySeek) return;
       var left = Math.ceil((startAt - Date.now()) / 1000);
@@ -270,7 +276,7 @@
     if (!seek || seek.done) return;
     var t = elapsed() + seek.penalty;
     $('p-hud-sub').textContent = '⏱ ' + t.toFixed(1) + 's' + (seek.penalty ? ' (+' + seek.penalty + ')' : '') + ' · ' + R.seekPoints(t) + ' pts';
-    if (t > R.LIMIT) { seek.done = true; msg('⌛', 'Time\'s up!', 'Let\'s see where he was…', st.look); return; }
+    if (t > R.LIMIT) { seek.done = true; seek.timeUp(); return; }
     setTimeout(timer, 100);
   }
   function tapSeek(x, y) {
@@ -278,7 +284,6 @@
     if (R.isHit(seek.scene, x, y)) {
       seek.done = true;
       var secs = elapsed() + seek.penalty;
-      net.send({ t: 'found', secs: secs });
       U.sound.shutter();
       if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
       view.ring = { x: seek.scene.dermot.x, y: seek.scene.dermot.y, color: '#5be08a' };
@@ -286,6 +291,7 @@
       $('p-hud-title').textContent = '📸 Found him!';
       $('p-hud-sub').textContent = secs.toFixed(1) + 's · +' + R.seekPoints(secs) + ' pts';
       U.toast('📸 Got him! +' + R.seekPoints(secs));
+      seek.found(secs);
       return;
     }
     seek.penalty += R.WRONG_PENALTY; seek.wrong++;
@@ -296,17 +302,22 @@
     if (p) view.say(p.x, p.y - 54, FAN_LINES[Math.floor(Math.random() * FAN_LINES.length)]);
   }
 
-  function start(v, code) {
+  function useView(v) {
     v.dead = true; // the menu view stops; this one takes over the canvas
     view = new root.SceneView(v.canvas, {});
     view.setScene(v.scene);
     $('p-zin').onclick = function () { view.zoomCenter(1.6); };
     $('p-zout').onclick = function () { view.zoomCenter(1 / 1.6); };
+    return view;
+  }
+
+  function start(v, code) {
+    useView(v);
     var name = saved('fd2.name', ''), color = saved('fd2.color', '');
     if (code && name && color) { store('fd2.code', code); connect(code, name, color); }
     else showJoin(code);
     window.__phone = { view: view, st: function () { return st; }, seek: function () { return seek; }, me: function () { return me; } };
   }
 
-  root.Phone = { start: start };
+  root.Phone = { start: start, useView: useView, hunt: hunt };
 })(typeof self !== 'undefined' ? self : this);

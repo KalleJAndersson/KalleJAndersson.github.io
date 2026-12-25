@@ -11,6 +11,7 @@
   if (location.hash === '#en-enhet') { window.UddaSolo.start(); return; }
 
   $('home').classList.remove('hidden');
+  $('go-alone').onclick = function () { window.PartyUI.sound.unlock(); hideHome(); window.Alone.start(); };
   $('go-host').onclick = function () { window.PartyUI.sound.unlock(); hideHome(); window.Host.start(); };
   $('go-join').onclick = function () { window.PartyUI.sound.unlock(); hideHome(); window.Phone.start(''); };
   $('go-solo').onclick = function () { hideHome(); window.UddaSolo.start(); };

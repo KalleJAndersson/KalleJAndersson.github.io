@@ -1,4 +1,4 @@
-/* Squeaky Peek and its party page: a sunny house front (js/house.js paints it). */
+/* Squeaky Peek: a sunny house front (js/house.js paints it). */
 :root { --drop: rgba(130,50,50,.4); }
 html { background: #ffb48c; } body, body.party, body.night { background: none; color: var(--ink); }
 button.alt { color: #fff; background: linear-gradient(#5cc6f2, #2f9bd8); box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 5px 0 #1f6fa8; }

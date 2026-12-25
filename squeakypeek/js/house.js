@@ -1,4 +1,4 @@
-/* Squeaky Peek and its two party games: the house front behind every screen, with a window cleaner, painted with shared/scenery.js.
+/* Squeaky Peek and Photo Peek Party: the house front behind every screen, with a window cleaner, painted with shared/scenery.js.
  * The start screen is #title or #home. body.night turns the lights down. */
 (function () {
   'use strict';

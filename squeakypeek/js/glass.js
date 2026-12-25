@@ -2,8 +2,7 @@
  * Squeaky Peek: the window on screen. Draws the facade, the room behind the glass,
  * the grime and all the cleaning effects (foam, drips, sparkles, streaks to polish,
  * pigeons, rain), and turns swipes into SP.wipe calls.
- * Used by the single-player game (game.js) and by party mode (party-host.js and
- * party-phone.js), so it holds no game flow of its own.
+ * Used by the game (game.js) and by Photo Peek Party (/peekparty/), so it holds no game flow of its own.
  *
  *   var view = new SPGlass(canvas, { input: true, onSeg: fn, ... });
  *   view.setState(S);  view.fit(width, height);  view.frame(dt);  // each animation frame
@@ -33,7 +32,6 @@
     this.u = 200; this.dpr = 1; this.S = null; this.win = null;
     this.clock = 0; this.revealT = -1; this.climb = 0; this.tip = null;
     this.ptr = { down: false, x: 0, y: 0, gx: 0, gy: 0, lastT: 0, speed: 0, angle: 0, dryWarned: false, path: [] };
-    this.remote = null;                         // party host: where the cleaner's squeegee is
     this.small = document.createElement('canvas');
     this.small.width = SP.COLS; this.small.height = SP.ROWS;
     this.sctx = this.small.getContext('2d');
@@ -208,13 +206,6 @@
     return ev;
   };
 
-  // Party host: the cleaner's swipes arrive over the network.
-  P.remoteSeg = function (x0, y0, x1, y1, cleared) {
-    this.remote = { x: x1, y: y1, a: Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2, t: 0.35 };
-    this.wipeFx(x0, y0, x1, y1, cleared);
-    this.checkRegions();
-  };
-
   // ------------------------------------------------------------ drawing
 
   P.drawFacade = function () {
@@ -301,7 +292,7 @@
     g.save();
     g.translate(gx, gy);
     var wave = this.revealT >= 0 && this.o.waveOnReveal !== false ? Math.min(1, Math.max(0, (this.revealT - 0.3) / 0.4)) : 0;
-    if (this.o.backdrop) this.o.backdrop(g, u, this);    // Squeaky Peek Party (/peekparty/): a player's own photo
+    if (this.o.backdrop) this.o.backdrop(g, u, this);    // Photo Peek Party (/peekparty/): a player's own photo
     else SPDraw.drawRoom(g, w.cards[w.answer].look, u, { t: this.clock, night: night, wave: wave, story: SP.STORIES[w.story].id });
     if (w.ver !== this.lastVer) this.renderGrime();
     var fade = this.revealT >= 0 ? Math.max(0, 1 - this.revealT / 0.7) : 1;
@@ -381,7 +372,6 @@
     });
     g.globalAlpha = 1;
     if (this.ptr.down && w.swiping) this.drawSqueegee(this.ptr.x, this.ptr.y, this.ptr.angle);
-    else if (this.remote && this.remote.t > 0) this.drawSqueegee((M + this.remote.x) * u, (M + this.remote.y) * u, this.remote.a);
   };
 
   P.frame = function (dt) {
@@ -390,7 +380,6 @@
     if (this.revealT >= 0) this.revealT += dt;
     if (this.climb > 0) this.climb = Math.max(0, this.climb - dt * 0.8);
     if (this.tip) this.tip.t -= dt;
-    if (this.remote) this.remote.t -= dt;
     f.drops.forEach(function (d) { d.vy += dt * 0.5; d.y += d.vy * dt; d.life -= dt; });
     f.drops = f.drops.filter(function (d) { return d.life > 0 && d.y < SP.GH; });
     f.foam.forEach(function (b) { b.life -= dt; b.y += dt * 0.01; });

@@ -167,7 +167,7 @@ test('streets get harder and endless keeps going', function () {
 });
 
 
-// ------------------------------------------------------------ new: stories, hazards, combo, towers, daily, party
+// ------------------------------------------------------------ new: stories, hazards, combo, towers, daily
 
 test('every window has a story and three different story choices, one of them right', function () {
   for (var seed = 1; seed <= 30; seed++) {
@@ -318,19 +318,6 @@ test('the daily window is the same for everyone and ranks fewest swipes first', 
     assert(botSwipes(s, 0.6), 'daily ' + d);
     assert(s.win.used <= SP.DAILY_MAX_SWIPES);
   }
-});
-
-test('party: the same seed and the same swipes give the same glass on every device', function () {
-  var host = SP.newRun(4242), phone = SP.newRun(4242);
-  SP.startStreet(host, SP.partyDef()); SP.startStreet(phone, SP.partyDef());
-  assert.strictEqual(JSON.stringify(host.win.cards), JSON.stringify(phone.win.cards));
-  var segs = [[0.1, 0.3, 0.8, 0.35], [0.8, 0.35, 0.2, 0.9], [0.2, 0.9, 0.9, 1.1]];
-  [host, phone].forEach(function (s) {
-    SP.beginSwipe(s); segs.forEach(function (g) { SP.wipe(s, g[0], g[1], g[2], g[3]); }); SP.endSwipe(s);
-  });
-  assert.deepStrictEqual(host.win.grime, phone.win.grime);
-  assert(!SP.tick(host, 300), 'the party clock lives on the host, not in the window');
-  assert.strictEqual(host.win.pigeonAt.length + host.win.rain + host.win.rivalAt, 0);
 });
 
 console.log(passed + ' tests passed');

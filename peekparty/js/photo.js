@@ -1,5 +1,5 @@
 /*
- * Squeaky Peek Party: photos on the device.
+ * Photo Peek Party: photos on the device.
  * A picked photo is shrunk on the phone itself (longest side 960 px) and saved
  * again as a JPEG. That drops the camera's hidden data (GPS place, date, phone
  * model) and keeps it small enough to send to friends. It lives in this page's

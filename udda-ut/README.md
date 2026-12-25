@@ -4,6 +4,11 @@ Mappen heter fortfarande `udda-ut` så att länkar, topplistor och planner-id fu
 
 Ett sällskapsspel för alla åldrar: fyra saker visas, alla väljer vilken som ska bort.
 
+## 🔍 Spela själv
+15 ledtrådar ur 15 olika lekar, en av de fyra sakerna är rätt. 600 p + upp till 400 för fart, och tiden
+krymper från 14 till 7 sekunder. Bästa rundan sparas i `udda-ut.v1` och går till topplistan.
+Ledtrådar som passar på flera saker hoppas över (`SOLO_SKIP` i `js/party-rules.js`). Kod: `js/alone.js`.
+
 ## 📺 Party (storskärm + mobiler, som Kahoot)
 En dator eller tv startar partyt och visar rumskod + QR-kod. Alla går med på sin mobil
 (2–12 spelare), väljer namn och ett djur, och röstar på fyra kort (★♥✿◆, olika färger).
@@ -24,7 +29,7 @@ till bästa motiveringen. Slutet har pall, utmärkelser (🐑 Flockdjuret, 🦄 
 🔮 Tankeläsaren, 🔍 Detektiven, 🥚 Äggjägaren, 🗣️ Bästa snacket, ⚡ Snabbast) och Dela.
 
 Anslutning: WebRTC direkt mellan enheterna. PeerJS gratis publika broker (0.peerjs.com) används
-bara för att hitta varandra (samma upplägg som Find Dermot 2). Ingen databas, inga konton.
+bara för att hitta varandra (samma upplägg som Find Dermot: Hide & Seek Party). Ingen databas, inga konton.
 Lokalt test: kör en PeerJS-server på port 9000 och öppna `?peer=127.0.0.1:9000`.
 
 ## 🔁 En enhet

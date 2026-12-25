@@ -14,3 +14,9 @@ html { background: #1a749c; } body, body.party-on, body:has(#home:not(.hidden)) 
 .joinbox, .setupbox { background: rgba(14,74,104,.82); border: 0; border-radius: 30px; box-shadow: 0 6px 0 rgba(8,45,68,.5); } .mode { background: rgba(255,255,255,.14); border-radius: 20px; }
 #app .center > .sub, #app .pass > .sub { background: rgba(255,250,240,.92); color: #123a52; border-radius: 20px; padding: 6px 16px; font-weight: 700; display: inline-block; } .party .theme, .party .ask, .pmsg, .pjoin, .hint { text-shadow: 0 2px 0 #135f80, 0 0 8px #135f80; opacity: 1; }
 @media (max-width: 359px) { .demo { gap: 6px; } .demo span { width: 66px; height: 66px; } }
+/* Spela själv; topplistans flik syns bara på menyn och efter en runda */
+.pbig.mint { --c: var(--mint); } .home .choices { gap: 10px; }
+.alone .ptiles.vote .tile { min-height: max(130px, calc((100dvh - 330px) / 2)); } .alone-foot { min-height: 84px; text-align: center; } .alone-foot .pstart { margin-top: 18px; }
+.alone .tile.miss { box-shadow: 0 0 0 6px #ff6f61; } .alone .phead .gain, .alone .phead .lost { min-width: 4em; text-align: right; font-size: 22px; font-weight: 900; } .alone .phead .lost { color: #ffd0c9; } .alone .gain { text-shadow: 0 2px 0 #135f80, 0 0 8px #135f80; }
+body.party-on:not(:has(.alone-end)) .lb-btn, body:has(#app:not(.hidden)) .lb-btn { display: none; }
+.alone .phead { background: rgba(14,74,104,.85); border-radius: 99px; padding: 5px 16px; margin-bottom: 8px; } .alone .lb-cmp { text-shadow: none; }

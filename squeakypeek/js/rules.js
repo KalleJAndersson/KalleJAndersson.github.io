@@ -172,14 +172,6 @@
     return { used: DAILY_MAX_SWIPES + 1 - Math.floor(score / 1000), secs: (score % 1000) / 10 };
   }
 
-  // ---------------------------------------------------------------- party window
-
-  // Party: one window, no clock of its own (the host runs the round timer), no hazards,
-  // so the cleaner's phone and the big screen stay in step from the same swipes.
-  function partyDef() {
-    return { name: 'Party', windows: 1, party: true, wave: 9999, strokes: 8, diff: 1, mud: 0.25, night: false };
-  }
-
   // ---------------------------------------------------------------- shop
 
   var UPGRADES = {
@@ -546,7 +538,7 @@
     BASE_POINTS: BASE_POINTS, POINTS_PER_SWIPE: POINTS_PER_SWIPE, COMBO_POINTS: COMBO_POINTS, RIVAL_BONUS: RIVAL_BONUS,
     STORY_MAX: STORY_MAX, DAILY_MAX_SWIPES: DAILY_MAX_SWIPES,
     towerDef: towerDef, towerFloor: towerFloor, newTower: newTower, towerFailed: towerFailed, windowDef: windowDef,
-    dailyDef: dailyDef, dailyScore: dailyScore, dailyFromScore: dailyFromScore, partyDef: partyDef,
+    dailyDef: dailyDef, dailyScore: dailyScore, dailyFromScore: dailyFromScore,
     pigeonDrop: pigeonDrop, refog: refog, guessStory: guessStory, storyBonus: storyBonus,
     rng: rng, makeResident: makeResident, makeDecoy: makeDecoy, sameLook: sameLook, diffKeys: diffKeys,
     streetDef: streetDef, newRun: newRun, startStreet: startStreet, startWindow: startWindow,

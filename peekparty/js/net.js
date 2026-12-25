@@ -1,4 +1,4 @@
-/* Squeaky Peek Party: phones talk straight to the host phone over WebRTC.
+/* Photo Peek Party: phones talk straight to the host phone over WebRTC.
  * PeerJS's free public broker only introduces them (room code -> peer id). After
  * that every message, photos included, goes device to device over an encrypted
  * WebRTC data channel. We list only a STUN server (it just tells a phone its own

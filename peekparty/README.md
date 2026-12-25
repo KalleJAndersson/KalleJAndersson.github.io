@@ -1,4 +1,4 @@
-# Squeaky Peek Party 📸
+# Photo Peek Party 📸
 
 A phone party game built on Squeaky Peek. 2 to 8 players, each on their own phone.
 

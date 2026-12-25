@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#24163f">
-  <title>Find Dermot 2: Hide &amp; Seek Party</title>
+  <title>Find Dermot: Hide &amp; Seek Party</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/look.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/find-dermot-2.png?v=a476aa51">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/find-dermot-2.png?v=a476aa51">
-  <meta name="apple-mobile-web-app-title" content="Find Dermot 2">
+  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/find-dermot-2.png?v=603d30fe">
+  <link rel="apple-touch-icon" href="/planner/thumbs/icons/find-dermot-2.png?v=603d30fe">
+  <meta name="apple-mobile-web-app-title" content="Find Dermot: Hide &amp; Seek Party">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VB Arcade">
-  <meta property="og:title" content="Find Dermot 2">
+  <meta property="og:title" content="Find Dermot: Hide &amp; Seek Party">
   <meta property="og:url" content="https://kallejandersson.github.io/find-dermot-2/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/find-dermot-2.jpg?v=a476aa51">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/find-dermot-2.jpg?v=603d30fe">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -27,19 +27,20 @@
 
   <!-- ---------- start ---------- -->
   <section id="home" class="panel">
-    <h1>Find Dermot <span>2</span></h1>
+    <h1>Find Dermot</h1>
     <p class="sub">Hide &amp; Seek Party 🙈🔍</p>
     <canvas id="home-face" class="face" width="150" height="176"></canvas>
     <div class="choices">
-      <button id="btn-host" class="big">📺 Host on this screen</button>
+      <button id="btn-solo" class="big">🔍 Play alone</button>
+      <button id="btn-host" class="big alt">📺 Host on this screen</button>
       <button id="btn-join" class="big alt">📱 Join with my phone</button>
     </div>
-    <p class="how" data-qs-keep>One screen hosts. Everyone joins on their phone. Take turns dressing up Dermot and hiding him, then hunt for him. Best hider + finder wins.</p>
+    <p class="how" data-qs-keep>Alone: find Dermot in 8 places. Party: one screen hosts, everyone joins on their phone and takes turns hiding him.</p>
   </section>
 
   <!-- ---------- host ---------- -->
   <section id="h-lobby" class="panel wide hidden">
-    <h1>Find Dermot <span>2</span></h1>
+    <h1>Find Dermot</h1>
     <div class="lobby">
       <div class="joinbox">
         <div class="lbl">Join on your phone</div>
@@ -142,6 +143,23 @@
     <div id="p-count" class="count">3</div>
   </div>
 
+  <!-- ---------- playing alone ---------- -->
+  <div id="s-bar" class="bottom solo-bar hidden">
+    <span id="s-text"></span>
+    <button id="s-next" class="big">Next ▶</button>
+  </div>
+  <section id="s-end" class="panel hidden">
+    <h2 id="s-title"></h2>
+    <div id="s-points" class="solo-points"></div>
+    <p id="s-best" class="sub"></p>
+    <div id="s-rounds" class="solo-rounds"></div>
+    <div id="s-compare"></div>
+    <div class="row-btns">
+      <button id="s-menu" class="ghost">Menu</button>
+      <button id="s-again" class="big">Play again</button>
+    </div>
+  </section>
+
   <div id="toast" class="toast hidden"></div>
 
   <script src="vendor/peerjs.min.js"></script>
@@ -153,7 +171,9 @@
   <script src="js/ui.js"></script>
   <script src="js/host.js"></script>
   <script src="js/phone.js"></script>
+  <script src="js/solo.js"></script>
   <script src="../js/quickstart.js" defer></script>
   <script src="../shared/mailbox.js" defer></script>
+  <script src="../shared/leaderboard.js" defer></script>
 </body>
 </html>

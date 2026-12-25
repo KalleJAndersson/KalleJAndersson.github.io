@@ -56,7 +56,7 @@
     function mb(kb) { return kb < 1024 ? '1 MB' : Math.round(kb / 1024) + ' MB'; }
 
     function grid(folders) {
-      var list = folders.filter(function (f) { return all && all.games[f]; }).sort(function (a, b) { return all.games[a].name.localeCompare(all.games[b].name); });
+      var list = folders.slice().sort(function (a, b) { return all.games[a].name.localeCompare(all.games[b].name); });
       $('head').hidden = !list.length;
       $('head').textContent = '✓ Saved on this device (' + list.length + ')';
       $('grid').textContent = '';
@@ -66,8 +66,11 @@
         a.appendChild(img); a.appendChild(t); $('grid').appendChild(a);
       });
     }
+    // Games that are not in the arcade save themselves when they are opened, but are not listed here.
+    function listed(folders) { return folders.filter(function (f) { return all && all.games[f] && !all.games[f].unlisted; }); }
     function draw(folders) {
-      var off = navigator.onLine === false, jobs = all ? O.missing(all, O.saved(), Object.keys(all.games)) : [], n = all ? Object.keys(all.games).length : 0;
+      folders = listed(folders);
+      var every = listed(all ? Object.keys(all.games) : []), off = navigator.onLine === false, jobs = all ? O.missing(all, O.saved(), every) : [], n = every.length;
       grid(folders);
       $('bar').hidden = true;
       $('all').hidden = off || !jobs.length;
