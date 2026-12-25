@@ -169,4 +169,15 @@ test('names given to new players survive the 14 character limit', function () {
   delete global.localStorage;
 });
 
+// "Can you beat me?" links: the friends link with the sender in vs
+(function () {
+  var e = { name: 'Bo Ek', best: 640, today: 0, day: '' };
+  var link = 'https://kallejandersson.github.io/cattower/#' + L.encode('cattower', { entries: [e] }, '2026-12-25') + '&vs=' + encodeURIComponent(e.name);
+  var got = L.decode('I got 640 points in Cat Tower. Can you beat me?\n' + link);
+  assert.strictEqual(got.game, 'cattower');
+  assert.strictEqual(got.entries.length, 1);
+  assert.strictEqual(got.entries[0].name, 'Bo Ek');
+  assert.strictEqual(got.entries[0].best, 640);
+})();
+
 console.log(passed + ' tests passed');

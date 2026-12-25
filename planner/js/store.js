@@ -428,6 +428,24 @@
     return (ids || []).map(function (id) { return findGame(d, id); }).filter(Boolean);
   }
 
+  // The big game a brand-new player meets first: one of the best ranked that is quick to start, works alone and
+  // on a phone, and is in English. Another one every day, the same for everyone.
+  var FIRST_FROM = 8;
+  function firstGame(d, day) {
+    var off = shelfGames(d, 'kids').concat(shelfGames(d, 'swedish')), quick = shelfGames(d, 'quick');
+    var can = d.ranking.map(function (id) { return findGame(d, id); }).filter(function (g) {
+      return g && folderOf(g) && g.mobile === 'yes' && off.indexOf(g) < 0 && !isParty(d, g);
+    });
+    var best = can.filter(function (g) { return quick.indexOf(g) >= 0; });
+    best = (best.length ? best : can).slice(0, FIRST_FROM);
+    return best.length ? best[hash('first ' + day) % best.length] : null;
+  }
+
+  // Without internet: only the games this browser has saved. folders: ['quilt', ...]
+  function onlySaved(d, folders) {
+    return Object.assign({}, d, { games: d.games.filter(function (g) { return folders.indexOf(folderOf(g)) >= 0; }) });
+  }
+
   // ---- Continue playing and today's challenges ----------------------------------
   // The games tell what was played when (js/player.js), by their folder on the site.
 
@@ -809,7 +827,7 @@
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
-    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, suggestionIds: suggestionIds, folderOf: folderOf, recentGames: recentGames, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
+    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, suggestionIds: suggestionIds, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,

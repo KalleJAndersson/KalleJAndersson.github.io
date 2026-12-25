@@ -134,6 +134,7 @@
     var b = el('button', '', 'Share');
     b.style.cssText = 'font-size:14px;padding:4px 12px;margin-left:6px';
     b.addEventListener('click', function () {
+      if (window.WinShare) { window.WinShare.daily(g.opts.title, date(k), r.score.toLocaleString('en'), r.streak); return; }
       var text = shareText(g.opts.title, g.opts.url, k, r.score, r.streak);
       if (navigator.share) navigator.share({ text: text }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { b.textContent = 'Copied!'; });
