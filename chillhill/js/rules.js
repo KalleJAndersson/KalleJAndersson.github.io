@@ -9,10 +9,17 @@
   var KEEP_OUT = ['5,0', '4,0', '6,0', '3,0'];      // the igloo and the penguins
 
   // cost = the snow it is built from; it can hold up to max. use = snow per throw.
+  // many = throws at that many at once, far = picks the strongest it can see, tough = how much of the heat gets through,
+  // gift = snow for each wave you clear, feeds = snow per second it shovels over to the snowmen next to it.
   var MEN = {
     thrower: { name: 'Thrower', cost: 20, max: 40, range: 2.5, rate: 0.62, use: 0.8, dmg: 4.6 },
     bucket: { name: 'Big Bertha', cost: 35, max: 60, range: 2.9, rate: 1.7, use: 2.6, dmg: 10, splash: 1.05 },
-    breezy: { name: 'Breezy', cost: 30, max: 45, range: 1.9, rate: 0, use: 0.5, slow: 0.45, dmg: 1.6 }
+    breezy: { name: 'Breezy', cost: 30, max: 45, range: 1.9, rate: 0, use: 0.5, slow: 0.45, dmg: 1.6 },
+    triplet: { name: 'Triplet', cost: 35, max: 55, range: 2.4, rate: 0.95, use: 0.65, dmg: 3.7, many: 3 },
+    longshot: { name: 'Longshot', cost: 40, max: 55, range: 4.4, rate: 2.1, use: 2.6, dmg: 15, far: true },
+    wally: { name: 'Wally', cost: 30, max: 100, range: 0, tough: 0.5 },
+    cloudia: { name: 'Cloudia', cost: 45, max: 55, range: 0, gift: 10 },
+    scoop: { name: 'Scoop', cost: 30, max: 70, range: 1.5, feeds: 3, extra: 1.4 }
   };
   // hp = heat to take away, sp = squares per second, heat = how fast it melts a snowman next to it
   var HOT = {
@@ -81,7 +88,7 @@
     run.events.push({ type: 'wave', wave: run.wave, sky: run.sky, boss: run.wave % 10 === 0 });
   }
   function foe(run, kind, at) {
-    var h = HOT[kind], p = power(run.wave), f = { id: ++run.ids, kind: kind, s: at || 0, hp: h.hp * p, full: h.hp * p, slow: 0, hit: 0, stop: null, hop: 0, x: 0, y: 0, dx: 0, dy: -1 };
+    var h = HOT[kind], p = power(run.wave), f = { id: ++run.ids, kind: kind, s: at || 0, hp: h.hp * p, full: h.hp * p, slow: 0, hit: 0, stop: null, hop: 0, stuck: 0, x: 0, y: 0, dx: 0, dy: -1 };
     place(f); run.foes.push(f); return f;
   }
   function place(f) { var p = WAY.at(f.s); f.x = p.x; f.y = p.y; f.dx = p.dx; f.dy = p.dy; }
@@ -95,7 +102,7 @@
     if (run.pour) pour(run, run.pour, POUR * dt);
     if (!run.queue.length && !run.foes.length) {
       if (run.wave && !run.calm) {
-        run.calm = 9; run.sky = 'calm'; var bonus = 16 + Math.min(60, run.wave * 3); run.snow += bonus; run.score += 50 * run.wave;
+        run.calm = 9; run.sky = 'calm'; var bonus = 16 + Math.min(60, run.wave * 3); run.snow += bonus + gifts(run); run.score += 50 * run.wave;
         run.events.push({ type: 'cleared', wave: run.wave, snow: bonus });
       }
       if (run.wave && (run.calm -= dt) <= 0) begin(run);
@@ -105,21 +112,22 @@
     for (i = 0; i < run.men.length; i++) {
       m = run.men[i]; k = MEN[m.kind]; m.throwing = Math.max(0, m.throwing - dt); m.melting = false;
       if (sky.melt) m.body = Math.max(0, m.body - sky.melt * dt);
-      if (m.body <= 0) { if (!m.gone) { m.gone = true; run.events.push({ type: 'melted', man: m }); } continue; }
-      m.gone = false; m.wait -= dt;
-      var R2 = reach(m), best = null, cx = m.x + 0.5, cy = m.y + 0.5; m.busy = false;
+      if (m.body <= 0) { m.flat = true; if (!m.gone) { m.gone = true; run.events.push({ type: 'melted', man: m }); } continue; }
+      m.gone = false; if (m.body >= 4) m.flat = false; m.wait -= dt;   // flat = melted and not yet big enough to block the road again
+      if (k.feeds) { feed(run, m, dt); continue; }
+      if (!k.dmg) continue;
+      var R2 = reach(m), best = null, seen = [], cx = m.x + 0.5, cy = m.y + 0.5; m.busy = false;
       for (j = 0; j < run.foes.length; j++) {
         f = run.foes[j]; if (f.y > ROWS + 0.2) continue;
         d = Math.hypot(f.x - cx, f.y - cy); if (d > R2) continue;
         if (m.kind === 'breezy') { f.slow = 0.25; f.slowBy = k.slow; m.busy = true; harm(run, f, k.dmg * strength(m) * dt, true); }
-        else if (!best || f.s > best.s) best = f;
+        else { seen.push(f); if (!best || (k.far ? f.hp > best.hp : f.s > best.s)) best = f; }
       }
       if (m.kind === 'breezy') { if (m.busy) m.body = Math.max(0, m.body - k.use * dt); }
       else if (best && m.wait <= 0) {
         m.wait = k.rate; m.throwing = 0.22; m.aim = best.x < cx ? -1 : 1;
-        var use = Math.min(k.use, m.body); m.body -= use;
-        d = Math.hypot(best.x - cx, best.y - cy);
-        run.balls.push({ x: cx, y: cy, sx: cx, sy: cy, foe: best, tx: best.x, ty: best.y, t: 0, len: 0.16 + d * 0.09, dmg: k.dmg * strength(m) * use / k.use, splash: k.splash || 0, big: !!k.splash });
+        var at = k.many ? seen.sort(first).slice(0, k.many) : [best];
+        for (j = 0; j < at.length && m.body > 0; j++) toss(run, m, at[j]);
         run.events.push({ type: 'throw', man: m });
       }
     }
@@ -131,12 +139,14 @@
       for (j = 0; j < run.men.length; j++) {
         m = run.men[j]; if (m.body <= 0) continue;
         d = Math.hypot(m.x + 0.5 - f.x, m.y + 0.5 - f.y);
-        if (m.road && !h.hops && d < 0.85 && ahead(f, m)) f.stop = m;
+        if (m.road && !m.flat && !h.hops && d < 0.85 && ahead(f, m)) f.stop = m;
         else if (d > (h.reach || 1.15)) continue;
         if (m.road && h.hops && d < 0.7) f.hop = 0.25;
-        m.body = Math.max(0, m.body - h.heat * (f.stop === m ? 3 : 1) * dt); m.melting = true;
+        // the longer something has been held up, the hotter it gets, so nobody can be held up for ever
+        m.body = Math.max(0, m.body - h.heat * (f.stop === m ? 3 * (1 + f.stuck / 10) : 1) * (MEN[m.kind].tough || 1) * dt); m.melting = true; if (!m.body) m.flat = true;
       }
-      if (!f.stop) { f.s += h.sp * (f.slow > 0 ? 1 - f.slowBy : 1) * (sky.slow || 1) * dt; place(f); }
+      if (f.stop) f.stuck += dt;
+      else { f.s += h.sp * (f.slow > 0 ? 1 - f.slowBy : 1) * (sky.slow || 1) * dt; place(f); }
       if (f.s >= WAY.length) {
         run.lives = Math.max(0, run.lives - h.hurt); run.foes.splice(i, 1);
         run.events.push({ type: 'hurt', foe: f, hurt: h.hurt });
@@ -152,6 +162,28 @@
       else harm(run, b.foe, b.dmg);
     }
   }
+  function first(a, b) { return b.s - a.s; }
+  function toss(run, m, f) {
+    var k = MEN[m.kind], cx = m.x + 0.5, cy = m.y + 0.5, use = Math.min(k.use, m.body), d = Math.hypot(f.x - cx, f.y - cy); m.body -= use;
+    run.balls.push({ x: cx, y: cy, sx: cx, sy: cy, foe: f, tx: f.x, ty: f.y, t: 0, len: 0.16 + d * 0.09, dmg: k.dmg * strength(m) * use / k.use, splash: k.splash || 0, big: !!k.splash });
+  }
+  // Cloudia's snow, paid out when a wave is cleared
+  function gifts(run) {
+    var sum = 0; run.men.forEach(function (m) { var n = MEN[m.kind].gift; if (!n || m.body <= 0) return; n = Math.round(n * strength(m)); sum += n; run.events.push({ type: 'gift', man: m, snow: n }); });
+    return sum;
+  }
+  // Scoop fills up the neediest snowman next to it, from its own body. Well packed snow lasts longer (extra).
+  // Never another Scoop: two of them would make snow out of nothing.
+  function feed(run, m, dt) {
+    var k = MEN[m.kind], to = null, low = 1; m.busy = false;
+    run.men.forEach(function (n) {
+      var full = n.body / MEN[n.kind].cost; if (MEN[n.kind].feeds || full >= low || Math.hypot(n.x - m.x, n.y - m.y) > k.range) return;
+      low = full; to = n;
+    });
+    if (!to) return;
+    var n = Math.min(k.feeds * dt, m.body); m.body -= n; to.body = Math.min(MEN[to.kind].max, to.body + n * k.extra); m.busy = true;
+    if (m.wait <= 0) { m.wait = 0.6; m.throwing = 0.22; m.aim = to.x < m.x ? -1 : 1; run.events.push({ type: 'feed', man: m, to: to }); }
+  }
   function ahead(f, m) { return (m.x + 0.5 - f.x) * f.dx + (m.y + 0.5 - f.y) * f.dy > 0.1; }
   function harm(run, f, dmg, soft) { f.hp -= dmg; if (!soft) f.hit = 0.12; }
   function cooled(run, f) {
@@ -163,10 +195,11 @@
 
   // A simple player for the title and the tests: fills up tired snowmen, builds near the road's bends.
   var SPOTS = [[2, 7], [5, 7], [2, 6], [5, 6], [2, 4], [2, 3], [3, 3], [4, 3], [5, 4], [3, 7], [4, 6], [3, 4], [6, 3], [7, 7], [0, 4], [3, 6], [4, 7], [4, 4], [0, 7], [7, 4]];
-  function bot(run) {
+  var TEAM = ['thrower', 'thrower', 'breezy', 'triplet', 'bucket', 'cloudia', 'longshot', 'breezy', 'scoop', 'bucket'];
+  function bot(run, team) {
     var low = run.men.filter(function (m) { return m.body < MEN[m.kind].cost * 0.45; }).sort(function (a, b) { return a.body - b.body; })[0];
     if (low && run.snow > 5) { pour(run, low, 12); return; }
-    var n = run.men.length, kind = n % 5 === 2 ? 'breezy' : n % 3 === 1 && n > 2 ? 'bucket' : 'thrower';
+    var n = run.men.length, all = Array.isArray(team) ? team : TEAM, kind = all[n % all.length];
     if (n < SPOTS.length && run.snow > MEN[kind].cost + Math.min(80, n * 9)) build(run, kind, SPOTS[n][0], SPOTS[n][1]);
     if (run.snow > 150) run.men.forEach(function (m) { if (run.snow > 90) pour(run, m, 6); });
   }

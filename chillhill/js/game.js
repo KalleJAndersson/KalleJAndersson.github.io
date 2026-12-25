@@ -38,6 +38,8 @@
       if (e.type === 'melted') fx.burst(X(e.man.x + 0.5), Y(e.man.y + 0.6), 8, ['#a9d4f2', '#fff'], 70, 5);
       if (quiet) return;
       if (e.type === 'throw') K.sfx('throw');
+      else if (e.type === 'feed') { K.sfx('pour'); fx.burst(X(e.to.x + 0.5), Y(e.to.y + 0.3), 5, ['#fff', '#cfe4fb'], 60, 4); }
+      else if (e.type === 'gift') fx.say('+' + e.snow + '❄', X(e.man.x + 0.5), Y(e.man.y), 20, '#bfe6ff');
       else if (e.type === 'build') { K.sfx('build'); fx.burst(X(e.man.x + 0.5), Y(e.man.y + 0.8), 10, ['#fff', '#cfe4fb'], 110, 6); }
       else if (e.type === 'melted') K.sfx('melted');
       else if (e.type === 'hurt') { K.sfx('hurt'); shake = 1; fx.say('−' + e.hurt + ' 🧊', X(5.5), Y(1.2), 28, '#ff9d8f'); if (navigator.vibrate) navigator.vibrate(80); }
@@ -80,13 +82,14 @@
     if (h.build || h.card) put(q); else if (h.move && !(q.x === h.man.x && q.y === h.man.y) && !R.move(run, h.man, q.x, q.y)) K.sfx('no');
   }
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  var WHAT = { thrower: 'throws fast', bucket: 'hits many', breezy: 'slows them', triplet: 'throws 3', longshot: 'throws far', wally: 'blocks road', cloudia: 'gives snow', scoop: 'fills friends' };
   // A card can be tapped, or dragged straight out on the hill.
   Object.keys(R.MEN).forEach(function (kind) {
     var b = document.createElement('button'), k = R.MEN[kind]; b.className = 'card'; b.setAttribute('data-kind', kind);
     b.innerHTML = '<canvas width="112" height="112"></canvas><b></b><i></i><small></small>';
-    b.querySelector('b').textContent = k.name; b.querySelector('i').textContent = '❄ ' + k.cost;
-    b.querySelector('small').textContent = { thrower: 'throws fast', bucket: 'hits many', breezy: 'slows them' }[kind];
-    var c = b.querySelector('canvas').getContext('2d'); man(c, { kind: kind, body: k.cost * 1.4, throwing: 0, aim: 1 }, 56, 66, 62);
+    b.querySelector('b').innerHTML = k.name.replace('Big ', '<span>Big </span>'); b.querySelector('i').textContent = '❄ ' + k.cost;
+    b.querySelector('small').textContent = WHAT[kind];
+    var c = b.querySelector('canvas').getContext('2d'); man(c, { kind: kind, body: k.cost * 1.4, throwing: 0, aim: 1 }, 56, 73, 60);
     b.addEventListener('pointerdown', function (e) { e.preventDefault(); choose(kind); hold = { id: e.pointerId, card: true }; try { b.setPointerCapture(e.pointerId); } catch (x) { /* already gone */ } });
     b.addEventListener('pointermove', function (e) { if (hold && hold.card && e.pointerId === hold.id) hover = square(e); });
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
@@ -117,10 +120,10 @@
   function man(c, m, x, y, t) {
     var k = R.MEN[m.kind], full = Math.min(1.35, m.body / k.cost), foot = y + t * 0.4;
     if (m.body <= 0) { K.put(c, A.puddle(m.kind), x, y, t); return; }
-    var s = t * (0.42 + 0.62 * Math.sqrt(full)) * (m.kind === 'bucket' ? 1.06 : 1), hd = t * (0.72 + 0.26 * full), th = m.throwing > 0 ? m.throwing / 0.22 : 0, worry = m.body < k.cost * 0.35 || m.melting;
+    var s = t * (0.42 + 0.62 * Math.sqrt(full)) * (A.BULKY[m.kind] ? 1.06 : 1), hd = t * (0.72 + 0.26 * full), th = m.throwing > 0 ? m.throwing / 0.22 : 0, worry = m.body < k.cost * 0.35 || m.melting;
     var a = th * 0.28 * (m.aim || 1), wob = m.melting ? Math.sin(clock * 30) * 0.02 : Math.sin(clock * 2 + x) * 0.012;
     K.put(c, A.shadow(), x, foot + t * 0.03, s * 1.12);
-    var top = foot - s * ((m.kind === 'bucket' ? 0.87 : 0.76)) - hd * 0.12;
+    var top = foot - s * (A.BULKY[m.kind] ? 0.87 : 0.76) - hd * 0.12;
     K.put(c, A.body(m.kind), x, foot - s * 0.55, s, a * 0.4 + wob);
     K.put(c, A.head(m.kind, worry ? 'worry' : 'calm'), x + a * t * 0.2, top + th * t * 0.03, hd, a + wob);
   }
@@ -132,7 +135,7 @@
     if (cool > 0.05) { c.globalAlpha = Math.min(0.9, cool); K.put(c, A.iced(f.kind), x, y - bob, size * (f.hit > 0 ? 1.1 : 1), tilt, left); c.globalAlpha = 1; }
     if (h.pay > 8 && cool > 0) { var w = size * 0.6; c.fillStyle = 'rgba(30,40,80,.5)'; c.fillRect(x - w / 2, y - size * 0.68, w, 5); c.fillStyle = '#ff7a4a'; c.fillRect(x - w / 2, y - size * 0.68, w * Math.max(0, f.hp / f.full), 5); }
   }
-  function ring(c, x, y, r, col) { c.fillStyle = col || 'rgba(70,140,230,.14)'; c.strokeStyle = 'rgba(70,140,230,.6)'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, T); c.fill(); c.stroke(); }
+  function ring(c, x, y, r, col) { if (!r) return; c.fillStyle = col || 'rgba(70,140,230,.14)'; c.strokeStyle = 'rgba(70,140,230,.6)'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, T); c.fill(); c.stroke(); }
   function draw(dt) {
     var c = st.ctx, t = o.tile, i, m, all = [];
     st.home(); c.drawImage(hill, 0, 0, st.w, st.h);
