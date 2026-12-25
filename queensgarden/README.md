@@ -32,7 +32,7 @@ Play it at `/queensgarden/` on the site, or open `index.html` locally (no build 
 | File | What it holds |
 | --- | --- |
 | `js/rules.js` | Rules, the solver, puzzle generators, the daily bed, the Book of 92, rewards and the save format. No DOM, so it runs in Node. |
-| `js/levels.js` | The 32 levels, written by `tools/make-levels.js`. |
+| `js/levels.js` | The 48 levels (add new ones only at the end of a chapter), written by `tools/make-levels.js`. |
 | `js/story.js` | The legend and Agnes's lines. |
 | `js/garden.js` | The garden scene on the home screen, with the build moment and sprouting flowers. |
 | `js/legend.js` | The legend picture book. |

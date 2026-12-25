@@ -219,6 +219,7 @@
       def: def, p: p, state: E.startState(p), history: [], aboard: [], usedHint: false,
       busy: false, season: opts.season, daily: opts.daily || null, hint: 0, done: false
     };
+    if (!play.daily) LevelTime.start(def.id);
     $('play').classList.remove('hidden');
     $('play-name').textContent = def.name;
     buildTokens();
@@ -537,7 +538,7 @@
   function hideBubble() { $('bubble').classList.add('hidden'); }
 
   function confetti() {
-    var bits = { spring: ['🌸', '🌼'], summer: ['🌼', '✨'], autumn: ['🍂', '🍁'], winter: ['❄️', '✨'] }[play.season] || ['✨'];
+    var bits = { spring: ['🌸', '🌼'], summer: ['🌼', '✨'], autumn: ['🍂', '🍁'], winter: ['❄️', '✨'], night: ['🌙', '✨'], flood: ['💧', '✨'] }[play.season] || ['✨'];
     for (var i = 0; i < 26; i++) {
       var c = document.createElement('span');
       c.className = 'confetti';
@@ -560,6 +561,7 @@
     confetti();
     A.win();
     var res, wasDaily = !!play.daily;
+    var time = wasDaily ? '' : LevelTime.finish(E.starsFor(def.par, n, play.usedHint), save.stars[def.id]);
     if (wasDaily) res = R.recordDaily(save, play.daily, n, play.usedHint);
     else res = R.recordWin(save, def.id, n, play.usedHint);
     persist();
@@ -577,6 +579,7 @@
       modal(wasDaily ? 'Today’s crossing done' : 'Everyone is across!',
         '<div class="big-stars"><span>★</span><span>★</span><span>★</span></div>' +
         '<p class="result-line">' + esc(line) + '</p><p class="result-line small">' + esc(detail) + '</p>' +
+        (time ? '<p class="result-line small">' + time + '</p>' : '') +
         '<p class="result-gifts">' + esc(giftLine) + '</p>' +
         (res.stars < 3 ? '<p class="small" style="text-align:center">Three stars: reach the far bank in ' + def.par + ' crossing' + (def.par === 1 ? '' : 's') + ' without a hint.</p>' : '') +
         (wasDaily ? DayClock.resultHtml('A hint costs 30 s, a crossing over par 10 s') : ''),

@@ -64,7 +64,7 @@
   function finished(id) { return !!state.best[id]; }
   function unlocked(k) { return k === 0 || finished(LEVELS[k - 1].id); }
   function nextStoryIndex() { for (var k = 0; k < LEVELS.length; k++) if (!finished(LEVELS[k].id)) return k; return -1; }
-  function storyProgress() { var n = 0; LEVELS.forEach(function (l) { if (finished(l.id)) n++; }); return n / LEVELS.length; }
+  function storyProgress() { var n = 0; LEVELS.forEach(function (l) { if (finished(l.id)) n++; }); return Math.min(1, n / 30); } // the island is complete with the 30 rooms of the story
   function chapterDone(ch) { return LEVELS.filter(function (l) { return l.ch === ch; }).every(function (l) { return finished(l.id); }); }
   function nightOpen() { return chapterDone(3); }
 
@@ -242,7 +242,7 @@
     Object.keys(state.best).forEach(function (id) { if (state.best[id].golden) golden++; });
     var rows = [
       ['Rooms opened', state.stats.rooms], ['Stones slid', state.stats.moves],
-      ['Stars', R.totalStars(state) + ' / 90'], ['Golden threads 🧵', golden + ' / 30'],
+      ['Stars', R.totalStars(state) + ' / ' + LV.LEVELS.length * 3], ['Golden threads 🧵', golden + ' / ' + LV.LEVELS.length],
       ['Best streak', state.daily.best + ' days'], ['Night rooms', state.night],
       ['Hints used', state.stats.hints], ['Olive trees', state.trees]
     ];
@@ -273,6 +273,7 @@
     if (opts.kind === 'night') level = R.nightLevel(state.night);
     play = { kind: opts.kind, index: opts.index, level: level, cells: level.cells, history: [], moves: 0,
       litLamps: 0, heartSaid: false, done: false, solPos: 0 };
+    if (opts.kind === 'story') LevelTime.start(level.id);
     board.setRoom(level, level.cells);
     $('room-chapter').textContent = opts.kind === 'story' ? LV.CHAPTERS[level.ch - 1] + ' · Room ' + (opts.index % 6 + 1)
       : opts.kind === 'daily' ? today() : 'Endless rooms by moonlight';
@@ -389,6 +390,7 @@
   function complete() {
     if (window.Mailbox) Mailbox.finished(); // the round is over
     var lv = play.level, f = board.flowInfo, lampsLit = f.lamps === lv.lamps.length, res;
+    var had = play.kind === 'story' && state.best[lv.id] ? state.best[lv.id].stars : 0;
     if (play.kind === 'story') res = R.finishRoom(state, lv, play.moves, lampsLit);
     else if (play.kind === 'daily') res = R.finishDaily(state, today(), lv, play.moves, lampsLit);
     else res = R.finishNight(state, lv, play.moves, lampsLit);
@@ -400,6 +402,8 @@
     var lines = [];
     lines.push('<p class="small" style="text-align:center">' + play.moves + ' moves · par ' + lv.par + ' · Daedalus did it in ' + lv.lampOpt + '</p>');
     if (res.golden) lines.push('<p style="text-align:center"><b>🧵 A golden thread!</b> You matched Daedalus\' own count.</p>');
+    var time = play.kind === 'story' ? LevelTime.finish(res.stars, had) : '';
+    if (time) lines.push('<p class="small" style="text-align:center">' + time + '</p>');
     lines.push('<p style="text-align:center"><i>' + STORY.roomLine(state.stats.rooms) + '</i></p>');
     if (res.olives) lines.push('<p class="reward">+' + fmt(res.olives) + ' 🫒</p>');
     else if (play.kind !== 'night') lines.push('<p class="small" style="text-align:center">' + (play.kind === 'daily' ? 'Today\'s olives are already in the basket.' : 'No new stars this time. Olives come with new stars.') + '</p>');

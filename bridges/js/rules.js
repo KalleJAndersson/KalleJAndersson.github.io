@@ -106,14 +106,50 @@
     return true;
   }
 
+  // Euler's count on what is left, for every choice of ferries: quick to see that a walk
+  // can't work. (A walk may still fail for other reasons, such as arrows.)
+  function countsWork(g, start, at, used) {
+    var bridges = [], ferries = [];
+    g.edges.forEach(function (e, i) { if (!(used & (1 << i))) (e.required ? bridges : ferries).push(e); });
+    var end = g.level.end === 'start' ? start : g.level.end;
+    for (var pick = 0; pick < (1 << ferries.length); pick++) {
+      var d = {}, odd = 0;
+      bridges.concat(ferries.filter(function (e, i) { return pick & (1 << i); })).forEach(function (e) {
+        d[e.a] = (d[e.a] || 0) + 1; d[e.b] = (d[e.b] || 0) + 1;
+      });
+      for (var k in d) if (d[k] % 2) odd++;
+      if (!end) { if (odd === 0 || (odd === 2 && d[at] % 2)) return true; }
+      else if (end === at ? odd === 0 : odd === 2 && d[at] % 2 && d[end] % 2) return true;
+    }
+    return false;
+  }
+
+  // Can every unlit bridge still be reached from here, arrows aside?
+  function inReach(g, cur, mask, req) {
+    var seen = {}, grew = true, i, e;
+    seen[cur] = true;
+    while (grew) {
+      grew = false;
+      for (i = 0; i < g.edges.length; i++) {
+        if (mask & (1 << i)) continue;
+        e = g.edges[i];
+        if (!!seen[e.a] !== !!seen[e.b]) { seen[e.a] = seen[e.b] = true; grew = true; }
+      }
+    }
+    for (i = 0; i < g.edges.length; i++) if ((req & ~mask) & (1 << i) && !seen[g.edges[i].a]) return false;
+    return true;
+  }
+
   // Depth-first search with a memo of dead positions. Returns the list of
   // crossing indexes (in g.edges) of one finishing walk from `at`, or null.
   function searchFrom(g, start, at, used, dead) {
     var req = requiredMask(g);
+    if (!countsWork(g, start, at, used)) return null;
     function go(cur, mask) {
       if ((mask & req) === req && endOk(g.level, cur, start)) return [];
       var key = cur + '|' + mask;
       if (dead[key]) return null;
+      if (!inReach(g, cur, mask, req)) { dead[key] = true; return null; }
       var ms = movesFrom(g, cur, mask);
       for (var k = 0; k < ms.length; k++) {
         var i = ms[k];

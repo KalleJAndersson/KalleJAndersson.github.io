@@ -84,6 +84,7 @@
 
   function show(name) {
     screen = name;
+    if (name !== 'play') LevelTime.pause(); // a board can be left and gone on with later
     hideTitle();
     ['garden', 'puzzles', 'book', 'legend', 'play'].forEach(function (s) { $('screen-' + s).classList.toggle('hidden', s !== name); });
     doc.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.screen === name); });
@@ -324,6 +325,7 @@
   function startLevel(id) {
     var p = PUZZLES[id];
     var saved = state.boards[id];
+    LevelTime.start(id, !!saved);
     openPlay({ kind: 'level', id: id, p: p, title: p.name, sub: CHAPTERS[p.chapter].name + ' · ' + (p.index + 1) + ' of ' + CHAPTERS[p.chapter].levels.length, saved: saved });
     var intro = S.CHAPTER_INTRO[CHAPTERS[p.chapter].id];
     if (p.chapter === 0) state.seenChapters[0] = true;   // the picture guide teaches the first garden
@@ -522,11 +524,12 @@
     say2(line);
     var p = play.p, body = '', buttons = [];
     if (play.kind === 'level') {
+      var time = LevelTime.finish(R.starsFor(play.hints), state.solved[play.id]);
       var res = R.solveLevel(state, play.id, play.hints);
       var extra = '';
       // The Queen's own lawn also goes in the book.
       if (play.id === 'court-7') extra = '<p class="legend-note">📜 You just solved Max Bezzel’s puzzle from 1848! Franz Nauck found 92 answers. Yours is the first drawing in your Book of 92.</p>' + bookNote(R.recordAnswer(state, play.fountains));
-      body = starsHtml(res.stars) + (res.seeds ? '<p class="reward">+' + res.seeds + ' 🌱 seeds</p>' : '<p class="reward">Already bloomed</p>') + '<p style="text-align:center"><i>' + line + '</i></p>' + extra;
+      body = starsHtml(res.stars) + (time ? '<p style="text-align:center"><small>' + time + '</small></p>' : '') + (res.seeds ? '<p class="reward">+' + res.seeds + ' 🌱 seeds</p>' : '<p class="reward">Already bloomed</p>') + '<p style="text-align:center"><i>' + line + '</i></p>' + extra;
       var nx = nextLevel();
       if (nx) buttons.push({ text: 'Next bed ›', primary: true, fn: function () { startLevel(nx); } });
       buttons.push({ text: 'Back to the garden', primary: !nx, fn: function () { show('garden'); } });

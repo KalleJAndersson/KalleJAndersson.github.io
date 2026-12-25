@@ -298,6 +298,7 @@
     if (name !== 'build') show($('intro'), false);
   }
   function openLevels() {
+    LevelTime.pause();
     var grid = $('levelGrid'); grid.innerHTML = ''; var total = 0;
     TT.LEVELS.forEach(function (lv, i) {
       var st = save.stars[lv.id] || 0; total += st;
@@ -315,6 +316,7 @@
   function openLevel(i) {
     S.li = i; S.level = TT.LEVELS[i];
     S.build = save.builds[S.level.id] ? TT.deserialize(S.level, save.builds[S.level.id]) : TT.newBuild(S.level);
+    LevelTime.start(S.level.id, S.build.beams.length > 0); S.cleared = 0;
     S.undo = []; S.mat = S.level.materials[0]; S.erase = false; S.sim = null; S.fast = false;
     S.ghost = !!TT.BLUEPRINTS[S.level.id] && !(save.stars[S.level.id] > 0);
     buildMatButtons(); setScreen('build'); refreshHud();
@@ -338,20 +340,26 @@
   function pushUndo() { S.undo.push(TT.serialize(S.build)); if (S.undo.length > 80) S.undo.shift(); }
   function undo() {
     if (S.mode !== 'build' || !S.undo.length) return;
-    S.build = TT.deserialize(S.level, S.undo.pop()); storeBuild(); SND.erase(); refreshHud();
+    var empty = !S.build.beams.length;
+    S.build = TT.deserialize(S.level, S.undo.pop()); storeBuild();
+    if (empty && S.build.beams.length) { LevelTime.add(S.cleared); S.cleared = 0; } // the old bridge brings its time along
+    SND.erase(); refreshHud();
   }
 
   function startRun() {
     if (S.mode !== 'build') return;
     show($('intro'), false);
     S.sim = TT.createSim(S.level, S.build); S.debris = []; S.bubbles = []; S.doneAt = -1; S.homeCount = 0;
+    LevelTime.pause(); // the ants take the time they take
     S.mode = 'run'; S.drag = null; SND.go(); refreshHud(); tip('');
   }
   function backToBuild() {
+    LevelTime.go();
     S.sim = null; S.debris = []; S.bubbles = []; setScreen('build'); refreshHud();
   }
   function finishRun() {
     var lv = S.level, r = TT.result(S.sim), c = TT.cost(S.build), st = TT.stars(lv, r, c);
+    var time = r.pass ? LevelTime.finish(st, save.stars[lv.id]) : '';
     if (st > (save.stars[lv.id] || 0)) save.stars[lv.id] = st;
     persist();
     if (window.Leaderboard) Leaderboard.poll();
@@ -369,6 +377,7 @@
       else lines.push('Only ' + c + ' crumbs. The accountant ant is weeping with joy.');
     }
     $('resText').textContent = lines.join(' ');
+    if (time) $('resText').appendChild(document.createElement('div')).textContent = time;
     var ch = S.challenge && S.challenge.level === lv.id ? S.challenge : null, rc = $('resChallenge');
     rc.className = ''; show(rc, !!ch);
     if (ch) {
@@ -597,7 +606,7 @@
   $('menuBtn').addEventListener('click', function () { S.sim = null; openLevels(); });
   $('eraseBtn').addEventListener('click', function () { S.erase = !S.erase; refreshHud(); if (S.erase) tip(window.PHONE && PHONE.is ? 'Tap a beam to remove it.' : 'Click a beam to remove it. Right-click works too.'); });
   $('undoBtn').addEventListener('click', undo);
-  $('clearBtn').addEventListener('click', function () { if (!S.build.beams.length) return; pushUndo(); S.build = TT.newBuild(S.level); storeBuild(); SND.erase(); refreshHud(); tip('Cleared. Undo brings it back.'); });
+  $('clearBtn').addEventListener('click', function () { if (!S.build.beams.length) return; pushUndo(); S.cleared += LevelTime.secs(); LevelTime.start(S.level.id); S.build = TT.newBuild(S.level); storeBuild(); SND.erase(); refreshHud(); tip('Cleared. Undo brings it back.'); });
   $('goBtn').addEventListener('click', startRun);
   $('editBtn').addEventListener('click', backToBuild);
   $('fastBtn').addEventListener('click', function () { S.fast = !S.fast; refreshHud(); });

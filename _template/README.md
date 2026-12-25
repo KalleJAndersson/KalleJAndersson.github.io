@@ -46,6 +46,7 @@ shows the VB Arcade logo.
 | Picture guided start (spotlight + hand) | `../shared/guide.js` + `js/guide.js` | delete both script lines |
 | 🏆 Leaderboard: 🌍 world board + 👥 friends links | `../shared/leaderboard.js` | delete script line |
 | How you rank after a round, "only 4% solved this", best possible result, expert mode (rules below), bets, facts | `../shared/smart.js` | delete script line |
+| Best time per level, so that equal stars go to the fastest player on 🏆 (levels with stars by id; read with `starTimes` in `../shared/leaderboard.js`) | `../shared/leveltime.js` | add the script line and call `LevelTime.start` / `.finish` |
 | Time and ranking for a daily puzzle with one answer | `../shared/dayclock.js` (not wired, see its first lines) | leave out |
 | Play counts ("played" / "finished" for the planner's Trends) | `../shared/mailbox.js` | keep |
 | 🎮 More games tab after a round (two similar games + all games on vp-planner) | `../shared/moregames.js`, loaded by `mailbox.js` | keep (off: `<html data-moregames="off">`) |

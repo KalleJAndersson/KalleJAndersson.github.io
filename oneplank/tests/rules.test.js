@@ -7,7 +7,7 @@ var n = 0;
 function test(name, f) { f(); n++; console.log('ok', name); }
 
 test('every level can be crossed with every piece', function () {
-  assert.strictEqual(LV.LEVELS.length, 24);
+  assert.strictEqual(LV.LEVELS.length, 36);
   LV.LEVELS.forEach(function (lv) {
     var j = R.judge(lv, lv.sol);
     assert.ok(j.crossed, lv.id);

@@ -1,5 +1,5 @@
 /*
- * Builds js/levels.js: the 30 story rooms.
+ * Builds js/levels.js: the 42 rooms.
  * Run: node labyrinth/tools/build-levels.js
  *
  * Each room is generated from a seed, then solved by breadth-first search.
@@ -22,13 +22,26 @@ var CHAPTERS = [
   { name: 'The Moon Wing', p: { w: 4, h: 5, gaps: 2, fixed: 2, lamps: 3, scramble: 16, minPath: 6 }, targets: [6, 7, 7, 8, 9, 10],
     rooms: ['Moon Stair', 'Owl Window', 'Silver Pool', 'Star Map', 'Night Garden', 'Lantern Bridge'] },
   { name: 'The Heart', p: { w: 5, h: 5, gaps: 2, fixed: 3, lamps: 2, cake: true, scramble: 18, minPath: 7 }, targets: [7, 8, 8, 9, 10, 11],
-    rooms: ['Honey Kitchen', 'Lullaby Hall', 'Flower Crown', 'Toy Bulls', 'Quiet Fountain', "Asterion's Room"] }
+    rooms: ['Honey Kitchen', 'Lullaby Hall', 'Flower Crown', 'Toy Bulls', 'Quiet Fountain', "Asterion's Room"] },
+  // 25 Dec 2026: two harder chapters after the story
+  { name: 'The Sea Caves', p: { w: 5, h: 5, gaps: 1, fixed: 2, lamps: 3, scramble: 26, minPath: 7 }, targets: [10, 11, 11, 12, 12, 12],
+    rooms: ['Salt Stair', 'Dolphin Pool', 'Echo Grotto', 'Coral Shelf', 'Tide Clock', 'The Drowned Door'] },
+  { name: 'The Sky Tower', p: { w: 5, h: 5, gaps: 1, fixed: 3, lamps: 3, cake: true, scramble: 34, minPath: 8 }, targets: [11, 12, 12, 12, 13, 13],
+    rooms: ['First Landing', 'Weather Vane', 'Kite Loft', 'Cloud Gallery', 'Feather Room', 'The Highest Lamp'] }
 ];
+
+// rooms that are already in js/levels.js are kept as they are; --all builds every one again
+var saved = {};
+if (process.argv.indexOf('--all') < 0) {
+  try { require('../js/levels.js').LEVELS.forEach(function (l) { saved[l.id] = l; }); } catch (e) { /* first run */ }
+}
 
 var out = [];
 CHAPTERS.forEach(function (ch, ci) {
   var seed = 1000 * (ci + 1);
   ch.targets.forEach(function (target, ri) {
+    var kept = saved['c' + (ci + 1) + 'r' + (ri + 1)];
+    if (kept) { out.push(kept); seed = kept.seed; return; }
     for (var tries = 0; ; tries++) {
       seed++;
       var p = Object.assign({ seed: seed }, ch.p);

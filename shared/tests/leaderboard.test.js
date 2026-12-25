@@ -187,7 +187,7 @@ test('stars there are to win, and scores as the arcade writes them', function ()
     queensgarden: req('queensgarden', 'levels').reduce(function (n, c) { return n + c.levels.length; }, 0), loshu: 2 * req('loshu', 'levels').length - 16, // its expert shells start at the 17th
     bridges: req('bridges', 'levels').LEVELS.length, labyrinth: req('labyrinth', 'levels').LEVELS.length, ferrytales: req('ferrytales', 'levels').LEVELS.length, trickle: req('trickle', 'rules').LEVEL_COUNT,
     drawbridge: req('drawbridge', 'rules').LEVELS.length, oneplank: req('oneplank', 'levels').LEVELS.length, iceroad: req('iceroad', 'rules').LAKES.length, whoflops: req('whoflops', 'rules').LEVELS, yeetteeth: req('yeetteeth', 'rules').LEVELS.length };
-  assert.deepStrictEqual(L.MAX_STARS, Object.keys(levels).reduce(function (o, g) { o[g] = 3 * levels[g]; return o; }, {}));
+  Object.keys(levels).forEach(function (g) { assert.strictEqual(L.MAX_STARS[g] || L.READERS[g].max, 3 * levels[g], g + ' has another number of stars'); });
   Object.keys(L.READERS).forEach(function (g) {
     var r = L.READERS[g];
     if (r.unit[0] === 'stars') assert.ok(L.MAX_STARS[g], g + ' counts stars: add how many there are to MAX_STARS');
@@ -195,9 +195,14 @@ test('stars there are to win, and scores as the arcade writes them', function ()
       assert.strictEqual(S.scoreText(L.kindOf(g), s), r.fmtBest ? r.fmtBest(s) : L.short(s) + ' ' + r.unit[0], g + ' ' + s);
     });
   });
-  var store = { 'quilt.v1': '{"stars":[3,2],"times":[5,5]}', 'trickle.v1': '{"best":{"1":3},"dew":9}', 'antbridge.v1': '{"stars":{"a":2}}' };
+  var store = { 'quilt.v1': '{"stars":[3,2],"times":[5,5]}', 'trickle.v1': '{"best":{"1":3},"dew":9}', 'antbridge.v1': '{"stars":{"a":2,"b":3,"c":3}}',
+    // b has a time with the same stars, c only one from when it had two
+    'antbridge.times': '{"b":{"s":3,"t":41.5},"c":{"s":2,"t":9}}', 'daedalus.save.v1': '{"best":{"c1r1":{"stars":3,"moves":1}}}', 'labyrinth.times': '{"c1r1":{"s":3,"t":2}}' };
   global.localStorage = { getItem: function (k) { return store[k] || null; }, setItem: function () {} };
-  assert.deepStrictEqual([L.starsOf('quilt'), L.starsOf('trickle'), L.starsOf('antbridge'), L.starsOf('cattower'), L.starsOf('nope')], [[5, 198], [3, 108], [2, 30], null, null]);
+  assert.deepStrictEqual([L.starsOf('quilt'), L.starsOf('trickle'), L.starsOf('antbridge'), L.starsOf('cattower'), L.starsOf('nope')], [[5, 198], [3, 108], [8, 48], null, null]);
+  assert.strictEqual(L.READERS.antbridge.best(), 8e6 + 999999 - 415 - 6000 - 6000);
+  assert.strictEqual(L.READERS.antbridge.fmtBest(L.READERS.antbridge.best()), '8 ⭐ · ⏱ 20:42');
+  assert.strictEqual(L.READERS.labyrinth.best(), 3e6 + 999999 - 20);
   delete global.localStorage;
 });
 

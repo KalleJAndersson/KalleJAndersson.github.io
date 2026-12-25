@@ -356,7 +356,8 @@
     { id: 'daily',   icon: '☀️', name: 'Daily builder',       text: 'Cross a daily bridge.' },
     { id: 'streak3', icon: '🔥', name: 'Three in a row',      text: 'A 3-day daily streak.' },
     { id: 'streak7', icon: '🏅', name: 'Week of bridges',     text: 'A 7-day daily streak.' },
-    { id: 'share',   icon: '📣', name: 'Show-off',            text: 'Share a result.' }
+    { id: 'share',   icon: '📣', name: 'Show-off',            text: 'Share a result.' },
+    { id: 'storm',   icon: '⛈️', name: 'Storm builder',       text: 'Finish Storm Cliffs.' } // new ones last: the links that show a shelf count on the order
   ];
   // which badges are earned now (ids not yet in save.badges)
   function newBadges(save, levels, chapters) {

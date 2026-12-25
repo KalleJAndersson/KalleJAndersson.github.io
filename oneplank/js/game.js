@@ -100,6 +100,7 @@
     begin(R.dailyLevel(k), 'daily', -1, k);
   }
   function begin(level, mode, idx, day) {
+    LevelTime.start(level.id);
     cur = { level: level, mode: mode, idx: idx, day: day, placed: level.bag.map(function () { return null; }),
             hints: 0, hintT: -9, hintJ: -1, startT: 0, phase: 'build', anim: 0, fell: [], fallAt: -1, stable: [],
             guided: !!GUIDED[level.id], wiggle: { i: -1, t: -9 } };
@@ -316,6 +317,7 @@
       txt += '\n' + score + ' points' + (rec.first ? '' : ' (best today: ' + save.daily.scores[cur.day] + ')') + ' · 🔥 ' + save.daily.streak + ' day' + (save.daily.streak === 1 ? '' : 's');
       $('resShare').classList.remove('hidden');
     } else {
+      txt += '\n' + LevelTime.finish(j.stars, save.stars[lv.id]);
       save.stars[lv.id] = Math.max(save.stars[lv.id] || 0, j.stars);
       if (cur.idx + 1 < LEVELS.length) $('resNext').classList.remove('hidden');
       $('resShare').classList.remove('hidden');
@@ -330,7 +332,7 @@
   }
   $('resRetry').onclick = function () {
     $('result').classList.add('hidden');
-    if (cur.phase === 'done') { cur.phase = 'build'; cur.placed = cur.placed.map(function () { return null; }); cur.startT = 0; cur.hints = 0; }
+    if (cur.phase === 'done') { cur.phase = 'build'; cur.placed = cur.placed.map(function () { return null; }); cur.startT = 0; cur.hints = 0; LevelTime.start(cur.level.id); }
     cur.phase = 'build'; restable();
   };
   $('resNext').onclick = function () { $('result').classList.add('hidden'); startLevel(cur.idx + 1); };

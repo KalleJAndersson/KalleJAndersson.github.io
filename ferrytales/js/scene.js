@@ -14,7 +14,9 @@
     spring: { grass: '#a8cf86', grass2: '#94c277', path: '#d9c79a', water: ['#6fb3c9', '#4d93b0'], dots: ['#f7c6d9', '#fff3f7', '#f4a6c0'], tree: '#7fb35f', bush: '#86ba68' },
     summer: { grass: '#8fc46a', grass2: '#7db35a', path: '#dcc58e', water: ['#5fa9c4', '#3f86a6'], dots: ['#fff6b0', '#ffffff', '#f6d65a'], tree: '#5e9c48', bush: '#6aa851' },
     autumn: { grass: '#c7b46c', grass2: '#b9a35c', path: '#d8be8c', water: ['#5b98ad', '#3d7891'], dots: ['#e0782f', '#c9502b', '#f0b03a'], tree: '#d0782f', bush: '#b8652c' },
-    winter: { grass: '#eef3f6', grass2: '#dfe8ee', path: '#d6dde3', water: ['#5e8ea3', '#41728a'], dots: ['#ffffff', '#dfeaf2', '#c9d9e6'], tree: '#5d7f6a', bush: '#9fb3b5' }
+    winter: { grass: '#eef3f6', grass2: '#dfe8ee', path: '#d6dde3', water: ['#5e8ea3', '#41728a'], dots: ['#ffffff', '#dfeaf2', '#c9d9e6'], tree: '#5d7f6a', bush: '#9fb3b5' },
+    night:  { grass: '#5f8a72', grass2: '#527c66', path: '#a89a86', water: ['#3f6f94', '#2b5075'], dots: ['#ffe9a8', '#cfe0ff', '#fff6d6'], tree: '#3f6b57', bush: '#4a7762' },
+    flood:  { grass: '#93ad7a', grass2: '#839e6b', path: '#b59f78', water: ['#7d9a8f', '#5d7f79'], dots: ['#e6ead0', '#ffffff', '#c9d8a4'], tree: '#64875a', bush: '#6f9163' }
   };
 
   // fixed pseudo-random decorations so the banks do not shimmer between frames

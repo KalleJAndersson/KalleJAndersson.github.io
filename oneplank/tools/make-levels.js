@@ -73,12 +73,27 @@ var CHAPTERS = [
     { w: 6, depth: 7, stumps: [3, 3], maxH: 5, maxLen: 5, shelf: true, crate: true, box: true, even: true, pieces: [9, 11] },
     { w: 6, depth: 7, stumps: [3, 4], maxH: 5, maxLen: 5, shelf: true, crate: true, box: true, even: true, pieces: [10, 12] },
     { w: 6, depth: 7, stumps: [3, 4], maxH: 5, maxLen: 4, shelf: true, crate: true, box: true, even: true, pieces: [10, 13] },
-    { w: 6, depth: 7, stumps: [4, 4], maxH: 5, maxLen: 5, shelf: true, crate: true, box: true, even: true, pieces: [11, 14] }] }
+    { w: 6, depth: 7, stumps: [4, 4], maxH: 5, maxLen: 5, shelf: true, crate: true, box: true, even: true, pieces: [11, 14] }] },
+  // 25 Dec 2026: wider and deeper gaps, more pieces
+  { id: 'storm', name: 'Storm Cliffs', badge: 'storm', icon: '⛈️', specs: [
+    { w: 6, depth: 8, stumps: [3, 4], maxH: 6, maxLen: 5, shelf: true, crate: true, box: true, even: true, pieces: [11, 13] },
+    { w: 6, depth: 8, stumps: [4, 4], maxH: 6, maxLen: 5, shelf: true, crate: true, box: true, even: true, pieces: [12, 14] },
+    { w: 7, depth: 7, stumps: [3, 4], maxH: 5, maxLen: 5, shelf: true, crate: true, box: true, even: true, pieces: [11, 13] },
+    { w: 7, depth: 7, stumps: [3, 4], maxH: 5, maxLen: 5, shelf: true, crate: true, box: true, even: true, pieces: [12, 14] },
+    { w: 7, depth: 7, stumps: [4, 4], maxH: 5, maxLen: 4, shelf: true, crate: true, box: true, even: true, pieces: [12, 15] },
+    { w: 7, depth: 8, stumps: [3, 4], maxH: 6, maxLen: 5, shelf: true, crate: true, box: true, even: true, pieces: [13, 15] },
+    { w: 7, depth: 8, stumps: [4, 4], maxH: 6, maxLen: 5, shelf: true, crate: true, box: true, even: true, pieces: [13, 15] },
+    { w: 7, depth: 8, stumps: [4, 5], maxH: 6, maxLen: 4, shelf: true, crate: true, box: true, even: true, pieces: [14, 16] },
+    { w: 8, depth: 7, stumps: [4, 5], maxH: 5, maxLen: 5, shelf: true, crate: true, box: true, even: true, pieces: [13, 15] },
+    { w: 8, depth: 7, stumps: [4, 5], maxH: 5, maxLen: 5, shelf: true, crate: true, box: true, even: true, pieces: [14, 16] },
+    { w: 8, depth: 8, stumps: [4, 5], maxH: 6, maxLen: 5, shelf: true, crate: true, box: true, even: true, pieces: [14, 17] },
+    { w: 8, depth: 8, stumps: [5, 5], maxH: 6, maxLen: 5, shelf: true, crate: true, box: true, even: true, pieces: [15, 18] }] }
 ];
 var NAMES = {
   brook: ['Stepping Stones', 'Mossy Gap', 'Frog Hop', 'Willow Bend', 'Brook Mouth'],
   crates: ['First Crate', 'Box Rock', 'Dusty Ledge', 'Rattle Bridge', 'Twin Pillars', 'Mule Track', 'Crate Stack', 'Canyon Floor'],
-  gorge: ['The Shelf', 'Pigeon Perch', 'Echo Ledge', 'Goat Path', 'Wind Gap', 'Hanging Garden', 'Eagle Rest', 'The Last Gap']
+  gorge: ['The Shelf', 'Pigeon Perch', 'Echo Ledge', 'Goat Path', 'Wind Gap', 'Hanging Garden', 'Eagle Rest', 'The Last Gap'],
+  storm: ['Thunder Step', 'Raven Rock', 'Wet Rope', 'Broken Pier', 'Gull Stairs', 'Lightning Tree', 'Deep Fog', 'Rolling Thunder', 'Wide Water', 'Loose Stones', 'Eye of the Storm', 'Clear Skies']
 };
 
 var chapters = [];

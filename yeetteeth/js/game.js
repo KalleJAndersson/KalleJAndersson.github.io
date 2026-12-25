@@ -6,7 +6,7 @@
   var W = R.W, H = R.H, N = R.LEVELS.length;
 
   function load() {
-    try { var s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.unlocked) return s; } catch (e) { /* fresh */ }
+    try { var s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.unlocked) return R.grow(s); } catch (e) { /* fresh */ }
     return R.freshSave();
   }
   function store() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } }
@@ -36,6 +36,7 @@
 
   function startLevel(k) {
     n = k; lv = R.LEVELS[k - 1];
+    LevelTime.start(k);
     phase = 'angle'; clock = 0; tau = 0; shot = null; ghost = null; throws = 0; shout = null; parts = [];
     $('ask').textContent = '';
     [Toons.el(lv.t, 34), document.createTextNode('▸'), Toons.el(lv.icon, 34)].forEach(function (e) { $('ask').appendChild(e); });
@@ -82,6 +83,7 @@
 
   function win() {
     phase = 'done';
+    var time = LevelTime.finish(R.stars(throws), save.stars[n]);
     R.finishLevel(save, n, throws);
     store();
     if (window.Leaderboard) Leaderboard.poll();
@@ -93,6 +95,7 @@
     var st = R.stars(throws);
     $('resTitle').textContent = new Array(st + 1).join('⭐') + new Array(4 - st).join('☆');
     $('resQuip').textContent = (throws === 1 ? 'First try! ' : throws + ' throws. ') + 'Home in ' + lv.into + '.';
+    if (time) $('resQuip').appendChild(document.createElement('div')).textContent = time;
     $('nextBtn').style.display = n < N ? '' : 'none';
     $('retryBtn').textContent = '↻ Replay';
     $('result').classList.add('show');
@@ -106,7 +109,10 @@
     ['kitchen', '#8a99a6', 'metal'], ['kitchen', '#3b3b3b', 'metal'], ['garden', '#5b7fa6', 'metal'], ['bath', '#ffffff', 'solid'],
     ['bath', '#ffffff', 'solid'], ['kitchen', '#e8645a', 'solid'], ['living', '#d9534f', 'solid'], ['living', '#6d8fc9', 'solid'],
     ['kitchen', '#cdefff', 'glass'], ['bath', '#f2c94c', 'solid'], ['garden', '#3e8ed0', 'glass'], ['kitchen', '#9aa5ad', 'metal'],
-    ['living', '#ffffff', 'solid'], ['living', '#c9a063', 'woven'], ['garden', '#b5563c', 'solid'], ['living', '#b0283a', 'solid']
+    ['living', '#ffffff', 'solid'], ['living', '#c9a063', 'woven'], ['garden', '#b5563c', 'solid'], ['living', '#b0283a', 'solid'],
+    ['kitchen', '#4f8f6a', 'solid'], ['living', '#8a99a6', 'metal'], ['kitchen', '#9aa5ad', 'metal'], ['bath', '#ffffff', 'solid'],
+    ['bath', '#e7c58f', 'woven'], ['garden', '#5b7fa6', 'metal'], ['living', '#6d8fc9', 'solid'], ['bath', '#ffffff', 'solid'],
+    ['kitchen', '#cdefff', 'glass'], ['garden', '#3e8ed0', 'glass'], ['living', '#cdefff', 'glass'], ['living', '#b0283a', 'solid']
   ];
   var FONT = 'ui-rounded, "Arial Rounded MT Bold", system-ui';
   var parts = [], throwAt = -9, doneAt = -9;

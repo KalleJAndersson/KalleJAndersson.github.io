@@ -59,9 +59,9 @@ test('the honey cake must be on the thread in its rooms', function () {
   assert.ok(R.isSolved(room, with_));
 });
 
-test('there are 5 chapters of 6 rooms', function () {
-  assert.strictEqual(L.CHAPTERS.length, 5);
-  assert.strictEqual(L.LEVELS.length, 30);
+test('there are 7 chapters of 6 rooms', function () {
+  assert.strictEqual(L.CHAPTERS.length, 7);
+  assert.strictEqual(L.LEVELS.length, 42);
   L.LEVELS.forEach(function (l, i) { assert.strictEqual(l.ch, Math.floor(i / 6) + 1); });
 });
 
@@ -75,7 +75,7 @@ test('every story room starts unsolved, and its saved solution lights every lamp
     assert.ok(R.thread(room, end), def.id + ' has a thread');
     assert.strictEqual(def.par, R.parFor(def.lampOpt));
     assert.ok(def.opt <= def.lampOpt);
-    if (def.ch === 5) assert.ok(room.needCake, def.id + ' has the honey cake');
+    if (def.ch === 5 || def.ch === 7) assert.ok(room.needCake, def.id + ' has the honey cake');
     else assert.ok(!room.needCake);
   });
 });

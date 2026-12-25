@@ -179,7 +179,8 @@
       ["daily","☀️","Daily builder","Cross a daily bridge."],
       ["streak3","🔥","Three in a row","A 3-day daily streak."],
       ["streak7","🏅","Week of bridges","A 7-day daily streak."],
-      ["share","📣","Show-off","Share a result."] ] },
+      ["share","📣","Show-off","Share a result."],
+      ["storm","⛈️","Storm builder","Finish Storm Cliffs."] ] },
     "outtolaunch": { title: "Out to Launch", save: "outtolaunch.v1", at: "badges", badges: [
       ["first","🍔","Your first shift",""],
       ["combo","⚡","Eight burgers in a row without a mistake",""],

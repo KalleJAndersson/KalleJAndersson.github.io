@@ -31,7 +31,13 @@
       page: ['The moon wing was meant to be a prison. It has the best view of the stars on the whole island.', 'I found a toy bull carved from olive wood in the dust. Somebody made it for him, a long time ago.'] },
     { sub: 'The last rooms. Asterion baked a honey cake to share.',
       tip: 'Carry the honey cake 🍯: the thread must pass through the stone with the cake on it.',
-      page: ['He baked a cake. It is a little burnt on one side. It is the best cake I have ever eaten.', 'I built walls around him because a king told me to. Now I will spend my last years taking them down, one stone at a time.'] }
+      page: ['He baked a cake. It is a little burnt on one side. It is the best cake I have ever eaten.', 'I built walls around him because a king told me to. Now I will spend my last years taking them down, one stone at a time.'] },
+    { sub: 'Wet caves below the palace. One empty space and three lamps.',
+      tip: 'Only one empty space down here, and three lamps to light.',
+      page: ['Below the palace the sea has made a labyrinth of its own. It did not need plans.', 'Asterion had never seen the sea. He stood in it up to his knees and said nothing for an hour.'] },
+    { sub: 'The top of the old tower. Bolts, lamps and one more cake.',
+      tip: 'Everything at once: bolted stones, three lamps, and the cake 🍯 on the thread.',
+      page: ['I built this tower to look at birds. I have not climbed it since Icarus.', 'Asterion carried the cake all the way up. We ate it with the swallows below us, and for once I looked down and was not afraid.'] }
   ];
 
   var ROOM_DONE = [

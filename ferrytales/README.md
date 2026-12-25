@@ -24,7 +24,7 @@ Play it at `/ferrytales/` on the site, or open `index.html` locally (no build st
 
 ## Why come back
 
-- **24 puzzles in four seasons** (6 each). Seasons open with stars (12, 26, 40), so some three-star runs are needed.
+- **36 puzzles in six chapters** (6 each): four seasons, The Night Ferry and The Great Flood. Chapters open with stars (12, 26, 40, 52, 66), so some three-star runs are needed.
 - **Today's crossing:** a new puzzle every day, the same for everyone (seeded by the date, always checked solvable, 5-13 crossings). A streak of days in a row pays more gifts.
 - **The riverside village:** passengers pay in gifts (3 per new star, 6-16 for the daily). Build 12 things along the banks: lantern, willow, flower boxes, fisher's hut, ducks, bakery, sail, water mill, tea house, market, bell tower and finally a stone bridge. Four of them leave gifts while you are away (collect in the Village tab).
 - **Journal:** every passenger you meet gets a card.
@@ -35,7 +35,7 @@ Play it at `/ferrytales/` on the site, or open `index.html` locally (no build st
 | File | What it holds |
 | --- | --- |
 | `js/engine.js` | Passengers, the crossing rules, breadth-first solver, stars. No DOM. |
-| `js/levels.js` | The 24 puzzles and four chapters. |
+| `js/levels.js` | The 36 puzzles and six chapters. |
 | `js/rules.js` | Save, gifts, village, chapter gates, daily puzzle generator and streaks. No DOM. |
 | `js/story.js` | Welcome story, rule sentences, refusal lines, journal lines, chatter. |
 | `js/scene.js` | Canvas riverside: seasons, time of day, buildings, particles. |
