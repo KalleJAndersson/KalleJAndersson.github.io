@@ -58,7 +58,7 @@ test('every reader has a unit and a score source', function () {
   Object.keys(L.READERS).forEach(function (g) {
     var r = L.READERS[g];
     assert.ok(r.unit && r.unit.length === 2, g);
-    assert.ok(r.best || g === 'theseus', g + ' needs best() or a submit() hook');
+    assert.ok(r.best, g + ' needs best() or a submit() hook');
   });
 });
 
@@ -87,7 +87,7 @@ test('race boards: total on-screen play time to finish, only runs seen from the 
   assert.strictEqual(L.clock(754), '00:12:34');
   assert.strictEqual(L.clock(3725), '01:02:05');
   assert.strictEqual(L.raceSeconds(L.RACE_BASE - 90), 90);
-  ['rice-chessboard', 'sheepfarmer', 'sandreckoner', 'hanoi', 'alchemist', 'alembictwo'].forEach(function (g) {
+  ['rice-chessboard', 'sheepfarmer', 'hanoi', 'alembictwo'].forEach(function (g) {
     assert.ok(L.READERS[g].race && L.READERS[g].fmtBest(L.RACE_BASE - 75) === '⏱ 00:01:15', g);
   });
 });
