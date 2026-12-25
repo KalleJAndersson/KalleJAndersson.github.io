@@ -554,14 +554,14 @@
     });
     return b;
   }
-  function dailyLake(seed, number) {
+  function dailyLake(seed, date) {
     var r = rng(seed);
     for (var tries = 0; tries < 40; tries++) {
       var cells = 6 + Math.floor(r() * 7);              // 6..12 squares wide
       if (cells % 2) cells++;
       var lx = snap((W - cells * GRID) / 2), rx = lx + cells * GRID;
       var y = 192;
-      var lake = { id: 'daily', daily: true, name: 'Daily lake #' + number, left: { x: lx, y: y }, right: { x: rx, y: y },
+      var lake = { id: 'daily', daily: true, name: 'Daily lake ' + date, left: { x: lx, y: y }, right: { x: rx, y: y },
         pins: [{ x: lx, y: y + GRID }, { x: rx, y: y + GRID }], ice: [], rocks: [], trees: [],
         materials: ['plank', 'pole', 'cable'], tip: 'Same lake for everyone today.' };
       // ice: thick near the shores, thin in the middle (sometimes all thick or all thin)

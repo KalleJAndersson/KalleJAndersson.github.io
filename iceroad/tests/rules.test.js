@@ -59,10 +59,10 @@ test('every lake has a known bridge that passes within par', function () {
 });
 
 test('daily lakes are the same for everyone and always solvable', function () {
-  var a = R.dailyLake(D.seed('iceroad', '2026-12-18'), 2), b = R.dailyLake(D.seed('iceroad', '2026-12-18'), 2);
+  var a = R.dailyLake(D.seed('iceroad', '2026-12-18'), '18 Dec'), b = R.dailyLake(D.seed('iceroad', '2026-12-18'), '18 Dec');
   assert.deepStrictEqual(a, b);
   for (var d = 1; d <= 20; d++) {
-    var k = '2027-01-' + (d < 10 ? '0' : '') + d, lake = R.dailyLake(D.seed('iceroad', k), d);
+    var k = '2027-01-' + (d < 10 ? '0' : '') + d, lake = R.dailyLake(D.seed('iceroad', k), D.date(k));
     assert.ok(lake && lake.daily, k);
     var res = R.runAll(R.dailyReference(lake), lake);
     assert.ok(res.ok, k + ' reference passes');

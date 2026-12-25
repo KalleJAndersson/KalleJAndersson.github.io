@@ -75,7 +75,7 @@
     dayKey = HL.dateKey(new Date());
     show('home', true); show('hud', false); show('pick', false); show('endCard', false); show('banner', false);
     var best = save.daily.scores[dayKey];
-    $('dailySub').textContent = 'Night #' + HL.dailyNumber(dayKey) + (save.daily.done[dayKey] ? ' · reached dawn ✓' : '') + (best ? ' · best ' + best : '');
+    $('dailySub').textContent = 'Night ' + HL.dateLabel(dayKey) + (save.daily.done[dayKey] ? ' · reached dawn ✓' : '') + (best ? ' · best ' + best : '');
     var st = HL.shownStreak(save, dayKey);
     $('streakLine').textContent = st ? '🔥 ' + st + ' night' + (st > 1 ? 's' : '') + ' in a row' + (save.daily.done[dayKey] ? '' : ' · keep it going!') : 'Reach dawn to start a streak';
     $('freeSub').textContent = 'A fresh random night.' + (save.best ? ' Best ' + save.best + '.' : '');
@@ -88,7 +88,7 @@
     effects = []; shake = 0; stick = null;
     cv.style.visibility = '';
     show('home', false); show('endCard', false); show('pick', false); show('hud', true);
-    banner(m === 'daily' ? 'Night #' + HL.dailyNumber(dayKey) + ' · slide to walk' : 'Slide to walk');
+    banner(m === 'daily' ? 'Night ' + HL.dateLabel(dayKey) + ' · slide to walk' : 'Slide to walk');
     running = true; last = performance.now(); acc = 0;
     hud();
     requestAnimationFrame(frame);

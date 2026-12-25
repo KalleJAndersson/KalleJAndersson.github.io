@@ -112,7 +112,7 @@ test('streak grows on following days and breaks after a missed day', function ()
   assert.strictEqual(TC.shownStreak(s, '2026-12-21'), 0);
   assert.strictEqual(fill('2026-12-21').streak, 1);
   assert.strictEqual(s.daily.best, 2);
-  assert(/letter #5/.test(TC.shareText(s, '2026-12-21')));
+  assert(/letter 21 Dec/.test(TC.shareText(s, '2026-12-21')));
 });
 
 test('decor adds coziness and energy, the bigger garden keeps crops', function () {

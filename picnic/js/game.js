@@ -54,9 +54,9 @@
     var k = today(), d = save.daily, st = PP.shownStreak(save, k);
     var best = d.scores[k] || 0;
     $('targetTxt').textContent = PP.DAILY_TARGET;
-    var sub = 'Picnic #' + PP.dailyNumber(k) + ' · same treats for everyone · goal ' + PP.DAILY_TARGET;
+    var sub = 'Picnic ' + PP.dateLabel(k) + ' · same treats for everyone · goal ' + PP.DAILY_TARGET;
     if (d.done[k]) sub = '✓ Packed today with ' + best + ' pts ' + starTxt(best) + '. Try for more stars!';
-    else if (save.dailyRun && save.dailyRun.key === k) sub = 'Picnic #' + PP.dailyNumber(k) + ' · you have one laid out, carry on';
+    else if (save.dailyRun && save.dailyRun.key === k) sub = 'Picnic ' + PP.dateLabel(k) + ' · you have one laid out, carry on';
     else if (best) sub = 'Best today ' + best + ' of ' + PP.DAILY_TARGET + '. Tries are free, have another go.';
     $('dailySub').textContent = sub;
     $('streakLine').textContent = st
@@ -82,7 +82,7 @@
     $('home').classList.add('hidden');
     $('endCard').classList.add('hidden');
     $('play').classList.remove('hidden');
-    $('modeTxt').textContent = mode === 'daily' ? 'Picnic #' + PP.dailyNumber(k) : 'Score';
+    $('modeTxt').textContent = mode === 'daily' ? PP.dateLabel(k) : 'Score';
     $('goalLbl').textContent = mode === 'daily' ? 'Goal' : 'Best';
     renderBoard(); renderTray(); renderHud();
     store();

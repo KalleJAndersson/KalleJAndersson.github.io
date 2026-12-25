@@ -513,7 +513,7 @@
   }
   function openLake(index, dailyKey, dailySeed) {
     var lake;
-    if (dailyKey) lake = R.dailyLake(dailySeed, DailyRun.number(dailyKey)) || R.LAKES[2];
+    if (dailyKey) lake = R.dailyLake(dailySeed, DailyRun.date(dailyKey)) || R.LAKES[2];
     else lake = R.LAKES[index];
     cur = { lake: lake, index: index, dailyKey: dailyKey || '', mat: lake.materials[0], erase: false, undo: [], peek: 0, sel: -1 };
     var saved = '';

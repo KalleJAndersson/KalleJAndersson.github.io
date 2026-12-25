@@ -196,7 +196,7 @@
     sel = null; els = {}; paused = false; finishing = false; mistakes = {};
     $('items').innerHTML = '';
     $('pause').classList.add('hidden');
-    $('hLevel').textContent = dailyKey ? '📅 ' + DailyRun.number(dailyKey) : n === RS.ENDLESS ? t('endless') : t('shift') + ' ' + n;
+    $('hLevel').textContent = dailyKey ? '📅 ' + DailyRun.date(dailyKey, save.lang) : n === RS.ENDLESS ? t('endless') : t('shift') + ' ' + n;
     $('coinStat').classList.toggle('hidden', !S.rules.deposit);
     $('rinseBtn').classList.toggle('hidden', !S.rules.rinse);
     $('cutBtn').classList.toggle('hidden', !S.rules.dismantle);

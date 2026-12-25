@@ -364,7 +364,7 @@
     var seed = DailyRun.seed(GAME, dailyKey);
     begin(DR.dailyLevel(seed), seed);
     hintOn = false;
-    banner('📅 Today\'s shift #' + DailyRun.number(dailyKey) + '<br><span class="newb">' + st.cfg.bridges.map(function (t) { return DR.TYPES[t].icon; }).join(' ') + '</span>', 2400);
+    banner('📅 Today\'s shift ' + DailyRun.date(dailyKey) + '<br><span class="newb">' + st.cfg.bridges.map(function (t) { return DR.TYPES[t].icon; }).join(' ') + '</span>', 2400);
   }
   function begin(cfg, seed) {
     Sfx.unlock();
@@ -415,7 +415,7 @@
     });
     var hasNext = !dailyKey && st.won && levelIdx + 1 < DR.LEVELS.length;
     $('nextBtn').classList.toggle('hidden', !hasNext);
-    $('shareBtn').dataset.text = DR.shareText(st, dailyKey ? 'Daily #' + DailyRun.number(dailyKey) : 'Shift ' + idx, extra);
+    $('shareBtn').dataset.text = DR.shareText(st, dailyKey ? 'Daily ' + DailyRun.date(dailyKey) : 'Shift ' + idx, extra);
     if (st.won) Sfx.win(); else Sfx.lose();
     setTimeout(function () { $('endCard').classList.remove('hidden'); }, 600);
   }
@@ -437,7 +437,7 @@
     $('playBig').textContent = n < 0 ? '▶ Play again' : n === 0 ? '▶ Play' : '▶ Shift ' + (n + 1);
     $('playSub').textContent = n < 0 ? 'All 12 shifts done. Go for ⭐⭐⭐!' : DR.LEVELS[n].name + ' · ' + DR.LEVELS[n].bridges.map(function (t) { return DR.TYPES[t].icon; }).join(' ');
     var k = DailyRun.key(), d = loadDaily(), sh = DailyRun.shown(d, k), done = k in d.scores;
-    $('dailyBig').textContent = '📅 Today\'s shift #' + DailyRun.number(k);
+    $('dailyBig').textContent = '📅 Today\'s shift ' + DailyRun.date(k);
     $('dailySub').textContent = done ? '✓ Best today: ' + d.scores[k].toLocaleString('en') : 'Same river for everyone today';
     $('streakLine').textContent = sh ? '🔥 ' + sh + (sh === 1 ? ' day' : ' days') + ' in a row' : '🔥 Win it to start a streak';
     var box = $('levels'); box.innerHTML = '';

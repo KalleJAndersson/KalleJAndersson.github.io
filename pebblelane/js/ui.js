@@ -33,7 +33,7 @@
   }
 
   function render() {
-    $('sub').textContent = save.mode === 'free' ? 'Just-for-fun case' : 'Daily case #' + today;
+    $('sub').textContent = save.mode === 'free' ? 'Just-for-fun case' : 'Daily case ' + R.dateLabel(today);
     $('streak').textContent = R.currentStreak(save.stats, today);
     $('case').innerHTML = 'Someone took <b>' + c.item + '</b> from <b>' + T.PLACE[c.scene] + '</b>. ' +
       (st.done ? '' : 'One neighbour is fibbing. Who?');

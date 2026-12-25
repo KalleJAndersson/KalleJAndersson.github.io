@@ -62,7 +62,8 @@
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
   function dayIndex(key) { var p = key.split('-'); return Math.round(Date.UTC(+p[0], p[1] - 1, +p[2]) / 864e5); }
-  function letterNumber(key) { return dayIndex(key) - dayIndex('2026-12-16'); }
+  // '2026-12-25' -> '25 Dec'
+  function dateLabel(key) { var p = key.split('-'); return +p[2] + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[p[1] - 1]; }
 
   // ---------- save ----------
   function newSave(seed) {
@@ -196,7 +197,7 @@
       wren: 'I\'m painting a still life and need something lovely:',
       pip: 'It\'s Granny\'s birthday! Please could I have'
     };
-    return { key: key, n: letterNumber(key), who: who, want: want, text: lines[who], reward: 30 };
+    return { key: key, date: dateLabel(key), who: who, want: want, text: lines[who], reward: 30 };
   }
   // Grace day: a streak survives one missed day, at most once a week.
   function graceGap(a, b) {
@@ -230,7 +231,7 @@
   function shareText(s, key) {
     var L = dailyLetter(key), w = '';
     for (var id in L.want) w += CROPS[id].icon.repeat(L.want[id]);
-    return 'Thimble Croft letter #' + L.n + ' ✉️\n' + w + ' sent on croft day ' + s.daily.done[key] +
+    return 'Thimble Croft letter ' + L.date + ' ✉️\n' + w + ' sent on croft day ' + s.daily.done[key] +
       '\n🔥 ' + s.daily.streak + ' day streak · 🏡 cozy ' + cozy(s) + '\nkallejandersson.github.io/croft/';
   }
 

@@ -288,14 +288,14 @@
   }
 
   /* ---------- the daily bridge ---------- */
-  var FIRST_DAY = '2026-12-18';
   function two(n) { return (n < 10 ? '0' : '') + n; }
   function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
   function gap(a, b) {
     var pa = a.split('-').map(Number), pb = b.split('-').map(Number);
     return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
   }
-  function dayNumber(k) { return gap(FIRST_DAY, k) + 1; }
+  // '2026-12-25' -> '25 Dec'
+  function dateLabel(key) { var p = key.split('-'); return +p[2] + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[p[1] - 1]; }
   // easier early in the week, bigger at the weekend
   var DAILY = [
     { w: 6, depth: 7, stumps: [2, 3], maxH: 5, maxLen: 5, crate: true, box: true, shelf: true, even: true, pieces: [9, 13] },  // Sunday
@@ -309,7 +309,7 @@
   function dailyLevel(k) {
     var p = k.split('-').map(Number), wd = new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay();
     var lv = generate(hash('oneplank:' + k), DAILY[wd]);
-    lv.id = 'daily-' + k; lv.name = 'Daily bridge #' + dayNumber(k);
+    lv.id = 'daily-' + k; lv.name = 'Daily ' + dateLabel(k);
     return lv;
   }
   function dailyScore(stars, left, hints, secs) {
@@ -389,7 +389,7 @@
     SHAPES: SHAPES, shapeCells: shapeCells, cellsOf: cellsOf, size: size, info: info, at: at,
     owners: owners, canPlace: canPlace, stability: stability, walk: walk, judge: judge,
     leftovers: leftovers, starsFor: starsFor, rng: rng, hash: hash, generate: generate,
-    dayKey: dayKey, gap: gap, dayNumber: dayNumber, dailyLevel: dailyLevel, dailyScore: dailyScore,
+    dayKey: dayKey, gap: gap, dateLabel: dateLabel, dailyLevel: dailyLevel, dailyScore: dailyScore,
     graceOk: graceOk, recordDaily: recordDaily, streakNow: streakNow, DAILY: DAILY,
     freshSave: freshSave, BADGES: BADGES, newBadges: newBadges, totalStars: totalStars, shareText: shareText
   };

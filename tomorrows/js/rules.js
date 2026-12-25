@@ -295,13 +295,15 @@
   function dateKey(d) {
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
+  // '2026-12-25' -> '25 Dec'
+  function dateLabel(key) { var p = key.split('-'); return +p[2] + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[p[1] - 1]; }
   function dayIndex(key) { var p = key.split('-'); return Math.round(Date.UTC(+p[0], p[1] - 1, +p[2]) / 864e5); }
   function daily(key) {
     var r = makeRng(seedOf('tomorrows-' + key));
     var start = STARTS[Math.floor(r() * STARTS.length)];
     var goal = GOALS[Math.floor(r() * GOALS.length)];
     var thrive = [35, 40, 45, 50][Math.floor(r() * 4)];
-    return { key: key, number: dayIndex(key) - dayIndex('2026-12-16'), start: start, goal: goal, thrive: thrive, seed: seedOf('world-' + key) };
+    return { key: key, date: dateLabel(key), start: start, goal: goal, thrive: thrive, seed: seedOf('world-' + key) };
   }
   function goalMet(day, result) {
     var g = day.goal, v = result.mean[g.p];
@@ -390,7 +392,7 @@
   }
   function shareText(result, day, streakN, url) {
     var pc = POSTCARDS.filter(function (p) { return p.id === result.postcard; })[0];
-    var head = day ? 'Many Tomorrows #' + day.number + (streakN ? ' 🔥' + streakN : '') : 'Many Tomorrows';
+    var head = day ? 'Many Tomorrows ' + day.date + (streakN ? ' 🔥' + streakN : '') : 'Many Tomorrows';
     return head + '\n' + bar(result.odds) + ' ' + Math.round(result.odds.thrive * 100) + '% thrive\n' +
       pc.icon + ' ' + pc.name + '\n(made-up game, not a forecast)\n' + (url || '');
   }

@@ -118,7 +118,7 @@ LB.LEVELS.forEach(function (def, i) {
   var stats = { crossings: 1, threeStar: 0, snips: 0, dew: 0, bears: 0, bestEarly: 0, dailies: 0, bestStreak: 0, elder: 0, levelsDone: 1 };
   assert.deepStrictEqual(LB.newBadges(stats, {}).map(function (b) { return b.id; }), ['first']);
   assert.deepStrictEqual(LB.newBadges(stats, { first: 1 }), []);
-  var t = LB.shareText('Daily #3', { ok: true, emoji: '🦊', day: 7, early: 2, rings: 3, stars: 3, score: 900 }, 4, 'x.io');
+  var t = LB.shareText('Daily 19 Dec', { ok: true, emoji: '🦊', day: 7, early: 2, rings: 3, stars: 3, score: 900 }, 4, 'x.io');
   assert.ok(/🦊 crossed on day 7/.test(t) && /🔥4/.test(t) && /🟫🟫🟫⬜/.test(t));
   assert.strictEqual(LB.elderPerks(7).length, 3);
 })();

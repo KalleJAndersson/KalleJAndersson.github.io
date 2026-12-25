@@ -21,6 +21,9 @@
     return Math.max(1, Math.round((t - START) / 864e5) + 1);
   }
 
+  // day 9 -> '25 Dec'
+  function dateLabel(day) { var d = new Date(START + (day - 1) * 864e5); return d.getUTCDate() + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.getUTCMonth()]; }
+
   function rng(seed) {
     var a = seed >>> 0;
     return function () {
@@ -138,7 +141,7 @@
   }
 
   function shareText(st, streak) {
-    var head = 'Pebble Lane #' + st.day + ' ' + (st.won ? '🕵️ solved' : '🫖 got away');
+    var head = 'Pebble Lane ' + dateLabel(st.day) + ' ' + (st.won ? '🕵️ solved' : '🫖 got away');
     var marks = st.accused.map(function (p, i) { return i === st.accused.length - 1 && st.won ? '✅' : '❌'; }).join('');
     var lines = [head, marks + ' 💬 ' + questions(st) + ' questions'];
     if (streak > 0) lines.push('🔥 ' + streak + (streak === 1 ? ' day' : ' days') + ' in a row');
@@ -167,7 +170,7 @@
     return stats.lastWonDay >= today - 1 || graceOk(stats.lastWonDay, stats.graceAt, today) ? stats.streak : 0;
   }
 
-  var api = { START: START, HUNCHES: HUNCHES, PEOPLE: PEOPLE, PLACES: PLACES, ITEMS: ITEMS, dayNumber: dayNumber,
+  var api = { START: START, HUNCHES: HUNCHES, PEOPLE: PEOPLE, PLACES: PLACES, ITEMS: ITEMS, dayNumber: dayNumber, dateLabel: dateLabel,
     rng: rng, pick: pick, shuffle: shuffle, holds: holds, solutions: solutions, suspects: suspects, makeCase: makeCase,
     dailyCase: dailyCase, newState: newState, ask: ask, questions: questions, clues: clues, accuse: accuse,
     shareText: shareText, newStats: newStats, graceOk: graceOk, finish: finish, currentStreak: currentStreak };

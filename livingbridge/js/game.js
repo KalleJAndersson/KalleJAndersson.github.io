@@ -40,7 +40,7 @@
 
   function refreshTitle() {
     var k = DailyRun.key(), d = dailyLoad(), streak = DailyRun.shown(d, k), done = k in d.scores;
-    $('dailyBtn').textContent = '📅 Daily ravine #' + DailyRun.number(k) + (done ? ' ✓' : '');
+    $('dailyBtn').textContent = '📅 Daily ravine ' + DailyRun.date(k) + (done ? ' ✓' : '');
     $('dailyLine').textContent = (done ? 'Today: ' + d.scores[k] + ' pts · ' : 'Same ravine for everyone today · ') +
       (streak ? '🔥 ' + streak + ' in a row' : 'start a 🔥 streak');
     $('starTotal').textContent = '⭐' + totalStars();
@@ -76,7 +76,7 @@
     var k = DailyRun.key();
     if (!dailyCache[k]) dailyCache[k] = LB.dailyLevel(DailyRun.seed(GAME, k), function (l) { return LBBot.best(l, true); });
     mode = { kind: 'daily', key: k };
-    begin(dailyCache[k], '📅 Daily #' + DailyRun.number(k));
+    begin(dailyCache[k], '📅 Daily ' + DailyRun.date(k));
   }
   function begin(level, name) {
     lv = level; st = LB.start(lv); hist = []; sel = null; pend = null; cross = null; fx = []; growAt = {}; hintAt = null;
@@ -247,7 +247,7 @@
   function share() {
     var r = cross && cross.r;
     if (!r) return;
-    var title = mode.kind === 'daily' ? 'Daily #' + DailyRun.number(mode.key) : 'Ravine ' + (mode.idx + 1);
+    var title = mode.kind === 'daily' ? 'Daily ' + DailyRun.date(mode.key) : 'Ravine ' + (mode.idx + 1);
     var text = LB.shareText(title, r, r.streak, URL);
     var btn = $('shareBtn');
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
