@@ -1170,17 +1170,17 @@
     ]);
   }
 
-  // The games the player has played, for the filter. The list is drawn again when they change.
+  // The games the player has played and their place in them, for the filter. The list is drawn again when they change.
   function myGames(d) { return S.playedGames(d, played().last, state.me && state.me.boards); }
   function renderPlayed(d) {
-    if (state.filter.played && Object.keys(myGames(here(d))).join(' ') !== $('grid').getAttribute('data-mine')) renderGrid(d);
+    if (state.filter.played && JSON.stringify(myGames(here(d))) !== $('grid').getAttribute('data-mine')) renderGrid(d);
   }
 
   function renderGrid(d) {
     renderCatChips(d);
     d = here(d);
     var f = state.filter, my = myGames(d);
-    $('grid').setAttribute('data-mine', Object.keys(my).join(' '));
+    $('grid').setAttribute('data-mine', JSON.stringify(my));
     var games = state.guest
       ? S.query(d, { text: f.text, category: f.category, mobile: f.mobile, played: f.played, mine: my }, f.sort === 'rating' ? 'rank' : f.sort, state.played)
       : S.query(d, {
