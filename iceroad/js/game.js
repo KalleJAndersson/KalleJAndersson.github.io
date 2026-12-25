@@ -465,7 +465,9 @@
   }
   function undo() {
     if (!cur.undo.length) return;
+    var empty = !cur.build.beams.length;
     cur.build = R.deserialize(Object.assign({}, cur.lake, { budget: 1e9 }), cur.undo.pop());
+    if (empty && cur.build.beams.length) { LevelTime.add(cur.cleared); cur.cleared = 0; } // the old bridge brings its time along
     cur.sel = -1; SFX.erase(); changed();
   }
   function buildMats() {
@@ -506,6 +508,8 @@
     if (dailyKey) { try { var d = JSON.parse(localStorage.getItem('iceroad.dailyBuild')); if (d && d.k === dailyKey) saved = d.b; } catch (e) { /* none */ } }
     else saved = save.builds[lake.id] || '';
     cur.build = saved ? R.deserialize(Object.assign({}, lake, { budget: 1e9 }), saved) : R.newBuild(lake);
+    if (!lake.daily) LevelTime.start(lake.id, cur.build.beams.length > 0);
+    cur.cleared = 0;
     show('build');
     $('lakeName').textContent = lake.name;
     buildMats(); setMat(cur.mat); seasonStrip(); hud();
@@ -532,6 +536,7 @@
   $('introOk').addEventListener('click', function () { $('intro').classList.add('hidden'); });
 
   function lakesScreen() {
+    LevelTime.pause();
     show('lakes');
     $('starTotal').textContent = '⭐ ' + R.totalStars(save) + ' / ' + R.LAKES.length * 3;
     var grid = $('lakeGrid'); grid.innerHTML = '';
@@ -581,6 +586,7 @@
     var res = R.runAll(cur.build, cur.lake);
     run = { res: res, si: 0, phase: 'banner', t: 0, fast: false, collapse: null, splashes: [] };
     cur.sel = -1;
+    LevelTime.pause(); // only the building is timed
     show('run');
     $('fastBtn').classList.remove('on');
     runStates();
@@ -760,6 +766,8 @@
     var old = $('result').querySelector('.dailyResult'); if (old) old.parentNode.removeChild(old);
     if (res.ok) {
       if (!lake.daily) {
+        var time = LevelTime.finish(res.stars, save.stars[lake.id]);
+        if (time) $('resText').appendChild(document.createElement('div')).textContent = time;
         save.stars[lake.id] = Math.max(save.stars[lake.id] || 0, res.stars);
         save.best[lake.id] = Math.min(save.best[lake.id] || Infinity, res.cost);
       } else {
@@ -798,6 +806,7 @@
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { done(); b.textContent = '✓ Copied'; });
   });
   function toBuild() {
+    LevelTime.go();
     run = null;
     $('banner').classList.add('hidden');
     show('build');
@@ -809,7 +818,7 @@
   $('goBtn').addEventListener('click', startRun);
   $('eraseBtn').addEventListener('click', toggleErase);
   $('undoBtn').addEventListener('click', undo);
-  $('clearBtn').addEventListener('click', function () { if (!cur.build.beams.length) return; pushUndo(); cur.build = R.newBuild(cur.lake); cur.sel = -1; SFX.erase(); changed(); });
+  $('clearBtn').addEventListener('click', function () { if (!cur.build.beams.length) return; pushUndo(); cur.cleared += LevelTime.secs(); if (!cur.lake.daily) LevelTime.start(cur.lake.id); cur.build = R.newBuild(cur.lake); cur.sel = -1; SFX.erase(); changed(); });
   $('menuBtn').addEventListener('click', function () { run = null; $('banner').classList.add('hidden'); lakesScreen(); });
   $('playBtn').addEventListener('click', function () {
     // brand new players go straight to the first lake

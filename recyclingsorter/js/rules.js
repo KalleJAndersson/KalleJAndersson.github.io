@@ -127,6 +127,29 @@
               sv: 'Inspektörerna tittar. Varje miss räknas dubbelt.' } }
   ];
 
+  /* ---------- busy days (shifts 12-20, 25 Dec 2026) ----------
+     No new rule: all eleven rules apply, and a lot of one kind of item comes along (more: the rule that touches it). */
+  var DAYS = [
+    { id: 'dishes', level: 12, more: 'rinse', title: { en: 'Dishwashing day', sv: 'Diskdagen' },
+      text: { en: 'Everybody emptied the fridge. Lots of dirty packaging: rinse, rinse, rinse.', sv: 'Alla har rensat kylen. Massor av smutsiga förpackningar: skölj, skölj, skölj.' } },
+    { id: 'concert', level: 13, more: 'deposit', title: { en: 'After the concert', sv: 'Efter konserten' },
+      text: { en: 'The park is full of bottles and cans. Good for the deposit jar.', sv: 'Parken är full av flaskor och burkar. Bra för pantkassan.' } },
+    { id: 'attic', level: 14, more: 'textile', title: { en: 'Attic clear-out', sv: 'Vindsröjning' },
+      text: { en: 'Forty years of socks and jeans, and the odd surprise in between.', sv: 'Fyrtio år av strumpor och jeans, och en och annan överraskning.' } },
+    { id: 'pizza', level: 15, more: 'grease', title: { en: 'Pizza Friday', sv: 'Pizzafredag' },
+      text: { en: 'Greasy boxes everywhere. Clean paper still goes in Paper, so look twice.', sv: 'Flottiga kartonger överallt. Rent papper ska fortfarande i Papper, så titta en gång till.' } },
+    { id: 'gadgets', level: 16, more: 'hazard', title: { en: 'New phone day', sv: 'Nya mobilens dag' },
+      text: { en: 'Everybody bought a new one, so all the old ones land here.', sv: 'Alla har köpt nytt, så allt det gamla hamnar här.' } },
+    { id: 'toys', level: 17, more: 'dismantle', title: { en: 'Toy recall', sv: 'Leksaksåterkallelse' },
+      text: { en: 'Take it apart first. Then each part goes in its own bin.', sv: 'Plocka isär först. Sedan ska varje del i sitt eget kärl.' } },
+    { id: 'market', level: 18, more: 'food', title: { en: 'Market day', sv: 'Torgdag' },
+      text: { en: 'Peels, cores and tea bags, and a belt in a hurry.', sv: 'Skal, skrutt och tepåsar, och ett band som har bråttom.' } },
+    { id: 'party', level: 19, more: 'glassSplit', title: { en: 'The morning after', sv: 'Dagen efter' },
+      text: { en: 'Clear glass, coloured glass and a drinking glass or two. Mind the difference.', sv: 'Ofärgat glas, färgat glas och ett och annat dricksglas. Se upp med skillnaden.' } },
+    { id: 'grand', level: 20, more: 'dismantle', title: { en: 'The grand inspection', sv: 'Den stora inspektionen' },
+      text: { en: 'The longest and fastest shift of all, and the whole city council is watching.', sv: 'Det längsta och snabbaste skiftet av alla, och hela kommunstyrelsen tittar på.' } }
+  ];
+
   /* ---------- levels ---------- */
   // speed: belt lengths per second. gap: seconds between new items. quota: items to sort. maxDirt: contamination limit.
   var LEVELS = [
@@ -142,7 +165,16 @@
     { quota: 18, speed: 0.056, gap: 2.6, maxDirt: 8 },
     { quota: 20, speed: 0.064, gap: 2.3, maxDirt: 7 },
     { quota: 20, speed: 0.066, gap: 2.2, maxDirt: 7 },
-    { quota: 24, speed: 0.070, gap: 2.1, maxDirt: 8 }
+    { quota: 24, speed: 0.070, gap: 2.1, maxDirt: 8 },
+    { quota: 24, speed: 0.070, gap: 2.1, maxDirt: 8 },
+    { quota: 26, speed: 0.074, gap: 2.0, maxDirt: 8 },
+    { quota: 28, speed: 0.076, gap: 1.95, maxDirt: 8 },
+    { quota: 30, speed: 0.078, gap: 1.9, maxDirt: 8 },
+    { quota: 30, speed: 0.080, gap: 1.85, maxDirt: 8 },
+    { quota: 28, speed: 0.074, gap: 2.0, maxDirt: 8 },
+    { quota: 34, speed: 0.084, gap: 1.75, maxDirt: 8 },
+    { quota: 36, speed: 0.086, gap: 1.7, maxDirt: 8 },
+    { quota: 40, speed: 0.088, gap: 1.7, maxDirt: 8 }
   ];
   var ENDLESS = LEVELS.length + 1; // level number of the endless shift
 
@@ -156,7 +188,9 @@
     RULES.forEach(function (rule) { if (rule.level <= n) r[rule.id] = true; });
     return r;
   }
+  // What is new on a shift: a city rule, or on the later shifts a busy day.
   function newRule(n) {
+    if (n > RULES.length) return DAYS[n - RULES.length - 1] || null;
     for (var i = 0; i < RULES.length; i++) if (RULES[i].level === n) return RULES[i];
     return null;
   }
@@ -245,7 +279,7 @@
     var nr = newRule(s.level);
     for (i = 0; i < ws.length; i++) {
       var t = s.pool[i];
-      if (nr && touchedBy(t, nr.id)) ws[i] *= 2;
+      if (nr && touchedBy(t, nr.more || nr.id)) ws[i] *= nr.more ? 3 : 2;
       total += ws[i];
     }
     var r = s.rand() * total;
@@ -393,7 +427,7 @@
   }
 
   var api = {
-    rng: rng, speedOf: speedOf, BINS: BINS, BIN_ORDER: BIN_ORDER, ITEMS: ITEMS, RULES: RULES, LEVELS: LEVELS, ENDLESS: ENDLESS,
+    rng: rng, speedOf: speedOf, BINS: BINS, BIN_ORDER: BIN_ORDER, ITEMS: ITEMS, RULES: RULES, DAYS: DAYS, LEVELS: LEVELS, ENDLESS: ENDLESS,
     levelConf: levelConf, rulesFor: rulesFor, newRule: newRule, binsFor: binsFor, poolFor: poolFor,
     binFor: binFor, prepNeeded: prepNeeded, judge: judge, touchedBy: touchedBy,
     createShift: createShift, step: step, sort: sort, rinse: rinse, dismantle: dismantle,

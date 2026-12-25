@@ -46,7 +46,21 @@
     { t: '🐔', into: 'the coop', icon: '🏠', tgt: { x: 290, y: 540, w: 76, h: 60 }, walls: [{ x: 170, y: 360, w: 16, h: 240 }],
       pads: [{ x: 100, y: 590, w: 60 }], wind: 90 },
     { t: '👑', into: 'the cushion', icon: '🟥', tgt: { x: 290, y: 270, w: 44, h: 30, amp: 30, period: 2.8 },
-      walls: [{ x: 250, y: 300, w: 80, h: 14 }], wind: -100 }
+      walls: [{ x: 250, y: 300, w: 80, h: 14 }], wind: -100 },
+
+    // 21-32 (25 Dec 2026): smaller homes, and two or three kinds of trouble at once
+    { t: '🧀', into: 'the lunch bag', icon: '🎒', tgt: { x: 300, y: 540, w: 44, h: 60 }, walls: [{ x: 160, y: 380, w: 16, h: 220 }], wind: -140 },
+    { t: '🎁', into: 'the cart', icon: '🛒', tgt: { x: 270, y: 556, w: 46, h: 44, amp: 56, period: 2.4 }, walls: [{ x: 150, y: 440, w: 16, h: 160 }] },
+    { t: '🌶️', into: 'the pot', icon: '🍲', tgt: { x: 296, y: 400, w: 40, h: 40 }, walls: [{ x: 250, y: 440, w: 92, h: 14 }, { x: 190, y: 0, w: 16, h: 260 }] },
+    { t: '🐸', into: 'the bath', icon: '🛁', tgt: { x: 306, y: 556, w: 66, h: 44 }, walls: [{ x: 206, y: 380, w: 16, h: 220 }], pads: [{ x: 110, y: 590, w: 76 }], wind: 40 },
+    { t: '🧻', into: 'the basket', icon: '🧺', tgt: { x: 280, y: 270, w: 58, h: 40, amp: 30, period: 2.6 }, walls: [{ x: 230, y: 310, w: 100, h: 14 }], wind: 90 },
+    { t: '🥚', into: "the penguin's bucket", icon: '🐧', tgt: { x: 306, y: 552, w: 42, h: 48 }, walls: [{ x: 160, y: 0, w: 16, h: 300 }, { x: 160, y: 400, w: 16, h: 200 }], wind: -80 },
+    { t: '🎾', into: 'the shoebox', icon: '📦', tgt: { x: 316, y: 566, w: 48, h: 34 }, walls: [{ x: 230, y: 440, w: 130, h: 14 }, { x: 150, y: 500, w: 14, h: 100 }] },
+    { t: '🦷', into: 'the teacup', icon: '🍵', tgt: { x: 290, y: 420, w: 32, h: 30 }, walls: [{ x: 262, y: 450, w: 56, h: 150 }], wind: -160 },
+    { t: '🍪', into: 'the jar', icon: '🫙', tgt: { x: 280, y: 552, w: 38, h: 48, amp: 46, period: 2.0 }, walls: [{ x: 180, y: 0, w: 16, h: 360 }] },
+    { t: '🐟', into: 'the pond', icon: '🪷', tgt: { x: 318, y: 574, w: 50, h: 26 }, walls: [{ x: 240, y: 360, w: 16, h: 240 }], pads: [{ x: 150, y: 590, w: 70 }], wind: -30 },
+    { t: '💍', into: 'the glass', icon: '🥛', tgt: { x: 300, y: 320, w: 40, h: 40 }, walls: [{ x: 262, y: 360, w: 76, h: 14 }, { x: 150, y: 420, w: 16, h: 180 }], wind: 70 },
+    { t: '👑', into: 'the cushion', icon: '🟥', tgt: { x: 286, y: 200, w: 38, h: 28, amp: 40, period: 2.4 }, walls: [{ x: 230, y: 228, w: 112, h: 14 }, { x: 150, y: 380, w: 16, h: 220 }], wind: -120 }
   ];
 
   function targetX(lv, t) {
@@ -118,6 +132,12 @@
 
   function stars(throws) { return throws <= 1 ? 3 : throws <= 3 ? 2 : 1; }
   function freshSave() { return { unlocked: 1, stars: {}, plays: 0 }; }
+  // A save from when there were fewer levels: whoever had passed the last one can go on.
+  function grow(save) {
+    while (save.unlocked < LEVELS.length && save.stars[save.unlocked]) save.unlocked++;
+    save.done = !!save.stars[LEVELS.length];
+    return save;
+  }
   function finishLevel(save, n, throws) {
     save.plays++;
     save.stars[n] = Math.max(save.stars[n] || 0, stars(throws));
@@ -129,7 +149,7 @@
 
   var api = { W: W, H: H, FLOOR: FLOOR, LAUNCH: LAUNCH, R: R, DT: DT, MIN_A: MIN_A, MAX_A: MAX_A, LEVELS: LEVELS,
     targetX: targetX, solids: solids, aimAngle: aimAngle, aimPower: aimPower, makeShot: makeShot, step: step,
-    simulate: simulate, stars: stars, freshSave: freshSave, finishLevel: finishLevel, starTotal: starTotal };
+    simulate: simulate, stars: stars, freshSave: freshSave, grow: grow, finishLevel: finishLevel, starTotal: starTotal };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;
 })(this);

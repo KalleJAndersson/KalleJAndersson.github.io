@@ -16,7 +16,10 @@ var CHAPTERS = [
       ['Four little basins', 4, false], ['The herb lawn', 5, false], ['Six by the steps', 6, false],
       ['The old well', 5, true], ['Mossy corners', 6, true], ['Seven sisters', 7, true],
       ["The Queen's own lawn", 8, false], ['Moonlit court', 7, true], ['The ambassador’s visit', 8, true],
-      ['Midsummer court', 8, true]
+      ['Midsummer court', 8, true],
+      // 25 Dec 2026: only ever add at the end, the seeds follow the place in the list
+      ['Nine nightingales', 9, true], ['The swan steps', 9, true], ['Frost on the lawn', 9, true],
+      ['The jubilee court', 10, true], ['Ten to the dozen', 10, true]
     ]
   },
   {
@@ -25,7 +28,8 @@ var CHAPTERS = [
     levels: [
       ['First blooms', 5], ['Sweet peas', 5], ['Lavender row', 6], ['Marigolds', 6], ['Peony corner', 6],
       ['The tulip walk', 7], ['Foxgloves', 7], ['Hollyhocks', 7], ['The rose parterre', 8],
-      ['Dahlia days', 8], ['Wisteria', 8], ['The royal border', 9]
+      ['Dahlia days', 8], ['Wisteria', 8], ['The royal border', 9],
+      ['Snapdragons', 9], ['The wild meadow', 9], ['Ivy and thorn', 9], ['The winter roses', 9], ['The secret bed', 10]
     ]
   },
   {
@@ -34,7 +38,9 @@ var CHAPTERS = [
     levels: [
       ['Little box hedge', 5, 4], ['The kitchen wall', 5, 5], ['Clipped yews', 6, 6], ['The knot garden', 6, 7],
       ['Between the rows', 6, 8], ['Peacock walk', 7, 8], ['The long hedge', 7, 10], ['Hidden lawns', 7, 11],
-      ['The maze gate', 8, 11], ['The Queen’s labyrinth', 8, 13]
+      ['The maze gate', 8, 11], ['The Queen’s labyrinth', 8, 13],
+      ['The owl’s hedge', 8, 11], ['Green corridors', 8, 12], ['Shears and ladders', 9, 11], ['The lost gate', 9, 12],
+      ['The topiary swan', 9, 13], ['The head gardener’s test', 9, 14]
     ]
   }
 ];

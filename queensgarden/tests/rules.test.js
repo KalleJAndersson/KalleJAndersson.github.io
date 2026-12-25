@@ -78,7 +78,7 @@ test('every level is solvable, and has one answer unless it is an open lawn', fu
       total++;
     });
   });
-  assert.strictEqual(total, 32);
+  assert.strictEqual(total, 48);
 });
 
 test('following the hints alone finishes every level', function () {

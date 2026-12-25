@@ -7,7 +7,7 @@
       tag: 'The city keeps changing the rules. Keep up.',
       how: 'Trash rolls along the belt. Drag it into the right bin, or click a bin (keys 1–0) to sort the highlighted item. ' +
         'Every shift brings a new, stricter city rule, and what was right yesterday can be wrong today. Too much contamination and the shift fails.',
-      lang: 'Svenska', newRule: 'New city rule', start: 'Start shift', score: 'Score', sorted: 'Sorted', combo: 'Combo', coins: 'Deposit',
+      lang: 'Svenska', newRule: 'New city rule', busyDay: 'All rules, busy day', start: 'Start shift', score: 'Score', sorted: 'Sorted', combo: 'Combo', coins: 'Deposit',
       contamination: 'Contamination', rulebook: 'City rules', landfill: 'Landfill', rinse: 'Rinse', apart: 'Take apart',
       paused: 'Paused', resume: 'Resume', menu: 'Menu', retry: 'Try again', next: 'Next shift', again: 'Play again',
       shift: 'Shift', endless: 'Endless shift', endlessSub: 'All rules, faster and faster', locked: 'Locked',
@@ -34,7 +34,7 @@
       tag: 'Kommunen ändrar reglerna hela tiden. Häng med.',
       how: 'Skräpet åker längs bandet. Dra det till rätt kärl, eller klicka på ett kärl (tangent 1–0) för att sortera det markerade. ' +
         'Varje skift kommer en ny, strängare regel, och det som var rätt i går kan vara fel i dag. För mycket felsorterat så misslyckas skiftet.',
-      lang: 'English', newRule: 'Ny regel från kommunen', start: 'Starta skiftet', score: 'Poäng', sorted: 'Sorterat', combo: 'Kombo', coins: 'Pant',
+      lang: 'English', newRule: 'Ny regel från kommunen', busyDay: 'Alla regler, full fart', start: 'Starta skiftet', score: 'Poäng', sorted: 'Sorterat', combo: 'Kombo', coins: 'Pant',
       contamination: 'Felsorterat', rulebook: 'Kommunens regler', landfill: 'Deponi', rinse: 'Skölj', apart: 'Plocka isär',
       paused: 'Paus', resume: 'Fortsätt', menu: 'Meny', retry: 'Försök igen', next: 'Nästa skift', again: 'Spela igen',
       shift: 'Skift', endless: 'Oändligt skift', endlessSub: 'Alla regler, allt snabbare', locked: 'Låst',
@@ -150,6 +150,7 @@
     pending = n;
     var endless = n === RS.ENDLESS, rule = RS.newRule(n);
     $('rcLevel').textContent = endless ? t('endless') : t('shift') + ' ' + n;
+    document.querySelector('#ruleCard [data-t]').textContent = t(rule && rule.more ? 'busyDay' : 'newRule');
     $('rcTitle').textContent = endless ? t('endless') : rule.title[save.lang];
     $('rcText').textContent = endless ? t('allRules') : rule.text[save.lang];
     var ex = $('rcExamples'); ex.innerHTML = '';
@@ -161,7 +162,7 @@
   function examplesFor(n) {
     var rule = RS.newRule(n), now = RS.rulesFor(n), before = RS.rulesFor(n - 1);
     var types = n === 1 ? ['newspaper', 'shampoo', 'toothbrush'] :
-      RS.poolFor(n).filter(function (k) { return RS.touchedBy(k, rule.id); });
+      RS.poolFor(n).filter(function (k) { return RS.touchedBy(k, rule.more || rule.id); });
     if (rule.id === 'strict') types = [];
     return types.slice(0, 4).map(function (k) {
       var d = document.createElement('div'), it = RS.ITEMS[k];
@@ -193,6 +194,7 @@
   function startShift(n, seed, key) {
     dailyKey = key || null;
     S = RS.createShift(n, dailyKey ? seed : undefined);
+    LevelTime.start(n);
     sel = null; els = {}; paused = false; finishing = false; mistakes = {};
     $('items').innerHTML = '';
     $('pause').classList.add('hidden');
@@ -454,6 +456,7 @@
   function setPaused(p) {
     if (!S || S.over) return;
     paused = p;
+    LevelTime[p ? 'pause' : 'go']();
     $('pause').classList.toggle('hidden', !p);
     last = performance.now();
   }
@@ -486,6 +489,7 @@
     if (window.Mailbox) Mailbox.finished(); // the round is over
     var s = S, n = s.level, endless = !!s.conf.endless;
     var st = RS.stars(s);
+    var time = s.won && !endless ? LevelTime.finish(st, save.stars[n]) : '';
     if (s.won) { SFX.win(); save.stars[n] = Math.max(save.stars[n] || 0, st); }
     else SFX.fail();
     if (endless) save.best = Math.max(save.best || 0, s.score);
@@ -507,6 +511,7 @@
     var tip = s.won ? (st === 3 ? t('tipWin3') : t('tipWin')) : '';
     if (!s.won && worst) tip = t('tipFail') + reasonLabel(worst);
     $('resTip').textContent = tip;
+    if (time) $('resTip').appendChild(document.createElement('div')).textContent = time;
     $('dailyBox').innerHTML = '';
     if (dailyKey) DailyRun.finish('recyclingsorter', dailyKey, s.score, $('dailyBox'));
     var next = $('resNext');

@@ -11,7 +11,7 @@ Play it at `/labyrinth/` on the site, or open `index.html` locally (no build ste
 - ⭐ reach Asterion, ⭐ light every lamp, ⭐ do it within par. A **golden thread** 🧵 if you match Daedalus' own count (the true fewest moves).
 - **Bronze-bolted stones** never move (from The Bronze Halls). **Two empty spaces** from The Moon Wing. In The Heart the thread must also pass the **honey cake** stone.
 - **Hints:** a 🧶 thread spool shows the next move. Start with 3, one grows back every 4 hours (2 with Ariadne's loom), or trade 40 olives.
-- 30 story rooms in 5 wings, a **room of the day** (same for everyone, streak bonus, 14 keepsakes for Daedalus' notebook) and endless **night rooms** after the third wing.
+- 42 story rooms in 7 wings, a **room of the day** (same for everyone, streak bonus, 14 keepsakes for Daedalus' notebook) and endless **night rooms** after the third wing.
 
 ## Crete
 
@@ -25,8 +25,8 @@ Play it at `/labyrinth/` on the site, or open `index.html` locally (no build ste
 | File | What it holds |
 | --- | --- |
 | `js/rules.js` | Puzzle rules, generator, breadth-first solver, stars, island economy and save format. No DOM, so it runs in Node. |
-| `js/levels.js` | The 30 story rooms with their optimal solutions. Generated, do not edit by hand. |
-| `tools/build-levels.js` | `node labyrinth/tools/build-levels.js` rebuilds `levels.js` (about 3 minutes). It tries seeds until each room's fewest moves hits the wanted difficulty. |
+| `js/levels.js` | The 42 story rooms with their optimal solutions. Generated, do not edit by hand. |
+| `tools/build-levels.js` | `node labyrinth/tools/build-levels.js` adds the rooms that `levels.js` does not have yet, `--all` builds every room again (about 10 minutes). It tries seeds until each room's fewest moves hits the wanted difficulty. |
 | `js/board.js` | Draws a room on a canvas and turns taps and swipes into moves. |
 | `js/island.js` | Draws Crete. |
 | `js/story.js` | The legend, notebook pages, keepsakes and Asterion's lines. |

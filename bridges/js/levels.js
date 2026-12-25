@@ -29,7 +29,8 @@
     { id: 'kneiphof', name: 'Kneiphof', lanterns: 8, blurb: 'The cathedral island. Some walks must end back at the inn.' },
     { id: 'builders', name: 'Builders\' Quarter', lanterns: 20, blurb: 'Carpenters ask where new bridges should go, and which to close.' },
     { id: 'canals', name: 'The Canals', lanterns: 32, blurb: 'Ferries you may take once, and one-way bridges over the locks.' },
-    { id: 'market', name: 'Winter Market', lanterns: 46, blurb: 'The whole town, lit for the Christmas market.' }
+    { id: 'market', name: 'Winter Market', lanterns: 46, blurb: 'The whole town, lit for the Christmas market.' },
+    { id: 'harbour', name: 'The Harbour', lanterns: 62, blurb: 'Big towns by the sea, with more bridges, arrows and ferries than ever.' }
   ];
 
   // Königsberg in 1736: the Kneiphof island, the Lomse island and two banks.
@@ -238,6 +239,99 @@
       edges: [['n', 'a'], ['n', 'a'], ['n', 'c'], ['n', 'c'], ['a', 'b'], ['b', 'c'], ['a', 'h'], ['b', 'h'], ['b', 'k'], ['c', 'k'], ['h', 'k'], ['h', 'k'],
         ['h', 'd'], ['h', 'e'], ['k', 'e'], ['k', 'f'], ['d', 'e'], ['e', 'f'], ['d', 's'], ['d', 's'], ['f', 's'], ['f', 's']],
       start: 'h', end: 'start', claim: true, expect: 'possible'
+    },
+
+    // ---------- The Harbour (bigger towns, added 25 Dec 2026) ----------
+    {
+      id: 'ropewalk', district: 'harbour', name: 'The Ropewalk',
+      intro: 'Out from the inn, every quay lit, and home again.',
+      nodes: [bank(N), isle('a', 30, 38, 'Löbenicht', { r: 9 }), isle('b', 70, 38, 'Altstadt', { r: 9 }), isle('c', 14, 71, 'Sackheim', { r: 9 }), isle('d', 50, 71, 'The Inn', { inn: true, r: 9 }),
+        isle('e', 86, 71, 'Lomse', { r: 9 }), isle('f', 30, 104, 'Haberberg', { r: 9 }), isle('g', 70, 104, 'Laak', { r: 9 }), bank(S)],
+      edges: [['n', 'a'], ['n', 'a'], ['n', 'b'], ['n', 'b'], ['a', 'b'], ['a', 'd'], ['b', 'd'], ['b', 'e'], ['c', 'd'], ['d', 'e'], ['c', 'f'],
+        ['d', 'f'], ['d', 'g'], ['e', 'g'], ['f', 's'], ['f', 's'], ['g', 's'], ['g', 's'], ['b', 'e']],
+      start: 'd', end: 'start', expect: 'possible'
+    },
+    {
+      id: 'two-tides', district: 'harbour', name: 'Two Tides',
+      intro: 'Twenty bridges and no inn tonight. Where must a walk like this begin?',
+      nodes: [bank(N), isle('a', 18, 36, 'Löbenicht', { r: 8 }), isle('b', 50, 32, 'Altstadt', { r: 8 }), isle('c', 82, 36, 'Sackheim', { r: 8 }), isle('d', 30, 70, 'Kneiphof', { r: 8 }),
+        isle('e', 70, 70, 'Lomse', { r: 8 }), isle('f', 18, 106, 'Haberberg', { r: 8 }), isle('g', 50, 108, 'Laak', { r: 8 }), isle('h', 82, 106, 'Speicher', { r: 8 }), bank(S)],
+      edges: [['n', 'a'], ['n', 'c'], ['n', 'a'], ['n', 'c'], ['a', 'b'], ['b', 'c'], ['b', 'd'], ['b', 'e'], ['c', 'e'], ['d', 'e'], ['d', 'f'],
+        ['d', 'g'], ['e', 'g'], ['e', 'h'], ['f', 'g'], ['g', 'h'], ['f', 's'], ['h', 's'], ['f', 's'], ['h', 's']],
+      expect: 'possible'
+    },
+    {
+      id: 'harbour-master', district: 'harbour', name: 'The Harbour Master',
+      intro: 'He has put up new arrows and swears the round can still be done. Can it?',
+      nodes: [bank(N), isle('a', 30, 38, 'Löbenicht', { r: 9 }), isle('b', 70, 38, 'Altstadt', { r: 9 }), isle('c', 14, 71, 'Sackheim', { r: 9 }), isle('d', 50, 71, 'Kneiphof', { r: 9 }),
+        isle('e', 86, 71, 'Lomse', { r: 9 }), isle('f', 30, 104, 'Haberberg', { r: 9 }), isle('g', 70, 104, 'Laak', { r: 9 }), bank(S)],
+      edges: [['n', 'a', 'oneway'], ['n', 'a', 'oneway'], ['n', 'b'], ['n', 'b'], ['c', 'a', 'oneway'], ['a', 'd'], ['b', 'd'], ['b', 'e'], ['c', 'd'], ['e', 'd', 'oneway'], ['c', 'f'],
+        ['d', 'f', 'oneway'], ['d', 'g', 'oneway'], ['e', 'g'], ['f', 's'], ['f', 's'], ['g', 's'], ['g', 's']],
+      claim: true, expect: 'impossible'
+    },
+    {
+      id: 'shipwrights', district: 'harbour', name: 'The Shipwrights',
+      intro: 'Three new bridges, and the walk must end where it began.',
+      nodes: [bank(N), isle('a', 18, 36, 'Löbenicht', { r: 8 }), isle('b', 50, 34, 'Altstadt', { r: 8 }), isle('c', 82, 36, 'Sackheim', { r: 8 }), isle('d', 18, 71, 'Kneiphof', { r: 8 }),
+        isle('e', 50, 71, 'Lomse', { r: 8 }), isle('f', 82, 71, 'Haberberg', { r: 8 }), isle('g', 18, 106, 'Laak', { r: 8 }), isle('h', 50, 108, 'Speicher', { r: 8 }), isle('i', 82, 106, 'Lastadie', { r: 8 }), bank(S)],
+      edges: [['n', 'a'], ['n', 'b'], ['a', 'b'], ['b', 'e'], ['c', 'f'], ['a', 'e'], ['c', 'e'], ['e', 'f'], ['d', 'g'], ['f', 'i'], ['e', 'g'],
+        ['e', 'i'], ['h', 'i'], ['g', 's'], ['h', 's'], ['i', 's'], ['h', 's'], ['c', 'f']],
+      end: 'start', build: { count: 3, sites: [['d', 'e'], ['g', 'h'], ['d', 'g'], ['b', 'c'], ['a', 'd'], ['h', 'i'], ['n', 'a']] }, expect: 'possible'
+    },
+    {
+      id: 'spring-repairs', district: 'harbour', name: 'Spring Repairs',
+      intro: 'Close two bridges, then leave the inn and come home to it.',
+      nodes: [bank(N), isle('a', 18, 36, 'Löbenicht', { r: 8 }), isle('b', 50, 32, 'Altstadt', { r: 8 }), isle('c', 82, 36, 'Sackheim', { r: 8 }), isle('d', 30, 70, 'Kneiphof', { r: 8 }),
+        isle('e', 70, 70, 'The Inn', { inn: true, r: 8 }), isle('f', 18, 106, 'Haberberg', { r: 8 }), isle('g', 50, 108, 'Laak', { r: 8 }), isle('h', 82, 106, 'Speicher', { r: 8 }), bank(S)],
+      edges: [['n', 'c'], ['n', 'c'], ['a', 'b'], ['b', 'c'], ['a', 'd'], ['b', 'd'], ['b', 'e'], ['c', 'e'], ['d', 'e'], ['d', 'f'], ['d', 'g'],
+        ['e', 'g'], ['e', 'h'], ['f', 'g'], ['g', 'h'], ['f', 's'], ['h', 's'], ['f', 's'], ['n', 'a'], ['h', 's'], ['a', 'b'], ['b', 'c']],
+      start: 'e', end: 'start', close: { count: 2 }, expect: 'possible'
+    },
+    {
+      id: 'ebb-and-flow', district: 'harbour', name: 'Ebb and Flow',
+      intro: 'The tide turns the bridges one way. Watch your way home before you use it up.',
+      nodes: [bank(N), isle('a', 30, 38, 'Löbenicht', { r: 9 }), isle('b', 70, 38, 'Altstadt', { r: 9 }), isle('c', 14, 71, 'Sackheim', { r: 9 }), isle('d', 50, 71, 'The Inn', { inn: true, r: 9 }),
+        isle('e', 86, 71, 'Lomse', { r: 9 }), isle('f', 30, 104, 'Haberberg', { r: 9 }), isle('g', 70, 104, 'Laak', { r: 9 }), bank(S)],
+      edges: [['n', 'a'], ['n', 'b'], ['n', 'b'], ['a', 'b'], ['a', 'c'], ['d', 'a', 'oneway'], ['b', 'd'], ['e', 'b', 'oneway'], ['d', 'c', 'oneway'], ['c', 'f', 'oneway'], ['d', 'f'],
+        ['d', 'g'], ['g', 'e', 'oneway'], ['s', 'f', 'oneway'], ['f', 's'], ['g', 's'], ['a', 'c'], ['n', 'a', 'oneway'], ['b', 'd', 'oneway'], ['s', 'g', 'oneway']],
+      start: 'd', end: 'start', claim: true, expect: 'possible'
+    },
+    {
+      id: 'three-ferrymen', district: 'harbour', name: 'Three Ferrymen',
+      intro: 'The north bank has no bridges left, only ferries. Which boats do you need?',
+      nodes: [bank(N), isle('a', 18, 36, 'Löbenicht', { r: 8 }), isle('b', 50, 34, 'Altstadt', { r: 8 }), isle('c', 82, 36, 'Sackheim', { r: 8 }), isle('d', 18, 71, 'Kneiphof', { r: 8 }),
+        isle('e', 50, 71, 'The Inn', { inn: true, r: 8 }), isle('f', 82, 71, 'Haberberg', { r: 8 }), isle('g', 18, 106, 'Laak', { r: 8 }), isle('h', 50, 108, 'Speicher', { r: 8 }), isle('i', 82, 106, 'Lastadie', { r: 8 }), bank(S)],
+      edges: [['a', 'b'], ['a', 'd'], ['b', 'e'], ['c', 'f'], ['a', 'e'], ['c', 'e'], ['d', 'e'], ['d', 'g'], ['f', 'i'], ['e', 'g'], ['e', 'i'],
+        ['g', 'h'], ['h', 'i'], ['g', 's'], ['h', 's'], ['i', 's'], ['a', 'b'], ['a', 'd'], ['h', 's'], ['n', 'a', 'ferry'], ['n', 'b', 'ferry'], ['n', 'a', 'ferry']],
+      start: 'e', end: 'start', claim: true, expect: 'possible'
+    },
+    {
+      id: 'fog-horn', district: 'harbour', name: 'The Fog Horn',
+      intro: 'Three ferries are waiting in the fog. Is there a way home to the inn?',
+      nodes: [bank(N), isle('a', 18, 36, 'Löbenicht', { r: 8 }), isle('b', 50, 32, 'Altstadt', { r: 8 }), isle('c', 82, 36, 'Sackheim', { r: 8 }), isle('d', 30, 70, 'The Inn', { inn: true, r: 8 }),
+        isle('e', 70, 70, 'Lomse', { r: 8 }), isle('f', 18, 106, 'Haberberg', { r: 8 }), isle('g', 50, 108, 'Laak', { r: 8 }), isle('h', 82, 106, 'Speicher', { r: 8 }), bank(S)],
+      edges: [['n', 'a'], ['n', 'c'], ['n', 'a'], ['a', 'b'], ['b', 'c'], ['a', 'd'], ['b', 'd'], ['b', 'e'], ['c', 'e'], ['d', 'e'], ['d', 'g'],
+        ['e', 'h'], ['f', 'g'], ['g', 'h'], ['h', 's'], ['f', 's'], ['h', 's'], ['c', 'e'], ['n', 'c'], ['e', 'h', 'ferry'], ['e', 'g', 'ferry'], ['d', 'g', 'ferry']],
+      start: 'd', end: 'start', claim: true, expect: 'impossible'
+    },
+    {
+      id: 'pilot-boat', district: 'harbour', name: 'The Pilot Boat',
+      intro: 'Many arrows and one ferry, which you may leave alone.',
+      nodes: [bank(N), isle('a', 18, 36, 'The Inn', { inn: true, r: 8 }), isle('b', 50, 34, 'Altstadt', { r: 8 }), isle('c', 82, 36, 'Sackheim', { r: 8 }), isle('d', 18, 71, 'Kneiphof', { r: 8 }),
+        isle('e', 50, 71, 'Lomse', { r: 8 }), isle('f', 82, 71, 'Haberberg', { r: 8 }), isle('g', 18, 106, 'Laak', { r: 8 }), isle('h', 50, 108, 'Speicher', { r: 8 }), isle('i', 82, 106, 'Lastadie', { r: 8 }), bank(S)],
+      edges: [['n', 'a'], ['n', 'c'], ['b', 'a', 'oneway'], ['b', 'c'], ['a', 'd', 'oneway'], ['c', 'f', 'oneway'], ['e', 'a', 'oneway'], ['c', 'e'], ['d', 'e'], ['e', 'f'], ['g', 'd', 'oneway'],
+        ['e', 'h'], ['f', 'i'], ['i', 'e', 'oneway'], ['h', 'g', 'oneway'], ['h', 'i'], ['g', 's'], ['h', 's'], ['d', 'g'], ['f', 'i'], ['e', 'h', 'ferry']],
+      start: 'a', end: 'start', claim: true, expect: 'possible'
+    },
+    {
+      id: 'all-the-lights', district: 'harbour', name: 'All the Lights',
+      intro: 'Twenty-six bridges, many of them one way. The longest round in Königsberg.',
+      nodes: [bank(N), isle('a', 18, 36, 'Löbenicht', { r: 8 }), isle('b', 50, 34, 'Altstadt', { r: 8 }), isle('c', 82, 36, 'Sackheim', { r: 8 }), isle('d', 18, 71, 'Kneiphof', { r: 8 }),
+        isle('e', 50, 71, 'The Inn', { inn: true, r: 8 }), isle('f', 82, 71, 'Haberberg', { r: 8 }), isle('g', 18, 106, 'Laak', { r: 8 }), isle('h', 50, 108, 'Speicher', { r: 8 }), isle('i', 82, 106, 'Lastadie', { r: 8 }), bank(S)],
+      edges: [['n', 'a'], ['b', 'n', 'oneway'], ['n', 'c'], ['a', 'b', 'oneway'], ['b', 'c'], ['a', 'd', 'oneway'], ['e', 'b', 'oneway'], ['c', 'f'], ['a', 'e'], ['c', 'e'], ['d', 'e', 'oneway'],
+        ['d', 'g'], ['f', 'i', 'oneway'], ['e', 'g'], ['i', 'e', 'oneway'], ['g', 'h'], ['h', 'i'], ['g', 's'], ['h', 's'], ['i', 's'], ['b', 'a', 'oneway'], ['b', 'c'],
+        ['a', 'd'], ['n', 'c'], ['g', 'h', 'oneway'], ['s', 'g', 'oneway']],
+      start: 'e', end: 'start', claim: true, expect: 'possible'
     }
   ];
 

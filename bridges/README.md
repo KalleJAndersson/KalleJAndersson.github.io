@@ -26,7 +26,7 @@ Play it at `/bridges/` on the site, or open `index.html` locally (no build step,
 | File | What it holds |
 | --- | --- |
 | `js/rules.js` | Walk rules, the solver, hints, random towns, stars, the town economy and saving. No DOM, so it runs in Node. |
-| `js/levels.js` | The 26 towns, the districts, Euler's letters and the town decorations. |
+| `js/levels.js` | The 36 towns, the districts, Euler's letters and the town decorations. |
 | `js/render.js` | Canvas drawing of a town: water, banks, islands, bridges, lanterns, the lamplighter, snow. |
 | `js/town.js` | The home screen town with its decorations and strollers. |
 | `js/audio.js` | All sound, synthesized with Web Audio (no sound files). |

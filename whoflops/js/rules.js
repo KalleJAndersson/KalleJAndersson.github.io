@@ -14,7 +14,7 @@
 (function (root) {
   'use strict';
 
-  var LEVELS = 30;
+  var LEVELS = 60;               // 31-60 (25 Dec 2026): fuller lanes and closer finishes; 1-30 are unchanged
   var LANES = 4;
   var TRACK = 440;               // longest possible run, in stage pixels
   var BASE = 20, STEP = 14;      // px/s at speed 1, extra per speed mark
@@ -77,7 +77,10 @@
       mode: n >= 15 && n % 3 === 0 ? 'last' : 'first',
       slow: n >= 3, fast: n >= 5, nap: n >= 9, wait: n >= 12,
       // how much later the runner-up must flop, as a ratio: tight from early on
-      margin: Math.max(1.03, 1.16 - n * 0.006)
+      margin: Math.max(n > 45 ? 1.03 : n > 30 ? 1.04 : 1.03, 1.16 - n * 0.006),
+      // how much wider the gap may be: from level 31 it is always close, from 46 closer still
+      room: n > 45 ? 0.04 : n > 30 ? 0.06 : 0.2,
+      full: n > 30
     };
   }
 
@@ -94,8 +97,8 @@
         var hazardAt = Math.round(260 + rand() * (TRACK - 260));
         var lane = { who: pick(pool), speed: 1 + Math.floor(rand() * 4), hazardAt: hazardAt, zones: [], naps: [], wait: 0 };
         var kinds = [];
-        if (rc.slow && rand() < 0.6) kinds.push('slow');
-        if (rc.fast && rand() < 0.55) kinds.push('fast');
+        if (rc.slow && rand() < (rc.full ? 0.8 : 0.6)) kinds.push('slow');
+        if (rc.fast && rand() < (rc.full ? 0.75 : 0.55)) kinds.push('fast');
         if (rc.slow && n >= 7 && rand() < 0.35) kinds.push(rand() < 0.5 ? 'slow' : 'fast');
         var slot = hazardAt / Math.max(1, kinds.length);
         kinds.forEach(function (kind, k) {
@@ -103,17 +106,17 @@
           var from = Math.round(20 + k * slot + rand() * Math.max(0, slot - len - 30));
           if (from + len < hazardAt - 16) lane.zones.push({ from: from, to: from + len, kind: kind });
         });
-        if (rc.nap && rand() < 0.4) {
+        if (rc.nap && rand() < (rc.full ? 0.6 : 0.4)) {
           var at = Math.round(60 + rand() * (hazardAt - 120));
           if (multAt(lane, at) === 1) lane.naps.push(at);
         }
-        if (rc.wait && rand() < 0.35) lane.wait = 1 + Math.floor(rand() * 2);
+        if (rc.wait && rand() < (rc.full ? 0.5 : 0.35)) lane.wait = 1 + Math.floor(rand() * 2);
         lanes.push(lane);
       }
       times = lanes.map(flopTime);
       order = times.map(function (t, k) { return k; }).sort(function (a, b) { return times[a] - times[b]; });
       var gap = rc.mode === 'first' ? times[order[1]] / times[order[0]] : times[order[3]] / times[order[2]];
-      ok = gap >= rc.margin && gap < rc.margin + 0.2;
+      ok = gap >= rc.margin && gap < rc.margin + rc.room && !(rc.full && times[order[0]] < 3.5);
       // No giveaways: the answer is never simply the nearest hazard or the fastest runner.
       if (ok && n > 1) {
         var target = rc.mode === 'first' ? order[0] : order[3];
@@ -181,6 +184,12 @@
   function starsFor(right, used) { return right ? Math.max(1, 3 - used) : 0; }
 
   function freshSave() { return { unlocked: 1, stars: {}, plays: 0 }; }
+  // A save from when there were fewer levels: whoever had passed the last one can go on.
+  function grow(save) {
+    while (save.unlocked < LEVELS && save.stars[save.unlocked]) save.unlocked++;
+    save.done = !!save.stars[LEVELS];
+    return save;
+  }
   function finishLevel(save, level, right, used) {
     save.plays++;
     if (right) {
@@ -195,7 +204,7 @@
   var api = { LEVELS: LEVELS, LANES: LANES, TRACK: TRACK, THEMES: THEMES, NAP: NAP, SHOVE: SHOVE, SHOVES: SHOVES, DT: DT,
     rng: rng, makeLevel: makeLevel, flopTime: flopTime, pieces: pieces, recipe: recipe, multAt: multAt,
     newRace: newRace, tick: tick, over: over, outcome: outcome, shove: shove, starsFor: starsFor,
-    freshSave: freshSave, finishLevel: finishLevel, starCount: starCount };
+    freshSave: freshSave, grow: grow, finishLevel: finishLevel, starCount: starCount };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;
 })(this);

@@ -33,6 +33,7 @@ English by default, Swedish via the button on the title screen.
 | 9 | Textile collection | Old T-shirts move from Residual to Textiles |
 | 10 | Clear or coloured | Glass splits into Clear glass and Coloured glass |
 | 11 | Zero tolerance | Every mistake counts double |
+| 12-20 | Busy days | All rules, a lot of one kind of item (`DAYS` in `js/rules.js`), longer and faster |
 | ∞ | Endless shift | All rules, and the belt keeps speeding up |
 
 ## Code

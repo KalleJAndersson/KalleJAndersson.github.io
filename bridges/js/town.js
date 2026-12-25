@@ -42,7 +42,7 @@
     var getState = null;
 
     function litCount(s) {
-      var total = D.LEVELS.length;
+      var total = 26; // the towns before The Harbour light all seven bridges
       return Math.min(7, Math.floor(7 * R.solvedCount(s) / total + (R.solvedCount(s) > 0 ? 0.99 : 0)));
     }
 

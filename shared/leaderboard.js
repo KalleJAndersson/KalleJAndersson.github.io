@@ -263,9 +263,26 @@
       fmtBest: function (score) { var t = splitStars(score); return t.stars + ' ⭐' + (t.secs == null ? '' : ' · ⏱ ' + minSec(t.secs)); } };
   }
 
+  // Games with stars per level by id and best times from shared/leveltime.js (25 Dec 2026).
+  // A time counts only if it was made with the stars the player has now.
+  function starTimes(game, max, read) {
+    var r = brain(game, 0, 0);
+    r.brain = false; r.max = max;
+    r.best = function () {
+      var have = read() || {}, times = J(game + '.times') || {};
+      return starScore(Object.keys(have).map(function (id) {
+        var n = Math.min(3, num(have[id])), t = times[id];
+        return { stars: n, secs: t && t.s === n ? t.t : 0 };
+      }));
+    };
+    return r;
+  }
+  function withToday(r, today) { r.today = today; return r; }
+  function starsIn(key, field) { return function () { var s = J(key); return s && s[field || 'stars']; }; }
+
   // unit: [english, swedish]. best(): the score now (the board keeps the highest seen).
   var READERS = {
-    'antbridge':       { unit: ['stars', 'stjärnor'], best: stars('antbridge.v1') },
+    'antbridge':       starTimes('antbridge', 48, starsIn('antbridge.v1')),
     'rice-chessboard':  race('rice-chessboard', { key: 'peasantsBargain.save.v1', fresh: 1, progress: function (s) { return s.claimed; }, done: function (s) { return s.finished || s.claimed >= 64; } }, FINISH),
     'cottoncandy':     daily('cottoncandy', { dailyIsBest: true, unit: ['points', 'poäng'], best: function () { return N('cc.best'); } }),
     'mazerunner':      { brain: true, unit: ['points', 'poäng'], best: function () { var s = J('mj.save'); return s ? s.best : 0; } },
@@ -275,12 +292,12 @@
     'udda-ut':         { brain: true, unit: ['points', 'poäng'], best: function () { var s = J('udda-ut.v1'); return s ? s.best : 0; } },
     'sheepfarmer':      race('sheepfarmer', { key: 'fleeceToFortune.save.v1', fresh: 100, progress: function (s) { return s.earned; }, done: function (s) { return s.earned >= 1e11; } }, FINISH),
     'fossiljakt':      { unit: ['stars', 'stjärnor'], best: function () { var s = J('fossiljakt.save.v1'); return s ? sum(s.col, function (e) { return e.best; }) : 0; } },
-    'recyclingsorter': daily('recyclingsorter', { unit: ['stars', 'stjärnor'], best: stars('recyclingsorter.v1') }),
+    'recyclingsorter': daily('recyclingsorter', starTimes('recyclingsorter', 60, starsIn('recyclingsorter.v1'))),
     'rewilding':       { unit: ['BP earned', 'BP intjänat'], best: function () { var s = J('rewild-save-v1'); return s ? s.earned : 0; } },
     'sandcastle':      { unit: ['days', 'dagar'], best: function () { var s = J('beforeTheTide.v1'); return s ? s.bestDay : 0; } },
     'alembictwo':       race('alembictwo', { key: 'alembicWorks2.save.v1', fresh: 0, progress: function (s) { return count(s.known) - 4; }, done: function (s) { return s.won; } }, FINISH),
     'hanoi':            race('hanoi', { key: 'goldenDiscs.save.v1', fresh: 100, progress: function (s) { return s.moves; }, done: function (s) { return s.finished; } }, FINISH),
-    'queensgarden':    timed({ unit: ['stars', 'stjärnor'], best: stars('queensGarden.save.v1', 'solved') }, clockOf('queensgarden')),
+    'queensgarden':    timed(starTimes('queensgarden', 144, starsIn('queensGarden.save.v1', 'solved')), clockOf('queensgarden')),
     // The daily race: total time, 30 s added per hint (R.raceTotal in loshu/js/rules.js).
     'loshu':           timed({ brain: true, unit: ['stars', 'stjärnor'], best: function () { var s = J('riverTurtle.save.v1'); return s ? sum(s.stars) + 3 * (s.expert || 0) : 0; } },
                          function (day) { var s = J('riverTurtle.save.v1'), e = s && s.race && s.race[day]; return e && e.done ? ((e.ms || 0) + (e.hints || 0) * 30000) / 1000 : 0; }),
@@ -291,9 +308,13 @@
     'nightbus':        brain('nightbus', 24, 6),
     'caferegulars':    brain('caferegulars', 24, 6),
     'quilt':           brain('quilt', 60, 6),
-    'bridges':         timed({ unit: ['stars', 'stjärnor'], best: stars('lamplighter.save.v1') }, clockOf('bridges')),
-    'labyrinth':       timed({ unit: ['stars', 'stjärnor'], best: function () { var s = J('daedalus.save.v1'); return s ? sum(s.best, function (e) { return e && e.stars; }) : 0; } }, clockOf('labyrinth')),
-    'ferrytales':      timed({ unit: ['stars', 'stjärnor'], best: stars('ferryTales.save.v1') }, clockOf('ferrytales')),
+    'bridges':         timed(starTimes('bridges', 108, starsIn('lamplighter.save.v1')), clockOf('bridges')),
+    'labyrinth':       timed(starTimes('labyrinth', 126, function () {
+                         var s = J('daedalus.save.v1'), b = s && s.best || {}, o = {};
+                         Object.keys(b).forEach(function (id) { o[id] = b[id] && b[id].stars; });
+                         return o;
+                       }), clockOf('labyrinth')),
+    'ferrytales':      timed(starTimes('ferrytales', 108, starsIn('ferryTales.save.v1')), clockOf('ferrytales')),
     'scoops':          daily('scoops', { dailyIsBest: true, unit: ['points', 'poäng'], best: function () { return N('scoops.best'); } }),
     'poppost':         daily('poppost', { dailyIsBest: true, unit: ['points in a day', 'poäng på en dag'], best: function () { var s = J('pp.run'); return s ? s.best : 0; } }),
     'flapjacks':       daily('flapjacks', { dailyIsBest: true, unit: ['points', 'poäng'], best: function () { var s = J('fj.best'); return s ? s.score : 0; } }),
@@ -325,17 +346,17 @@
     'hedgelight':      { unit: ['points', 'poäng'], best: function () { var s = J('hedgelight-v1'); return s ? s.best : 0; }, today: own('hedgelight-v1', 'daily') },
     'burrow':          daily('burrow', { dailyIsBest: true, unit: ['points', 'poäng'], best: function () { var s = J('burrow-v1'); return s && s.profile ? s.profile.best : 0; } }),
     'drawbridge':      daily('drawbridge', { unit: ['stars', 'stjärnor'], best: stars('drawbridgeRush.v1') }),
-    'oneplank':        { unit: ['stars', 'stjärnor'], best: stars('oneplank.v1'), today: own('oneplank.v1', 'daily') },
+    'oneplank':        withToday(starTimes('oneplank', 108, starsIn('oneplank.v1')), own('oneplank.v1', 'daily')),
     // Ice Road: stars on the lakes; the daily lake has its own points board (1000 per season + coins left x10)
-    'iceroad':         daily('iceroad', { unit: ['stars', 'stjärnor'], best: function () { var s = J('iceroad.v1'); return s ? sum(s.stars) : 0; } }),
+    'iceroad':         daily('iceroad', starTimes('iceroad', 48, starsIn('iceroad.v1'))),
     // Eat and grow, and tower defence (23 Dec)
     'dustbunny':       { unit: ['points', 'poäng'], best: function () { var s = J('dustbunny.v1'); return s ? s.best : 0; } },
     'fishinafish':     { unit: ['points', 'poäng'], best: function () { var s = J('fishinafish.v1'); return s ? s.best : 0; } },
     'chillhill':       { unit: ['points', 'poäng'], best: function () { var s = J('chillhill.v1'); return s ? s.best : 0; } },
     'beatthegrumps':   { unit: ['points', 'poäng'], best: function () { var s = J('beatthegrumps.v1'); return s ? s.points : 0; } },
     // Stupid prototypes (19 Dec)
-    'whoflops':        { unit: ['stars', 'stjärnor'], best: stars('whoflops.v1') },
-    'yeetteeth':       { unit: ['stars', 'stjärnor'], best: stars('yeetteeth.v1') },
+    'whoflops':        starTimes('whoflops', 180, starsIn('whoflops.v1')),
+    'yeetteeth':       starTimes('yeetteeth', 96, starsIn('yeetteeth.v1')),
     // Racing games (23 Dec): laps survived, or points added up over the levels (racekit.js saves them)
     'backseatgrandma': { unit: ['laps', 'varv'], best: function () { var s = J('backseatgrandma.v1'); return s ? s.best : 0; } },
     'soupdelivery':    { unit: ['points', 'poäng'], best: function () { var s = J('soupdelivery.v1'); return s ? s.points : 0; } },
@@ -366,8 +387,7 @@
   };
 
   // The most stars there are in the other star games (a new level there: change it here too, tests/leaderboard.test.js checks).
-  var MAX_STARS = { antbridge: 30, fossiljakt: 48, recyclingsorter: 33, queensgarden: 96, loshu: 432, bridges: 78, labyrinth: 90, ferrytales: 72,
-    trickle: 108, drawbridge: 36, oneplank: 72, iceroad: 30, whoflops: 90, yeetteeth: 60 };
+  var MAX_STARS = { fossiljakt: 48, loshu: 432, trickle: 108, drawbridge: 36 };
   // [stars won, stars there are], or null for a game without stars. For the "Stars left" filter.
   function starsOf(game) {
     var g = READERS[game], max = g && (g.max || MAX_STARS[game]), have;

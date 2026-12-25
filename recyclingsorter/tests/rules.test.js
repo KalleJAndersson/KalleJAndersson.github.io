@@ -39,7 +39,12 @@ test('every item has a name in both languages and a known material', function ()
 
 test('one new rule per level, and each level has a config', function () {
   for (var n = 1; n <= RS.LEVELS.length; n++) assert.ok(RS.newRule(n), 'level ' + n);
-  assert.strictEqual(RS.RULES.length, RS.LEVELS.length);
+  assert.strictEqual(RS.RULES.length + RS.DAYS.length, RS.LEVELS.length);
+  RS.DAYS.forEach(function (d, i) {
+    assert.strictEqual(d.level, RS.RULES.length + 1 + i);
+    assert.ok(d.title.sv && d.text.sv, d.id);
+    assert.ok(RS.poolFor(d.level).some(function (k) { return RS.touchedBy(k, d.more); }), d.id);
+  });
 });
 
 test('every item that can show up has its bin available on that level', function () {
@@ -53,7 +58,7 @@ test('every item that can show up has its bin available on that level', function
 });
 
 test('every new rule changes the answer for some item the player already met or meets now', function () {
-  for (var n = 2; n <= RS.LEVELS.length; n++) {
+  for (var n = 2; n <= RS.RULES.length; n++) {
     var before = RS.rulesFor(n - 1), now = RS.rulesFor(n), changed = 0;
     RS.poolFor(n).forEach(function (k) {
       var item = { type: k, rinsed: false };
@@ -127,7 +132,7 @@ test('a perfect player clears every level with three stars', function () {
 
 test('a player who ignores new rules fails the later levels', function () {
   var failed = 0;
-  for (var n = 6; n <= RS.LEVELS.length; n++) {
+  for (var n = 6; n <= RS.RULES.length; n++) {
     var s = run(n, 1234 + n, stubborn);
     if (!s.won) failed++;
   }

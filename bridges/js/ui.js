@@ -294,6 +294,7 @@
       stuckShown: false,
       prevItem: null
     };
+    if (mode === 'level') LevelTime.start(level.id);
     if (cur.phase === 'walk') cur.walk = R.newWalk(level, {});
     $('walk-district').textContent = districtName(level);
     $('walk-name').textContent = level.name;
@@ -772,7 +773,9 @@
     if (cur.mode === 'level') {
       var openBefore = [];
       D.DISTRICTS.forEach(function (d, i) { if (R.districtUnlocked(state, D, i)) openBefore.push(i); });
+      var time = LevelTime.finish(n, state.stars[lvl.id]);
       var r = R.finishLevel(state, D, lvl, n);
+      if (time) body += '<p class="small">' + time + '</p>';
       body += '<p>' + (r.reward ? '🪙 +' + r.reward + ' thaler' : 'Your best is still ' + stars(state.stars[lvl.id]) + '.') + '</p>';
       if (byClaim) body += '<p class="small">"Quite right. ' + esc(claimReason(lvl)) + '"</p>';
       var nl = nextLevel();

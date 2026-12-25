@@ -6,7 +6,7 @@
   var W = 360, H = 640, START_Y = 556;
 
   function load() {
-    try { var s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.unlocked) return s; } catch (e) { /* fresh */ }
+    try { var s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.unlocked) return R.grow(s); } catch (e) { /* fresh */ }
     return R.freshSave();
   }
   function store() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } }
@@ -40,6 +40,7 @@
   function startLevel(n) {
     level = R.makeLevel(n);
     race = R.newRace(level);
+    LevelTime.start(n);
     phase = 'pick'; picked = -1; shoveFx = [];
     quips = level.lanes.map(function (l, i) { return SHOUTS[(n * 3 + i * 5) % SHOUTS.length]; });
     $('ask').textContent = level.mode === 'first' ? 'Who flops FIRST?' : 'Who flops LAST?';
@@ -87,6 +88,7 @@
     phase = 'done';
     var right = R.outcome(race) === picked;
     var st = R.starsFor(right, race.used);
+    var time = LevelTime.finish(st, save.stars[level.n]);
     R.finishLevel(save, level, right, race.used);
     store();
     if (window.Leaderboard) Leaderboard.poll();
@@ -97,6 +99,7 @@
       ? (race.used ? 'With ' + race.used + ' little shove' + (race.used > 1 ? 's' : '') + '. Nobody saw. Probably.' :
         pickOne(['Flawless flop forecasting.', 'You saw that banana coming.', 'A true student of disaster.', 'No shoves needed!']))
       : 'It was this one. ' + hint();
+    if (time) $('resQuip').appendChild(document.createElement('div')).textContent = time;
     if (!right) $('resQuip').appendChild(Toons.el(who, 64));
     $('nextBtn').style.display = right ? '' : 'none';
     $('retryBtn').textContent = right ? '↻ Replay' : '↻ Try again';

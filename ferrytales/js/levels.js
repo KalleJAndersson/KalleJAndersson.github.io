@@ -1,5 +1,5 @@
 /*
- * Ferry Tales: the hand-made puzzles, four seasons of six.
+ * Ferry Tales: the hand-made puzzles, six chapters of six.
  * `par` is the fewest crossings; tests/rules.test.js checks it against the solver.
  */
 (function (root) {
@@ -20,7 +20,11 @@
     { id: 'autumn', name: 'Autumn', title: 'Foxes & Hens', icon: '🍂', needStars: 26,
       text: 'Apple season. The foxes and hens of the far wood want to visit the market. Everyone rows, and everyone counts.' },
     { id: 'winter', name: 'Winter', title: 'Mothers & Chicks', icon: '❄️', needStars: 40,
-      text: 'Snow on the reeds and lanterns on the jetty. The hen families are going to the winter fair, and the chicks are very shy.' }
+      text: 'Snow on the reeds and lanterns on the jetty. The hen families are going to the winter fair, and the chicks are very shy.' },
+    { id: 'night', name: 'Night', title: 'The Night Ferry', icon: '🌙', needStars: 52,
+      text: 'The lanterns stay lit until morning. Longer queues, smaller boats, and everybody is a little sleepy.' },
+    { id: 'flood', name: 'Flood', title: 'The Great Flood', icon: '🌊', needStars: 66,
+      text: 'The river has never been this high. The whole valley has to cross, and nobody packed light.' }
   ];
 
   var LEVELS = [
@@ -116,7 +120,59 @@
       intro: 'Four families, a boat for three.' },
     { id: 'w6', chapter: 'winter', name: 'The Winter Fair', par: 11, seats: 3,
       cast: times('mother', 5).concat(times('chick', 5)), rowers: MOTHERS, rules: [SHY],
-      intro: 'Every hen in the valley is going to the fair. Five families, one boat, and the lanterns are lit.' }
+      intro: 'Every hen in the valley is going to the fair. Five families, one boat, and the lanterns are lit.' },
+
+    // ---------- night (longer ones, added 25 Dec 2026) ----------
+    { id: 'n1', chapter: 'night', name: 'Last Boat Home', par: 11,
+      cast: ['farmer', 'puppy', 'cat', 'mouse', 'corn', 'hedgehog'],
+      rules: [eats('cat', 'mouse'), eats('puppy', 'cat'), lonely('puppy')],
+      intro: 'One seat beside the farmer. The puppy cries when it is alone, and it cannot leave the cat in peace.' },
+    { id: 'n2', chapter: 'night', name: 'Three and Four', par: 11,
+      cast: times('fox', 3).concat(times('hen', 4)), rowers: ['fox', 'hen'],
+      rules: [outnumber('fox', 'hen')],
+      intro: 'One hen extra, but still a boat for two.' },
+    { id: 'n3', chapter: 'night', name: 'Rufus Works Late', par: 13,
+      cast: ['dog', 'fox', 'rabbit', 'carrot', 'bear', 'mouse', 'corn'], rowers: ['dog'],
+      rules: [eats('fox', 'rabbit', ['dog']), eats('rabbit', 'carrot', ['dog'])],
+      intro: 'Rufus has the oars again, and a queue all the way up the path.' },
+    { id: 'n4', chapter: 'night', name: 'Midnight Cheese', par: 13,
+      cast: ['granny', 'girl', 'boy', 'cat', 'mouse', 'cheese', 'fox', 'cabbage'],
+      rules: [eats('cat', 'mouse'), eats('mouse', 'cheese')],
+      intro: 'Everyone in the family can row, but only Granny can keep the cat off the mouse and the mouse off the cheese.' },
+    { id: 'n5', chapter: 'night', name: 'The Owl Queue', par: 15,
+      cast: ['farmer', 'wolf', 'goat', 'cabbage', 'puppy', 'rabbit', 'hen', 'owl'],
+      rules: [eats('wolf', 'goat'), eats('goat', 'cabbage'), lonely('puppy')],
+      intro: 'The old riddle again, with a puppy and three friends who only want to get home.' },
+    { id: 'n6', chapter: 'night', name: 'Four and Five', par: 15,
+      cast: times('fox', 4).concat(times('hen', 5)), rowers: ['fox', 'hen'],
+      rules: [outnumber('fox', 'hen')],
+      intro: 'Four foxes, five hens, a boat for two. A long night on the river.' },
+
+    // ---------- flood ----------
+    { id: 'f1', chapter: 'flood', name: 'Higher Ground', par: 11, seats: 3, maxWeight: 3,
+      cast: ['grandpa', 'girl', 'boy', 'bear', 'wolf', 'goat', 'cabbage', 'carrot', 'puppy'],
+      rules: [eats('bear', 'wolf'), eats('wolf', 'goat'), eats('goat', 'cabbage'), eats('goat', 'carrot'), lonely('puppy')],
+      intro: 'The boat takes 3 weights. Bears, wolves and grown-ups weigh 2, everyone else weighs 1.' },
+    { id: 'f2', chapter: 'flood', name: 'Two at the Oars', par: 15,
+      cast: ['farmer', 'grandpa', 'bear', 'honey', 'wolf', 'goat', 'cabbage', 'cat', 'mouse'],
+      rules: [eats('bear', 'honey'), eats('bear', 'wolf'), eats('wolf', 'goat'), eats('goat', 'cabbage'), eats('cat', 'mouse')],
+      intro: 'The farmer and Grandpa share the work. Both can row, and both keep the peace.' },
+    { id: 'f3', chapter: 'flood', name: 'The Pantry', par: 15,
+      cast: ['farmer', 'girl', 'fox', 'hen', 'corn', 'rabbit', 'carrot', 'hedgehog', 'cheese'],
+      rules: [eats('fox', 'hen'), eats('hen', 'corn'), eats('fox', 'rabbit'), eats('rabbit', 'carrot'), eats('hedgehog', 'carrot')],
+      intro: 'The girl can row, but only the farmer can stop a snack.' },
+    { id: 'f4', chapter: 'flood', name: 'Hens at the Helm', par: 17,
+      cast: times('fox', 4).concat(times('hen', 6)), rowers: ['hen'],
+      rules: [outnumber('fox', 'hen')],
+      intro: 'Four foxes, six hens, a boat for two, and only the hens can row.' },
+    { id: 'f5', chapter: 'flood', name: 'Everything Afloat', par: 17,
+      cast: ['grandpa', 'girl', 'boy', 'fox', 'hen', 'rabbit', 'goat', 'cabbage', 'mouse', 'honey'],
+      rules: [eats('fox', 'hen'), eats('fox', 'rabbit'), eats('goat', 'cabbage')],
+      intro: 'Ten passengers and a boat for two. Nobody gets a second trip for free.' },
+    { id: 'f6', chapter: 'flood', name: 'The Last Crossing', par: 19, maxWeight: 2,
+      cast: ['grandpa', 'granny', 'girl', 'boy', 'fox', 'rabbit', 'carrot', 'puppy', 'cat'],
+      rules: [eats('fox', 'rabbit'), eats('rabbit', 'carrot'), eats('puppy', 'cat'), lonely('puppy')],
+      intro: 'The little boat carries 2 weights, and a grown-up weighs 2. Take a deep breath.' }
   ];
 
   root.FerryLevels = { CHAPTERS: CHAPTERS, LEVELS: LEVELS, eats: eats, outnumber: outnumber, lonely: lonely, SHY: SHY, times: times };
