@@ -6,16 +6,17 @@
   <meta name="theme-color" content="#cfe8b0">
   <title>Thimble Croft</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/look.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/croft.png?v=93aacd63">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/croft.png?v=93aacd63">
+  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/croft.png?v=23802458">
+  <link rel="apple-touch-icon" href="/planner/thumbs/icons/croft.png?v=23802458">
   <meta name="apple-mobile-web-app-title" content="Thimble Croft">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VB Arcade">
   <meta property="og:title" content="Thimble Croft">
   <meta property="og:url" content="https://kallejandersson.github.io/croft/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/croft.jpg?v=93aacd63">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/croft.jpg?v=23802458">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -24,23 +25,13 @@
 <body>
   <!-- Title: a picture of the croft, not paragraphs. One tap to play. -->
   <section id="title">
-    <div class="scene" aria-hidden="true">
-      <div class="sun"></div>
-      <div class="cloud c1"></div><div class="cloud c2"></div>
-      <div class="hill h1"></div><div class="hill h2"></div>
-      <div class="home">🏡</div>
-      <div class="fence"></div>
-      <div class="rows">
-        <span>🥕</span><span>🍓</span><span>🌻</span><span>🥬</span><span>🎃</span><span>🌽</span>
-      </div>
-    </div>
+    <h1>Thimble <em>Croft</em></h1>
     <div class="titleCard">
-      <h1>Thimble Croft</h1>
       <div class="pics" aria-hidden="true">
-        <div class="pic"><span>🌱</span><b>Plant</b></div>
-        <div class="pic"><span>💧</span><b>Water</b></div>
-        <div class="pic"><span>🌙</span><b>Sleep</b></div>
-        <div class="pic"><span>🧺</span><b>Pick</b></div>
+        <div class="pic"><span data-art="🌱"></span><b>Plant</b></div>
+        <div class="pic"><span data-art="💧"></span><b>Water</b></div>
+        <div class="pic"><span data-art="🌙"></span><b>Sleep</b></div>
+        <div class="pic"><span data-art="🧺"></span><b>Pick</b></div>
       </div>
       <button id="playBtn" class="play">▶ Play</button>
       <p id="titleNote"></p>
@@ -61,7 +52,7 @@
       <div class="ysun"></div>
       <div class="ycloud"></div>
       <div class="yhill"></div>
-      <div id="cottage">🏡</div>
+      <div id="cottage"></div>
       <div id="spots"></div>
       <div id="cozyTxt"></div>
     </section>
@@ -94,6 +85,9 @@
     </div>
   </div>
   <script src="js/rules.js"></script>
+  <script src="../shared/scenery.js"></script>
+  <script src="../shared/toons.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/game.js"></script>
   <!-- Picture guided start (spotlight + hand) -->
   <script src="../shared/guide.js"></script>

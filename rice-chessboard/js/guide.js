@@ -90,7 +90,7 @@
     key: 'peasantsBargain.guide.v1',
     steps: STEPS,
     blocked: function () {
-      return !document.getElementById('modal').classList.contains('hidden') || !!document.querySelector('.nook-ov');
+      return !document.getElementById('modal').classList.contains('hidden') || !document.getElementById('splash').classList.contains('hidden') || !!document.querySelector('.nook-ov');
     }
   });
   window.PeasantGuide = guide;

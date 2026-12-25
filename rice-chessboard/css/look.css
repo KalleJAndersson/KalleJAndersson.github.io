@@ -1,0 +1,23 @@
+/* The Peasant's Bargain: sunny rice terraces under a red palace (js/art.js paints them). */
+html { background: #8edbe0; } body { background: none; }
+:root { --guide-paper: #fffaf0; --guide-paper2: #ffeccb; --guide-ink: #4a2230; --guide-muted: #7d5a5a; --guide-frame: #ffbf36; --guide-goal: #c93f35; --paper: #fffaf0; --paper-dark: #ffe9bf; --ink: #4a2230; --muted: #80626a; --red: #d2453a; --red-dark: #8d2430; --gold: #f2b12e; --light-sq: #ffe6b6; --dark-sq: #b3734a; --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", system-ui, sans-serif; }
+body, button, body .g-bubble, body .g-bubble button { font-family: var(--round); }
+.splash { --edge: #a32a32; --edge2: #6b1530; --hot: #ffe169; } .splash h1 { font-size: clamp(2.6rem, 14.5vw, 5.2rem); } .splash h1 em { font-size: 1.12em; }
+body[data-at=title] > .top, body[data-at=title] > main, body[data-at=title] > .chronicle, body[data-at=title] > .nook-btn { visibility: hidden; } body[data-at=title]::after { display: none !important; }
+.top h1 { font-weight: 900; letter-spacing: -.01em; color: #fff; text-shadow: 0 2px 0 #a32a32, 0 4px 0 #6b1530; } .tagline { font-style: normal; font-weight: 800; color: #6b1530; opacity: 1; } .legacy { color: #6b1530; font-weight: 800; }
+button.small { background: #fffaf0; border: 0; border-radius: 99px; font-weight: 900; color: #4a2230; min-height: 36px; box-shadow: 0 3px 0 rgba(90,30,40,.35); }
+.board-col, .side-col, .chronicle { border: 0; border-radius: 28px; box-shadow: 0 6px 0 rgba(60,60,40,.28); }
+.portrait { border: 0; background: radial-gradient(circle at 50% 30%, #fff, #ffdf96); box-shadow: 0 3px 0 rgba(120,60,30,.3); overflow: hidden; position: relative; } .portrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bubble { font-style: normal; font-weight: 800; border: 0; background: #fff; border-radius: 18px; box-shadow: 0 3px 0 #eed9ae; } .home { font-style: normal; font-weight: 700; } .square-size, .tab-hint { font-style: normal; font-weight: 600; }
+.board { border: 7px solid #a32a32; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 0 #6b1530; } .cell .num { font-weight: 800; opacity: .65; } .cell .pile { background: radial-gradient(circle at 40% 30%, #fff, #fffaf0 55%, #ead9b4); }
+.cell.next { box-shadow: inset 0 0 0 4px #ffcf3f; background: #ffd970; } @keyframes glow { 50% { box-shadow: inset 0 0 0 4px #fff; } }
+button.big, button.bow { font-weight: 900; border: 0; border-radius: 99px; background: linear-gradient(#f2675a, #d2453a); box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 5px 0 #8d2430; } button.big:disabled { background: #d9c8ae; color: #7a6455; box-shadow: 0 5px 0 #b7a184; } button.bow { color: #4a2508; background: linear-gradient(#ffe07a, #ffbf36); box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 5px 0 #c9801a; }
+.claim-info { font-weight: 700; }
+.stat { background: #fff; border: 0; border-radius: 16px; box-shadow: 0 3px 0 #eed9ae; } .stat .label { font-weight: 700; } .stat .value { font-weight: 900; color: #b83a2f; }
+.tabs { border-bottom: 0; } .tab { border: 0; border-radius: 99px; font-weight: 800; color: #4a2230; box-shadow: 0 3px 0 rgba(90,40,30,.25); } .tab.active { box-shadow: 0 3px 0 #8d2430; } .mult { border: 0; border-radius: 99px; background: #ffe9bf; color: #4a2230; font-weight: 800; padding: 4px 9px; }
+.item { border: 0; border-radius: 18px; background: #fff; box-shadow: 0 3px 0 #eed9ae; } .item .name, .item .cost { font-weight: 900; } .item .desc { font-style: normal; } .item.cant { opacity: .78; }
+.chronicle h2 { font-weight: 900; }
+.modal-box { border: 0; border-radius: 30px; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 7px #f0cf9c, 0 18px 50px rgba(60,20,30,.5); padding: 24px 22px 20px; } .modal-box h2 { font-weight: 900; } .offer-king { font-style: normal; font-weight: 700; }
+.modal-buttons button { border: 0; border-radius: 99px; font-weight: 900; padding: 12px 20px; box-shadow: 0 4px 0 #d9bb8a; } .modal-buttons button.primary { box-shadow: 0 4px 0 #8d2430; } .toast { border-radius: 99px; border: 3px solid #ffd257; }
+@media (max-width: 760px) and (orientation: portrait) { .top { padding-right: 52px; padding-left: 52px; } .top h1 { font-size: 1.22rem; } .stats { background: none; box-shadow: none; } .stat { box-shadow: 0 3px 0 rgba(60,60,40,.3); } .stat .value { font-size: 1.05rem; }
+  body::after { background: #fffaf0; border-top: 0; box-shadow: 0 -4px 0 rgba(60,60,40,.2); } .tab-hint { color: #4a2230; background: rgba(255,250,240,.9); border-radius: 14px; padding: 6px 10px; } .buy-mult { color: #4a2230; background: rgba(255,250,240,.9); border-radius: 99px; padding: 3px 8px; font-weight: 800; } .mult { color: #4a2230; } .mult.active { background: #d2453a; color: #fff; } }

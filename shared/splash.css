@@ -1,0 +1,14 @@
+/* The picture a new player meets first: a cartoon logo on top, one big button at the bottom, a Scenery picture between them.
+ *   <section id="splash" class="splash hidden"><h1>Name <em>of game</em></h1><button id="btn-splash" class="splash-go">▶ Play</button></section>
+ * A game sets --edge (the solid shadow under the logo), --edge2 (darker) and --hot (the second word). */
+.splash { --edge: #2b3a6b; --edge2: #1a2448; --hot: #ffe169; position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(6vh + env(safe-area-inset-top)) 16px calc(6vh + env(safe-area-inset-bottom)); text-align: center;
+  font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", system-ui, sans-serif; }
+.splash.hidden { display: none; }
+.splash h1 { margin: 0; font-family: inherit; font-weight: 900; font-size: clamp(2.7rem, 15vw, 5.4rem); line-height: .88; letter-spacing: -.02em; color: #fff; transform: rotate(-3deg);
+  text-shadow: 0 -2px 0 var(--edge), 3px 0 0 var(--edge), -3px 0 0 var(--edge), 2px 4px 0 var(--edge), -2px 4px 0 var(--edge), 0 7px 0 var(--edge), 0 10px 0 var(--edge2), 0 18px 22px rgba(10,20,50,.35); }
+.splash h1 em { display: block; font-style: normal; color: var(--hot); }
+.splash-go { border: 0; border-radius: 99px; min-height: 62px; min-width: 250px; padding: 12px 30px; font-family: inherit; font-size: 1.4rem; font-weight: 900; color: #4a2508; background: linear-gradient(#ffe07a, #ffbf36); box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 5px 0 #c9801a, 0 12px 20px rgba(10,30,60,.35); cursor: pointer; animation: splashgo 1.9s ease-in-out infinite; }
+.splash-go:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255,255,255,.4), 0 1px 0 #c9801a; }
+@keyframes splashgo { 50% { box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 5px 0 #c9801a, 0 0 0 9px rgba(255,240,170,.45); } }
+@media (max-height: 640px) { .splash { padding-top: 14px; padding-bottom: 14px; } .splash h1 { font-size: 3rem; } .splash-go { min-height: 54px; } }
+@media (prefers-reduced-motion: reduce) { .splash-go { animation: none; } }

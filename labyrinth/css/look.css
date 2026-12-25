@@ -1,0 +1,22 @@
+/* The Labyrinth of Daedalus: sunshine over a Cretan bay outside, warm torch-lit stone inside (js/art.js paints both). */
+html { background: #1f94c4; height: auto; } body { background: none; }
+:root { --guide-paper: #fffaf0; --guide-paper2: #ffeccb; --guide-ink: #3a2438; --guide-muted: #6d5564; --guide-frame: #ffbf36; --card: #fffaf0; --card-2: #ffeccb; --gold: #ffd257; --ink: #3a2438; --muted: #7d6470; --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", system-ui, sans-serif; }
+body, button { font-family: var(--round); }
+.splash { --edge: #a8362c; --edge2: #6d1f2a; --hot: #ffe169; } .splash h1 { font-size: clamp(2.5rem, 14vw, 5.2rem); } .splash h1 em { font-size: .74em; }
+body[data-at=title] .app { visibility: hidden; }
+.top { background: none; } .chip, .icon-btn { background: #fffaf0; color: #3a2438; border: 0; font-weight: 900; box-shadow: 0 3px 0 rgba(20,70,110,.45); } .chip b { color: #a8432c; }
+#island { border: 5px solid #fffaf0; border-radius: 26px; box-shadow: 0 5px 0 rgba(20,70,110,.4); }
+.island-line, .rate-line { font-style: normal; font-weight: 800; color: #17496f; opacity: 1; background: rgba(255,250,240,.88); border-radius: 16px; padding: 7px 12px; width: fit-content; max-width: 100%; margin: 8px auto 0; } .island-line:empty, .rate-line:empty { display: none; }
+.section-title { font-weight: 900; font-size: 1.25rem; color: #fff; text-shadow: 0 2px 0 #17496f, 0 3px 0 #17496f; } .notebook .section-title { text-shadow: none; }
+.item { border: 0; border-radius: 20px; box-shadow: 0 4px 0 rgba(20,70,110,.35); } .item.cant { opacity: 1; background: #f3ecdc; } .item.cant .icon, .item.cant .cost { opacity: .6; } .item.locked { opacity: .7; } .item .name { font-weight: 900; }
+.daily-card, .night-card { border-radius: 24px; box-shadow: inset 0 3px 0 rgba(255,255,255,.5), 0 5px 0 rgba(20,70,110,.4); } .daily-title { font-weight: 900; font-size: 1.25rem; } .daily-sub { font-weight: 700; }
+.chapter { background: rgba(255,250,240,.94); border-radius: 26px; padding: 14px 12px 16px; box-shadow: 0 5px 0 rgba(20,70,110,.35); } .chapter h3 { font-weight: 900; font-size: 1.25rem; color: #a8432c; } .chapter h3 small { color: #7d6470; opacity: 1; } .chapter .ch-sub { font-style: normal; font-weight: 600; color: #7d6470; opacity: 1; }
+.room-btn { background: #ffe9b8; border-radius: 18px; box-shadow: 0 4px 0 #dcb673; } .room-btn .rt { font-weight: 900; } .room-btn.next { background: linear-gradient(#ffe07a, #ffbf36); box-shadow: 0 4px 0 #c9801a; outline: 0; } .room-btn.next .rn { color: #6d4512; } .room-btn.golden { box-shadow: 0 4px 0 #d9a92e; } .room-btn.locked { background: #efe5d2; color: #8f7f77; } .room-btn.locked .rn { color: #8f7f77; }
+.notebook { border-radius: 26px; } .notebook h2 { font-weight: 900; }
+.tabbar { background: #fffaf0; border: 0; box-shadow: 0 -4px 0 rgba(20,70,110,.25); } .tab { color: #7d6470; font-weight: 800; border-radius: 16px; } .tab.active { color: #3a2438; background: #ffe9a6; } .dot { box-shadow: 0 0 0 2px #fffaf0; }
+/* a room */
+.room-chapter { font-weight: 800; opacity: 1; color: #ffe2a8; } .room-name { font-weight: 900; font-size: 1.4rem; color: #fff; text-shadow: 0 2px 0 #5a2a2c, 0 3px 0 #5a2a2c; } .room-stats { font-weight: 800; } .room-stats span { background: rgba(60,25,35,.6); border-radius: 99px; padding: 4px 12px; } .room-stats b { color: #ffd257; }
+body[data-at=room] .icon-btn, body[data-at=room] .chip, .tool { box-shadow: 0 4px 0 rgba(70,30,35,.55); } .tool { background: #fffaf0; border-radius: 20px; } .tool span { font-weight: 800; color: #3a2438; } .tool:disabled { opacity: .65; } .tool:active { box-shadow: 0 1px 0 rgba(70,30,35,.55); }
+.room-tip { font-weight: 700; font-size: 1rem; border-radius: 20px; box-shadow: 0 4px 0 rgba(70,30,35,.5); }
+.modal-card { border-radius: 30px; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 7px #f0cf9c, 0 18px 50px rgba(20,20,50,.5); } .modal-card h2 { font-weight: 900; font-size: 1.55rem; } .btn { font-weight: 900; color: #4a2508; background: linear-gradient(#ffe07a, #ffbf36); box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 5px 0 #c9801a; } .btn.soft { background: #ffeccb; box-shadow: 0 4px 0 #d9bb8a; } .toast { font-weight: 800; }
+@media (min-width: 900px) { .app { max-width: 640px; } }

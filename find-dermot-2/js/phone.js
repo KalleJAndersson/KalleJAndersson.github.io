@@ -22,7 +22,7 @@
 
   function msg(icon, title, text, face, extra) {
     U.show('p-msg');
-    view.dim = 0.55;
+    view.dim = 0.3;
     $('p-msg-icon').textContent = icon; $('p-msg-title').textContent = title; $('p-msg-text').textContent = text || '';
     $('p-msg-face').classList.toggle('hidden', !face);
     if (face) root.portrait($('p-msg-face'), face);
@@ -32,7 +32,7 @@
   // ---------- joining ----------
   function showJoin(code, err) {
     U.show('p-join');
-    view.dim = 0.55;
+    view.dim = 0.3;
     $('p-code').value = code || saved('fd2.code', '');
     $('p-name').value = saved('fd2.name', '');
     $('p-err').textContent = err || '';

@@ -93,7 +93,7 @@
     S.found = {}; S.result = null;
     S.seekers = online().map(function (p) { return p.pid; }).filter(function (pid) { return pid !== S.hider; });
     view.setScene(R.generateScene(R.PLACES[S.round % R.PLACES.length].id, S.seed, R.CLASSIC, null));
-    view.dim = 0.55;
+    view.dim = 0.3;
     render(); broadcast();
   }
   function startSeek() {
@@ -279,7 +279,7 @@
     view = v;
     view.opts.slow = false;
     view.setScene(R.generateScene('funfair', 7, R.CLASSIC, null));
-    view.dim = 0.55;
+    view.dim = 0.3;
     open(R.roomCode(), 0);
     Array.prototype.forEach.call(document.querySelectorAll('.lap'), function (b) {
       b.onclick = function () {

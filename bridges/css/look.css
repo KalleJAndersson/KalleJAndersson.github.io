@@ -1,0 +1,23 @@
+/* The Lamplighter: dusk over a snowy river town (js/art.js paints it). */
+html { background: #2b3682; height: auto; } body { background: none; }
+:root { --guide-paper: #fffaf0; --guide-paper2: #ffeccb; --guide-ink: #3a2438; --guide-muted: #6d5564; --guide-frame: #ffbf36; --card: #fffaf0; --card-dark: #ffeccb; --gold: #ffd257; --red: #c23b3b; --muted: #7d6a78; --ink: #3a2a50; --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", system-ui, sans-serif; }
+body, button, body .g-bubble, body .g-bubble button { font-family: var(--round); }
+.splash { --edge: #2a2a72; --edge2: #171748; --hot: #ffd257; } .splash h1 { font-size: clamp(2.4rem, 13vw, 5rem); } .splash h1 em { font-size: .62em; color: #ffd257; line-height: 1.15; }
+body[data-at=title] .screen { visibility: hidden; }
+.town-head h1 { font-weight: 900; font-size: 1.55rem; color: #fff; text-shadow: 0 2px 0 #2a2a72, 0 4px 0 #171748; } .town-head h1 span { font-style: normal; font-weight: 800; color: #ffd257; opacity: 1; }
+.icon-btn { background: #fffaf0; border: 0; color: #3a2a50; font-weight: 900; box-shadow: 0 3px 0 rgba(20,20,70,.5); }
+.stat { background: #fffaf0; border: 0; color: #3a2a50; box-shadow: 0 4px 0 rgba(20,20,70,.45); } .stat .v { color: #c9661a; font-weight: 900; font-size: 1.3rem; } .stat .l { font-weight: 700; }
+#town, #board { border: 5px solid #fffaf0; border-radius: 26px; box-shadow: 0 5px 0 rgba(20,20,70,.5); } .town-caption { font-style: normal; font-weight: 800; background: #fffaf0; color: #3a2a50; text-shadow: none; bottom: 14px; }
+button.big { font-weight: 900; color: #4a2508; background: linear-gradient(#ffe07a, #ffbf36); box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 5px 0 #c9801a; } button.big.quiet { background: #ffeccb; box-shadow: 0 4px 0 #d9bb8a; }
+.card { background: #fffaf0; color: #3a2a50; border: 0; border-radius: 20px; box-shadow: 0 4px 0 rgba(20,20,70,.45); } .card:active { background: #fff; } .card-title { color: #4b46a8; font-weight: 900; } .card:disabled { opacity: .78; }
+.tabs { background: rgba(23,23,72,.6); } .tab { font-weight: 800; color: #fff; opacity: 1; } .tab.active { color: #3a2a50; font-weight: 900; }
+.panel { border-radius: 26px; box-shadow: 0 6px 0 rgba(20,20,70,.45); } .hint, .district p { font-style: normal; font-weight: 600; } .district h3 { font-weight: 900; font-size: 1.2rem; }
+.lvl { background: #fff; border: 0; border-radius: 16px; box-shadow: inset 0 0 0 2px #f1dcb6, 0 3px 0 #e3c795; } .lvl .n { font-weight: 800; } .lvl.next { background: #ffe9a0; box-shadow: inset 0 0 0 3px #ffbf36, 0 3px 0 #c9801a; } .lvl:disabled { opacity: .6; }
+.item, .letter-row { background: #fff; border: 0; border-radius: 18px; box-shadow: inset 0 0 0 2px #f1dcb6; } .item.cant { opacity: .75; } .item .name, .letter-row .t { font-weight: 900; } .item.built { box-shadow: inset 0 0 0 2px #a9d29a; }
+/* a walk */
+.walk-district { opacity: 1; font-weight: 800; color: #ffd257; } .walk-name { color: #fff; font-weight: 900; font-size: 1.3rem; text-shadow: 0 2px 0 #171748; } .walk-lit { background: #fffaf0; color: #c9661a; font-weight: 900; box-shadow: 0 3px 0 rgba(20,20,70,.5); }
+.walk-msg { font-weight: 700; font-size: 1rem; border-radius: 20px; background: #fffaf0; box-shadow: 0 4px 0 rgba(20,20,70,.45); } .walk-msg:empty { background: none; box-shadow: none; } .walk-notation { font-family: inherit; font-weight: 800; color: #ffd257; }
+.setup-bar { background: #fffaf0; color: #3a2a50; font-weight: 700; } .go { font-weight: 900; }
+.tool { background: #fffaf0; color: #3a2a50; border: 0; border-radius: 20px; font-weight: 800; box-shadow: 0 4px 0 rgba(20,20,70,.5); } .tool:active { background: #fff; transform: translateY(3px); box-shadow: 0 1px 0 rgba(20,20,70,.5); } .tool.on { background: #ffe07a; } .tool:disabled { opacity: .6; } .tool.claim { background: #ffd0c0; }
+.modal-card { border-radius: 30px; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 7px #f0cf9c, 0 18px 50px rgba(10,10,50,.5); } .modal-card h2 { font-weight: 900; font-size: 1.55rem; } .modal-card .letter { font-style: normal; font-weight: 600; border: 0; background: #fff3d9; border-radius: 18px; } .toast { font-weight: 800; }
+@media (min-width: 900px) { .screen { max-width: 640px; } #town { height: 42dvh; } }
