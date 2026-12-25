@@ -6,6 +6,8 @@
   var cv = $('cv'), ctx = cv.getContext('2d');
   var save = load(), g = null, mode = 'daily', dayKey = HL.dateKey(new Date());
   var W = 0, H = 0, DPR = 1, S = 1, last = 0, acc = 0, running = false;
+  var RUN_KEY = 'hedgelight.run'; // an endless run that was left halfway
+  var waiting = false;       // the night stands still until the first touch or key
   var stick = null, keys = {}, effects = [], shake = 0, bannerT = 0, dewTick = 0;
 
   function load() {
@@ -13,6 +15,16 @@
     return HL.newSave();
   }
   function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } }
+
+  function short(k, v) { return typeof v === 'number' ? Math.round(v * 100) / 100 : v; } // two decimals: a third of the size
+  function keepRun() {
+    if (!g || g.over || !g.endless) return;
+    try { localStorage.setItem(RUN_KEY, JSON.stringify(g, short)); } catch (e) { /* full or private */ }
+  }
+  function dropRun() { try { localStorage.removeItem(RUN_KEY); } catch (e) { /* ignore */ } }
+  function keptRun() {
+    try { var r = JSON.parse(localStorage.getItem(RUN_KEY)); return r && r.endless && r.p && r.foes ? r : null; } catch (e) { return null; }
+  }
 
   // ---------- sound (tiny Web Audio blips) ----------
   var ac = null;
@@ -43,6 +55,7 @@
   function pt(e) { return { x: e.clientX, y: e.clientY }; }
   cv.addEventListener('pointerdown', function (e) {
     if (!g || g.over || g.offer) return;
+    waiting = false;
     var p = pt(e); stick = { id: e.pointerId, ox: p.x, oy: p.y, x: p.x, y: p.y };
     if (ac && ac.state === 'suspended') ac.resume();
   });
@@ -71,6 +84,7 @@
   // ---------- screens ----------
   function show(id, on) { $(id).classList.toggle('hidden', !on); }
   function home() {
+    keepRun();
     running = false; g = null; stick = null;
     dayKey = HL.dateKey(new Date());
     show('home', true); show('hud', false); show('pick', false); show('endCard', false); show('banner', false);
@@ -78,17 +92,41 @@
     $('dailySub').textContent = 'Night ' + HL.dateLabel(dayKey) + (save.daily.done[dayKey] ? ' · reached dawn ✓' : '') + (best ? ' · best ' + best : '');
     var st = HL.shownStreak(save, dayKey);
     $('streakLine').textContent = st ? '🔥 ' + st + ' night' + (st > 1 ? 's' : '') + ' in a row' + (save.daily.done[dayKey] ? '' : ' · keep it going!') : 'Reach dawn to start a streak';
-    $('freeSub').textContent = 'A fresh random night.' + (save.best ? ' Best ' + save.best + '.' : '');
+    var kept = keptRun();
+    show('goOnBtn', !!kept);
+    if (kept) $('goOnSub').textContent = place(kept) + ' · ' + HL.score(kept) + ' pts';
+    $('freeSub').textContent = save.best ? 'Best ' + save.best : 'How long can you last?';
     cv.style.visibility = 'hidden';                     // the wood from art.js shows
   }
+  function place(r) { return 'Night ' + (r.nights + 1) + ' · ' + HL.clock(r.t); }
   function start(m) {
+    if (m === 'free') { // a run left halfway still counts when a new one takes its place
+      var old = keptRun();
+      if (old) { save.best = Math.max(save.best, HL.score(old)); save.runs++; store(); dropRun(); }
+    }
     mode = m;
     dayKey = HL.dateKey(new Date());
-    g = HL.newRun(m === 'daily' ? HL.dailySeed(dayKey) : (Math.random() * 4294967295) >>> 0);
+    play(m === 'daily' ? HL.newRun(HL.dailySeed(dayKey)) : HL.newRun((Math.random() * 4294967295) >>> 0, true),
+      m === 'daily' ? 'Night ' + HL.dateLabel(dayKey) + ' · slide to walk' : 'Slide to walk');
+  }
+  // Continue a run that was left halfway.
+  function resume() {
+    var r = keptRun();
+    if (!r) return home();
+    mode = 'free'; dropRun();
+    play(r, place(r) + ' · slide to walk');
+  }
+  // The daily night is won and counted; this goes on from there as an endless run.
+  function goOn() {
+    HL.goOn(g); g.fx.length = 0; mode = 'free'; // that dawn is already counted
+    play(g, 'Night ' + (g.nights + 1) + ' · slide to walk');
+  }
+  function play(run, words) {
+    g = run; waiting = true;
     effects = []; shake = 0; stick = null;
     cv.style.visibility = '';
     show('home', false); show('endCard', false); show('pick', false); show('hud', true);
-    banner(m === 'daily' ? 'Night ' + HL.dateLabel(dayKey) + ' · slide to walk' : 'Slide to walk');
+    banner(words);
     running = true; last = performance.now(); acc = 0;
     hud();
     requestAnimationFrame(frame);
@@ -96,8 +134,8 @@
   function banner(txt) { $('banner').textContent = txt; show('banner', true); bannerT = 2.2; }
 
   function hud() {
-    $('clock').textContent = HL.clock(g.t) + ' / ' + HL.clock(HL.NIGHT);
-    $('nightFill').style.width = (100 * g.t / HL.NIGHT) + '%';
+    $('clock').textContent = g.endless ? place(g) : HL.clock(g.t) + ' / ' + HL.clock(HL.NIGHT);
+    $('nightFill').style.width = (100 * HL.nightT(g) / HL.NIGHT) + '%';
     $('xpFill').style.width = (100 * g.xp / g.xpNext) + '%';
     var h = '';
     if (g.p.maxHp > 5) h = '❤️ ' + g.p.hp + '/' + g.p.maxHp;
@@ -141,10 +179,12 @@
       show('shareBox', true); show('shareBtn', true);
     } else {
       var nb = sc > save.best; save.best = Math.max(save.best, sc);
-      txt = (nb ? 'New best! ' : 'Best ' + save.best + '. ') + g.kills + ' moths, level ' + g.level + '.';
+      dropRun();
+      txt = (nb ? 'New best! ' : 'Best ' + save.best + '. ') + 'You lasted ' + HL.clock(g.t) + (g.nights ? ' and saw ' + g.nights + (g.nights > 1 ? ' dawns' : ' dawn') : '') + '. ' + g.kills + ' moths, level ' + g.level + '.';
       show('shareBox', false); show('shareBtn', false);
     }
     store();
+    show('onBtn', mode === 'daily' && g.won);
     $('endTitle').textContent = g.won ? '🌅 Dawn!' : '🌑 The lantern went out';
     $('endScore').textContent = sc + ' pts';
     $('endText').textContent = txt;
@@ -155,6 +195,8 @@
 
   $('dailyBtn').addEventListener('click', function () { start('daily'); });
   $('freeBtn').addEventListener('click', function () { start('free'); });
+  $('goOnBtn').addEventListener('click', resume);
+  $('onBtn').addEventListener('click', goOn);
   $('againBtn').addEventListener('click', function () { start(mode); });
   $('endHomeBtn').addEventListener('click', home);
   $('homeBtn').addEventListener('click', home);
@@ -165,22 +207,28 @@
     if (navigator.share) navigator.share({ text: t }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { $('shareBtn').textContent = 'Copied!'; });
   });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) stick = null; last = performance.now(); });
+  document.addEventListener('visibilitychange', function () { 
+    last = performance.now();
+    if (document.hidden) { stick = null; keepRun(); if (running) waiting = true; }
+    else if (running && g && g.endless && !g.over) dropRun(); // still here, so the kept copy is not needed
+  });
+  window.addEventListener('pagehide', keepRun);
 
   // ---------- loop ----------
   function frame(now) {
     if (!running) return;
     var dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (!g.offer && !document.hidden) {
-      acc += dt;
       var inp = input();
+      if (inp) waiting = false;
+      acc = waiting ? 0 : acc + dt;
       while (acc >= HL.DT && !g.over && !g.offer) { HL.step(g, inp); acc -= HL.DT; }
       if (g.offer) acc = 0;
     }
     handleFx();
     for (var i = effects.length - 1; i >= 0; i--) { effects[i].t += dt; if (effects[i].t > effects[i].life) effects.splice(i, 1); }
     shake = Math.max(0, shake - dt * 30);
-    if (bannerT > 0 && (bannerT -= dt) <= 0) show('banner', false);
+    if (!waiting && bannerT > 0 && (bannerT -= dt) <= 0) show('banner', false);
     draw();
     hud();
     if (g.offer && $('pick').classList.contains('hidden')) { tone(523, .1, 'triangle', .07); tone(784, .25, 'triangle', .06); openPick(); }
@@ -196,6 +244,7 @@
       else if (f.k === 'ouch') { shake = 8; buzz(60); tone(110, .2, 'square', .08, 70); }
       else if (f.k === 'bossIn') { banner('🦋 The Great Gloom Moth is here!'); tone(90, .8, 'sawtooth', .07, 55); buzz([40, 60, 40]); }
       else if (f.k === 'boss') { effects.push({ k: 'ember', x: f.x, y: f.y, r: 140, t: 0, life: .7 }); banner('The big moth is gone!'); tone(392, .5, 'triangle', .08, 784); }
+      else if (f.k === 'morning') { save.dawns++; store(); banner('🌅 Dawn! Night ' + (g.nights + 1) + ' is coming'); buzz(40); tone(523, .8, 'sine', .07); tone(659, .9, 'sine', .06); tone(784, 1, 'sine', .06); }
       else if (f.k === 'dawn') { tone(523, .8, 'sine', .07); tone(659, .9, 'sine', .06); tone(784, 1, 'sine', .06); }
       else if (f.k === 'down') { tone(220, .9, 'sawtooth', .06, 55); buzz(200); }
     });
@@ -204,7 +253,8 @@
 
   // ---------- drawing ----------
   function draw() {
-    var dawn = Math.max(0, (g.t - (HL.NIGHT - 40)) / 40); // the sky warms over the last 40 s
+    var dawn = Math.max(0, (HL.nightT(g) - (HL.NIGHT - 40)) / 40); // the sky warms over the last 40 s
+    if (g.nights) dawn = Math.max(dawn, 1 - HL.nightT(g) / HL.MORNING); // endless: and it gets dark again after dawn
     var sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
     var cx = W / 2 - g.p.x * S + sx, cy = H / 2 - g.p.y * S + sy;
     ctx.setTransform(DPR * S, 0, 0, DPR * S, DPR * cx, DPR * cy);

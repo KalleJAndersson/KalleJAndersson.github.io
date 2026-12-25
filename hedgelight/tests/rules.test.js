@@ -124,4 +124,53 @@ test('grace day forgives one missed day, at most once a week', function () {
   assert.ok(HL.graceOk('2026-12-31', '2026-12-26', '2027-01-02'), 'a week later it is back');
 });
 
+test('an endless run goes on after dawn, pays the dawn bonus and gets a calm start', function () {
+  var g = HL.newRun(9, true);
+  g.t = HL.NIGHT - HL.DT / 2; g.p.hp = 3; g.bossDone = true;
+  g.foes.push({ id: 999, type: 'moth', x: 300, y: 0, hp: 50, max: 50, r: 10, spd: 0, hit: 0, kx: 0, ky: 0 });
+  HL.step(g, null);
+  assert(!g.over && !g.won);
+  assert.strictEqual(g.nights, 1);
+  assert.strictEqual(g.p.hp, 4);
+  assert.strictEqual(g.bonus, 1500 + 3 * 200);
+  run(g, HL.MORNING - 1);
+  assert.strictEqual(g.foes.length, 0);
+  g.p.hp = g.p.maxHp = 9999;
+  run(g, 116);
+  assert(g.foes.some(function (f) { return f.type === 'boss'; }), 'a boss every night');
+});
+
+test('a won night can go on without losing or doubling points', function () {
+  var g = HL.newRun(10);
+  g.t = HL.NIGHT - HL.DT / 2;
+  HL.step(g, null);
+  var sc = HL.score(g);
+  assert(g.won);
+  HL.goOn(g);
+  assert(!g.over && g.endless);
+  assert.strictEqual(HL.score(g), sc);
+  HL.step(g, null);
+  assert(g.t > HL.NIGHT);
+});
+
+test('endless upgrades never run out, the daily night keeps its old choices', function () {
+  var g = HL.newRun(11, true);
+  Object.keys(HL.UPGRADES).forEach(function (k) { g.lv[k] = HL.MAX_LEVEL; });
+  g.xp = g.xpNext; g.spawnT = 99;
+  HL.step(g, null);
+  assert.deepStrictEqual(g.offer, ['flame', 'snack', 'heart']);
+  HL.choose(g, 2);
+  assert.strictEqual(g.p.maxHp, 6);
+});
+
+test('an endless run saved halfway plays on exactly the same', function () {
+  var a = HL.newRun(12, true); a.p.hp = a.p.maxHp = 999;
+  run(a, 200, { x: 0.6, y: 0.2 });
+  a.fx.length = 0;
+  var b = JSON.parse(JSON.stringify(a));
+  run(a, 20, { x: 0, y: 1 }); run(b, 20, { x: 0, y: 1 });
+  assert.strictEqual(HL.score(a), HL.score(b));
+  assert.deepStrictEqual(a.p, b.p);
+});
+
 console.log(passed + ' passed');
