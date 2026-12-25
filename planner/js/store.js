@@ -461,6 +461,14 @@
       .sort(function (a, b) { return at(b) - at(a); }).slice(0, n || 6);
   }
 
+  // Which games the player has played: { id: true }. last: { folder: time in ms }, boards: the games with a
+  // score of theirs (playerStanding's), also from another phone.
+  function playedGames(d, last, boards) {
+    var out = {};
+    d.games.forEach(function (g) { if ((last || {})[folderOf(g)] > 0 || (boards || {})[g.id]) out[g.id] = true; });
+    return out;
+  }
+
   // The day's six daily challenges, the same for everyone, picked anew every day from the hidden
   // shelf "daily". Finishing one gives a point in the Hall of Fame, so
   // worker/guest-mailbox.js has the same rule (kept in step by a test). Returns ids.
@@ -487,6 +495,7 @@
     return kept.concat(fresh, also).map(function (g) { return { game: g, done: finished(g, day) }; });
   }
 
+  // filter.played: 'yes' or 'no', with filter.mine from playedGames.
   // played: mostPlayed's list, for the 'played' sort. Games not shown on that list go last.
   function query(data, filter, sort, played) {
     var d = normalize(data);
@@ -497,6 +506,7 @@
       if (filter.status && g.status !== filter.status) return false;
       if (filter.priority && g.priority !== filter.priority) return false;
       if (filter.mobile && g.mobile !== filter.mobile) return false;
+      if (filter.played && (filter.played === 'yes') !== !!(filter.mine || {})[g.id]) return false;
       if (filter.onlyUnratedBy && g.ratings[filter.onlyUnratedBy]) return false;
       if (filter.openComments && !openComments(g)) return false;
       if (text) {
@@ -858,7 +868,7 @@
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
-    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, suggestionIds: suggestionIds, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
+    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, suggestionIds: suggestionIds, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, playedGames: playedGames, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,

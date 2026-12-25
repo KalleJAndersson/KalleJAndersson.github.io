@@ -510,6 +510,16 @@ test('the first big game: well ranked, quick, for one player on a phone, another
   assert.strictEqual(S.firstGame({ games: [], ranking: [], shelves: [] }, '2026-12-25'), null);
 });
 
+test('played and not played: from this browser, or a score from another phone', function () {
+  const d = { categories: ['Puzzle'], games: ['a', 'b', 'c'].map(id => ({ id: id, title: id, url: 'https://kallejandersson.github.io/' + id + '/', categories: ['Puzzle'] })) };
+  const mine = S.playedGames(d, { a: 5, gone: 9 }, { c: { place: 2, of: 3 } });
+  assert.deepStrictEqual(mine, { a: true, c: true });
+  assert.deepStrictEqual(S.query(d, { played: 'yes', mine: mine }, 'title').map(g => g.id), ['a', 'c']);
+  assert.deepStrictEqual(S.query(d, { played: 'no', mine: mine, category: 'Puzzle' }, 'title').map(g => g.id), ['b']);
+  assert.strictEqual(S.query(d, { played: 'no' }).length, 3);
+  assert.strictEqual(S.query(d, { played: '', mine: mine }).length, 3);
+});
+
 test('without internet only the saved games are left', function () {
   var d = { categories: ['x'], games: [{ id: 'q', url: 'https://kallejandersson.github.io/quilt/' }, { id: 'z', url: 'https://example.com/z/' }] };
   assert.deepStrictEqual(S.onlySaved(d, ['quilt']).games.map(function (g) { return g.id; }), ['q']);

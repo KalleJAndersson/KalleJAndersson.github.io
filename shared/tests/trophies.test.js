@@ -178,4 +178,13 @@ test('doing well: the better half, a first place or a badge, and it stays', func
     ['a', 'c', 'd', 'f', 'g', 'old']);
 });
 
+test('the games behind the points: what each one gave, and the ones not played', function () {
+  var S = require('../../planner/js/store.js'), g = function (f) { return { title: f, url: '/' + f + '/', f: f }; }, e = function (c, s) { return { c: c, n: c, s: s, at: '2026-12-25' }; };
+  var scores = { games: { a: { best: [e('me', 5), e('x', 9), e('y', 9), e('z', 1)] }, b: { best: [e('me', 5)] }, c: { best: [e('x', 1)] } } };
+  var me = S.playerStanding(scores, ['a', 'b', 'c'], 'me');
+  var list = T.games([g('c'), g('d'), g('b'), g('a'), { title: 'link', url: 'x', f: '' }], function (x) { return x.f; }, me.boards, ['mb.last.d']);
+  assert.deepStrictEqual(list.map(function (x) { return [x.title, x.points, x.played]; }), [['a', 2, true], ['b', 1, true], ['c', 0, false], ['d', 0, true], ['link', 0, false]]);
+  assert.strictEqual(list.reduce(function (n, x) { return n + x.points; }, 0), S.earned(scores, ['a', 'b', 'c'], 'me').games);
+});
+
 console.log(passed + ' tests passed');

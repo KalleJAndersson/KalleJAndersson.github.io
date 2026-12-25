@@ -39,7 +39,7 @@
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
     hallTab: 'players',  // phone: which half of the Hall of Fame shows
     boardTab: 'hall',    // which part of the board shows: 'hall', 'cup' or 'titles'
-    filter: { text: '', category: '', status: '', priority: '', mobile: '', sort: 'rank', unrated: false, open: false }
+    filter: { text: '', category: '', status: '', priority: '', mobile: '', played: '', sort: 'rank', unrated: false, open: false }
   };
 
   // ---- Helpers -------------------------------------------------------------
@@ -1104,6 +1104,7 @@
       fillRow($('start-row'), easy.map(function (g) { return g.id + ' ' + g.title + ' ' + g.url; }).join('\n'),
         function () { return easy.map(function (g) { return startCard(g); }); });
     }
+    renderPlayed(d);
   }
 
   // The categories as buttons, for players; the menu does the same for members (and keeps the choice).
@@ -1129,9 +1130,9 @@
   }
 
   function clearFilters() {
-    ['f-text', 'f-category', 'f-status', 'f-priority', 'f-mobile'].forEach(function (f) { $(f).value = ''; });
+    ['f-text', 'f-category', 'f-status', 'f-priority', 'f-mobile', 'f-played'].forEach(function (f) { $(f).value = ''; });
     $('f-unrated').checked = $('f-open').checked = false;
-    ['text', 'category', 'status', 'priority', 'mobile'].forEach(function (k) { state.filter[k] = ''; });
+    ['text', 'category', 'status', 'priority', 'mobile', 'played'].forEach(function (k) { state.filter[k] = ''; });
     state.filter.unrated = state.filter.open = false;
   }
 
@@ -1169,14 +1170,21 @@
     ]);
   }
 
+  // The games the player has played, for the filter. The list is drawn again when they change.
+  function myGames(d) { return S.playedGames(d, played().last, state.me && state.me.boards); }
+  function renderPlayed(d) {
+    if (state.filter.played && Object.keys(myGames(here(d))).join(' ') !== $('grid').getAttribute('data-mine')) renderGrid(d);
+  }
+
   function renderGrid(d) {
     renderCatChips(d);
     d = here(d);
-    var f = state.filter;
+    var f = state.filter, my = myGames(d);
+    $('grid').setAttribute('data-mine', Object.keys(my).join(' '));
     var games = state.guest
-      ? S.query(d, { text: f.text, category: f.category, mobile: f.mobile }, f.sort === 'rating' ? 'rank' : f.sort, state.played)
+      ? S.query(d, { text: f.text, category: f.category, mobile: f.mobile, played: f.played, mine: my }, f.sort === 'rating' ? 'rank' : f.sort, state.played)
       : S.query(d, {
-        text: f.text, category: f.category, status: f.status, priority: f.priority, mobile: f.mobile,
+        text: f.text, category: f.category, status: f.status, priority: f.priority, mobile: f.mobile, played: f.played, mine: my,
         onlyUnratedBy: f.unrated ? state.user.login : null, openComments: f.open
       }, f.sort, state.played);
     var guest = state.guest;
@@ -1827,13 +1835,14 @@
       state.filter.status = $('f-status').value;
       state.filter.priority = $('f-priority').value;
       state.filter.mobile = $('f-mobile').value;
+      state.filter.played = $('f-played').value;
       state.filter.sort = $('f-sort').value;
       state.filter.unrated = $('f-unrated').checked;
       state.filter.open = $('f-open').checked;
       try { localStorage.setItem(LS_FILTER, JSON.stringify(state.filter)); } catch (e) { /* ignore */ }
       if (state.user) renderGrid(view());
     }
-    ['f-text', 'f-category', 'f-status', 'f-priority', 'f-mobile', 'f-sort', 'f-unrated', 'f-open'].forEach(function (id) {
+    ['f-text', 'f-category', 'f-status', 'f-priority', 'f-mobile', 'f-played', 'f-sort', 'f-unrated', 'f-open'].forEach(function (id) {
       $(id).addEventListener(id === 'f-text' ? 'input' : 'change', onFilter);
     });
     try {
@@ -1843,6 +1852,7 @@
         $('f-text').value = state.filter.text || '';
         $('f-sort').value = state.filter.sort || 'rank';
         $('f-mobile').value = state.filter.mobile || '';
+        $('f-played').value = state.filter.played || '';
         $('f-unrated').checked = !!state.filter.unrated;
         $('f-open').checked = !!state.filter.open;
       }
