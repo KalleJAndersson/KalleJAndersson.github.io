@@ -2,7 +2,7 @@
 html, body {
   margin: 0; height: 100%; overflow: hidden;
   background: #07060b;
-  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   color: #f3efe2;
   user-select: none; -webkit-user-select: none;
   touch-action: manipulation;
@@ -249,3 +249,37 @@ html.ingame .lb-btn { display: none !important; }
 .phone.portrait .runner input { width: 110px; font-size: 16px; }
 .phone.portrait #party .row button { padding: 10px 16px; font-size: 16px; }
 .phone.portrait #baton { top: calc(96px + env(safe-area-inset-top, 0px)); font-size: 20px; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- 25 Dec: the maze itself is the start screen ---------- */
+#title { background: linear-gradient(rgba(12,24,40,.28), rgba(10,20,20,0) 34%, rgba(8,20,12,.12) 52%, rgba(6,16,10,.72)); justify-content: space-between; }
+#title h1 { font-weight: 900; line-height: .88; transform: rotate(-3deg); color: #ffd23a; letter-spacing: 0;
+  text-shadow: 0 2px 0 #1c3d17, 0 4px 0 #1c3d17, 0 6px 0 #1c3d17, 2px 3px 0 #1c3d17, -2px 3px 0 #1c3d17, 3px 0 0 #1c3d17, -3px 0 0 #1c3d17, 0 -2px 0 #1c3d17, 0 14px 22px rgba(0,0,0,.45); }
+#title h1 span { color: #fff; }
+#title .tag { margin: 0 0 auto; padding: 5px 18px; border-radius: 99px; background: rgba(12,28,16,.62); font-weight: 700; opacity: 1; }
+#title .col, #title .col button { transition: none; }
+button { border-radius: 16px; font-weight: 800; }
+button.big, #title .big { border: 0; border-radius: 99px; font-weight: 900; box-shadow: inset 0 3px 0 rgba(255,255,255,.5), 0 5px 0 #a8740f, 0 10px 18px rgba(0,0,0,.35); }
+button.big.go, #runBtn { box-shadow: inset 0 3px 0 rgba(255,255,255,.5), 0 5px 0 #1d5a10, 0 10px 18px rgba(0,0,0,.35); }
+#title .col button:not(.big):not(#expertBtn) { background: rgba(255,255,255,.93); color: #21401c; border: 0; border-radius: 99px; box-shadow: 0 4px 0 rgba(12,40,16,.55); }
+#title #expertBtn { background: rgba(255,253,244,.8); color: #3a2a63; border-color: #8a6fc4; }
+#title .small { margin: 4px 0 0; opacity: 1; }
+.phone.portrait #title { padding-top: calc(48px + env(safe-area-inset-top, 0px)); }
+.phone.portrait #title h1 { font-size: min(76px, 19vw); }
+.phone.portrait #title .col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; padding: 0 12px; }
+.phone.portrait #title .col button { font-size: 16px; padding: 12px 6px; }
+.phone.portrait #title .col .big, .phone.portrait #title #partyBtn, .phone.portrait #title #expertBtn { grid-column: 1 / -1; }
+.phone.portrait #title .col .big { font-size: 26px; padding: 17px; }
+html:not(.phone.portrait) #title:not(.withgrid) .col { display: grid; grid-template-columns: repeat(3, auto); gap: 12px; }
+html:not(.phone.portrait) #title:not(.withgrid) .col .big { grid-column: 1 / -1; justify-self: center; min-width: 300px; font-size: 28px; padding: 14px 30px; }
+html:not(.phone.portrait) #title:not(.withgrid) #expertBtn { grid-column: 1 / -1; justify-self: center; }
+#title.withgrid { background: rgba(8,22,12,.82); justify-content: safe center; } #title.withgrid .tag { margin-bottom: 4px; }
+/* the card before each maze has the colour of its hedge, and shows who lives there */
+#card { background: linear-gradient(color-mix(in srgb, var(--wall, #2f2a4d) 62%, #0b0912), #0b0912 92%) !important; }
+#card.fail { background: radial-gradient(circle at 50% 40%, rgba(110,14,14,.96), rgba(20,4,8,.98)) !important; }
+#card.peek { background: rgba(0,0,0,.55) !important; }
+#cardBody .big { font-weight: 900; }
+#lurker { width: 120px; height: 120px; display: block; margin: 2px auto -4px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); animation: lurk 3.4s ease-in-out infinite; }
+@keyframes lurk { 50% { transform: translateY(-5px) rotate(2deg); } }
+.phone:not(.portrait) #lurker { width: 72px; height: 72px; }
+@media (max-height: 620px) { #lurker { width: 74px; height: 74px; } .phone.portrait #title .col { gap: 9px 8px; } }
+@media (prefers-reduced-motion: reduce) { #lurker { animation: none; } }

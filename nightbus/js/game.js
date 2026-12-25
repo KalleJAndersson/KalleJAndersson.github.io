@@ -94,9 +94,11 @@
   $('titleArt').innerHTML = '<div class="bus">' + Bus.svg() + '</div>';
   ['🐻', '🦊', '', '🐸', '🐰', '', '🐷', ''].forEach(function (a, i) {
     var w = $('titleArt').querySelectorAll('.win')[i];
-    if (a) { w.classList.add('lit'); w.querySelector('b').innerHTML = '<span class="animal">' + a + '</span>'; }
+    if (a) { w.classList.add('lit'); w.querySelector('b').innerHTML = '<span class="animal">' + Animals.svg(a) + '</span>'; }
     else w.classList.add('full', 'asleep');
   });
+
+  [].forEach.call(document.querySelectorAll('.pic span'), function (e) { e.innerHTML = Animals.svg(e.textContent); });
 
   var TWISTS = {
     3: { pic: '🌫️', text: 'Foggy windows. Now you only see them at the door.' },

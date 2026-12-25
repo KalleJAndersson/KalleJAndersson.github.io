@@ -1,0 +1,25 @@
+/* Grandma's living room (js/art.js), on top of style.css and shared/scenery.css. */
+:root { --edge: #7a2440; --logo: #fff3e2; --panel: #fff6e6; --chip: rgba(74,28,52,.62); --accent: #ffd166; --accent2: #bd8b2c; }
+body { background: #6b3d2a; }
+#title h1 { font-size: clamp(2.5rem, 12vw, 3.7rem); margin: 4px 0; }
+#title { gap: 12px; }
+#title .art { transform: rotate(-.6deg); padding: 11px; border-radius: 14px; box-shadow: inset 0 0 0 3px #c44e62, inset 0 0 0 5px #ffe9d6aa, 0 14px 24px rgba(50,15,30,.45); }
+#temper { background: var(--chip); border-radius: 99px; padding: 4px 16px; margin: 0; }
+#tallyBox { background: var(--chip); border-radius: 18px; padding: 6px 16px; } #tallyBox:not(:has(b:not(:empty))) { display: none; }
+/* the levels are patches on a quilt of their own */
+.levels { background: #c44e62; border-radius: 16px; padding: 14px 12px 20px; gap: 11px 7px; box-shadow: inset 0 0 0 3px #c44e62, inset 0 0 0 5px #ffe9d6aa, 0 14px 24px rgba(50,15,30,.45); }
+.levels button { --cloth: #fdf0d5; border-radius: 8px; background: var(--cloth); color: #4d2c45; box-shadow: 0 3px 0 rgba(60,15,35,.35); outline: 2px dashed rgba(255,255,255,.85); outline-offset: -6px; }
+.levels button:nth-child(6n+2) { --cloth: #f7b9c4; } .levels button:nth-child(6n+3) { --cloth: #a9d6c3; } .levels button:nth-child(6n+4) { --cloth: #ffdf94; } .levels button:nth-child(6n+5) { --cloth: #b3cdf0; } .levels button:nth-child(6n) { --cloth: #d3bdf0; }
+.levels button:disabled { background: var(--cloth); color: rgba(77,44,69,.62); opacity: .62; box-shadow: none; }
+.levels button.next { background: #ffd166; color: #4a2438; opacity: 1; outline-color: #fff; }
+.levels .extra, .levels .extra:disabled { background: #4b2e83; color: #ffd166; outline-color: rgba(255,209,102,.7); }
+.speech { box-shadow: 0 5px 12px rgba(50,15,30,.4); }
+.panel { background: var(--panel); border-radius: 28px; box-shadow: 0 0 0 100vmax rgba(40,14,30,.42), inset 0 0 0 5px #fff, 0 14px 40px rgba(0,0,0,.45); }
+.panel .big.alt { box-shadow: 0 4px 0 #cfb09a; }
+#play #ask { background: none; color: #a13450; padding: 0; border-radius: 0; }
+#quilt { box-shadow: inset 0 0 0 3px #c44e62, inset 0 0 0 4.5px #ffe9d6aa, 0 16px 26px rgba(50,15,30,.5); }
+/* the basket is as big as its patches need, and stands on the floor */
+.tray { flex: 0 1 auto; margin: auto 0; width: auto; min-width: min(100%, 330px); padding: 24px 20px 22px; border-radius: 22px 22px 46px 46px; position: relative; box-shadow: inset 0 0 0 4px #8a5a2b, inset 0 12px 18px rgba(0,0,0,.35), 0 14px 20px rgba(40,14,20,.45); }
+.tray::before { content: ''; position: absolute; left: -7px; right: -7px; top: -7px; height: 18px; border-radius: 12px; background: repeating-linear-gradient(115deg, #c98f55 0 12px, #a9713a 12px 24px); box-shadow: 0 3px 5px rgba(0,0,0,.3); }
+@media (max-height: 600px) { .tray { padding: 16px 12px 12px; } }
+#temper { font-size: .95rem; }

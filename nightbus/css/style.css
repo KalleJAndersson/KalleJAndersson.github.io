@@ -68,7 +68,7 @@ a.big { display: grid; place-items: center; text-decoration: none; }
 
 #bus, .bus { position: absolute; left: 50%; bottom: 17%; width: min(80%, 330px); transform: translateX(-50%); }
 .bus { position: relative; left: 0; bottom: 0; width: 100%; transform: none; }
-#bus svg, .bus svg { display: block; width: 100%; }
+#bus > svg, .bus > svg { display: block; width: 100%; overflow: visible; }
 .drive #bus { animation: trundle .24s ease-in-out infinite alternate; }
 @keyframes trundle { to { translate: 0 -3px; } }
 .drive .wheel { animation: roll .5s linear infinite; }
@@ -93,12 +93,14 @@ a.big { display: grid; place-items: center; text-decoration: none; }
 .dark .cab { fill: #17183a; }
 #night { position: absolute; inset: 0; background: #0b0d2b; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 0; }
 .dark #sky, .dark #road, .dark #sign { filter: brightness(.45); }
-.dark #bus svg { filter: brightness(.62); }
+.dark #bus > svg { filter: brightness(.62); }
 .flicker #night { animation: flick .8s steps(2) both; z-index: 9; }
 @keyframes flick { 0%, 30%, 60% { opacity: 0; } 15%, 45%, 80%, 100% { opacity: .75; } }
 .party #bus { animation: trundle .16s ease-in-out 6 alternate; }
 
 /* riders */
+.an { display: block; width: 1.12em; height: 1.12em; overflow: visible; }
+.win b .an { width: 1.3em; height: 1.3em; margin-top: .12em; }
 .animal { position: relative; display: inline-block; line-height: 1.1; }
 .scarf { position: absolute; left: 8%; right: 8%; bottom: -5%; height: 21%; border-radius: 99px; background: #e63946; border: 1.5px solid #fff; }
 .scarf::after { content: ''; position: absolute; right: 12%; top: 40%; width: 24%; height: 175%; border-radius: 4px; background: inherit; border: inherit; border-top: 0; }

@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#17a3a0">
   <title>Find Dermot</title>
   <link rel="stylesheet" href="css/style.css">
   <!-- VB icons (planner/tools/icons.js) -->
@@ -43,10 +44,9 @@
   </div>
 
   <div id="title" class="panel">
-    <h1>Find Dermot</h1>
-    <p class="sub">Dermot Clemenger has wandered off again. Spot him in the crowd.</p>
+    <h1>Find <span>Dermot</span></h1>
     <div class="wanted">
-      <canvas class="portrait" width="180" height="210"></canvas>
+      <canvas class="portrait" width="360" height="420"></canvas>
       <ul>
         <li><b>Teal bucket hat</b> with an orange band</li>
         <li><b>Bushy ginger beard</b></li>
@@ -55,8 +55,9 @@
         <li>Never without his <b>mug of tea</b></li>
       </ul>
     </div>
-    <p class="rules">You start each level on 1000 points and lose 8 every second until you click him. Wrong clicks cost 5 seconds, hints cost 15. Watch out for lookalikes: they share some of his clothes, but only Dermot has all of it. Scroll or pinch to zoom, drag to look around.</p>
-    <button id="btn-start" class="big">Start</button>
+    <p class="rules">You start each level on 1000 points and lose 8 every second until you tap him. Wrong taps cost 5 seconds, hints cost 15. Watch out for lookalikes: they share some of his clothes, but only Dermot has all of it. Drag to look around, pinch or scroll to zoom.</p>
+    <button id="btn-start" class="big">▶ Start</button>
+    <button id="btn-over" class="link hidden">↻ Start over from level 1</button>
     <p id="best" class="best"></p>
   </div>
 
@@ -64,7 +65,7 @@
     <div class="level-tag" id="intro-num">Level 1 of 4</div>
     <h2 id="intro-name">Sunny Beach</h2>
     <p id="intro-blurb"></p>
-    <canvas class="portrait" width="180" height="210"></canvas>
+    <canvas class="portrait" width="360" height="420"></canvas>
     <button id="btn-go" class="big">Go!</button>
   </div>
 
