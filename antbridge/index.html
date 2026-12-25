@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Tiny Truss Co.</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/look.css">
   <!-- VB icons (planner/tools/icons.js) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
   <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/antbridge.png?v=81854123">
@@ -28,15 +29,8 @@
 
     <!-- title -->
     <div id="title" class="screen">
-      <h1>Tiny <em>Truss</em> Co.</h1>
+      <h1>Tiny <em>Truss</em> <small>Co.</small></h1>
       <p class="tag">Bridges for ants. Built to ant code.</p>
-      <div class="strip" data-qs-keep aria-label="How to play: drag twigs from pin to pin, press Go, the ants walk to the sugar">
-        <div class="step"><canvas id="pic1" width="120" height="70"></canvas><b>Drag twigs</b></div>
-        <i>&#10140;</i>
-        <div class="step"><canvas id="pic2" width="120" height="70"></canvas><b>Press Go!</b></div>
-        <i>&#10140;</i>
-        <div class="step goal"><canvas id="pic3" width="120" height="70"></canvas><b>Ants get sugar</b></div>
-      </div>
       <div id="challengeIn" class="pill hidden"></div>
       <div class="row">
         <button id="playBtn" class="big">Play</button>
@@ -106,6 +100,8 @@
   <script src="js/phone.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/audio.js"></script>
+  <script src="../shared/scenery.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/game.js"></script>
 <script src="../shared/leaderboard.js" defer></script>
 <script src="../js/quickstart.js" defer></script>

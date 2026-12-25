@@ -1,0 +1,27 @@
+/* Tiny Truss Co.: a sunny day for ants (js/art.js paints it). */
+html, body { background: linear-gradient(#6cc4ee 0 50%, #5f3c22 50%); }
+body { font-family: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: #4a2c12; }
+#stage { border-radius: 0; }
+button { border: 0; border-radius: 99px; font-weight: 800; color: #4a2c12; background: linear-gradient(#fffdf6, #ffeccb); box-shadow: inset 0 2px 0 #fff, 0 4px 0 #b4814a; }
+button:hover { background: #fffdf6; } button:active { box-shadow: 0 1px 0 #b4814a; }
+button.big, button.big:hover { font-weight: 900; color: #4a2508; background: linear-gradient(#ffe07a, #ffb92e); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), 0 5px 0 #c0761a, 0 9px 16px rgba(60, 30, 10, .3); }
+button.big:active { box-shadow: 0 1px 0 #c0761a; } button.on { background: linear-gradient(#ffe07a, #ffcf57); box-shadow: 0 1px 0 #c0761a; }
+button.icon { width: 42px; height: 42px; }
+
+#title { background: none; justify-content: space-between; padding: 26px 0 28px; gap: 0; }
+#title h1, .phone #title h1 { font-family: inherit; font-weight: 900; font-size: 118px; line-height: .9; letter-spacing: -.02em; color: #fff; transform: rotate(-2deg);
+  text-shadow: 0 -3px 0 #8a4a1c, 4px 0 0 #8a4a1c, -4px 0 0 #8a4a1c, 3px 4px 0 #8a4a1c, -3px 4px 0 #8a4a1c, 0 7px 0 #8a4a1c, 0 10px 0 #63310f, 0 18px 22px rgba(50, 30, 10, .35); }
+#title h1 em { color: #ffd84d; text-shadow: inherit; } #title h1 small { font-size: .5em; }
+#title .tag { margin: 12px 0 auto; padding: 6px 22px; border-radius: 99px; background: rgba(255, 253, 244, .94); font-style: normal; font-weight: 800; color: #4a2c12; }
+#title #challengeIn { margin-bottom: 14px; border: 0; } #title #playBtn { font-size: 30px; padding: 12px 58px; } .phone #title .row button { zoom: 1.2; }
+
+#levels { background: rgba(58, 34, 14, .55); } #levels h2 { font-family: inherit; font-weight: 900; font-size: 40px; color: #fff; text-shadow: 0 3px 0 #8a4a1c, 0 5px 0 #63310f; }
+.job { border: 0; border-radius: 20px; background: #fffaf0; box-shadow: 0 5px 0 #b4814a; padding: 8px; } .job canvas { width: 100%; border-radius: 13px; } .job b { font-weight: 900; padding: 0 4px; } .job small, .job .st { padding: 0 4px; } .job.locked { opacity: .75; filter: grayscale(.8); }
+.pill { background: #fffaf0; font-weight: 900; }
+
+.lvl, #money { background: #fffaf0; border: 0; border-radius: 16px; padding: 5px 16px; box-shadow: 0 3px 0 rgba(110, 65, 25, .5); } .lvl b, #crumbs { font-weight: 900; }
+#hud .bottom { border: 0; border-radius: 99px; background: rgba(255, 250, 240, .95); padding: 8px 12px 10px; box-shadow: 0 4px 0 rgba(70, 40, 15, .45); } .mat i { height: 8px; border-radius: 4px; }
+#hud .bar { left: max(8px, 50% - 600px); right: max(8px, 50% - 600px); }
+.hint { background: #fffaf0; color: #4a2c12; font-weight: 800; box-shadow: 0 3px 0 rgba(110, 65, 25, .5); } .phone .touchOnly.hint-touch { background: rgba(255, 250, 240, .9); font-weight: 700; }
+.card { border: 0; border-radius: 28px; background: #fffaf0; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 7px #f0cf9c, 0 14px 34px rgba(50, 25, 5, .45); padding: 22px 24px; }
+.card h2, #intro b { font-family: inherit; font-weight: 900; } #result h2 { font-size: 30px; color: #c2571b; } #resStars { font-size: 52px; } .foreman canvas { border: 0; background: #ffe3a3; }

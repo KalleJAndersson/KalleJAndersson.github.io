@@ -6,6 +6,7 @@
 
   var stage = document.getElementById('stage'), canvas = document.getElementById('view'), ctx = canvas.getContext('2d');
   var scale = 1, pxr = 1;
+  var OX = 0;   // in a wide window the picture goes on this far on both sides of the 960 px building area
   function $(id) { return document.getElementById(id); }
   // touch: bigger grab radius and a magnifier, since a finger covers the beam end
   var touchMode = false;
@@ -15,8 +16,10 @@
   function resize() {
     scale = Math.min(window.innerWidth / W, window.innerHeight / H);
     stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+    OX = Math.max(0, Math.min(320, (window.innerWidth / scale - W) / 2));
+    stage.style.width = canvas.style.width = W + OX * 2 + 'px'; canvas.style.height = H + 'px';
     pxr = Math.min(2.5, Math.max(1, (window.devicePixelRatio || 1) * scale));
-    canvas.width = Math.round(W * pxr); canvas.height = Math.round(H * pxr);
+    canvas.width = Math.round((W + OX * 2) * pxr); canvas.height = Math.round(H * pxr);
     bgCache = {};
   }
   window.addEventListener('resize', resize);
@@ -38,94 +41,13 @@
   function rnd(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   /* ---------- scenery ---------- */
-  var PLACES = {
-    sidewalk: { sky: ['#f7e2b8', '#f2c98e'], ground: '#a9a49a', ground2: '#8f8a80', top: '#c7c2b6', deep: '#2a2622', water: null },
-    puddle:   { sky: ['#cfe0ea', '#a9c6d6'], ground: '#7a5a3a', ground2: '#5f4429', top: '#7aa548', deep: '#2f4a5c', water: '#5b8fb0' },
-    garden:   { sky: ['#d9f0d0', '#a8d8a0'], ground: '#6b4b2e', ground2: '#52371f', top: '#5f9e3c', deep: '#263e2c', water: '#4f8a8a' },
-    kitchen:  { sky: ['#f4efe6', '#e2d8c6'], ground: '#c99a62', ground2: '#a87a45', top: '#e7c48f', deep: '#3a3d44', water: '#8aa4b8' }
-  };
   var bgCache = {};
-
-  function polyPath(c, poly) { c.beginPath(); poly.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath(); }
-
-  function drawScene(c, level) {
-    var P = PLACES[level.place], r = rnd(level.id.length * 977 + level.left.x), i;
-    var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, P.sky[0]); g.addColorStop(1, P.sky[1]);
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
-    // giant background things, to make the ants feel tiny
-    c.save(); c.globalAlpha = 0.22;
-    if (level.place === 'garden' || level.place === 'puddle') {
-      for (i = 0; i < 26; i++) {
-        var gx = r() * W, gh = 160 + r() * 260, lean = (r() - 0.5) * 80;
-        c.fillStyle = r() < 0.5 ? '#3f7a2c' : '#5b9440';
-        c.beginPath(); c.moveTo(gx - 10, H); c.quadraticCurveTo(gx + lean * 0.3, H - gh * 0.6, gx + lean, H - gh); c.quadraticCurveTo(gx + lean * 0.3 + 8, H - gh * 0.6, gx + 12, H); c.fill();
-      }
-    } else if (level.place === 'sidewalk') {
-      c.fillStyle = '#8c7a5c';
-      for (i = 0; i < 5; i++) { c.beginPath(); c.ellipse(r() * W, 60 + r() * 160, 60 + r() * 90, 30 + r() * 30, r(), 0, Math.PI * 2); c.fill(); } // blurry leaves far away
-    } else {
-      c.strokeStyle = '#9b8c74'; c.lineWidth = 3;
-      for (i = 0; i <= W; i += 120) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, H); c.stroke(); }
-      for (i = 0; i <= H; i += 120) { c.beginPath(); c.moveTo(0, i); c.lineTo(W, i); c.stroke(); }
-    }
-    c.restore();
-    // the gap: water or a dark drop
-    var low = Math.max(level.left.y, level.right.y);
-    var dg = c.createLinearGradient(0, low, 0, H);
-    dg.addColorStop(0, 'rgba(0,0,0,0)'); dg.addColorStop(1, P.deep);
-    c.fillStyle = dg; c.fillRect(0, low, W, H - low);
-    if (P.water) {
-      c.fillStyle = P.water; c.globalAlpha = 0.85; c.fillRect(0, 540, W, 60); c.globalAlpha = 1;
-      c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 2;
-      for (i = 0; i < 14; i++) { var wx = r() * W; c.beginPath(); c.moveTo(wx, 552 + r() * 40); c.lineTo(wx + 20 + r() * 30, 552 + r() * 40); c.stroke(); }
-    }
-    // flower stalks on the silk level
-    if (level.id === 'stem') {
-      (level.anchors || []).forEach(function (a) {
-        c.strokeStyle = '#4f8a2c'; c.lineWidth = 12; c.beginPath(); c.moveTo(a.x, H); c.lineTo(a.x, a.y + 4); c.stroke();
-        c.fillStyle = '#5f9e3c'; c.beginPath(); c.ellipse(a.x + 26, 470, 30, 10, -0.4, 0, Math.PI * 2); c.fill();
-        for (var k = 0; k < 6; k++) { var an = k / 6 * Math.PI * 2; c.fillStyle = a.x < 480 ? '#f07aa0' : '#f6c94a'; c.beginPath(); c.ellipse(a.x + Math.cos(an) * 26, a.y - 22 + Math.sin(an) * 26, 20, 12, an, 0, Math.PI * 2); c.fill(); }
-        c.fillStyle = '#f9e07a'; c.beginPath(); c.arc(a.x, a.y - 22, 16, 0, Math.PI * 2); c.fill();
-      });
-    }
-    // ledges and solids
-    TT.solidsOf(level).forEach(function (poly, idx) {
-      var top = poly.reduce(function (m, p) { return Math.min(m, p[1]); }, H);
-      var isLedge = idx < 2, overhead = !isLedge && top < 300;
-      c.save(); polyPath(c, poly); c.clip();
-      if (overhead) {
-        c.fillStyle = level.place === 'kitchen' ? '#9aa2ab' : '#7a5232'; c.fill();
-        c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(0, top + 3, W, 5);
-      } else if (!isLedge) {
-        var pg = c.createRadialGradient(480, top + 20, 5, 480, top + 60, 120); pg.addColorStop(0, '#b9b4ab'); pg.addColorStop(1, '#6e6a63');
-        c.fillStyle = pg; c.fillRect(0, 0, W, H);
-      } else {
-        c.fillStyle = P.ground; c.fillRect(0, 0, W, H);
-        for (var s = 0; s < 260; s++) { c.fillStyle = r() < 0.5 ? P.ground2 : 'rgba(255,255,255,.12)'; c.fillRect(r() * W, top + r() * (H - top), 2 + r() * 4, 2 + r() * 3); }
-        if (level.place === 'kitchen') { c.fillStyle = 'rgba(90,60,30,.25)'; for (var k2 = top + 14; k2 < H; k2 += 22) c.fillRect(0, k2, W, 2); }
-        c.fillStyle = P.top; c.fillRect(0, top, W, 7);
-        if (level.place === 'garden' || level.place === 'puddle') {
-          c.strokeStyle = P.top; c.lineWidth = 2;
-          for (var b = 0; b < 120; b++) { var bx = r() * W; c.beginPath(); c.moveTo(bx, top + 3); c.lineTo(bx + (r() - 0.5) * 6, top - 4 - r() * 8); c.stroke(); }
-        }
-      }
-      c.restore();
-    });
-    // nest and sugar
-    var nx = TT.nestX(level), gx2 = TT.goalX(level), ly = level.left.y, ry = level.right.y;
-    c.fillStyle = '#8c6a44'; c.beginPath(); c.ellipse(nx, ly + 2, 34, 16, 0, Math.PI, 0); c.fill();
-    c.fillStyle = '#2a1a10'; c.beginPath(); c.ellipse(nx, ly - 1, 9, 5, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#fffdf6'; c.strokeStyle = '#c9c2b2'; c.lineWidth = 1.5;
-    c.fillRect(gx2 - 8, ry - 30, 30, 30); c.strokeRect(gx2 - 8, ry - 30, 30, 30);
-    c.fillStyle = '#ece6d8'; c.beginPath(); c.moveTo(gx2 - 8, ry - 30); c.lineTo(gx2 + 2, ry - 38); c.lineTo(gx2 + 32, ry - 38); c.lineTo(gx2 + 22, ry - 30); c.fill(); c.stroke();
-    c.fillStyle = 'rgba(200,190,170,.6)'; for (i = 0; i < 12; i++) c.fillRect(gx2 - 6 + r() * 26, ry - 28 + r() * 26, 2, 2);
-  }
 
   function background(level) {
     var key = level.id + '@' + pxr;
     if (!bgCache[key]) {
-      var off = document.createElement('canvas'); off.width = Math.round(W * pxr); off.height = Math.round(H * pxr);
-      var c = off.getContext('2d'); c.setTransform(pxr, 0, 0, pxr, 0, 0); drawScene(c, level);
+      var off = document.createElement('canvas'); off.width = canvas.width; off.height = Math.round(H * pxr);
+      var c = off.getContext('2d'); c.setTransform(pxr, 0, 0, pxr, OX * pxr, 0); TrussArt.scene(c, level, -OX, W + OX, H);
       bgCache[key] = off;
     }
     return bgCache[key];
@@ -205,7 +127,7 @@
   function drawBuild(c) {
     var b = S.build, lv = S.level;
     // grid of build points
-    c.fillStyle = 'rgba(60,40,20,.18)';
+    c.fillStyle = 'rgba(60,40,20,.3)';
     for (var gx = 0; gx <= W; gx += GRID) for (var gy = GRID * 3; gy < H - GRID; gy += GRID) {
       if (!TT.insideSolid(lv, gx, gy)) c.fillRect(gx - 1, gy - 1, 2, 2);
     }
@@ -261,7 +183,7 @@
     c.restore();
   }
   function label(c, x, y, text, col) {
-    c.font = 'bold 12px Trebuchet MS, sans-serif'; var w = c.measureText(text).width + 12;
+    c.font = '900 13px ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif'; var w = c.measureText(text).width + 12;
     c.fillStyle = 'rgba(255,246,223,.92)'; roundRect(c, x - w / 2, y - 10, w, 19, 8); c.fill();
     c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y);
   }
@@ -381,7 +303,7 @@
       var st = save.stars[lv.id] || 0; total += st;
       var card = document.createElement('button'); card.className = 'job' + (unlocked(i) ? '' : ' locked');
       var cv = document.createElement('canvas'); cv.width = 280; cv.height = 152;
-      var c = cv.getContext('2d'), ts = 280 / W; c.setTransform(ts, 0, 0, ts, 0, -(H * ts - 152) / 2 - 10); drawScene(c, lv);
+      var c = cv.getContext('2d'), ts = 280 / W; c.setTransform(ts, 0, 0, ts, 0, -(H * ts - 152) / 2 - 10); TrussArt.scene(c, lv, 0, W, H);
       card.appendChild(cv);
       card.insertAdjacentHTML('beforeend', '<b>' + (i + 1) + '. ' + lv.name + '</b><span class="st">' + '★'.repeat(st) + '<i>' + '★'.repeat(3 - st) + '</i></span><small>' + lv.ants.length + ' travellers</small>');
       if (unlocked(i)) card.addEventListener('click', function () { SND.unlock(); openLevel(i); });
@@ -520,20 +442,28 @@
     sim.events.length = 0;
   }
 
-  function draw() {
-    ctx.setTransform(pxr, 0, 0, pxr, 0, 0);
-    if (!S.level) {
-      ctx.drawImage(background(TT.LEVELS[4]), 0, 0, W, H);
-      // a little parade on the title screen
-      for (var i = 0; i < 9; i++) {
-        var x = ((S.t * 40 + i * 70) % (W + 140)) - 70;
-        drawAnt(ctx, x, 360, 0, i % 3 === 2 ? 'c' : 'a', S.t * 18 + i, 1.4);
-      }
-      return;
+  // The title: the ants' own bridge, with a parade that never ends.
+  function drawTitle() {
+    var lv = TT.LEVELS[4], L = lv.left.x, R = lv.right.x, y = lv.left.y, n = 4, step = (R - L) / n, i, x;
+    ctx.drawImage(background(lv), -OX, 0, W + OX * 2, H);
+    for (i = 0; i < n; i++) {
+      x = L + i * step;
+      drawBeam(ctx, x, y, x + step, y, 'twig');
+      drawBeam(ctx, x, y, x + step / 2, y + 62, 'twig'); drawBeam(ctx, x + step / 2, y + 62, x + step, y, 'twig');
+      if (i) drawBeam(ctx, x - step / 2, y + 62, x + step / 2, y + 62, 'twig');
     }
+    for (i = 0; i < n; i++) { x = L + i * step; if (i) drawJoint(ctx, x, y); drawJoint(ctx, x + step / 2, y + 62); }
+    drawPin(ctx, L, y, 'start'); drawPin(ctx, R, y, 'end');
+    var from = TT.nestX(lv), road = TT.goalX(lv) - 24 - from, ants = 8;
+    for (i = 0; i < ants; i++) drawAnt(ctx, from + (S.t * 42 + i * road / ants) % road, y - 2, 0, i === 5 ? 'b' : i % 3 === 2 ? 'c' : i === 0 ? 'hat' : 'a', S.t * 18 + i, 2.1);
+  }
+
+  function draw() {
+    ctx.setTransform(pxr, 0, 0, pxr, OX * pxr, 0);
+    if (!S.level) { drawTitle(); return; }
     ctx.save();
     if (S.shake > 0) ctx.translate((Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake);
-    ctx.drawImage(background(S.level), 0, 0, W, H);
+    ctx.drawImage(background(S.level), -OX, 0, W + OX * 2, H);
     if (S.mode === 'build') drawBuild(ctx); else if (S.sim) drawSim(ctx);
     ctx.restore();
     if (S.mode === 'build' && S.drag && S.drag.touch && S.drag.check) drawLoupe();
@@ -551,7 +481,7 @@
     var lc = loupe.getContext('2d');
     lc.setTransform(1, 0, 0, 1, 0, 0);
     lc.clearRect(0, 0, sz, sz);
-    lc.drawImage(canvas, (ex - half) * pxr, (ey - half) * pxr, half * 2 * pxr, half * 2 * pxr, 0, 0, sz, sz);
+    lc.drawImage(canvas, (ex - half + OX) * pxr, (ey - half) * pxr, half * 2 * pxr, half * 2 * pxr, 0, 0, sz, sz);
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.closePath();
     ctx.fillStyle = '#e9dcc0'; ctx.fill();
@@ -567,7 +497,7 @@
   /* ---------- input ---------- */
   function worldPos(e) {
     var r = canvas.getBoundingClientRect();
-    var x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+    var x = (e.clientX - r.left) / r.width * (W + OX * 2) - OX, y = (e.clientY - r.top) / r.height * H;
     return { rx: x, ry: y, x: TT.snap(x), y: TT.snap(y) };
   }
   // the grid point the drag should end on: snapped, and pulled back inside the material's reach
@@ -685,26 +615,11 @@
   $('resNext').addEventListener('click', function () { if (S.li + 1 < TT.LEVELS.length) openLevel(S.li + 1); });
   Array.prototype.forEach.call(document.querySelectorAll('.muteBtn'), function (b) { b.addEventListener('click', function () { SND.unlock(); SND.toggle(); refreshMute(); }); });
 
-  /* the three little pictures on the title card */
-  function titlePics() {
-    var lv = TT.LEVELS[0], pics = [$('pic1'), $('pic2'), $('pic3')];
-    pics.forEach(function (cv, k) {
-      var c = cv.getContext('2d'), s = 2; cv.width = 120 * s; cv.height = 70 * s; c.setTransform(s, 0, 0, s, 0, 0);
-      c.fillStyle = '#a9a49a'; c.fillRect(0, 42, 46, 28); c.fillRect(74, 42, 46, 28);
-      c.fillStyle = '#c7c2b6'; c.fillRect(0, 42, 46, 4); c.fillRect(74, 42, 46, 4);
-      if (k === 0) { c.setLineDash([5, 4]); c.strokeStyle = '#8a5a2b'; c.lineWidth = 4; c.beginPath(); c.moveTo(46, 42); c.lineTo(74, 42); c.stroke(); c.setLineDash([]); c.font = '22px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.fillText('👆', 72, 66); }
-      else drawBeam(c, 46, 42, 74, 42, 'twig');
-      drawPin(c, 46, 42, 'start'); drawPin(c, 74, 42, 'end');
-      if (k === 1) { c.fillStyle = '#f2b33d'; c.strokeStyle = '#8a5a10'; c.lineWidth = 2; roundRect(c, 38, 6, 44, 22, 8); c.fill(); c.stroke(); c.fillStyle = '#2f2a22'; c.font = 'bold 13px Trebuchet MS, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Go!', 60, 17); }
-      if (k === 2) {
-        c.fillStyle = '#fffdf6'; c.strokeStyle = '#c9c2b2'; c.lineWidth = 1; c.fillRect(96, 24, 18, 18); c.strokeRect(96, 24, 18, 18);
-        [20, 54, 84].forEach(function (x, j) { drawAnt(c, x, 42, 0, j === 1 ? 'c' : 'a', j, 1.1); });
-      }
-    });
+  function titleChallenge() {
     if (S.challenge) { var cl = $('challengeIn'); cl.textContent = '🏆 A friend built ' + TT.LEVELS[S.challenge.li].name + ' for ' + S.challenge.crumbs + ' crumbs. Can you beat it?'; show(cl, true); $('playBtn').textContent = 'Take the challenge'; }
   }
 
-  resize(); refreshMute(); titlePics();
+  resize(); refreshMute(); titleChallenge();
   requestAnimationFrame(frame);
   window.__tinyTruss = { S: S, openLevel: openLevel, startRun: startRun, save: save }; // for automated checks
 })();
