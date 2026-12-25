@@ -133,7 +133,20 @@
 
   // Tells the planner tab that opened this game who is playing, which scores are sent and what
   // was played when, whenever that changes. It answers with the new name if the player changed it there.
-  var told = '';
+  var told = '', extra = null, extraAt = 0;
+  // For the arcade's filters: games the player has been number one in, stars won, and how each game counts its scores.
+  // It reads every game's save, so not each time.
+  function extras() {
+    if (extra && Date.now() - extraAt < 15000) return extra;
+    var R = root.Leaderboard && root.Leaderboard.rules, i, k;
+    extra = { first: [], stars: undefined, kinds: undefined }; extraAt = R ? Date.now() : 0;
+    for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k.indexOf('mb.first.') === 0) extra.first.push(k.slice(9)); }
+    if (R && R.starsOf) {
+      extra.stars = {}; extra.kinds = {};
+      Object.keys(R.READERS).forEach(function (f) { var s = R.starsOf(f); extra.kinds[f] = R.kindOf(f); if (s) extra.stars[f] = s; });
+    }
+    return extra;
+  }
   function tell() {
     if (!root.opener || !ls('lb.name')) return;
     var sent = {}, last = {}, daily = {}, text;
@@ -145,7 +158,8 @@
         else if (k.indexOf('mb.daily.') === 0) daily[k.slice(9)] = localStorage.getItem(k);
       }
     } catch (e) { return; }
-    var msg = { type: 'vb-player', cid: cid(), name: ls('lb.name'), sent: sent, last: last, daily: daily, week: json('mb.week'), saved: root.Offline ? root.Offline.folders() : undefined };
+    var more = extras();
+    var msg = { type: 'vb-player', first: more.first, stars: more.stars, kinds: more.kinds, cid: cid(), name: ls('lb.name'), sent: sent, last: last, daily: daily, week: json('mb.week'), saved: root.Offline ? root.Offline.folders() : undefined };
     text = JSON.stringify(msg);
     if (text === told) return;
     told = text;

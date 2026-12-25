@@ -461,13 +461,16 @@
       .sort(function (a, b) { return at(b) - at(a); }).slice(0, n || 6);
   }
 
-  // Which games the player has played: { id: { place } }, place 0 without a score on the world board. last: { folder: time in ms }, boards: the games with a
-  // score of theirs (playerStanding's), also from another phone.
-  function playedGames(d, last, boards) {
+  // Which games the player has played, and what is known about them: { id: { place, of, by, top, beat, best (from the world
+  // board, place 0 without a score), last (ms), first (has been number one), stars, max, liked } }. last: { folder: time in ms },
+  // boards: playerStanding's, more: { first: [folder], stars: { folder: [won, of how many] }, liked: { id: true } }.
+  function playedGames(d, last, boards, more) {
     var out = {};
+    more = more || {};
     d.games.forEach(function (g) {
       var b = (boards || {})[g.id];
-      if ((last || {})[folderOf(g)] > 0 || b) out[g.id] = { place: b ? b.place : 0 };
+      var f = folderOf(g), at = Number((last || {})[f]) || 0, s = (f && (more.stars || {})[f]) || [0, 0];
+      if (at > 0 || b) out[g.id] = Object.assign({ place: 0, last: at, first: !!f && (more.first || []).indexOf(f) >= 0, stars: s[0], max: s[1], liked: !!(more.liked || {})[g.id] }, b);
     });
     return out;
   }
@@ -498,14 +501,80 @@
     return kept.concat(fresh, also).map(function (g) { return { game: g, done: finished(g, day) }; });
   }
 
-  // mine: a game in playedGames' answer.
-  function playedAs(what, mine) {
-    if (what === 'first') return !!mine && mine.place === 1;
-    if (what === 'top5') return !!mine && mine.place > 0 && mine.place <= 5;
-    return (what === 'yes') === !!mine;
+  // The choices beside "Played": the arcade's menu and the Games popup on the trophy shelf (Kalle, 25 Dec 2026).
+  // none: what to say when there are no such games.
+  var AWAY = 14 * 864e5; // not played for a while: two weeks
+  var PLAYED = [
+    { key: 'yes', name: 'Played', none: 'No games played yet.' },
+    { key: 'no', name: 'Not played', none: 'You have played every game!' },
+    { key: 'first', name: '👑 You are #1', none: 'You are not number one in any game right now.' },
+    { key: 'top5', name: '🏅 Top 5', none: 'You are not in the top 5 in any game yet.' },
+    { key: 'almost', name: '🎯 Almost there', none: 'No game where you are one place from #1 or the top 5.' },
+    { key: 'lost', name: '💔 Lost your crown', none: 'Nobody has taken a first place from you.' },
+    { key: 'stars', name: '⭐ Stars left', none: 'No stars left to win in the games you have played.' },
+    { key: 'long', name: '🕰️ Not for a while', none: 'Games you liked but have not played for two weeks show up here.' }
+  ];
+  // Is it such a game? mine: the game in playedGames' answer, or undefined. Liked: a score, a star, a first place or 4 stars given.
+  function playedAs(what, mine, now) {
+    if (!mine) return what === 'no';
+    var p = mine.place;
+    switch (what) {
+      case 'yes': return true;
+      case 'first': return p === 1;
+      case 'top5': return p > 0 && p <= 5;
+      case 'almost': return p === 2 || p === 6;
+      case 'lost': return mine.first && p > 1;
+      case 'stars': return mine.max > 0 && mine.stars < mine.max;
+      case 'long': return mine.last > 0 && (now || Date.now()) - mine.last > AWAY && !!(p || mine.first || mine.stars || mine.liked);
+    }
+    return false;
+  }
+  // The line under such a game: what there is to do. show(score): the score as text, '' when that is not known.
+  function playedWhy(what, mine, show, now) {
+    if (!mine) return '';
+    var beat = function (name, score, goal, without) {
+      var text = score ? show(score) : '', who = playerName(name) || 'the one ahead';
+      return text ? 'Beat ' + who + ' (' + text + ') to ' + goal : without(who);
+    };
+    if (what === 'almost') {
+      var goal = mine.place === 2 ? 'be #1' : 'get into the top 5';
+      return beat(mine.by, mine.beat, goal, function (who) { return 'Pass ' + who + ' to ' + goal; });
+    }
+    if (what === 'lost') return beat(mine.top, mine.best, 'take it back', function (who) { return who + ' is #1 now'; });
+    if (what === 'stars') return mine.stars + ' of ' + mine.max + ' ⭐';
+    if (what === 'long') return 'Last played ' + Math.floor(((now || Date.now()) - mine.last) / 6048e5) + ' weeks ago';
+    return '';
   }
 
-  // filter.played: 'yes', 'no', 'first' (number one now) or 'top5', with filter.mine from playedGames.
+  // A score as the games' own boards show it. kind: from the site's shared/leaderboard.js (rules.kindOf): 'race' (time to
+  // finish), 'star' (stars, then time) or a unit such as 'points'. The site's tests compare the two.
+  function scoreText(kind, score) {
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    var clock = function (s) { return two(Math.floor(s / 3600)) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60); }, secs;
+    if (!kind || !(score > 0)) return '';
+    if (kind === 'race') return '⏱ ' + clock(Math.max(0, Math.round(1e7 - score)));
+    if (kind === 'star') {
+      if (score < 1e6) return score + ' ⭐';
+      secs = Math.round((999999 - score % 1e6) / 10);
+      return Math.floor(score / 1e6) + ' ⭐ · ⏱ ' + (secs >= 3600 ? clock(secs) : Math.floor(secs / 60) + ':' + two(secs % 60));
+    }
+    if (score < 1e4) return score.toLocaleString('en') + ' ' + kind;
+    var units = ['', 'k', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'], i = Math.min(units.length - 1, Math.floor(Math.log10(score) / 3));
+    if (i === units.length - 1 && score >= 1e36) return score.toExponential(2).replace('+', '') + ' ' + kind;
+    var v = score / Math.pow(10, i * 3);
+    return (v < 100 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v)) + units[i] + ' ' + kind;
+  }
+
+  // "Surprise me": a random game the player has not played, or any game when they have played them all.
+  // o: { mine, phone: leave out the ones for a computer, not: id to leave out, random }.
+  function surprise(d, o) {
+    var can = d.games.filter(function (g) { return folderOf(g) && g.id !== o.not && !(o.phone && g.mobile === 'no'); });
+    var fresh = can.filter(function (g) { return !(o.mine || {})[g.id]; });
+    if (fresh.length) can = fresh;
+    return can.length ? can[Math.floor((o.random || Math.random)() * can.length)] : null;
+  }
+
+  // filter.played: a key in PLAYED, with filter.mine from playedGames.
   // played: mostPlayed's list, for the 'played' sort. Games not shown on that list go last.
   function query(data, filter, sort, played) {
     var d = normalize(data);
@@ -639,8 +708,8 @@
 
   // One player's own line in that ranking, for the banner: { points, games, place }.
   // All 0 for someone who is not in it yet. Same rule in worker/guest-mailbox.js (a test keeps them in step).
-  // boards: { game: { place, of, by, top } }: the player's place in every game they are in, of how many, and who is right ahead
-  // and first (names, left out for whoever is first themselves). The page sees from it who passed the player.
+  // boards: { game: { place, of, by, top, beat, best } }: the player's place in every game they are in, of how many, who is right
+  // ahead and who is first, and those two's scores (left out for whoever is first themselves). The page sees from it who passed the player.
   function playerStanding(scores, gameIds, cid, week) {
     var me = rankPlayers(scores, gameIds, week).filter(function (p) { return p.c === cid; })[0], cups = trophies(scores, week)[cid];
     var out = me ? { points: me.points, games: me.games, place: me.place, boards: me.boards } : { points: 0, games: 0, place: 0 };
@@ -738,7 +807,7 @@
         p.points += n - place;
         p.games++;
         if (place === 0) { p.wins++; p.won.push(id); }
-        p.boards[id] = place ? { place: place + 1, of: n, by: String(list[place - 1].n || ''), top: String(list[0].n || '') } : { place: 1, of: n };
+        p.boards[id] = place ? { place: place + 1, of: n, by: String(list[place - 1].n || ''), top: String(list[0].n || ''), beat: list[place - 1].s, best: list[0].s } : { place: 1, of: n };
         if (place < 3) p.podiums++;
       });
     });
@@ -878,7 +947,7 @@
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
-    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, suggestionIds: suggestionIds, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, playedGames: playedGames, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
+    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, suggestionIds: suggestionIds, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, playedGames: playedGames, PLAYED: PLAYED, playedAs: playedAs, playedWhy: playedWhy, scoreText: scoreText, surprise: surprise, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,

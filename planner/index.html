@@ -51,7 +51,11 @@
 
     <!-- One big game to play right away, filled by renderHero(): the one played last, or a good first one. -->
     <section class="now" id="now" aria-label="Play now">
-      <div id="hero" class="hero"><span class="hero-wait"></span></div>
+      <div class="hero-col">
+        <div id="hero" class="hero"><span class="hero-wait"></span></div>
+        <!-- A random game not played yet: renderSurprise() in js/app.js -->
+        <a class="surprise play" id="surprise" target="_blank" rel="noopener" title="Start a random game you haven't played" hidden><span aria-hidden="true">🎲</span> Surprise me</a>
+      </div>
       <div class="side" id="side">
         <!-- The player's own games and the daily challenges, filled by renderMine() in js/app.js. -->
         <section class="start again" id="again" aria-labelledby="again-title" hidden>
@@ -99,17 +103,8 @@
       <select id="f-category" aria-label="Category"></select>
       <select id="f-priority" aria-label="Priority" class="member-only"></select>
       <select id="f-status" aria-label="Status" class="member-only"></select>
-      <select id="f-mobile" aria-label="Phone">
-        <option value="">Phone and computer</option>
-        <option value="yes">📱 Mobile friendly</option>
-        <option value="no">🖥️ Desktop only</option>
-      </select>
       <select id="f-played" aria-label="Played">
         <option value="">Played and not played</option>
-        <option value="yes">Played</option>
-        <option value="no">Not played</option>
-        <option value="first">👑 You are #1</option>
-        <option value="top5">⭐ You are in the top 5</option>
       </select>
       <select id="f-sort" aria-label="Sort">
         <option value="rank">Ranking (rating + most played)</option>

@@ -137,7 +137,7 @@
     return (list || []).map(function (g, i) {
       var f = folderOf(g), b = (f && boards[f]) || null;
       return { title: g.title, url: g.url, folder: f, place: b ? b.place : 0, of: b ? b.of : 0, points: b ? b.of - b.place + 1 : 0, i: i,
-        played: !!b || (!!f && (keys.indexOf('mb.last.' + f) >= 0 || keys.indexOf('mb.seen.' + f) >= 0)) };
+        id: g.id, played: !!b || (!!f && (keys.indexOf('mb.last.' + f) >= 0 || keys.indexOf('mb.seen.' + f) >= 0)) };
     }).sort(function (a, b) { return b.points - a.points || a.i - b.i; });
   }
 

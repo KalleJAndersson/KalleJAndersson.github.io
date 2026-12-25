@@ -180,4 +180,25 @@ test('names given to new players survive the 14 character limit', function () {
   assert.strictEqual(got.entries[0].best, 640);
 })();
 
+// "Stars left" and the scores in the arcade
+test('stars there are to win, and scores as the arcade writes them', function () {
+  var S = require('../../planner/js/store.js'), req = function (g, f) { return require('../../' + g + '/js/' + f + '.js'); };
+  var levels = { antbridge: req('antbridge', 'rules').LEVELS.length, fossiljakt: req('fossiljakt', 'rules').FOSSILS.length, recyclingsorter: req('recyclingsorter', 'rules').LEVELS.length,
+    queensgarden: req('queensgarden', 'levels').reduce(function (n, c) { return n + c.levels.length; }, 0), loshu: 2 * req('loshu', 'levels').length - 16, // its expert shells start at the 17th
+    bridges: req('bridges', 'levels').LEVELS.length, labyrinth: req('labyrinth', 'levels').LEVELS.length, ferrytales: req('ferrytales', 'levels').LEVELS.length, trickle: req('trickle', 'rules').LEVEL_COUNT,
+    drawbridge: req('drawbridge', 'rules').LEVELS.length, oneplank: req('oneplank', 'levels').LEVELS.length, iceroad: req('iceroad', 'rules').LAKES.length, whoflops: req('whoflops', 'rules').LEVELS, yeetteeth: req('yeetteeth', 'rules').LEVELS.length };
+  assert.deepStrictEqual(L.MAX_STARS, Object.keys(levels).reduce(function (o, g) { o[g] = 3 * levels[g]; return o; }, {}));
+  Object.keys(L.READERS).forEach(function (g) {
+    var r = L.READERS[g];
+    if (r.unit[0] === 'stars') assert.ok(L.MAX_STARS[g], g + ' counts stars: add how many there are to MAX_STARS');
+    (r.race ? [9999000, 9990001] : r.starTime ? [45, 72e6 + 999999 - 1234, 3e6 + 999999 - 40000] : [7, 1234, 45678, 2.5e6, 3e40]).forEach(function (s) {
+      assert.strictEqual(S.scoreText(L.kindOf(g), s), r.fmtBest ? r.fmtBest(s) : L.short(s) + ' ' + r.unit[0], g + ' ' + s);
+    });
+  });
+  var store = { 'quilt.v1': '{"stars":[3,2],"times":[5,5]}', 'trickle.v1': '{"best":{"1":3},"dew":9}', 'antbridge.v1': '{"stars":{"a":2}}' };
+  global.localStorage = { getItem: function (k) { return store[k] || null; }, setItem: function () {} };
+  assert.deepStrictEqual([L.starsOf('quilt'), L.starsOf('trickle'), L.starsOf('antbridge'), L.starsOf('cattower'), L.starsOf('nope')], [[5, 198], [3, 108], [2, 30], null, null]);
+  delete global.localStorage;
+});
+
 console.log(passed + ' tests passed');

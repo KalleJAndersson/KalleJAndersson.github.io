@@ -74,13 +74,15 @@
     .sheet-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; background: #ff53a6; color: #fff; }
     .sheet-head h2 { flex: 1; min-width: 0; padding: 0; background: none; border: 0; box-shadow: none; color: #fff; font-size: 20px; text-align: left; text-shadow: 1px 1px 0 #9e0b52; }
     .sheet-head button { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #9e0b52; color: #fff; font: bold 19px/1 system-ui, sans-serif; cursor: pointer; }
-    .switch { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; padding: 10px 12px; }
+    .switch { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; padding: 10px 12px; }
     .switch:empty { display: none; }
     .switch:has(:nth-child(4)) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+    .switch:has(:nth-child(4)) button { padding: 6px 2px; font-size: 15px; }
     .switch button { min-height: 44px; padding: 6px; border: 2px solid #c98345; border-radius: 11px; background: #fff; color: #2a2470; font: 700 16px/1.2 system-ui, sans-serif; cursor: pointer; }
     .switch button[aria-pressed=true] { background: #2b2358; border-color: #2b2358; color: #fff36b; }
-    #sheetSay { flex: none; margin: 0; padding: 12px 16px 4px; font-size: 17px; }
-    #sheetList { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; list-style: none; margin: 0; padding: 4px 12px max(20px, env(safe-area-inset-bottom)); }
+    #sheetScroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    #sheetSay { margin: 0; padding: 12px 16px 4px; font-size: 17px; }
+    #sheetList { list-style: none; margin: 0; padding: 4px 12px max(20px, env(safe-area-inset-bottom)); }
     .row { border-top: 1px solid #ecd7a2; }
     .row:first-child { border-top: 0; }
     .row > a, .row > div { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 6px 4px; color: inherit; text-decoration: none; }
@@ -185,9 +187,11 @@
   </main>
   <dialog id="sheet" aria-labelledby="sheetTitle">
     <div class="sheet-head"><h2 id="sheetTitle"></h2><button type="button" id="sheetX" aria-label="Close">✕</button></div>
+    <div id="sheetScroll">
     <p id="sheetSay"></p>
     <div class="switch" id="sheetSwitch" role="group" aria-label="Show"></div>
     <ul id="sheetList"></ul>
+    </div>
   </dialog>
   <script src="shared/badgebook.js"></script>
   <script src="shared/trophies.js"></script>
@@ -419,7 +423,6 @@
       function show(i) {
         buttons.forEach(function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
         fill('sheetList', parts[i][1].length ? parts[i][1] : [el('li', 'row none', parts[i][2])]);
-        $('sheetList').scrollTop = 0;
       }
       $('sheetTitle').textContent = title;
       $('sheetSay').textContent = s.say;
@@ -432,6 +435,7 @@
       if (!box.open) box.showModal();
       document.documentElement.style.overflow = 'hidden';
       show(0);
+      $('sheetScroll').scrollTop = 0;
     }
     $('sheetX').addEventListener('click', function () { $('sheet').close(); });
     $('sheet').addEventListener('click', function (e) { if (e.target === this) this.close(); });
@@ -440,18 +444,29 @@
     var LATER = { say: '', parts: [['', [], 'The list did not load. Check the internet and try again.']] };
     // All games of the arcade: the played ones with the points each gave, and the others.
     function gamesSheet(n) {
-      if (!arcade) return LATER;
+      if (!arcade || !window.PlannerStore.PLAYED) return LATER;
       var all = T.games(arcade.games, window.MoreGames.folderOf, boards, keys());
-      var line = function (g) {
+      var S = window.PlannerStore, d = S.normalize(arcade), last = {}, first = [], stars = {}, ids = {};
+      keys().forEach(function (k) {
+        if (k.indexOf('mb.last.') === 0) last[k.slice(8)] = Number(read(k)) || 0;
+        else if (k.indexOf('mb.first.') === 0) first.push(k.slice(9));
+      });
+      if (L.rules.starsOf) Object.keys(L.rules.READERS).forEach(function (f) { var s = L.rules.starsOf(f); if (s) stars[f] = s; });
+      all.forEach(function (g) { if (boards[g.folder]) ids[g.id] = boards[g.folder]; });
+      var mine = S.playedGames(d, last, ids, { first: first, stars: stars });
+      all.forEach(function (g) { if (g.played && !mine[g.id]) mine[g.id] = { place: 0 }; });
+      var line = function (g, what) {
+        var why = S.playedWhy(what, mine[g.id], function (s) { return L.showBest(g.folder, s); });
         return row({ art: pic(g.folder, icon('🎮')), title: g.title, n: g.points, href: g.url,
-          text: g.place ? '#' + g.place + ' of ' + g.of : g.played && L.rules.READERS[g.folder] ? 'No score yet' : '' });
+          text: why ? why : g.place ? '#' + g.place + ' of ' + g.of : g.played && L.rules.READERS[g.folder] ? 'No score yet' : '' });
       };
-      var part = function (yes) { return all.filter(function (g) { return g.played === yes; }); };
-      var top = function (n) { return all.filter(function (g) { return g.place && g.place <= n; }); }, first = top(1), five = top(5);
-      var yes = part(true), no = part(false), gave = yes.filter(function (g) { return g.points; }).length;
+      var parts = S.PLAYED.map(function (p) {
+        var list = all.filter(function (g) { return S.playedAs(p.key, mine[g.id]); });
+        return [p.name + ' (' + list.length + ')', list.map(function (g) { return line(g, p.key); }), p.none];
+      });
+      var yes = all.filter(function (g) { return g.played; }), gave = yes.filter(function (g) { return g.points; }).length;
       return { say: 'You have played ' + yes.length + ' of ' + count1(all.length, 'game', 'games') + '. ' + (n ? count1(gave, 'game has', 'games have') + ' given you ' + points(n) + '.' : ''),
-        parts: [['Played (' + yes.length + ')', yes.map(line), 'No games played yet.'], ['Not played (' + no.length + ')', no.map(line), 'You have played every game!'],
-          ['👑 #1 (' + first.length + ')', first.map(line), 'You are not number one in any game right now.'], ['⭐ Top 5 (' + five.length + ')', five.map(line), 'You are not in the top 5 in any game yet.']] };
+        parts: parts };
     }
     // Today's challenges, as on the arcade page.
     function dailySheet(n) {

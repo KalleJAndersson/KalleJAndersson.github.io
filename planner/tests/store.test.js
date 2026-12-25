@@ -434,6 +434,8 @@ test('what the games tell about plays and dailies', () => {
   assert.deepStrictEqual(P.marks({}, { week: { week: '2026-12-21', done: ['2026-12-25 scoops', '<b>', 5] } }), { 'mb.week': '{"week":"2026-12-21","done":["2026-12-25 scoops"]}' });
   assert.deepStrictEqual(P.marks({}, { week: { week: 'x', done: [] } }), {});
   assert.deepStrictEqual(P.marks(have, {}), {}, 'an older game page says nothing');
+  assert.deepStrictEqual(P.marks({ 'planner.first': '["b"]' }, { first: ['a', '<x>'], stars: { a: [3, 90], b: 'x' }, kinds: { a: 'star', b: 5 } }),
+    { 'planner.first': '["a","b"]', 'planner.stars': '{"a":[3,90]}', 'planner.kinds': '{"a":"star"}' });
   assert.deepStrictEqual(P.history({
     'mb.last.a': '1e15', 'mb.daily.a': '2026-12-24,2026-12-23', 'lb.name': 'x', 'lb.sent.bad': '{',
     'lb.sent.a': '{"best":3,"today":0,"day":"2026-12-22"}', 'lb.sent.b': '{"best":3,"today":8,"day":"2026-12-22"}', 'lb.sent.r.finish': '{"best":3,"day":"2026-12-21"}'
@@ -457,7 +459,7 @@ test('player statistics: the Hall of Fame list with more about each player', fun
 
 test('your own points: by visitor id, or by name from a list without ids', function () {
   var scores = { games: { a: { best: [{ c: 'p1', n: 'Anna', s: 9 }, { c: 'p2', n: 'The Sleepy Pla', s: 5 }] } }, bonus: { p2: { n: 2, name: 'x' } } };
-  assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'p2'), { points: 3, games: 1, place: 1, boards: { a: { place: 2, of: 2, by: 'Anna', top: 'Anna' } } });
+  assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'p2'), { points: 3, games: 1, place: 1, boards: { a: { place: 2, of: 2, by: 'Anna', top: 'Anna', beat: 9, best: 9 } } });
   assert.strictEqual(JSON.stringify(S.playerRanking(scores, ['a']).concat(S.playerStats(scores, ['a']))).indexOf('boards'), -1, 'places are only for the player');
   assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'new'), { points: 0, games: 0, place: 0 });
   assert.strictEqual(JSON.stringify(S.playerStats(scores, ['a'])).indexOf('p2'), -1, 'no visitor ids');
@@ -513,7 +515,7 @@ test('the first big game: well ranked, quick, for one player on a phone, another
 test('played and not played: from this browser, or a score from another phone', function () {
   const d = { categories: ['Puzzle'], games: ['a', 'b', 'c'].map(id => ({ id: id, title: id, url: 'https://kallejandersson.github.io/' + id + '/', categories: ['Puzzle'] })) };
   const mine = S.playedGames(d, { a: 5, gone: 9 }, { c: { place: 2, of: 3 } });
-  assert.deepStrictEqual(mine, { a: { place: 0 }, c: { place: 2 } });
+  assert.deepStrictEqual(Object.keys(mine).map(k => [k, mine[k].place, mine[k].last]), [['a', 0, 5], ['c', 2, 0]]);
   assert.deepStrictEqual(S.query(d, { played: 'yes', mine: mine }, 'title').map(g => g.id), ['a', 'c']);
   assert.deepStrictEqual(S.query(d, { played: 'no', mine: mine, category: 'Puzzle' }, 'title').map(g => g.id), ['b']);
   const at = (what, places) => S.query(d, { played: what, mine: S.playedGames(d, { a: 5 }, places) }, 'title').map(g => g.id);
@@ -521,6 +523,34 @@ test('played and not played: from this browser, or a score from another phone', 
   assert.deepStrictEqual(at('top5', { b: { place: 5, of: 9 }, c: { place: 6, of: 9 } }), ['b']);
   assert.strictEqual(S.query(d, { played: 'no' }).length, 3);
   assert.strictEqual(S.query(d, { played: '', mine: mine }).length, 3);
+});
+
+test('almost there, lost your crown, stars left and not for a while: which games, and what to do', function () {
+  const now = Date.parse('2026-12-25T12:00:00Z'), days = n => now - n * 864e5;
+  const d = { categories: [], games: 'abcdefg'.split('').map(id => ({ id: id, title: id, url: 'https://kallejandersson.github.io/' + id + '/', categories: [] })) };
+  const boards = { a: { place: 2, of: 9, by: 'Anna', top: 'Anna', beat: 1200, best: 1200 }, b: { place: 6, of: 9, by: 'Bo', top: 'Cia', beat: 30, best: 90 }, c: { place: 1, of: 9 }, e: { place: 3, of: 9, by: 'Bo', top: 'Cia' } };
+  const mine = S.playedGames(d, { a: days(1), c: days(15), d: days(30), e: days(13), f: days(22) }, boards, { first: ['b', 'c', 'd'], stars: { a: [5, 90], c: [90, 90], g: [1, 90] }, liked: {} });
+  const some = what => d.games.map(g => g.id).filter(id => S.playedAs(what, mine[id], now)).join('');
+  assert.deepStrictEqual(S.PLAYED.map(p => p.key + ' ' + some(p.key)), ['yes abcdef', 'no g', 'first c', 'top5 ace', 'almost ab', 'lost b', 'stars a', 'long cd']);
+  const show = n => S.scoreText('points', n), why = (what, id, f) => S.playedWhy(what, mine[id], f || show, now);
+  assert.strictEqual(why('almost', 'a'), 'Beat Anna (1,200 points) to be #1');
+  assert.strictEqual(why('almost', 'b'), 'Beat Bo (30 points) to get into the top 5');
+  assert.strictEqual(why('almost', 'b', () => ''), 'Pass Bo to get into the top 5', 'a score nobody can read here');
+  assert.strictEqual(why('lost', 'b'), 'Beat Cia (90 points) to take it back');
+  assert.strictEqual(S.playedWhy('lost', { place: 2, top: 'Cia' }, show), 'Cia is #1 now', 'an older mailbox');
+  assert.strictEqual(why('stars', 'a'), '5 of 90 ⭐');
+  assert.strictEqual(why('long', 'd'), 'Last played 4 weeks ago');
+  assert.strictEqual(why('yes', 'a') + why('no', 'g'), '');
+});
+
+test('surprise me: a game not played yet, for this screen, and any game when all are played', function () {
+  const g = (id, mobile) => ({ id: id, title: id, mobile: mobile || 'yes', url: 'https://kallejandersson.github.io/' + id + '/', categories: [] });
+  const d = { games: [g('a'), g('b'), g('c', 'no'), g('d')] };
+  const all = o => Array.from(new Set([0, .3, .6, .99].map(r => S.surprise(d, Object.assign({ random: () => r }, o)).id))).sort().join('');
+  assert.strictEqual(all({ mine: { a: {} }, not: 'd' }), 'bc');
+  assert.strictEqual(all({ mine: { a: {} }, phone: true }), 'bd');
+  assert.strictEqual(all({ mine: { a: {}, b: {}, c: {}, d: {} }, phone: true }), 'abd');
+  assert.strictEqual(S.surprise({ games: [] }, {}), null);
 });
 
 test('without internet only the saved games are left', function () {
