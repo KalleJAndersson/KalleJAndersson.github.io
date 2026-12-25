@@ -10,10 +10,9 @@
 .start h2, .all-title { margin: 0 0 8px; font-family: var(--pixel); font-weight: normal; font-size: 1.15rem; color: var(--pink-dark); }
 #planner .all-title { margin-top: 22px; font-size: 1.35rem; }
 
-/* The big game beside two short rows */
-.now { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; align-items: start; }
-/* Without the row of played games the big one gets smaller, so both sides end at about the same height */
-.now:has(.again[hidden]) { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); }
+/* The big game with the played ones under it, beside the challenges. The picture takes the height that is left,
+   so both sides end on the same line */
+.now { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 22px; }
 .hero[hidden] + .side { grid-column: 1 / -1; }
 .hero-card, .hero-wait { display: block; position: relative; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: var(--soft); border: 4px solid #fff; color: var(--navy); text-decoration: none; }
 .hero-card img { display: block; width: 100%; aspect-ratio: 16 / 9.4; object-fit: cover; object-position: 50% 20%; transition: transform .3s; }
@@ -26,6 +25,14 @@
 .hero-card:hover { color: var(--navy); border-color: var(--pink); }
 .hero-card:hover img { transform: scale(1.02); }
 .hero-card:active .hero-go { transform: translateY(3px); }
+@media (min-width: 901px) {
+  .hero-card { display: flex; flex-direction: column; height: 100%; }
+  .hero-card img { flex: 1 1 0; height: 0; min-height: 150px; aspect-ratio: auto; }
+  .now:has(.hero:not([hidden]) + .side > .again:not([hidden]) + #daily:not([hidden])) { grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 14px 22px; }
+  .now:has(.hero:not([hidden]) + .side > .again:not([hidden]) + #daily:not([hidden])) .side { display: contents; }
+  .now:has(.hero:not([hidden]) + .side > .again:not([hidden]) + #daily:not([hidden])) .again { grid-column: 1; grid-row: 2; }
+  .now:has(.hero:not([hidden]) + .side > .again:not([hidden]) + #daily:not([hidden])) #daily { grid-column: 2; grid-row: 1 / span 2; }
+}
 @media (prefers-reduced-motion: reduce) { .hero-go { animation: none; } .hero-card img { transition: none; } }
 
 /* Rows of small games */
@@ -44,6 +51,12 @@ a.start-card:hover, a.start-card:focus-visible { border-color: var(--pink); }
 .again .start-card img, .again .start-card:empty::before { width: 58px; height: 46px; flex: none; aspect-ratio: auto; border-radius: 9px 0 0 9px; }
 .again .start-card:empty::after { content: none; }
 .again .start-name { white-space: normal; padding: 2px 7px; font-size: .88rem; max-height: 2.5em; overflow-wrap: anywhere; }
+@media (min-width: 901px) {
+  /* Two in a row and at most two rows, never with an empty place */
+  .side .again .start-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .again .start-card:nth-child(n + 5) { display: none; }
+  .again .start-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 .daily-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
 .start-info { margin: 0 0 8px; }
 .creature { min-height: 60px; margin: 10px 0 0; }
@@ -101,6 +114,11 @@ body.guest .cat-chips { order: 3; flex: 1 1 100%; min-width: 0; display: flex; f
 .tile-stars { flex: none; font-weight: bold; color: #9a5a00; }
 .tile-text .desc { flex: 1 1 100%; color: #4a4f72; font-size: .9rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
+@media (min-width: 901px) and (max-width: 1150px) {
+  .hero-foot { padding: 11px 13px; }
+  .hero-name { font-size: 1.25rem; }
+  .hero-go { padding: 11px 16px; font-size: 1.1rem; }
+}
 @media (max-width: 900px) {
   .now, .now:has(.again[hidden]) { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
