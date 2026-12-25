@@ -47,6 +47,11 @@ test('Scoop fills up the one next to it, never another Scoop, and not from nothi
   a.run.queue = [['candle', 1]]; a.run.gap = 1e6; t.body = away.body = 2; s.body = 5; go(a.run, 20);
   assert.ok(t.body >= 20); assert.strictEqual(away.body, 2); assert.strictEqual(s.body, 5); assert.ok(a.man.body < 30 && a.man.body > 10);
 });
+test('a snowman can be sold for most of its snow, and never at a profit', function () {
+  var a = one('thrower', 0, 6), had = a.run.snow; assert.strictEqual(R.sell(a.run, a.man), 14); assert.strictEqual(a.run.snow, had + 14);
+  assert.strictEqual(a.run.men.length, 0); assert.ok(R.canBuild(a.run, 0, 6)); assert.strictEqual(R.sell(a.run, a.man), -1);
+  assert.ok(R.worth({ body: 1000 }) / 1000 * R.MEN.scoop.extra < 1);
+});
 test('doing nothing loses, a fair player gets well past the first dragon, and nobody plays for ever', function () {
   var idle = play(1, function () {}), all = [];
   for (var s = 1; s <= 10; s++) all.push(play(s, R.bot));
