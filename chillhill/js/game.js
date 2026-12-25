@@ -4,7 +4,7 @@
   var K = window.ActionKit, R = window.Rules, A = window.Art, T = Math.PI * 2;
   var $ = function (id) { return document.getElementById(id); };
   var save = K.best('chillhill.v1'), st = K.stage($('stage')), fx = K.fx(), show = K.screens(['title', 'play', 'end']);
-  var screen = 'title', run, clock = 0, shake = 0, o = { left: 0, top: 0, tile: 40 }, hill = null, flakes = [], pick = 'thrower', hover = null, hold = null, sky = 0, tint = 0, botT = 0, poured = 0;
+  var screen = 'title', run, clock = 0, shake = 0, o = { left: 0, top: 0, tile: 40 }, hill = null, flakes = [], pick = 'thrower', hover = null, hold = null, sky = 0, tint = 0, botT = 0, poured = 0, chosen = null, chosenT = 0;
   K.sounds({
     throw: [['noise', 900, 400, 0.07, 0.1]], splat: [['noise', 1800, 600, 0.09, 0.14]], boom: [['noise', 700, 150, 0.22, 0.3], ['sine', 130, 60, 0.18, 0.25]],
     build: [['noise', 600, 300, 0.14, 0.25], ['triangle', 440, 660, 0.12, 0.18]], pour: [['noise', 2400, 1600, 0.06, 0.1]], no: [['square', 200, 160, 0.12, 0.08]],
@@ -21,13 +21,13 @@
     o.left = Math.round((st.w - o.tile * R.COLS) / 2); o.top = Math.round(top + Math.max(0, st.h - top - low - o.tile * R.ROWS) / 2);
     hill = A.hill(st.w, st.h, o, Math.min(2, window.devicePixelRatio || 1, Math.sqrt(2.6e6 / (st.w * st.h))));
     document.body.style.setProperty('--side', (o.left + o.tile * R.COLS + 14) + 'px');
-    document.body.style.setProperty('--row', (st.h - o.top - o.tile * R.ROWS + 8) + 'px'); document.body.style.setProperty('--edge', (o.left + 8) + 'px');
+    document.body.style.setProperty('--row', (st.h - o.top - o.tile * R.ROWS + 8) + 'px'); document.body.style.setProperty('--left', (o.left + 8) + 'px'); document.body.style.setProperty('--edge', (o.left + 8) + 'px');
   }
   function X(x) { return o.left + x * o.tile; }
   function Y(y) { return o.top + y * o.tile; }
 
   function begin(demo) {
-    run = R.newRun(); fx.clear(); shake = tint = 0; hold = hover = null; choose('thrower');
+    run = R.newRun(); fx.clear(); shake = tint = 0; hold = hover = chosen = null; choose('thrower');
     if (demo) { run.snow = 400; for (var i = 0; i < 9; i++) R.bot(run); R.start(run); for (i = 0; i < 30 * 34; i++) { if (i % 15 === 0) R.bot(run); R.step(run, 1 / 30); run.events.length = 0; } run.lives = 10; }
   }
   function take() {
@@ -41,6 +41,7 @@
       else if (e.type === 'feed') { K.sfx('pour'); fx.burst(X(e.to.x + 0.5), Y(e.to.y + 0.3), 5, ['#fff', '#cfe4fb'], 60, 4); }
       else if (e.type === 'gift') fx.say('+' + e.snow + '❄', X(e.man.x + 0.5), Y(e.man.y), 20, '#bfe6ff');
       else if (e.type === 'build') { K.sfx('build'); fx.burst(X(e.man.x + 0.5), Y(e.man.y + 0.8), 10, ['#fff', '#cfe4fb'], 110, 6); }
+      else if (e.type === 'sold') { K.sfx('cool'); fx.burst(X(e.man.x + 0.5), Y(e.man.y + 0.6), 14, ['#fff', '#cfe4fb'], 130, 7); fx.say('+' + e.snow + '❄', X(e.man.x + 0.5), Y(e.man.y + 0.2), 24, '#bfe6ff'); }
       else if (e.type === 'melted') K.sfx('melted');
       else if (e.type === 'hurt') { K.sfx('hurt'); shake = 1; fx.say('−' + e.hurt + ' 🧊', X(5.5), Y(1.2), 28, '#ff9d8f'); if (navigator.vibrate) navigator.vibrate(80); }
       else if (e.type === 'wave') { K.sfx(e.boss ? 'boss' : 'wave'); toast(e.boss ? 'A dragon!' : e.sky === 'sun' ? 'Wave ' + e.wave + '\n☀️ Sun: snowmen melt' : e.sky === 'storm' ? 'Wave ' + e.wave + '\n🌨️ Snowstorm: more snow!' : 'Wave ' + e.wave); }
@@ -52,6 +53,7 @@
 
   // ---------- touch ----------
   // Tap a free place: build. Tap or hold a snowman: pack more snow on it. Drag it: move it.
+  // The sell button shows while a snowman is touched and a moment after: tap it, or drop the snowman on it.
   function square(e) { var x = Math.floor((e.clientX - o.left) / o.tile), y = Math.floor((e.clientY - o.top) / o.tile); return { x: x, y: y, on: x >= 0 && y >= 0 && x < R.COLS && y < R.ROWS }; }
   function choose(kind) { pick = kind; Array.prototype.forEach.call(document.querySelectorAll('.card'), function (b) { b.classList.toggle('on', b.getAttribute('data-kind') === kind); }); }
   function put(q) {
@@ -64,7 +66,7 @@
     if (screen !== 'play' || hold) return;
     e.preventDefault(); var q = square(e), m = q.on && R.manAt(run, q.x, q.y);
     try { stage.setPointerCapture(e.pointerId); } catch (x) { /* already gone */ }
-    if (m) { hold = { id: e.pointerId, man: m, move: false }; run.pour = m; pack(m, R.TAP); }
+    if (m) { hold = { id: e.pointerId, man: m, move: false }; chosen = m; chosenT = 4; run.pour = m; pack(m, R.TAP); }
     else { hold = { id: e.pointerId, build: true }; hover = q; }
   });
   function pack(m, n) { var got = R.pour(run, m, n); if (got) { K.sfx('pour'); fx.burst(X(m.x + 0.5), Y(m.y + 0.2), 4, ['#fff', '#cfe4fb'], 60, 4); } else if (run.snow < 1) K.sfx('no'); }
@@ -73,13 +75,18 @@
     if (!hold) { hover = e.pointerType === 'mouse' ? q : null; return; }
     if (e.pointerId !== hold.id) return; hover = q;
     if (hold.man && (q.x !== hold.man.x || q.y !== hold.man.y)) { hold.move = true; run.pour = null; }
+    $('sell').classList.toggle('over', !!hold.move && onSell(e)); if (hold.move && onSell(e)) hover = null;
   });
+  function onSell(e) { var r = $('sell').getBoundingClientRect(); return e.clientX > r.left - 6 && e.clientX < r.right + 6 && e.clientY > r.top - 6 && e.clientY < r.bottom + 6; }
+  function sell() { if (chosen) { R.sell(run, chosen); chosen = null; take(); } }
+  $('sell').addEventListener('click', sell);
   function up(e) {
     if (!hold || e.pointerId !== hold.id) return;
-    var q = square(e), h = hold; hold = null; if (run) run.pour = null;
+    var q = square(e), h = hold; hold = null; if (run) run.pour = null; $('sell').classList.remove('over');
     if (e.pointerType !== 'mouse') hover = null;
     if (screen !== 'play' || e.type === 'pointercancel') return;
-    if (h.build || h.card) put(q); else if (h.move && !(q.x === h.man.x && q.y === h.man.y) && !R.move(run, h.man, q.x, q.y)) K.sfx('no');
+    if (h.move && onSell(e)) sell();
+    else if (h.build || h.card) put(q); else if (h.move && !(q.x === h.man.x && q.y === h.man.y) && !R.move(run, h.man, q.x, q.y)) K.sfx('no');
   }
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
   var WHAT = { thrower: 'throws fast', bucket: 'hits many', breezy: 'slows them', triplet: 'throws 3', longshot: 'throws far', wally: 'blocks road', cloudia: 'gives snow', scoop: 'fills friends' };
@@ -110,6 +117,7 @@
     if (screen === 'title') { if ((botT -= dt) < 0) { botT = 0.4; R.bot(run); run.snow = Math.max(run.snow, 120); run.lives = 10; } if (run.wave > 7) begin(true); }
     R.step(run, dt); take();
     if (run.pour && (poured -= dt) < 0) { poured = 0.12; if (run.snow > 1 && run.pour.body < R.MEN[run.pour.kind].max) pack(run.pour, 0.01); }
+    if (chosen && !(hold && hold.man) && (chosenT -= dt) < 0) chosen = null;
     shake = Math.max(0, shake - dt * 2.5);
     tint += ((run.sky === 'sun' ? 1 : run.sky === 'storm' ? -1 : 0) - tint) * Math.min(1, dt * 1.5);
     var want = run.sky === 'storm' ? 90 : run.sky === 'sun' ? 8 : 34, f, i, k = 0, wind = run.sky === 'storm' ? 130 : 12;
@@ -182,6 +190,8 @@
     cards = cards || document.querySelectorAll('.card');
     for (var i = 0; i < cards.length; i++) { var poor = run.snow < R.MEN[cards[i].getAttribute('data-kind')].cost; if (cards[i].pkPoor !== poor) { cards[i].pkPoor = poor; cards[i].classList.toggle('poor', poor); } }
     var calm = !run.queue.length && !run.foes.length && !run.over, b = $('next'); if (b.pkOn !== calm) { b.pkOn = calm; b.classList.toggle('show', calm); }
+    b = $('sell'); if (b.pkOn !== !!chosen) { b.pkOn = !!chosen; b.classList.toggle('show', b.pkOn); }
+    if (chosen) K.text(b, 'Sell +' + R.worth(chosen) + '❄');
     if (calm) K.text($('nextText'), run.wave ? 'Now! +' + Math.floor(run.calm) + '❄' : 'Start');
   }
 

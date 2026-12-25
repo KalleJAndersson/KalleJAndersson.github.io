@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   var kit = typeof module !== 'undefined' && module.exports ? require('../../shared/actionkit.js') : root.ActionKit;
-  var COLS = 8, ROWS = 11, LIVES = 10, START_SNOW = 70, POUR = 26, TAP = 4, MOVE_COST = 5;
+  var COLS = 8, ROWS = 11, LIVES = 10, START_SNOW = 80, POUR = 26, TAP = 4, MOVE_COST = 5, SELL = 0.7;   // SELL times Scoop's extra must stay under 1, or selling makes snow out of nothing
   var WAY = kit.path([[1.5, 11.6], [1.5, 8.5], [6.5, 8.5], [6.5, 5.5], [1.5, 5.5], [1.5, 2.5], [5.5, 2.5], [5.5, 0.9]]);
   var KEEP_OUT = ['5,0', '4,0', '6,0', '3,0'];      // the igloo and the penguins
 
@@ -31,7 +31,7 @@
     kettle: { hp: 105, sp: 0.5, heat: 2.4, pay: 18, hurt: 2 },
     dragon: { hp: 420, sp: 0.36, heat: 4, pay: 70, hurt: 5 }
   };
-  var WEATHER = { calm: { fall: 1.8 }, sun: { fall: 0.6, melt: 0.2 }, storm: { fall: 4, slow: 0.8 } };
+  var WEATHER = { calm: { fall: 2.1 }, sun: { fall: 0.9, melt: 0.2 }, storm: { fall: 4.4, slow: 0.8 } };
 
   function key(x, y) { return x + ',' + y; }
   var ON_WAY = {};
@@ -73,6 +73,13 @@
     run.snow -= MOVE_COST; m.x = x; m.y = y; m.wait = 0.5; m.road = !!ON_WAY[key(x, y)];
     run.events.push({ type: 'build', man: m }); return true;
   }
+  // Sells a snowman for most of the snow that is left in it
+  function worth(m) { return Math.floor(m.body * SELL); }
+  function sell(run, m) {
+    var i = run.men.indexOf(m), n = worth(m); if (i < 0) return -1;
+    run.men.splice(i, 1); run.snow += n; if (run.pour === m) run.pour = null;
+    run.events.push({ type: 'sold', man: m, snow: n }); return n;
+  }
   // Packs more snow on a snowman, up to `much`. Also brings back one that is only a hat on the ground.
   function pour(run, m, much) {
     var n = Math.min(much, run.snow, MEN[m.kind].max - m.body); if (n <= 0) return 0;
@@ -102,7 +109,7 @@
     if (run.pour) pour(run, run.pour, POUR * dt);
     if (!run.queue.length && !run.foes.length) {
       if (run.wave && !run.calm) {
-        run.calm = 9; run.sky = 'calm'; var bonus = 16 + Math.min(60, run.wave * 3); run.snow += bonus + gifts(run); run.score += 50 * run.wave;
+        run.calm = 9; run.sky = 'calm'; var bonus = 20 + Math.min(60, run.wave * 3); run.snow += bonus + gifts(run); run.score += 50 * run.wave;
         run.events.push({ type: 'cleared', wave: run.wave, snow: bonus });
       }
       if (run.wave && (run.calm -= dt) <= 0) begin(run);
@@ -203,6 +210,6 @@
     if (n < SPOTS.length && run.snow > MEN[kind].cost + Math.min(80, n * 9)) build(run, kind, SPOTS[n][0], SPOTS[n][1]);
     if (run.snow > 150) run.men.forEach(function (m) { if (run.snow > 90) pour(run, m, 6); });
   }
-  var api = { COLS: COLS, ROWS: ROWS, LIVES: LIVES, MEN: MEN, HOT: HOT, WAY: WAY, ON_WAY: ON_WAY, KEEP_OUT: KEEP_OUT, TAP: TAP, MOVE_COST: MOVE_COST, wave: wave, weather: weather, newRun: newRun, step: step, build: build, move: move, pour: pour, start: start, manAt: manAt, canBuild: canBuild, reach: reach, foe: foe, bot: bot };
+  var api = { COLS: COLS, ROWS: ROWS, LIVES: LIVES, MEN: MEN, HOT: HOT, WAY: WAY, ON_WAY: ON_WAY, KEEP_OUT: KEEP_OUT, TAP: TAP, MOVE_COST: MOVE_COST, wave: wave, weather: weather, newRun: newRun, step: step, build: build, move: move, worth: worth, sell: sell, pour: pour, start: start, manAt: manAt, canBuild: canBuild, reach: reach, foe: foe, bot: bot };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Rules = api;
 })(this);
