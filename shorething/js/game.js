@@ -79,11 +79,11 @@
     var best = g.best, c = document.createElement('canvas'), q = c.getContext('2d'), n = best ? best.word.replace('qu', 'q').length : 0, s = Math.min(52, 264 / Math.max(n, 1)), i, letters = best ? best.word.replace('qu', 'q') : '';
     c.width = 560; c.height = 210; c.style.width = '280px'; q.scale(2, 2); q.fillStyle = '#f7dfa9'; q.fillRect(0, 0, 280, 105); q.fillStyle = '#5fd0d6'; q.fillRect(0, 88, 280, 20); for (i = 0; i < 10; i++) A.O(q, i * 32, 88, 19, 5, '#fff'); A.O(q, 140, 100, 160, 9, '#5fd0d6');
     for (i = 0; i < n; i++) A.put(q, D.tile(letters[i], 'dry', false, i % 4, 60), 140 + (i - (n - 1) / 2) * s, 48 + (i % 2 ? 3 : -3), s / 64, (A.rnd(i) - 0.5) * 0.14);
-    kit.finish({ score: g.score, title: 'High tide!', quip: g.n + (g.n === 1 ? ' word' : ' words') + (best ? ' · best: ' + best.word + ', ' + best.points.toLocaleString('en') : ''), pic: c, wait: 2300 });
+    kit.finish({ score: g.score, title: 'High tide!', quip: g.n + (g.n === 1 ? ' word' : ' words') + (best ? ' · best: ' + best.word + ', ' + best.points.toLocaleString('en') : ''), pic: best ? c : null, wait: 2300 });
   }
   function tools() {
     var p = word.length ? R.points(g, word) : 0, b = $('send');
-    K.text(b, p ? '🌊 ' + R.text(word) + '  +' + p.toLocaleString('en') : word.length ? R.text(word) : 'Pick letters'); b.className = p ? 'ready' : ''; b.setAttribute('aria-disabled', p ? 'false' : 'true');
+    K.text(b, p ? '🌊 ' + R.text(word) + '  +' + p.toLocaleString('en') : word.length ? R.text(word) : 'Pick letters'); b.className = p ? demo && kit.once('spell') ? 'ready nudge' : 'ready' : ''; b.setAttribute('aria-disabled', p ? 'false' : 'true');
     K.text($('crabBtn'), '🦀 ' + g.crabs); $('crabBtn').disabled = !g.crabs; K.text($('digBtn'), word.length ? '✕' : '🔄'); $('digBtn').setAttribute('aria-label', word.length ? 'Put the letters back' : 'New letters, but the wave comes'); K.text($('count'), '📖 ' + g.n);
   }
   // The crab puts a good word up; it is worth half, and the player still decides.
@@ -161,7 +161,7 @@
     if (mode !== 'play' || busy > 0) return;
     if (!demo) return;
     var i = 0; while (i < word.length && word[i] === demo[i]) i++; if (word.length > i) return;
-    var t = time % 1.2, press = t < 0.7 ? K.ease(t, 0.3, 0.45) : 1 - K.ease(t, 0.7, 0.85), b = $('send').getBoundingClientRect(), p = i < demo.length ? home(demo[i]) : { x: b.left + b.width * 0.6, y: b.top + 22 }; K.hand(c, p.x + 8, p.y + 6, 84, press, 0.95);
+    var t = time % 1.2, press = t < 0.7 ? K.ease(t, 0.3, 0.45) : 1 - K.ease(t, 0.7, 0.85), p; if (i >= demo.length) return; p = home(demo[i]); K.hand(c, p.x + 8, p.y + 6, 84, press, 0.95);
   }
   // The name of the game lies on the beach in letters, and the waves reach for the last row.
   function title(c, dt) {

@@ -351,6 +351,10 @@
     'hedgehogpinball': daily('hedgehogpinball', { unit: ['points', 'poäng'], best: function () { var s = J('hedgehogpinball.v1'); return s ? s.best : 0; } }),
     'slothinahurry':   daily('slothinahurry', { unit: ['points', 'poäng'], best: function () { var s = J('slothinahurry.v1'); return s ? s.best : 0; } }),
     'cattower':        daily('cattower', { unit: ['points', 'poäng'], best: function () { var s = J('cattower.v1'); return s ? s.best : 0; } }),
+    // Word, bubble and dice games (25 Dec, shared/endless.js)
+    'shorething':       daily('shorething', { unit: ['points', 'poäng'], best: function () { var s = J('shorething.v1'); return s ? s.best : 0; } }),
+    'bubblesqueak':     daily('bubblesqueak', { unit: ['points', 'poäng'], best: function () { var s = J('bubblesqueak.v1'); return s ? s.best : 0; } }),
+    'paradice':         daily('paradice', { unit: ['points', 'poäng'], best: function () { var s = J('paradice.v1'); return s ? s.best : 0; } }),
     'sneezerocket':    { unit: ['points', 'poäng'], best: function () { var s = J('sneezerocket.v1'); return s ? s.best : 0; } }
   };
 
