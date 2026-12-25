@@ -13,6 +13,8 @@
   var best = { days: 0, score: 0 };
   try { best = JSON.parse(localStorage.getItem('fj.best')) || best; } catch (e) { /* ignore */ }
 
+  var FONT = 'ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif';
+
   var ICON = {
     bigladle: '🥄', castiron: '🍳', weathervane: '🐓', butter: '🧈', maple: '🍁', blueberry: '🫐', honey: '🍯', windbreak: '🌳',
     spatula: '🥢', calm: '🎐', syrup: '🍶', batter: '🥣'
@@ -30,7 +32,8 @@
   }
   window.addEventListener('resize', resize);
 
-  function plateLine() { return H - Math.max(110, H * 0.17); }     // screen y of the plate surface
+  function onTitle() { return !s || !s.round; }
+  function plateLine() { return onTitle() ? H * 0.6 : H - Math.max(110, H * 0.17); }     // screen y of the plate surface
   function panLine() { return Math.min(170, H * 0.26); }           // where the pan sits on screen once the stack is tall
   function sx(x) { return W / 2 + x * scale; }
   function sy(y) { return plateLine() - (y - cam) * scale; }
@@ -214,28 +217,19 @@
 
   // ---------------------------------------------------------------- drawing
 
-  var SKY = {
-    sunny:   ['#7cc8f2', '#d4f0ff'],
-    breezy:  ['#8fc9e8', '#e4f4fb'],
-    gusty:   ['#9db8cf', '#e2ecf2'],
-    drizzle: ['#8e9cab', '#cfd8df'],
-    snow:    ['#b5c6d6', '#eef3f7'],
-    storm:   ['#4d5a70', '#8f9bab']
-  };
-
   function draw() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     var weather = s && s.round ? s.round.weather : 'sunny';
-    var sky = SKY[weather];
+    var sky = FJArt.MOOD[weather];
     var g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, sky[0]); g.addColorStop(1, sky[1]);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
-    if (weather === 'sunny' || weather === 'breezy') drawSun();
+    if (weather === 'sunny' || weather === 'breezy') FJArt.sun(ctx, W * 0.17, onTitle() ? H * 0.17 : 176, clock);
     drawClouds(weather);
     drawHills();
-    if (!s || !s.round) { drawTable(); drawTitleStack(); drawWeatherFx('breezy'); return; }
+    if (onTitle()) { drawTable(); drawTitleStack(); drawWeatherFx('breezy'); FJArt.awning(ctx, W, 34, DPR); return; }
 
     drawTable();
     var rd = s.round;
@@ -247,77 +241,34 @@
     drawParticles();
     drawWeatherFx(weather);
     drawWindsock();
+    FJArt.awning(ctx, W, 80, DPR);
     drawFloaters();
     if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.6) + ')'; ctx.fillRect(0, 0, W, H); }
   }
 
-  function drawSun() {
-    var x = W * 0.18, y = 120;
-    var g = ctx.createRadialGradient(x, y, 5, x, y, 70);
-    g.addColorStop(0, 'rgba(255,240,170,1)'); g.addColorStop(0.35, 'rgba(255,220,120,.8)'); g.addColorStop(1, 'rgba(255,220,120,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(x, y, 70, 0, Math.PI * 2); ctx.fill();
-  }
 
   function drawClouds(weather) {
-    var dark = weather === 'storm' ? '#6b778a' : weather === 'drizzle' ? '#aab4bd' : '#ffffff';
-    ctx.fillStyle = dark;
-    ctx.globalAlpha = weather === 'sunny' ? 0.75 : 0.9;
+    var dark = weather === 'storm' ? ['#6b778a', '#566277'] : weather === 'drizzle' ? ['#b7c1ca', '#97a4b0'] : ['#ffffff', '#d3e8f4'];
     clouds.forEach(function (c) {
-      var x = c.x * W, y = 90 + c.y * H * 0.35 + cam * scale * 0.15, r = 18 * c.s * (W / 400);
+      var x = c.x * W, y = 90 + c.y * H * 0.35 + cam * scale * 0.15;
       y = ((y % (H * 0.7)) + H * 0.7) % (H * 0.7) + 60;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.arc(x + r * 1.1, y - r * 0.4, r * 1.25, 0, Math.PI * 2);
-      ctx.arc(x + r * 2.3, y, r * 0.95, 0, Math.PI * 2);
-      ctx.fill();
+      Scenery.cloud(ctx, x, y, 0.75 * c.s * (W / 400), dark[0], dark[1]);
     });
-    ctx.globalAlpha = 1;
   }
 
   function drawHills() {
-    var base = plateLine() + 30 + cam * scale * 0.35;
-    if (base - 80 > H) return;
-    var weather = s && s.round ? s.round.weather : 'sunny';
-    ctx.fillStyle = weather === 'snow' ? '#e8eef4' : weather === 'storm' ? '#4f6b4f' : '#9ccc7a';
-    ctx.beginPath();
-    ctx.moveTo(0, base);
-    for (var x = 0; x <= W; x += 10) ctx.lineTo(x, base - 50 - Math.sin(x / W * 5 + 1) * 18 - Math.sin(x / W * 13) * 6);
-    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
-    ctx.fillStyle = weather === 'snow' ? '#d6e0ea' : weather === 'storm' ? '#3d573d' : '#86bb64';
-    ctx.beginPath();
-    ctx.moveTo(0, base);
-    for (x = 0; x <= W; x += 10) ctx.lineTo(x, base - 22 - Math.sin(x / W * 7 + 3) * 10);
-    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+    var base = plateLine() + 26 + cam * scale * 0.35;
+    if (base - 330 > H) return;
+    FJArt.land(ctx, W, base, DPR, s && s.round ? s.round.weather : 'sunny');
   }
 
   function drawTable() {
     var top = sy(0) + 4;
-    if (top > H + 10) return;
-    // tablecloth
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, top, W, H - top + 400);
-    var cell = 18;
-    ctx.fillStyle = '#e0605a';
-    for (var y = 0; y * cell < H - top + cell; y++) {
-      for (var x = 0; x * cell < W + cell; x++) {
-        if ((x + y) % 2 === 0) ctx.fillRect(x * cell, top + y * cell, cell, cell);
-      }
-    }
-    ctx.fillStyle = 'rgba(255,255,255,.35)';
-    for (y = 0; y * cell < H - top + cell; y++) for (x = 0; x * cell < W + cell; x++) if ((x + y) % 2 === 1 && (x % 2 === 0)) ctx.fillRect(x * cell, top + y * cell, cell, cell);
-    ctx.fillStyle = 'rgba(0,0,0,.08)';
-    ctx.fillRect(0, top, W, 6);
-    // plate
-    var pw = (s && s.round ? s.round.plateW : FJ.PLATE_W) * scale;
-    ctx.fillStyle = 'rgba(0,0,0,.12)';
-    ellipse(W / 2, top + 6, pw * 0.6, 7);
-    ctx.fillStyle = '#f4f7fa';
-    ellipse(W / 2, top + 1, pw * 0.55, 8);
-    ctx.fillStyle = '#ffffff';
-    ellipse(W / 2, top - 1, pw * 0.42, 5);
-    ctx.strokeStyle = '#b9d4e8'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(W / 2, top + 1, pw * 0.55, 8, 0, 0, Math.PI * 2); ctx.stroke();
+    if (top - 80 > H) return;
+    var back = top - 9;
+    FJArt.table(ctx, W, back, H - plateLine() + 60, DPR);
+    if (!onTitle()) FJArt.things(ctx, W, back + 6);
+    FJArt.plate(ctx, W / 2, top, (s && s.round ? s.round.plateW : FJ.PLATE_W) * scale * (onTitle() ? TITLE_K : 1));
   }
 
   function ellipse(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, Math.PI * 2); ctx.fill(); }
@@ -338,20 +289,7 @@
     ctx.save();
     ctx.translate(px, py);
     if (rot) ctx.rotate(rot);
-    var g = ctx.createLinearGradient(0, -ph / 2, 0, ph / 2);
-    g.addColorStop(0, '#f6c46a'); g.addColorStop(0.35, '#e9a646'); g.addColorStop(1, '#b8722a');
-    ctx.fillStyle = g;
-    roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,240,200,.55)';
-    roundRect(-pw / 2 + ph * 0.4, -ph / 2 + 1, pw - ph * 0.8, ph * 0.28, ph * 0.14);
-    ctx.fill();
-    if (glued) {
-      ctx.fillStyle = 'rgba(150,70,15,.85)';
-      roundRect(-pw / 2 + 2, -ph / 2 - 1.5, pw - 4, 3, 1.5); ctx.fill();
-      ellipse(-pw * 0.3, -ph / 2 + 3, 2.2, 4);
-      ellipse(pw * 0.28, -ph / 2 + 4, 2, 5);
-    }
+    FJArt.pancake(ctx, pw, ph, glued);
     ctx.restore();
   }
 
@@ -368,16 +306,11 @@
       var t = rd.stack[n - 1];
       var bx = sx(t.x + shake), by = sy(n * FJ.PANCAKE_H) - 1;
       // butter pat on top
-      ctx.fillStyle = '#fff1a8';
-      roundRect(bx - 3.2 * scale, by - 2.2 * scale, 6.4 * scale, 2.6 * scale, 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffe36b';
-      roundRect(bx - 3.2 * scale, by - 0.9 * scale, 6.4 * scale, 1.2 * scale, 2);
-      ctx.fill();
+      ctx.save(); ctx.translate(bx, by); FJArt.butter(ctx, scale * 0.8); ctx.restore();
     }
     if (wob > 0.75 && n > 1 && !rd.ended) {
       ctx.fillStyle = 'rgba(162,59,42,' + (0.5 + 0.5 * Math.sin(clock * 10)) + ')';
-      ctx.font = 'bold ' + Math.round(4 * scale) + 'px Trebuchet MS, sans-serif';
+      ctx.font = '900 ' + Math.round(4 * scale) + 'px ' + FONT;
       ctx.textAlign = 'center';
       ctx.fillText('wobbly!', sx(rd.stack[n - 1].x), sy(n * FJ.PANCAKE_H) - 6 * scale);
     }
@@ -411,18 +344,7 @@
     var r = (rd.width / 2 + 3) * scale;
     // handle (points away from the middle so it never hides the pancake)
     var dir = Math.cos(rd.panPhase) >= 0 ? -1 : 1;
-    ctx.strokeStyle = '#3a2a1e'; ctx.lineWidth = 2.6 * scale; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(px + dir * r * 0.9, py - 1); ctx.lineTo(px + dir * (r + 13 * scale), py - 3 * scale); ctx.stroke();
-    ctx.strokeStyle = '#8a5a3a'; ctx.lineWidth = 1.6 * scale;
-    ctx.beginPath(); ctx.moveTo(px + dir * (r + 5 * scale), py - 1.6 * scale); ctx.lineTo(px + dir * (r + 13 * scale), py - 3 * scale); ctx.stroke();
-    // pan body
-    ctx.fillStyle = '#2d2d33';
-    ctx.beginPath();
-    ctx.ellipse(px, py, r, 3.5 * scale, 0, 0, Math.PI);
-    ctx.lineTo(px - r, py);
-    ctx.fill();
-    ctx.fillStyle = '#4a4a55';
-    ellipse(px, py, r, 1.6 * scale);
+    FJArt.pan(ctx, px, py, r, dir, scale);
     if (!rd.falling && rd.reload <= 0 && rd.batter > 0 && !rd.ended) {
       drawPancake(x, y + FJ.PANCAKE_H * 0.35, rd.width * 0.92, 0, false, FJ.PANCAKE_H * 0.8);
       // steam
@@ -480,7 +402,7 @@
   function drawWindsock() {
     var wind = windNow();
     var max = 50;
-    var x = W - 26, y = 100;
+    var x = W - 48, y = 122;
     ctx.strokeStyle = '#6b4a2e'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 60); ctx.stroke();
     var k = Math.min(1, Math.abs(wind) / max);
@@ -506,7 +428,7 @@
     floaters.forEach(function (f) {
       var a = f.t < 1 ? 1 : 1 - (f.t - 1) / 0.4;
       ctx.globalAlpha = Math.max(0, a);
-      ctx.font = 'bold ' + Math.round(5 * scale * (1 + Math.max(0, 0.25 - f.t))) + 'px Trebuchet MS, sans-serif';
+      ctx.font = '900 ' + Math.round(5 * scale * (1 + Math.max(0, 0.25 - f.t))) + 'px ' + FONT;
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.9)';
       var x = Math.max(60, Math.min(W - 60, sx(f.x)));
       ctx.strokeText(f.text, x, sy(f.y));
@@ -516,9 +438,17 @@
     ctx.globalAlpha = 1;
   }
 
+  // A tall stack on the title, swaying a little.
+  var TITLE_K = 1.45;
   function drawTitleStack() {
-    var xs = [0, 2, -1, 3, 1, -2, 0, 2];
-    xs.forEach(function (x, i) { drawPancake(x, i * FJ.PANCAKE_H + FJ.PANCAKE_H / 2, FJ.PANCAKE_W, 0, i > 0 && i % 3 === 0); });
+    var xs = [0, 1.5, -1, 2, 0.5, -1.5, 0, 1], k = TITLE_K, th = FJ.PANCAKE_H * scale * k, w = FJ.PANCAKE_W * scale * k;
+    var n = Math.max(4, Math.min(xs.length, Math.floor((plateLine() - $('title').querySelector('.tag').getBoundingClientRect().bottom - 34) / th)));
+    for (var i = 0; i < n; i++) {
+      ctx.save(); ctx.translate(W / 2 + xs[i] * scale + Math.sin(clock * 1.6) * i * 0.5, sy(0) - th * (i + 0.5));
+      FJArt.pancake(ctx, w, th * 0.94, i === 2 || i === n - 1);
+      if (i === n - 1) { ctx.translate(0, -th * 0.5); FJArt.butter(ctx, scale * 1.3); }
+      ctx.restore();
+    }
   }
 
   // ---------------------------------------------------------------- HUD
