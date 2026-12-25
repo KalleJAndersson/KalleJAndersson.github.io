@@ -1,0 +1,6 @@
+:root { --bg: #2b3f73; --edge: #a8283f; --accent: #ffcf4a; --accent2: #d9861c; --alt: #f7a8b8; --alt2: #c9506e; }
+#mult { background: #ffcf4a; color: #2b2540; }
+#strikes { gap: 4px; padding: 0 8px; }
+#strikes i { width: 20px; height: 24px; display: grid; place-items: center; border-radius: 6px; font-style: normal; background: rgba(255,255,255,.16); color: rgba(255,255,255,.45); font-size: 1rem; }
+#strikes i.on { background: #ff5a6e; color: #fff; }
+#play .toast { top: 89%; }

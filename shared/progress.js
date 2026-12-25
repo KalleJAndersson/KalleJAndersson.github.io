@@ -12,14 +12,14 @@
 
   // Shared parts, and games whose keys do not start with their folder name.
   var OTHER = ('lb mb daily clock smart action play race pp ' +
-    'alembicWorks alembicWorks2 biostack cc thimblecroft drawbridgeRush pleat ferryTales findDermot fj gridkeeper goldenDiscs jj ' +
+    'alembicWorks alembicWorks2 biostack cc thimblecroft dayforknight doorsandsnores drawbridgeRush pleat ferryTales findDermot fj gridkeeper goldenDiscs jj ' +
     'daedalus lamplight-point riverTurtle lamplighter mj mh picnicpack queensGarden rewild peasantsBargain beforeTheTide sandReckoner ' +
     'livingBridge fleeceToFortune meridian sp uddaut manytomorrows').split(' ');
   // Every game folder.
   var GAMES = ('airmoose alchemist alembictwo antbridge backseatgrandma beatthegrumps bellycurling body-sim bokstavsmasken boobreakfast ' +
-    'bridges bubblesqueak burrow caferegulars catchjack cattower chillhill cottoncandy croft drawbridge drawtheline dumplings dustbunny ' +
-    'ferrytales find-dermot find-dermot-2 fishinafish flapjacks fossiljakt gnomeadvantage goingup gravytrain greaseglory gridbalancer ' +
-    'halfway handsfull hanoi hedgehogpinball hedgelight iceroad jamjar knockitoff labyrinth lighthouse littlebigbang livingbridge ' +
+    'bridges bubblesqueak burrow caferegulars catchjack cattower chillhill cottoncandy croft dayforknight doorsandsnores drawbridge drawtheline dumplings dustbunny ' +
+    'fauxpaws ferrytales find-dermot find-dermot-2 fishinafish flapjacks fossiljakt gnomeadvantage goingup gravytrain greaseglory gridbalancer ' +
+    'halfway handsfull hanoi hedgehogpinball hedgelight iceroad icetomeetyou jamjar knockitoff labyrinth lighthouse littlebigbang livingbridge ' +
     'lootbehold loppis loshu marketscales mazerunner memoryheist moomeetsquack nightbus nothingbutnest oddmachine oneplank outtolaunch ' +
     'paradice passwordvault pebblelane peekparty picnic poppost puttitthere queensgarden quilt recyclingsorter rewilding rice-chessboard ' +
     'royalflush sandcastle sandreckoner scoops sheepfarmer shorething sinkingship slothinahurry sneezerocket sockline sofasogood ' +
