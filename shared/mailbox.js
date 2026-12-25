@@ -345,9 +345,13 @@
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', cupToo); else cupToo();
   }
 
+  var api = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+
   welcome();
   showDaily();
   if (GAME) sendDaily(); // one from before that didn't get through
+  root.Mailbox = api;
+  if (GAME && add) add('arcadestats.js'); // time played and more, for the badges on the trophy shelf
   if (root.opener) {
     root.addEventListener('message', function (e) {
       var m = e.data;
@@ -360,6 +364,4 @@
     doc.addEventListener('visibilitychange', tell);
     root.addEventListener('pagehide', tell);
   }
-
-  root.Mailbox = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 })(this);

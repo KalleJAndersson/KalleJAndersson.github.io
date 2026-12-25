@@ -481,6 +481,7 @@
     if (st.me && st.me !== name) rename(st, st.me, name);
     st.me = name;
     var beat = record(st, name, best, today, day);
+    if (beat) doc.dispatchEvent(new Event('vb-beat')); // for shared/arcadestats.js
     store(GAME, st);
     refreshDot(false);
     // A score that went up means a round just ended: count it, and tell the world board.
