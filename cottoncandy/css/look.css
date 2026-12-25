@@ -62,3 +62,4 @@ html:not(.phone):not(.up) #topbar, html:not(.phone):not(.up) #bottombar { left: 
 .up .screen .row > button, .up .screen > button { zoom: 1; font-size: 27px; padding: 14px 24px; } .up #pathEnd .row { flex-wrap: wrap; width: 460px; } .up #peNext { order: -1; flex: 1 0 100%; } .up #pathEnd .row > button { flex: 1; }
 .up #map { padding-top: 18px; } .up #mapScroll { overflow: hidden auto; } .up .mapTop h2 { font-size: 42px; } .up .node { zoom: 1; width: 78px; height: 78px; margin: -39px 0 0 -39px; font-size: 28px; }
 .up .world { left: 0; right: 0; top: auto; bottom: auto; border-left: 0; border-top: 3px dashed rgba(255, 255, 255, .8); } .up .world b { font-size: 25px; top: 12px; }
+.up #pathEnd .row #peNext { flex: 1 0 100%; }
