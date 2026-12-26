@@ -36,3 +36,4 @@ button.big:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(2
 .offer .ic { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #fff; }
 .offer button { min-height: 40px; background: linear-gradient(#ffe07a, #ffbf36); box-shadow: 0 3px 0 #c9801a; } #forecast { border-radius: 20px; }
 @media (max-height: 640px) { .front { padding-top: 54px; gap: 7px; } .front h1 { font-size: 2.9rem; } .front button.big { min-height: 50px; } }
+#muteBtn { min-width: 42px; min-height: 36px; position: relative; } #muteBtn::after { content: ""; position: absolute; inset: -4px -6px -10px; }

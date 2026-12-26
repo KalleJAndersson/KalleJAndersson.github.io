@@ -409,7 +409,7 @@ button.big { border-radius: 6px; }
 .g-text { font-weight: bold; font-size: 1.02rem; margin-top: 2px; }
 .g-sub { font-size: 0.85rem; color: #6a4a1c; margin-top: 4px; }
 .g-next { margin-top: 10px; }
-.g-skip { display: block; margin: 8px auto 0; padding: 2px 8px; font-size: 0.72rem; background: transparent !important; color: #7a5a2c !important;
+.g-skip { display: block; margin: 4px auto -4px; min-height: 36px; padding: 4px 14px; font-size: 0.72rem; background: transparent !important; color: #7a5a2c !important;
   box-shadow: none !important; text-shadow: none !important; opacity: 0.8; }
 .g-card { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, 88vw); max-width: none; padding: 18px 20px 12px; }
 .g-float { left: 50%; bottom: 90px; transform: translateX(-50%); width: max-content; max-width: 88vw; }
@@ -471,3 +471,5 @@ html.pixel .tile-name, html.pixel .slot.full { color: var(--px-bone); }
   .side .tab img.px-emoji { display: block; margin: 0 auto 2px; width: 14px; height: 14px; }
   .gather { flex-wrap: wrap; gap: 2px 6px; }
 }
+
+@media (pointer: coarse) { button.small { min-height: 36px; } }

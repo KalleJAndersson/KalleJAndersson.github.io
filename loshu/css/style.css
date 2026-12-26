@@ -341,3 +341,13 @@ button:disabled { opacity: 0.45; cursor: default; }
 .part-head b { font-size: 1.1rem; letter-spacing: 0.5px; }
 .part-head small { opacity: 0.8; font-size: 0.82rem; }
 @keyframes flicker { 0%, 100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.12) rotate(3deg); } }
+
+/* ---------- short phones: everything on the screen at once ---------- */
+@media (max-height: 620px) {
+  .play { padding-top: 4px; padding-bottom: calc(6px + var(--safe-b)); }
+  .play-tip { margin-top: 2px; padding: 5px 10px; }
+  .board-wrap { margin-top: 4px; }
+  .tray { margin-top: 6px; padding: 6px; }
+  .play-actions { margin-top: 8px; }
+  .act { min-height: 46px; }
+}

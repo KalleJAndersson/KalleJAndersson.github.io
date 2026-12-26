@@ -115,8 +115,8 @@ button { font-family: inherit; cursor: pointer; color: inherit; touch-action: ma
 .room-name { font-size: 1.15rem; color: var(--gold); }
 .room-stats { display: flex; justify-content: center; gap: 16px; color: var(--card); font-size: 0.92rem; margin: 6px 0 4px; }
 .room-stats b { color: var(--gold); }
-.board-wrap { position: relative; }
-#board { display: block; width: 100%; height: min(70vh, 640px); touch-action: none; }
+.board-wrap { position: relative; padding-top: var(--tip, 0px); }
+#board { display: block; width: 100%; height: min(100dvh - 252px - var(--tip, 0px), 640px); min-height: 200px; touch-action: none; }
 .room-tip { position: absolute; left: 10px; right: 10px; top: 6px; background: rgba(251, 241, 223, 0.96); border-radius: 14px; padding: 9px 14px; font-size: 0.92rem; line-height: 1.35; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); text-align: center; pointer-events: none; animation: fade 0.3s ease-out; }
 .room-buttons { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
 .tool { flex: 1; max-width: 110px; background: var(--card); border: none; border-radius: 16px; padding: 8px 4px 6px; font-size: 1.35rem; display: flex; flex-direction: column; align-items: center; gap: 1px; box-shadow: 0 3px 0 #c9b08a; }
@@ -159,5 +159,5 @@ button { font-family: inherit; cursor: pointer; color: inherit; touch-action: ma
 @keyframes rise { from { opacity: 0; transform: translateY(-10px); } }
 
 @media (min-width: 700px) {
-  #board { height: min(66vh, 640px); }
+  #board { height: min(66vh, 100dvh - 252px - var(--tip, 0px), 640px); }
 }

@@ -130,7 +130,24 @@
       tab.style.top = top + 'px';
       shareTab.style.top = top + box.height + 6 + 'px';
     }
+    dodge();
     doc.addEventListener('pointerdown', away, true);
+  }
+  // Slides the tabs along the edge if they would cover a button or a word of the result.
+  function dodge() {
+    var LB = root.Leaderboard;
+    if (!LB || !LB.inTheWay || root.innerWidth > 1000) return;
+    var start = parseFloat(tab.style.top) || tab.offsetTop, gap = tab.offsetHeight + 6, all = shareTab ? gap + shareTab.offsetHeight : tab.offsetHeight;
+    tab.style.visibility = 'hidden'; if (shareTab) shareTab.style.visibility = 'hidden';
+    for (var d = 0; d < root.innerHeight; d += 8) {
+      for (var s = 1; s > -2; s -= 2) {
+        var top = start + s * d;
+        if (top < 56 || top + all > root.innerHeight - 8 || LB.inTheWay(tab, top, all)) continue;
+        tab.style.top = top + 'px'; if (shareTab) shareTab.style.top = top + gap + 'px';
+        d = root.innerHeight; break;
+      }
+    }
+    tab.style.visibility = ''; if (shareTab) shareTab.style.visibility = '';
   }
 
   function close() { if (ov) { ov.remove(); ov = null; } }

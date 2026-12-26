@@ -363,3 +363,5 @@ kbd { background: #fff; border: 1px solid var(--line); border-radius: 4px; paddi
 @media (prefers-reduced-motion: reduce) {
   .fh-ov *, .fh-toast { animation: none !important; }
 }
+
+@media (pointer: coarse) { button.small, .actions .sell { min-height: 36px; } }

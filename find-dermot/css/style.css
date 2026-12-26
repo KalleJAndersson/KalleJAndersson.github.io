@@ -80,3 +80,7 @@ button.big:active { transform: translateY(3px); box-shadow: 0 1px 0 #0f6f6d; }
 #place-grid i { font-style: normal; font-size: 1.6rem; } #place-grid b { flex: 1; font-size: .9rem; line-height: 1.1; } #place-grid span { font-weight: 900; color: #d0662a; font-variant-numeric: tabular-nums; }
 #place-grid button.next { background: #ffd45a; box-shadow: 0 3px 0 #c9952a; } #place-grid button:disabled { background: #efe6d0; color: #8b8270; box-shadow: none; cursor: default; }
 #places .link, #found .link { font: inherit; font-weight: 800; min-height: 44px; border: 0; background: none; color: #0d5654; cursor: pointer; } #found .best { margin: 2px 0; } #found .best:empty { display: none; }
+
+/* the card before a place: picture above the button on every width */
+#intro .portrait { display: block; margin-left: auto; margin-right: auto; }
+@media (max-width: 375px) { #hud { gap: 6px; padding-left: 8px; padding-right: 8px; } .hud-right { gap: 4px; } .hud-right button { padding: 6px 8px; } }

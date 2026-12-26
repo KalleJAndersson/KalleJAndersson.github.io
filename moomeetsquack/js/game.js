@@ -179,7 +179,7 @@
   // The title is the whole idea in one picture: this and that become something else.
   var SHOW = [['cow', 'duck'], ['elephant', 'bee'], ['cat', 'frog'], ['duck', 'cow'], ['pig', 'elephant'], ['bee', 'sheep'], ['frog', 'cat'], ['sheep', 'pig']];
   function title(c) {
-    var w = st.w, h = st.h, U = Math.min(w / 390, h / 760, 1.5), n = Math.floor(time / 3.2) % SHOW.length, t = time % 3.2, a = SHOW[n][0], b = SHOW[n][1], y = h * 0.62, k = Math.min(1, Math.max(0, (t - 0.7) / 0.35)), gap = 88 * U * (1 - k * k);
+    var w = st.w, h = st.h, U = Math.min(w / 390, h / 760, 1.5), n = Math.floor(time / 3.2) % SHOW.length, t = time % 3.2, a = SHOW[n][0], b = SHOW[n][1], y = h * (h < 620 ? 0.57 : 0.62), k = Math.min(1, Math.max(0, (t - 0.7) / 0.35)), gap = 88 * U * (1 - k * k);
     if (k < 1) { D.put(c, { head: a, body: a, size: 2 }, w / 2 - gap, y - Math.sin(k * 3.14) * 40 * U, 200 * U, 1 + Math.sin(time * 7) * 0.02); D.put(c, { head: b, body: b, size: 2 }, w / 2 + gap, y, 200 * U, 1 + Math.sin(time * 7 + 1) * 0.02); return; }
     var q = t - 1.05, s = 1 + Math.sin(q * 20) * 0.2 * Math.max(0, 1 - q * 1.8), m = { head: a, body: b, size: 4 };
     c.fillStyle = 'rgba(255,255,255,.28)'; c.beginPath(); for (var i = 0; i < 12; i++) { var g0 = i * 0.5236 + time * 0.25; c.moveTo(w / 2, y - 75 * U); c.arc(w / 2, y - 75 * U, 150 * U * Math.min(1, q * 6), g0, g0 + 0.26); } c.fill();

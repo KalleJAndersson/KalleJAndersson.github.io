@@ -293,9 +293,22 @@
     showTip(tip);
   }
 
+  function tipHeight(el) {
+    var was = el.classList.contains('hidden');
+    el.classList.remove('hidden');
+    var h = el.offsetHeight + 6;
+    el.classList.toggle('hidden', was);
+    return h;
+  }
+
   function showTip(text) {
     var el = $('room-tip');
     clearTimeout(showTip.timer);
+    // The board keeps its place below the tip until the next room, so nothing jumps when the tip goes.
+    el.parentNode.classList.toggle('has-tip', !!text);
+    if (text) el.textContent = text;
+    el.parentNode.style.setProperty('--tip', text ? tipHeight(el) + 'px' : '0px');
+    board.resize();
     if (!text) { el.classList.add('hidden'); return; }
     el.textContent = text; el.classList.remove('hidden');
     showTip.timer = setTimeout(function () { el.classList.add('hidden'); }, 7000);

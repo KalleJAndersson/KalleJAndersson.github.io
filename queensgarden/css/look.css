@@ -24,3 +24,6 @@ h2.section { font-weight: 900; font-size: 1.35rem; color: #fff; text-shadow: 0 2
 @media (min-width: 900px) { .app { max-width: 600px; } .t-hero { width: 240px; margin-top: 90px; } .t-inner { max-width: 560px; } }
 @media (min-width: 900px) and (max-height: 860px) { .t-name { font-size: 3.4rem; max-width: none; } .t-hero { width: 200px; margin-top: 70px; } }
 body[data-at=title] .app { visibility: hidden; }
+
+/* short phones: Undo and Hint on the screen together with the board */
+@media (max-height: 620px) { .rule { font-size: .78rem; padding: 6px 10px; } .board-wrap { max-width: 286px; margin-left: auto; margin-right: auto; } .tools { margin: 8px 0 4px; } }

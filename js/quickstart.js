@@ -30,6 +30,8 @@
     '.qs-toggle{display:block;margin:.5em auto;padding:.35em .9em;font:inherit;font-size:.85em;' +
     'background:transparent;border:1px solid currentColor;border-radius:999px;opacity:.7;cursor:pointer;color:inherit}' +
     '.qs-toggle:hover{opacity:1}' +
+    // Easy to hit with a thumb.
+    '@media (pointer:coarse){.qs-toggle{min-height:36px}}' +
     '.qs-go{animation:qs-pulse 1.6s ease-in-out infinite}' +
     '@keyframes qs-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,90,.0)}50%{box-shadow:0 0 0 7px rgba(255,214,90,.55)}}' +
     '@media (prefers-reduced-motion:reduce){.qs-go{animation:none}}';

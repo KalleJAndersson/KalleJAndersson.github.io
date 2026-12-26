@@ -134,3 +134,9 @@ button.icon.off { opacity: .5; text-decoration: line-through; }
 .phone .bk span { font-size: 18px; }
 .phone .bk-head { font-size: 18px; }
 .phone #book button { zoom: 1.4; }
+
+/* A phone shows the stage at about half size, so buttons need twice the height to be easy to tap. */
+.phone button { min-height: 48px; }
+.phone button.icon { min-width: 48px; }
+
+@media (pointer: coarse) { html:not(.phone) button { min-height: 44px; } html:not(.phone) button.icon { min-width: 46px; } }
