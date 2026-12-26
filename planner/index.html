@@ -109,9 +109,6 @@
       <section class="titles" id="titles" aria-label="Best in every category" hidden></section>
     </section>
 
-    <p class="extras" id="extras"><a class="keep-link" id="offline-link" href="https://kallejandersson.github.io/offline.html" target="_blank" rel="noopener">✈️ Play without internet</a>
-      <a class="keep-link" id="keep-link" href="https://kallejandersson.github.io/progress.html" target="_blank" rel="noopener" hidden></a></p>
-
     <div id="booting" class="booting" role="status"><p>Loading the games…</p></div>
     <h2 class="all-title" id="all-title">🎮 All games</h2>
     <section class="toolbar">
@@ -190,6 +187,11 @@
     </div>
     <h3>Look</h3>
     <div class="look-grid" id="look-grid" role="group" aria-label="Look"></div>
+    <div class="sets more-sets">
+      <a class="set keep-link" id="offline-link" href="https://kallejandersson.github.io/offline.html" target="_blank" rel="noopener"><span class="set-ic" aria-hidden="true">✈️</span><span><b>Play without internet</b></span></a>
+      <!-- Shown and worded by renderKeep() in js/app.js -->
+      <a class="set keep-link" id="keep-link" href="https://kallejandersson.github.io/progress.html" target="_blank" rel="noopener" hidden><span class="set-ic" aria-hidden="true">📱</span><span><b id="keep-text"></b></span></a>
+    </div>
   </dialog>
 
   <!-- Game details -->
