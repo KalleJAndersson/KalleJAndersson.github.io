@@ -13,7 +13,7 @@
 (function (root) {
   'use strict';
 
-  var ARCADE = 'https://peasant-s-bargain.github.io/vp-planner/';
+  var ARCADE = 'https://peasant-s-bargain.github.io/arcade/';
   var LIST = ARCADE + 'data/seed.json';
   var SITE = 'https://kallejandersson.github.io/';
 

@@ -1,6 +1,6 @@
 // Who is playing: the player's name and id on this address, shared with the games on another one.
 //
-// People play from https://peasant-s-bargain.github.io/vp-planner/ but the games are on
+// People play from https://peasant-s-bargain.github.io/arcade/ but the games are on
 // https://kallejandersson.github.io, and a browser keeps the two addresses' storage apart. So:
 //   - a new visitor gets a name ("The Sleepy Player") and an id here, right away;
 //   - a ▶ Play link takes them along as #vp.<id>.<renamed>.<name> (added only on the click, so a
