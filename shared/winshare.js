@@ -13,7 +13,7 @@
 (function (root) {
   'use strict';
   var doc = root.document;
-  var ARCADE = 'https://peasant-s-bargain.github.io/vp-planner/';
+  var ARCADE = 'https://peasant-s-bargain.github.io/arcade/';
   var W = 1080, H = 1350;
   var me = doc.currentScript, HERE = me && me.src ? me.src.replace(/winshare\.js.*$/, '') : '/shared/';
   var GAME = (/\/([^\/]+)\/(index\.html)?$/.exec(root.location.pathname) || [])[1] || '';

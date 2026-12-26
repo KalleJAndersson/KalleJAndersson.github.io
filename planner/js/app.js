@@ -18,8 +18,11 @@
   var REFRESH_MS = 60000;
   // Starting games, used until the data file exists in the repository.
   // Optional: if the file is not there, the planner simply starts empty.
-  // The public game list is generated from vp/data/planner.json and published by vp-planner.
-  var SEED_URL = 'https://peasant-s-bargain.github.io/vp-planner/data/seed.json';
+  // Where people play. On that site it is this page's own address, elsewhere (the internal copy) the full one.
+  var PLAYERS = 'https://peasant-s-bargain.github.io';
+  var ARCADE = location.origin === PLAYERS ? new URL('./', location.href).href : PLAYERS + '/arcade/';
+  // The public game list is generated from vp/data/planner.json and published with the arcade.
+  var SEED_URL = ARCADE + 'data/seed.json';
 
   var state = {
     file: null,          // GitHubFile
@@ -1278,7 +1281,7 @@
   // can give this page another id later (js/player.js), and the mailbox is then told that it is the same player.
   // "planner.hall.seen" = how many badges from closed arcades the player has been told about.
   var LS_HALL_ON = 'planner.hall.on', LS_HALL_CID = 'planner.hall.cid', LS_HALL_SEEN = 'planner.hall.seen', HALL_MIN = 3, HALL_MAX = 10;
-  var INVITE = 'https://peasant-s-bargain.github.io/vp-planner/#hall=';
+  var INVITE = ARCADE + '#hall=';
   var hallsAt = 0, hallMoving = false;
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
 

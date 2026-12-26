@@ -53,7 +53,7 @@ shows the VB Arcade logo.
 | Best time per level, so that equal stars go to the fastest player on 🏆 (levels with stars by id; read with `starTimes` in `../shared/leaderboard.js`) | `../shared/leveltime.js` | add the script line and call `LevelTime.start` / `.finish` |
 | Time and ranking for a daily puzzle with one answer | `../shared/dayclock.js` (not wired, see its first lines) | leave out |
 | Play counts ("played" / "finished" for the planner's Trends) | `../shared/mailbox.js` | keep |
-| 🎮 More games tab after a round (two similar games + all games on vp-planner) | `../shared/moregames.js`, loaded by `mailbox.js` | keep (off: `<html data-moregames="off">`) |
+| 🎮 More games tab after a round (two similar games + all games in the arcade) | `../shared/moregames.js`, loaded by `mailbox.js` | keep (off: `<html data-moregames="off">`) |
 | 📣 Share your win: picture with the score and a "Can you beat me?" link, from the tab after a round, the 🏆 board and the daily run. Needs the READERS entry in `shared/leaderboard.js` | `../shared/winshare.js`, loaded by `mailbox.js` | keep |
 | ✈️ Works without internet once opened. The files are listed by a workflow (`shared/tools/offline.js`), so keep everything the game needs in its own folder or in `shared/`, and nothing from other sites | `../shared/offline.js` + `/sw.js`, loaded by `mailbox.js` | keep |
 | Moving pictures before the first round: the real game plays a few seconds with a hand that shows the moves, a tap skips it, once per player | `../shared/showme.js`, before `game.js` (not wired, see `film` in `squeakypeek/js/game.js`) | leave out |

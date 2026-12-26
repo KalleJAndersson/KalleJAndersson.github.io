@@ -13,7 +13,7 @@
  * - Player names: a new player is called "The Sleepy Player" (a random word from
  *   WORDS) at the latest when their first game is over, see Mailbox.nameMe(). They can
  *   change it on the 🏆 board or above the planner's Hall of Fame.
- * - Playing from the vp-planner address: its links bring the player's name and id along,
+ * - Playing from the arcade address: its links bring the player's name and id along,
  *   and the game tells it who is playing (the other half is js/player.js in vp).
  * - The arcade's "Continue playing" and "Today's challenges" rows: the game notes when it was
  *   last played and on which days its daily challenge was finished (Mailbox.dailyDone(), called

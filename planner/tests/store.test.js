@@ -8,7 +8,7 @@ const GH = require('../js/github.js');
 const dataDir = path.join(__dirname, '..', 'data');
 const seedFile = ['planner.json', 'seed.json'].find(f => fs.existsSync(path.join(dataDir, f)));
 if (!seedFile) {
-  // The Pages copy has no data of its own (it reads the seed from vp-planner); the full tests run in vp.
+  // The Pages copy has no data of its own (it reads the seed from the arcade); the full tests run in vp.
   console.log('ok - no data file next to this copy, store tests run in Peasant-s-Bargain/vp');
   process.exit(0);
 }

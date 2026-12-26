@@ -39,7 +39,7 @@ test('games already played come later, and an unknown game still gets the best r
   assert.deepStrictEqual(M.similar(null, 'c1'), []);
 });
 test('the button leads to the public planner, never the internal one', function () {
-  assert.strictEqual(M.ARCADE, 'https://peasant-s-bargain.github.io/vp-planner/');
+  assert.strictEqual(M.ARCADE, 'https://peasant-s-bargain.github.io/arcade/');
   assert.ok(!/href[^\n]*\/planner\/['"]/.test(fs.readFileSync(path.join(__dirname, '..', 'moregames.js'), 'utf8')));
 });
 test('every game with a daily score marks the button that starts the daily', () => {
