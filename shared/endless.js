@@ -1,6 +1,7 @@
 /* endless.js: the frame around an endless highscore game drawn with playkit.js (hedgehogpinball,
  * slothinahurry, cattower, shorething, bubblesqueak, paradice,
- * dayforknight, icetomeetyou, fauxpaws, doorsandsnores): one round that gets harder until it is lost, no levels, no highest score.
+ * dayforknight, icetomeetyou, fauxpaws, doorsandsnores,
+ * congatulations, bearminimum, crumbsafterdark): one round that gets harder until it is lost, no levels, no highest score.
  * It writes the page around the canvas: title, top row and result card, and keeps the best round in
  * <folder>.v1 as { best }, which shared/leaderboard.js reads.
  *

@@ -1,0 +1,18 @@
+:root { --bg: #1d2547; --edge: #8c2f5f; --accent: #ffcf4a; --accent2: #cf8a1a; --alt: #ff9ec4; --alt2: #c95a8a; }
+h1 em { font-style: normal; color: #ffd0e2; }
+#lives { gap: 4px; }
+#lives canvas { height: 28px; width: auto; }
+#cakes { gap: 4px; }
+#cakes canvas { height: 28px; width: auto; }
+/* the lamps: the bar in the button is the fuse */
+#lamps { position: absolute; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(300px, 78vw); height: 60px; padding: 0 0 8px; border: 0; border-radius: 20px; background: #ffcf4a; color: #3b2508; font-weight: 900; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 5px 0 #cf8a1a, 0 9px 16px rgba(0,0,0,.3); }
+#lamps:active { transform: translate(-50%, 4px); box-shadow: 0 1px 0 #cf8a1a; }
+#lamps canvas { height: 34px; width: auto; }
+#lamps i { position: absolute; left: 16px; right: 16px; bottom: 7px; height: 7px; border-radius: 99px; background: rgba(60,30,0,.28); overflow: hidden; }
+#lamps i::before { content: ""; position: absolute; inset: 0; border-radius: 99px; background: #7a3b12; transform-origin: 0 50%; transform: scaleX(var(--fuse, 1)); }
+#lamps.dark { background: #6d7bff; color: #fff; box-shadow: 0 5px 0 #3b46b8, 0 9px 16px rgba(0,0,0,.3); }
+#lamps.dark i::before { background: #ffe27a; }
+#lamps.empty { background: #59628f; color: rgba(255,255,255,.65); box-shadow: 0 5px 0 #3a4168; }
+#lamps.empty i::before { background: #ff9d84; }
+.done #lamps { display: none; }
+@media (max-width: 400px) { .hud > * { padding: 0 7px; } }

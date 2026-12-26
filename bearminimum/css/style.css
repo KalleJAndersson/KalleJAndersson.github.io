@@ -1,0 +1,25 @@
+:root { --bg: #5a3322; --edge: #7a3a22; --accent: #ffcf4a; --accent2: #cf8a1a; --alt: #a9dcff; --alt2: #4f8fc4; }
+h1 em { font-style: normal; color: #ffe27a; }
+#hearts { gap: 5px; }
+#hearts canvas { height: 22px; width: auto; }
+/* the lamp under the top row: how much oil is left, and how deep the mole is */
+#lamp { position: absolute; top: calc(58px + env(safe-area-inset-top)); left: 0; right: 0; margin: 0 auto; width: min(100% - 20px, 540px); height: 26px; display: flex; align-items: center; gap: 8px; pointer-events: none !important; }
+#lamp canvas { height: 34px; width: auto; margin: -4px -4px -4px 0; }
+#oil { flex: 1; height: 16px; padding: 3px; border-radius: 99px; background: rgba(24,14,10,.62); }
+#oil i { display: block; height: 100%; width: 100%; border-radius: 99px; background: linear-gradient(#ffe98f, #ffb52e); transform-origin: 0 50%; }
+#oil.low i { background: linear-gradient(#ff9d84, #e8432e); animation: low .5s ease-in-out infinite alternate; }
+@keyframes low { to { opacity: .55; } }
+#deep { min-width: 62px; padding: 2px 10px; border-radius: 99px; background: rgba(24,14,10,.62); font-size: 1rem; font-weight: 900; text-align: center; font-variant-numeric: tabular-nums; }
+/* the row of buttons at the thumb */
+#tools { position: absolute; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom)); margin: 0 auto; width: min(100% - 20px, 480px); display: flex; gap: 10px; }
+#save { flex: 1; min-width: 0; height: 62px; border: 0; border-radius: 20px; background: rgba(24,14,10,.66); color: rgba(255,255,255,.6); font-weight: 900; font-size: 1.3rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
+#save small { display: block; font-size: .85rem; font-weight: 800; }
+#save.ready { background: #7fe0a4; color: #17402a; box-shadow: 0 5px 0 #3f9f68, 0 9px 16px rgba(0,0,0,.3); }
+#save.ready:active { transform: translateY(4px); box-shadow: 0 1px 0 #3f9f68; }
+#tool { display: flex; gap: 4px; padding: 5px; border-radius: 20px; background: rgba(24,14,10,.66); }
+#tool button { position: relative; width: 60px; height: 52px; padding: 0; border: 0; border-radius: 16px; background: none; display: grid; place-items: center; }
+#tool button.on { background: #ffcf4a; box-shadow: 0 3px 0 #cf8a1a; }
+#tool canvas { height: 42px; width: auto; }
+#tool b { position: absolute; right: 2px; bottom: 1px; min-width: 20px; height: 20px; border-radius: 99px; background: #3a2018; color: #fff; font-size: .85rem; line-height: 20px; }
+#tool.none #blanket { opacity: .5; }
+.done #tools, .done #lamp { display: none; }
