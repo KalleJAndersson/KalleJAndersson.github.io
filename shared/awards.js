@@ -1,5 +1,6 @@
 /* 🏅 Hall of Fame points for badges, medals and creatures (values chosen by Kalle, 25 Dec 2026): 1 for a badge, a bronze
- * medal or a creature, 2 for silver, 3 for gold. A won weekly cup gives 5; the mailbox counts those by itself.
+ * medal or a creature, 2 for silver, 3 for gold. The first three of a weekly cup get 10, 5 and 3 (26 Dec); the
+ * mailbox counts those by itself.
  *
  * Trophies.awards() (shared/trophies.js) lists what is won in all games, also in this one a moment ago. What the mailbox has
  * not heard about is sent (POST /awards). It keeps one list per player and never gives points twice, also not from another

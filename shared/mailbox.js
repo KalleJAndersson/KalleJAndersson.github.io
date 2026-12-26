@@ -419,7 +419,8 @@
   function squad(o) { return post('/squad', Object.assign({ cid: cid(), name: nameMe() }, o)); }
   function battle(code) { return get('/battle?code=' + encodeURIComponent(code) + '&cid=' + encodeURIComponent(cid())); }
   function battleRound(o) { return post('/battle', Object.assign({ cid: cid(), name: nameMe() }, o)); }
-  // My place in King of the Hill (hill.html): { match, place, of, real, got: { folder: score } }. Answers { points } for the podium.
+  // King of the Hill (hill.html). A match begins: { match, of, real, seat, start: 1 }. How it went: { match, place, of, real, seat, got: { folder: score },
+  // told: { 1-3: the seat seen in that place } }. Answers { points, done, held }: points for the podium, and if a member has to look at it first.
   function hill(o) { return post('/hill', Object.assign({ cid: cid(), name: nameMe() }, o)); }
   function save(body) { return post('/save', body, true); }
   function load(code) { return post('/load', { code: code }); }

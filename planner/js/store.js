@@ -582,6 +582,11 @@
         });
         return;
       }
+      if (p.on === 'hill') {
+        var w = at(at(at(d, 'hill', {}), 'by', {}), h.c, { n: 0, name: h.n, at: h.at, won: [0, 0, 0] });
+        w.n += p.s; w.won[p.place - 1]++;
+        return;
+      }
       if (p.on === 'cup') {
         var cup = at(at(d, 'cups', {}), p.week, { game: h.game, list: [] });
         if (cup.game === h.game) cup.list = put(cup.list, p.s);
@@ -603,6 +608,11 @@
   // The score of one part and why it waits, in words. limit: data/limits.json for the game, best: the best real score on the board now.
   function heldWords(part, limit, best) {
     var l = limit || {}, n = function (v) { return Number(v).toLocaleString('en'); };
+    if (part.on === 'hill') {
+      return { where: 'King of the Hill', score: ['1st', '2nd', '3rd'][part.place - 1] + ' of ' + part.of + ' players, +' + part.s, why: {
+        few: 'Only ' + part.v + ' real players were heard from. It takes four.', split: 'The phones do not agree about who came there.', alone: 'No other phone has confirmed it.',
+        high: 'One of the scores in the match is not possible.', fast: 'The match was over too fast.', 'new': 'Too many of the players were new that day.' }[part.why] || '' };
+    }
     var secs = function (v) { return v < 60 ? n(Math.round(v * 10) / 10) + ' seconds' : n(Math.round(v / 60)) + ' minutes'; };
     var star = l.stars && (part.s >= 1e6 || !l.top), day = part.on === 'today' || part.on === 'cup', timed = part.on === 'today' && l.day && l.day.secs;
     var score = part.on === 'awards' ? n(part.ids.length) + ' badges and medals' : timed ? secs(Math.max(0, 1e7 - part.s))
@@ -728,7 +738,8 @@
   // finishDaily in worker/guest-mailbox.js, also for a player who is on no board yet.
   // gameIds: only these games count (the games in the planner). Visitor ids are not returned.
   // cups: weekly cups won, left out when there are none.
-  // Badges, medals and creatures (scores.awards { cid: { n, name } }), won cups and podiums in King of the Hill (scores.hill.by) give points in the same way.
+  // Badges, medals and creatures (scores.awards { cid: { n, name } }), the first three of a weekly cup and podiums in King of the Hill (scores.hill.by) give points in the same way.
+  // So do squad battles (scores.squads.by).
   function playerRanking(scores, gameIds, week) {
     var cups = trophies(scores, week);
     return rankPlayers(scores, gameIds, week).map(function (p) {
@@ -749,16 +760,24 @@
   }
   // { visitor id: cups won }: the best player of every cup that is over.
   function trophies(scores, week) {
-    var cups = (scores && scores.cups) || {}, now = week || cupWeek(), by = {};
-    var banned = Array.isArray(scores && scores.hiddenPlayers) ? scores.hiddenPlayers : [];
-    Object.keys(cups).forEach(function (w) {
-      if (w >= now) return;
-      var e = (cups[w].list || []).filter(function (x) { return x && !x.hidden && banned.indexOf(x.c) < 0 && x.s > 0; })[0];
-      if (e) by[e.c] = (by[e.c] || 0) + 1;
-    });
+    var by = {};
+    cupPodiums(scores, week).forEach(function (list) { if (list[0]) by[list[0].c] = (by[list[0].c] || 0) + 1; });
     return by;
   }
-  // The name a cup winner plays under, for one who is on no board.
+  // The first three of every cup that is over, and { visitor id: the points they got for it }.
+  function cupPodiums(scores, week) {
+    var cups = (scores && scores.cups) || {}, now = week || cupWeek();
+    var banned = Array.isArray(scores && scores.hiddenPlayers) ? scores.hiddenPlayers : [];
+    return Object.keys(cups).filter(function (w) { return w < now; }).map(function (w) {
+      return (cups[w].list || []).filter(function (x) { return x && !x.hidden && banned.indexOf(x.c) < 0 && x.s > 0; }).slice(0, CUP_POINTS.length);
+    });
+  }
+  function cupPoints(scores, week) {
+    var by = {};
+    cupPodiums(scores, week).forEach(function (list) { list.forEach(function (e, i) { by[e.c] = (by[e.c] || 0) + CUP_POINTS[i]; }); });
+    return by;
+  }
+  // The name a cup player plays under, for one who is on no board.
   function cupName(scores, cid) {
     var name = '';
     Object.keys(scores.cups || {}).forEach(function (w) { (scores.cups[w].list || []).forEach(function (e) { if (e && e.c === cid && !name) name = e.n; }); });
@@ -774,7 +793,7 @@
   // challenges and awards (points from finished challenges, and from badges, cups and King of the Hill, already in points), lastBest (when their
   // newest best score was set, '' without one) and seeded (one of the made-up starting players).
   function playerStats(scores, gameIds) {
-    return rankPlayers(scores, gameIds).map(function (p) { p.awards = p.from.badges + p.from.cups + p.from.hill; p.key = playerKey(p.c); delete p.c; delete p.boards; delete p.from; return p; });
+    return rankPlayers(scores, gameIds).map(function (p) { p.awards = p.from.badges + p.from.cups + p.from.hill + p.from.squads; p.key = playerKey(p.c); delete p.c; delete p.boards; delete p.from; return p; });
   }
 
   // One player's own line in that ranking, for the banner: { points, games, place }.
@@ -793,7 +812,7 @@
   // the first score of a day (scores.dayStart). Same rule in worker/guest-mailbox.js (a test).
   function earned(scores, gameIds, cid, now) {
     var at = now || new Date(), me = rankPlayers(scores, gameIds, cupWeek(at)).filter(function (p) { return p.c === cid; })[0];
-    if (!me) return { today: 0, games: 0, challenges: 0, badges: 0, cups: 0, hill: 0 };
+    if (!me) return { today: 0, games: 0, challenges: 0, badges: 0, cups: 0, hill: 0, squads: 0 };
     var day = swedishDay(at), start = {};
     if (scores.dayStart && scores.dayStart.day === day) start = scores.dayStart.points;
     // No score yet today: only a cup that ended last night is new.
@@ -852,7 +871,7 @@
   }
 
   // from: where the points come from.
-  var CUP_POINTS = 5;
+  var CUP_POINTS = [10, 5, 3]; // for the first three of a weekly cup (Kalle, 26 Dec 2026)
   function rankPlayers(scores, gameIds, week) {
     var games = (scores && scores.games) || {};
     var banned = {};
@@ -884,23 +903,25 @@
     });
     var bonus = (scores && scores.bonus) || {}, hidden = Object.assign({}, banned);
     Object.keys(games).forEach(function (id) { (games[id].best || []).forEach(function (e) { if (e && e.hidden) hidden[e.c] = true; }); });
-    var awards = (scores && scores.awards) || {}, cups = trophies(scores, week), more = {};
+    var awards = (scores && scores.awards) || {}, cups = cupPoints(scores, week), more = {};
     function add(c, what, n, name) {
       if (!(n > 0)) return;
-      var m = more[c] = more[c] || { name: '', challenges: 0, badges: 0, cups: 0, hill: 0 };
+      var m = more[c] = more[c] || { name: '', challenges: 0, badges: 0, cups: 0, hill: 0, squads: 0 };
       m[what] = n; m.name = m.name || String(name || '');
     }
     Object.keys(bonus).forEach(function (c) { add(c, 'challenges', bonus[c].n, bonus[c].name); });
     Object.keys(awards).forEach(function (c) { add(c, 'badges', awards[c].n, awards[c].name); });
-    Object.keys(cups).forEach(function (c) { add(c, 'cups', cups[c] * CUP_POINTS, cupName(scores, c)); });
+    Object.keys(cups).forEach(function (c) { add(c, 'cups', cups[c], cupName(scores, c)); });
     var hills = (scores && scores.hill && scores.hill.by) || {};
     Object.keys(hills).forEach(function (c) { add(c, 'hill', hills[c].n, hills[c].name); });
+    var battles = (scores && scores.squads && scores.squads.by) || {};
+    Object.keys(battles).forEach(function (c) { add(c, 'squads', battles[c].n, battles[c].name); });
     Object.keys(more).forEach(function (c) {
       if (!by[c] && !hidden[c]) by[c] = { name: more[c].name, points: 0, games: 0, wins: 0, podiums: 0, won: [], boards: {} };
     });
     var out = Object.keys(by).map(function (c) {
-      var p = by[c], m = more[c] || { challenges: 0, badges: 0, cups: 0, hill: 0 };
-      return { c: c, name: p.name, points: p.points + m.challenges + m.badges + m.cups + m.hill, from: { games: p.points, challenges: m.challenges, badges: m.badges, cups: m.cups, hill: m.hill }, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won, boards: p.boards,
+      var p = by[c], m = more[c] || { challenges: 0, badges: 0, cups: 0, hill: 0, squads: 0 };
+      return { c: c, name: p.name, points: p.points + m.challenges + m.badges + m.cups + m.hill + m.squads, from: { games: p.points, challenges: m.challenges, badges: m.badges, cups: m.cups, hill: m.hill, squads: m.squads }, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won, boards: p.boards,
         challenges: m.challenges, lastBest: p.at || '', seeded: /^seed/.test(c) };
     }).sort(function (a, b) {
       return b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || a.name.localeCompare(b.name);
