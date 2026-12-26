@@ -4,6 +4,7 @@
   var R = window.Rules, K = window.PlayKit, D = window.Draw, N = R.RINKS.length;
   var $ = function (id) { return document.getElementById(id); };
   var save = K.levels('bellycurling.v1'), st = K.stage($('stage')), cam = null;
+  save.open = function (n) { return n === 1 || !!save.stars(n) || !!save.stars(n - 1) || (n > 2 && !!save.stars(n - 2)); };   // one hard rink never stops you
   // phase: aim (your turn) | think (their turn) | slide | look | over
   var mode = 'title', level = 1, rink = R.RINKS[0], sheet = R.newSheet(rink), phase = 'look', turn = 0, first = 1, round = 1, sum = [0, 0], left = [[], []], fish = 0;
   var pick = null, me = null, mind = null, wait = 0, time = 0, puffs = [], moods = [], aim = null, glow = null, shake = 0;
@@ -14,7 +15,7 @@
   function learned(what) { if (help[what]) return; help[what] = true; try { localStorage.setItem('bellycurling.help', JSON.stringify(help)); } catch (e) { /* private mode */ } }
 
   K.sounds({
-    push: [['sine', 180, 420, 0.22, 0.25]], bump: [['sine', 300, 120, 0.12, 0.35], ['triangle', 800, 300, 0.05, 0.12]], soft: [['sine', 160, 90, 0.12, 0.25]],
+    push: [['sine', 180, 420, 0.22, 0.25]], boing: [['sine', 160, 420, 0.16, 0.35], ['triangle', 90, 60, 0.18, 0.3]], bump: [['sine', 300, 120, 0.12, 0.35], ['triangle', 800, 300, 0.05, 0.12]], soft: [['sine', 160, 90, 0.12, 0.25]],
     splash: [['sine', 800, 120, 0.3, 0.2], ['triangle', 300, 80, 0.4, 0.14, 0.06]], fish: [['sine', 880, 1320, 0.09, 0.18], ['sine', 1320, 1760, 0.12, 0.16, 0.08]],
     sweep: [['sawtooth', 1900, 900, 0.05, 0.025]], pick: [['triangle', 520, 700, 0.07, 0.15]], sleepy: [['sine', 420, 200, 0.4, 0.15]],
     good: [['triangle', 523, 523, 0.12, 0.2], ['triangle', 659, 659, 0.12, 0.2, 0.12], ['triangle', 784, 784, 0.25, 0.2, 0.24]], bad: [['triangle', 392, 370, 0.18, 0.18], ['triangle', 311, 277, 0.35, 0.18, 0.2]],
@@ -23,7 +24,7 @@
   st.onfit = function () {
     cam = D.camera(st.w, st.h); K.dropPics();
     // all animals before the match, so none has to be drawn for the first time in the middle of it
-    R.TEAM.concat('seal', 'puffin', 'walrus', 'bear').forEach(function (k) { [0, 1].forEach(function (t) { ['ok', 'glee', 'ouch', 'sleep'].forEach(function (m) { D.sprite(k, t, m); }); }); });
+    R.TEAM.concat('seal', 'puffin', 'walrus', 'bear', 'fox', 'owl', 'king').forEach(function (k) { [0, 1].forEach(function (t) { ['ok', 'glee', 'ouch', 'sleep'].forEach(function (m) { D.sprite(k, t, m); }); }); });
   };
 
   function foeKind(s) { return mode === 'duo' || s.team === 0 ? s.kind : rink.foe; }
@@ -33,7 +34,7 @@
   function match(m, n) {
     mode = m; level = n; rink = R.RINKS[n - 1]; round = 1; sum = [0, 0]; fish = 0; first = 1;
     $('card').classList.remove('show'); K.show('play'); document.body.classList.remove('done');
-    startRound();
+    startRound(); if (rink.tip) K.toast($('toast'), rink.tip);
   }
   function startRound() {
     sheet = R.newSheet(rink); left = [R.TEAM.slice(), R.TEAM.slice()]; turn = first; glow = null; puffs = []; hud();
@@ -88,6 +89,7 @@
     mode = 'title'; K.show('title'); rink = R.RINKS[0]; sheet = R.newSheet(rink); phase = 'show'; puffs = []; glow = null; me = null;
     [['bo', 0, -1.2, 4.3], ['pip', 0, 0.1, 3.3], ['berta', 0, 1.35, 4.7], ['twirl', 0, 0.25, 5.6]].forEach(function (a) { var s = R.slide(sheet, a[1], a[0], 0, 0); s.x = a[2]; s.z = a[3]; s.vx = s.vz = 0; });
     K.grid($('levels'), save, N, function (n) { match('match', n); });
+    Chapters.show($('levels'), { per: 10, names: ['Northern lights', 'Morning and carnival'], now: save.next(N) });
     K.text($('titleBest'), save.points() ? '★ ' + save.total() + '/' + N * 3 + '   🏅 ' + save.points().toLocaleString('en') : '');
   }
   function hud() {
@@ -140,7 +142,7 @@
     sheet.events.splice(0).forEach(function (e) {
       if (e.type === 'short') { K.sfx('sleepy'); if (mode !== 'title') K.toast($('toast'), 'Too short!'); return; }
       cam.to(e.x, 0.15, e.z, p1); var u = p1.u;
-      if (e.type === 'bump') { K.burst(puffs, p1.x, p1.y, 4 + e.hard * 12, ['#fff', '#d7e8fb'], u * 3 * (0.4 + e.hard), u * 0.09, u * 5); K.sfx(e.soft ? 'soft' : 'bump', 0.8 + e.hard * 0.5, 0.25 + e.hard * 0.75); if (e.hard > 0.3) { K.buzz(20); shake = e.hard; } if (e.a) e.a.ouch = 0.8; if (e.b) e.b.ouch = 0.8; }
+      if (e.type === 'bump') { K.burst(puffs, p1.x, p1.y, 4 + e.hard * 12, ['#fff', '#d7e8fb'], u * 3 * (0.4 + e.hard), u * 0.09, u * 5); if (e.drum) e.drum.hop = 1; K.sfx(e.drum ? 'boing' : e.soft ? 'soft' : 'bump', 0.8 + e.hard * 0.5, 0.25 + e.hard * 0.75); if (e.hard > 0.3) { K.buzz(20); shake = e.hard; } if (e.a) e.a.ouch = 0.8; if (e.b) e.b.ouch = 0.8; }
       if (e.type === 'splash') { K.burst(puffs, p1.x, p1.y, 26, ['#fff', '#9fd0ff', '#5fa6ee'], u * 5, u * 0.12, u * 9); K.sfx('splash'); K.buzz(30); }
       if (e.type === 'fish') { K.burst(puffs, p1.x, p1.y, 12, ['#ffb347', '#fff3c4'], u * 3, u * 0.09, u * 5); K.sfx('fish'); if (e.s.team === 0) fish++; }
     });
@@ -150,7 +152,9 @@
     if (phase === 'think') {
       for (var i = 0; i < 4 && !mind.done; i++) mind.next();
       wait -= dt;
-      if (mind.done && wait <= 0) throwIt(mind.best.kind, mind.best.angle, mind.best.power);
+      // with a snowball about, it waits for the moment it planned for
+      var lap = R.lap(rink), late = lap ? (sheet.t - mind.t0) % lap : 0;
+      if (mind.done && wait <= 0 && late <= dt * 1.5) throwIt(mind.best.kind, mind.best.angle, mind.best.power);
     }
     if (phase === 'slide') {
       rub = Math.max(0, rub - dt * 2.2);
@@ -161,6 +165,8 @@
       events();
       if (!R.moving(sheet)) settled();
     } else if (phase === 'look') { wait -= dt; if (wait <= 0 && mode !== 'title') lookDone(); }
+    if (phase !== 'slide') sheet.t += dt;          // snowballs never stop
+    rink.things.forEach(function (o) { if (o.hop) o.hop = Math.max(0, o.hop - dt * 4); });
     sheet.stones.forEach(function (s) { if (s.ouch) s.ouch = Math.max(0, s.ouch - dt); });
     look(dt); draw(dt);
   }
@@ -189,7 +195,7 @@
     // far things first
     list.length = 0;
     for (i = 0; i < 14; i++) [-1, 1].forEach(function (k) { var z = -1.5 + i * 2.05; if (z > cam.z + 2.2) list.push({ z: z, x: k * (3.75 + (i * 7 % 3) * 0.32), fan: i * 2 + (k > 0 ? 1 : 0) }); });
-    rink.things.forEach(function (o) { if (o.kind === 'rock' || o.kind === 'fish') list.push({ z: o.z, x: o.x, thing: o }); });
+    rink.things.forEach(function (o) { if (/rock|fish|drum|ball/.test(o.kind)) list.push({ z: o.z, x: R.where(o, sheet.t), thing: o }); });
     sheet.stones.forEach(function (q) { if (q.live) list.push({ z: q.z, x: q.x, s: q }); });
     if (phase === 'aim' && pick) list.push({ z: 0, x: 0, s: { kind: pick, team: turn, r: R.KINDS[pick].r, x: 0, z: 0, vx: 0, vz: 0, spin: 0 } });
     if (phase === 'think') list.push({ z: 0, x: 0, s: { kind: 'bo', team: turn, r: 0.42, x: 0, z: 0, vx: 0, vz: 0, spin: 0 } });
@@ -199,7 +205,7 @@
       var o = list[i]; cam.to(o.x, 0, o.z, p1);
       if (p1.y < -80 || p1.y > h + 160 || p1.x < -120 || p1.x > w + 120) continue;
       if (o.fan !== undefined) fan(c, o.fan);
-      else if (o.thing) { if (o.thing.kind === 'rock') D.rock(c, p1.x, p1.y, p1.u); else if (sheet.fish[rink.things.filter(function (q) { return q.kind === 'fish'; }).indexOf(o.thing)]) D.fish(c, p1.x, p1.y, p1.u, time); }
+      else if (o.thing) { if (o.thing.kind === 'rock') D.rock(c, p1.x, p1.y, p1.u); else if (o.thing.kind === 'drum') D.drum(c, p1.x, p1.y, p1.u, o.thing.hop); else if (o.thing.kind === 'ball') D.ball(c, p1.x, p1.y, p1.u, o.x / o.thing.r); else if (sheet.fish[rink.things.filter(function (q) { return q.kind === 'fish'; }).indexOf(o.thing)]) D.fish(c, p1.x, p1.y, p1.u, time); }
       else stone(c, o.s);
     }
     if (rink.wind && mode !== 'title') wind(c);

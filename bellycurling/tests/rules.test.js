@@ -24,6 +24,17 @@ test('points: one for each penguin closer than the best of the others', function
   function put(list) { return { stones: list.map(function (l) { return { team: l[0], x: 0, z: R.HOUSE + l[1], r: 0.42, live: true }; }) }; }
   assert.deepStrictEqual([R.count(put([[0, 0.2], [0, 1], [1, 1.5], [0, 2]])).n, R.count(put([[1, 0.2], [0, 1]])).team, R.count(put([[0, 5]])).team], [2, 1, -1]);
 });
+test('drums kick, polished ice glides, bubbles push, and a snowball rolls from side to side', function () {
+  function go(things, x, power) { var sh = R.newSheet({ things: things }), s = R.slide(sh, 0, 'bo', 0, power); s.x = x; settle(sh); return s; }
+  assert.ok(go([{ kind: 'drum', x: 0, z: 18, r: 0.46 }], 0, 0.9).z < go([{ kind: 'rock', x: 0, z: 18, r: 0.42 }], 0, 0.9).z - 0.3);
+  assert.ok(go([{ kind: 'slick', x: 0, z: 9, r: 1.2 }], 0, 0.3).z > go([], 0, 0.3).z + 1);
+  assert.ok(go([{ kind: 'blow', x: 0, z: 9, r: 1.2, push: 1.5 }], 0, 0.5).x > 0.5);
+  var b = { kind: 'ball', z: 9, r: 0.55, far: 2, pace: 1.7, from: 0 }; assert.ok(Math.abs(R.where(b, 0)) < 0.01 && R.where(b, R.lap({ things: [b] }) / 4) > 1.99);
+});
+test('at least twice the 10 rinks there were; snowballs stay before the red line and share one pace', function () {
+  assert.ok(R.RINKS.length >= 20);
+  R.RINKS.forEach(function (r) { var balls = r.things.filter(function (o) { return o.kind === 'ball'; }); balls.forEach(function (o) { assert.ok(o.z + o.r < R.SHORT && o.pace === balls[0].pace && o.far + o.r < R.SIDE + 0.1, r.name); }); });
+});
 test('a decent player wins the first rinks and has to work for the last ones', function () {
   function match(rink, rand, you) {
     var sum = [0, 0];
@@ -33,19 +44,20 @@ test('a decent player wins the first rinks and has to work for the last ones', f
         var team = (i + e + 1) % 2, th = R.thinker(sh, team, left[team], team ? rink.miss : you, rand);
         while (!th.done) th.next();
         left[team].splice(left[team].indexOf(th.best.kind), 1);
-        R.slide(sh, team, th.best.kind, th.best.angle, th.best.power); settle(sh); sh.stones.forEach(function (s) { s.thrown = false; }); sh.events.length = 0;
+        R.slide(sh, team, th.best.kind, th.best.angle, th.best.power); settle(sh); sh.t += rand() * 3; sh.stones.forEach(function (s) { s.thrown = false; }); sh.events.length = 0;
       }
       var c = R.count(sh); if (c.team >= 0) sum[c.team] += c.n;
     }
     return sum[0] - sum[1];
   }
-  var games = process.env.SHOW ? 24 : 6, rates = R.RINKS.map(function (r, i) {
+  var games = process.env.SHOW ? 24 : 8, rates = R.RINKS.map(function (r, i) {
     var won = 0, rand = rng(i + 5);
     for (var g = 0; g < games; g++) if (match(r, rand, 1.3) > 0) won++;
     if (process.env.SHOW) console.log(i + 1, r.name, Math.round(100 * won / games) + '% won');
     return won / games;
   });
   assert.ok(rates[0] + rates[1] + rates[2] > rates[7] + rates[8] + rates[9]);
+  assert.ok(rates[10] + rates[11] > rates[18] + rates[19]);
   rates.forEach(function (r, i) { assert.ok(r > 0, 'rink ' + (i + 1) + ' can be won'); });
 });
 test('points grow with the margin, a lost match gives none', function () {
