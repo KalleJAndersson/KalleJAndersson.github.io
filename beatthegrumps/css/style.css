@@ -2,6 +2,8 @@
   --card: #fff8ec; --card-ink: #2b2147; --go: #ff5ca8; --go-ink: #fff; --go-edge: #b32d72; }
 #title { padding-bottom: 20vh; }
 .toast { white-space: pre-line; }
+.toast small { display: block; margin-top: 4px; font-size: 1.15rem; line-height: 1.2; }
+.toast:has(small).show { animation-duration: 3s; }
 .hud > span { background: rgba(18, 10, 40, .78); }
 #coins { color: #ffd23e; font-size: 1.2rem; }
 #coins.nope { animation: nope .35s; }
