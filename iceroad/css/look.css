@@ -20,3 +20,6 @@ button.big { font-weight: 900; color: #4a2508; background: linear-gradient(#ffe0
 body:is([data-at="title"], [data-at="lakes"]) #play { visibility: hidden; }
 
 @media (max-width: 370px) { #lakeName { font-size: 1.02rem; letter-spacing: -.02em; } }
+
+/* Bigger text (shared/settings.js) */
+@media (max-width: 400px) { html.vb-big #lakeName { font-size: 1.02rem; letter-spacing: -.02em; } }

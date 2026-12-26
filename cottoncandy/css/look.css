@@ -67,3 +67,6 @@ html:not(.phone):not(.up) #topbar, html:not(.phone):not(.up) #bottombar { left: 
 .up #stage .mapTop button.icon { width: 70px; height: 70px; font-size: 32px; flex: none; } .up .mapTop { gap: 10px; }
 .up #title button[data-daily], .up #title .row .qs-toggle { min-height: 64px; font-size: 25px !important; }
 .up #title .row { gap: 14px; }
+
+/* Bigger text (shared/settings.js) */
+html.vb-big #readout { font-size: 13px; }

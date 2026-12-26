@@ -398,6 +398,20 @@
   function save(body) { return post('/save', body, true); }
   function load(code) { return post('/load', { code: code }); }
 
+  // The picture a player has chosen: their creature of the week, by its Monday ("pic" in the lists from the mailbox).
+  // Gives a <span>, empty until the drawing has been fetched, or null for no picture.
+  var pets = null;
+  function pet(week, size) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(week || '')) return null;
+    var s = doc.createElement('span'), fill = function () { s.innerHTML = root.Creatures.draw(week); };
+    s.className = 'vb-pet';
+    s.style.cssText = 'display:inline-block;flex:none;vertical-align:middle;width:' + size + 'px;height:' + size + 'px';
+    if (root.Creatures) fill();
+    else if (pets) pets.push(fill);
+    else if (add) { pets = [fill]; add('creatures.js', function () { pets.forEach(function (f) { f(); }); pets = null; }); }
+    return s;
+  }
+
   // How many players tried and solved a level. Sends the player's first try and
   // first solve, answers { tried, solved } for everyone (the player included).
   function solve(game, level, tried, solved) {
@@ -429,7 +443,7 @@
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', cupToo); else cupToo();
   }
 
-  var api = { url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, squads: squads, squad: squad, battle: battle, battleRound: battleRound, showPoint: showPoint, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  var api = { url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, squads: squads, squad: squad, battle: battle, battleRound: battleRound, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 
   welcome();
   showDaily();

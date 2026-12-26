@@ -666,6 +666,7 @@
     return rankPlayers(scores, gameIds, week).map(function (p) {
       var out = { name: p.name, points: p.points, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won, place: p.place };
       if (cups[p.c]) out.cups = cups[p.c];
+      if (scores && scores.pics && scores.pics[p.c]) out.pic = scores.pics[p.c]; // the creature that is their picture
       return out;
     });
   }

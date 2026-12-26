@@ -9,12 +9,16 @@
  *   - calm mode: the page is told that the player wants less motion, as if the phone's own setting was on
  *     (matchMedia and @media (prefers-reduced-motion)). Endless and shaking CSS animations stop too.
  *     Shaking drawn on a canvas: check VBSettings.calm() (or PlayKit.calm and the like).
+ *   - bigger text: the font sizes in the page's style sheets grow, small text the most and headings hardly at all
+ *     (bigger). Sizes in em follow by themselves. Text drawn on a canvas stays as it is, and so do sizes in a
+ *     style attribute. A page that needs more room then: rules under html.vb-big. Do not set a font size on html.
+ *     Test with node shared/tools/screens.js <folder> --text.
  *   - look: only pages with <html data-looks> follow it, as data-look on <html>. Colours in shared/looks.css.
  *
  * The arcade is on another address than the games, and a browser keeps their storage apart. A ▶ Play link
  * takes the settings along (tail), and the open game and the arcade tell each other the rest (shared/mailbox.js
  * and js/player.js in vp). The newest choice wins.
- * Saved: "mb.settings" { sound, buzz, calm, look, evening, at } and "mb.favs" { ids, at }.
+ * Saved: "mb.settings" { sound, buzz, calm, text, look, evening, at } and "mb.favs" { ids, at }.
  *
  * The same file is js/settings.js in vp and planner/js/settings.js here: change all three (a test compares). */
 (function (root, factory) {
@@ -43,7 +47,7 @@
   function clean(s) {
     s = s && typeof s === 'object' ? s : {};
     return {
-      sound: s.sound !== false, buzz: s.buzz !== false, calm: s.calm === true,
+      sound: s.sound !== false, buzz: s.buzz !== false, calm: s.calm === true, text: s.text === true,
       look: lookOf(s.look) ? s.look : undefined,
       evening: typeof s.evening === 'boolean' ? s.evening : undefined,
       at: s.at > 0 ? Math.floor(Number(s.at)) : 0
@@ -74,20 +78,29 @@
     return out;
   }
 
-  // At the end of the arcade's links: ".s" sound buzz calm evening "-" look "-" time.
+  // At the end of the arcade's links: ".s" sound buzz calm evening "-" look "-" time, and "-t" for bigger text.
   function tail(s) {
     if (!s.at) return '';
     return '.s' + (s.sound ? 1 : 0) + (s.buzz ? 1 : 0) + (s.calm ? 1 : 0) + (s.evening === undefined ? 'x' : s.evening ? 1 : 0) +
-      '-' + (s.look || 'x') + '-' + s.at.toString(36);
+      '-' + (s.look || 'x') + '-' + s.at.toString(36) + (s.text ? '-t' : '');
   }
   // "#vp....s110x-dark-abc" -> { hash: "#vp...", settings }, or null without a tail.
   function untail(hash) {
-    var m = /^(#vp\..+)\.s([01])([01])([01])([01x])-([a-z]+)-([0-9a-z]{1,10})$/.exec(hash || '');
-    return m && { hash: m[1], settings: clean({ sound: m[2] === '1', buzz: m[3] === '1', calm: m[4] === '1',
+    var m = /^(#vp\..+)\.s([01])([01])([01])([01x])-([a-z]+)-([0-9a-z]{1,10})(-t)?$/.exec(hash || '');
+    return m && { hash: m[1], settings: clean({ sound: m[2] === '1', buzz: m[3] === '1', calm: m[4] === '1', text: !!m[8],
       evening: m[5] === 'x' ? undefined : m[5] === '1', look: m[6], at: parseInt(m[7], 36) }) };
   }
 
-  var api = { LOOKS: LOOKS, lookOf: lookOf, clean: clean, cleanFavs: cleanFavs, chosen: chosen, eveningOn: eveningOn, isEvening: isEvening, lookNow: lookNow, pick: pick, tail: tail, untail: untail };
+  // A font size for bigger text, as CSS: up to 16px a quarter more, 24px becomes 26px, and from 32px on it stays.
+  // '' for one that is left alone. In em it follows its parent, which has grown already: only a heading is held back.
+  function bigger(size) {
+    var em = /^([\d.]+)(em|%)$/.exec(size), v = size.replace(/^calc(?=\()/, '');
+    if (em) return em[1] / (em[2] === '%' ? 100 : 1) < 1.2 ? '' : 'max(' + v + '*.8,min(' + v + ',' + v + '*.6 + 8px))';
+    if (!/^([\d.]+(px|pt|rem|v[a-z]+|cq[a-z]+)|(calc|clamp|min|max|var)\(.*\))$/.test(size) || /[\d.](em|%)/.test(size)) return '';
+    return 'max(' + v + ',min(' + v + '*1.25,' + v + '*.75 + 8px))';
+  }
+
+  var api = { bigger: bigger, LOOKS: LOOKS, lookOf: lookOf, clean: clean, cleanFavs: cleanFavs, chosen: chosen, eveningOn: eveningOn, isEvening: isEvening, lookNow: lookNow, pick: pick, tail: tail, untail: untail };
 
   // ---------- browser ----------
   api.browser = function (root) {
@@ -177,7 +190,38 @@
         if (r.cssRules) rules(r.cssRules);
       });
     }
+    // Bigger text: the same for the font sizes. [rule, its own size, its own line height]
+    var grown = new Map();
+    function grow(list) {
+      Array.prototype.forEach.call(list, function (r) {
+        var st = r.style, size = st && !grown.has(r) && r.selectorText && st.getPropertyValue('font-size');
+        // Not on <html>: everything in rem hangs on it. A rule with a fill is for words in a drawing.
+        if (size && !st.fill && r.selectorText.indexOf('vb-big') < 0 && !/(^|,)\s*(html|:root)[^\s,>]*\s*(,|$)/.test(r.selectorText)) {
+          var to = bigger(size), line = st.getPropertyValue('line-height');
+          if (to) {
+            grown.set(r, [size, line]);
+            st.setProperty('font-size', to, st.getPropertyPriority('font-size'));
+            if (/^[\d.]+(px|rem)$/.test(line)) st.setProperty('line-height', bigger(line), st.getPropertyPriority('line-height'));
+          }
+        }
+        if (r.cssRules && r.cssRules.length && !/keyframes/i.test(r.cssText.slice(0, 20))) grow(r.cssRules);
+      });
+    }
+    function texts() {
+      var n = grown.size;
+      if (now.text) Array.prototype.forEach.call(doc.styleSheets, function (s) { try { grow(s.cssRules); } catch (e) { /* from another address, or not in yet */ } });
+      else {
+        grown.forEach(function (old, r) {
+          r.style.setProperty('font-size', old[0], r.style.getPropertyPriority('font-size'));
+          if (old[1]) r.style.setProperty('line-height', old[1], r.style.getPropertyPriority('line-height'));
+        });
+        grown.clear();
+      }
+      // A game that has measured its page does it again.
+      if (n !== grown.size && doc.readyState !== 'loading') root.dispatchEvent(new Event('resize'));
+    }
     function sheets() {
+      if (now.text || grown.size) texts();
       if (now.calm) Array.prototype.forEach.call(doc.styleSheets, function (s) { try { rules(s.cssRules); } catch (e) { /* from another address, or not in yet */ } });
       else moved.splice(0).forEach(function (m) { m[0].media.mediaText = m[1]; });
     }
@@ -191,7 +235,7 @@
       });
     }, true);
     if (root.MutationObserver) new root.MutationObserver(function (list) {
-      if (!now.calm) return;
+      if (!now.calm && !now.text) return;
       list.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.tagName === 'LINK') n.addEventListener('load', sheets); }); });
       sheets();
     }).observe(doc.head || html, { childList: true });
@@ -202,7 +246,10 @@
     var SOUND = '#muteBtn,#soundBtn,#soundHome,#btn-sound,.muteBtn,button.mute,#mute,#t-sound,#set-sound,[data-sound]';
     var css = doc.createElement('style');
     css.textContent = SOUND.split(',').map(function (s) { return 'html.vb-silent ' + s; }).join(',') +
-      '{background-image:linear-gradient(to top right,transparent 46%,#e0245e 46% 54%,transparent 54%)!important}';
+      '{background-image:linear-gradient(to top right,transparent 46%,#e0245e 46% 54%,transparent 54%)!important}' +
+      // Bigger text where the page sets no size of its own. :where gives way to every rule of the page.
+      ':where(html.vb-big body){font-size:' + bigger('1rem') + '}:where(html.vb-big) :where(button,input,select,textarea){font-size:1.04rem}' +
+      ':where(html.vb-big h1){font-size:' + bigger('2em') + '}:where(html.vb-big h2){font-size:' + bigger('1.5em') + '}';
     (doc.head || html).appendChild(css);
     doc.addEventListener('click', function (e) {
       if (now.sound || !e.target.closest || !e.target.closest(SOUND)) return;
@@ -214,7 +261,8 @@
     function apply() {
       gates.forEach(function (g) { g.gain.value = now.sound ? 1 : 0; });
       html.classList.toggle('vb-silent', !now.sound);
-      if (now.calm || moved.length) sheets();
+      html.classList.toggle('vb-big', now.text);
+      if (now.calm || now.text || moved.length || grown.size) sheets();
       if (!html.hasAttribute('data-looks')) return;
       var look = api.look();
       if (look === shown) return;

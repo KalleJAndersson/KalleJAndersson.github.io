@@ -112,6 +112,8 @@
       var me = i === now.you.place - 1;
       var row = el('div', 'display:flex;gap:8px;padding:3px 8px;border-radius:8px;text-align:left;' + (me ? 'background:#ffd95e;font-weight:700' : ''));
       row.appendChild(el('span', 'width:24px;text-align:center', ['🥇', '🥈', '🥉'][i] || String(i + 1)));
+      var pet = e.pic && M.pet(e.pic, 22);
+      if (pet) row.appendChild(pet);
       row.appendChild(el('span', 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', clean(e.name) + (e.cups ? ' 🏆' + (e.cups > 1 ? e.cups : '') : '')));
       row.appendChild(el('span', 'font-variant-numeric:tabular-nums;white-space:nowrap', show(e.score)));
       list.appendChild(row);
