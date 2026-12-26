@@ -10,6 +10,7 @@
   var V = window.VBSettings;
   var A = window.ArcadeArrange;
   var K = window.PlayerCard;
+  var H = window.Chase;
 
   var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
   var LS_TOKEN = 'planner.token';
@@ -901,23 +902,26 @@
     return !!me && S.playerName(p.name) === S.playerName(lsGet(LS_PLAYER)) && p.points === me.points && p.games === me.games && p.place === me.place;
   }
 
-  // p: a line of the ranking, or myCard(). With an older mailbox it only says where the player is first.
+  // p: a line of the ranking, or myCard(). line: the same line of the ranking, for the button to chase them. With an older mailbox it only says where the player is first.
   function openCard(p, mine) {
+    var line = p;
     if (!mine && isMe(p)) { mine = true; p = myCard(); }
     if (!mine && !p.kinds) {
       var first = {};
       (p.won || []).forEach(function (id) { first[id] = { place: 1, of: 1 }; });
       p = Object.assign({}, p, S.cardFacts(first, view()));
     }
-    drawCard(p, mine);
+    drawCard(p, mine, line);
     if (!$('dlg-card').open) $('dlg-card').showModal();
     $('dlg-card').scrollTop = 0;
   }
-  function drawCard(p, mine) {
+  function drawCard(p, mine, line) {
     var root = $('card-body');
     root.textContent = '';
     root.appendChild(cardEl(p));
     if (mine && state.prefs && state.prefs.card !== undefined) root.appendChild(el('button', { type: 'button', class: 'btn primary card-make', text: '🎨 Design your card', onclick: function () { designCard(p); } }));
+    var chase = !mine && line && chaseButton(line);
+    if (chase) root.appendChild(chase);
     var games = view().games.filter(function (g) { return (p.won || []).indexOf(g.id) >= 0; }).sort(function (a, b) { return a.title.localeCompare(b.title); });
     if (games.length) root.appendChild(el('details', { class: 'card-wins' }, [
       el('summary', { text: '👑 Number one in ' + plural(games.length, 'game', 'games') }),
@@ -1519,6 +1523,125 @@
     })));
   }
 
+  // ---- Pick a rival (Kalle, 26 Dec 2026): the players this one chases, js/chase.js has the rules ----
+  var LS_CHASE = 'planner.chase', chaseOpen = null; // the rival whose games show, null: the nearest one
+  function chased() { return H.clean(lsJson(LS_CHASE, [])); }
+  function saveChased(list) { lsSet(LS_CHASE, JSON.stringify(list)); renderChase(view()); layout(); }
+  function chaseMe() { return myStanding(S.playerName(lsGet(LS_PLAYER))); }
+  // Whom the player chases: [{ i: place in what is saved, name, p: line of the ranking or null, gap }].
+  // all, me: the ranking that is on screen, when a fresh one may have come since.
+  function chaseRows(all, me) {
+    var saved = chased(), lines = H.find(saved, all || state.ranking, S.playerName);
+    me = me || chaseMe();
+    return saved.map(function (r, i) { return { i: i, name: r.name, p: lines[i], gap: lines[i] ? lines[i].points - me.points : null }; });
+  }
+  function dropRival(i) { saveChased(chased().filter(function (r, k) { return k !== i; })); }
+  function addRival(p) { saveChased(chased().concat({ name: S.playerName(p.name), points: p.points })); }
+  // Who can be picked: everyone ahead. The player's own other phone is no rival.
+  function canChase(p, me) { return p.points > me.points && S.playerName(p.name) !== S.playerName(lsGet(LS_PLAYER)); }
+
+  // On a player's card. Only for those who have switched "Pick a rival" on.
+  function chaseButton(p, all) {
+    all = all || state.ranking;
+    var me = chaseMe(), row = me && A.shows('chase') && chaseRows(all, me).filter(function (r) { return r.p === p; })[0];
+    if (!me || !A.shows('chase') || (!row && (!canChase(p, me) || chased().length >= H.MOST))) return null;
+    var b = el('button', { type: 'button', class: 'btn card-make' + (row ? '' : ' primary'), text: row ? 'Stop chasing' : '🎯 Chase', onclick: function () {
+      if (row) dropRival(row.i); else addRival(p);
+      var next = chaseButton(p, all);
+      if (next) { b.replaceWith(next); next.focus(); } else b.remove();
+    } });
+    return b;
+  }
+
+  function faceEl(p) { return petEl(p.pic) || el('span', { class: 'chase-letter', 'aria-hidden': 'true', text: S.playerName(p.name).replace(/^The /, '').charAt(0).toUpperCase() }); }
+  function gapText(gap) { return gap > 0 ? plural(gap, 'pt', 'pts') + ' ahead of you' : gap < 0 ? 'You are ' + plural(-gap, 'pt', 'pts') + ' ahead!' : 'You are level!'; }
+  function renderChase(d) {
+    var root = $('chase'), me = A.shows('chase') && Array.isArray(state.ranking) ? chaseMe() : null;
+    root.hidden = !me;
+    if (!me) return;
+    // Their points as last seen, to know them by if someone else has the same name.
+    var rows = chaseRows(), saved = JSON.stringify(rows.map(function (r, i) { return { name: r.name, points: r.p ? r.p.points : chased()[i].points }; }));
+    if (rows.length && saved !== lsGet(LS_CHASE)) lsSet(LS_CHASE, saved);
+    rows = H.sort(rows);
+    var ids = d.games.filter(function (g) { return safeUrl(g.url); }).map(function (g) { return g.id; }), kinds = lsJson('planner.kinds', {});
+    var open = rows.filter(function (r) { return r.gap > 0 && r.name === chaseOpen; })[0] || (chaseOpen === null && rows[0] && rows[0].gap > 0 ? rows[0] : null);
+    rows.forEach(function (r) { r.games = r === open ? H.games(r.p, me.boards, ids, S.playerName) : []; });
+    var key = JSON.stringify([me.points, rows.map(function (r) { return [r.i, r.name, r.gap, r.p && [r.p.pic, r.p.place, r.p.points], r === open, r.games]; }), kinds]);
+    if (root.getAttribute('data-chase') === key) return;
+    root.setAttribute('data-chase', key);
+    var had = root.contains(document.activeElement) ? document.activeElement.getAttribute('data-focus') : null;
+    root.textContent = '';
+    root.appendChild(el('div', { class: 'chase-head' }, [
+      el('h2', { id: 'chase-title', text: rows.length > 1 ? '🎯 Your rivals' : rows.length ? '🎯 Your rival' : '🎯 Pick a rival' }),
+      rows.length < H.MOST ? el('button', { type: 'button', class: 'btn' + (rows.length ? '' : ' primary'), 'data-focus': 'add', text: rows.length ? '+ Add' : 'Pick a rival', 'aria-label': rows.length ? 'Add a rival' : null, onclick: openChase }) : null
+    ]));
+    if (rows.length) root.appendChild(el('ul', { class: 'chase-list' }, rows.map(function (r) {
+      var x = el('button', { type: 'button', class: 'rival-x', 'aria-label': 'Stop chasing ' + (r.p ? r.name : 'this player'), title: 'Stop chasing', text: '✕', onclick: function () { dropRival(r.i); } });
+      // Who is gone may have been hidden from the ranking, so the name is not said.
+      if (!r.p) return el('li', { class: 'gone' }, [el('div', { class: 'chase-who' }, [el('p', { text: 'This rival is not on the leaderboard any more' }), x])]);
+      var on = r === open, share = r.gap > 0 ? Math.max(4, Math.round(100 * me.points / r.p.points)) : 100;
+      return el('li', { class: r.gap > 0 ? '' : 'passed' }, [
+        el('div', { class: 'chase-who' }, [
+          faceEl(r.p),
+          el('div', { class: 'chase-text' }, [
+            el('button', { type: 'button', class: 'chase-name', 'aria-haspopup': 'dialog', 'aria-label': r.name + ', player card', text: r.name, onclick: function () { openCard(r.p); } }),
+            el('span', { class: 'chase-gap', text: gapText(r.gap) })
+          ]),
+          x
+        ]),
+        el('div', { class: 'chase-road', role: 'img', 'aria-label': 'You have ' + me.points + ' points, ' + r.name + ' has ' + r.p.points }, [
+          el('span', { class: 'chase-bar' }, [el('i', { style: 'width:' + share + '%' })]),
+          el('span', { class: 'chase-ends' }, [el('span', { text: 'You ' + me.points }), el('span', { text: '#' + r.p.place + ' · ' + r.p.points })])
+        ]),
+        r.gap > 0 && me.boards ? el('button', { type: 'button', class: 'chase-more', 'aria-expanded': String(on), 'data-focus': 'more-' + r.i, onclick: function () { chaseOpen = on ? '' : r.name; renderChase(d); } }, ['Fastest ways to catch up', el('i', { 'aria-hidden': 'true' })]) : null,
+        on && me.boards ? (r.games.length ? el('ul', { class: 'chase-games' }, r.games.map(function (g) {
+          var game = S.findGame(d, g.id), score = S.scoreText(kinds[S.folderOf(game)], g.score);
+          return el('li', {}, [el('a', { class: 'play', href: safeUrl(game.url), target: '_blank', rel: 'noopener', 'aria-label': 'Play ' + game.title }, [
+            pic(game),
+            el('span', { class: 'chase-game' }, [el('b', { text: game.title }), el('small', { text: 'Take #1 from ' + g.by + (score ? ' (' + score + ')' : '') })]),
+            el('span', { class: 'chase-win' }, [el('b', { text: g.points + (g.fresh ? '+' : '') }), el('small', { text: 'pts closer' })]),
+            playIc()
+          ])]);
+        })) : el('p', { class: 'chase-none', text: 'Play more games to find ways to catch up' })) : null
+      ]);
+    })));
+    var f = had && root.querySelector('[data-focus="' + had + '"]');
+    if (f) f.focus();
+  }
+
+  // The window to pick them in: everyone ahead, the nearest first, and the ones already picked.
+  function openChase() {
+    var root = $('chase-body'), me = chaseMe(), full = $('chase-count');
+    if (!me) return;
+    var all = state.ranking || [], before = chaseRows(all, me), list = all.filter(function (p) { return canChase(p, me) || before.some(function (r) { return r.p === p; }); }).reverse();
+    var find = el('input', { type: 'search', placeholder: 'Search players', 'aria-label': 'Search players', hidden: list.length < 9 });
+    var paint = function () {
+      var rows = chaseRows(all, me);
+      full.textContent = rows.length + ' / ' + H.MOST;
+      full.classList.toggle('full', rows.length >= H.MOST);
+      buttons.forEach(function (b, i) { b.setAttribute('aria-pressed', String(rows.some(function (r) { return r.p === list[i]; }))); });
+    };
+    var buttons = list.map(function (p) {
+      return el('button', { type: 'button', class: 'chase-pick', 'aria-pressed': 'false', onclick: function () {
+        var row = chaseRows(all, me).filter(function (r) { return r.p === p; })[0];
+        if (row) dropRival(row.i);
+        else if (chased().length < H.MOST) addRival(p);
+        else { full.classList.remove('bump'); void full.offsetWidth; full.classList.add('bump'); }
+        paint();
+      } }, [el('span', { class: 'chase-place', text: '#' + p.place }), faceEl(p), el('span', { class: 'chase-text' }, [el('b', { text: S.playerName(p.name) }), el('small', { text: gapText(p.points - me.points) })]), el('i', { 'aria-hidden': 'true' })]);
+    });
+    find.addEventListener('input', function () {
+      var t = find.value.trim().toLowerCase();
+      buttons.forEach(function (b, i) { b.hidden = S.playerName(list[i].name).toLowerCase().indexOf(t) < 0; });
+    });
+    root.textContent = '';
+    root.appendChild(find);
+    root.appendChild(list.length ? el('div', { class: 'chase-picks' }, buttons) : el('p', { text: 'Nobody is ahead of you!' }));
+    paint();
+    $('dlg-chase').showModal();
+    $('dlg-chase').scrollTop = 0;
+  }
+
   // ---- Your own arcade (Kalle, 26 Dec 2026) ----
   // A player picks up to ten games and invites friends with a link; only those games count in their league. The mailbox keeps
   // it all and counts the points (worker/guest-mailbox.js), from each month's scores: a new season every month.
@@ -1849,6 +1972,7 @@
     renderRows(d);
     paintHearts();
     renderRivals(d);
+    renderChase(d);
     renderHalls(d);
     renderCup(d);
     renderTogether(d);

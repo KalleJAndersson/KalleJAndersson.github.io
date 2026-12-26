@@ -99,6 +99,9 @@
     <!-- Who passed the player since the last visit. Filled by renderRivals() in js/app.js -->
     <section class="rivals" id="rivals" aria-labelledby="rivals-title" hidden></section>
 
+    <!-- The players this one chases: renderChase() in js/app.js. Off until it is switched on in "Arrange my arcade" -->
+    <section class="chase" id="chase" aria-labelledby="chase-title" hidden></section>
+
     <!-- Playing with friends, in one place that is closed until the player opens a part of it. renderOwn() in js/app.js -->
     <section class="own" id="own" aria-label="Play with friends" hidden>
       <div class="own-tabs" id="own-tabs"></div>
@@ -195,7 +198,7 @@
   <dialog id="dlg-settings" class="dlg" aria-labelledby="settings-title">
     <div class="set-head"><h2 id="settings-title">Settings</h2><button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button></div>
     <div class="sets">
-      <button type="button" class="set go" id="btn-arrange" data-new="2026-12-26-rows"><span class="set-ic" aria-hidden="true">🧩</span><span><b>Arrange my arcade</b><small>And make your own game rows</small></span></button>
+      <button type="button" class="set go" id="btn-arrange" data-new="2026-12-26-rival"><span class="set-ic" aria-hidden="true">🧩</span><span><b>Arrange my arcade</b><small>And make your own game rows</small></span></button>
       <button type="button" class="set go" id="btn-your-sign" data-new="2026-12-26-sign"><span class="set-ic" aria-hidden="true">🪧</span><span><b>Your sign</b></span></button>
       <!-- Shown by renderPlayingAs() in js/app.js, for a player who has played -->
       <button type="button" class="set go" id="btn-my-card" data-new="2026-12-26-card" hidden><span class="set-ic" aria-hidden="true">🪪</span><span><b>Your player card</b></span></button>
@@ -244,6 +247,12 @@
     <button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button>
     <h2 id="row-title"></h2>
     <div id="row-body"></div>
+  </dialog>
+
+  <!-- Pick a rival: openChase() in js/app.js -->
+  <dialog id="dlg-chase" class="dlg" aria-labelledby="chase-dlg-title">
+    <div class="set-head"><h2 id="chase-dlg-title">Pick a rival</h2><span class="pick-count" id="chase-count" role="status"></span><button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button></div>
+    <div id="chase-body"></div>
   </dialog>
 
   <!-- The neon sign: js/sign.js -->
@@ -323,6 +332,7 @@
   <script src="js/titles.js"></script>
   <script src="js/arrange.js"></script>
   <script src="js/card.js"></script>
+  <script src="js/chase.js"></script>
   <script src="js/app.js"></script>
   <script src="js/alive.js"></script>
 </body>
