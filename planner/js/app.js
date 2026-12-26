@@ -471,8 +471,8 @@
     if (!name) return;
     var me = howFar() ? myStanding(name) : null;
     root.appendChild(el('p', {}, [
-      el('span', { text: 'You are playing as' }), ' ', el('b', { text: name }), me && me.cups ? ' ' : null, me ? cupsEl(me.cups) : null,
-      me ? ' ' : null,
+      // "Playing as" on a phone
+      el('span', { class: 'my-name' }, [el('span', { class: 'you-are', text: 'You are playing as ' }), el('span', { class: 'as', text: 'Playing as ' }), el('span', { class: 'my-tag' }, [el('b', { text: name }), me ? cupsEl(me.cups) : null])]),
       me ? el('span', { class: 'my-points', text: plural(me.points, 'pt', 'pts') + (me.earned ? ' · +' + me.earned.today + ' today' : '') }) : null
     ]));
     // On the games' address, where the badges are saved. js/player.js takes the player along.

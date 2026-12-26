@@ -1,32 +1,28 @@
 /* The other looks of the arcade: dark, space, and the ones earned with points (winter, sea, forest, retro, dragon). js/settings.js sets
-   data-look on <html>; without it the page is the light one and only the switch and the settings window apply.
+   data-look on <html>; without it the page is the light one and only the settings window applies.
    All of them are dark and share the rules, each has its colours. The site's shared/looks.css has the same colours. */
 
-/* The switch in the banner */
-.looks { display: flex; flex: none; gap: 3px; padding: 3px; border-radius: 99px; background: rgba(60,5,45,.28); }
-.look-tools { display: flex; flex: none; align-items: center; gap: 6px; }
-.playing-as[hidden] + .look-tools { margin-left: auto; }
-.looks button { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 1.25rem; line-height: 1; cursor: pointer; }
-.looks button:hover { background: rgba(255,255,255,.3); }
-.looks button[aria-pressed=true] { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
-.looks button:focus-visible { outline: 3px solid #fff36b; outline-offset: 1px; }
-.looks button[hidden] { display: none; }
+/* The way to the settings, last in the banner */
 .gear { position: relative; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: rgba(60,5,45,.28); font-size: 1.35rem; line-height: 1; cursor: pointer; }
 .gear:hover { background: rgba(255,255,255,.3); }
 .gear:focus-visible { outline: 3px solid #fff36b; outline-offset: 1px; }
 /* A new look has been earned */
 .gear.fresh::after { content: ""; position: absolute; top: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background: #fff36b; border: 2px solid #c2136b; }
-@media (max-width: 560px) {
-  /* Under the title, beside the player's name, so the banner keeps its height */
-  .topbar:has(#looks) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; }
-  .topbar .playing-as { grid-column: 2; grid-row: 1 / 3; }
-  #looks { padding: 2px; }
-  /* No room for a fourth one: space is in the settings too */
-  .looks:has(#look-extra:not([hidden])) [data-to=space] { display: none; }
-  .looks button { width: 32px; height: 32px; }
-  .gear { width: 36px; height: 36px; }
+.playing-as[hidden] + .gear { margin-left: auto; }
+@media (max-width: 900px) {
+  /* Two rows: the title and the buttons, then who is playing and the points */
+  .topbar:has(#btn-settings) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
+  .topbar h1 { white-space: nowrap; }
+  .topbar .playing-as { display: contents; }
+  .topbar .playing-as p { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
+  .topbar .my-pages { grid-column: 2; grid-row: 1; }
+  .topbar .my-pages .btn { display: flex; align-items: center; gap: 4px; min-height: 40px; box-sizing: border-box; white-space: nowrap; }
+  .topbar .gear { grid-column: 3; grid-row: 1; }
   .topbar-actions { grid-column: 1 / -1; }
 }
+/* No room for the words beside the title */
+@media (max-width: 359px) { .topbar .shelf-short { display: none; } }
+@media (max-width: 420px) { html.vb-big .topbar .shelf-short { display: none; } }
 @media (min-width: 561px) and (max-width: 900px) { .shelf-long { display: none; } .playing-as .shelf-short { display: inline; } }
 
 /* The settings window */
@@ -37,6 +33,8 @@
 #dlg-settings .set-head h2 { flex: 1; margin: 0; }
 #dlg-settings .dlg-x { position: static; float: none; flex: none; margin: 0; }
 #dlg-settings h3 { margin: 16px 0 8px; font-size: 1.1rem; }
+#dlg-settings .set-first { margin-top: 0; }
+.look-grid + .sets { margin-top: 16px; }
 .sets { clear: both; display: grid; gap: 8px; }
 .set { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 8px 12px; border: 2px solid #d5dff3; border-radius: 13px; background: #f6f9ff; color: #2a2470; font: inherit; text-align: left; cursor: pointer; }
 .set[hidden] { display: none; }
@@ -135,8 +133,6 @@ html[data-look] .topbar { background: var(--bar); box-shadow: 0 2px 0 rgba(0,0,0
 html[data-look] .topbar::after { opacity: .45; }
 html[data-look] .topbar h1 { text-shadow: 2px 2px 0 rgba(0,0,0,.5); }
 html[data-look] .topbar h1::before, html[data-look] .topbar .muted, html[data-look] .who, html[data-look] .playing-as { text-shadow: 1px 1px 0 rgba(0,0,0,.5); }
-html[data-look] .looks { background: rgba(255,255,255,.13); }
-html[data-look] .looks button[aria-pressed=true] { background: rgba(255,255,255,.88); }
 
 /* Links, buttons and fields */
 html[data-look] a:not([class]) { color: var(--blue); }
@@ -249,7 +245,7 @@ html[data-look] .avg { color: var(--ink); }
 html[data-look] .mover button { background: var(--panel2); border-color: var(--edge); color: var(--blue); }
 
 /* Settings window and hearts */
-html[data-look] .gear { background: rgba(255,255,255,.13); }
+html[data-look] :is(.gear, .my-points) { background: rgba(255,255,255,.13); }
 html[data-look] :is(.set, .look-card) { background: var(--panel2); border-color: var(--edge); color: var(--ink); }
 html[data-look] .set small { color: var(--muted); }
 html[data-look] :is(.set:hover, .look-card:not(:disabled):hover) { border-color: var(--pink); }
