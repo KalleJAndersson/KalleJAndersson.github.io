@@ -506,6 +506,7 @@
 
   function finishDay() {
     endTimer = -1;
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: s.score });
     if (s.day > best.days || s.score > best.score) {
       best = { days: Math.max(best.days, s.history.filter(function (h) { return h.served; }).length), score: Math.max(best.score, s.score) };
       try { localStorage.setItem('fj.best', JSON.stringify(best)); } catch (e) { /* ignore */ }

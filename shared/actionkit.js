@@ -275,6 +275,7 @@
       get: function () { return s.best; },
       add: function (score) {
         var first = !s.plays, better = score > s.best;
+        if (root.Leaderboard && root.Leaderboard.season) root.Leaderboard.season({ score: score });
         s.plays++; s.best = Math.max(s.best, score);
         try { root.localStorage.setItem(key, JSON.stringify(s)); } catch (e) { /* private mode */ }
         return better && !first;

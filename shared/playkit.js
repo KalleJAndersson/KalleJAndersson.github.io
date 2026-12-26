@@ -209,6 +209,7 @@
       // Counts a won level; best: the highest is kept. Returns true for a new best.
       win: function (n, stars, points, best) {
         var better = !(s.pts[n] >= points);
+        if (root.Leaderboard && root.Leaderboard.season) root.Leaderboard.season({ level: n, points: points });
         s.stars[n] = Math.max(s.stars[n] || 0, stars); s.pts[n] = Math.max(s.pts[n] || 0, points);
         if (better) s.best[n] = best;
         put(); return better;

@@ -49,6 +49,7 @@
   }
   function end() {
     var s = load(), old = s.best || 0;
+    if (root.Leaderboard && root.Leaderboard.season) root.Leaderboard.season({ score: score });
     s.best = Math.max(old, score); s.runs = (s.runs || 0) + 1;
     store(s);
     box.className = 'party phone alone alone-end';

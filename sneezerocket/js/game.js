@@ -90,6 +90,7 @@
 
   function end() {
     var res = R.finishRun(save, run);
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: R.score(run) });
     store();
     if (window.Leaderboard) Leaderboard.poll();
     if (window.Mailbox) Mailbox.finished();

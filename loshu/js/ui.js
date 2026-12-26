@@ -943,6 +943,7 @@
     var buildBefore = buildableCount();
     if (play.kind === 'level') {
       var res = R.recordSolve(state, play.id, stars, now());
+      if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: play.id, stars: stars });
       delete state.boards[play.id];
       reward = (res.newStars + res.bonusLotus ? '+' + (res.newStars + res.bonusLotus) + ' 🪷' + (res.bonusLotus ? ' (🔥 +1)' : '') + ' · ' : '') + '+' + res.tea + ' 🍵' + (R.hasPerk(state, 'gold', now()) ? ' ✨' : '');
       var ni = nextLevelIndex();

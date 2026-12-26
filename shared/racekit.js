@@ -419,6 +419,7 @@
       // Counts a won level. Returns true when the time is a new best.
       win: function (n, stars, time, points) {
         var first = s.best[n] === undefined, better = first || time < s.best[n];
+        if (root.Leaderboard && root.Leaderboard.season) root.Leaderboard.season({ level: n, points: points });
         s.stars[n] = Math.max(s.stars[n] || 0, stars);
         if (better) s.best[n] = time;
         s.pts[n] = Math.max(s.pts[n] || 0, points); put();

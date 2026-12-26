@@ -192,6 +192,7 @@
   }
   function over() {
     var laps = R.lapsDone(run), top = laps > best;
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: laps });
     if (top) { best = laps; try { localStorage.setItem(SAVE, JSON.stringify({ best: best })); } catch (e) { /* private mode */ } }
     arrow(0); quiet(); steer.release(); hud();
     $('resTitle').textContent = laps ? 'Grandma wants to get out' : 'That was quick!';

@@ -63,7 +63,7 @@
   }
   function hud() { K.text($('hearts'), '❤️❤️❤️'.slice(0, g.hearts * 2) + '🤍🤍🤍'.slice(0, (R.HEARTS - g.hearts) * 2)); }
   function over() {
-    var best = g.score > save.best; mode = 'over'; save.best = Math.max(save.best, g.score); store(); K.sfx('over');
+    var best = g.score > save.best; mode = 'over'; if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: g.score }); save.best = Math.max(save.best, g.score); store(); K.sfx('over');
     $('cardTitle').textContent = best ? 'New best!' : 'Closing time!'; $('cardScore').textContent = g.score.toLocaleString('en');
     $('cardText').textContent = g.served + ' happy customer' + (g.served === 1 ? '' : 's') + (g.found ? ' · ' + g.found + ' new animal' + (g.found === 1 ? '' : 's') : '') + (best ? '' : ' · best ' + save.best.toLocaleString('en'));
     var c = $('cardPic').getContext('2d'), a = top3 || { head: 'cow', body: 'duck', size: 2 }; c.clearRect(0, 0, 360, 300); c.save(); c.translate(32, 10); c.scale(2.3, 2.3); D.draw(c, a, 'glee'); c.restore();

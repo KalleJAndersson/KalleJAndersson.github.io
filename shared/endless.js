@@ -71,6 +71,7 @@
       over = true; var before = save.best, best = !res.casual && res.score > before, fresh = [], mine = round;
       res.score = Math.max(0, Math.round(res.score)); res.round = round; save.plays++; if (!res.casual) save.best = Math.max(before, res.score);
       if (!res.casual) o.badges.forEach(function (b) { if (save.badges.indexOf(b.id) < 0 && b.test(res, api)) { save.badges.push(b.id); fresh.push(b); } });
+      if (!res.casual && root.Leaderboard && root.Leaderboard.season) root.Leaderboard.season({ score: res.score });
       put(); K.text($('score'), num(res.score));
       $('resTitle').textContent = best && before ? 'New best!' : res.title; $('resScore').textContent = num(res.score); $('resQuip').textContent = res.quip || '';
       $('resBest').textContent = !before || res.casual ? '' : best ? 'Before: ' + num(before) : '🏅 ' + num(before);

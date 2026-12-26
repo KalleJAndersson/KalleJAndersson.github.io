@@ -27,7 +27,8 @@
     return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + s % 60;
   }
 
-  function create(folder, store, now) {
+  // won(id, stars, secs): told about every win, also one that is no new best.
+  function create(folder, store, now, won) {
     var cur = null; // { id, secs, from: when the clock last started, or null while it stands still }
     function read(k) { try { return JSON.parse(store.getItem(folder + '.' + k)) || {}; } catch (e) { return {}; } }
     function write(k, v) { try { store.setItem(folder + '.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
@@ -57,6 +58,7 @@
       finish: function (stars, had) {
         if (!cur || !stars) return '';
         stop(); keep();
+        if (won) won(cur.id, stars, Math.min(SLOWEST, cur.secs));
         if (cur.secs >= SLOWEST) return ''; // the same as no time at all
         var secs = round(cur.secs), all = read('times'), old = all[cur.id], line = '⏱ ' + clock(secs);
         if (stars < Math.max(had || 0, old ? old.s : 0)) return line;
@@ -72,7 +74,9 @@
   var folder = root.location.pathname.split('/').filter(function (p) { return p && !/\.html$/.test(p); }).pop();
   var none = { getItem: function () { return null; }, setItem: function () {} }, store = none;
   try { store = root.localStorage || none; } catch (e) { /* blocked */ }
-  root.LevelTime = create(folder, store, function () { return performance.now(); });
+  root.LevelTime = create(folder, store, function () { return performance.now(); }, function (id, stars, secs) {
+    if (root.Leaderboard && root.Leaderboard.season) root.Leaderboard.season({ level: id, stars: stars, secs: round(secs) });
+  });
   document.addEventListener('visibilitychange', function () { root.LevelTime.shown(!document.hidden); });
   root.addEventListener('pagehide', function () { root.LevelTime.shown(false); });
   root.addEventListener('pageshow', function () { root.LevelTime.shown(!document.hidden); });

@@ -183,6 +183,8 @@ html[data-look] .rival-x { color: var(--muted); }
 html[data-look] .rival-x:hover { background: rgba(255,255,255,.14); }
 
 /* Your own arcade */
+html[data-look] .hall-news { background: #3a2f14; border-color: #a87c14; color: #fff3cf; }
+html[data-look] .hall-news a { color: #ffd75e; }
 html[data-look] .myhall { background: #12393a; border-color: #2a8f86; color: #dff7f3; }
 html[data-look] .myhall-head h2 { color: #7fe6d8; }
 html[data-look] .myhall-league li { background: rgba(0,0,0,.28); }

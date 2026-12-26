@@ -26,7 +26,15 @@
  * The rules part has no DOM so Node can test it.
  * Save: localStorage "lb.<game>" (entries), "lb.name" (the player's name, shared by all games)
  * and "lb.sent.<game>" (the last score sent to the world board). A first place on the world board is kept
- * for good in "mb.first.<game>" ({ at, score, title }), for the trophy shelf (shared/trophies.js). */
+ * for good in "mb.first.<game>" ({ at, score, title }), for the trophy shelf (shared/trophies.js).
+ *
+ * Seasons (26 Dec 2026): the friends' leagues in the arcade start from zero every month, so a game also tells how
+ * a round went when it was no new best. Call it where the save is updated, before the poll:
+ *   Leaderboard.season({ score: 1200 })                  a game that goes by its best round
+ *   Leaderboard.season({ level: 4, stars: 3, secs: 21 }) stars per level (secs may be left out)
+ *   Leaderboard.season({ level: 4, points: 900 })        points per level, added up
+ * Games whose score only ever grows need no call: `grow: true` in READERS counts what was added this month.
+ * Save: "lb.month.<game>" = { m: '2026-12', best, stars: { level: [stars, secs] }, points: { level: points }, seen }. */
 (function (root) {
   'use strict';
 
@@ -176,6 +184,38 @@
     st.last = progress; st.at = nowMs;
     return st;
   }
+  // ---------- this month's score (Leaderboard.season, see the top) ----------
+  function monthOf(st, m) {
+    if (st && st.m === m) return st;
+    return { m: m, best: 0, stars: {}, points: {}, seen: st ? st.seen : undefined };
+  }
+  function seasonRound(st, m, r) {
+    st = monthOf(st, m);
+    if (r.level == null) st.best = Math.max(st.best, num(r.score));
+    else if (r.points != null) st.points[r.level] = Math.max(st.points[r.level] || 0, num(r.points));
+    else {
+      var old = st.stars[r.level] || [0, 0], n = Math.min(3, num(r.stars)), secs = r.secs > 0 ? r.secs : 0;
+      if (n > old[0] || (n && n === old[0] && secs && (!old[1] || secs < old[1]))) st.stars[r.level] = [n, secs];
+    }
+    return st;
+  }
+  // A score that only grows: what was added since the month began. A save that was started again counts from 0.
+  function seasonGrow(st, m, score) {
+    st = monthOf(st, m);
+    if (st.seen != null) st.best += score >= st.seen ? score - st.seen : score;
+    st.seen = score;
+    return st;
+  }
+  function seasonScore(st, m) {
+    st = monthOf(st, m);
+    return Math.max(st.best, sum(st.points), starScore(Object.keys(st.stars).map(function (k) { return { stars: st.stars[k][0], secs: st.stars[k][1] }; })));
+  }
+  function month() { return dayKey().slice(0, 7); }
+  function keepSeason(game, change) {
+    var key = 'lb.month.' + game, old, next;
+    try { old = localStorage.getItem(key); next = JSON.stringify(change(J(key))); if (next !== old) localStorage.setItem(key, next); } catch (e) { /* private mode */ }
+  }
+
   // o: { key: save key, progress(save), done(save), fresh }
   function race(game, o, unit) {
     return {
@@ -184,7 +224,9 @@
         var key = 'lb.finish.' + game, st = J(key), save = J(o.key), p = 0, d = false;
         try { p = save ? o.progress(save) : 0; d = !!(save && o.done(save)); } catch (e) { p = 0; d = false; }
         var visible = typeof document === 'undefined' || !document.hidden;
+        var was = st && st.done;
         st = raceStep(st, p, d, o.fresh, Date.now(), visible);
+        if (st.ok && st.done && !was) keepSeason(game, function (s) { return seasonRound(s, month(), { score: RACE_BASE - Math.max(1, Math.round(st.t)) }); });
         try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) { /* private mode */ }
         return st.best ? Math.max(1, RACE_BASE - Math.max(1, Math.round(st.best))) : 0;
       },
@@ -294,8 +336,8 @@
     'sheepfarmer':      race('sheepfarmer', { key: 'fleeceToFortune.save.v1', fresh: 100, progress: function (s) { return s.earned; }, done: function (s) { return s.earned >= 1e11; } }, FINISH),
     'fossiljakt':      { unit: ['stars', 'stjärnor'], best: function () { var s = J('fossiljakt.save.v1'); return s ? sum(s.col, function (e) { return e.best; }) : 0; } },
     'recyclingsorter': daily('recyclingsorter', starTimes('recyclingsorter', 60, starsIn('recyclingsorter.v1'))),
-    'rewilding':       { unit: ['BP earned', 'BP intjänat'], best: function () { var s = J('rewild-save-v1'); return s ? s.earned : 0; } },
-    'sandcastle':      { unit: ['days', 'dagar'], best: function () { var s = J('beforeTheTide.v1'); return s ? s.bestDay : 0; } },
+    'rewilding':       { grow: true, unit: ['BP earned', 'BP intjänat'], best: function () { var s = J('rewild-save-v1'); return s ? s.earned : 0; } },
+    'sandcastle':      { grow: true, unit: ['days', 'dagar'], best: function () { var s = J('beforeTheTide.v1'); return s ? s.bestDay : 0; } },
     'alembictwo':       race('alembictwo', { key: 'alembicWorks2.save.v1', fresh: 0, progress: function (s) { return count(s.known) - 4; }, done: function (s) { return s.won; } }, FINISH),
     'hanoi':            race('hanoi', { key: 'goldenDiscs.save.v1', fresh: 100, progress: function (s) { return s.moves; }, done: function (s) { return s.finished; } }, FINISH),
     'queensgarden':    timed(starTimes('queensgarden', 144, starsIn('queensGarden.save.v1', 'solved')), clockOf('queensgarden')),
@@ -328,7 +370,7 @@
     'dumplings':       daily('dumplings', { dailyIsBest: true, unit: ['coins', 'mynt'], best: function () { var s = J('pleat.best'); return s ? s.total : 0; } }),
     'picnic':          scored({ dailyIsBest: true, unit: ['points', 'poäng'], best: function () { var s = J('picnicpack-v1'); return s ? s.best : 0; } }, own('picnicpack-v1', 'daily'),
                          function (day) { var s = J('picnicpack-v1'); return s && s.daily && s.daily.times ? s.daily.times[day] : null; }),
-    'spiceshelf':      timed({ unit: ['shelves sorted', 'hyllor sorterade'], best: function () { var s = J('spiceshelf.v1'); return s ? s.level - 1 : 0; } }, clockOf('spiceshelf')),
+    'spiceshelf':      timed({ grow: true, unit: ['shelves sorted', 'hyllor sorterade'], best: function () { var s = J('spiceshelf.v1'); return s ? s.level - 1 : 0; } }, clockOf('spiceshelf')),
     'trickle':         { unit: ['stars', 'stjärnor'], best: function () { var s = J('trickle.v1'); return s ? sum(s.best) + (s.dew || 0) : 0; } },
     'loppis':          timed(brain('loppis', 30, 6), clockOf('loppis')),
     // Merge, tile match and kitchen (24 Dec): shared/levelkit.js saves the stars and times
@@ -342,8 +384,8 @@
     'nothingbutnest':  daily('nothingbutnest', brain('nothingbutnest', 30, 6)),
     'gnomeadvantage':  daily('gnomeadvantage', brain('gnomeadvantage', 30, 6)),
     'airmoose':        daily('airmoose', brain('airmoose', 30, 6)),
-    'croft':           { unit: ['coins earned', 'mynt intjänat'], best: function () { var s = J('thimblecroft-v1'); return s && s.stats ? s.stats.coinsEarned : 0; } },
-    'pebblelane':      timed({ unit: ['cases solved', 'fall lösta'], best: function () { var s = J('pebblelane.v1'); return s && s.stats ? s.stats.won : 0; } }, clockOf('pebblelane')),
+    'croft':           { grow: true, unit: ['coins earned', 'mynt intjänat'], best: function () { var s = J('thimblecroft-v1'); return s && s.stats ? s.stats.coinsEarned : 0; } },
+    'pebblelane':      timed({ grow: true, unit: ['cases solved', 'fall lösta'], best: function () { var s = J('pebblelane.v1'); return s && s.stats ? s.stats.won : 0; } }, clockOf('pebblelane')),
     'hedgelight':      { unit: ['points', 'poäng'], best: function () { var s = J('hedgelight-v1'); return s ? s.best : 0; }, today: own('hedgelight-v1', 'daily') },
     'burrow':          daily('burrow', { dailyIsBest: true, unit: ['points', 'poäng'], best: function () { var s = J('burrow-v1'); return s && s.profile ? s.profile.best : 0; } }),
     'drawbridge':      daily('drawbridge', leastWaiting(starTimes('drawbridge', 90, starsIn('drawbridgeRush.v1')))), // a shift always lasts as long, so its time is the waiting
@@ -462,7 +504,7 @@
     starScore: starScore, splitStars: splitStars, levelScore: levelScore,
     dayKey: dayKey, cleanName: cleanName, firstPlace: firstPlace, fresh: fresh, merge: merge, record: record, rename: rename,
     board: board, encode: encode, decode: decode, short: short, READERS: READERS, MAX_STARS: MAX_STARS, starsOf: starsOf, kindOf: kindOf,
-    raceStep: raceStep, raceSeconds: raceSeconds, clock: clock, RACE_BASE: RACE_BASE
+    seasonRound: seasonRound, seasonGrow: seasonGrow, seasonScore: seasonScore, raceStep: raceStep, raceSeconds: raceSeconds, clock: clock, RACE_BASE: RACE_BASE
   };
 
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
@@ -510,6 +552,7 @@
     if (today > 0 && root.Mailbox && root.Mailbox.dailyDone) root.Mailbox.dailyDone();
     try { if (R.dailyIsBest) best = Math.max(best, num(R.points(day))); } catch (e) { /* no daily */ }
     if (!R.todayOwn) best = Math.max(best, today);
+    if (R.grow) keepSeason(GAME, function (st) { return seasonGrow(st, day.slice(0, 7), best); });
     var name = getName(), st = load(GAME);
     // Races have no score until they are finished: a minute of play counts as a game there.
     var raced = R.race && (J('lb.finish.' + GAME) || {}).t >= 60;
@@ -530,12 +573,15 @@
     if (seen && (best > seen.best || (today > seen.today && day === seen.day)) && root.Mailbox) root.Mailbox.finished(true);
     seen = { best: best, today: today, day: day };
     checkVs(best);
-    sendWorld(name, best, today, day);
+    sendWorld(name, best, today, day, seasonScore(J('lb.month.' + GAME), day.slice(0, 7)));
     // The comparison after a round says it already, and the toast would cover its buttons.
     // With starTime nearly every round is a new best, and the next one is already on the clock.
     var shown = doc.querySelector('.lb-cmp');
     if (beat && !R.starTime && !(shown && shown.offsetParent)) toast(T('🏆 New best! Tap 🏆 to share it.', '🏆 Nytt rekord! Tryck på 🏆 och dela.'));
   }
+
+  // How a round went, for this month's score (see the top).
+  function season(r) { if (GAME) keepSeason(GAME, function (st) { return seasonRound(st, month(), r); }); }
 
   // For games whose score is not in their save.
   function submit(game, score, isToday) {
@@ -543,6 +589,7 @@
     score = num(score);
     pending.best = Math.max(pending.best || 0, score);
     if (root.Mailbox) root.Mailbox.finished(); // play count
+    season({ score: score });
     if (isToday) { pending.day = dayKey(); pending.today = Math.max(pending.today || 0, score); }
     poll();
   }
@@ -672,11 +719,13 @@
   }
 
   // Sends the player's score when it beats what the world board already has from them.
-  function sendWorld(name, best, today, day) {
+  // season: this month's score.
+  function sendWorld(name, best, today, day, season) {
     var M = root.Mailbox;
     if (!M || !M.live() || world.busy || Date.now() < world.failUntil) return;
     var sent = getSent();
-    var better = best > (sent.best || 0) || (today > 0 && (sent.day !== day || today > (sent.today || 0)));
+    var better = best > (sent.best || 0) || (today > 0 && (sent.day !== day || today > (sent.today || 0))) ||
+      season > (sent.month === day.slice(0, 7) ? sent.season || 0 : 0);
     if (!better && sent.name === name) return;
     if (!best && !today) return;
     // Idle games raise the score every few seconds. Sending each rise used up the
@@ -687,15 +736,16 @@
     if (!hidden && Date.now() - world.sentAt < SEND_EVERY) return;
     world.sentAt = Date.now();
     world.busy = true;
-    M.score(GAME, name, best, today, day).then(function (b) {
-      try { localStorage.setItem(sentKey(), JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
+    var now = JSON.stringify({ name: name, best: best, today: today, day: day, month: day.slice(0, 7), season: season });
+    M.score(GAME, name, best, today, day, season).then(function (b) {
+      try { localStorage.setItem(sentKey(), now); } catch (e) { /* private mode */ }
       takeWorld(b, day);
       if (ov && scope === 'world') open();
     }, function (err) {
       // Wait a minute before trying again (two if the mailbox said slow down).
       world.failUntil = Date.now() + (err && err.status === 429 ? 120e3 : 60e3);
       if (err && err.status === 400) {
-        try { localStorage.setItem(sentKey(), JSON.stringify({ name: name, best: best, today: today, day: day })); } catch (e) { /* private mode */ }
+        try { localStorage.setItem(sentKey(), now); } catch (e) { /* private mode */ }
       }
     }).then(function () { world.busy = false; });
   }
@@ -1024,6 +1074,6 @@
     return !score ? '' : g.fmtBest ? g.fmtBest(score) : short(score) + ' ' + (g.unit ? g.unit[inSwedish ? 1 : 0] : inSwedish ? 'poäng' : 'points');
   }
 
-  root.Leaderboard = { showBest: showBest, compare: compare, compareHtml: compareHtml, mine: mine, place: place, inTheWay: inTheWay, submit: submit, open: open, poll: poll, game: GAME, rules: api };
+  root.Leaderboard = { showBest: showBest, compare: compare, compareHtml: compareHtml, mine: mine, place: place, inTheWay: inTheWay, submit: submit, season: season, open: open, poll: poll, game: GAME, rules: api };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', mount); else mount();
 })(this);

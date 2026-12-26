@@ -771,6 +771,7 @@
     show('end');
     var e = st.end, b = $('endBody'); b.innerHTML = '';
     if (!st.awarded) {
+      if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: st.end.score });
       st.awarded = BW.award(data.profile, st, today());
       persist();
     }

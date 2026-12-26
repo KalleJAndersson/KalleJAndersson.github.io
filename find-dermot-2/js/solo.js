@@ -41,6 +41,7 @@
   }
   function end() {
     var s = load(), points = total(), old = s.best || 0;
+    if (root.Leaderboard && root.Leaderboard.season) root.Leaderboard.season({ score: points });
     s.best = Math.max(old, points); s.runs = (s.runs || 0) + 1;
     store(s);
     view.ring = null; view.dim = 0.3; view.setInsets(0, 0);

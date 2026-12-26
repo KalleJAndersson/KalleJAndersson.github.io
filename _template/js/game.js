@@ -77,6 +77,7 @@
   function end() {
     var won = R.finishRun(save, run);
     store();
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: run.score }); // every round, for the friends' leagues
     $('endScore').textContent = run.score.toLocaleString('en');
     $('endBest').textContent = run.score >= save.best && save.plays > 1 ? ' 🎉 New best!' : ' best ' + save.best.toLocaleString('en');
     $('endBadges').textContent = won.map(function (b) { return b.icon + ' ' + b.name; }).join('   ');

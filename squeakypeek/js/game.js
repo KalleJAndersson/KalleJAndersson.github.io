@@ -337,6 +337,7 @@
   function finishStreet() {
     if (window.Mailbox) Mailbox.finished(); // the round is over
     var out = SP.endStreet(S);
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: S.score });
     best = Math.max(best, S.score);
     try {
       localStorage.setItem('sp.best', best);
@@ -432,6 +433,7 @@
     ts.best[n] = Math.max(ts.best[n] || 0, reached);
     if (top) { ts.unlocked = Math.max(ts.unlocked, Math.min(SP.TOWERS.length - 1, n + 1)); ts.tops = (ts.tops || 0) + 1; }
     save('sp.tower', ts);
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: S.score });
     best = Math.max(best, S.score);
     try { localStorage.setItem('sp.best', best); } catch (e) { /* ignore */ }
     mode = 'end';

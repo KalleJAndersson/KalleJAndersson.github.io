@@ -102,7 +102,7 @@
   function start(m) {
     if (m === 'free') { // a run left halfway still counts when a new one takes its place
       var old = keptRun();
-      if (old) { save.best = Math.max(save.best, HL.score(old)); save.runs++; store(); dropRun(); }
+      if (old) { if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: HL.score(old) }); save.best = Math.max(save.best, HL.score(old)); save.runs++; store(); dropRun(); }
     }
     mode = m;
     dayKey = HL.dateKey(new Date());
@@ -178,6 +178,7 @@
       $('shareBox').textContent = HL.shareText(dayKey, g, streak);
       show('shareBox', true); show('shareBtn', true);
     } else {
+      if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: sc });
       var nb = sc > save.best; save.best = Math.max(save.best, sc);
       dropRun();
       txt = (nb ? 'New best! ' : 'Best ' + save.best + '. ') + 'You lasted ' + HL.clock(g.t) + (g.nights ? ' and saw ' + g.nights + (g.nights > 1 ? ' dawns' : ' dawn') : '') + '. ' + g.kills + ' moths, level ' + g.level + '.';

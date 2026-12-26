@@ -46,6 +46,7 @@
   function hud() { $('sky').hidden = g.sky < 2; K.text($('sky'), g.rules.map(function (r) { return SKY[r].split(' ')[0]; }).join('') + ' ×' + g.sky); }
   function over() {
     var best = g.score > save.best; mode = 'over';
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: g.score });
     save.best = Math.max(save.best, g.score); save.sky = Math.max(save.sky || 1, g.sky);
     keep();
     $('cardTitle').textContent = best ? 'New best!' : 'Out of orbit!'; $('cardScore').textContent = g.score.toLocaleString('en');

@@ -109,6 +109,7 @@
     function record(got, secs) {
       secs = Math.min(SLOWEST, Math.max(0.1, Math.round(secs * 10) / 10));
       var had = stars(level), best = time(level), line = '⏱ ' + clock(secs);
+      if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: level, stars: got, secs: secs });
       if (got < had) return line + ' · only a win with ' + had + ' stars can beat your time';
       (isExtra(level) ? save.extra : save.stars)[slot(level)] = got;
       if (got === had && best && secs >= best) return line + ' · your best: ' + clock(best);

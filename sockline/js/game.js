@@ -341,6 +341,7 @@
     var f = SL.finishDay(run, day);
     var res = f.result;
     var found = res.stars > 0 ? SL.collect(collection, res.oddSocks) : [];
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: run.score });
     if (run.score > best) best = run.score;
     $('resTitle').textContent = day.cleared ? (res.stars === 3 ? 'Perfectly pegged!' : 'All on the line!') : 'Rained off!';
     $('stars').innerHTML = [0, 1, 2].map(function (i) { return '<span class="' + (i < res.stars ? '' : 'off') + '">★</span>'; }).join('');

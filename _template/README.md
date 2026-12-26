@@ -77,6 +77,8 @@ must make it when a round is won **and** when it is lost. Members see them in th
 
 ## When polishing (turning a prototype into a full game)
 
+- **Friends' leagues:** they start from zero every month, so tell `Leaderboard.season(...)` about every
+  round, also one that is no new best (see the top of `shared/leaderboard.js`; the shared kits do it).
 - **Leaderboard:** add one line to `READERS` in `shared/leaderboard.js`
   (keyed by folder name), for example
   `'mygame': { unit: ['points', 'poäng'], best: function () { var s = J('mygame.v1'); return s ? s.best : 0; }, today: dailyRun('mygame') },`

@@ -147,6 +147,7 @@
         if (stars === had && best) timed += ' · new best! Before: ' + clock(best);
       } else timed += ' · your best: ' + clock(best);
     }
+    if (won && window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: level, stars: stars, secs: secs });
     if (stars > had) put(list(level), slot(level), stars);
     store();
     var last = level >= reach();

@@ -131,6 +131,7 @@
           set(isExtra(n) ? save.extraTimes : save.times, slot(n), secs);
           if (stars === had && best) timed += ' · new best! Before: ' + clock(best);
         } else timed += stars < had ? ' · best with ' + '★★★'.slice(0, had) + ': ' + clock(best) : ' · best: ' + clock(best);
+        if (root.Leaderboard && root.Leaderboard.season) root.Leaderboard.season({ level: n, stars: stars, secs: secs });
         if (stars > had) set(isExtra(n) ? save.extra : save.stars, slot(n), stars);
       }
       o.badges.forEach(function (b) { if (save.badges.indexOf(b.id) < 0 && b.test(res, api)) { save.badges.push(b.id); fresh.push(b); } });

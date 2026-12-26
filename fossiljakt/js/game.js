@@ -533,6 +533,7 @@
       particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1.2, max: 1.2, kind: 'spark', size: 3 + Math.random() * 3 });
     }
     var stars = FJ.stars(site.condition), id = site.id;
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: id, stars: stars });
     var res = FJ.addToCollection(save.col, id, stars);
     trip.spots[siteSpot].found = true;
     persist();

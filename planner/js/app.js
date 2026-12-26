@@ -34,6 +34,7 @@
     me: null,         // this player's own line in the ranking { cid, points, games, place }, null until known
     cup: null,        // the weekly cup as the mailbox tells it (GET /ranking), null: none or an older mailbox
     halls: null,      // the player's own arcades as the mailbox tells them (GET /ranking), null: an older mailbox without them
+    hallBadges: null, // badges from closed arcades [{ title, from, to }], null: an older mailbox that can't close them
     saves: false,     // the mailbox can keep a player's progress for a new phone
     challengePoints: false, // the mailbox gives a point for a finished challenge (an older one doesn't)
     hallStatus: 'loading', // 'loading' until the first fresh ranking, then 'ready', 'failed' or 'off' (no ranking to ask for)
@@ -350,7 +351,7 @@
           state.challengePoints = !!saved.challengePoints;
           state.me = saved.me || null;
           state.cup = saved.cup || null; state.titles = saved.titles || null; state.saves = !!saved.saves;
-          state.halls = saved.halls || null;
+          state.halls = saved.halls || null; state.hallBadges = saved.hallBadges || null;
           renderHall();
         }
       } catch (e) { /* ignore */ }
@@ -370,14 +371,14 @@
       var answer = !guestApi() ? null : fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j || {}; }, function () { return {}; });
       // The player's own arcades come only from the mailbox, so they are taken however late it answers.
-      if (answer) answer.then(function (j) { takeHalls(j.halls); renderHalls(view()); });
+      if (answer) answer.then(function (j) { takeHalls(j); renderHalls(view()); });
       var asked = !answer ? {} : Promise.race([
         answer,
         new Promise(function (done) { setTimeout(done, 4000, {}); })
       ]);
       p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), asked]).then(function (res) {
         state.plays = res[1].data || {};
-        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves, halls: res[2].halls };
+        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves, halls: res[2].halls, hallBadges: res[2].hallBadges };
       });
     } else if (state.guest && guestApi()) {
       p = fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
@@ -385,7 +386,7 @@
         .then(function (j) {
           if (!j || !Array.isArray(j.players)) return null;
           // An older mailbox sends no games: count every game from 3 so the list still shows.
-          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls };
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, hallBadges: j.hallBadges };
         });
     } else {
       p = Promise.resolve(null);
@@ -409,10 +410,10 @@
       var playsChanged = JSON.stringify(r.games) !== JSON.stringify(state.played);
       state.ranking = r.players; state.played = r.games; state.today = r.today; state.me = r.me; state.challengePoints = r.challengePoints;
       state.cup = r.cup; state.titles = r.titles; state.saves = r.saves;
-      takeHalls(r.halls);
+      takeHalls(r);
       notePassed(r.me);
       state.hallStatus = 'ready';
-      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints, cup: r.cup, titles: r.titles, saves: r.saves, halls: state.halls })); } catch (e) { /* private mode */ }
+      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints, cup: r.cup, titles: r.titles, saves: r.saves, halls: state.halls, hallBadges: state.hallBadges })); } catch (e) { /* private mode */ }
       // Plays move the automatic game ranking too (render() does not draw the Hall of Fame).
       if (playsChanged) render(); else renderStart(view());
       renderHall();
@@ -1122,15 +1123,18 @@
 
   // ---- Your own arcade (Kalle, 26 Dec 2026) ----
   // A player picks up to ten games and invites friends with a link; only those games count in their league. The mailbox keeps
-  // it all and counts the points (worker/guest-mailbox.js), from the same scores as the world boards.
+  // it all and counts the points (worker/guest-mailbox.js), from each month's scores: a new season every month.
   // Save: "planner.hall.on" = the code of the one that shows, "planner.hall.cid" = the id the player joined with: the games
   // can give this page another id later (js/player.js), and the mailbox is then told that it is the same player.
-  var LS_HALL_ON = 'planner.hall.on', LS_HALL_CID = 'planner.hall.cid', HALL_MIN = 3, HALL_MAX = 10;
+  // "planner.hall.seen" = how many badges from closed arcades the player has been told about.
+  var LS_HALL_ON = 'planner.hall.on', LS_HALL_CID = 'planner.hall.cid', LS_HALL_SEEN = 'planner.hall.seen', HALL_MIN = 3, HALL_MAX = 10;
   var INVITE = 'https://peasant-s-bargain.github.io/vp-planner/#hall=';
   var hallsAt = 0, hallMoving = false;
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
 
-  function takeHalls(list) {
+  // r: the mailbox's answer, with halls and hallBadges.
+  function takeHalls(r) {
+    var list = r.halls;
     if (!Array.isArray(list)) return; // an older mailbox, or it could not read them: keep what is known
     var was = lsGet(LS_HALL_CID), cid = lsGet('mb.cid');
     if (was && cid && was !== cid && !hallMoving) {
@@ -1139,13 +1143,15 @@
     }
     // Another server of the mailbox may not know the newest change yet.
     if (state.halls && Date.now() - hallsAt < 40000) return;
-    state.halls = list;
+    state.halls = list; state.hallBadges = Array.isArray(r.hallBadges) ? r.hallBadges : null;
   }
 
   function hallPost(body) {
     var cid = lsGet('mb.cid');
     return guestPost('/hall', Object.assign({ cid: cid, name: S.playerName(lsGet(LS_PLAYER)) }, body)).then(function (r) {
       state.halls = r.halls; hallsAt = Date.now();
+      if (r.hallBadges) state.hallBadges = r.hallBadges;
+      if (body.do === 'close') lsSet(LS_HALL_SEEN, String(r.hallBadges.length)); // no news to whoever closed it
       lsSet(LS_HALL_CID, cid);
       if (r.code && r.halls.some(function (h) { return h.code === r.code; })) lsSet(LS_HALL_ON, r.code);
       renderHalls(view());
@@ -1161,13 +1167,25 @@
     return card;
   }
 
+  // A friend closed an arcade the player was in: told until it is put away.
+  function renderHallNews() {
+    var root = $('hall-news'), all = state.hallBadges || [], b = all.length > (Number(lsGet(LS_HALL_SEEN)) || 0) ? all[all.length - 1] : null;
+    root.hidden = !b;
+    root.textContent = '';
+    if (!b) return;
+    root.appendChild(el('span', {}, ['🎖️ ', el('b', { text: b.title }), ' has closed. Its badge is on your ', el('a', { class: 'shelf-link', href: P.GAMES + '/trophies.html', target: '_blank', rel: 'noopener', text: 'trophy shelf' }), '.']));
+    root.appendChild(el('button', { type: 'button', class: 'rival-x', 'aria-label': 'Hide', title: 'Hide', text: '✕', onclick: function () { lsSet(LS_HALL_SEEN, String(all.length)); renderHallNews(); } }));
+  }
+
+  function seasonName(m) { return new Date(m + '-15T12:00:00').toLocaleDateString('en', { month: 'long' }); }
   function renderHalls(d) {
+    renderHallNews();
     var root = $('myhall'), list = state.halls;
     // Shown once the player has played a game, or was invited.
     root.hidden = !list || (!list.length && howFar() < STEP.own);
     if (root.hidden) return;
     var h = list.filter(function (x) { return x.code === lsGet(LS_HALL_ON); })[0] || list[0];
-    var key = JSON.stringify([h, list.map(function (x) { return [x.code, x.title]; }), d.games.length]);
+    var key = JSON.stringify([h, list.map(function (x) { return [x.code, x.title]; }), d.games.length, !!state.hallBadges]);
     if (root.getAttribute('data-halls') === key) return;
     root.setAttribute('data-halls', key);
     root.textContent = '';
@@ -1191,16 +1209,23 @@
       h.mine ? el('button', { type: 'button', class: 'btn', text: 'Change games', onclick: function () { openHallForm(h); } }) : null
     ]));
     var leave = el('button', { type: 'button', class: 'btn' });
-    armable(leave, 'Leave', 'Really leave?', function () {
-      hallPost({ do: 'leave', code: h.code }).then(function () { toast('You left ' + h.title); }, function (e) { toast(e.message, true); });
+    // Its owner closes it for everyone, the others leave.
+    var close = h.mine && state.hallBadges;
+    armable(leave, close ? 'Close arcade' : 'Leave', close ? 'Close it for everyone?' : 'Really leave?', function () {
+      hallPost({ do: close ? 'close' : 'leave', code: h.code }).then(function () {
+        toast(close ? '🎖️ ' + h.title + ' is closed. Everyone got a badge!' : 'You left ' + h.title);
+      }, function (e) { toast(e.message, true); });
     });
     root.appendChild(el('div', { class: 'myhall-body' }, [
       el('div', { class: 'start-row' }, h.games.map(function (id) { return hallGame(d, h, id); })),
       el('div', { class: 'myhall-league' }, [
+        h.season ? el('h3', { text: seasonName(h.season) + ' league' }) : null, // an older mailbox has no seasons
+        h.last ? el('p', { class: 'myhall-won' + (h.last.you ? ' me' : ''), text: '👑 ' + (h.last.you && h.last.names.length === 1 ? 'You' : h.last.names.map(S.playerName).join(' and ')) + ' won ' + seasonName(h.last.season) + '!' }) : null,
         el('ol', {}, h.players.map(function (p) {
           return el('li', { class: p.you ? 'me' : '' }, [
             el('span', { class: 'myhall-place', text: !p.points ? '–' : MEDALS[p.place - 1] || '#' + p.place }),
             el('span', { class: 'myhall-name', text: S.playerName(p.you ? lsGet(LS_PLAYER) : p.name) }),
+            p.crowns ? el('span', { class: 'myhall-crowns', title: plural(p.crowns, 'season', 'seasons') + ' won', text: '👑' + (p.crowns > 1 ? ' ' + p.crowns : '') }) : null,
             el('span', { class: 'myhall-games', title: 'Games with a score', text: p.games + '/' + h.games.length }),
             el('b', { text: plural(p.points, 'pt', 'pts') })
           ]);

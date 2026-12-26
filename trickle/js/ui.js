@@ -124,6 +124,7 @@
       $('nextBtn').classList.add('hidden'); $('shareBtn').classList.remove('hidden');
     } else {
       const was = st.best[mode] || 0;
+      if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: mode, stars: stars });
       if (stars > was) st.best[mode] = stars;
       text = `${taps} taps (three stars within ${p.par + 1}).` + (stars > was ? ` +⭐ ${stars - was} for the garden.` : '');
       $('nextBtn').classList.toggle('hidden', mode >= R.LEVEL_COUNT);

@@ -466,6 +466,7 @@
     var times = S.expert ? 2 : 1, total = sc.total * times, most = MJ.score(S.cfg, S.maze.plan.length, 0, 0).total * times;
     S.score += total;
     if (S.level + 1 > save.unlocked) save.unlocked = Math.min(MJ.LEVELS.length, S.level + 1);
+    if (!S.party && window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: S.score });
     if (!S.party && S.score > save.best) save.best = S.score;
     persist(); hud();
     var extra = R.res.extra > 0 ? '<p class="small">You had ' + R.res.extra + ' move' + (R.res.extra > 1 ? 's' : '') + ' left over. No harm done.</p>' : '';

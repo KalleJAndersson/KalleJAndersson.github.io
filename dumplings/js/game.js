@@ -664,6 +664,7 @@
   }
 
   function saveBest() {
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: S.total });
     var day = S.over ? S.day - 1 : S.day;
     if (S.total > best.total || day > best.day) {
       best = { day: Math.max(best.day, day), total: Math.max(best.total, S.total) };

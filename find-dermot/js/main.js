@@ -183,6 +183,7 @@
     state.foundAt = performance.now();
     var pts = R.levelScore(state.elapsed, state.penalty);
     var id = R.LEVELS[state.levelIndex].id, was = save.pts[id] || 0;
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: id, points: pts });
     save.pts[id] = Math.max(was, pts); keep();
     $('found-best').textContent = !was ? '' : pts > was ? 'New best here! It was ' + was + '.' : 'Best here: ' + was;
     // Zoom in on him so the player sees who they found.
