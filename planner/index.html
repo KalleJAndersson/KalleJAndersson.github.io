@@ -38,14 +38,8 @@
     <h1>VB Arcade</h1>
     <!-- "You are playing as ...", filled by renderPlayingAs() in js/app.js -->
     <div class="playing-as" id="playing-as" hidden></div>
-    <!-- Light, dark or space, and the settings: js/look.js -->
-    <div class="look-tools"><div class="looks" id="looks" role="group" aria-label="Look of the page">
-      <button type="button" data-to="light" title="Light" aria-label="Light">☀️</button>
-      <button type="button" data-to="dark" title="Dark" aria-label="Dark">🌙</button>
-      <button type="button" data-to="space" title="Space" aria-label="Space">🚀</button>
-      <button type="button" id="look-extra" hidden></button>
-    </div>
-    <button type="button" class="gear" id="btn-settings" title="Settings" aria-label="Settings">⚙️</button></div>
+    <!-- Opens the settings, with the looks of the page: js/look.js -->
+    <button type="button" class="gear" id="btn-settings" title="Settings" aria-label="Settings">⚙️</button>
     <div class="topbar-actions" id="topbar-actions" hidden>
       <button type="button" class="btn primary" id="btn-add">+ Add game</button>
       <button type="button" class="btn" id="btn-categories">Categories</button>
@@ -194,7 +188,10 @@
   <!-- Settings, for the arcade and all games: js/look.js and js/settings.js -->
   <dialog id="dlg-settings" class="dlg" aria-labelledby="settings-title">
     <div class="set-head"><h2 id="settings-title">Settings</h2><button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button></div>
+    <h3 class="set-first">Look</h3>
+    <div class="look-grid" id="look-grid" role="group" aria-label="Look"></div>
     <div class="sets">
+      <button type="button" role="switch" class="set" data-set="evening"><span class="set-ic" aria-hidden="true">🌙</span><span><b>Dark in the evening</b><small>From 20 to 7, when the look is Light</small></span><i></i></button>
       <!-- "Change name", filled by renderNameRow() in js/app.js -->
       <div id="set-name" hidden></div>
       <!-- "Your picture", filled by renderPicRow() in js/app.js -->
@@ -203,7 +200,6 @@
       <button type="button" role="switch" class="set" data-set="buzz"><span class="set-ic" aria-hidden="true">📳</span><span><b>Vibration</b></span><i></i></button>
       <button type="button" role="switch" class="set" data-set="calm"><span class="set-ic" aria-hidden="true">🍃</span><span><b>Calm mode</b><small>Less shaking, flashing and movement</small></span><i></i></button>
       <button type="button" role="switch" class="set" data-set="text"><span class="set-ic set-aa" aria-hidden="true">A<b>A</b></span><span><b>Bigger text</b><small>Here and in the games</small></span><i></i></button>
-      <button type="button" role="switch" class="set" data-set="evening"><span class="set-ic" aria-hidden="true">🌙</span><span><b>Dark in the evening</b><small>From 20 to 7, when the look is Light</small></span><i></i></button>
     </div>
     <!-- What others may do: kept by the mailbox, shown and saved by renderPrefs() in js/app.js -->
     <div id="set-prefs" hidden>
@@ -214,8 +210,6 @@
       </div>
       <p class="set-error" id="pref-error" role="alert" hidden></p>
     </div>
-    <h3>Look</h3>
-    <div class="look-grid" id="look-grid" role="group" aria-label="Look"></div>
     <div class="sets more-sets">
       <a class="set keep-link" id="offline-link" href="https://kallejandersson.github.io/offline.html" target="_blank" rel="noopener"><span class="set-ic" aria-hidden="true">✈️</span><span><b>Play without internet</b></span></a>
       <!-- Shown and worded by renderKeep() in js/app.js -->

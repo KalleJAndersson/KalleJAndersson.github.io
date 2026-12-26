@@ -1,5 +1,5 @@
 // The looks of the arcade and its ⚙️ settings. What is chosen lives in js/settings.js (VBSettings), which also puts the
-// look on <html>; the colours are in css/looks.css. Here: the picture behind the page, the switch in the banner,
+// look on <html>; the colours are in css/looks.css. Here: the picture behind the page,
 // the settings window (index.html) and the looks that are earned with Hall of Fame points.
 // Loaded in <head>, right after js/settings.js.
 (function () {
@@ -126,12 +126,7 @@
       front.innerHTML = '<div class="drg-fly">' + FRONT[look] + '</div>';
       document.body.appendChild(front);
     }
-    if (!$('looks')) return;
-    // The switch has light, dark and space, and the earned look while it is on.
-    var extra = $('look-extra'), l = V.lookOf(look);
-    extra.hidden = !l.points;
-    if (l.points) { extra.setAttribute('data-to', l.id); extra.textContent = l.icon; extra.title = l.name; extra.setAttribute('aria-label', l.name); }
-    [].forEach.call($('looks').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-to') === look)); });
+    if (!$('look-grid')) return;
     // The settings window
     [].forEach.call(document.querySelectorAll('#dlg-settings [data-set]'), function (b) {
       var k = b.getAttribute('data-set');
@@ -185,10 +180,9 @@
   V.onChange(function () { lock(points() > 0); draw(); });
   document.addEventListener('DOMContentLoaded', function () {
     draw();
-    if (!$('looks')) return;
+    if (!$('look-grid')) return;
     dot();
     if (!V.canBuzz) document.querySelector('[data-set=buzz]').hidden = true; // iPhones never vibrate for a page
-    $('looks').addEventListener('click', choose);
     $('look-grid').addEventListener('click', choose);
     $('btn-settings').addEventListener('click', function () { dot(false); draw(); $('dlg-settings').showModal(); });
     $('dlg-settings').addEventListener('click', function (e) {

@@ -199,10 +199,16 @@ table.fit tbody tr:hover td { background: #fff1f8; }
 /* "You are playing as The Sleepy Player [Change name]", in the pink banner */
 .playing-as { margin-left: auto; display: flex; align-items: center; gap: 6px 10px; color: #fff; text-shadow: 1px 1px 0 #9e0b52; }
 .playing-as[hidden] { display: none; }
-.playing-as p { margin: 0; }
+.playing-as p { margin: 0; display: flex; align-items: center; gap: 6px 10px; min-width: 0; }
+.playing-as .as { display: none; }
+/* One line. When it is too narrow for both, "Playing as" drops below the edge and the name stays. */
+.playing-as .my-name { min-width: 0; display: flex; flex-wrap: wrap-reverse; align-content: flex-end; height: 1.4em; line-height: 1.4; overflow: hidden; }
+.playing-as .my-name > * { flex: none; white-space: pre; }
+.playing-as .my-tag { display: flex; gap: 5px; max-width: 100%; }
+.playing-as .my-tag b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* The ways to the player's room and trophy shelf */
 .my-pages { display: flex; gap: 6px; }
-.playing-as .my-points { margin-left: 6px; font-weight: bold; color: #fff36b; white-space: nowrap; }
+.playing-as .my-points { flex: none; padding: 3px 10px; border-radius: 99px; background: rgba(60,5,45,.28); font-weight: bold; color: #fff36b; white-space: nowrap; }
 
 /* Hall of Fame: players' world ranking above the games */
 .hall {
@@ -352,13 +358,9 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
   input, select, textarea { font-size: 16px; }
   .tabs { position: static; }
   .hall { margin: 10px 12px 0; }
-  /* Name under the label, so it fits beside the title. */
-  .playing-as { gap: 8px; }
-  .playing-as p { text-align: right; line-height: 1.25; }
-  .playing-as p span { display: block; font-size: .75rem; }
-  .playing-as .my-points { margin-left: 0; }
-  .playing-as .btn { padding: 5px 8px; min-height: 32px; display: flex; align-items: center; gap: 4px; font-size: .8rem; white-space: nowrap; }
-  .my-pages { flex-direction: column; gap: 5px; }
+  .playing-as .you-are { display: none; }
+  .playing-as .as { display: inline; }
+  .playing-as .btn { padding: 5px 8px; font-size: .8rem; }
   .shelf-long { display: none; }
   .playing-as .shelf-short { display: inline; }
   .hall-body { padding: 8px 10px 0; }
