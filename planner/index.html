@@ -191,12 +191,8 @@
   <!-- Settings, for the arcade and all games: js/look.js and js/settings.js -->
   <dialog id="dlg-settings" class="dlg" aria-labelledby="settings-title">
     <div class="set-head"><h2 id="settings-title">Settings</h2><button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button></div>
-    <!-- data-new: a red dot for players who were here before, see js/look.js -->
-    <h3 class="set-first" data-new="2026-12-26-looks">Look</h3>
-    <div class="look-grid" id="look-grid" role="group" aria-label="Look"></div>
     <div class="sets">
       <button type="button" class="set go" id="btn-arrange" data-new="2026-12-26-arrange"><span class="set-ic" aria-hidden="true">🧩</span><span><b>Arrange my arcade</b></span></button>
-      <button type="button" role="switch" class="set" data-set="evening"><span class="set-ic" aria-hidden="true">🌙</span><span><b>Dark in the evening</b><small>From 20 to 7, when the look is Light</small></span><i></i></button>
       <!-- "Change name", filled by renderNameRow() in js/app.js -->
       <div id="set-name" hidden></div>
       <!-- "Your picture", filled by renderPicRow() in js/app.js -->
@@ -219,6 +215,13 @@
       <a class="set keep-link" id="offline-link" href="https://kallejandersson.github.io/offline.html" target="_blank" rel="noopener"><span class="set-ic" aria-hidden="true">✈️</span><span><b>Play without internet</b></span></a>
       <!-- Shown and worded by renderKeep() in js/app.js -->
       <a class="set keep-link" id="keep-link" href="https://kallejandersson.github.io/progress.html" target="_blank" rel="noopener" hidden><span class="set-ic" aria-hidden="true">📱</span><span><b id="keep-text"></b></span></a>
+    </div>
+    <!-- Last, as they take the most room (Kalle, 26 Dec 2026) -->
+    <!-- data-new: a red dot for players who were here before, see js/look.js -->
+    <h3 data-new="2026-12-26-looksdown">Look</h3>
+    <div class="look-grid" id="look-grid" role="group" aria-label="Look"></div>
+    <div class="sets">
+      <button type="button" role="switch" class="set" data-set="evening"><span class="set-ic" aria-hidden="true">🌙</span><span><b>Dark in the evening</b><small>From 20 to 7, when the look is Light</small></span><i></i></button>
     </div>
   </dialog>
 
