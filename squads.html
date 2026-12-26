@@ -108,7 +108,7 @@
     input { display: block; width: 100%; height: 46px; margin-top: 4px; padding: 0 12px; border: 2px solid var(--edge); border-radius: 11px; background: #fff; color: #2a2470; }
     .choose { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 4px 0 12px; } .choose.four { grid-template-columns: repeat(4, 1fr); }
     /* The points that can be won for the leaderboard */
-    .prize { width: fit-content; max-width: 100%; margin: 0 auto; padding: 5px 12px; border-radius: 14px; background: #ffd23f; color: #3a2a00; font-size: 15px; font-weight: 800; line-height: 1.25; text-align: center; text-wrap: balance; } .panel > .prize { margin-top: 12px; } .prize + .say, .prize + .board, .prize + .btns { margin-top: 12px; } dialog .prize { margin-bottom: 8px; } .past .prize { display: block; margin: 4px 0 0; padding: 2px 9px; font-size: 13px; }
+    .prize { width: fit-content; max-width: 100%; margin: 0 auto; padding: 5px 12px; border-radius: 14px; background: #ffd23f; color: #3a2a00; font-size: 15px; font-weight: 800; line-height: 1.25; text-align: center; text-wrap: balance; } .panel > .prize { margin-top: 12px; } .prize + .say, .prize + .board, .prize + .btns, .prize + .muted.center, .panel > .muted.center + .btns { margin-top: 12px; } .panel > * + h3 { margin-top: 16px; } dialog .prize { margin-bottom: 8px; } .past .prize { display: block; margin: 4px 0 0; padding: 2px 9px; font-size: 13px; }
     .meter { height: 16px; margin: 0 auto 8px; max-width: 320px; border-radius: 99px; overflow: hidden; background: rgba(128,110,190,.35); } .meter i { display: block; height: 100%; border-radius: 99px; background: #ffd23f; }
     .whom { margin: 0 0 14px; } .lobby { margin: 12px 0; }
     .gave { margin: 4px 0 0; } .gave b { white-space: nowrap; }
@@ -329,11 +329,17 @@
     }
     function board(b, list, on) { return el('ul', 'games', list.map(function (g) { return gameRow(b, g, on, b.code + g.id); })); }
     // q: the player's squad, or null when they only watch.
-    // A squad can challenge when its lead has 50 points on the total leaderboard (Kalle, 26 Dec 2026). q.short: how many are missing.
-    function locked(q) {
-      var need = got.from, has = need - q.short, more = q.short + ' more ' + (q.short === 1 ? 'point' : 'points');
-      return [el('h3', '', '🔒 Challenge a squad'), el('div', 'meter', el('i', '', null, { style: 'width:' + 100 * has / need + '%' }), { role: 'img', 'aria-label': has + ' of ' + need + ' points' }),
-        el('p', 'say', has + ' of ' + need + ' points'), el('p', 'muted', (q.lead ? 'Collect ' + more + ' on the leaderboard to challenge other squads.' : 'Your squad lead needs ' + more + ' on the leaderboard to challenge other squads.') + ' You can already accept challenges.')];
+    // Creating a squad takes 50 points on the total leaderboard, and the leads of both squads need as many for a battle (Kalle, 26 Dec 2026).
+    // short: how many points are missing.
+    function locked(title, short, text) {
+      var has = got.from - short, of = has + ' of ' + got.from + ' points';
+      return [el('h3', '', '🔒 ' + title), el('div', 'meter', el('i', '', null, { style: 'width:' + 100 * has / got.from + '%' }), { role: 'img', 'aria-label': of }), el('p', 'say', of), el('p', 'muted', text)];
+    }
+    function lacks(q, what) { return (q.lead ? 'You need ' : 'Your squad lead needs ') + q.short + ' more ' + (q.short === 1 ? 'point' : 'points') + ' on the leaderboard to ' + what + '.'; }
+    // The way to a squad of one's own. then(squad): what comes after.
+    function begin(then) {
+      if (got.short) return locked('Create a squad', got.short, 'Collect ' + got.short + ' more ' + (got.short === 1 ? 'point' : 'points') + ' on the leaderboard to create a squad. You can already join a friend’s squad: ask them for a link.');
+      return [el('div', 'btns', btn('Create a squad', 'go big', function () { createSquad(then); }))];
     }
     // What a battle can give each winner. Nothing when the two squads have already met today.
     function stake(q, foe, players, minutes) {
@@ -354,7 +360,8 @@
       };
       if (ph === 'sent' && !us) { // someone else's challenge
         box = [face(b), el('p', 'say', (b.a ? b.a.name : 'They') + (b.to ? ' wants a rematch: ' : ' challenges you: ') + b.size + ' games in ' + long(b.minutes) + '!'), stake(q, b.a, 10, b.minutes)];
-        if (q) box.push(el('div', 'btns', [btn('Pick your ' + (b.size === 2 ? 'game' : plural(b.size / 2, 'game')), 'go', function () { accept(q, b); }), b.to ? off('No thanks') : btn('No thanks', '', function () { guest = null; shown = ''; draw(); })]));
+        if (q && q.short) box.push(el('p', 'muted center', lacks(q, 'accept')));
+        if (q) box.push(el('div', 'btns', [q.short ? null : btn('Pick your ' + (b.size === 2 ? 'game' : plural(b.size / 2, 'game')), 'go', function () { accept(q, b); }), b.to ? off('No thanks') : btn('No thanks', '', function () { guest = null; shown = ''; draw(); })]));
       } else if (ph === 'sent') {
         box = [face(b), el('p', 'say', b.to ? 'Waiting for ' + b.to.name + ' to accept.' : b.open ? 'Waiting for a squad to accept. Your challenge is on the list until ' + clockAt(b.until) + '.' : 'Send the link to the squad you want to beat.')].concat(b.to || b.open ? [] : btn('Send the challenge', 'main big', function () { sendChallenge(q, b); }), tiles, el('div', 'btns', off('Call it off')));
       } else if (ph === 'lobby') {
@@ -404,11 +411,11 @@
     }
     // Squads that look for a battle right now. q: the player's squad, or null.
     function dares(q) {
-      var why = q ? noStrangers(q) : 'Create a squad with a friend, and you can take one.';
+      var why = q ? (q.short ? lacks(q, 'accept a challenge') : noStrangers(q)) : 'Create a squad with a friend, and you can take one.';
       return el('section', 'panel', [el('h3', '', '📣 Open challenges'), got.open.length ? el('ul', 'past', got.open.map(function (b) {
         return el('li', '', [badge(b, '--d:42px'), el('span', 'who', [b.name, el('small', '', rank(b) + ' · ' + plural(b.players, 'player')), el('small', '', plural(b.size, 'game') + ' in ' + long(b.minutes)), el('small', 'prize', '🏆 Up to ' + prize(10, b.minutes) + ' points')]),
           why ? null : btn('Accept', 'go', function () { accept(q, b); })]);
-      })) : el('p', 'muted', 'No squad is looking for a battle right now.' + (why || q.short || q.battles.some(function (b) { return b.us && b.phase === 'sent'; }) ? '' : ' Post a challenge for any squad, and you are first on the list.')), got.open.length && why ? el('p', 'muted small', why) : null]);
+      })) : el('p', 'muted', 'No squad is looking for a battle right now.' + (why || q.battles.some(function (b) { return b.us && b.phase === 'sent'; }) ? '' : ' Post a challenge for any squad, and you are first on the list.')), got.open.length && why ? el('p', 'muted small', why) : null]);
     }
     function squadOn() { var on = read(ON), l = (got && got.squads) || []; return l.filter(function (q) { return q.code === on; })[0] || l[0] || null; }
     function draw() {
@@ -421,22 +428,22 @@
         if (invite && !invite.joined) add(el('section', 'panel center', [badge(invite, 'margin:0 auto 14px'), el('h2', '', 'Join ' + invite.name + '?'), el('p', 'say', names(invite.players)), invite.full ? el('p', 'say', 'This squad is full.') : el('div', 'btns', btn('Join the squad', 'go big', function () { joinSquad(invite, inviteCode); }))]));
         if (guest) {
           add(battle(guest.phase === 'sent' ? q : null, guest));
-          if (guest.phase === 'sent' && !q) add(el('section', 'panel center', [el('h2', '', 'You need a squad'), el('div', 'btns', btn('Create a squad', 'go big', function () { createSquad(function (n) { if (guest) accept(n, guest); }); }))]));
+          if (guest.phase === 'sent' && !q) add(el('section', 'panel center', [el('h2', '', 'You need a squad')].concat(begin(function (n) { if (guest) accept(n, guest); }))));
         }
         if (got.squads.length > 1) add(el('div', 'tabs', got.squads.map(function (x) { return el('button', '', x.badge + ' ' + x.name, { type: 'button', 'aria-pressed': String(x === q), click: function () { write(ON, x.code); shown = ''; draw(); } }); }), { role: 'group', 'aria-label': 'Your squads' }));
         if (q) {
           var going = q.battles.some(function (b) { return b.us && b.phase !== 'over'; });
           q.battles.filter(function (b) { return !(going && b.phase === 'over'); }).forEach(function (b) { add(battle(q, b)); });
-          if (!going) add(el('section', 'panel center', q.short ? locked(q) : [btn('⚔️ Challenge a squad', 'go big', function () { challenge(q); }), el('p', 'prize', '🏆 Win up to 20 leaderboard points')]));
+          if (!going) add(el('section', 'panel center', q.short ? locked('Battle a squad', q.short, lacks(q, 'challenge other squads or accept a challenge')) : [btn('⚔️ Challenge a squad', 'go big', function () { challenge(q); }), el('p', 'prize', '🏆 Win up to 20 leaderboard points')]));
           // An own challenge on the list gives way when they accept another one.
           if (got.open && q.battles.every(function (b) { return !b.us || b.phase === 'over' || (b.open && b.phase === 'sent'); })) add(dares(q));
           add(squadPanel(q));
           if (q.past.length) add(el('section', 'panel', [el('h3', '', 'Battles so far'), el('ul', 'past', q.past.map(function (p) { return el('li', '', [el('span', '', p.won > 0 ? '🏆' : p.won < 0 ? '💪' : '🤝'), el('span', '', p.badge + ' ' + p.vs), el('b', '', p.us + '–' + p.them)]); }))]));
           if (got.ranking.length) add(ranking());
-          if (got.squads.length < 3) add(el('div', 'center', btn('Create another squad', '', function () { createSquad(); })));
+          if (got.squads.length < 3 && !got.short) add(el('div', 'center', btn('Create another squad', '', function () { createSquad(); })));
         } else if (!guest && !invite) {
           add(el('section', 'panel center', [el('div', 'result', [el('div', 'pic', '🦊⚔️🐙'), el('h2', '', 'Your squad against theirs')]),
-            el('p', 'say', 'Get together 2 to 5 friends, challenge another squad and pick half of the games each. The squad that wins the most games wins!'), el('p', 'prize', '🏆 Everyone in the winning squad gets up to 20 leaderboard points'), el('div', 'btns', btn('Create a squad', 'go big', function () { createSquad(); })), got.from ? el('p', 'muted small', 'Everyone can join a squad and play. To challenge others, the squad lead needs ' + got.from + ' points on the leaderboard.') : null]));
+            el('p', 'say', 'Get together 2 to 5 friends, challenge another squad and pick half of the games each. The squad that wins the most games wins!'), el('p', 'prize', '🏆 Everyone in the winning squad gets up to 20 leaderboard points')].concat(begin())));
           if (got.open && got.open.length) add(dares(null));
           if (got.ranking.length) add(ranking());
         }
