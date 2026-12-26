@@ -548,6 +548,74 @@
     return '';
   }
 
+  // ---- Scores that wait for a member (scores.held, "Fair scores" in worker/guest-mailbox.js) ----
+  // waiting: [{ key, c, n, game, at, parts }], newest first. turnedDown: the same for those a member said no to.
+  function heldScores(scores) {
+    var all = (scores && scores.held) || {}, out = { waiting: [], turnedDown: [] };
+    Object.keys(all).forEach(function (k) { (all[k].no ? out.turnedDown : out.waiting).push(Object.assign({ key: k }, all[k])); });
+    var newest = function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; };
+    out.waiting.sort(newest); out.turnedDown.sort(newest);
+    return out;
+  }
+  // A member's yes or no. seen: the time ("at") on the card they looked at: a newer score under the same key waits for its own answer.
+  // Yes puts the score on its boards, as applyScores in the mailbox would, and notes how far is fine from now on (okays).
+  function decideHeld(scores, key, yes, seen, by, now) {
+    var d = JSON.parse(JSON.stringify(scores || {})), h = d.held && Object.prototype.hasOwnProperty.call(d.held, key) ? d.held[key] : null;
+    if (!h) throw new Error('Someone has already answered that one. Reload the page.');
+    if (h.at !== seen) throw new Error('A newer score has come in from this player. Reload the page.');
+    if (!yes) { h.no = { by: by || '', at: now }; return d; }
+    var put = function (list, s) {
+      var e = list.filter(function (x) { return x.c === h.c; })[0];
+      if (!e) list.push(e = { c: h.c, n: h.n, s: 0, at: h.at });
+      e.n = h.n;
+      if (s > e.s) { e.s = s; e.at = h.at; }
+      list.sort(function (a, b) { return b.s - a.s || (a.at < b.at ? -1 : a.at > b.at ? 1 : 0); });
+      return list.slice(0, 200);
+    };
+    var at = function (o, k, fresh) { return o[k] = o[k] || fresh; };
+    h.parts.forEach(function (p) {
+      if (p.on === 'awards') {
+        var a = at(at(d, 'awards', {}), h.c, { n: 0, name: h.n, at: h.at, ids: [] });
+        p.ids.forEach(function (id) {
+          var m = /^cat:.+:([123])$/.exec(id);
+          if (a.ids.indexOf(id) < 0) { a.ids.push(id); a.n += m ? Number(m[1]) : 1; }
+        });
+        return;
+      }
+      if (p.on === 'cup') {
+        var cup = at(at(d, 'cups', {}), p.week, { game: h.game, list: [] });
+        if (cup.game === h.game) cup.list = put(cup.list, p.s);
+      } else if (p.on === 'season') {
+        var month = at(at(at(d, 'months', {}), p.day.slice(0, 7), {}), h.game, {});
+        month[h.c] = Math.max(month[h.c] || 0, p.s);
+      } else {
+        var g = at(at(d, 'games', {}), h.game, { best: [], days: {} });
+        if (p.on === 'best') g.best = put(g.best || [], p.s);
+        else { g.days = g.days || {}; g.days[p.day] = put(g.days[p.day] || [], p.s); }
+      }
+      if (p.why === 'jump') return;
+      var ok = at(at(d, 'okays', {}), h.game, {}), k = (p.on === 'today' || p.on === 'cup' ? 'day-' : '') + p.why;
+      ok[k] = ok[k] === undefined ? p.v : p.why === 'fast' ? Math.min(ok[k], p.v) : Math.max(ok[k], p.v);
+    });
+    delete d.held[key];
+    return d;
+  }
+  // The score of one part and why it waits, in words. limit: data/limits.json for the game, best: the best real score on the board now.
+  function heldWords(part, limit, best) {
+    var l = limit || {}, n = function (v) { return Number(v).toLocaleString('en'); };
+    var secs = function (v) { return v < 60 ? n(Math.round(v * 10) / 10) + ' seconds' : n(Math.round(v / 60)) + ' minutes'; };
+    var star = l.stars && (part.s >= 1e6 || !l.top), day = part.on === 'today' || part.on === 'cup', timed = part.on === 'today' && l.day && l.day.secs;
+    var score = part.on === 'awards' ? n(part.ids.length) + ' badges and medals' : timed ? secs(Math.max(0, 1e7 - part.s))
+      : day && !(l.day && l.day.raw && part.on === 'today') ? n(Math.floor(part.s / 1e4)) + ' points' : scoreText(l.race ? 'race' : star ? 'star' : 'points', part.s);
+    var why = part.why === 'stars' ? 'The game only has ' + n(l.stars) + ' stars.'
+      : part.why === 'most' ? 'The game can give at most ' + n(l.most) + '.'
+      : part.why === 'many' ? 'That many new ones in one day is unusual.'
+      : part.why === 'jump' ? n(part.v) + ' stars, most of them at once.'
+      : part.why === 'fast' ? (day || l.race ? 'Finished very fast.' : 'Only ' + n(part.v) + ' seconds per level on average.')
+      : 'Far above everyone else' + (best && !day ? ' (the best so far is ' + n(best) + ')' : '') + '.';
+    return { score: score, where: { best: 'Leaderboard', season: 'This month', today: 'Daily run ' + (part.day || ''), cup: 'Weekly cup', awards: 'Hall of Fame' }[part.on], why: why };
+  }
+
   // A score as the games' own boards show it. kind: from the site's shared/leaderboard.js (rules.kindOf): 'race' (time to
   // finish), 'star' (stars, then time) or a unit such as 'points'. The site's tests compare the two.
   function scoreText(kind, score) {
@@ -950,7 +1018,7 @@
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
-    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, playerTag: playerTag, playerKey: playerKey, othersPlaying: othersPlaying, latelyPlayed: latelyPlayed, othersRow: othersRow, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, hallGames: hallGames, playedGames: playedGames, PLAYED: PLAYED, playedAs: playedAs, playedWhy: playedWhy, scoreText: scoreText, surprise: surprise, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
+    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, playerTag: playerTag, playerKey: playerKey, othersPlaying: othersPlaying, latelyPlayed: latelyPlayed, othersRow: othersRow, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, hallGames: hallGames, playedGames: playedGames, PLAYED: PLAYED, playedAs: playedAs, playedWhy: playedWhy, scoreText: scoreText, heldScores: heldScores, decideHeld: decideHeld, heldWords: heldWords, surprise: surprise, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,

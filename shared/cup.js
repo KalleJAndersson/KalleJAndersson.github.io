@@ -106,6 +106,8 @@
     if (best) list.appendChild(el('div', '', T('Your best this week: ', 'Ditt bästa i veckan: ') + show(best.score)));
     if (sending) { list.appendChild(el('div', 'opacity:.75', T('Sending…', 'Skickar…'))); return; }
     if (failed) { list.appendChild(el('div', '', over ? T('This cup is over. A new one starts every Monday.', 'Den här cupen är slut. En ny börjar varje måndag.') : T('Could not reach the cup. Your score is kept and sent next time.', 'Kunde inte nå cupen. Din poäng sparas och skickas nästa gång.'))); return; }
+    // An unusual round waits until a member of the arcade has looked at it.
+    if (now && now.week === w && now.held) list.appendChild(el('div', '', T('⏳ Your best round is checked by hand before it counts.', '⏳ Din bästa runda kollas för hand innan den räknas.')));
     if (!now || now.week !== w || !now.you) return;
     list.appendChild(el('b', 'display:block;font-size:17px;margin:2px 0 6px', now.you.place === 1 ? T('🥇 You lead the cup!', '🥇 Du leder cupen!') : place()));
     now.list.slice(0, 5).forEach(function (e, i) {
