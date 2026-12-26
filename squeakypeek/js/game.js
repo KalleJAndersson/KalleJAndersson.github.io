@@ -609,4 +609,6 @@
     state: function () { return S; }, mode: function () { return mode; }, view: view,
     startTower: startTower, startDaily: startDaily
   };
+  // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+  window.RoundNow = function () { return S && /wipe|story|result|shop/.test(mode) ? S.score : null; };
 })();

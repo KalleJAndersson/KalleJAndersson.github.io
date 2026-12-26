@@ -60,6 +60,8 @@
 
   function start(v) {
     view = root.Phone.useView(v);
+    // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+    root.RoundNow = function () { return at < rounds.length ? total() : null; };
     $('s-next').onclick = next;
     $('s-again').onclick = begin;
     $('s-menu').onclick = function () { location.href = './'; };

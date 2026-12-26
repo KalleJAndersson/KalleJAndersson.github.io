@@ -16,6 +16,7 @@
   var KEY = GAME + '.v1', HEARTS = 3;
   var $ = function (id) { return document.getElementById(id); };
   var opt = null, level = 1, misses = 0, token = 0, over = false;
+  var BATTLE = window.BattleMode && BattleMode.on ? BattleMode : null; // opened from a squad battle: shared/battlemode.js
 
   // stars[i] = best stars on level i + 1 (0 = not finished); the same shape as the other level games.
   var save = { stars: [], plays: 0 };
@@ -92,6 +93,7 @@
     tally();
     if (opt.home) opt.home(save);
     show('title');
+    if (BATTLE) BATTLE.open();
   }
 
   // What the leaderboard goes by: stars first, then the total time.
@@ -147,7 +149,8 @@
         if (stars === had && best) timed += ' · new best! Before: ' + clock(best);
       } else timed += ' · your best: ' + clock(best);
     }
-    if (won && window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: level, stars: stars, secs: secs });
+    if (BATTLE) { if (won) BATTLE.won(level, stars, secs); }
+    else if (won && window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: level, stars: stars, secs: secs });
     if (stars > had) put(list(level), slot(level), stars);
     store();
     var last = level >= reach();
@@ -155,7 +158,7 @@
     $('resStars').textContent = !won ? '' : '⭐⭐⭐'.slice(0, stars);
     $('resQuip').textContent = quip || '';
     $('resTime').textContent = timed;
-    $('nextBtn').style.display = won && !last ? '' : 'none';
+    $('nextBtn').style.display = won && !last && !BATTLE ? '' : 'none';
     $('result').classList.add('show');
     $('result').scrollTop = 0;
     if (window.Smart) Smart.result($('resSmart'), { level: isExtra(level) ? 'extra' + (level - opt.levels) : level, won: won, fact: true,
@@ -173,6 +176,7 @@
       $('nextBtn').addEventListener('click', function () { play(level + 1); });
       $('retryBtn').addEventListener('click', function () { play(level); });
       $('cardBtn').addEventListener('click', function () { $('card').classList.remove('show'); opt.start(level); });
+      if (BATTLE) BATTLE.mount({ play: play, word: opt.levelName });
       if (window.Smart) Smart.expert($('expertBtn'), { min: opt.expertStars, score: total, extra: opt.extra, label: opt.expertLabel, rule: opt.expertRule, on: function () { play(nextExtra()); } });
       home();
     },

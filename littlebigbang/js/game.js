@@ -262,4 +262,6 @@
   st.fit(); home();
   K.loop(frame, st).start();
   window.__game = { game: function () { return g; }, stage: st, drop: function (a) { angle = want = a; let_go(); }, mode: function () { return mode; }, flick: flick, at: function () { return { x: bx, y: by }; } };
+  // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+  window.RoundNow = function () { return mode === 'play' && g ? g.score : null; };
 })();

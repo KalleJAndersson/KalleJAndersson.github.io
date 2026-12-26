@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <title>Squad battles · VB Arcade</title>
   <meta property="og:title" content="⚔️ Squad battle · VB Arcade">
-  <meta property="og:description" content="Your squad against ours. One hour. Are you in?">
+  <meta property="og:description" content="Your squad against ours. Are you in?">
   <meta property="og:image" content="https://kallejandersson.github.io/planner/icons/vb-card.jpg">
   <link rel="icon" type="image/png" sizes="32x32" href="planner/icons/vb-32.png">
   <link rel="apple-touch-icon" href="planner/icons/vb-180.png">
@@ -107,9 +107,10 @@
     label { display: block; margin: 0 0 12px; font-weight: 700; }
     input { display: block; width: 100%; height: 46px; margin-top: 4px; padding: 0 12px; border: 2px solid var(--edge); border-radius: 11px; background: #fff; color: #2a2470; }
     .choose { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 4px 0 12px; } .choose.four { grid-template-columns: repeat(4, 1fr); }
+    .choose.three { grid-template-columns: repeat(3, 1fr); } .choose.three button { font-size: 17px; } .kind { margin: 16px 0 0; }
     .choose button { min-height: 46px; padding: 0; border: 3px solid var(--edge); border-radius: 12px; background: var(--panel2); color: inherit; font-size: 23px; font-weight: 800; cursor: pointer; }
     .choose button[aria-pressed=true] { border-color: #ff53a6; background: #ffe0ef; color: #2a2470; }
-    @media (max-width: 480px) { .choose:not(.four) { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 480px) { .choose:not(.four, .three) { grid-template-columns: repeat(4, 1fr); } }
     .past .btn { min-height: 44px; }
     #toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; width: max-content; max-width: 92vw; padding: 11px 18px; border-radius: 14px; background: #2b1450; color: #fff; border: 2px solid #ffd23f; font-weight: 700; text-align: center; }
 
@@ -138,6 +139,7 @@
   <script src="shared/mailbox.js"></script>
   <script src="shared/leaderboard.js"></script>
   <script src="shared/battle.js"></script>
+  <script src="shared/battlemode.js"></script>
   <script>
   (function () {
     'use strict';
@@ -162,6 +164,7 @@
     function write(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
     function nameOf(n) { return L.rules.cleanName(n) || 'A player'; }
     function names(list) { return list.map(function (p) { return p.you ? 'You' : nameOf(p.name); }).join(', '); }
+    function long(min) { return min === 30 ? '30 minutes' : min === 120 ? 'two hours' : 'one hour'; }
     function plural(n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); }
     function now() { return Date.now() + skew; }
     function pic(f) { var i = el('img', '', null, { alt: '', loading: 'lazy' }); i.addEventListener('error', function () { i.style.visibility = 'hidden'; }); if (f) i.src = 'planner/thumbs/small/' + f + '.webp'; return i; }
@@ -205,7 +208,7 @@
         .catch(function (e) { if (e && e.name === 'AbortError') return; return Promise.resolve().then(copy).catch(function () { window.prompt('Send this link:', link); }); });
     }
     function inviteFriend(q) { share(q.name, 'Join my squad ' + q.badge + ' ' + q.name + ' at VB Arcade!', LINK + '#squad=' + q.invite); }
-    function sendChallenge(q, b) { share('Squad battle', q.badge + ' ' + q.name + ' challenges your squad: ' + b.size + ' games, one hour. Do you dare?', LINK + '#battle=' + b.code); }
+    function sendChallenge(q, b) { share('Squad battle', q.badge + ' ' + q.name + ' challenges your squad: ' + b.size + ' games in ' + long(b.minutes) + '. Do you dare?', LINK + '#battle=' + b.code); }
 
     // ---------- windows ----------
     // A form in a window. ok: { text, go() -> promise }
@@ -252,9 +255,9 @@
         }) : null]);
       })), el('p', 'muted small', 'When someone is removed, the old invitation link stops working. The squad keeps its wins and losses.')], { text: 'Invite a friend', go: function () { inviteFriend(q); return Promise.resolve(); } }).disabled = q.full;
     }
-    // Picks half of the games. o: { title, text, size: fixed, or 0 to choose, go(size, games) }
+    // Picks half of the games. o: { title, text, size: fixed, or 0 to choose, go(size, games, minutes) }
     function pickGames(o) {
-      var size = o.size || 4, picked = [], count = el('span', 'count', '', { role: 'status' }), save;
+      var size = o.size || 4, minutes = 60, picked = [], count = el('span', 'count', '', { role: 'status' }), save;
       var tell = function () { count.textContent = picked.length + ' / ' + size / 2; save.disabled = picked.length !== size / 2; help.textContent = 'Pick ' + plural(size / 2, 'game') + '. The other squad picks as many. Nobody sees them before the start.'; };
       var paint = function () { tiles.forEach(function (t, i) { t.setAttribute('aria-pressed', String(picked.indexOf(got.games[i].id) >= 0)); }); tell(); };
       var games = got.games, help = el('p', 'muted'), tiles = games.map(function (g) {
@@ -265,12 +268,18 @@
         } });
       });
       var sizes = o.size ? null : [2, 4, 6, 8].map(function (n) { return el('button', '', String(n), { type: 'button', 'aria-label': n + ' games', 'aria-pressed': String(n === size), click: function () { size = n; picked = picked.slice(0, n / 2); sizes.forEach(function (b) { b.setAttribute('aria-pressed', String(b === this)); }, this); paint(); } }); });
-      save = open(o.title, [sizes && el('h3', '', 'How many games?'), sizes && el('div', 'choose four', sizes, { role: 'group', 'aria-label': 'How many games' }), help, el('div', 'mine', tiles)], { text: o.text, go: function () { return o.go(size, picked); } }, count);
+      var times = [[30, '30 min'], [60, '1 hour'], [120, '2 hours']].map(function (t) { return el('button', '', t[1], { type: 'button', 'aria-pressed': String(t[0] === minutes), click: function () { minutes = t[0]; times.forEach(function (b) { b.setAttribute('aria-pressed', String(b === this)); }, this); } }); });
+      var shelf = function (title, levels) {
+        var list = tiles.filter(function (t, i) { return !!window.BattleMode.LEVELS[games[i].folder] === levels; });
+        return list.length ? [el('h3', 'kind', title), el('div', 'mine', list)] : [];
+      };
+      save = open(o.title, [sizes && el('h3', '', 'How many games?'), sizes && el('div', 'choose four', sizes, { role: 'group', 'aria-label': 'How many games' }), 
+        sizes && el('h3', '', 'How long?'), sizes && el('div', 'choose three', times, { role: 'group', 'aria-label': 'How long' }), help].concat(shelf('Best score', false), shelf('Three hard levels, the same for both squads', true)), { text: o.text, go: function () { return o.go(size, picked, minutes); } }, count);
       paint();
     }
     function challenge(q, again) {
-      pickGames({ title: again ? 'Rematch!' : 'Challenge a squad', text: again ? 'Send the rematch' : 'Make the challenge', size: 0, go: function (size, games) {
-        return send({ do: 'challenge', code: q.code, size: size, games: games, again: again }).then(function () { if (again) toast('The rematch is waiting for them.'); });
+      pickGames({ title: again ? 'Rematch!' : 'Challenge a squad', text: again ? 'Send the rematch' : 'Make the challenge', size: 0, go: function (size, games, minutes) {
+        return send({ do: 'challenge', code: q.code, size: size, minutes: minutes, games: games, again: again }).then(function () { if (again) toast('The rematch is waiting for them.'); });
       } });
     }
     function accept(q, b) {
@@ -296,7 +305,7 @@
       };
       var avg = function (k) { var s = g[k]; return el('span', k + (g.lead === k ? ' lead' : ''), s.avg != null ? B.points(s.avg) : s.list.length ? '1 of 2' : '–', { title: b[k].name + (s.avg == null ? ': two players are needed' : ', average') }); };
       return el('li', 'game', [
-        el('div', 'row', [pic(g.folder), el('div', '', [el('b', '', g.title), el('div', 'duel', [avg('a'), avg('b')])]), on && b.playing ? el('a', 'btn go', 'Play', { href: g.folder + '/', 'aria-label': 'Play ' + g.title }) : el('span')]),
+        el('div', 'row', [pic(g.folder), el('div', '', [el('b', '', g.title), el('div', 'duel', [avg('a'), avg('b')])]), on && b.playing ? el('a', 'btn go', 'Play', { href: window.BattleMode.link(g.folder, b.code), 'aria-label': 'Play ' + g.title }) : el('span')]),
         el('button', 'more', more ? 'Hide the players' : 'Best round per player', { type: 'button', 'aria-expanded': String(!!more), click: function () { opened[key] = !more; shown = ''; draw(); } }),
         more ? el('div', 'scores', [players('a'), players('b')]) : null
       ]);
@@ -315,7 +324,7 @@
           el('div', 'btns', [mine ? btn('Not ready after all', '', act({ do: 'ready', battle: b.code, on: false })) : btn('We are ready!', 'go big', act({ do: 'ready', battle: b.code, on: true }))])];
       };
       if (ph === 'sent' && !us) { // someone else's challenge
-        box = [face(b), el('p', 'say', (b.a ? b.a.name : 'They') + (b.to ? ' wants a rematch: ' : ' challenges you: ') + b.size + ' games in one hour!')];
+        box = [face(b), el('p', 'say', (b.a ? b.a.name : 'They') + (b.to ? ' wants a rematch: ' : ' challenges you: ') + b.size + ' games in ' + long(b.minutes) + '!')];
         if (q) box.push(el('div', 'btns', [btn('Pick your ' + (b.size === 2 ? 'game' : plural(b.size / 2, 'game')), 'go', function () { accept(q, b); }), b.to ? off('No thanks') : btn('No thanks', '', function () { guest = null; shown = ''; draw(); })]));
       } else if (ph === 'sent') {
         box = [face(b), el('p', 'say', b.to ? 'Waiting for ' + b.to.name + ' to accept.' : 'Send the link to the squad you want to beat.')].concat(b.to ? [] : btn('Send the challenge', 'main big', function () { sendChallenge(q, b); }), tiles, el('div', 'btns', off('Call it off')));
@@ -324,11 +333,11 @@
       } else if (ph === 'soon' || ph === 'soon2') {
         box = [face(b, function (k, s) { return el('small', '', names(s.players)); }), el('p', 'say', ph === 'soon' ? 'The games are shown in' : 'The surprise game is shown in'), clock((b.extra || b).start, 'huge')];
       } else if (ph === 'on' || ph === 'counting') {
-        box = [face(b, function (k, s) { return el('small', '', names(s.players)); }), ph === 'on' ? clock(b.end) : el('p', 'say', 'Time is up! Counting the last rounds…'), board(b, b.games, ph === 'on')];
+        box = [face(b, function (k, s) { return el('small', '', names(s.players)); }), ph === 'on' ? clock(b.end) : el('p', 'say', 'Time is up! The last scores are a secret until the result…'), board(b, b.games, ph === 'on')];
       } else if (ph === 'tie') {
         box = [face(b, isReady), el('p', 'say', 'A tie! One surprise game decides it, with five minutes on the clock.')].concat(us ? ready() : [], board(b, b.games, false));
       } else if (ph === 'on2' || ph === 'counting2') {
-        box = [face(b, function (k, s) { return el('small', '', names(s.players)); }), ph === 'on2' ? clock(b.extra.end) : el('p', 'say', 'Time is up! Counting the last rounds…'), board(b, [b.extra.game], ph === 'on2')];
+        box = [face(b, function (k, s) { return el('small', '', names(s.players)); }), ph === 'on2' ? clock(b.extra.end) : el('p', 'say', 'Time is up! The last scores are a secret until the result…'), board(b, [b.extra.game], ph === 'on2')];
       } else {
         var won = us && b.winner === us, lost = us && b.winner && !won, last = b.extra && b.extra.game;
         var cup = won && got.wins.some(function (w) { return w.code === b.code; });
@@ -381,7 +390,7 @@
           if (got.squads.length < 3) add(el('div', 'center', btn('Create another squad', '', function () { createSquad(); })));
         } else if (!guest && !invite) {
           add(el('section', 'panel center', [el('div', 'result', [el('div', 'pic', '🦊⚔️🐙'), el('h2', '', 'Your squad against theirs')]),
-            el('p', 'say', 'Get together 2 to 5 friends, challenge another squad and pick half of the games each. Best squad after one hour wins!'), el('div', 'btns', btn('Create a squad', 'go big', function () { createSquad(); }))]));
+            el('p', 'say', 'Get together 2 to 5 friends, challenge another squad and pick half of the games each. The squad that wins the most games wins!'), el('div', 'btns', btn('Create a squad', 'go big', function () { createSquad(); }))]));
           if (got.ranking.length) add(ranking());
         }
       }

@@ -2,13 +2,17 @@
  *
  * shared/mailbox.js loads this in every game. When a battle is on and this game is one of its games, every finished round goes to
  * the mailbox and the player sees how the two squads stand. A round is what the game tells Leaderboard.season({ score }), so a NEW
- * GAME needs nothing here; to be picked for battles its id goes on the shelf "battle" in the planner. Only games where every round
- * starts from nothing: no saved rounds, no levels and nothing bought that helps the next time.
+ * GAME needs nothing here; to be picked for battles its id goes on the shelf "battle" in the planner. If rounds, coins or levels are
+ * saved between visits it needs a line in shared/battlemode.js too, and its rounds then count only when it is opened from the battle.
  *
- * Fair play: a round must begin and end inside the battle. Nobody tells when a round begins, but it can't be before the first
+ * When the time is up, a game with a score stops at once and the score it has then counts (Kalle, 26 Dec 2026). It is a secret until the
+ * result: the mailbox shows nobody what comes in after the end. So every such game has a RoundNow(): its score right now, null when no
+ * round is going on. A level that is not won yet gives nothing.
+ *
+ * Fair play: a round must begin inside the battle, and one that began before it is not stopped. Nobody tells when a round begins, but it can't be before the first
  * touch after the last round (or after the page was opened), so that is what is sent. What could not be sent is tried again.
  *
- * Save: "mb.squad" = { skew: the mailbox's clock minus this one, ms, battles: [{ code, phase, start, end, games: [folder], us, foe }],
+ * Save: "mb.squad" = { skew: the mailbox's clock minus this one, ms, battles: [{ code, phase, start, end, games: [folder], seeds: { folder: number }, us, foe }],
  *   wait: [{ game, score, from, to }] rounds not sent yet, at }. Only there for players who have been in a squad.
  * "mb.battlewins" = the squads beaten, one each with the ranking it had: [{ vs, badge, frame, place, at, n, ... }], for the trophy in
  *   the room (shared/room.js) and the trophy shelf (trophies.html). */
@@ -25,7 +29,8 @@
         if (!b.us || b.phase === 'over' || b.phase === 'sent') return;
         var foe = b[b.us === 'a' ? 'b' : 'a'], late = b.extra;
         battles.push({ code: b.code, phase: b.phase, us: b.us, foe: foe ? foe.name : '', start: late ? late.start : b.start, end: late ? late.end : b.end,
-          games: late ? (late.game ? [late.game.folder] : []) : b.games.map(function (g) { return g.folder; }), playing: b.playing });
+          games: late ? (late.game ? [late.game.folder] : []) : b.games.map(function (g) { return g.folder; }), playing: b.playing,
+          seeds: late ? {} : b.games.reduce(function (o, g) { o[g.folder] = g.seed || 0; return o; }, {}) }); // which levels: shared/battlemode.js
       });
     });
     return { skew: r.now - now, battles: battles, wait: (old && old.wait) || [], at: now };
@@ -77,6 +82,8 @@
 
   var page = doc.currentScript && doc.currentScript.src.replace(/shared\/battle\.js.*$/, 'squads.html');
   var touched = 0, timer = 0, busy = false, told = {};
+  // This game counts only when it was opened from the battle, and it was not.
+  function outside() { return !!(root.BattleMode && root.BattleMode.needs(M.game) && !root.BattleMode.on); }
   function clock() { var s = read(KEY); return Date.now() + ((s && s.skew) || 0); }
 
   // A word at the top of the game. link: leads to the scoreboard; only after a round, so it is never in the way of playing.
@@ -103,19 +110,60 @@
   // The clock: the start, five minutes and one minute left, and the end.
   function tick() {
     var s = read(KEY), now = clock();
-    if (!s || doc.hidden) return;
+    if (!s || rung) return;
     s.battles.forEach(function (b) {
       if (!b.playing || (b.games.length && b.games.indexOf(M.game) < 0)) return;
       var k = b.code + b.start, more = b.end - now;
-      if (b.start > now) { if (b.start - now < 40e3) once(k + 'soon', 'The battle starts in ' + left(b.start - now), 'Wait for it: rounds before the start don\'t count.'); return; }
+      if (b.start > now) { if (!doc.hidden && b.start - now < 40e3) once(k + 'soon', 'The battle starts in ' + left(b.start - now), 'Wait for it: rounds before the start don\'t count.'); return; }
       if (!b.games.length) return;
       if (more > 0) {
-        if (more < 60e3) { told[k + 'five'] = told[k + 'on'] = 1; once(k + 'one', 'Less than a minute left', 'A round counts if it ends in time.'); }
-        else if (more < 5 * 60e3 && b.end - b.start > 10 * 60e3) { told[k + 'on'] = 1; once(k + 'five', left(more) + ' left', 'A round counts if it ends in time.'); }
+        if (more < 2000 && !bells[k]) bells[k] = setTimeout(function () { bell(b, k); }, more);
+        if (doc.hidden) return;
+        if (more < 60e3) { told[k + 'five'] = told[k + 'on'] = 1; once(k + 'one', 'Less than a minute left', last()); }
+        else if (more < 5 * 60e3 && b.end - b.start > 10 * 60e3) { told[k + 'on'] = 1; once(k + 'five', left(more) + ' left', last()); }
+        else if (outside()) once(k + 'on', 'Battle' + (b.foe ? ' against ' + b.foe : '') + '!', 'This game counts only when you open it from the battle.', true);
+        else if (root.BattleMode && root.BattleMode.on && root.BattleMode.on.levels.length) told[k + 'on'] = 1; // its own page says it all
         else once(k + 'on', 'Battle' + (b.foe ? ' against ' + b.foe : '') + '!', left(more) + ' left. Your best round counts.');
         told[k + 'seen'] = 1;
-      } else if (told[k + 'seen'] && more > -60e3) once(k + 'end', 'Time is up!', 'See who won in a minute.', true);
+      } else if (!rung && !doc.hidden && told[k + 'seen'] && more > -60e3) once(k + 'end', 'Time is up!', 'See who won in a minute.', true);
     });
+  }
+
+  function last() { return root.RoundNow ? 'When the time is up, the score you have counts.' : root.BattleMode && root.BattleMode.on ? 'A level counts if you win it in time.' : 'A round counts if it ends in time.'; }
+
+  // The time is up in the middle of a round: the game is over, and its score is on its way.
+  var bells = {}, rung = false;
+  function bell(b, k) {
+    var s = read(KEY), more = s && b.end - clock();
+    if (more > 60) { bells[k] = setTimeout(function () { bell(b, k); }, more); return; }
+    if (!s || rung || outside() || !root.RoundNow || !touched || touched + s.skew < b.start || more < -LATE) return;
+    var score = root.RoundNow();
+    if (score == null) return;
+    score = Math.max(0, Math.floor(Number(score) || 0));
+    rung = true;
+    if (score) { s.wait = s.wait.concat({ game: M.game, score: score, from: touched, to: Math.round(b.end - s.skew) }).slice(-20); write(KEY, s); }
+    var door = over(score);
+    // A moment later, so that it surely arrives after the end and stays a secret. The way out opens when it is sent.
+    setTimeout(function () { send(); }, 1500);
+    var tries = 0, wait = setInterval(function () { var c = read(KEY); if ((!c || !c.wait.length) && !busy || ++tries > 80) { clearInterval(wait); door(); } }, 250);
+  }
+  function over(score) {
+    root.requestAnimationFrame = function () { return 0; };
+    if (root.VBSettings && root.VBSettings.hush) root.VBSettings.hush();
+    if (note) note.remove();
+    ['keydown', 'keyup'].forEach(function (ev) { root.addEventListener(ev, function (e) { if (e.key !== 'Tab' && e.key !== 'Enter') e.stopImmediatePropagation(); }, true); });
+    var box = doc.createElement('section'), add = function (tag, css, text) { var e = doc.createElement(tag); e.style.cssText = css; e.textContent = text; box.appendChild(e); return e; };
+    box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-label', 'Time is up!');
+    box.style.cssText = 'position:fixed;inset:0;z-index:9300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-sizing:border-box;padding:24px;text-align:center;' +
+      'background:rgba(43,20,80,.94);color:#fff;font:600 18px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none';
+    add('b', 'font-size:34px;line-height:1.1;color:#ffe27a', 'Time is up!');
+    add('b', 'font-size:52px;line-height:1.1;font-variant-numeric:tabular-nums', points(score));
+    add('span', 'max-width:20em', score ? 'Your score counts! It stays a secret until the result.' : 'No points this time.');
+    var a = add('a', 'visibility:hidden;margin-top:8px;padding:14px 26px;border-radius:16px;background:#ffd23f;color:#2b1450;font-weight:800;text-decoration:none', 'See the battle');
+    a.href = page;
+    Array.prototype.forEach.call(doc.body.children, function (e) { e.inert = true; });
+    doc.body.appendChild(box);
+    return function () { a.style.visibility = ''; a.focus(); };
   }
 
   function ask() {
@@ -128,11 +176,12 @@
   function round(e) {
     var score = Math.floor(Number(e.detail && e.detail.score)), from = touched || Date.now(), to = Date.now(), s = read(KEY);
     touched = 0;
-    if (!s || !(score > 0)) return;
+    if (rung || !s || !(score > 0)) return;
     var now = clock(), b = live(s, M.game, now);
     // Just over counts as well: the clocks may differ by a little.
     b = b || s.battles.filter(function (x) { return x.playing && x.games.indexOf(M.game) >= 0 && now >= x.start && now < x.end + 3000; })[0];
     if (!b) return;
+    if (outside()) { say('That round didn\'t count', 'Open the game from the battle, so everyone starts from zero.', true); return; }
     if (from + s.skew < b.start) { say('That round began before the battle', 'The next one counts!'); return; }
     s.wait = s.wait.concat({ game: M.game, score: score, from: from, to: to }).slice(-20);
     write(KEY, s);
@@ -151,7 +200,7 @@
     M.battleRound({ game: w.game, score: w.score, age: now - w.from, ago: now - w.to }).then(function (r) {
       busy = false; done();
       var b = r.battle, g = b && (b.extra && b.extra.game ? [b.extra.game] : b.games).filter(function (x) { return x.folder === w.game; })[0];
-      if (r.counted && g && w.game === M.game) say(points(w.score) + ' points for your squad', standing(g, b.side), true);
+      if (!rung && r.counted && g && w.game === M.game) say(points(w.score) + ' points for your squad', standing(g, b.side), true);
       send();
     }, function (err) {
       busy = false;

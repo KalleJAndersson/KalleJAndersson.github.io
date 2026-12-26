@@ -362,6 +362,8 @@
     function invited(c) { doors(); $('type').value = c; $('hostBtn').hidden = true; }
     if (hash) invited(hash[1]); root.addEventListener('hashchange', function () { var m = /^#room=([A-Z]{4})$/.exec(root.location.hash); if (m && !net) invited(m[1]); });
     K.loop(frame, st).start();
+    // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+    root.RoundNow = function () { return mode === 'solo' && run ? (run.done ? run.score : run.had + R.score(g, run.n, false)) : null; };
     root.__game = { view: function () { return g; }, mode: function () { return mode; }, me: function () { return me; }, seats: function () { return seats; }, room: function () { return room; }, run: function () { return run; }, stage: st, geo: geo, solo: solo };
   }
   root.MazeKit = { start: start };

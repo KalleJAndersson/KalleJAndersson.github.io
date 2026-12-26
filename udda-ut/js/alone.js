@@ -62,6 +62,8 @@
   }
 
   function start() {
+    // För lagstriderna (shared/battle.js): poängen just nu
+    root.RoundNow = function () { return at < plan.length ? score : null; };
     box = $('party');
     box.classList.remove('hidden');
     document.body.classList.add('party-on');

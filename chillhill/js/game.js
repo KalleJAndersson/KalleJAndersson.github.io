@@ -220,4 +220,6 @@
   (function warm() { if (todo.length) { todo.pop()(); setTimeout(warm, 25); } })();
   loop.start();
   window.__game = { run: function () { return run; }, start: start, screen: function () { return screen; }, layout: o, stage: st, bot: function () { R.bot(run); } };
+  // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+  window.RoundNow = function () { return screen === 'play' ? run.score : null; };
 })();

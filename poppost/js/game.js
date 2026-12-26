@@ -615,4 +615,6 @@
 
   // Hook for automated tests and screenshots.
   window.__pp = { run: function () { return run; }, play: function () { return play; }, tapCell: function (c) { tapCell(c); } };
+  // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+  window.RoundNow = function () { return run.shift && !run.shift.done ? run.shift.score + (play && play.phase === 'run' ? play.parcel.score : 0) : null; };
 })();

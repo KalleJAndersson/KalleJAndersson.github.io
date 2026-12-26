@@ -976,4 +976,6 @@
 
   // for screenshots and debugging
   window.JJGame = { state: function () { return S; }, start: startRun, layout: function () { return L; }, level: startLevel, map: showMap };
+  // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+  window.RoundNow = function () { return S && /play|sealing|shop/.test(mode) ? S.sweetness : null; };
 })();

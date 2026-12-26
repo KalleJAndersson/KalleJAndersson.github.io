@@ -25,6 +25,7 @@
     // save.expert: stars from 22-24 Dec 2026, when expert mode was a harder copy of every level.
     // They count for nothing now, but the levels they opened stay open.
     var SLOWEST = 600, level = 0, began = 0;
+    var BATTLE = window.BattleMode && BattleMode.on ? BattleMode : null; // opened from a squad battle: shared/battlemode.js
     ['expert', 'times', 'extra', 'extraTimes'].forEach(function (k) { save[k] = save[k] || {}; });
     function count() { return opt.levels + opt.extra; }
     function isExtra(i) { return i >= opt.levels; }
@@ -74,6 +75,7 @@
       })(i);
       tally();
       show('title');
+      if (BATTLE) BATTLE.open();
     }
     // What the leaderboard goes by: stars first, then the total time.
     function tally() {
@@ -98,7 +100,7 @@
       $('resText').textContent = text || '';
       $('resTime').textContent = timed || '';
       $('nextBtn').style.display = won ? '' : 'none';
-      $('nextBtn').textContent = level + 1 < reach() ? '▶ Next' : '🏆 All done!';
+      $('nextBtn').textContent = BATTLE ? '⚔️ All three' : level + 1 < reach() ? '▶ Next' : '🏆 All done!';
       $('retryBtn').className = won ? 'link' : 'big';
       $('result').classList.add('show');
       $('result').scrollTop = 0;
@@ -109,7 +111,8 @@
     function record(got, secs) {
       secs = Math.min(SLOWEST, Math.max(0.1, Math.round(secs * 10) / 10));
       var had = stars(level), best = time(level), line = '⏱ ' + clock(secs);
-      if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: level, stars: got, secs: secs });
+      if (BATTLE) BATTLE.won(level + 1, got, secs);
+      else if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: level, stars: got, secs: secs });
       if (got < had) return line + ' · only a win with ' + had + ' stars can beat your time';
       (isExtra(level) ? save.extra : save.stars)[slot(level)] = got;
       if (got === had && best && secs >= best) return line + ' · your best: ' + clock(best);
@@ -119,8 +122,9 @@
 
     $('playBtn').addEventListener('click', function () { play(nextOpen()); });
     $('backBtn').addEventListener('click', home);
-    $('nextBtn').addEventListener('click', function () { if (level + 1 < reach()) play(level + 1); else home(); });
+    $('nextBtn').addEventListener('click', function () { if (!BATTLE && level + 1 < reach()) play(level + 1); else home(); });
     $('retryBtn').addEventListener('click', function () { play(level); });
+    if (BATTLE) BATTLE.mount({ play: function (n) { play(n - 1); }, word: 'Level' });
     if (window.Smart) Smart.expert($('expertBtn'), { min: opt.expertStars, score: total, extra: opt.extra, label: '🎓 Expert levels', rule: opt.expertRule, on: function () { play(nextExtra()); } });
     home();
 

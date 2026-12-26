@@ -312,4 +312,6 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) store(); });
   window.PicnicDebug = { get game() { return g; }, save: save, end: endGame };
   showHome();
+  // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+  window.RoundNow = function () { return g && !g.over && g.mode === 'classic' ? g.score : null; };
 })();
