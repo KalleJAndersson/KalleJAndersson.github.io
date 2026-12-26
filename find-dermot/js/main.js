@@ -3,7 +3,7 @@
   'use strict';
   var R = window.DermotRules, D = window.DermotDraw;
   var W = R.WORLD.w, H = R.WORLD.h;
-  var BEST_KEY = 'findDermot.best', RUN_KEY = 'findDermot.run';
+  var BEST_KEY = 'findDermot.best', RUN_KEY = 'findDermot.run', SAVE_KEY = 'findDermot.places';
 
   var canvas = document.getElementById('game');
   var ctx = canvas.getContext('2d');
@@ -22,7 +22,7 @@
     marks: [],          // wrong-click crosses {x, y, t}
     hint: null,         // {x, y, r, t}
     foundAt: 0,
-    results: []
+    torch: null         // where the mouse is, on the screen (a finger has the torch in the middle)
   };
   var cam = { scale: 1, x: 0, y: 0, min: 1, max: 6 };
   var dpr = 1, viewW = 0, viewH = 0, topInset = 0;
@@ -82,32 +82,62 @@
 
   // ---------- screens ----------
   function show(id) {
-    ['title', 'intro', 'found', 'end'].forEach(function (p) { $(p).classList.toggle('hidden', p !== id); });
+    ['title', 'places', 'intro', 'found', 'end'].forEach(function (p) { $(p).classList.toggle('hidden', p !== id); });
     // Blur the map whenever a dialog covers it, except after a find (so you see Dermot).
-    canvas.classList.toggle('veiled', id === 'intro' || id === 'end');
+    canvas.classList.toggle('veiled', id === 'intro' || id === 'end' || id === 'places');
     canvas.classList.toggle('still', id === 'title');
   }
   function setHud(on) { hud.classList.toggle('hidden', !on); resize(); }
 
+  // ---------- what is saved ----------
+  // The best points for each place count. A total from when there were ten places and one long run
+  // (before 26 Dec) stands for those ten until they add up to more.
+  var OLD = 10, save = loadSave();
   function loadBest() { return parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; }
-  function showBest() {
-    var b = loadBest();
-    $('best').textContent = b ? 'Best total: ' + b + ' points' : '';
-    var n = state.results.length;
-    $('btn-start').textContent = n ? '▶ Level ' + (n + 1) : '▶ Start';
-    $('btn-over').classList.toggle('hidden', !n);
-  }
-  // A half-finished run waits until next time: ten levels are a lot for one bus ride.
-  function saveRun() {
-    try { localStorage.setItem(RUN_KEY, JSON.stringify(state.results)); } catch (e) { /* private mode */ }
-  }
-  function loadRun() {
+  function loadSave() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { /* none */ }
+    if (s && s.pts) return s;
+    s = { pts: {}, old: 0 };
     try {
-      var r = JSON.parse(localStorage.getItem(RUN_KEY));
-      if (Array.isArray(r) && r.length < R.LEVELS.length && r.every(function (x) { return x && isFinite(x.points) && isFinite(x.time); })) return r;
-    } catch (e) { /* none */ }
-    return [];
+      s.old = loadBest();
+      (JSON.parse(localStorage.getItem(RUN_KEY)) || []).slice(0, OLD).forEach(function (r, i) { if (r && isFinite(r.points)) s.pts[R.LEVELS[i].id] = r.points; });
+    } catch (e) { /* no half-finished run */ }
+    return s;
   }
+  function total() { return R.totalOf(save.pts, save.old, OLD); }
+  function keep() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save)); localStorage.removeItem(RUN_KEY);
+      if (total() > loadBest()) localStorage.setItem(BEST_KEY, String(total()));   // read by shared/leaderboard.js
+    } catch (e) { /* private mode */ }
+  }
+  function points(i) { return save.pts[R.LEVELS[i].id] || 0; }
+  function open(i) { return i === 0 || !!points(i) || !!points(i - 1) || (save.old > 0 && i <= OLD); }
+  // The place to go on with: the first new one, then any that has no points yet. -1: all found.
+  function next() {
+    var n = R.LEVELS.length, i;
+    for (i = save.old ? OLD : 0; i < n; i++) if (!points(i) && open(i)) return i;
+    for (i = 0; i < n; i++) if (!points(i) && open(i)) return i;
+    return -1;
+  }
+  function showBest() {
+    var t = Math.max(total(), loadBest()), n = next();
+    $('best').textContent = t ? 'Total: ' + t.toLocaleString('en') + ' points' : '';
+    $('btn-start').textContent = n < 0 ? '▶ Play again' : t ? '▶ Level ' + (n + 1) : '▶ Start';
+    $('btn-places').classList.toggle('hidden', !t);
+  }
+  function showPlaces() {
+    var g = $('place-grid'), n = next(); g.textContent = '';
+    R.LEVELS.forEach(function (lv, i) {
+      var b = document.createElement('button'), e = document.createElement('i'), t = document.createElement('b'), p = document.createElement('span');
+      b.disabled = !open(i); b.className = i === n ? 'next' : '';
+      e.textContent = open(i) ? lv.icon : '🔒'; t.textContent = lv.name; p.textContent = points(i) || (i === n ? '▶' : '');
+      b.appendChild(e); b.appendChild(t); b.appendChild(p); b.onclick = function () { startIntro(i); }; g.appendChild(b);
+    });
+    state.screen = 'places'; setHud(false); show('places');
+  }
+  function goTitle() { state.screen = 'title'; buildLevel(0); show('title'); showBest(); setHud(false); }
 
   function buildLevel(i) {
     state.levelIndex = i;
@@ -140,7 +170,7 @@
 
   function startPlay() {
     state.screen = 'play';
-    state.elapsed = 0; state.penalty = 0; state.marks = []; state.hint = null;
+    state.elapsed = 0; state.penalty = 0; state.marks = []; state.hint = null; state.torch = null;
     state.lastTick = performance.now();
     show(null);
     setHud(true);
@@ -152,8 +182,9 @@
     state.screen = 'found';
     state.foundAt = performance.now();
     var pts = R.levelScore(state.elapsed, state.penalty);
-    state.results.push({ name: R.LEVELS[state.levelIndex].name, time: state.elapsed, penalty: state.penalty, points: pts });
-    saveRun();
+    var id = R.LEVELS[state.levelIndex].id, was = save.pts[id] || 0;
+    save.pts[id] = Math.max(was, pts); keep();
+    $('found-best').textContent = !was ? '' : pts > was ? 'New best here! It was ' + was + '.' : 'Best here: ' + was;
     // Zoom in on him so the player sees who they found.
     var d = state.scene.dermot;
     cam.scale = Math.max(cam.scale, Math.min(cam.max, cam.min * 3));
@@ -164,31 +195,18 @@
     if (state.penalty) txt += ' (+' + state.penalty + 's in penalties)';
     $('found-text').textContent = txt + '.';
     $('found-points').textContent = '+' + pts;
-    $('btn-next').textContent = state.levelIndex + 1 < R.LEVELS.length ? 'Next level' : 'See results';
+    $('btn-next').textContent = state.levelIndex + 1 < R.LEVELS.length ? 'Next level' : 'All places';
     show('found');
+    if (window.Mailbox) Mailbox.finished(); // the round is over
     dirty = true;
   }
 
   function showEnd() {
-    if (window.Mailbox) Mailbox.finished(); // the round is over
     state.screen = 'end';
-    try { localStorage.removeItem(RUN_KEY); } catch (e) { /* private mode */ }
     setHud(false);
-    var total = 0, rows = '';
-    state.results.forEach(function (r) {
-      total += r.points;
-      rows += '<tr><td>' + r.name + '</td><td class="num">' + r.time.toFixed(1) + 's' +
-        (r.penalty ? ' +' + r.penalty + 's' : '') + '</td><td class="num">' + r.points + '</td></tr>';
-    });
-    $('end-table').innerHTML = rows;
-    $('end-total').textContent = total + ' points';
-    var best = loadBest();
-    if (total > best) {
-      try { localStorage.setItem(BEST_KEY, String(total)); } catch (e) { /* private mode */ }
-      $('end-best').textContent = best ? 'New best! Previous best was ' + best + '.' : 'Your first full run. Can you beat it?';
-    } else {
-      $('end-best').textContent = 'Best total: ' + best + ' points';
-    }
+    $('end-table').innerHTML = R.LEVELS.map(function (lv, i) { return '<tr><td>' + lv.icon + ' ' + lv.name + '</td><td class="num">' + (points(i) || '–') + '</td></tr>'; }).join('');
+    $('end-total').textContent = Math.max(total(), loadBest()).toLocaleString('en') + ' points';
+    $('end-best').textContent = 'Every place can be played again for more points.';
     show('end');
   }
 
@@ -209,6 +227,7 @@
     }
   });
   canvas.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'mouse' && state.scene && state.scene.level.dark) { state.torch = { x: e.clientX, y: e.clientY }; dirty = true; }
     if (!pointers[e.pointerId]) return;
     pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
     var ids = Object.keys(pointers);
@@ -266,14 +285,16 @@
     resetCam(h);
   }
 
-  $('btn-start').onclick = function () { startIntro(state.results.length); };
-  $('btn-over').onclick = function () { state.results = []; saveRun(); startIntro(0); };
+  $('btn-start').onclick = function () { var n = next(); if (n < 0) showPlaces(); else startIntro(n); };
+  $('btn-places').onclick = $('btn-again').onclick = showPlaces;
+  $('btn-back').onclick = goTitle;
+  $('btn-retry').onclick = function () { startIntro(state.levelIndex); };
   $('btn-go').onclick = startPlay;
   $('btn-next').onclick = function () {
     if (state.levelIndex + 1 < R.LEVELS.length) startIntro(state.levelIndex + 1);
-    else showEnd();
+    else if (next() < 0) showEnd();
+    else showPlaces();
   };
-  $('btn-again').onclick = function () { state.results = []; startIntro(0); };
   $('btn-hint').onclick = useHint;
   $('btn-zoom-in').onclick = function () { zoomAt(viewW / 2, topInset + (viewH - topInset) / 2, 1.5); };
   $('btn-zoom-out').onclick = function () { zoomAt(viewW / 2, topInset + (viewH - topInset) / 2, 1 / 1.5); };
@@ -283,7 +304,7 @@
     else if (e.key === '-' || e.key === '_') $('btn-zoom-out').onclick();
     else if (e.key === 'h' || e.key === 'H') useHint();
     else if (e.key === 'Enter') {
-      var btn = { title: 'btn-start', intro: 'btn-go', found: 'btn-next', end: 'btn-again' }[state.screen];
+      var btn = { title: 'btn-start', intro: 'btn-go', found: 'btn-next', places: 'btn-back', end: 'btn-again' }[state.screen];
       if (btn) $(btn).click();
     }
   });
@@ -305,6 +326,7 @@
     ctx.translate(-cam.x, -cam.y);
     ctx.drawImage(state.bg, 0, 0, W, H);
     D.drawScene(ctx, state.scene, state.list);
+    if (state.scene.level.dark && state.screen === 'play') darkness(now);
 
     // wrong-click crosses fade out over 1.2s
     state.marks = state.marks.filter(function (m) { return now - m.t < 1200; });
@@ -338,6 +360,22 @@
     }
     ctx.restore();
     if (state.screen === 'play') miniMap();
+  }
+
+  // The power is out: only the torch, the street lamps on batteries and a hint give light.
+  var night = null;
+  function darkness(now) {
+    var k = 0.5, w = Math.ceil(viewW * k), h = Math.ceil(viewH * k);
+    if (!night) night = document.createElement('canvas');
+    if (night.width !== w || night.height !== h) { night.width = w; night.height = h; }
+    var c = night.getContext('2d'); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.fillStyle = 'rgba(8,10,32,.95)'; c.fillRect(0, 0, w, h);
+    c.globalCompositeOperation = 'destination-out';
+    function light(x, y, r, a) { var g = c.createRadialGradient(x * k, y * k, 0, x * k, y * k, r * k); g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(0.7, 'rgba(0,0,0,' + a * 0.9 + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect((x - r) * k, (y - r) * k, r * 2 * k, r * 2 * k); }
+    var t = state.torch || { x: viewW / 2, y: topInset + (viewH - topInset) / 2 };
+    light(t.x, t.y, Math.max(105, Math.min(viewW, viewH) * 0.24), 1);
+    state.scene.props.forEach(function (p) { if (p.type === 'lamp') light((p.x - cam.x) * cam.scale, (p.y - 60 - cam.y) * cam.scale + topInset, 62 * cam.scale, 0.75); });
+    if (state.hint && now - state.hint.t < 3000) light((state.hint.x - cam.x) * cam.scale, (state.hint.y - cam.y) * cam.scale + topInset, state.hint.r * cam.scale * 1.1, 1);
+    ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.drawImage(night, 0, 0, viewW, viewH); ctx.restore();
   }
 
   // Which part of the map you are looking at, when it does not all fit.
@@ -381,7 +419,7 @@
     requestAnimationFrame(frame);
   }
 
-  state.results = loadRun();
+  if (Object.keys(save.pts).length || save.old) keep();
   buildLevel(0);   // the crowd behind the start screen; every level gets a new one when it starts
   show('title');
   showBest();
@@ -389,7 +427,7 @@
   requestAnimationFrame(frame);
 
   // Small hook for automated tests.
-  window.__dermot = { state: state, cam: cam, screenToWorld: screenToWorld, worldToScreen: function (x, y) {
+  window.__dermot = { state: state, play: startIntro, cam: cam, screenToWorld: screenToWorld, worldToScreen: function (x, y) {
     return { x: (x - cam.x) * cam.scale, y: (y - cam.y) * cam.scale + topInset };
   } };
 })();

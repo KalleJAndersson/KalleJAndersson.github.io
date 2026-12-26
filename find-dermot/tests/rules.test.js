@@ -86,4 +86,26 @@ test('hint circle always contains Dermot', function () {
   }
 });
 
+test('22 places, and each has its own id, picture and icon', function () {
+  assert.strictEqual(R.LEVELS.length, 22);
+  global.self = { DermotRules: R }; require('../js/places.js'); var P = global.self.DermotPlaces, ids = {};
+  R.LEVELS.forEach(function (l, i) { assert.ok(!ids[l.id] && l.icon, l.name); ids[l.id] = 1; if (i >= 10) assert.ok(P.GROUNDS[l.id], l.name + ' has no ground'); });
+  delete global.self;
+});
+test('the later the place, the more lookalikes', function () {
+  for (var i = 1; i < R.LEVELS.length; i++) if (!R.LEVELS[i].dark && !R.LEVELS[i - 1].dark && i !== 10) assert.ok(R.LEVELS[i].decoys >= R.LEVELS[i - 1].decoys, R.LEVELS[i].name);
+});
+test('in the stadium everybody has a seat of their own', function () {
+  var sc = R.generateScene(11, 5), seen = {};
+  sc.people.forEach(function (p) { var k = p.x + ',' + p.y; assert.ok(!seen[k]); seen[k] = 1; });
+});
+test('swimmers are in the pool, and now and then Dermot is one of them', function () {
+  var wet = 0; for (var s = 1; s < 80; s++) { var sc = R.generateScene(10, s * 31); if (sc.dermot.swim) wet++; assert.ok(sc.people.filter(function (p) { return p.swim; }).length > 10); }
+  assert.ok(wet > 2 && wet < 60, wet);
+});
+test('the total: an old total stands for the first ten places until they add up to more', function () {
+  assert.strictEqual(R.totalOf({}, 0, 10), 0); assert.strictEqual(R.totalOf({ beach: 900, pool: 800 }, 7000, 10), 7800);
+  var all = {}; R.LEVELS.forEach(function (l) { all[l.id] = 900; }); assert.strictEqual(R.totalOf(all, 7000, 10), 22 * 900);
+});
+
 console.log('\n' + passed + ' tests passed');

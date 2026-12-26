@@ -1,7 +1,7 @@
 /* Find Dermot: everything is drawn in code, no image files. */
 (function (root) {
   'use strict';
-  var R = root.DermotRules;
+  var R = root.DermotRules, P = root.DermotPlaces;
 
   function rr(ctx, x, y, w, h, r) {
     ctx.beginPath();
@@ -24,6 +24,10 @@
   function drawPerson(ctx, p) {
     ctx.save();
     ctx.translate(p.x, p.y);
+    if (p.swim) {      // in the water up to the waist
+      ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(0, -13, 14, 4.5, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.rect(-30, -80, 60, 67); ctx.clip();
+    }
     if (p.flip) ctx.scale(-1, 1);
 
     // shadow
@@ -186,6 +190,7 @@
     var bright = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71', '#9b59b6', '#e67e22', '#1abc9c'];
     var c1 = bright[Math.floor(rng() * bright.length)], c2 = bright[Math.floor(rng() * bright.length)];
     ctx.save();
+    if (P.PROPS[pr.type]) { P.PROPS[pr.type](ctx, x, y, w, h, rng, c1, c2 === c1 ? '#fff3c4' : c2); ctx.restore(); return; }
     switch (pr.type) {
       case 'towel':
         ctx.fillStyle = c1; ctx.fillRect(x - w / 2, y - h, w, h);
@@ -417,7 +422,8 @@
     var W = R.WORLD.w, H = R.WORLD.h, id = scene.level.id;
     var rng = R.makeRng(scene.seed ^ 0x9e3779b9);
     var i;
-    if (id === 'beach') {
+    if (P.GROUNDS[id]) P.GROUNDS[id](ctx, rng, W, H);
+    else if (id === 'beach') {
       ctx.fillStyle = '#f0d9a0'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#e6c98a';
       for (i = 0; i < 500; i++) ctx.fillRect(rng() * W, rng() * H, 2, 2);

@@ -71,3 +71,12 @@ button.big:active { transform: translateY(3px); box-shadow: 0 1px 0 #0f6f6d; }
 
 .qs-toggle { background: rgba(255,247,227,.94) !important; opacity: 1 !important; border: 0 !important; font-weight: 800 !important; min-height: 36px; box-shadow: 0 3px 0 rgba(20,60,60,.25); }
 #hud-level { white-space: nowrap; font-size: .95rem; }
+
+/* ---------- all places ---------- */
+#places { border: 0; border-radius: 28px; box-shadow: inset 0 0 0 5px #fff, 0 14px 40px rgba(0,0,0,.45); padding: 20px 14px 14px; max-height: 92dvh; display: flex; flex-direction: column; }
+#places h2 { font-size: 1.7rem; font-weight: 900; margin: 0 0 10px; }
+#place-grid { overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 2px 6px 8px; touch-action: pan-y; }
+#place-grid button { font: inherit; display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 6px 10px; border: 0; border-radius: 16px; background: #fff; color: #2a2a2a; text-align: left; cursor: pointer; box-shadow: 0 3px 0 #ead9ad; }
+#place-grid i { font-style: normal; font-size: 1.6rem; } #place-grid b { flex: 1; font-size: .9rem; line-height: 1.1; } #place-grid span { font-weight: 900; color: #d0662a; font-variant-numeric: tabular-nums; }
+#place-grid button.next { background: #ffd45a; box-shadow: 0 3px 0 #c9952a; } #place-grid button:disabled { background: #efe6d0; color: #8b8270; box-shadow: none; cursor: default; }
+#places .link, #found .link { font: inherit; font-weight: 800; min-height: 44px; border: 0; background: none; color: #0d5654; cursor: pointer; } #found .best { margin: 2px 0; } #found .best:empty { display: none; }

@@ -152,4 +152,42 @@ test('the share text has stars, score and a crossing row, and no spoilers', func
   assert(/⭐⭐⭐/.test(t) && /120 pts/.test(t) && /🚂⛵🚂·/.test(t) && /🔥3/.test(t) && /Smooth 2\/3/.test(t));
 });
 
+test('three stars can be won on every shift', function () {
+  DR.LEVELS.forEach(function (cfg, i) {
+    var top = 0; for (var s = 1; s <= 150 && top < 3; s++) top = Math.max(top, sim.play(cfg, s * 131 + i, 'keen').stars); // a clumsy player: a person does it more often
+    assert.strictEqual(top, 3, 'shift ' + (i + 1));
+  });
+});
+
+test('ten towns with three shifts each, and every new thing is told once', function () {
+  assert.strictEqual(DR.LEVELS.length, 30);
+  for (var i = 0; i < 30; i++) assert.strictEqual(DR.LEVELS[i].name, DR.LEVELS[i - i % 3].name);
+  for (i = 12; i < 30; i += 3) assert(DR.LEVELS[i].news, DR.LEVELS[i].name);
+});
+
+test('a gust makes the bridge half as fast, a sinking bridge comes up slowly', function () {
+  var st = solo('lift'); st.gusts = [0]; DR.tap(st, 0); run(st, 1.5); assert.strictEqual(st.bridges[0].mode, 'opening'); run(st, 1.5); assert.strictEqual(st.bridges[0].mode, 'open');
+  assert(DR.windy(st)); run(st, 4); assert(!DR.windy(st));
+  st = solo('sink'); DR.tap(st, 0); run(st, 0.85); assert.strictEqual(st.bridges[0].mode, 'open'); DR.tap(st, 0); run(st, 2.3); assert.strictEqual(st.bridges[0].mode, 'closing'); run(st, 0.3); assert.strictEqual(st.bridges[0].mode, 'settling');
+});
+
+test('the bridge stays shut until the last car of a freight train is over', function () {
+  var st = solo('lift'); train(st, DR.STOP + 20); st.trains[0].freight = true;
+  run(st, 1.5); DR.tap(st, 0); assert(st.bridges[0].pending, 'cars still on it');
+  run(st, 3); assert.strictEqual(st.crossed.train, 1); assert.strictEqual(st.score, DR.FREIGHT.smooth);
+});
+
+test('a race fleet arrives close together', function () {
+  var st = DR.newShift(DR.LEVELS[21], 3), at = st.spawns.filter(function (s) { return s.kind === 'race'; }).map(function (s) { return s.at; });
+  assert(at.length >= 4 && at.length % 4 === 0); assert(at[3] - at[0] < 4);
+});
+
+test('waiting is counted, and the least of it is kept with the stars it was won with', function () {
+  var st = solo('lift'); train(st, -100); run(st, 6); assert(st.lost < 0.2, st.lost);
+  st = solo('lift'); DR.tap(st, 0); train(st, -100); run(st, 8); assert(st.lost > 4, st.lost);
+  var a = DR.leastWait(undefined, 0, 2, 31.26); assert.deepStrictEqual(a, { s: 2, t: 31.3 });
+  assert.strictEqual(DR.leastWait(a, 2, 2, 40), a); assert.strictEqual(DR.leastWait(a, 2, 1, 5), a);
+  assert.deepStrictEqual(DR.leastWait(a, 2, 3, 90), { s: 3, t: 90 }); assert.strictEqual(DR.leastWait(undefined, 3, 2, 9), undefined);
+});
+
 console.log('\n' + passed + ' tests passed');
