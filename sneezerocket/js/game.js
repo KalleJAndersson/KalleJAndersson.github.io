@@ -230,4 +230,6 @@
   $('backBtn').addEventListener('click', title);
   title();
   Toons.fill();
+  // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+  window.RoundNow = function () { return run && run.phase === 'fly' ? R.score(run) : run && run.phase === 'hold' ? 0 : null; };
 })();

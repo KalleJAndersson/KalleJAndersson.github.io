@@ -1204,7 +1204,7 @@
     var now = Date.now(), min = Math.ceil((q.end - now) / 60000), vs = q.vs ? ' against ' + q.vs : '';
     if (q.start && q.end > now) return q.start > now ? 'The battle' + vs + ' starts now!' : 'Battle' + vs + ': ' + min + ' min left!';
     if (q.phase === 'tie') return 'A tie' + vs + '! One surprise game decides it.';
-    if (q.asked) return 'A squad wants a rematch!';
+    if (q.asked) return q.asked + ' wants a rematch!';
     if (q.phase === 'lobby') return 'Get ready for the battle' + vs + '.';
     return q.phase === 'sent' ? 'Waiting for someone to accept.' : '';
   }

@@ -208,4 +208,6 @@
   (function warm() { for (var i = 0; i < 4 && todo.length; i++) A.under(todo.pop()); if (todo.length) setTimeout(warm, 30); else [1, 2, 3, 4].forEach(function (n) { setTimeout(function () { floor(n); A.hunter(R.STAGES[n].hunter); }, n * 60); }); })();
   loop.start();
   window.__game = { run: function () { return run; }, start: start, screen: function () { return screen; }, stick: stick, bot: function () { return R.bot(run); }, stage: st };
+  // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+  window.RoundNow = function () { return screen === 'play' ? run.score : null; };
 })();

@@ -166,4 +166,6 @@
   st.fit(); home();
   K.loop(frame, st).start();
   window.__game = { play: start, stage: st, state: function () { return { mode: mode, g: g, busy: busy > 0 || drop.some(function (d) { return d > 0; }), over: over }; }, at: function (i) { return [X(i), Y(i)]; } };
+  // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+  window.RoundNow = function () { return mode === 'play' && g ? g.score : null; };
 })();

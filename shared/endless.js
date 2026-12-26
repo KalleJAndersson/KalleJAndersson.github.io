@@ -57,12 +57,16 @@
       if (o.home) o.home();
     }
     function begin(r) {
-      round = r; over = false; shown = 0; passed = !save.best || !!r.daily; doc.body.classList.remove('done');
+      round = r; over = false; shown = live = 0; passed = !save.best || !!r.daily; doc.body.classList.remove('done');
       $('card').classList.remove('show'); $('dailyOut').textContent = ''; $('rankOut').textContent = ''; K.text($('score'), '0');
       K.show('play'); o.start(r); if (r.casual) passed = true;
     }
     function play() { begin({ daily: null, seed: (Date.now() ^ Math.random() * 1e9) >>> 0 || 1 }); }
+    var live = 0;
+    // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+    root.RoundNow = function () { return round && !over && !round.casual ? Math.max(0, Math.round(live)) : null; };
     function score(points) {
+      live = points;
       if (shown !== points) { shown += points > shown ? Math.ceil((points - shown) * 0.16) : points - shown; K.text($('score'), num(shown)); }
       if (!passed && points > save.best) { passed = true; K.toast($('toast'), '🏅 New best!'); }
     }

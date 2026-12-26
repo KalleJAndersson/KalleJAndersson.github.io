@@ -208,6 +208,7 @@
   }
   // o: { min, unit, rule (one line), label (a fixed text: the button acts instead of switching), on: fn(isOn) }
   function expert(button, o) {
+    if (root.BattleMode && root.BattleMode.on) { button.hidden = true; button.style.display = 'none'; return; } // the same rules for both squads
     gate = { button: button, min: o.min, unit: o.unit || 'stars', label: o.label, rule: o.rule, score: o.score, extra: o.extra, on: o.on, note: el('div', 'sm-rule') };
     gate.note.setAttribute('data-qs-keep', ''); // js/quickstart.js must not fold it away
     button.addEventListener('click', function () {

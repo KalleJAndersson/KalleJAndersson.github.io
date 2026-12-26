@@ -152,6 +152,8 @@
         return toSpeakers(this, to) ? disconnect.call(this, gate(this.context)) : disconnect.apply(this, arguments);
       };
     }
+    // Quiet from now on, for a page whose game is over (shared/battle.js).
+    api.hush = function () { now.sound = false; gates.forEach(function (g) { g.gain.value = 0; }); };
     var voice = root.speechSynthesis && root.SpeechSynthesis && root.SpeechSynthesis.prototype, speak = voice && voice.speak;
     if (speak) voice.speak = function (u) { if (!now.sound) u.volume = 0; return speak.call(this, u); };
 

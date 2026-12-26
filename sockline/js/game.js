@@ -11,6 +11,7 @@
 
   var run = null;          // SL.newRun
   var day = null;          // SL.newDay state
+  var summed = null;       // the day whose score is in run.score already
   var collection = [];     // lost socks
   var best = 0;
   var mode = 'title';      // title | intro | play | anim | result | week | collection
@@ -339,6 +340,7 @@
   function showResult() {
     if (window.Mailbox) Mailbox.finished(); // the round is over
     var f = SL.finishDay(run, day);
+    summed = day;
     var res = f.result;
     var found = res.stars > 0 ? SL.collect(collection, res.oddSocks) : [];
     if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: run.score });
@@ -466,4 +468,6 @@
   titleScreen();
   hud();
   requestAnimationFrame(function (t) { last = t; loop(t); });
+  // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+  window.RoundNow = function () { return run ? run.score + (day && day !== summed ? day.score : 0) : null; };
 })();

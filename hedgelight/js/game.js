@@ -307,4 +307,6 @@
 
   if (/[?&]debug/.test(location.search)) window.HLdebug = function () { return g; };
   home();
+  // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+  window.RoundNow = function () { return g && running && mode === 'free' ? HL.score(g) : null; };
 })();

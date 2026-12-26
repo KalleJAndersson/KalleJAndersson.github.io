@@ -606,4 +606,6 @@
 
   // for screenshots and debugging
   window.FJGame = { state: function () { return s; }, newRun: newRun, startDay: startDay };
+  // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+  window.RoundNow = function () { return s && s.phase !== 'over' ? s.score : null; };
 })();

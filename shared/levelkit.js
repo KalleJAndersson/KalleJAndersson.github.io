@@ -29,6 +29,7 @@
 
   function create(o) {
     var save = null, round = null, over = false, count = o.levels + o.extra;
+    var battle = root.BattleMode && root.BattleMode.on ? root.BattleMode : null; // opened from a squad battle: shared/battlemode.js
     try { save = JSON.parse(root.localStorage.getItem(KEY)); } catch (e) { /* fresh */ }
     if (!save || typeof save !== 'object') save = {};
     ['stars', 'times', 'extra', 'extraTimes', 'badges', 'seen'].forEach(function (k) { if (!Array.isArray(save[k])) save[k] = []; });
@@ -71,6 +72,7 @@
       $('playBtn').textContent = n > 1 || starsOf(1) ? '▶ ' + o.word + ' ' + name(n) : '▶ Play';
       $('titleStars').textContent = '⭐ ' + total(); $('titleStars').hidden = $('mapBtn').hidden = !total();
       if (o.home) o.home();
+      if (battle) battle.open();
     }
     function map() {
       var box = $('map'), n, b, grid, at = next(); box.textContent = '';
@@ -131,7 +133,8 @@
           set(isExtra(n) ? save.extraTimes : save.times, slot(n), secs);
           if (stars === had && best) timed += ' · new best! Before: ' + clock(best);
         } else timed += stars < had ? ' · best with ' + '★★★'.slice(0, had) + ': ' + clock(best) : ' · best: ' + clock(best);
-        if (root.Leaderboard && root.Leaderboard.season) root.Leaderboard.season({ level: n, stars: stars, secs: secs });
+        if (battle) battle.won(n, stars, secs);
+        else if (root.Leaderboard && root.Leaderboard.season) root.Leaderboard.season({ level: n, stars: stars, secs: secs });
         if (stars > had) set(isExtra(n) ? save.extra : save.stars, slot(n), stars);
       }
       o.badges.forEach(function (b) { if (save.badges.indexOf(b.id) < 0 && b.test(res, api)) { save.badges.push(b.id); fresh.push(b); } });
@@ -140,7 +143,7 @@
       $('resPic').textContent = ''; if (res.pic) $('resPic').appendChild(res.pic);
       $('resStars').innerHTML = round.daily || !res.won ? '' : K.stars(stars);
       $('resBadges').textContent = fresh.map(function (b) { return b.icon + ' ' + b.name; }).join('  ');
-      var more = !round.daily && res.won && n < count && open(n + 1);
+      var more = !battle && !round.daily && res.won && n < count && open(n + 1);
       $('nextBtn').hidden = !more; $('nextBtn').textContent = '▶ ' + o.word + ' ' + name(n + 1);
       $('retryBtn').className = more ? 'big alt' : 'big';
       $('card').classList.add('show'); $('card').scrollTop = 0;
@@ -160,6 +163,7 @@
     $('nextBtn').addEventListener('click', function () { play(round.n + 1); });
     $('retryBtn').addEventListener('click', function () { again = round; begin(again); });
     $('twistBtn').addEventListener('click', function () { save.seen.push(round.n); put(); $('twist').classList.remove('show'); o.start(round, false); });
+    if (battle) battle.mount({ play: play, word: o.word });
     if (root.Smart) root.Smart.expert($('expertBtn'), { min: o.gate, score: ordinary, extra: o.extra, label: '🎓 Expert levels', on: function () { play(nextExtra()); } });
     if (root.DailyRun) root.DailyRun.mount({ game: GAME, title: doc.title.split(' · ')[0], url: root.location.origin + root.location.pathname, after: $('playBtn'), label: o.dailyLabel, btnClass: 'big alt', onPlay: daily });
 

@@ -703,4 +703,6 @@
   fit();
   toTitle();
   requestAnimationFrame(frame);
+  // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+  window.RoundNow = function () { return S && !S.party ? S.score : null; };
 })();

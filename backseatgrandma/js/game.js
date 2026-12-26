@@ -225,4 +225,6 @@
 
   // For tests: the run, and moving the clock by hand.
   window.__game = { run: function () { return run; }, advance: advance, steer: steer, pause: function () { cancelAnimationFrame(raf); } };
+  // For squad battles (shared/battle.js): the score right now, null when no round is going on.
+  window.RoundNow = function () { return run && !run.over ? R.lapsDone(run) : null; };
 })();
