@@ -8,6 +8,7 @@
  * World units: the road is 2 wide, x = -1 to 1. The pavement goes out to the house walls at WALL.
  * view: { w, h, s, t, x, curve(i), height(i), finish, sprites: [{ s, x, draw(ctx, px, py, u) }],
  *         near(ctx, put): draws around the scooter, after it, put(x, z) gives a place on the road,
+ *         ice(i): is the street icy there, gust: wind from the side now, -1..1,
  *         view: height of the picture when the page goes on below it, rider(ctx, px, py, u), look, turn } */
 (function (root) {
   'use strict';
@@ -22,7 +23,14 @@
     { sky: ['#27386f', '#5a6cae', '#b7a9cf'], sun: null, town: '#34437f', town2: '#26336a', haze: '#7f88bd', ground: '#39436d', road: ['#566089', '#515b83'], joint: 'rgba(16,20,56,.4)',
       path: ['#717aa3', '#6b749d'], kerb: '#98a0c4', walls: ['#7c86bd', '#a3719a', '#5b8ba6', '#b38a8f', '#6a72a8', '#8d6b9e', '#5d9a97'], roof: '#343b69', shade: '#1b2256', lit: 0.65, glow: 0.8, rain: true },
     { sky: ['#0f1540', '#2b2f70', '#6a5c9e'], sun: '#f4f1de', town: '#232a63', town2: '#191f50', haze: '#6f73ad', ground: '#8f9bcb', road: ['#a9b4da', '#a2add4'], joint: 'rgba(70,80,140,.3)',
-      path: ['#dfe6f8', '#d6def3'], kerb: '#f6f9ff', walls: ['#5a5f9f', '#8a4f78', '#47739a', '#97666f', '#504f8f', '#74538a', '#3f7d80'], roof: '#eef3ff', shade: '#12163f', lit: 0.8, glow: 0.9, snow: true, stars: true }
+      path: ['#dfe6f8', '#d6def3'], kerb: '#f6f9ff', walls: ['#5a5f9f', '#8a4f78', '#47739a', '#97666f', '#504f8f', '#74538a', '#3f7d80'], roof: '#eef3ff', shade: '#12163f', lit: 0.8, glow: 0.9, snow: true, stars: true },
+    // spring with cherry blossom, an autumn gale, and northern lights over the ice
+    { sky: ['#6fb7dc', '#b9e0ea', '#ffe3e6'], sun: '#fffbe6', town: '#7fa8c4', town2: '#6690b0', haze: '#cfe3e2', ground: '#8dbb74', road: ['#c4b7a8', '#bcaf9f'], joint: 'rgba(90,70,70,.28)',
+      path: ['#efe2cc', '#e6d8c0'], kerb: '#fff6e4', walls: ['#ffd9a0', '#f7a99a', '#fff0d0', '#9fd4c0', '#f9c3d0', '#a9cdea', '#fbe08f'], roof: '#c9604f', shade: '#7a6a9a', lit: 0.08, glow: 0.12, tree: 'cherry', drift: ['#ffc2d6', '#ffe1ea', '#ff9fc0'] },
+    { sky: ['#5f5a72', '#b98a63', '#f0c27a'], sun: null, town: '#7d5f5c', town2: '#634a50', haze: '#d3a873', ground: '#9a7344', road: ['#8f7f76', '#87776e'], joint: 'rgba(50,30,30,.36)',
+      path: ['#c4a077', '#ba966d'], kerb: '#e0bf90', walls: ['#c98a3f', '#a9523f', '#d9b878', '#7a8a5a', '#b8704a', '#8f4a52', '#cfa05f'], roof: '#5c3a34', shade: '#4a2f45', lit: 0.5, glow: 0.5, tree: 'autumn', drift: ['#e8842a', '#d9502f', '#f0b93a', '#a8562a'] },
+    { sky: ['#071a3a', '#0f3a56', '#2f7a80'], sun: null, town: '#123250', town2: '#0c2440', haze: '#4f8fa0', ground: '#a9cbdc', road: ['#9db9d0', '#95b1c9'], joint: 'rgba(40,80,120,.3)',
+      path: ['#e3f2f8', '#d9eaf3'], kerb: '#ffffff', walls: ['#2f6f8f', '#6a4f8f', '#3f8f8a', '#8f5a78', '#34588f', '#4f7f6f', '#7a6a9f'], roof: '#f2fbff', shade: '#0b1c3f', lit: 0.85, glow: 1, snow: true, stars: true, aurora: true }
   ];
   var AWNINGS = [['#d8402f', '#fff3df'], ['#1f7a6d', '#fff3df'], ['#e9a21f', '#fff8e8'], ['#40548f', '#f3ecff']];
   var LANTERNS = ['#ff6a4d', '#ffc247', '#ff9f6b', '#ffe08a'];
@@ -63,6 +71,12 @@
     c.fillStyle = sky; c.fillRect(0, 0, wide, hor + 4);
     if (L.stars) for (i = 0; i < 90; i++) { c.globalAlpha = 0.3 + hash(i) * 0.6; c.fillStyle = '#fff'; c.beginPath(); c.arc(hash(i + 200) * wide, hash(i + 400) * hor * 0.8, i % 7 ? 1 : 1.8, 0, 7); c.fill(); }
     c.globalAlpha = 1;
+    if (L.aurora) ['90,255,190', '80,210,255', '190,130,255'].forEach(function (col, k) {
+      for (var x = 0; x < wide; x += 3) {
+        var y = hor * (0.62 - k * 0.13) + Math.sin(x / (60 * U) + k * 2) * 22 * U + Math.sin(x / (23 * U) + k) * 7 * U, t = (85 + Math.sin(x / (19 * U) + k * 3) * 30) * U, g = c.createLinearGradient(0, y - t, 0, y);
+        g.addColorStop(0, 'rgba(' + col + ',0)'); g.addColorStop(0.85, 'rgba(' + col + ',.34)'); g.addColorStop(1, 'rgba(' + col + ',0)'); c.fillStyle = g; c.fillRect(x, y - t, 3, t);
+      }
+    });
     if (L.sun) {
       var low = L.stars ? 0.45 : 0.78, r = (L.stars ? 24 : 46) * U;
       glow(c, L.sun, wide / 2, hor * low, r * 3.4, 0.8);
@@ -87,6 +101,21 @@
     });
     backs.push({ w: w, hor: hor, L: L, cv: cv }); if (backs.length > 4) backs.shift();
     return cv;
+  }
+
+  // A round tree in the colours of the season, drawn once per season.
+  var crowns = {};
+  function crown(c, L, x, y, size) {
+    var cv = crowns[L.tree];
+    if (!cv) {
+      cv = crowns[L.tree] = root.document.createElement('canvas'); cv.width = cv.height = 220;
+      var d = cv.getContext('2d'), col = L.tree === 'cherry' ? ['#d9709a', '#ff9fc0', '#ffd3e0'] : ['#a8442a', '#e07a2a', '#f5b53f'], i;
+      d.strokeStyle = '#5a3a35'; d.lineCap = 'round'; [[110, 216, 110, 120, 17], [110, 165, 66, 112, 9], [110, 155, 156, 108, 9]].forEach(function (l) { d.lineWidth = l[4]; d.beginPath(); d.moveTo(l[0], l[1]); d.lineTo(l[2], l[3]); d.stroke(); });
+      [[110, 66, 50], [58, 98, 38], [162, 96, 38], [84, 58, 38], [140, 58, 38], [110, 106, 36]].forEach(function (b) { d.fillStyle = col[0]; d.beginPath(); d.arc(b[0], b[1] + 5, b[2], 0, 7); d.fill(); });
+      [[110, 62, 48], [58, 94, 36], [162, 92, 36], [84, 54, 36], [140, 54, 36], [110, 100, 34]].forEach(function (b) { d.fillStyle = col[1]; d.beginPath(); d.arc(b[0], b[1], b[2], 0, 7); d.fill(); });
+      for (i = 0; i < 46; i++) { d.fillStyle = i % 3 ? col[2] : col[0]; d.beginPath(); d.arc(32 + hash(i) * 156, 22 + hash(i + 60) * 100, 4 + hash(i + 9) * 4, 0, 7); d.fill(); }
+    }
+    c.drawImage(cv, x - size / 2, y - size * 0.98, size, size);
   }
 
   // ---------- the street ----------
@@ -136,7 +165,7 @@
         poly(col, [put(a, y0, o0), put(b, y0, o0), put(b, y1, o1), put(a, y1, o1)]);
       }
       if (hash(id + 0.5) < 0.12) {                     // a small square with a tree instead of a house
-        if (z0 + 3 > 1.2) { var t = at(z0 + 3, side * 2.5); K.icon(c, L.snow ? '🌲' : '🌳', t.x, t.y, t.u * 2.3); }
+        if (z0 + 3 > 1.2) { var t = at(z0 + 3, side * 2.5); if (L.tree) crown(c, L, t.x, t.y, t.u * 2.3); else K.icon(c, L.snow ? '🌲' : '🌳', t.x, t.y, t.u * 2.3); }
         return;
       }
       var wall = mix(L.walls[Math.floor(hash(id) * L.walls.length)], L.shade, side > 0 ? 0.28 : 0.06), H = 2.7 + hash(id + 9) * 1.2;
@@ -222,7 +251,10 @@
         flat(a, q, -WALL, -1, mix(L.path[mod(i >> 1, 2)], L.haze, F)); flat(a, q, 1, WALL, mix(L.path[mod(i >> 1, 2)], L.haze, F));
         flat(a, q, -1, 1, mix(L.road[band], L.haze, F));
         flat(a, q, -1.05, -0.98, mix(L.kerb, L.haze, F)); flat(a, q, 0.98, 1.05, mix(L.kerb, L.haze, F));
-        if (n < 26 && n - frac > 0.8) {                // cobbles: three rows of stones to a piece of road
+        if (v.ice && v.ice(i)) {                       // a long frozen puddle, with a shine that moves as you pass
+          flat(a, q, -0.97, 0.97, mix('#bdeaf7', L.haze, F)); flat(a, q, -0.9 + hash(i) * 0.12, 0.88 - hash(i + 3) * 0.12, mix('#dff8ff', L.haze, F));
+          if (n < 40 && mod(i, 5) < 2) flat(a, q, -0.5 + hash(i >> 2) * 0.7, -0.3 + hash(i >> 2) * 0.7, mix('#ffffff', L.haze, F));
+        } else if (n < 26 && n - frac > 0.8) {                // cobbles: three rows of stones to a piece of road
           c.strokeStyle = L.joint; c.lineWidth = Math.max(0.6, a.u * 0.011); c.globalAlpha = Math.min(1, (26 - n) / 10); c.beginPath();
           for (var r = 0; r < 3; r++) {
             var e = at(n - frac + r / 3), g = at(n - frac + (r + 1) / 3), odd = mod(i * 3 + r, 2) / 2;
@@ -239,11 +271,24 @@
     }
     if (mod(base - CAR_Z, LOT)) lot(first);            // the houses right beside us
 
-    if (!calm && (L.rain || L.snow)) weather(c, w, h, v, L, hor);
+    if (!calm && (L.rain || L.snow || L.drift || v.gust)) weather(c, w, h, v, L, hor);
   }
 
   function weather(c, w, h, v, L, hor) {
-    var fast = v.speed || 0, i;
+    var fast = v.speed || 0, i, gust = v.gust || 0;
+    if (gust) {                                        // white streaks show where the wind comes from
+      c.strokeStyle = 'rgba(255,255,255,' + (0.5 * Math.min(1, Math.abs(gust))).toFixed(2) + ')'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath();
+      for (i = 0; i < 16; i++) { var gx = ((hash(i) + v.t * (0.9 + hash(i + 5) * 0.6) * (gust > 0 ? 1 : -1)) % 1 + 1) % 1 * (w + 160) - 80, gy = hor + hash(i + 33) * (h - hor) * 0.75, gl = (34 + hash(i + 8) * 50) * (gust > 0 ? -1 : 1); c.moveTo(gx, gy); c.quadraticCurveTo(gx + gl / 2, gy - 7, gx + gl, gy); }
+      c.stroke();
+    }
+    if (L.drift) {                                     // petals or leaves
+      for (i = 0; i < 34; i++) {
+        var k2 = (hash(i) + v.t * (0.1 + hash(i + 70) * 0.09)) % 1, lx = ((hash(i + 140) + Math.sin(v.t * 0.9 + i) * 0.04 + v.t * 0.02) % 1) * w, ly = k2 * h, sz = 3.5 + hash(i + 20) * 4.5;
+        c.fillStyle = L.drift[i % L.drift.length]; c.beginPath(); c.ellipse(lx, ly, sz, sz * (0.35 + 0.35 * Math.abs(Math.sin(v.t * 3 + i))), v.t * 1.5 + i, 0, 7); c.fill();
+      }
+      return;
+    }
+    if (!L.rain && !L.snow) return;
     if (L.rain) {
       c.strokeStyle = 'rgba(215,225,255,.38)'; c.lineWidth = 1.3; c.beginPath();
       for (i = 0; i < 60; i++) {
