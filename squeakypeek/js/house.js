@@ -1,9 +1,9 @@
-/* Squeaky Peek and Photo Peek Party: the house front behind every screen, with a window cleaner, painted with shared/scenery.js.
- * The start screen is #title or #home. body.night turns the lights down. */
+/* Squeaky Peek: the house front behind every screen, with a window cleaner, painted with shared/scenery.js.
+ * The start screen is #title. body.night turns the lights down. */
 (function () {
   'use strict';
   var S = Scenery, box = S.box, oval = S.oval, disc = S.disc, path = S.path, lin = S.lin;
-  var start = document.getElementById('title') || document.getElementById('home');
+  var start = document.getElementById('title');
   function at() { var a = start.classList.contains('hidden') ? 'in' : 'home'; if (document.body.dataset.at !== a) document.body.dataset.at = a; return document.body.classList.contains('night') ? 'night' : a; }
   function roof(h, s) { return s === 'home' ? h * 0.2 : h * 0.08; }
   var WHO = ['👵', '👨', '👧', '👴', '👩', '👦'];

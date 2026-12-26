@@ -1,6 +1,6 @@
 /* Shore Thing: the rules, no page. Letters lie on a beach, 5 wide and 4 deep. Row 0 is the one by the sea.
  * Any letters may be used, in any order. After every word a wave comes: letters near the sea get wet and are counted down,
- * wet letters are worth more, and one that reaches 0 is taken by the sea together with a tower of the sandcastle. */
+ * wet letters are worth more, and one that reaches 0 is taken by the sea together with a tower of the bamboo fort. */
 (function (root) {
   'use strict';
   var W = 5, H = 4, TOWERS = 5, CRABS = 3;

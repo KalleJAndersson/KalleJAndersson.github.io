@@ -219,7 +219,7 @@
       ["dynasty","🏯","Founder","Found a new dynasty."],
       ["dynasty3","📜","Old Family","Reach the fourth dynasty."] ] },
     "shorething": { title: "Shore Thing", save: "shorething.v1", at: "badges", badges: [
-      ["seven","🏰","Spell a word with 7 letters",""],
+      ["seven","🎋","Spell a word with 7 letters",""],
       ["wet3","💧","Save 3 blue letters in one word",""],
       ["pearl5","🦪","Use 5 pearls in a round",""],
       ["dusk","🌇","Spell 24 words in a round",""],

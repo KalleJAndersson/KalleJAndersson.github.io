@@ -1,10 +1,10 @@
-:root { --bg: #f3d9a4; --edge: #1f7f96; --accent: #ffcf4a; --accent2: #d9861c; --alt: #fff; --alt2: #a9d3dc; }
+:root { --bg: #f8dcc8; --edge: #0f6f6c; --accent: #ff8f6b; --accent2: #c9502f; --alt: #fff; --alt2: #a5dccf; }
 h1.drawn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #tools { position: absolute; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(100%, 460px); padding: 0 14px; display: flex; gap: 10px; align-items: center; }
 #tools button { border: 0; border-radius: 999px; min-height: 58px; font-weight: 900; font-variant-numeric: tabular-nums; }
-#crabBtn, #digBtn { flex: 0 0 66px; background: #fff; color: #24506a; font-size: 1.25rem; padding: 0; box-shadow: 0 5px 0 #a9d3dc, 0 9px 16px rgba(0,40,60,.3); }
+#crabBtn, #digBtn { flex: 0 0 66px; background: #fff; color: #24506a; font-size: 1.25rem; padding: 0; box-shadow: 0 5px 0 #a5dccf, 0 9px 16px rgba(0,40,60,.3); }
 #crabBtn:disabled { opacity: .5; }
-#send { flex: 1 1 auto; font-size: 1.25rem; background: rgba(9,60,84,.55); color: #fff; padding: 6px 10px; }
+#send { flex: 1 1 auto; font-size: 1.25rem; background: rgba(4,66,66,.6); color: #fff; padding: 6px 10px; }
 #send.ready { background: var(--accent); color: #2f2a3a; box-shadow: 0 5px 0 var(--accent2), 0 9px 16px rgba(0,40,60,.3); }
 #tools button:active:not(:disabled) { translate: 0 3px; }
 .done #tools { display: none; }
