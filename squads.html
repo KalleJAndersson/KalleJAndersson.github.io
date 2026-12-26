@@ -72,8 +72,8 @@
     .row { display: grid; grid-template-columns: 76px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 7px; }
     .row img { display: block; width: 76px; height: 58px; border-radius: 9px; object-fit: cover; background: #3b2a7a; }
     .row b { display: block; line-height: 1.15; overflow-wrap: anywhere; }
-    .duel { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 15px; }
-    .duel span { min-width: 54px; padding: 2px 9px; border-radius: 99px; text-align: center; white-space: nowrap; background: rgba(110,100,160,.18); }
+    .duel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 5px; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 15px; }
+    .duel span { flex: none; min-width: 54px; padding: 2px 9px; border-radius: 99px; text-align: center; white-space: nowrap; background: rgba(110,100,160,.18); }
     .duel .a.lead { background: var(--a); color: #fff; } .duel .b.lead { background: var(--b); color: #fff; }
     .row .btn { min-width: 72px; padding: 8px 12px; }
     .more { display: block; width: 100%; min-height: 44px; padding: 4px 10px; border: 0; border-top: 1px solid var(--edge); background: none; color: var(--muted); font-size: 14px; font-weight: 600; text-align: center; cursor: pointer; }
