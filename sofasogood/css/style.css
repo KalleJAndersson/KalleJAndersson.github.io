@@ -10,3 +10,5 @@
 .steps i { width: 14px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.5); }
 .steps.off { opacity: .25; }
 #cardStars:empty, #cardScore:empty, #cardText:empty { display: none; }
+.tip { position: absolute; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px 18px 6px 8px; border-radius: 18px; background: var(--card); color: var(--cardink); font-weight: 900; white-space: nowrap; box-shadow: 0 6px 16px rgba(0,0,0,.35); pointer-events: none !important; }
+.tip canvas { width: 52px; height: 54px; }

@@ -7,7 +7,7 @@
   var COLOR = ['#ff9a3c', '#4f9df0'];
   // mode: title | match (against the family) | duo (one phone) | link (two phones); me: my side when linked
   var mode = 'title', level = 1, L = R.LEVELS[0], map = L.map, g = R.newGame(map, 0), who = ['you', 'pal'], names = ['', ''], me = 0, first = 0, soft = [];
-  var s = 60, rh = 50, ox = 0, oy = 0, line = 120, dirty = true, time = 0, puffs = [], blobs = [], sinks = [], shake = 0;
+  var s = 60, rh = 50, ox = 0, oy = 0, line = 120, dirty = true, time = 0, puffs = [], place = '', blobs = [], sinks = [], shake = 0;
   var act = [], mind = null, wait = 0, ended = 0, guys = [], safe = [];
   var help = 0, idle = 0, show = 0;
   try { help = +localStorage.getItem('sofasogood.help') || 0; } catch (e) { /* new player */ }
@@ -26,7 +26,7 @@
   }
   function warm() {
     var c = document.createElement('canvas').getContext('2d'), i;
-    for (i = 0; i < 6; i++) D.tile(c, 1, i, 0, 0, s); D.tile(c, 2, 0, 0, 0, s); D.tile(c, 3, 0, 0, 0, s);
+    for (i = 0; i < 6; i++) D.tile(c, 1, i, 0, 0, s); D.tile(c, 2, 0, 0, 0, s); D.tile(c, 3, 0, 0, 0, s); D.tile(c, 4, 0, 0, 0, s); D.tile(c, 5, 0, 0, 0, s);
     who.forEach(function (n) { ['ok', 'glee', 'worry'].forEach(function (m) { D.sprite(n, m, s); }); });
   }
   function X(i) { return ox + (i % g.w + 0.5) * s; }
@@ -34,12 +34,18 @@
 
   // ---------- a match ----------
   function deal(m, starts) {
-    map = m; g = R.newGame(map, starts); first = starts; act = []; sinks = []; puffs = []; mind = null; ended = 0; wait = 0.5; idle = show = 0; shake = 0;
+    map = m; place = (R.LEVELS.filter(function (l) { return l.map === m; })[0] || {}).place; g = R.newGame(map, starts); first = starts; act = []; sinks = []; puffs = []; mind = null; ended = 0; wait = 0.5; idle = show = 0; shake = 0;
     soft = g.t.map(function (_, i) { var y = (i / g.w) | 0; return (i % g.w + y * (y + 2)) % 6; });
     guys = [0, 1].map(function (p) { return { i: g.at[p], from: g.at[p], t: 1, squash: 0, fall: 0 }; }); fit(); steps();
   }
   function play() { $('card').classList.remove('show'); K.show('play'); document.body.classList.remove('done'); }
-  function match(n) { mode = 'match'; level = n; L = R.LEVELS[n - 1]; who = ['you', L.who]; names = ['You', L.name]; me = 0; deal(L.map, n % 2 ? 0 : 1); play(); K.toast($('toast'), L.name); }
+  function match(n) { mode = 'match'; level = n; L = R.LEVELS[n - 1]; who = ['you', L.who]; names = ['You', L.name]; me = 0; deal(L.map, n % 2 ? 0 : 1); play(); K.toast($('toast'), L.name); tip(L.tip); }
+  // A new kind of thing to stand on: a picture of it and what it does, until the first hop.
+  function tip(kind) {
+    $('tip').hidden = !kind; if (!kind) return;
+    var cv = $('tipPic'), c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); D.tile(c, kind, 0, 60, 64, 100);
+    $('tipText').textContent = kind === 4 ? 'Falls when you hop off' : 'Can’t be pushed';
+  }
   var board = 0;
   function duo() { mode = 'duo'; who = ['you', 'pal']; names = ['Orange', 'Blue']; deal(R.LEVELS[R.DUO[board % R.DUO.length]].map, board % 2); board++; play(); }
   function home() {
@@ -60,17 +66,19 @@
     if (on && human(g.turn)) safe = g.phase === 'hop' ? R.hops(g, g.turn) : R.pushes(g);
   }
   function doHop(i, mine) {
-    var p = g.turn, from = g.at[p], far = g.t[from] === 3; if (!R.hop(g, i)) return false;
-    guys[p] = { i: i, from: from, t: 0, squash: 0, fall: 0, high: far ? 1.7 : 1, who: p }; K.sfx(far ? 'boing' : 'hop', p ? 0.85 : 1); steps(); if (mine) tell({ t: 'hop', i: i }); return true;
+    var p = g.turn, from = g.at[p], was = g.t[from], far = was === 3; if (!R.hop(g, i)) return false;
+    $('tip').hidden = true; if (was === 4) sinks.push({ i: from, kind: 4, n: 0, t: 0, whole: true });
+    guys[p] = { i: i, from: from, t: 0, squash: 0, fall: 0, high: far ? 1.7 : 1, who: p }; K.sfx(far ? 'boing' : 'hop', p ? 0.85 : 1); if (g.phase !== 'push') { mind = null; if (g.phase === 'over') over(); } steps(); if (mine) tell({ t: 'hop', i: i }); return true;
   }
   function doPush(i, mine) {
     var p = g.turn, was = g.t[i]; if (!R.push(g, i)) return false;
     var left = g.t[i];
     sinks.push({ i: i, kind: was, n: soft[i], t: 0, whole: !left }); if (left) { K.sfx('creak'); }
     guys[p].shove = 0.3; K.sfx('push'); K.buzz(15); if (mine) tell({ t: 'push', i: i });
-    if (g.phase === 'over') { ended = 2.6; if (mode === 'link') wins[g.winner]++; guys[1 - g.winner].t = 1; } else if (human(g.turn) && mode !== 'duo') setTimeout(function () { K.sfx('turn'); }, 350);
+    if (g.phase === 'over') { over(); guys[1 - g.winner].t = 1; } else if (human(g.turn) && mode !== 'duo') setTimeout(function () { K.sfx('turn'); }, 350);
     steps(); wait = 0.55; return true;
   }
+  function over() { ended = 2.6; if (mode === 'link') wins[g.winner]++; }
   function finish() {
     var won = g.winner === 0, mine = mode === 'link' ? g.winner === me : won;
     if (mode === 'title') { deal(R.LEVELS[3].map, 0); return; }
@@ -185,7 +193,7 @@
 
   function draw(dt) {
     var c = st.ctx, i, o, k, x, y, lift;
-    if (dirty) { st.still(function (b) { D.room(b, st.w, st.h, line, Math.max(52, Math.min(90, s))); }); dirty = false; }
+    if (dirty) { st.still(function (b) { D.room(b, st.w, st.h, line, Math.max(52, Math.min(90, s)), place); }); dirty = false; }
     st.paint();
     if (shake > 0 && !K.calm) c.setTransform(st.dpr, 0, 0, st.dpr, Math.sin(time * 71) * shake * 5 * st.dpr, Math.cos(time * 63) * shake * 5 * st.dpr);
     lava(c, dt);
@@ -201,6 +209,7 @@
       for (i = row * g.w; i < (row + 1) * g.w; i++) if (g.t[i]) {
         var half = g.t[i] === 1 && map[row][i - row * g.w] === 'S', wob = 0; y = Y(i) + bob(i);
         for (k = 0; k < sinks.length; k++) if (sinks[k].i === i) wob = Math.sin(sinks[k].t * 25) * 0.14 * (1 - sinks[k].t);
+        if (g.t[i] === 4 && !K.calm) wob += Math.sin(time * 2.6 + i) * (g.at[0] === i || g.at[1] === i ? 0.05 : 0.018);      // books are never quite still
         if (!hopping && list.length) { wob += Math.sin(time * 9 + i * 1.7) * 0.022; }
         K.oval(c, X(i), Y(i) + s * 0.4, s * 0.49, s * 0.16, 'rgba(130,20,10,.32)');
         D.tile(c, half ? 1 : g.t[i], half ? 3 : soft[i], X(i), y, s, wob);

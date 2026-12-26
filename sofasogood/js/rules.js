@@ -1,10 +1,11 @@
 /* Sofa So Good. The rules: hop to a cushion next to you, then push any free one into the lava.
  * Whoever has nowhere to hop loses. No page or canvas here.
- * A board is a list of w * h numbers: 0 lava, 1 cushion, 2 armchair (holds one extra time), 3 trampoline (jumps two away, also over lava). */
+ * A board is a list of w * h numbers: 0 lava, 1 cushion, 2 armchair (holds one extra time), 3 trampoline (jumps two away, also over lava),
+ * 4 stack of books (falls over as soon as you hop off it), 5 stone table (cannot be pushed). */
 (function (root) {
   'use strict';
   var DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]];
-  var CODE = { '.': 0, 'o': 1, 'S': 2, 'T': 3 };
+  var CODE = { '.': 0, 'o': 1, 'S': 2, 'T': 3, 'W': 4, '#': 5 };
   // A the other one, B you. skill 0..1: how often it plays its best move; look: does it think about your answer
   var LEVELS = [
     { name: 'Teddy',        who: 'teddy',   skill: 0.05, map: ['oAooo', 'ooooo', 'ooooo', 'ooooo', 'oooBo'] },
@@ -18,9 +19,23 @@
     { name: 'Dusty 3000',   who: 'robot',   skill: 0.6, look: 1, map: ['oAoooo', 'oooooo', 'oo..oo', 'oo..oo', 'oooooo', 'ooooBo'] },
     { name: 'Dad',          who: 'dad',     skill: 0.7, look: 1, map: ['ooAooo', 'oSooSo', 'oooooo', 'ToooTo', 'oooooo', 'oSooSo', 'oooBoo'] },
     { name: 'Granny',       who: 'granny',  skill: 0.8, look: 1, map: ['oAoo.o', 'ooToo.', 'oooooo', 'oooooo', '.ooToo', 'o.ooBo'] },
-    { name: 'Hot Lava Lou', who: 'lou',     skill: 0.75, look: 1, deep: 1, map: ['ooAooo', 'oSooTo', 'oo..oo', 'oooooo', 'oo..oo', 'oTooSo', 'oooBoo'] }
+    { name: 'Hot Lava Lou', who: 'lou',     skill: 0.75, look: 1, deep: 1, map: ['ooAooo', 'oSooTo', 'oo..oo', 'oooooo', 'oo..oo', 'oTooSo', 'oooBoo'] },
+    // 26 Dec: out in the garden, where stacks of books fall over when you leave them
+    { name: 'Postie Pim',    who: 'postie',  place: 'garden', tip: 4, skill: 0.6, look: 1, map: ['ooAooo', 'oWooWo', 'oooooo', 'oooooo', 'oWooWo', 'oooBoo'] },
+    { name: 'Quackers',      who: 'duck',    place: 'garden', skill: 0.6, look: 1, map: ['.oAoo.', 'ooWWoo', 'oo..oo', 'WooooW', 'oo..oo', 'ooWWoo', '.ooBo.'] },
+    { name: 'Gardener Gus',  who: 'gus',     place: 'garden', skill: 0.7, look: 1, map: ['oAoWoo', 'ooSooo', 'WooooT', 'TooooW', 'oooSoo', 'ooWoBo'] },
+    { name: 'Clover',        who: 'bunny',   place: 'garden', skill: 0.75, look: 1, map: ['ooAoo.', 'oToWoo', 'oo.oWo', 'oWo.oo', 'ooWoTo', '.ooBoo'] },
+    { name: 'Gnorman',       who: 'gnome',   place: 'garden', skill: 0.75, look: 1, map: ['WoAooW', 'oooSoo', 'oW..Wo', 'oooooo', 'oW..Wo', 'ooSooo', 'WooBoW'] },
+    { name: 'Aunt Astrid',   who: 'aunt',    place: 'garden', skill: 0.75, look: 1, deep: 1, map: ['ooAoWo', 'oSWooT', 'oooooo', 'Wo..oW', 'oooooo', 'TooWSo', 'oWoBoo'] },
+    // ... and up in the attic, with stone tables that nobody can push
+    { name: 'Sheet Pete',    who: 'ghost',   place: 'attic', tip: 5, skill: 0.6, look: 1, map: ['ooAooo', 'o#oo#o', 'oooooo', 'oooooo', 'o#oo#o', 'oooBoo'] },
+    { name: 'Rascal',        who: 'raccoon', place: 'attic', skill: 0.7, look: 1, map: ['.oAoo.', 'oooT#o', 'oo..oo', 'oSooSo', 'oo..oo', 'o#Tooo', '.ooBo.'] },
+    { name: 'Captain Crumb', who: 'pirate',  place: 'attic', skill: 0.75, look: 1, map: ['oAooWo', '#ooToo', 'ooW..o', 'oooooo', 'o..Woo', 'ooToo#', 'oWooBo'] },
+    { name: 'Sir Clank',     who: 'knight',  place: 'attic', skill: 0.8, look: 1, map: ['ooAooo', 'S#oo#S', 'oooooo', 'WoTToW', 'oooooo', 'S#oo#S', 'oooBoo'] },
+    { name: 'Hazel',         who: 'witch',   place: 'attic', skill: 0.75, look: 1, deep: 1, map: ['WoAo.o', 'ooT#oo', 'o.ooWo', 'oooooo', 'oWoo.o', 'oo#Too', 'o.oBoW'] },
+    { name: 'Magma Mia',     who: 'mia',     place: 'attic', skill: 0.85, look: 1, deep: 1, map: ['WoAooo', 'o#oT.o', 'oo..oW', 'oWooWo', 'Wo..oo', 'o.To#o', 'oooBoW'] }
   ];
-  var DUO = [1, 3, 4, 5, 6, 7, 9, 11];       // boards for two players, by level number - 1
+  var DUO = [1, 3, 4, 5, 6, 7, 9, 11, 12, 14, 18, 21];       // boards for two players, by level number - 1
 
   function newGame(map, first) {
     var g = { w: map[0].length, h: map.length, t: [], at: [-1, -1], turn: first || 0, phase: 'hop', winner: -1, moves: 0, last: -1 };
@@ -39,14 +54,17 @@
     return out;
   }
   function hops(g, who) { var i = g.at[who], other = g.at[1 - who]; return near(g, i, g.t[i] === 3).filter(function (j) { return j !== other; }); }
-  function pushes(g) { var out = []; for (var i = 0; i < g.t.length; i++) if (g.t[i] && i !== g.at[0] && i !== g.at[1]) out.push(i); return out; }
+  function pushes(g) { var out = []; for (var i = 0; i < g.t.length; i++) if (g.t[i] && g.t[i] !== 5 && i !== g.at[0] && i !== g.at[1]) out.push(i); return out; }
   function sink(g, i) { g.t[i] = g.t[i] === 2 ? 1 : 0; }
   function hop(g, to) {
     if (g.phase !== 'hop' || hops(g, g.turn).indexOf(to) < 0) return false;
+    var from = g.at[g.turn];
     g.at[g.turn] = to; g.phase = 'push'; g.moves++;
+    if (g.t[from] === 4) g.t[from] = 0;
+    if (!pushes(g).length) pass(g);      // only stone left around them
     return true;
   }
-  function push(g, i) { if (g.phase !== 'push' || !g.t[i] || i === g.at[0] || i === g.at[1]) return false; sink(g, i); g.last = i; pass(g); return true; }
+  function push(g, i) { if (g.phase !== 'push' || !g.t[i] || g.t[i] === 5 || i === g.at[0] || i === g.at[1]) return false; sink(g, i); g.last = i; pass(g); return true; }
   function pass(g) { g.turn = 1 - g.turn; g.phase = 'hop'; if (!hops(g, g.turn).length) { g.phase = 'over'; g.winner = 1 - g.turn; } }
 
   // Cushions one player could still get to, if the other stood still.
