@@ -63,3 +63,7 @@ html:not(.phone):not(.up) #topbar, html:not(.phone):not(.up) #bottombar { left: 
 .up #map { padding-top: 18px; } .up #mapScroll { overflow: hidden auto; } .up .mapTop h2 { font-size: 42px; } .up .node { zoom: 1; width: 78px; height: 78px; margin: -39px 0 0 -39px; font-size: 28px; }
 .up .world { left: 0; right: 0; top: auto; bottom: auto; border-left: 0; border-top: 3px dashed rgba(255, 255, 255, .8); } .up .world b { font-size: 25px; top: 12px; }
 .up #pathEnd .row #peNext { flex: 1 0 100%; }
+/* small and folded phones: the stage is drawn at about 60%, so the small buttons must be big here */
+.up #stage .mapTop button.icon { width: 70px; height: 70px; font-size: 32px; flex: none; } .up .mapTop { gap: 10px; }
+.up #title button[data-daily], .up #title .row .qs-toggle { min-height: 64px; font-size: 25px !important; }
+.up #title .row { gap: 14px; }
