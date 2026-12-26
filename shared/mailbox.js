@@ -211,8 +211,8 @@
   }
   function get(path) {
     return fetch(URL_ + path).then(function (res) {
-      if (!res.ok) throw new Error('Mailbox answered ' + res.status);
-      return res.json();
+      if (res.ok) return res.json();
+      return res.json().catch(function () { return {}; }).then(function (j) { var e = new Error(j.error || ('Mailbox answered ' + res.status)); e.status = res.status; throw e; });
     });
   }
 
@@ -390,6 +390,11 @@
   // A player's progress, kept under a code (progress.html).
   // The player's room, for the friends in their league (shared/roomsend.js). Answers { kept }.
   function room(link) { return post('/room', { cid: cid(), link: link }); }
+  // Squads and their battles (squads.html and shared/battle.js). The answers are described in the mailbox's own file.
+  function squads(code) { return get('/squads?cid=' + encodeURIComponent(cid()) + (code ? '&code=' + encodeURIComponent(code) : '')); }
+  function squad(o) { return post('/squad', Object.assign({ cid: cid(), name: nameMe() }, o)); }
+  function battle(code) { return get('/battle?code=' + encodeURIComponent(code) + '&cid=' + encodeURIComponent(cid())); }
+  function battleRound(o) { return post('/battle', Object.assign({ cid: cid(), name: nameMe() }, o)); }
   function save(body) { return post('/save', body, true); }
   function load(code) { return post('/load', { code: code }); }
 
@@ -424,7 +429,7 @@
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', cupToo); else cupToo();
   }
 
-  var api = { url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, showPoint: showPoint, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  var api = { url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, squads: squads, squad: squad, battle: battle, battleRound: battleRound, showPoint: showPoint, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 
   welcome();
   showDaily();
@@ -432,6 +437,7 @@
   root.Mailbox = api;
   if (GAME && add) add('awards.js'); // points for new badges
   if (GAME && add) add('roomsend.js'); // the player's room, for friends who visit
+  if (GAME && add) add('battle.js'); // rounds for the player's squad while a battle is on
   if (GAME && add) add('arcadestats.js'); // time played and more, for the badges on the trophy shelf
   if (root.opener) {
     root.addEventListener('message', function (e) {

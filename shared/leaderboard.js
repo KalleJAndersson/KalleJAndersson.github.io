@@ -581,7 +581,11 @@
   }
 
   // How a round went, for this month's score (see the top).
-  function season(r) { if (GAME) keepSeason(GAME, function (st) { return seasonRound(st, month(), r); }); }
+  // The event is for shared/battle.js: a round is over.
+  function season(r) {
+    if (GAME) doc.dispatchEvent(new CustomEvent('vb-round', { detail: r }));
+    if (GAME) keepSeason(GAME, function (st) { return seasonRound(st, month(), r); });
+  }
 
   // For games whose score is not in their save.
   function submit(game, score, isToday) {

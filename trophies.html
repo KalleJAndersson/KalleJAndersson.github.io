@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="planner/icons/vb-180.png">
   <meta name="theme-color" content="#ff53a6">
   <link rel="stylesheet" href="shared/scrollbar.css">
+  <link rel="stylesheet" href="shared/squadbadge.css">
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; color: #2a2470; font: 16px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -66,6 +67,8 @@
     .rosette { position: relative; width: 78px; height: 78px; margin-bottom: 22px; border-radius: 50%; border: 7px dotted #ffd0e6; background: #ff53a6; background-clip: padding-box; display: flex; align-items: center; justify-content: center; }
     .rosette::before { content: ''; position: absolute; z-index: 0; left: 6px; right: 6px; top: 46px; height: 44px; background: linear-gradient(90deg, #d6337f 44%, transparent 44% 56%, #d6337f 56%); clip-path: polygon(0 0, 100% 0, 100% 100%, 78% 80%, 56% 100%, 44% 100%, 22% 80%, 0 100%); }
     .rosette span { position: relative; width: 56px; height: 56px; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 0 4px #ff53a6; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+    .stand .sqb { margin-bottom: 18px; }
+    .stand .times { position: absolute; top: 4px; left: 6px; padding: 1px 8px; border-radius: 99px; background: #e0245e; color: #fff; font-weight: 800; }
     /* A finished month in a league: a gold, silver or bronze cup with the place on it. */
     .cup .no { position: absolute; left: 0; right: 0; top: 26px; text-align: center; font: 900 30px/1 system-ui, sans-serif; color: #5a3a00; }
     .metal2 svg { filter: grayscale(1) brightness(1.18); }
@@ -200,6 +203,10 @@
       <div id="hallsBox">
         <h2>Leagues</h2>
         <ul class="shelf" id="halls"></ul>
+      </div>
+      <div id="squadsBox">
+        <h2>Beaten squads</h2>
+        <ul class="shelf" id="squads"></ul>
       </div>
       <h2>Creatures of the week</h2>
       <ul class="shelf" id="pets"></ul>
@@ -396,6 +403,25 @@
       fill('halls', list.length ? list.map(function (x) { return x.li; }) : [item('ghost', leagueCup(1), '', ['Finish a month in a league'])]);
     }
 
+    // The squads beaten in squad battles ("mb.battlewins", shared/battle.js), one each, the strongest first: its badge in the frame it had
+    // when the battle began, and its place then.
+    var FRAMES = ['Wood', 'Bronze', 'Silver', 'Gold', 'Diamond'];
+    function squadBadge(w) {
+      var box = el('div', 'squad'), b = el('div', 'sqb f' + (w.frame || 0), w.badge);
+      b.style.setProperty('--d', '84px'); box.appendChild(b);
+      if (w.n > 1) box.appendChild(el('span', 'times', '×' + w.n));
+      return box;
+    }
+    function drawSquads() {
+      var won = read('mb.battlewins'), list = (Array.isArray(won) ? won : []).slice().sort(function (a, b) { return (b.frame || 0) - (a.frame || 0) || (a.place || 1e9) - (b.place || 1e9) || b.at - a.at; });
+      $('squadsBox').hidden = !!friend;
+      fill('squads', list.length ? list.map(function (w) {
+        var rank = FRAMES[w.frame || 0] + (w.place ? ', #' + w.place : '');
+        return item('', squadBadge(w), '', [w.vs, rank, day(w.at)],
+          { art: w.badge, big: w.vs, sub: 'Beaten when it was ' + rank, text: 'My squad beat ' + w.vs + ' in a squad battle. Can you beat us?' });
+      }) : [item('ghost', squadBadge({ badge: '⚔️', frame: 0 }), '', ['Win a squad battle'])]);
+    }
+
     function gameLink(folder) { return location.origin + '/' + folder + '/'; }
 
     function today() { var now = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; }; return now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate()); }
@@ -428,6 +454,7 @@
       }) : [item('ghost', cup(''), '', ['Win a weekly cup'])]);
       drawTitles();
       drawHalls();
+      drawSquads();
       fill('records', records.length ? records.map(function (r) {
         return item(r.now ? 'now' : '', frame(r.folder), r.folder, [r.title, L.showBest(r.folder, r.score), day(r.at)],
           { game: r.folder, big: '👑 ' + (L.showBest(r.folder, r.score) || 'Number one'), sub: (r.score ? 'Number one in ' : 'in ') + r.title, link: playable(r.folder) ? gameLink(r.folder) : '', text: 'I was number one in ' + r.title + (r.score ? ' with ' + L.showBest(r.folder, r.score) : '') + '. Can you beat me?' });
@@ -603,6 +630,7 @@
           if (ranking.me && ranking.me.hall) write('mb.hall', 1); // the badge for opening an own arcade
           if (Array.isArray(ranking.hallBadges)) write('mb.halls', ranking.hallBadges);
           if (Array.isArray(ranking.leagues)) write('mb.leagues', ranking.leagues);
+          if (Array.isArray(ranking.squadWins) && (ranking.squadWins.length || read('mb.battlewins'))) write('mb.battlewins', ranking.squadWins);
           C.keepWin(ranking.cup);
           thisCup = ranking.cup;
           var ids = games ? T.wins(ranking, L.rules.cleanName(name()), L.rules.cleanName) : null;

@@ -109,6 +109,23 @@ a.myhall-name span { text-decoration: underline; text-underline-offset: 3px; }
 .myhall-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .no-net .myhall { display: none; }
 
+/* Squad battles */
+.squads { margin-top: 14px; padding: 12px 16px; display: flex; align-items: center; gap: 14px; border: 2px solid #7a5be0; border-radius: 14px; background: #ece6ff; color: #2b1b5e; box-shadow: var(--soft); }
+.squads[hidden], .no-net .squads { display: none; }
+.squads p { flex: 1; min-width: 0; margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.squads p b { display: block; font-size: 1.15rem; }
+.squads.on { background: #2b1450; border-color: #ffd23f; color: #fff; }
+.squads .btn { min-height: 44px; display: inline-flex; align-items: center; flex: none; }
+/* The badge in its frame, the same rules as shared/squadbadge.css on the site */
+.sqb { --d: 54px; --f1: #a5632f; --f2: #6b3a1a; position: relative; flex: none; box-sizing: border-box; width: var(--d); height: var(--d); border: calc(var(--d) / 11) solid transparent; border-radius: 50%; font-size: calc(var(--d) * .48); line-height: calc(var(--d) * .82); text-align: center;
+  background: linear-gradient(#2b1450, #2b1450) padding-box, conic-gradient(var(--f1), var(--f2), var(--f1), var(--f2), var(--f1), var(--f2), var(--f1)) border-box; box-shadow: 0 0 0 1px rgba(0,0,0,.45); }
+.sqb.f1 { --f1: #f0a868; --f2: #9a5220; }
+.sqb.f2 { --f1: #ffffff; --f2: #8f98ad; }
+.sqb.f3 { --f1: #fff0a0; --f2: #d99a10; }
+.sqb.f4 { --f1: #f2feff; --f2: #35b8e8; box-shadow: 0 0 0 1px rgba(0,0,0,.45), 0 0 calc(var(--d) / 5) #7fe4ff; }
+.sqb:is(.f1, .f2, .f3, .f4)::after { position: absolute; left: 50%; bottom: calc(var(--d) / -6); transform: translateX(-50%); padding: 0 .35em; border-radius: 99px; background: #2b1450; border: 1px solid var(--f2); color: var(--f1); font-size: calc(var(--d) * .19); line-height: 1.35; white-space: nowrap; }
+.sqb.f1::after { content: '★'; } .sqb.f2::after { content: '★★'; } .sqb.f3::after { content: '★★★'; } .sqb.f4::after { content: '💎'; }
+
 .hall-news { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; padding: 8px 8px 8px 14px; border: 2px solid #e0a81a; border-radius: 14px; background: #fff8d6; color: #3a2a00; }
 .hall-news[hidden] { display: none; }
 .hall-news span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
