@@ -350,7 +350,7 @@
     'steppingstones':  brain('steppingstones', 30, 6),
     'nightbus':        brain('nightbus', 24, 6),
     'caferegulars':    brain('caferegulars', 24, 6),
-    'quilt':           brain('quilt', 60, 6),
+    'quilt':           brain('quilt', 80, 6),
     'bridges':         timed(starTimes('bridges', 108, starsIn('lamplighter.save.v1')), clockOf('bridges')),
     'labyrinth':       timed(starTimes('labyrinth', 126, function () {
                          var s = J('daedalus.save.v1'), b = s && s.best || {}, o = {};

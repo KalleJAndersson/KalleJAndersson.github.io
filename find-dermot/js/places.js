@@ -102,5 +102,6 @@
       tiles(c, W, 196, H, 64, '#f6e6bd', '#f0dca8'); for (i = 0; i < 380; i++) { c.save(); c.translate(r() * W, 200 + r() * (H - 200)); c.rotate(r() * 6); c.fillStyle = BRIGHT[i % 7]; c.fillRect(-3, -1.5, 6, 3); c.restore(); } }
   };
 
-  root.DermotPlaces = { PROPS: PROPS, GROUNDS: GROUNDS };
+  root.DermotPlaces = { PROPS: PROPS, GROUNDS: GROUNDS,
+    pen: { BRIGHT: BRIGHT, box: box, oval: oval, poly: poly, line: line, words: words, star: star, hatMark: hatMark, dots: dots, tiles: tiles, waves: waves } };   // places2.js draws with these
 })(typeof self !== 'undefined' ? self : this);

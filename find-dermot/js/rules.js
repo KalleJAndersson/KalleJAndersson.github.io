@@ -98,6 +98,9 @@
     return n;
   }
 
+  // The same four as they look in an old photograph, where every colour is gone.
+  function shapeCount(p) { return (p.hat === 'bucket') + !!p.beard + (p.topStyle === 'cardigan') + (p.glasses === 'round'); }
+
   // Undo features (in random order) until the person has at most maxFeatures.
   function stripFeatures(rng, p, maxFeatures) {
     var fixes = {
@@ -156,6 +159,13 @@
     });
     keys.slice(n).forEach(function (k) {
       var f = dermotFeatures(p);
+      if (level.photo) {      // no colours to go by: the thing that is wrong has the wrong shape
+        if (k === 'hat') p.hat = pick(rng, ['cap', 'beanie', 'sunhat', 'none']);
+        if (k === 'beard') p.beard = false;
+        if (k === 'top') p.topStyle = pick(rng, ['plain', 'twotone']);
+        if (k === 'glasses') p.glasses = rng() < 0.5 ? 'none' : 'shades';
+        return;
+      }
       if (!f[k]) return;
       if (k === 'hat') p.hatColor = '#c0392b';
       if (k === 'beard') p.beard = false;
@@ -231,9 +241,62 @@
     dome: { w: 170, h: 96 },
     teapot: { w: 130, h: 104 },
     teatable: { w: 80, h: 50 },
-    poster: { w: 70, h: 100 }
+    poster: { w: 70, h: 100 },
+    tank: { w: 170, h: 100 },
+    jelly: { w: 60, h: 130 },
+    coral: { w: 60, h: 44 },
+    foam: { w: 64, h: 52 },
+    arch: { w: 220, h: 140 },
+    drinks: { w: 110, h: 50 },
+    shelf: { w: 150, h: 110 },
+    desk: { w: 100, h: 50 },
+    globe: { w: 38, h: 58 },
+    greenhouse: { w: 140, h: 92 },
+    cabbages: { w: 90, h: 34, flat: true },
+    shed: { w: 80, h: 90 },
+    barrow: { w: 58, h: 36 },
+    booth: { w: 140, h: 74 },
+    bar: { w: 150, h: 60 },
+    chair: { w: 46, h: 62 },
+    pole: { w: 20, h: 92 },
+    podium: { w: 132, h: 62 },
+    camel: { w: 96, h: 84 },
+    cactus: { w: 42, h: 80 },
+    oldcar: { w: 130, h: 76 },
+    bicycle: { w: 66, h: 44 },
+    camera: { w: 42, h: 72 },
+    fern: { w: 84, h: 54 },
+    jungletree: { w: 96, h: 150 },
+    totem: { w: 46, h: 112 },
+    pod: { w: 110, h: 92 },
+    panel: { w: 150, h: 70 },
+    planter: { w: 34, h: 82 },
+    house: { w: 62, h: 52 },
+    treetop: { w: 30, h: 38 },
+    hotair: { w: 110, h: 150 },
+    crystal: { w: 52, h: 60 },
+    rock: { w: 40, h: 72 },
+    minecart: { w: 72, h: 48 },
+    chart: { w: 62, h: 112 },
+    specs: { w: 120, h: 64 },
+    sofa: { w: 104, h: 44 },
+    taxi: { w: 110, h: 48 },
+    lights: { w: 22, h: 100 },
+    igloo: { w: 112, h: 66 },
+    sled: { w: 84, h: 40 },
+    penguins: { w: 54, h: 34 },
+    hatstand: { w: 46, h: 92 },
+    bighat: { w: 150, h: 92 },
+    hatboxes: { w: 52, h: 48 },
+    longtable: { w: 184, h: 52 },
+    cake: { w: 52, h: 62 },
+    familytree: { w: 100, h: 124 },
+    conveyor: { w: 220, h: 62 },
+    robotarm: { w: 84, h: 122 },
+    boiler: { w: 64, h: 104 }
   };
 
+  var TURN_AT = 24;      // people who float are turned round a point this far above their feet
   // Person sprite footprint relative to their feet (x, y).
   var PERSON_BOX = { left: -9, right: 9, top: -48, bottom: 2 };
 
@@ -509,6 +572,150 @@
       props: { teapot: 3, teatable: 9, poster: 4, balloons: 5 },
       dress: { hat: 0.35, beard: 0.3, top: 0.3, glasses: 0.3 },
       crowdFeatures: 2
+    },
+    // Later on 26 Dec 2026: twenty more, harder and with new twists (art in places2.js). waist: up to the waist in balls;
+    // move: everybody walks, this fast, and props stand above y = back; fog, snow, lights (spotlights that wander, night: how
+    // dark it is between them, lit: what is always lit); photo: no colours; float: people hang every way up; size: small people; torch: a smaller
+    // torch; copies: robots with all four of his things but no tea.
+    {
+      id: 'aquarium', icon: '🐠', name: 'The Aquarium',
+      blurb: 'Sharks, jellyfish and a very slow turtle. Dermot is waving at a fish that looks like his uncle.',
+      decoyFeatures: 3, count: 500, decoys: 60, walk: { y0: 230, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 5, cap: 4, beanie: 2, bucket: 4, sunhat: 1 },
+      props: { tank: 5, jelly: 5, coral: 12, bench: 5 }
+    },
+    {
+      id: 'ballpit', icon: '🔴', name: 'The Ball Pit',
+      blurb: 'Grown-ups welcome! Everybody is in up to the waist. The tea stays above the balls.',
+      decoyFeatures: 3, count: 540, decoys: 62, walk: { y0: 170, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 6, cap: 4, headband: 3, bucket: 4 },
+      props: { slide: 3, foam: 10 }, waist: true
+    },
+    {
+      id: 'marathon', icon: '🏃', name: 'City Marathon',
+      blurb: 'The whole crowd is moving, and so is Dermot. He says he is not running, only late for tea.',
+      decoyFeatures: 3, count: 420, decoys: 56, walk: { y0: 190, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 5, cap: 5, headband: 5, bucket: 4 },
+      props: { arch: 2, drinks: 4, banner: 4 }, back: 330, move: 30
+    },
+    {
+      id: 'library', icon: '📚', name: 'The Quiet Library',
+      blurb: 'Shhh! Forty thousand books and one man who slurps.',
+      decoyFeatures: 3, count: 520, decoys: 66, walk: { y0: 200, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 7, beanie: 3, cap: 2, bucket: 4 },
+      props: { shelf: 11, desk: 7, globe: 6 }, dress: { glasses: 0.35 }
+    },
+    {
+      id: 'fog', icon: '🌫️', name: 'Foggy Allotment',
+      blurb: 'The fog rolls in and out between the cabbages. Wait for a gap, or look faster.',
+      decoyFeatures: 3, count: 480, decoys: 62, walk: { y0: 170, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 4, cap: 3, beanie: 3, bucket: 5, sunhat: 2 },
+      props: { greenhouse: 3, shed: 4, barrow: 8, cabbages: 12 }, fog: 14
+    },
+    {
+      id: 'disco', icon: '🪩', name: 'Disco Night',
+      blurb: 'Only the spotlights show who is on the floor. Dermot is doing the teapot.',
+      decoyFeatures: 3, count: 460, decoys: 60, walk: { y0: 210, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 5, cap: 3, headband: 4, bucket: 4 },
+      props: { booth: 1, bar: 3, speaker: 6 }, lights: 8, night: 0.9, lit: [[660, 100, 150], [800, 100, 150], [940, 100, 150]]
+    },
+    {
+      id: 'beards', icon: '🧔', name: 'Beard of the Year',
+      blurb: 'Every ginger beard in the country is here today. Dermot came third in 2009.',
+      decoyFeatures: 3, count: 540, decoys: 74, walk: { y0: 200, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 6, cap: 3, beanie: 2, bucket: 4 },
+      props: { chair: 10, pole: 9, podium: 2, shields: 3 }, dress: { beard: 0.6 }
+    },
+    {
+      id: 'desert', icon: '🐫', name: 'Desert Caravan',
+      blurb: 'Forty degrees in the shade, and there is no shade. Dermot ordered his tea extra hot.',
+      decoyFeatures: 3, count: 580, decoys: 78, walk: { y0: 220, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { sunhat: 5, bucket: 6, none: 2, cap: 3, headband: 3 },
+      props: { camel: 9, cactus: 12, tent: 4 }
+    },
+    {
+      id: 'photo', icon: '📷', name: 'The Old Photograph',
+      blurb: "Found in grandpa's attic, and all the colours are gone. Look at the shapes: hat, beard, specs, cardigan.",
+      decoyFeatures: 3, count: 440, decoys: 58, walk: { y0: 190, y1: 985 }, hats: { none: 4, cap: 4, beanie: 2, bucket: 5, sunhat: 3 },
+      tops: { plain: 5, twotone: 3, cardigan: 5 },
+      props: { oldcar: 4, bicycle: 7, camera: 5, lamp: 7 }, photo: true
+    },
+    {
+      id: 'jungle', icon: '🦜', name: 'Jungle Trail',
+      blurb: 'The guide says stay together. Nobody stayed together.',
+      decoyFeatures: 3, count: 560, decoys: 82, walk: { y0: 180, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { sunhat: 4, bucket: 7, none: 2, cap: 3, headband: 2 },
+      props: { jungletree: 9, totem: 4, fern: 20 }, topColors: ['#3f7a3a', '#6d8f3a', '#8a7a3a', '#c9a13a', '#e3b22b', '#a05a2c', '#4f6b52']
+    },
+    {
+      id: 'orbit', icon: '🛰️', name: 'Zero Gravity',
+      blurb: 'No up, no down. The tea floats too, but Dermot has a firm grip on the mug.',
+      decoyFeatures: 3, count: 420, decoys: 70, walk: { y0: 170, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 4, cap: 4, beanie: 3, bucket: 5, headband: 2 },
+      props: { pod: 5, panel: 5, planter: 7 }, float: true
+    },
+    {
+      id: 'balloon', icon: '🎈', name: 'From the Balloon',
+      blurb: 'You are high above the village fair, and everybody is tiny. Zoom in!',
+      decoyFeatures: 3, count: 900, decoys: 90, walk: { y0: 150, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 5, cap: 3, sunhat: 3, bucket: 4 },
+      props: { hotair: 3, house: 16, treetop: 34 }, size: 0.62
+    },
+    {
+      id: 'cave', icon: '🦇', name: 'Crystal Cave',
+      blurb: 'It is dark down here, and this torch is smaller than the last one.',
+      decoyFeatures: 3, count: 380, decoys: 56, walk: { y0: 150, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 4, cap: 5, beanie: 2, bucket: 5 },
+      props: { crystal: 14, rock: 14, minecart: 5, lamp: 4 }, dark: true, torch: 0.8
+    },
+    {
+      id: 'optician', icon: '👓', name: "Opticians' Ball",
+      blurb: 'Everybody here wears round specs. They can all see him. Can you?',
+      decoyFeatures: 3, count: 580, decoys: 92, walk: { y0: 200, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 5, cap: 3, beanie: 2, bucket: 5 },
+      props: { chart: 8, specs: 5, sofa: 7 }, dress: { glasses: 0.8, beard: 0.25 }, crowdFeatures: 2
+    },
+    {
+      id: 'crossing', icon: '🚦', name: 'Rush Hour Crossing',
+      blurb: 'Green light! Everybody walks, in every direction, at the same time.',
+      decoyFeatures: 3, count: 480, decoys: 78, walk: { y0: 190, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 5, cap: 4, beanie: 3, bucket: 5, headband: 1 },
+      props: { taxi: 5, lights: 6, kiosk: 3 }, back: 320, move: 52
+    },
+    {
+      id: 'pole', icon: '❄️', name: 'Storm at the Pole',
+      blurb: 'The snow blows sideways. Dermot has asked the penguins for directions.',
+      decoyFeatures: 3, count: 540, decoys: 84, walk: { y0: 190, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { beanie: 6, bucket: 6, none: 1, headband: 2 },
+      props: { igloo: 5, sled: 7, penguins: 14, flag: 9 }, snow: true, fog: 9, topColors: ['#ffffff', '#e8f1f8', '#cfe0ee', '#f2f2f2', '#e3b22b', '#d8cfa8', '#9fb8cc']
+    },
+    {
+      id: 'hats', icon: '🎩', name: 'Teal Hat Day',
+      blurb: 'A free teal bucket hat for every visitor. Dermot already had one.',
+      decoyFeatures: 3, count: 600, decoys: 100, walk: { y0: 200, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { bucket: 6, none: 3, cap: 1 },
+      props: { hatstand: 12, bighat: 3, hatboxes: 12 }, dress: { hat: 0.75, top: 0.2 }, crowdFeatures: 2
+    },
+    {
+      id: 'opera', icon: '🎭', name: 'Night at the Opera',
+      blurb: 'The lights go down, the lady sings, and somewhere in the stalls somebody is stirring his tea.',
+      decoyFeatures: 3, count: 520, decoys: 86, walk: { y0: 330, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 5, cap: 2, bucket: 5, beanie: 1, headband: 1 },
+      props: {}, rows: { x: 27, y: 46, aisles: [420, 1180] }, lights: 5, night: 0.9, lit: [[640, 140, 190], [800, 140, 200], [960, 140, 190]]
+    },
+    {
+      id: 'family', icon: '🎂', name: 'The Clemengers',
+      blurb: 'Cousins, uncles and a grandpa, all with the family looks. Only one of them is Dermot.',
+      decoyFeatures: 3, count: 600, decoys: 125, walk: { y0: 200, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { bucket: 6, none: 3, cap: 2, beanie: 1 },
+      props: { longtable: 5, cake: 5, familytree: 3, balloons: 6 }, dress: { hat: 0.45, beard: 0.55, top: 0.4, glasses: 0.45 }, crowdFeatures: 2
+    },
+    {
+      id: 'factory', icon: '🤖', name: 'The Dermot Factory',
+      blurb: "Forty robots, exactly like him: hat, beard, specs, cardigan. But robots don't drink tea!",
+      decoyFeatures: 3, count: 460, decoys: 90, walk: { y0: 200, y1: 985 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 4, cap: 4, beanie: 2, bucket: 5 },
+      props: { conveyor: 4, robotarm: 5, boiler: 5, crates: 7 }, copies: 40
     }
   ];
 
@@ -521,7 +728,8 @@
     return { x0: pr.x - s.w / 2, x1: pr.x + s.w / 2, y0: pr.y - s.h, y1: pr.y };
   }
   function personRect(p) {
-    return { x0: p.x + PERSON_BOX.left, x1: p.x + PERSON_BOX.right, y0: p.y + PERSON_BOX.top, y1: p.y + PERSON_BOX.bottom };
+    var k = p.size || 1;
+    return { x0: p.x + PERSON_BOX.left * k, x1: p.x + PERSON_BOX.right * k, y0: p.y + PERSON_BOX.top * k, y1: p.y + PERSON_BOX.bottom * k };
   }
 
   function placeProps(rng, level) {
@@ -543,6 +751,7 @@
             // Keep sound gear towards the sides / back of the crowd.
             pr.x = rng() < 0.5 ? 40 + rng() * 260 : WORLD.w - 40 - rng() * 260;
           }
+          if (level.back) pr.y = Math.max(level.walk.y0 + 20, size.h) + rng() * (level.back - Math.max(level.walk.y0 + 20, size.h));
           pr.y = Math.min(pr.y, level.walk.y1);
           var r = propRect(pr);
           var clash = props.some(function (o) { return rectsOverlap(r, propRect(o), 12); });
@@ -558,10 +767,11 @@
     var level = LEVELS[levelIndex];
     var rng = makeRng(seed);
     var props = placeProps(rng, level);
+    var size = level.size || 1;
     var tall = props.filter(function (pr) { return !PROP_SIZES[pr.type].flat; });
 
     function blocked(x, y) {
-      var r = personRect({ x: x, y: y });
+      var r = personRect({ x: x, y: y, size: size });
       return tall.some(function (pr) { return rectsOverlap(r, propRect(pr), 2); });
     }
     // Seats in rows: every seat is used once.
@@ -588,6 +798,7 @@
       var p = randomPerson(rng, level);
       if (level.dress) dressUp(rng, p, level.dress);
       stripFeatures(rng, p, level.crowdFeatures || 1);
+      if (level.photo && shapeCount(p) > 2) { p.beard = false; p.glasses = 'none'; }
       p.x = s.x; p.y = s.y;
       people.push(p);
     }
@@ -599,6 +810,11 @@
       people.push(dp);
     }
 
+    for (var m = 0; m < (level.copies || 0); m++) {
+      var ms = spot();
+      if (ms) people.push(Object.assign({}, DERMOT_LOOK, { x: ms.x, y: ms.y, flip: rng() < 0.5, item: 'none', copy: true }));
+    }
+
     // Place Dermot away from the very edges so he is always reachable.
     var dermot = null;
     if (level.rows) {
@@ -607,16 +823,24 @@
     }
     for (var t = 0; t < 1000 && !dermot; t++) {
       var dx = 60 + rng() * (WORLD.w - 120);
-      var dy = level.walk.y0 + 80 + rng() * (level.walk.y1 - level.walk.y0 - 100);
+      var top = level.back || level.walk.y0;      // where everybody walks, no prop may ever hide him
+      var dy = top + 80 + rng() * (level.walk.y1 - top - 100);
       if (!blocked(dx, dy)) dermot = Object.assign({}, DERMOT_LOOK, { x: dx, y: dy, flip: rng() < 0.5, isDermot: true });
     }
 
     // Nobody stands directly in front of Dermot's head; his body can be partly hidden.
     people = people.filter(function (p) {
-      var ahead = p.y > dermot.y && p.y - dermot.y < 32;
-      return !(ahead && Math.abs(p.x - dermot.x) < 15);
+      if (level.float) return !(p.y > dermot.y && Math.hypot(p.x - dermot.x, p.y - dermot.y) < 34);
+      var ahead = p.y > dermot.y && p.y - dermot.y < 32 * size;
+      return !(ahead && Math.abs(p.x - dermot.x) < (level.copies ? 24 : 15) * size);      // among the robots his mug must show
     });
     people.push(dermot);
+    people.forEach(function (p) {
+      if (level.size) p.size = size;
+      if (level.waist) p.balls = 1 + Math.floor(rng() * 99);
+      if (level.float) p.turn = rng() * Math.PI * 2;
+      if (level.move) { p.x0 = p.x; p.speed = level.move * (0.6 + rng() * 0.8) * (rng() < 0.5 ? -1 : 1); }
+    });
     // Whoever stands in a pool is in the water up to the waist.
     props.forEach(function (pr) {
       if (pr.type !== 'pool') return;
@@ -627,12 +851,29 @@
     return { level: level, levelIndex: levelIndex, seed: seed, props: props, people: people, dermot: dermot };
   }
 
+  // Where everybody has walked to after t seconds: from side to side, turning round at the edge of the map.
+  var EDGE = 30;
+  function stroll(scene, t) {
+    if (!scene.level.move) return;
+    var span = WORLD.w - 2 * EDGE;
+    scene.people.forEach(function (p) {
+      var from = Math.max(0, Math.min(span, p.x0 - EDGE)), u = ((from + p.speed * t) % (2 * span) + 2 * span) % (2 * span), back = u > span;
+      p.x = EDGE + (back ? 2 * span - u : u);
+      p.flip = back ? p.speed > 0 : p.speed < 0;
+    });
+  }
+
   // Click target around Dermot (hat to feet), a little generous.
   function dermotHitBox(d) {
-    return { x0: d.x - 13, x1: d.x + 13, y0: d.y - 52, y1: d.y + 4 };
+    var k = d.size || 1, extra = d.speed ? 4 : d.size ? 5 : 0;
+    return { x0: d.x - 13 * k - extra, x1: d.x + 13 * k + extra, y0: d.y - 52 * k - extra, y1: d.y + 4 * k + extra };
   }
   function hitTest(scene, wx, wy) {
-    var b = dermotHitBox(scene.dermot);
+    var d = scene.dermot, b = dermotHitBox(d);
+    if (d.turn) {       // he hangs at an angle: turn the tap back round his middle
+      var x = wx - d.x, y = wy - d.y + TURN_AT, c = Math.cos(-d.turn), s = Math.sin(-d.turn);
+      wx = d.x + x * c - y * s; wy = d.y - TURN_AT + x * s + y * c;
+    }
     return wx >= b.x0 && wx <= b.x1 && wy >= b.y0 && wy <= b.y1;
   }
 
@@ -640,7 +881,7 @@
   function hintCircle(scene, rng) {
     rng = rng || Math.random;
     var r = 230;
-    var ang = rng() * Math.PI * 2, off = rng() * r * 0.6;
+    var ang = rng() * Math.PI * 2, off = rng() * r * (scene.level.move ? 0.3 : 0.6);      // where people walk he may not leave it at once
     var cx = Math.min(WORLD.w - r * 0.5, Math.max(r * 0.5, scene.dermot.x + Math.cos(ang) * off));
     var cy = Math.min(WORLD.h - r * 0.5, Math.max(r * 0.5, scene.dermot.y - 24 + Math.sin(ang) * off));
     return { x: cx, y: cy, r: r };
@@ -654,6 +895,9 @@
     DERMOT_LOOK: DERMOT_LOOK,
     PROP_SIZES: PROP_SIZES,
     PERSON_BOX: PERSON_BOX,
+    TURN_AT: TURN_AT,
+    shapeCount: shapeCount,
+    stroll: stroll,
     levelScore: levelScore,
     totalOf: totalOf,
     makeRng: makeRng,

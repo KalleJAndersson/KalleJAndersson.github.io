@@ -136,6 +136,8 @@
       b.appendChild(e); b.appendChild(t); b.appendChild(p); b.onclick = function () { startIntro(i); }; g.appendChild(b);
     });
     state.screen = 'places'; setHud(false); show('places');
+    var at = g.children[Math.max(0, n)];      // start at the place to go on with
+    g.scrollTop = at.offsetTop - g.children[0].offsetTop - g.clientHeight / 2 + at.offsetHeight / 2;
   }
   function goTitle() { state.screen = 'title'; buildLevel(0); show('title'); showBest(); setHud(false); }
 
@@ -268,7 +270,13 @@
   function handleClick(sx, sy) {
     if (state.screen !== 'play') return;
     var w = screenToWorld(sx, sy);
-    if (R.hitTest(state.scene, w.x, w.y)) {
+    var hit = R.hitTest(state.scene, w.x, w.y);
+    // Where people walk, a tap lands where he was a moment ago: that counts too.
+    for (var ago = 0.1; !hit && state.scene.level.move && ago < 0.45; ago += 0.1) {
+      R.stroll(state.scene, Math.max(0, state.elapsed - ago)); hit = R.hitTest(state.scene, w.x, w.y);
+    }
+    if (state.scene.level.move) R.stroll(state.scene, state.elapsed);
+    if (hit) {
       onFound();
     } else {
       state.penalty += R.SCORE.wrongClickPenalty;
@@ -325,9 +333,12 @@
     ctx.translate(0, topInset);
     ctx.scale(cam.scale, cam.scale);
     ctx.translate(-cam.x, -cam.y);
-    ctx.drawImage(state.bg, 0, 0, W, H);
-    D.drawScene(ctx, state.scene, state.list);
-    if (state.scene.level.dark && state.screen === 'play') darkness(now);
+    crowdNow();
+    var lv = state.scene.level;
+    if (state.screen === 'play') {
+      if (lv.fog || lv.snow) weather(lv);
+      if (lv.dark || lv.lights) darkness(now);
+    }
 
     // wrong-click crosses fade out over 1.2s
     state.marks = state.marks.filter(function (m) { return now - m.t < 1200; });
@@ -357,10 +368,70 @@
     if (state.screen === 'found') {
       var d = state.scene.dermot, pulse = (now - state.foundAt) / 1000;
       ctx.strokeStyle = '#ffd45a'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(d.x, d.y - 24, 34 + Math.sin(pulse * 5) * 4, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(d.x, d.y - 24 * (d.size || 1), 34 * (d.size || 1) + Math.sin(pulse * 5) * 4, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.restore();
     if (state.screen === 'play') miniMap();
+  }
+
+  // Places where something moves all the time, so every picture is a new one.
+  function alive(lv) { return !!(lv.move || lv.fog || lv.snow || lv.lights); }
+
+  // The map and everybody on it. Where only fog, snow or spotlights move, the crowd is kept as a picture until the camera moves.
+  var kept = document.createElement('canvas'), keptFor = '';
+  function crowdNow() {
+    var sc = state.scene, lv = sc.level, view = { x0: cam.x, y0: cam.y, x1: cam.x + viewW / cam.scale, y1: cam.y + (viewH - topInset) / cam.scale, sharp: cam.scale * dpr };
+    R.stroll(sc, state.screen === 'play' || state.screen === 'found' ? state.elapsed : 0);
+    if (!alive(lv) || lv.move) { ctx.drawImage(state.bg, 0, 0, W, H); D.drawScene(ctx, sc, state.list, view); return; }
+    var key = [sc.seed, cam.x, cam.y, cam.scale, canvas.width, canvas.height, topInset].join();
+    if (key !== keptFor) {
+      keptFor = key; kept.width = canvas.width; kept.height = canvas.height;
+      var c = kept.getContext('2d'); c.setTransform(dpr * cam.scale, 0, 0, dpr * cam.scale, -cam.x * cam.scale * dpr, (topInset - cam.y * cam.scale) * dpr);
+      c.drawImage(state.bg, 0, 0, W, H); D.drawScene(c, sc, state.list, view);
+    }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(kept, 0, 0); ctx.restore();
+  }
+
+  // Fog banks and blowing snow, in map units. They drift all the time, so nobody stays hidden.
+  var puff = null;
+  function weather(lv) {
+    var t = state.elapsed, seed = state.scene.seed % 1000, i;
+    if (!puff) {
+      puff = document.createElement('canvas'); puff.width = puff.height = 128;
+      var g = puff.getContext('2d'), f = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      f.addColorStop(0, 'rgba(236,241,243,1)'); f.addColorStop(0.55, 'rgba(236,241,243,.96)'); f.addColorStop(1, 'rgba(236,241,243,0)');
+      g.fillStyle = f; g.fillRect(0, 0, 128, 128);
+    }
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();      // no weather outside the map
+    for (i = 0; i < (lv.fog || 0); i++) {
+      var a = 230 + (i * 71) % 130, b = a * 0.62, v = 26 + (i * 17) % 22;
+      var x = (i * 397 + seed * 3 + t * v) % (W + 2 * a) - a, y = 200 + (i * 263 + seed) % 780 + Math.sin(t * 0.3 + i) * 26;
+      ctx.drawImage(puff, x - a, y - b, a * 2, b * 2);
+    }
+    if (lv.snow) {
+      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineCap = 'round';
+      for (var k = 0; k < 3; k++) {
+        var sp = CALM ? 40 : 230 + k * 90;
+        ctx.lineWidth = 2.4 + k * 1.3; ctx.beginPath();
+        for (i = 0; i < 190; i++) {
+          var fx = (i * 173.3 + k * 57 + t * sp) % (W + 60) - 30, fy = (i * 311.7 + k * 91 + t * sp * 0.42) % (H + 40) - 20;
+          ctx.moveTo(fx, fy); ctx.lineTo(fx - 9, fy - 4);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Spotlights that wander over the map on their own.
+  function spotlights(lv, t) {
+    var list = [], v = CALM ? 0.09 : 0.17, tall = lv.walk.y1 - lv.walk.y0 - 90;
+    for (var i = 0; i < lv.lights; i++) list.push({
+      x: W * (0.5 + 0.47 * Math.sin(t * v * (1 + (i % 3) * 0.23) + i * 2.4 + state.scene.seed % 7)),
+      y: lv.walk.y0 + 60 + tall * (0.5 + 0.5 * Math.sin(t * v * (1.31 + (i % 4) * 0.17) + i * 1.7)),
+      r: lv.rows ? 185 : 150
+    });
+    return list;
   }
 
   // The power is out: only the torch, the street lamps on batteries and a hint give light.
@@ -369,11 +440,14 @@
     var k = 0.5, w = Math.ceil(viewW * k), h = Math.ceil(viewH * k);
     if (!night) night = document.createElement('canvas');
     if (night.width !== w || night.height !== h) { night.width = w; night.height = h; }
-    var c = night.getContext('2d'); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.fillStyle = 'rgba(8,10,32,.95)'; c.fillRect(0, 0, w, h);
+    var c = night.getContext('2d'); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.fillStyle = 'rgba(8,10,32,' + (state.scene.level.night || 0.95) + ')'; c.fillRect(0, 0, w, h);
     c.globalCompositeOperation = 'destination-out';
     function light(x, y, r, a) { var g = c.createRadialGradient(x * k, y * k, 0, x * k, y * k, r * k); g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(0.7, 'rgba(0,0,0,' + a * 0.9 + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect((x - r) * k, (y - r) * k, r * 2 * k, r * 2 * k); }
     var t = state.torch || { x: viewW / 2, y: topInset + (viewH - topInset) / 2 };
-    light(t.x, t.y, Math.max(105, Math.min(viewW, viewH) * 0.24), 1);
+    var lv = state.scene.level;
+    if (lv.dark) light(t.x, t.y, Math.max(105, Math.min(viewW, viewH) * 0.24) * (lv.torch || 1), 1);
+    (lv.lit || []).forEach(function (q) { light((q[0] - cam.x) * cam.scale, (q[1] - cam.y) * cam.scale + topInset, q[2] * cam.scale, 0.9); });      // the stage
+    if (lv.lights) spotlights(lv, state.elapsed).forEach(function (q) { light((q.x - cam.x) * cam.scale, (q.y - cam.y) * cam.scale + topInset, q.r * cam.scale, 1); });
     state.scene.props.forEach(function (p) { if (p.type === 'lamp') light((p.x - cam.x) * cam.scale, (p.y - 60 - cam.y) * cam.scale + topInset, 62 * cam.scale, 0.75); });
     if (state.hint && now - state.hint.t < 3000) light((state.hint.x - cam.x) * cam.scale, (state.hint.y - cam.y) * cam.scale + topInset, state.hint.r * cam.scale * 1.1, 1);
     ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.drawImage(night, 0, 0, viewW, viewH); ctx.restore();
@@ -411,6 +485,7 @@
     if (state.screen === 'play') {
       var dt = Math.min(0.25, (now - state.lastTick) / 1000);
       state.elapsed += dt;
+      if (alive(state.scene.level)) dirty = true;
       $('hud-time').textContent = state.elapsed.toFixed(1) + 's' + (state.penalty ? '  (+' + state.penalty + 's)' : '');
       $('hud-points').textContent = R.levelScore(state.elapsed, state.penalty);
     }

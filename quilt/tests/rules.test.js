@@ -39,13 +39,23 @@ test('a moth quilt has exactly one spoiled patch', function () {
   });
 });
 
-test('60 levels and 6 extra; the first 36 are still the ones people have stars on', function () {
-  assert.strictEqual(R.LEVELS.length, 60);
+test('80 levels and 6 extra; the first 60 are still the ones people have stars on', function () {
+  assert.strictEqual(R.LEVELS.length, 80);
   assert.strictEqual(R.EXTRA.length, 6);
   assert.deepStrictEqual(R.LEVELS[0].rules, { shape: 'stripe' });
   assert.deepStrictEqual(R.LEVELS[23].rules, { rot: 'turn', shape: 'diag', bg: 'diag', ink: 'check' });
   assert.deepStrictEqual(R.LEVELS[35].rules, { rot: 'turn', shape: 'snake', bg: 'ring', ink: 'check' });
-  assert.strictEqual(3 * (R.LEVELS.length + R.EXTRA.length), 198);
+  assert.strictEqual(3 * (R.LEVELS.length + R.EXTRA.length), 258);
+  assert.deepStrictEqual(R.LEVELS[59].rules, { rot: 'turn', shape: 'zigzag', bg: 'spiral', ink: 'blocks' });
+});
+
+test('the patterns from quilt 61 on: four in a square, bricks, diamonds, a plus sign', function () {
+  function at(n) { var q = quilts[(n - 1) * SEEDS]; return function (r, c) { return q.cells[r * q.c + c].shape; }; }
+  var t = at(61), b = at(65), d = at(69), p = at(73);
+  assert.ok(t(0, 0) === t(2, 2) && t(0, 1) === t(2, 3) && new Set([t(0, 0), t(0, 1), t(1, 0), t(1, 1)]).size === 4);
+  assert.ok((b(0, 0) === b(2, 0) && b(0, 1) === b(1, 0)) || (b(0, 0) === b(0, 2) && b(1, 0) === b(0, 1)));
+  assert.ok(d(1, 2) === d(2, 1) && d(2, 1) === d(3, 2) && d(0, 2) === d(1, 1) && d(2, 2) !== d(1, 2));
+  assert.ok(p(0, 2) === p(2, 0) && p(2, 0) === p(2, 2) && p(1, 1) === p(0, 1) && p(0, 0) === p(4, 4) && p(0, 0) !== p(1, 1));
 });
 
 test('the new patterns: frames, snake, take away, folded in four', function () {
