@@ -40,7 +40,6 @@
 #dlg-settings .set-head h2 { flex: 1; margin: 0; }
 #dlg-settings .dlg-x { position: static; float: none; flex: none; margin: 0; }
 #dlg-settings h3 { margin: 16px 0 8px; font-size: 1.1rem; }
-#dlg-settings .set-first { margin-top: 0; }
 .look-grid + .sets { margin-top: 16px; }
 .sets { clear: both; display: grid; gap: 8px; }
 .set { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 8px 12px; border: 2px solid #d5dff3; border-radius: 13px; background: #f6f9ff; color: #2a2470; font: inherit; text-align: left; cursor: pointer; }
