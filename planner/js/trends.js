@@ -1,5 +1,6 @@
 // Trends page for signed-in members. The analytics (data/analytics.json), the
-// play counts from the games (data/plays.json), the players' scores (data/scores.json) and the game list live in the private repository, so they are only fetched with the
+// play counts from the games (data/plays.json), the players' scores (data/scores.json),
+// the wishes for the future (data/wishes.json) and the game list live in the private repository, so they are only fetched with the
 // member's own token; guests get a sign-in prompt and no content.
 (function () {
   'use strict';
@@ -7,7 +8,7 @@
   var GH = window.PlannerGitHub;
   var S = window.PlannerStore;
   var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
-  var TABS = ['overview', 'plays', 'players', 'market', 'personas', 'fit', 'mechanics', 'money'];
+  var TABS = ['overview', 'plays', 'players', 'market', 'personas', 'fit', 'mechanics', 'money', 'wishes'];
 
   function $(id) { return document.getElementById(id); }
 
@@ -618,6 +619,22 @@
     return chartCard({ title: 'Players per day (last 14 days)', points: points, takeaway: all ? Math.round(back / all * 100) + '% of them had played on an earlier day.' : 'Nobody in these days.' });
   }
 
+  // ---- Wishes ---------------------------------------------------------------
+  // Ideas to build later, in the order of data/wishes.json.
+
+  function renderWishes(data) {
+    var root = $('wish-list'), wishes = (data && data.wishes) || [];
+    if (!wishes.length) { root.appendChild(el('p', { class: 'muted', text: 'No wishes yet.' })); return; }
+    wishes.forEach(function (w) {
+      root.appendChild(el('article', { class: 'card wish' }, [
+        el('h3', { text: (w.icon ? w.icon + ' ' : '') + w.title }),
+        el('p', { text: w.text }),
+        w.why ? el('p', null, [el('b', { text: 'Why: ' }), w.why]) : null,
+        w.added ? el('p', { class: 'muted small', text: 'Added ' + w.added }) : null
+      ]));
+    });
+  }
+
   // ---- Start ----------------------------------------------------------------
 
   function start() {
@@ -635,7 +652,8 @@
     var plays = new GH.GitHubFile(Object.assign({ path: dir + 'plays.json' }, opts));
     var playsLoad = plays.load().catch(function () { return { data: null }; });
     var scoresLoad = new GH.GitHubFile(Object.assign({ path: dir + 'scores.json' }, opts)).load().catch(function () { return { data: null }; });
-    Promise.all([analytics.load(), planner.load(), playsLoad, scoresLoad]).then(function (res) {
+    var wishesLoad = new GH.GitHubFile(Object.assign({ path: dir + 'wishes.json' }, opts)).load().catch(function () { return { data: null }; });
+    Promise.all([analytics.load(), planner.load(), playsLoad, scoresLoad, wishesLoad]).then(function (res) {
       var a = res[0].data;
       if (!a) { gate('No trends yet', 'There is no analytics.json next to the planner data in ' + cfg.owner + '/' + cfg.repo + '.', false); return; }
       var games = ((res[1].data && res[1].data.games) || []).filter(function (g) { return g && g.id && g.title; });
@@ -647,6 +665,7 @@
       renderMoney(a, games);
       renderPlays(res[2].data, games);
       renderPlayers(res[3].data, games, res[2].data);
+      renderWishes(res[4].data);
       $('gate').hidden = true;
       $('content').hidden = false;
       window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });
