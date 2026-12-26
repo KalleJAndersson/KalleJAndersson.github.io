@@ -11,6 +11,20 @@
       ["night","🌌","Under the northern lights",""],
       ["all","🫎","Captain of Air Moose",""],
       ["daily","📅","Five flights of the day",""] ] },
+    "allinonebasket": { title: "All in One Basket", save: "allinonebasket.v1", at: "badges", badges: [
+      ["sell1","🧺","Sell your first eggs",""],
+      ["eggs8","🥚","8 eggs in one basket",""],
+      ["gold3","⭐","Sell 3 golden eggs in a round",""],
+      ["farm8","🚜","Reach the eighth farm",""],
+      ["pay1500","💰","1,500 points for one basket",""],
+      ["k10","👑","Score 10,000",""] ] },
+    "bankholiday": { title: "Bank Holiday", save: "bankholiday.v1", at: "badges", badges: [
+      ["port1","🛬","Land the first flight",""],
+      ["bank1","🤸","Let a tilt fill a shelf",""],
+      ["two","🧳","1,000 points at once",""],
+      ["chain2","🎢","A shelf that fills the next one",""],
+      ["port8","🌍","Land eight flights",""],
+      ["k20","👑","Score 20,000",""] ] },
     "bearminimum": { title: "Bear Minimum", save: "bearminimum.v1", at: "badges", badges: [
       ["tuck10","🛏️","Tuck in 10 bears in a round",""],
       ["deep20","🍄","Dig down to 20",""],
@@ -181,6 +195,13 @@
       ["dragon","🐉","The dragon is beaten",""],
       ["all","👑","Every quest done",""],
       ["daily","📅","Five quests of the day",""] ] },
+    "milkywash": { title: "Milky Wash", save: "milkywash.v1", at: "badges", badges: [
+      ["pair1","🧦","Your first pair",""],
+      ["run8","✨","8 pairs without snapping the line",""],
+      ["moth3","🦋","Chase away 3 moths in a round",""],
+      ["clean3","🫧","3 loads without a bump",""],
+      ["x15","🚀","Reach ×15",""],
+      ["k50","👑","Score 50,000",""] ] },
     "nothingbutnest": { title: "Nothing But Nest", save: "nothingbutnest.v1", at: "badges", badges: [
       ["first","🐣","The first tree",""],
       ["clean3","🪶","Three clean ones in a row",""],

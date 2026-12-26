@@ -1,0 +1,7 @@
+:root { --bg: #3fa7e8; --edge: #c9402f; --accent: #ffcf4a; --accent2: #d08a1a; --alt: #ff9d84; --alt2: #cf5b4a; }
+h1 em { font-style: normal; color: #ffe27a; }
+#trip { gap: 4px; }
+#trip i { width: 9px; height: 17px; border-radius: 4px; background: rgba(255,255,255,.28); }
+#trip i.on { background: #ffd23f; }
+#trip b { margin-right: 4px; }
+@media (max-width: 380px) { .hud > * { padding: 0 7px; } #trip i { width: 7px; } }
