@@ -234,3 +234,34 @@ body.guest .cat-chips { order: 3; flex: 1 1 100%; min-width: 0; display: flex; f
   .tile-text b { font-size: .98rem; }
   .tile-text .desc { display: none; }
 }
+
+/* A game's card: the picture from edge to edge with the close button on it, then name, Play and heart.
+   Wide screens have the picture beside them. Colours come from the look (css/looks.css) */
+#dlg-game { padding: 0; border-width: 3px; border-radius: 20px; }
+#game-body { padding: 0 20px 20px; }
+#game-body:has(> .stack) { padding-top: 20px; }
+#dlg-game .dlg-x { float: none; display: block; top: 10px; margin: 0 -10px -44px auto; transform: translateY(10px); }
+.game-top { margin: 0 -20px; }
+#dlg-game .thumb-link, #dlg-game .game-top > .thumb { margin: 0; border: 0; border-radius: 0; }
+#dlg-game .thumb.big { width: 100%; max-height: none; aspect-ratio: 16 / 10; border: 0; border-radius: 0; }
+.game-lead { padding: 16px 20px 0; min-width: 0; }
+#dlg-game .game-lead h2 { margin: 0; padding: 0; background: none; border-radius: 0; font-size: 1.75rem; line-height: 1.15; color: var(--pink-dark); text-shadow: none; }
+.game-facts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 1.05rem; color: var(--muted); }
+.game-facts:empty { display: none; }
+.game-act { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+#dlg-game .game-act .play { flex: 1; min-width: 0; padding: 14px 20px; border: 0; border-radius: 99px; font-size: 1.4rem; line-height: 1.15; font-weight: bold; }
+.game-act .heart { width: 50px; height: 50px; }
+.game-act .heart svg { width: 28px; height: 28px; }
+.game-text { margin: 18px 0 14px; font-size: 1.12rem; line-height: 1.55; }
+body.guest #game-body .chip { padding: 5px 12px; border-radius: 99px; font-size: .95rem; }
+.rate-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 14px; }
+.rate-row .stars button { min-width: 42px; min-height: 42px; font-size: 2.3rem; }
+#comment-text { border-radius: 12px; font-size: 16px; }
+body.guest #game-body form .btn { min-height: 44px; padding: 8px 20px; border-radius: 99px; font-size: 1.1rem; }
+body.guest #game-body :is(.small, .by) { font-size: .95rem; }
+@media (min-width: 701px) {
+  .game-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; }
+  .game-top > .game-lead:only-child { grid-column: 1 / -1; }
+  #dlg-game .thumb-link, #dlg-game .game-top > .thumb { border-radius: 0 0 14px 0; }
+  .game-lead { padding: 54px 20px 14px; }
+}
