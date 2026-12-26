@@ -472,6 +472,7 @@
     [['sound', 'Sound'], ['music', 'Music']].forEach(function (o) {
       var row = el('div', 'toggle-row', '<span>' + o[1] + '</span>');
       var b = el('button', 'soft', state.settings[o[0]] ? 'On' : 'Off');
+      if (o[0] === 'sound') b.setAttribute('data-sound', ''); // shared/settings.js
       b.onclick = function () {
         state.settings[o[0]] = !state.settings[o[0]];
         applySettings(); save(); renderLegend();

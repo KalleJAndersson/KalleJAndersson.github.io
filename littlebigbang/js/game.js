@@ -151,7 +151,7 @@
     for (i = rings.length - 1; i >= 0; i--) { o = rings[i]; o.t += dt * 2.6; if (o.t >= 1) { rings.splice(i, 1); continue; } c.globalAlpha = 1 - o.t; c.strokeStyle = '#fff'; c.lineWidth = 5 * (1 - o.t) + 1; c.beginPath(); c.arc(o.x, o.y, o.r * (1 + o.t * 0.9), 0, 7); c.stroke(); }
     c.globalAlpha = 1; K.puffs(c, puffs, dt);
     if (mode !== 'title') { c.textAlign = 'center'; for (i = words.length - 1; i >= 0; i--) { o = words[i]; o.t += dt * 1.3; if (o.t >= 1) { words.splice(i, 1); continue; } c.globalAlpha = Math.min(1, 2 - o.t * 2); c.font = '900 ' + (o.big ? 24 : 18) + 'px ui-rounded, system-ui, sans-serif'; c.fillStyle = o.big ? '#ffe27a' : '#fff'; c.fillText(o.s, o.x, o.y - o.t * 34); } c.globalAlpha = 1; row(c); D.swirl(c, bx, by, BR, g.flick, time, armed); if (mode === 'play' && g.flick >= 1 && !g.hole && pid === null && (armed || !flicked)) showFlick(c); }
-    if (flash > 0) { c.fillStyle = 'rgba(255,255,255,' + flash * 0.9 + ')'; c.fillRect(-20, -20, st.w + 40, st.h + 40); }
+    if (flash > 0 && !K.calm) { c.fillStyle = 'rgba(255,255,255,' + flash * 0.9 + ')'; c.fillRect(-20, -20, st.w + 40, st.h + 40); }
   }
   // ---------- what the skies and the planets do ----------
   // Behind the planets: signs of the rule of this sky, and the lines between two of a kind.

@@ -142,7 +142,7 @@
     (lv.ice || []).forEach(function (z) { [-1.12, 1.12].forEach(function (x) { sprites.push({ s: (z[0] - 2) * FAST, x: x, draw: iceSign }); }); });
     (lv.wind || []).forEach(function (z) { for (var s = z[0]; s < z[1]; s += 20) sprites.push({ s: s * FAST, x: z[2] > 0 ? -1.12 : 1.12, draw: sock(z[2] > 0 ? 1 : -1) }); });
     c.save();
-    if (shake > 0) c.translate(0, Math.sin(run.t * 80) * shake * 10);
+    if (shake > 0 && !VBSettings.calm()) c.translate(0, Math.sin(run.t * 80) * shake * 10);
     S.draw(c, { w: st.w, h: st.h, s: run.s * FAST, t: clock, x: run.x, curve: function (i) { return R.curveAt(lv, i / FAST) / FAST; },
       height: function (i) { var k = i / FAST, b = Math.floor(k); return R.hillAt(lv, b) + (R.hillAt(lv, b + 1) - R.hillAt(lv, b)) * (k - b); },
       sprites: sprites, finish: Math.round(lv.length * FAST) - 2, speed: run.v / R.VMAX, look: look(level), turn: run.turn, gust: run.wind ? run.wind / 14 : 0, ice: lv.ice ? function (i) { return R.iceAt(lv, i / FAST); } : null,

@@ -137,7 +137,7 @@
     drawMoose(c, dt, z);
     K.puffs(c, puffs, dt); snowfall(c, dt, L);
     c.restore();
-    if (flash > 0) { c.fillStyle = 'rgba(255,255,255,' + flash * 2.4 + ')'; c.fillRect(0, 0, w, h); }
+    if (flash > 0 && !K.calm) { c.fillStyle = 'rgba(255,255,255,' + flash * 2.4 + ')'; c.fillRect(0, 0, w, h); }
     drawWords(c, dt);
     if (playing && !held && !kit.busy()) { bar(c, w); help(c, w, h); }
   }

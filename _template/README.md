@@ -44,6 +44,7 @@ shows the VB Arcade logo.
 |---|---|---|
 | Phone helper (`html.phone/.portrait`, turn-your-phone card) | `js/phone.js` (own copy) | keep |
 | Folded start text ("How to play" toggle, glowing ▶) | `../js/quickstart.js` | keep |
+| ⚙️ Settings from the arcade: sound, vibration, calm mode. First in `<head>`. Shaking or flashing drawn on a canvas: skip it when `VBSettings.calm()`. A sound button is called `#muteBtn` (or has `data-sound`) | `../shared/settings.js` | keep |
 | Slim scrollbar on computers (loaded by quickstart). If a screen scrolls by itself, keep it full width and make the column with padding, so the bar sits at the window edge | `../shared/scrollbar.css` | keep |
 | Daily run, streak with grace day, Share | `../shared/daily.js` | delete script line |
 | Picture guided start (spotlight + hand) | `../shared/guide.js` + `js/guide.js` | delete both script lines |
@@ -55,6 +56,7 @@ shows the VB Arcade logo.
 | 🎮 More games tab after a round (two similar games + all games on vp-planner) | `../shared/moregames.js`, loaded by `mailbox.js` | keep (off: `<html data-moregames="off">`) |
 | 📣 Share your win: picture with the score and a "Can you beat me?" link, from the tab after a round, the 🏆 board and the daily run. Needs the READERS entry in `shared/leaderboard.js` | `../shared/winshare.js`, loaded by `mailbox.js` | keep |
 | ✈️ Works without internet once opened. The files are listed by a workflow (`shared/tools/offline.js`), so keep everything the game needs in its own folder or in `shared/`, and nothing from other sites | `../shared/offline.js` + `/sw.js`, loaded by `mailbox.js` | keep |
+| Moving pictures before the first round: the real game plays a few seconds with a hand that shows the moves, a tap skips it, once per player | `../shared/showme.js`, before `game.js` (not wired, see `film` in `squeakypeek/js/game.js`) | leave out |
 | Home screen icon + link preview (VB Arcade look) | `VB icons` tags in `index.html` | keep |
 | Level games: title, level map, stars + times, expert levels, twist cards, result card, badges, daily run, leaderboard-ready save, all in one frame | `../shared/levelkit.js` + `levelkit.css` (not wired, see `handsfull/` or `gravytrain/`) | optional |
 | Endless highscore games: title, top row, result card, best round, badges, daily run, leaderboard-ready save, puffs and floating points | `../shared/endless.js` + `endless.css`, after `playkit.js` (not wired, see `hedgehogpinball/` or `cattower/`; `paradice/` for two players and rounds that do not count) | optional |

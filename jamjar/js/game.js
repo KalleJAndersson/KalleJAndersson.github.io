@@ -544,7 +544,7 @@
           if (was < at && sealAnim.t >= at && i < sealAnim.result.stars) SFX.star(i);
         }
         if (was < 1.25 && sealAnim.t >= 1.25 && !sealAnim.result.passed) SFX.sad();
-        if (sealAnim.t > 2.6 && mode === 'sealing') showShop();
+        if (sealAnim.t > 2.6 && mode === 'sealing' && !ShowMe.on) showShop();
       }
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       drawBackground();
@@ -666,8 +666,9 @@
     else if (res.snailsFreed && res.snailsFreed.length) { toast('🐌 The snail wakes up and crawls away', 2200); SFX.spoon(); }
     else if (res.order && S.order.got === S.order.n) { toast('👵 Grandma\'s order is in the jar!', 2000); SFX.coin(); }
     hudCache = '';
-    if (res.full) { setTimeout(function () { startSeal('full'); }, 350); }
-    else if (res.stuck) { setTimeout(function () { if (mode === 'play' && !JJ.canPlaceAny(S)) startSeal('stuck'); }, 450); }
+    var now = S;
+    if (res.full) { setTimeout(function () { if (S === now) startSeal('full'); }, 350); }
+    else if (res.stuck) { setTimeout(function () { if (S === now && mode === 'play' && !JJ.canPlaceAny(S)) startSeal('stuck'); }, 450); }
   }
   canvas.addEventListener('pointerup', function (e) { endDrag(e, false); });
   canvas.addEventListener('pointercancel', function (e) { endDrag(e, true); });
@@ -805,7 +806,8 @@
     sealAnim = null; falling = []; wobble = {}; drag = null; armed = null;
     lastTick = 0;
     layout(); bg = null; hudCache = '';
-    if (S.mapLevel) toast('Level ' + S.mapLevel + ': fill it to ' + Math.round(S.jar.goal * 100) + '%', 2200);
+    if (ShowMe.on) $('toast').classList.add('hidden');
+    else if (S.mapLevel) toast('Level ' + S.mapLevel + ': fill it to ' + Math.round(S.jar.goal * 100) + '%', 2200);
     else if (S.jarNo === 1) toast('Drag fruit into the jar · tap to turn it', 3200);
     else if (S.jar.goal) toast(S.jar.name + ': fill it to ' + Math.round(S.jar.goal * 100) + '%', 2200);
   }
@@ -885,7 +887,8 @@
     });
   }
 
-  function startLevel(k) {
+  function startLevel(k) { film(function () { beginLevel(k); }); }
+  function beginLevel(k) {
     S = JJ.newLevel(k, (Math.random() * 1e9) >>> 0);
     shelf = [];
     ['title', 'over', 'shop', 'map', 'lvl'].forEach(function (id) { $(id).classList.add('hidden'); });
@@ -922,7 +925,37 @@
   $('mapBtn').addEventListener('click', function () { SFX.unlock(); showMap(); });
   $('mapHome').addEventListener('click', function () { $('map').classList.add('hidden'); $('title').classList.remove('hidden'); mode = 'title'; });
 
-  function startRun() {
+  // ------------------------------------------------------------ moving pictures before the first jar
+
+  // Three fruits are missing: one just goes in, one has to be turned first, and the last one fills the jar.
+  function film(then) {
+    ShowMe.first({ key: 'jj.intro', secs: 11, skipAt: { right: 12, top: 118 }, then: then, script: function* (h) {
+      beginLevel(1);
+      var rows = ['', '..aa.', 'bbaa.', 'ccejd', 'cceed', 'ffggd', '.hhh.'], kind = { a: 'plum', b: 'cherry', c: 'plum', d: 'rhubarb', e: 'apricot', f: 'cherry', g: 'cherry', h: 'rhubarb', j: 'berry' }, n = 0;
+      rows.forEach(function (row, y) { row.split('').forEach(function (k, x) { if (kind[k]) { S.jar.grid[y][x] = { type: kind[k], id: 900 + k.charCodeAt(0) }; n++; } }); });
+      S.jar.filled = n;
+      S.tray = [{ type: 'plum', rot: 0, id: 801 }, { type: 'rhubarb', rot: 0, id: 802 }, { type: 'cherry', rot: 0, id: 803 }];
+      hudCache = '';
+      function at(x, y) { var r = canvas.getBoundingClientRect(); return { x: r.left + x, y: r.top + y }; }
+      function fruit(i) { return function () { var c = trayCenter(i); return at(c.x, c.y); }; }
+      function carry(i, col) {
+        var t = 0, a = trayCenter(i), b = { x: L.jx + (col + JJ.sizeOf(JJ.cellsOf(S.tray[i])).w / 2) * L.cell, y: L.jy + L.jh * 0.62 };
+        drag = { slot: i, x: a.x, y: a.y, sx: a.x, sy: a.y, moved: true, id: 'film' }; SFX.pick(); h.press(true);
+        return function (dt) { t += dt; var k = ShowMe.soft((t - 0.12) / 0.85); drag.x = a.x + (b.x - a.x) * k; drag.y = a.y + (b.y - a.y) * k; h.at(at(drag.x, drag.y)); return t > 1.25; };
+      }
+      function let_go() { endDrag({ pointerId: 'film' }, false); h.press(false); }
+      yield 0.7;
+      yield h.go(fruit(0), 0.6); yield 0.1; yield carry(0, 0); let_go(); yield 0.45;
+      yield h.go(fruit(1), 0.55); yield 0.15;
+      yield h.tap(function () { JJ.rotate(S, 1, 1); turning[1] = { t: performance.now(), dir: 1 }; SFX.turn(); });
+      yield 0.4; yield carry(1, 4); let_go(); yield 0.45;
+      yield h.go(fruit(2), 0.5); yield 0.1; yield carry(2, 2); let_go(); h.hide();
+      yield 2.4; h.mark(true, at(L.jx + L.jw / 2, L.jy + L.jh * 0.22)); yield 1.1;
+    } });
+  }
+
+  function startRun() { film(beginRun); }
+  function beginRun() {
     S = JJ.newRun((Math.random() * 1e9) >>> 0);
     shelf = [];
     JJ.startJar(S);

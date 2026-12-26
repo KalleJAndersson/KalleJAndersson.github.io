@@ -70,8 +70,8 @@
     guest: function (c, x, y, look, mood, s) { var i = look % 6; S.put(c, S.pic('guest' + i + mood, 170, 210, function (d) { d.translate(0, -28); guest(d, i, mood); }), x, y + 28 * s, s); },
     // Awning, posts and counter: the stand, as wide as the canvas.
     stand: function (c, W, H) {
-      if (this.w !== H) {
-        this.w = H; var cv = this.cv = document.createElement('canvas'), d, x, i = 0, COL = ['#ff5c93', '#fff']; cv.width = W * 2; cv.height = H * 2; d = cv.getContext('2d'); d.scale(2, 2);
+      if (this.w !== W + 'x' + H) {
+        this.w = W + 'x' + H; var cv = this.cv = document.createElement('canvas'), d, x, i = 0, COL = ['#ff5c93', '#fff']; cv.width = W * 2; cv.height = H * 2; d = cv.getContext('2d'); d.scale(2, 2);
         [0, W - 15].forEach(function (px) { Q(d, px, 0, 15, H, 0, '#d98a56'); Q(d, px + 2, 0, 5, H, 0, '#ffcf9a'); });
         d.fillStyle = 'rgba(60,40,90,.16)'; d.fillRect(0, 26, W, 26);
         for (x = 0; x < W; x += 54, i++) { d.fillStyle = i % 2 ? '#e3dcea' : '#d63c74'; d.beginPath(); d.rect(x, 0, 54, 25); d.arc(x + 27, 25, 27, 0, Math.PI); d.fill(); d.fillStyle = COL[i % 2]; d.beginPath(); d.rect(x, 0, 54, 20); d.arc(x + 27, 20, 27, 0, Math.PI); d.fill(); }
@@ -80,6 +80,9 @@
         Q(d, 0, H - 48, W, 16, 0, '#ffd9ae'); Q(d, 0, H - 48, W, 5, 0, '#fff3df'); d.fillStyle = 'rgba(80,30,20,.2)'; d.fillRect(0, H - 32, W, 5);
       }
       c.drawImage(this.cv, 0, 0, W, H);
+    },
+    // Only the counter, in front of a cone that is held low.
+    counter: function (c, W, H, alpha) { c.globalAlpha = alpha; c.drawImage(this.cv, 0, (H - 48) * 2, W * 2, 96, 0, H - 48, W, 48); c.globalAlpha = 1;
     }
   };
 

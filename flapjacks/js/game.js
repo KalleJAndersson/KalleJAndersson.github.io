@@ -48,9 +48,44 @@
   // Daily weather: the whole run is seeded by the date, the same for everyone.
   var dailyKey = null;
   function newRun(seed, key) {
-    dailyKey = typeof key === 'string' ? key : null;
-    s = FJ.newRun(dailyKey ? seed : (Math.random() * 1e9) >>> 0);
-    startDay();
+    film(function () {
+      dailyKey = typeof key === 'string' ? key : null;
+      s = FJ.newRun(dailyKey ? seed : (Math.random() * 1e9) >>> 0);
+      startDay();
+    });
+  }
+
+  // ------------------------------------------------------------ moving pictures before the first breakfast
+
+  var still = false;           // the film stops the kitchen for a moment while the finger comes down
+  // The wind blows to the right all the time: drop above the stack and it misses, drop to the left and it lands.
+  // Then two too far out make the tower tip over, and one good one fills the order.
+  function film(then) {
+    ShowMe.first({ key: 'fj.intro', secs: 14, skipAt: { right: 12, top: 196 }, then: function () { still = false; $('tapHint').style.opacity = ''; then(); }, script: function* (h) {
+      s = FJ.newRun(2); startDay(); toastTimer = 0; $('toast').classList.remove('show'); $('tapHint').style.opacity = '0';
+      var rd = s.round, WIND = 38, base = [0, 0.5, -0.5];
+      rd.weather = 'breezy'; rd.gusts = [{ t: 0, a: WIND }, { t: 900, a: WIND }]; rd.target = 9; rd.batter = 12; rd.panPhase = -0.9; rd.panW = 1.9;
+      base.forEach(function (x) { rd.stack.push({ x: x, w: rd.width, glued: false, perfect: false }); });
+      function at(x, y) { var r = canvas.getBoundingClientRect(); return { x: r.left + x, y: r.top + y }; }
+      function top() { return at(sx(FJ.support(rd).x), sy(FJ.topY(rd))); }
+      function finger() { return at(W * 0.5, H - 74); }
+      // wait until a pancake dropped now would land at x, then tap
+      function* flip(x) {
+        var t = 0;
+        yield function (dt) { t += dt; if (FJ.canDrop(s) && Math.abs(FJ.predict(s) - x) < 1.3) still = true; return still || t > 5; };
+        yield 0.12; yield h.tap(function () { still = false; FJ.drop(s); });
+        t = 0; yield function (dt) { t += dt; return !rd.falling || t > 3; };
+      }
+      yield 0.5; h.ring(at(W - 34, 128), 1.7, 34); yield 0.7;                    // the windsock
+      yield h.go(finger, 0.5);
+      yield* flip(FJ.support(rd).x + WIND / 2); h.mark(false, function () { var p = top(); return { x: p.x + 24 * scale, y: p.y }; }); yield 0.3;
+      yield* flip(FJ.support(rd).x); h.mark(true, function () { var p = top(); return { x: p.x - 24 * scale, y: p.y }; });
+      yield* flip(FJ.support(rd).x + 12.5);
+      yield* flip(FJ.support(rd).x + 12.5); h.mark(false, function () { var p = top(); return { x: p.x + 24 * scale, y: p.y }; });
+      rd.target = rd.stack.length + 1; yield 0.3;
+      yield* flip(FJ.support(rd).x); h.hide(); h.mark(true, function () { var p = top(); return { x: p.x - 24 * scale, y: p.y }; });
+      yield 1.5;
+    } });
   }
 
   function startDay() {
@@ -173,11 +208,11 @@
     var dt = Math.min(0.05, (now - (last || now)) / 1000);
     last = now;
     clock += dt;
-    if (s && s.round && (s.phase === 'play' || endTimer > 0)) {
+    if (s && s.round && !still && (s.phase === 'play' || endTimer > 0)) {
       FJ.step(s, dt);
       handleEvents();
       updateCamera(dt);
-      if (endTimer > 0) { endTimer -= dt; if (endTimer <= 0) finishDay(); }
+      if (endTimer > 0) { endTimer -= dt; if (endTimer <= 0 && !ShowMe.on) finishDay(); }
     }
     if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('toast').classList.remove('show'); }
     updateFx(dt);
@@ -243,7 +278,7 @@
     drawWindsock();
     FJArt.awning(ctx, W, 80, DPR);
     drawFloaters();
-    if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.6) + ')'; ctx.fillRect(0, 0, W, H); }
+    if (flash > 0 && !VBSettings.calm()) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.6) + ')'; ctx.fillRect(0, 0, W, H); }
   }
 
 

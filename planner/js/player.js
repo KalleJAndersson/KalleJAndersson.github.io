@@ -5,6 +5,7 @@
 //   - a new visitor gets a name ("The Sleepy Player") and an id here, right away;
 //   - a ▶ Play link takes them along as #vp.<id>.<renamed>.<name> (added only on the click, so a
 //     copied link never carries them). The game keeps them if it does not know the player;
+//   - after the name come the settings (js/settings.js), for the sound and calm mode to be right from the start;
 //   - the game tells this page (postMessage to the tab that opened it) who the player is and which
 //     scores it has sent. A player the games already know keeps that name and id, here too.
 // The games' half is in shared/mailbox.js on the site. Saved under the same names as there:
@@ -115,7 +116,7 @@
   if (typeof window === 'undefined') return api;
 
   // ---- Browser ----------------------------------------------------------------
-  var away = location.origin !== GAMES;
+  var away = location.origin !== GAMES, V = window.VBSettings;
 
   function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function set(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch (e) { return false; } }
@@ -163,7 +164,7 @@
       if (a.hash || !api.name() || !CID.test(api.cid())) return;
       var href = a.getAttribute('href'), rel = a.rel;
       a.rel = 'opener'; // lets the game answer
-      a.href = href + tag({ cid: api.cid(), name: api.name(), renamed: !!get('lb.renamed') });
+      a.href = href + tag({ cid: api.cid(), name: api.name(), renamed: !!get('lb.renamed') }) + (V ? V.tail(V.get()) : '');
       setTimeout(function () { a.setAttribute('href', href); a.rel = rel; }, 0);
     }, true);
     window.addEventListener('message', function (e) {
@@ -181,6 +182,12 @@
       Object.keys(news).forEach(function (k) { set(k, news[k]); });
       // Which games this phone can play without internet (shared/offline.js).
       if (Array.isArray(m.saved)) set('planner.saved', JSON.stringify(m.saved.filter(function (f) { return /^[A-Za-z0-9_-]{1,60}$/.test(f); }).slice(0, 300)));
+      // Settings and favourites (js/settings.js): the newest wins, on both sides.
+      if (V) {
+        if (m.favs && V.takeFavs(m.favs)) setTimeout(changed, 0);
+        if (m.settings) V.take(m.settings);
+        if (e.source && (V.get().at > ((m.settings || {}).at || 0) || V.favs().at > ((m.favs || {}).at || 0))) e.source.postMessage({ type: 'vb-settings', settings: V.get(), favs: V.favs() }, GAMES);
+      }
       if (r.tell && e.source) e.source.postMessage({ type: 'vb-rename', name: r.tell }, GAMES);
       changed();
     });

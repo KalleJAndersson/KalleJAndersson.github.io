@@ -7,6 +7,7 @@
   var P = window.PlannerPlayer;
   var C = window.Creatures;
   var N = window.Titles;
+  var V = window.VBSettings;
 
   var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
   var LS_TOKEN = 'planner.token';
@@ -71,6 +72,36 @@
     if (safeUrl(g.thumbnail)) return g.thumbnail;
     var m = /^https:\/\/kallejandersson\.github\.io\/([A-Za-z0-9_-]+)\/?/i.exec(g.url || '');
     return m ? THUMBS + m[1] + '.jpg' : null;
+  }
+
+  // The heart that makes a game a favourite (kept in js/settings.js). Every heart of the same game follows.
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.300 2.500 5.500 4.700 3.500 7.200 3.500c2 0 3.700 1.100 4.800 3 1.100-1.900 2.800-3 4.800-3 2.500 0 4.700 2 4.700 4.800 0 3.700-2.500 7.200-9.500 12.200z"/></svg>';
+  function heart(g) {
+    var b = el('button', { type: 'button', class: 'heart', 'data-heart': g.id, 'data-title': g.title, onclick: function (e) {
+      e.stopPropagation();
+      if (V.toggleFav(g.id)) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+      paintHearts();
+      renderFavs(view());
+    }, onkeydown: function (e) { e.stopPropagation(); } });
+    b.innerHTML = HEART; // our own drawing
+    paintHearts([b]);
+    return b;
+  }
+  function paintHearts(list) {
+    var ids = V.favs().ids;
+    Array.prototype.forEach.call(list || document.querySelectorAll('.heart'), function (b) {
+      var on = ids.indexOf(b.getAttribute('data-heart')) >= 0;
+      b.setAttribute('aria-pressed', String(on));
+      b.title = on ? 'Remove from favourites' : 'Add to favourites';
+      b.setAttribute('aria-label', b.title + ': ' + b.getAttribute('data-title'));
+    });
+  }
+  // The row at the top. On a phone it scrolls sideways.
+  function renderFavs(d) {
+    d = here(d);
+    var list = V.favs().ids.map(function (id) { return S.findGame(d, id); }).filter(function (g) { return g && safeUrl(g.url); });
+    $('favs').hidden = !list.length;
+    fillRow($('favs-row'), list.map(function (g) { return g.id + ' ' + g.title; }).join('\n'), function () { return list.map(function (g) { return startCard(g); }); });
   }
 
   // Our own play mark (.play-ic in arcade.css): phones draw the ▶ character as an emoji. disc = white on a green disc.
@@ -521,6 +552,8 @@
 
   function renderHall() {
     renderPlayingAs(); // the player's own points come with the ranking
+    var mine = howFar() ? myStanding(S.playerName(lsGet(LS_PLAYER))) : null;
+    if (mine) window.ArcadeLook.points(mine.points); // looks are earned with them
     renderBoard(); // first, as the sizes need it on screen
     var was = state.hallEmpty;
     drawHall();
@@ -890,6 +923,7 @@
       pic(g, { fetchpriority: 'high' }, true),
       el('span', { class: 'hero-foot' }, [el('b', { class: 'hero-name', text: g.title }), el('span', { class: 'hero-go' }, [playIc(), last ? 'Keep playing' : 'Play'])])
     ]));
+    root.appendChild(heart(g));
     return g;
   }
 
@@ -1108,6 +1142,8 @@
   function renderStart(d) {
     renderOffline(d);
     layout();
+    renderFavs(d);
+    paintHearts();
     renderRivals(d);
     renderCup(d);
     renderTitles(d);
@@ -1182,6 +1218,7 @@
         g.mobile === 'no' ? el('span', { class: 'tile-desk', title: MOBILE_TIP.no, text: '🖥️' }) : null,
         play ? el('span', { class: 'tile-go', 'aria-hidden': 'true' }, [playIc()]) : null
       ]),
+      heart(g),
       el('button', { type: 'button', class: 'tile-text', onclick: open, 'aria-label': 'About ' + g.title }, [
         el('b', { text: g.title }),
         why ? el('span', { class: 'tile-why', text: why }) : null,
@@ -1242,6 +1279,7 @@
         onkeydown: function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); openGame(g.id); } }
       }, [
         thumbEl(g, play),
+        heart(g),
         el('div', { class: 'meta' }, [
           el('div', { class: 'title-row' }, [
             !byPlays ? el('span', { class: 'rank', title: 'Place in the ranking, set from ratings and plays', text: '#' + S.rankOf(d, g.id) })
@@ -1406,6 +1444,7 @@
           el('h2', { text: g.title }),
           el('div', { class: 'row muted small' }, [
             play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener' }, [playIc(), 'Play']) : null,
+            heart(g),
             mobileChip(g),
             g.releaseDate ? el('span', { text: 'Released ' + day(g.releaseDate) }) : null,
             g.addedBy ? el('span', { text: 'Added by ' + g.addedBy }) : null
@@ -1531,6 +1570,7 @@
           el('h2', { text: g.title }),
           el('div', { class: 'row muted small' }, [
             play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener' }, [playIc(), 'Play']) : null,
+            heart(g),
             g.status ? el('span', { class: 'status', text: g.status }) : null,
             mobileChip(g),
             g.releaseDate ? el('span', { text: 'Released ' + day(g.releaseDate) }) : null
@@ -1917,6 +1957,7 @@
   if ('serviceWorker' in navigator && location.origin !== P.GAMES && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { /* works without it */ });
   window.addEventListener('storage', function (e) { 
     if (e.key === LS_PLAYER) renderPlayingAs();
+    if (e.key === 'mb.favs' && state.user) { renderFavs(view()); paintHearts(); }
     if (/^mb\.(last|daily)\./.test(e.key || '') && state.user) renderStart(view());
   });
   var token = localStorage.getItem(LS_TOKEN);

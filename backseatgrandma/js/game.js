@@ -106,7 +106,7 @@
       } });
     });
     c.save();
-    if (shake > 0) c.translate(Math.sin(run.t * 90) * shake * 14, Math.cos(run.t * 70) * shake * 9);
+    if (shake > 0 && !VBSettings.calm()) c.translate(Math.sin(run.t * 90) * shake * 14, Math.cos(run.t * 70) * shake * 9);
     var day = Math.floor((run.lap - 1) / 3) % 3;
     K.road(c, { w: st.w, h: st.h, s: s, x: run.x, curve: curve, height: height, length: R.LEN, loop: true, sprites: sprites, tree: tree, finish: 0,
       speed: run.slow > 0 ? 0.2 : 0.6 + Math.min(0.4, run.lap * 0.05), colors: [COLORS, DUSK, NIGHT][day], turn: Math.sin(run.f * Math.PI * 4) * 0.3,

@@ -122,7 +122,7 @@
     for (i = leaves.length - 1; i >= 0; i--) { o = leaves[i]; o.x += o.v * dt; o.a += dt * 6; if (o.v > 0 ? o.x > st.w + 30 : o.x < -30) { leaves.splice(i, 1); continue; } K.oval(c, o.x, o.y + Math.sin(o.a) * 14, 10, 4.5, ['#a5dc82', '#ffcf4a', '#ff9e6b'][o.c], o.a); }
     fx.draw(c, dt); if (mode === 'play') helper(c);
     if (mode === 'title') { k = c.createLinearGradient(0, st.h - 270, 0, st.h); k.addColorStop(0, 'rgba(60,30,90,0)'); k.addColorStop(1, 'rgba(60,30,90,.45)'); c.fillStyle = k; c.fillRect(0, st.h - 270, st.w, 270); }
-    if (flash > 0) { c.fillStyle = 'rgba(255,255,255,' + flash * 0.7 + ')'; c.fillRect(-20, -20, st.w + 40, st.h + 40); }
+    if (flash > 0 && !K.calm) { c.fillStyle = 'rgba(255,255,255,' + flash * 0.7 + ')'; c.fillRect(-20, -20, st.w + 40, st.h + 40); }
   }
   function heart() { return A.unit('heart', 60, 60, 60, function (c) { A.P(c, 'M0 20 C-34 -4 -18 -28 0 -10 C18 -28 34 -4 0 20Z', '#ff5a7e', '#fff', 4); }); }
   // The balloon with the cat that is next to fall, and the one after it in the basket.
