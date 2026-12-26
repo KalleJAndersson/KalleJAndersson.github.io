@@ -33,6 +33,7 @@
     today: null,         // player of the day { day, name, points, games }; null: an older mailbox doesn't say
     me: null,         // this player's own line in the ranking { cid, points, games, place }, null until known
     cup: null,        // the weekly cup as the mailbox tells it (GET /ranking), null: none or an older mailbox
+    halls: null,      // the player's own arcades as the mailbox tells them (GET /ranking), null: an older mailbox without them
     saves: false,     // the mailbox can keep a player's progress for a new phone
     challengePoints: false, // the mailbox gives a point for a finished challenge (an older one doesn't)
     hallStatus: 'loading', // 'loading' until the first fresh ranking, then 'ready', 'failed' or 'off' (no ranking to ask for)
@@ -349,6 +350,7 @@
           state.challengePoints = !!saved.challengePoints;
           state.me = saved.me || null;
           state.cup = saved.cup || null; state.titles = saved.titles || null; state.saves = !!saved.saves;
+          state.halls = saved.halls || null;
           renderHall();
         }
       } catch (e) { /* ignore */ }
@@ -372,7 +374,7 @@
       ]);
       p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), asked]).then(function (res) {
         state.plays = res[1].data || {};
-        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves };
+        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves, halls: res[2].halls };
       });
     } else if (state.guest && guestApi()) {
       p = fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
@@ -380,7 +382,7 @@
         .then(function (j) {
           if (!j || !Array.isArray(j.players)) return null;
           // An older mailbox sends no games: count every game from 3 so the list still shows.
-          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves };
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls };
         });
     } else {
       p = Promise.resolve(null);
@@ -404,9 +406,10 @@
       var playsChanged = JSON.stringify(r.games) !== JSON.stringify(state.played);
       state.ranking = r.players; state.played = r.games; state.today = r.today; state.me = r.me; state.challengePoints = r.challengePoints;
       state.cup = r.cup; state.titles = r.titles; state.saves = r.saves;
+      takeHalls(r.halls);
       notePassed(r.me);
       state.hallStatus = 'ready';
-      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints, cup: r.cup, titles: r.titles, saves: r.saves })); } catch (e) { /* private mode */ }
+      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints, cup: r.cup, titles: r.titles, saves: r.saves, halls: state.halls })); } catch (e) { /* private mode */ }
       // Plays move the automatic game ranking too (render() does not draw the Hall of Fame).
       if (playsChanged) render(); else renderStart(view());
       renderHall();
@@ -477,6 +480,7 @@
     if (same.length === 1) { same[0].name = to; renderHall(); }
     toast('You are now ' + to);
     sendPlayerName();
+    if (state.halls && state.halls.length) hallPost({ do: 'me' }).catch(function () { /* the boards tell the name too */ });
   }
 
   // Tells the world boards about a new name: each game's last score is sent again with it.
@@ -1098,6 +1102,209 @@
     })));
   }
 
+  // ---- Your own arcade (Kalle, 26 Dec 2026) ----
+  // A player picks up to ten games and invites friends with a link; only those games count in their league. The mailbox keeps
+  // it all and counts the points (worker/guest-mailbox.js), from the same scores as the world boards.
+  // Save: "planner.hall.on" = the code of the one that shows, "planner.hall.cid" = the id the player joined with: the games
+  // can give this page another id later (js/player.js), and the mailbox is then told that it is the same player.
+  var LS_HALL_ON = 'planner.hall.on', LS_HALL_CID = 'planner.hall.cid', HALL_MIN = 3, HALL_MAX = 10;
+  var INVITE = 'https://peasant-s-bargain.github.io/vp-planner/#hall=';
+  var hallsAt = 0, hallMoving = false;
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+
+  function takeHalls(list) {
+    if (!Array.isArray(list)) return; // an older mailbox, or it could not read them: keep what is known
+    var was = lsGet(LS_HALL_CID), cid = lsGet('mb.cid');
+    if (was && cid && was !== cid && !hallMoving) {
+      hallMoving = true;
+      hallPost({ do: 'me', was: was }).catch(function () { /* next time */ }).then(function () { hallMoving = false; });
+    }
+    // Another server of the mailbox may not know the newest change yet.
+    if (state.halls && Date.now() - hallsAt < 40000) return;
+    state.halls = list;
+  }
+
+  function hallPost(body) {
+    var cid = lsGet('mb.cid');
+    return guestPost('/hall', Object.assign({ cid: cid, name: S.playerName(lsGet(LS_PLAYER)) }, body)).then(function (r) {
+      state.halls = r.halls; hallsAt = Date.now();
+      lsSet(LS_HALL_CID, cid);
+      if (r.code && r.halls.some(function (h) { return h.code === r.code; })) lsSet(LS_HALL_ON, r.code);
+      renderHalls(view());
+      return r;
+    });
+  }
+
+  function hallGame(d, h, id) {
+    var g = S.findGame(d, id), b = h.boards[id] || {};
+    if (!g || !safeUrl(g.url)) return null;
+    var card = startCard(g), top = S.playerName(b.top);
+    card.appendChild(el('span', { class: 'myhall-top' + (b.mine === 1 ? ' me' : ''), title: top ? top + ' is first' : 'Nobody has a score yet', text: b.mine === 1 ? '👑 You' : top ? '👑 ' + top : '👑 ?' }));
+    return card;
+  }
+
+  function renderHalls(d) {
+    var root = $('myhall'), list = state.halls;
+    // Shown once the player has played a game, or was invited.
+    root.hidden = !list || (!list.length && howFar() < STEP.own);
+    if (root.hidden) return;
+    var h = list.filter(function (x) { return x.code === lsGet(LS_HALL_ON); })[0] || list[0];
+    var key = JSON.stringify([h, list.map(function (x) { return [x.code, x.title]; }), d.games.length]);
+    if (root.getAttribute('data-halls') === key) return;
+    root.setAttribute('data-halls', key);
+    root.textContent = '';
+    var open = function () { openHallForm(null); };
+    if (!h) {
+      root.className = 'myhall none';
+      root.appendChild(el('span', { class: 'myhall-pic', 'aria-hidden': 'true', text: '🕹️' }));
+      root.appendChild(el('p', {}, [el('b', { text: 'Build your own arcade' }), el('span', { text: 'Pick ' + HALL_MAX + ' games and start a league with your friends.' })]));
+      root.appendChild(el('button', { type: 'button', class: 'btn primary', text: 'Build it', onclick: open }));
+      return;
+    }
+    root.className = 'myhall';
+    if (list.length > 1) {
+      root.appendChild(el('div', { class: 'myhall-tabs', role: 'group', 'aria-label': 'Your arcades' }, list.map(function (x) {
+        return el('button', { type: 'button', class: 'cat-chip', 'aria-pressed': String(x === h), text: x.title, onclick: function () { lsSet(LS_HALL_ON, x.code); renderHalls(view()); } });
+      })));
+    }
+    root.appendChild(el('div', { class: 'myhall-head' }, [
+      el('h2', { text: '🕹️ ' + h.title }),
+      el('button', { type: 'button', class: 'btn primary', text: 'Invite friends', onclick: function () { inviteFriends(h); } }),
+      h.mine ? el('button', { type: 'button', class: 'btn', text: 'Change games', onclick: function () { openHallForm(h); } }) : null
+    ]));
+    var leave = el('button', { type: 'button', class: 'btn' });
+    armable(leave, 'Leave', 'Really leave?', function () {
+      hallPost({ do: 'leave', code: h.code }).then(function () { toast('You left ' + h.title); }, function (e) { toast(e.message, true); });
+    });
+    root.appendChild(el('div', { class: 'myhall-body' }, [
+      el('div', { class: 'start-row' }, h.games.map(function (id) { return hallGame(d, h, id); })),
+      el('div', { class: 'myhall-league' }, [
+        el('ol', {}, h.players.map(function (p) {
+          return el('li', { class: p.you ? 'me' : '' }, [
+            el('span', { class: 'myhall-place', text: !p.points ? '–' : MEDALS[p.place - 1] || '#' + p.place }),
+            el('span', { class: 'myhall-name', text: S.playerName(p.you ? lsGet(LS_PLAYER) : p.name) }),
+            el('span', { class: 'myhall-games', title: 'Games with a score', text: p.games + '/' + h.games.length }),
+            el('b', { text: plural(p.points, 'pt', 'pts') })
+          ]);
+        })),
+        el('div', { class: 'myhall-foot' }, [el('button', { type: 'button', class: 'btn', text: 'Build another', onclick: open }), leave])
+      ])
+    ]));
+  }
+
+  function inviteFriends(h) {
+    var link = INVITE + h.code, text = 'Join my arcade "' + h.title + '" and beat my scores!';
+    var copy = function () {
+      return navigator.clipboard.writeText(link).then(function () { toast('Link copied. Send it to your friends!'); });
+    };
+    Promise.resolve().then(function () {
+      return navigator.share && matchMedia('(pointer: coarse)').matches ? navigator.share({ title: h.title, text: text, url: link }) : copy();
+    }).catch(function (e) {
+      if (e && e.name === 'AbortError') return; // closed the share menu
+      return Promise.resolve().then(copy).catch(function () { window.prompt('Send this link to your friends:', link); });
+    });
+  }
+
+  // The name the friends see. Empty for a player who still has the name they were given.
+  function hallNameField() {
+    var now = S.playerName(lsGet(LS_PLAYER)), box = el('input', { maxlength: 14, placeholder: now, autocomplete: 'nickname' });
+    box.value = S.isGivenName(now) ? '' : now;
+    return { el: el('label', {}, ['Your name', box]), save: function () {
+      var next = S.playerName(box.value);
+      if (next && next !== S.playerName(lsGet(LS_PLAYER)) && P.rename(next)) { renderPlayingAs(false); sendPlayerName(); }
+    } };
+  }
+
+  // Sends it with the button held, and shows what went wrong under it.
+  function hallSubmit(btn, error, body, done) {
+    if (btn.disabled) return;
+    btn.disabled = true; error.hidden = true;
+    hallPost(body).then(function (r) { $('dlg-hall').close(); done(r); scrollToEl($('myhall')); },
+      function (e) { error.textContent = e.message; error.hidden = false; }).then(function () { btn.disabled = false; });
+  }
+
+  // h: the arcade to change, or null for a new one.
+  function openHallForm(h) {
+    var d = view(), root = $('hall-dlg-body'), last = played().last, order = {}, name = h ? null : hallNameField();
+    var picked = h ? h.games.filter(function (id) { return S.findGame(d, id); }) : [];
+    S.recentGames(d, last, 500).forEach(function (g, i) { order[g.id] = i; });
+    var at = function (g) { return picked.indexOf(g.id) >= 0 ? -1 : g.id in order ? order[g.id] : 1000; }; // the picked ones, then the ones played last
+    var games = S.hallGames(d).map(function (g, i) { return { g: g, at: at(g), i: i }; }).sort(function (a, b) { return a.at - b.at || a.i - b.i; }).map(function (x) { return x.g; });
+    var title = el('input', { maxlength: 24, placeholder: 'My arcade' }), find = el('input', { type: 'search', placeholder: 'Search games', 'aria-label': 'Search games' });
+    title.value = h ? h.title : '';
+    var count = el('b', { class: 'pick-count', role: 'status' }), error = el('p', { class: 'error', role: 'alert', hidden: true });
+    var save = el('button', { type: 'submit', class: 'btn primary', text: h ? 'Save' : 'Open my arcade' });
+    var tell = function () { count.textContent = picked.length + ' / ' + HALL_MAX; count.classList.toggle('full', picked.length === HALL_MAX); save.disabled = picked.length < HALL_MIN; };
+    var tiles = games.map(function (g) {
+      var b = el('button', { type: 'button', class: 'pick', 'aria-pressed': String(picked.indexOf(g.id) >= 0), onclick: function () {
+        var i = picked.indexOf(g.id);
+        if (i >= 0) picked.splice(i, 1);
+        else if (picked.length < HALL_MAX) picked.push(g.id);
+        else { count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump'); return; }
+        b.setAttribute('aria-pressed', String(i < 0));
+        tell();
+      } }, [pic(g, { loading: 'lazy' }), el('span', { text: g.title })]);
+      return b;
+    });
+    find.addEventListener('input', function () {
+      var t = find.value.trim().toLowerCase();
+      games.forEach(function (g, i) { tiles[i].hidden = g.title.toLowerCase().indexOf(t) < 0; });
+    });
+    $('hall-dlg-title').textContent = h ? 'Change your arcade' : 'Build your own arcade';
+    root.textContent = '';
+    root.appendChild(el('form', { class: 'stack', onsubmit: function (e) {
+      e.preventDefault();
+      if (document.activeElement === find || picked.length < HALL_MIN) return; // Enter in the search
+      if (name) name.save();
+      hallSubmit(save, error, { do: h ? 'edit' : 'create', code: h ? h.code : undefined, title: title.value, games: picked }, function (r) {
+        if (!h) toast(r.point ? '🏅 New badge: Open your own arcade. +1 point!' : 'Your arcade is open!');
+      });
+    } }, [
+      el('div', { class: 'grid2' }, [el('label', {}, ['Name of the arcade', title]), name && name.el]),
+      find,
+      el('div', { class: 'picks' }, tiles),
+      el('div', { class: 'pick-foot' }, [count, error, save])
+    ]));
+    tell();
+    $('dlg-hall').showModal();
+    root.scrollTop = 0;
+  }
+
+  // Opened from a friend's link (#hall=<code>). Used up when it is read, so a reloaded page doesn't ask again.
+  var invited = '';
+  function inviteFromHash() {
+    var m = /^#hall=([0-9A-Za-z]{8})$/.exec(location.hash);
+    if (!m) return;
+    invited = m[1].toUpperCase();
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  function openInvite() {
+    var code = invited, api = guestApi();
+    if (!code || !api) return;
+    invited = '';
+    fetch(api + '/hall?code=' + code + '&cid=' + encodeURIComponent(lsGet('mb.cid')), { cache: 'no-store' }).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok) throw new Error(r.status === 404 ? 'That arcade is gone.' : j.error); return j.hall; });
+    }).then(function (h) {
+      if (h.joined) { lsSet(LS_HALL_ON, h.code); renderHalls(view()); if (!$('myhall').hidden) scrollToEl($('myhall')); return; }
+      var d = view(), root = $('hall-dlg-body'), name = hallNameField(), error = el('p', { class: 'error', role: 'alert', hidden: true });
+      var join = el('button', { type: 'submit', class: 'btn primary', text: 'Join' });
+      $('hall-dlg-title').textContent = '🕹️ ' + h.title;
+      root.textContent = '';
+      root.appendChild(el('form', { class: 'stack', onsubmit: function (e) {
+        e.preventDefault();
+        name.save();
+        hallSubmit(join, error, { do: 'join', code: h.code }, function () { toast('Welcome to ' + h.title + '!'); });
+      } }, [
+        el('p', { class: 'invite-say' }, [el('b', { text: S.playerName(h.owner) }), ' invites you to a league in ' + plural(h.games.length, 'game', 'games') + '.']),
+        el('div', { class: 'picks' }, h.games.map(function (id) { return S.findGame(d, id); }).filter(Boolean).map(function (g) { return el('div', { class: 'pick' }, [pic(g), el('span', { text: g.title })]); })),
+        el('div', { class: 'pick-foot' }, [name.el, error, join])
+      ]));
+      if ($('dlg-hall').open) $('dlg-hall').close();
+      $('dlg-hall').showModal();
+      join.focus();
+    }).catch(function (e) { toast(e instanceof TypeError ? 'Could not open the invitation. Check your connection.' : e.message, true); });
+  }
+
   // The creature of the week, over today's challenges: a shadow until enough dailies are finished.
   function renderCreature() {
     var week = C.weekOf(todayYmd()), log = null, marks = {}, all = lsAll('mb.daily.');
@@ -1145,6 +1352,7 @@
     renderFavs(d);
     paintHearts();
     renderRivals(d);
+    renderHalls(d);
     renderCup(d);
     renderTitles(d);
     renderBoard();
@@ -1760,6 +1968,7 @@
       showPlanner();
       loadGuestPosts();
       loadRanking();
+      openInvite();
     });
   }
 
@@ -1816,7 +2025,7 @@
         who.textContent = '';
         if (user.avatar_url) who.appendChild(el('img', { src: user.avatar_url + '&s=48', alt: '' }));
         who.appendChild(document.createTextNode(user.login));
-        return refresh(true).then(showPlanner);
+        return refresh(true).then(showPlanner).then(openInvite);
       }, function (err) {
         if (err.status === 404) throw new Error('Can\'t find ' + cfg.owner + '/' + cfg.repo + '. Check that you accepted the organization invite and that the token\'s resource owner is ' + cfg.owner + ' with access to the ' + cfg.repo + ' repository.');
         throw err;
@@ -1866,7 +2075,7 @@
       e.preventDefault();
       askSignin();
     });
-    window.addEventListener('hashchange', function () { if (signinFromHash()) askSignin(); });
+    window.addEventListener('hashchange', function () { if (signinFromHash()) askSignin(); inviteFromHash(); if (state.user) openInvite(); });
     $('btn-refresh').addEventListener('click', function () { refresh(false); });
     $('btn-add').addEventListener('click', openAdd);
     $('btn-categories').addEventListener('click', function () { renderCats(view()); $('dlg-cats').showModal(); });
@@ -1946,6 +2155,7 @@
   }
 
   bind();
+  inviteFromHash();
   P.start();
   P.connect(function () { renderPlayingAs(); sendPlayerName(); if (state.user) renderStart(view()); });
   holdContinue();

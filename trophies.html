@@ -566,6 +566,7 @@
           Object.keys(mine).forEach(function (id) { if (by[id] && by[id].folder) boards[by[id].folder] = mine[id]; });
           titles = ranking.titles || [];
           count = (ranking.me && ranking.me.cups) || 0;
+          if (ranking.me && ranking.me.hall) write('mb.hall', 1); // the badge for opening an own arcade
           C.keepWin(ranking.cup);
           thisCup = ranking.cup;
           var ids = games ? T.wins(ranking, L.rules.cleanName(name()), L.rules.cleanName) : null;

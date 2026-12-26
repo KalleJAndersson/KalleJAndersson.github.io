@@ -78,6 +78,55 @@ a.start-card:hover, a.start-card:focus-visible { border-color: var(--pink); }
 .creature[hidden] { display: none; }
 .creature-pic { width: 60px; height: 60px; }
 
+/* Your own arcade: its games, and the league beside them */
+.myhall { margin-top: 18px; padding: 14px 16px; border: 2px solid #35b3a5; border-radius: 14px; background: #e2f8f4; color: #17474a; box-shadow: var(--soft); }
+.myhall[hidden] { display: none; }
+.myhall.none { display: flex; align-items: center; gap: 14px; }
+.myhall-pic { font-size: 2.2rem; line-height: 1; }
+.myhall.none p { flex: 1; min-width: 0; margin: 0; line-height: 1.35; }
+.myhall.none p b { display: block; font-size: 1.15rem; }
+.myhall .btn { min-height: 40px; }
+.myhall-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.myhall-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.myhall-head h2 { flex: 1 1 200px; min-width: 0; margin: 0; font-family: var(--pixel); font-weight: normal; font-size: 1.3rem; color: #0b6b62; overflow-wrap: anywhere; }
+.myhall-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 320px); gap: 16px; align-items: start; }
+.myhall .start-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.myhall-top { position: absolute; top: 5px; left: 5px; max-width: calc(100% - 10px); box-sizing: border-box; padding: 2px 8px; border-radius: 99px; background: rgba(20,16,60,.82); color: #fff; font-weight: bold; font-size: .8rem; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.myhall-top.me { background: #ffd95e; color: #3a2a00; }
+.myhall-league ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 330px; overflow-y: auto; }
+.myhall-league li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 9px; background: #fff; }
+.myhall-league li.me { background: #ffe58a; color: #3a2a00; }
+.myhall-place { flex: none; width: 28px; text-align: center; }
+.myhall-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold; }
+.myhall-games { flex: none; font-size: .85rem; opacity: .75; }
+.myhall-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.no-net .myhall { display: none; }
+
+/* Picking its games, and the invitation */
+.pick-count { font-size: 1.25rem; }
+.pick-count.full { color: #0b8a4a; }
+.pick-count.bump { animation: bump .35s; }
+@keyframes bump { 30% { transform: scale(1.35); } }
+.hall-dlg .grid2 { margin: 0; }
+.hall-dlg input { font-size: 16px; min-height: 42px; box-sizing: border-box; width: 100%; }
+.hall-dlg .error { margin: 0; }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 9px; }
+.pick { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 3px solid #cfdcf3; border-radius: 12px; background: #fff; color: #1b3f86; font: bold .86rem/1.2 Verdana, Tahoma, sans-serif; text-align: left; }
+.pick[hidden] { display: none; }
+button.pick { cursor: pointer; }
+.pick img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.pick span { padding: 5px 7px 7px; overflow-wrap: break-word; }
+.pick[aria-pressed=true] { border-color: #1f9d55; background: #dcf7e6; color: #0c4a28; }
+.pick[aria-pressed=true]::after { content: "✓"; position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; background: #1f9d55; color: #fff; font-size: 1.05rem; line-height: 26px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+#hall-dlg-body { clear: both; }
+/* Always in reach below the games */
+.pick-foot { position: sticky; bottom: -18px; margin-bottom: -18px; z-index: 1; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 14px; padding: 10px 0 18px; background: var(--card); border-top: 2px solid var(--line); }
+.pick-foot > b { align-self: center; }
+.pick-foot label { flex: 1 1 150px; }
+.pick-foot .error { flex: 1 1 100%; order: -1; }
+.pick-foot .btn { min-height: 44px; }
+.invite-say { margin: 4px 0 0; font-size: 1.1rem; }
+
 /* The board: Hall of Fame, weekly cup and titles, one at a time */
 .board[hidden] { display: none; }
 .board-tabs { display: flex; gap: 6px; padding: 0 10px; position: relative; z-index: 1; }
@@ -148,6 +197,7 @@ body.guest .cat-chips { order: 3; flex: 1 1 100%; min-width: 0; display: flex; f
   .hero-go { padding: 11px 16px; font-size: 1.1rem; }
 }
 @media (max-width: 900px) {
+  .myhall-body { grid-template-columns: minmax(0, 1fr); }
   .now, .now:has(.again[hidden]) { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 @media (max-width: 760px) {
@@ -156,9 +206,15 @@ body.guest .cat-chips { order: 3; flex: 1 1 100%; min-width: 0; display: flex; f
   .start-row::-webkit-scrollbar, body.guest .cat-chips::-webkit-scrollbar { display: none; }
   .start-card { scroll-snap-align: start; }
   .again .start-row, .side .again .start-row { grid-auto-columns: 164px; }
+  .myhall .start-row { grid-template-columns: none; margin: 0 -16px; padding: 0 16px 8px; scroll-padding: 16px; }
+  .myhall-head .btn { flex: 1; }
+  .myhall-head h2 { flex-basis: 100%; }
   body.guest .cat-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 2px 12px 6px; flex-basis: calc(100% + 24px); }
 }
 @media (max-width: 560px) {
+  .picks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .pick { font-size: .74rem; }
+  .pick span { padding: 5px 5px 7px; }
   #planner { padding: 0 12px 30px; }
   .topbar { flex-wrap: nowrap; }
   .topbar h1 { flex: none; font-size: 1.05rem; }

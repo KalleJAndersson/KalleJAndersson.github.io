@@ -165,6 +165,15 @@ html[data-look] .rivals li { background: rgba(0,0,0,.28); }
 html[data-look] .rival-x { color: var(--muted); }
 html[data-look] .rival-x:hover { background: rgba(255,255,255,.14); }
 
+/* Your own arcade */
+html[data-look] .myhall { background: #12393a; border-color: #2a8f86; color: #dff7f3; }
+html[data-look] .myhall-head h2 { color: #7fe6d8; }
+html[data-look] .myhall-league li { background: rgba(0,0,0,.28); }
+html[data-look] .myhall-league li.me { background: #7a5a0c; color: #fff; }
+html[data-look] .pick { background: var(--panel2); border-color: var(--edge); color: var(--ink); }
+html[data-look] .pick[aria-pressed=true] { background: #1d4a31; border-color: #4fc27f; color: #fff; }
+html[data-look] .pick-count.full { color: #7fe0a5; }
+
 /* Windows, and the full cards members see */
 html[data-look] .dlg { background: var(--panel); color: var(--ink); border-color: var(--edge); box-shadow: 0 20px 60px rgba(0,0,0,.6); }
 html[data-look] .dlg::backdrop { background: rgba(5,4,18,.7); }
