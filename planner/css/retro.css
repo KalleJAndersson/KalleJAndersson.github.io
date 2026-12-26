@@ -459,7 +459,6 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
 .creature-pips i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #7a53c4; background: #fff; }
 .creature-pips i.on { background: #ffd23f; }
 /* The way to a new phone */
-.keep-link { display: inline-block; padding: 5px 0; color: #1b3f86; }
 
 /* Today's challenges: the point for finishing one, and a finished one */
 .start-info { margin: -4px 0 8px; font-size: .95rem; color: #1b3f86; }
