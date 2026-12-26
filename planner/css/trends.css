@@ -150,3 +150,8 @@ table.plays td { white-space: nowrap; }
 /* Wishes */
 .wishes { display: grid; gap: 12px; max-width: 760px; }
 .wish p { margin: 6px 0 0; line-height: 1.45; }
+.held { overflow-wrap: anywhere; }
+.held-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.held-buttons .btn { min-height: 44px; }
+#check-list details .wishes { margin-top: 12px; }
+#check-list summary { cursor: pointer; min-height: 44px; line-height: 44px; }

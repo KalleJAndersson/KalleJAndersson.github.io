@@ -1,6 +1,6 @@
 // Trends page for signed-in members. The analytics (data/analytics.json), the
 // play counts from the games (data/plays.json), the players' scores (data/scores.json),
-// the wishes for the future (data/wishes.json) and the game list live in the private repository, so they are only fetched with the
+// the wishes for the future (data/wishes.json), what counts as a normal score (data/limits.json) and the game list live in the private repository, so they are only fetched with the
 // member's own token; guests get a sign-in prompt and no content.
 (function () {
   'use strict';
@@ -8,7 +8,7 @@
   var GH = window.PlannerGitHub;
   var S = window.PlannerStore;
   var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
-  var TABS = ['overview', 'plays', 'players', 'market', 'personas', 'fit', 'mechanics', 'money', 'wishes'];
+  var TABS = ['overview', 'plays', 'players', 'check', 'market', 'personas', 'fit', 'mechanics', 'money', 'wishes'];
 
   function $(id) { return document.getElementById(id); }
 
@@ -619,6 +619,49 @@
     return chartCard({ title: 'Players per day (last 14 days)', points: points, takeaway: all ? Math.round(back / all * 100) + '% of them had played on an earlier day.' : 'Nobody in these days.' });
   }
 
+  // ---- Score check ------------------------------------------------------------
+  // Scores the mailbox held back (scores.held), for a member to say yes or no to. ctx: { scores, limits, games, plays, file }.
+
+  function renderCheck(ctx) {
+    var root = $('check-list'), held = S.heldScores(ctx.scores), titles = {}, tab = document.querySelector('[data-tab="check"]');
+    ctx.games.forEach(function (g) { titles[g.id] = g.title; });
+    root.textContent = '';
+    tab.textContent = '✋ Score check' + (held.waiting.length ? ' (' + held.waiting.length + ')' : '');
+    if (!ctx.scores) { root.appendChild(el('p', { class: 'muted', text: 'Could not load the scores. Reload the page to try again.' })); return; }
+    if (!held.waiting.length) root.appendChild(el('p', { class: 'muted', text: 'Nothing is waiting.' }));
+    held.waiting.forEach(function (h) { root.appendChild(heldCard(h, ctx, titles, false)); });
+    if (held.turnedDown.length) root.appendChild(el('details', null, [el('summary', { text: 'Said no to (' + held.turnedDown.length + ')' }),
+      el('div', { class: 'wishes' }, held.turnedDown.map(function (h) { return heldCard(h, ctx, titles, true); }))]));
+  }
+  function heldCard(h, ctx, titles, down) {
+    var limit = (ctx.limits || {})[h.game], board = ((ctx.scores.games || {})[h.game] || {}).best || [];
+    var best = board.filter(function (e) { return !e.hidden && !/^seed/.test(e.c); }).reduce(function (m, e) { return Math.max(m, e.s); }, 0);
+    var p = ((ctx.plays && ctx.plays.players) || {})[S.playerKey(h.c)], yes = el('button', { class: 'btn primary', type: 'button', text: 'Yes, put it on the board' }), no = down ? null : el('button', { class: 'btn', type: 'button', text: 'No, keep it off' });
+    var answer = function (ok) {
+      yes.disabled = true; if (no) no.disabled = true;
+      $('check-error').hidden = true;
+      ctx.file.commitOp({
+        message: 'Score check: ' + (ok ? 'yes' : 'no') + ' to ' + h.n + (h.game ? ' in ' + h.game : ''),
+        apply: function (d) { return S.decideHeld(d, h.key, ok, h.at, '', new Date().toISOString()); }
+      }, function (d) { return d; }).then(function (res) { ctx.scores = res.data; renderCheck(ctx); }, function (err) {
+        yes.disabled = false; if (no) no.disabled = false;
+        $('check-error').textContent = 'Not saved: ' + (err.message || 'GitHub did not answer.');
+        $('check-error').hidden = false;
+      });
+    };
+    yes.addEventListener('click', function () { answer(true); });
+    if (no) no.addEventListener('click', function () { answer(false); });
+    return el('article', { class: 'card wish held' }, [
+      el('h3', { text: (S.playerName(h.n) || 'No name') + (h.game ? ' · ' + (titles[h.game] || h.game) : '') })
+    ].concat(h.parts.map(function (part) {
+      var w = S.heldWords(part, limit, best);
+      return el('p', null, [w.where + ': ', el('b', { text: w.score }), '. ' + (part.hard ? 'Not possible. ' : '') + w.why]);
+    }), [
+      el('p', { class: 'muted small', text: h.at.replace('T', ' ').slice(0, 16) + ' UTC · ' + (p ? 'Has played ' + duration(total(p.secs)) + ' in all games, on ' + p.days + (p.days === 1 ? ' day' : ' days') : 'No time played has been counted') }),
+      el('div', { class: 'held-buttons' }, [yes, no])
+    ]));
+  }
+
   // ---- Wishes ---------------------------------------------------------------
   // Ideas to build later, in the order of data/wishes.json.
 
@@ -651,9 +694,10 @@
     // Play counts are optional: the page still works before the first game has sent any.
     var plays = new GH.GitHubFile(Object.assign({ path: dir + 'plays.json' }, opts));
     var playsLoad = plays.load().catch(function () { return { data: null }; });
-    var scoresLoad = new GH.GitHubFile(Object.assign({ path: dir + 'scores.json' }, opts)).load().catch(function () { return { data: null }; });
+    var limitsLoad = new GH.GitHubFile(Object.assign({ path: dir + 'limits.json' }, opts)).load().catch(function () { return { data: null }; });
+    var scoresFile = new GH.GitHubFile(Object.assign({ path: dir + 'scores.json' }, opts)), scoresLoad = scoresFile.load().catch(function () { return { data: null }; });
     var wishesLoad = new GH.GitHubFile(Object.assign({ path: dir + 'wishes.json' }, opts)).load().catch(function () { return { data: null }; });
-    Promise.all([analytics.load(), planner.load(), playsLoad, scoresLoad, wishesLoad]).then(function (res) {
+    Promise.all([analytics.load(), planner.load(), playsLoad, scoresLoad, wishesLoad, limitsLoad]).then(function (res) {
       var a = res[0].data;
       if (!a) { gate('No trends yet', 'There is no analytics.json next to the planner data in ' + cfg.owner + '/' + cfg.repo + '.', false); return; }
       var games = ((res[1].data && res[1].data.games) || []).filter(function (g) { return g && g.id && g.title; });
@@ -666,6 +710,7 @@
       renderPlays(res[2].data, games);
       renderPlayers(res[3].data, games, res[2].data);
       renderWishes(res[4].data);
+      renderCheck({ scores: res[3].data, limits: res[5].data && res[5].data.games, games: games, plays: res[2].data, file: scoresFile });
       $('gate').hidden = true;
       $('content').hidden = false;
       window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });

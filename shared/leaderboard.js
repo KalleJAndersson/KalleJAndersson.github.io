@@ -624,6 +624,7 @@
     '.lb-list .lb-n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.lb-list .lb-s{font-variant-numeric:tabular-nums;font-weight:700}' +
     '.lb-empty{text-align:center;padding:14px 6px;opacity:.75;font-size:14px}' +
+    '.lb-wait{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#fff3cf;font-size:14px;overflow-wrap:anywhere}' +
     '.lb-row{display:flex;gap:6px;margin-top:10px}' +
     '.lb-row input{flex:1;min-width:0;font:600 16px system-ui,sans-serif;padding:8px 10px;border-radius:10px;border:2px solid #e4d5bd;background:#fff;color:#2b2622}' +
     '.lb-go{border:none;border-radius:12px;background:#2f9e6b;color:#fff;font:700 16px system-ui,sans-serif;padding:10px 14px;cursor:pointer}' +
@@ -760,6 +761,10 @@
       box.innerHTML = '';
       var list = mode === 'today' ? (b.today && b.today.day === day ? b.today.list : []) : b.best;
       var you = (b.you || {})[mode === 'today' ? 'today' : 'best'] || 0;
+      // The mailbox holds an unusual score back until a member of the arcade has looked at it.
+      var waits = b.held && b.held[mode === 'today' ? 'today' : 'best'];
+      if (waits) box.appendChild(el('p', 'lb-wait', T('⏳ Wow, ', '⏳ Wow, ') + fmt(waits) + T('! A score like that is checked by hand before it goes on the board.',
+        '! Ett sådant resultat kollas för hand innan det hamnar på listan.')));
       box.appendChild(listEl(list || [], function (e, i) { return you ? i === you - 1 : !!name && cleanName(e.name).toLowerCase() === name.toLowerCase(); }));
       if (!list || !list.length) box.appendChild(el('p', 'lb-empty', mode === 'today'
         ? T('Nobody has a score today yet. Be the first!', 'Ingen har poäng idag än. Bli först!')

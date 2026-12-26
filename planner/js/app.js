@@ -335,6 +335,15 @@
     });
   }
 
+  // For members: how many scores wait for a yes or no, on the button to the page where they are.
+  function showHeld(n) {
+    var b = $('btn-trends');
+    if (!b) return;
+    b.textContent = '📈 Trends' + (n ? ' (' + n + ')' : '');
+    b.href = 'trends.html' + (n ? '#check' : '');
+    if (n) b.title = n + (n === 1 ? ' score waits' : ' scores wait') + ' for your yes or no';
+  }
+
   // ---- Players' world ranking (Hall of Fame) ---------------------------------
   // Every game's world board (data/scores.json) gives points: first place gets as
   // many points as there are players on that board, last place gets 1.
@@ -380,6 +389,7 @@
       ]);
       p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), asked]).then(function (res) {
         state.plays = res[1].data || {};
+        showHeld(S.heldScores(res[0].data).waiting.length);
         return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), others: S.othersPlaying(res[1].data, ids(), cid, Date.now()), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves, halls: res[2].halls, squads: res[2].squads, hallBadges: res[2].hallBadges };
       });
     } else if (state.guest && guestApi()) {
