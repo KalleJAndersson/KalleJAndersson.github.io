@@ -352,35 +352,30 @@ test('shelves: lists of games, removed games are skipped', () => {
   assert.deepStrictEqual(S.normalize({}).shelves, []);
 });
 
-test('suggestions: six new games a day, three from place 6 to 20, no party games', () => {
-  const ids = Array.from({ length: 40 }, (x, i) => 'g' + i).concat('catch-jack', 'cat', 'pc', 'new', 'both');
-  const d = S.normalize({
-    games: ids.map(id => ({ id, title: id, url: 'https://x.y/' + id, categories: id === 'cat' || id === 'both' ? ['Party'] : [], mobile: id === 'pc' ? 'no' : 'yes', releaseDate: id === 'new' ? '2027-01-10' : '2026-12-01' })),
-    shelves: [{ id: 'start', games: [] }, { id: 'party', games: ['g7', 'cat', 'both'], solo: ['both'] }] });
-  const plays = { games: {} };
-  ids.forEach((id, i) => { plays.games[id] = { total: [100 - i], days: { '2026-12-20': [100 - i, 0, 0] } }; });
-  const seen = {}, rows = [];
-  for (let i = 0; i < 60; i++) {
-    const day = S.addDays('2026-12-24', i), row = S.suggestionIds(d, plays, day);
-    assert.strictEqual(new Set(row).size, 6);
-    assert.ok(row.filter(id => /^g([5-9]|1\d)$/.test(id)).length >= 3, 'three from place 6 to 20');
-    row.forEach(id => { seen[id] = seen[id] || day; });
-    rows.push(row.join());
-  }
-  ['catch-jack', 'cat', 'pc'].forEach(id => assert.ok(!seen[id], id));
-  assert.ok(seen.g7 && seen.both, 'games that can be played alone stay in');
-  assert.ok(!seen.new || seen.new > '2027-01-10', 'a new game waits until the day after its release');
-  assert.strictEqual(new Set(rows).size, 60, 'a new row every day');
-  // Plays today or yesterday don't move today's row.
-  plays.games.g39.days['2026-12-23'] = plays.games.g39.days['2026-12-24'] = [500, 0, 0];
-  assert.strictEqual(S.suggestionIds(d, plays, '2026-12-24').join(), rows[0]);
-  assert.strictEqual(S.suggestionIds(d, null, '2026-12-24').length, 6, 'no plays: all random');
-  d.suggested = { '2026-12-24': ['g1'], '2026-12-25': ['g2', 'gone'] };
-  assert.deepStrictEqual(['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-30'].map(x => S.suggestions(d, x).map(g => g.id).join()), ['g1', 'g1', 'g2', 'g2']);
+test('others are playing: newest first, never the asker, only games that fit', () => {
+  const now = Date.parse('2026-12-26T10:00:00Z'), at = min => now / 1000 - min * 60, me = S.playerTag('mine'), a = S.playerTag('ann'), b = S.playerTag('bob');
+  assert.ok(me !== a && a !== b);
+  const ids = ['a', 'b', 'c', 'e', 'f', 'cat', 'pc', 'catch-jack', 'never'];
+  const d = S.normalize({ games: ids.map(id => ({ id, title: id, url: 'https://x.y/' + id, categories: id === 'cat' ? ['Party'] : [], mobile: id === 'pc' ? 'no' : 'yes' })) });
+  const plays = { games: { a: { last: [[me, at(1)], [a, at(20)]] }, b: { last: [[a, at(5)]] }, c: { last: [[me, at(2)]] }, e: { last: [[b, at(29)], [a, at(40)]] },
+    f: { last: [[b, at(31)]] }, cat: { last: [[a, at(1)]] }, pc: { last: [[a, at(1)]] }, 'catch-jack': { last: [[a, at(1)]] } } };
+  const others = S.othersPlaying(plays, ids, 'mine', now);
+  assert.deepStrictEqual(others.filter(o => !['cat', 'pc', 'catch-jack'].includes(o.id)), [{ id: 'b', ago: 5 }, { id: 'a', ago: 20 }, { id: 'e', ago: 29 }, { id: 'f', ago: 31 }]);
+  let row = S.othersRow(d, others, plays);
+  assert.deepStrictEqual(row.games.map(g => g.id), ['b', 'a', 'e', 'f']);
+  assert.strictEqual(row.live, false, 'one is older than half an hour');
+  assert.strictEqual(S.othersRow(d, S.othersPlaying(plays, ids, 'someone', now), plays).live, true, 'c is played too');
+  // Too few: filled with the games of the latest days, and then it is not "right now".
+  d.lately = ['pc', 'b', 'c', 'gone', 'f', 'e'];
+  row = S.othersRow(d, [{ id: 'b', ago: 1 }], null, S.findGame(d, 'c'));
+  assert.deepStrictEqual([row.games.map(g => g.id).join(), row.live], ['b,f,e', false]);
+  assert.deepStrictEqual(S.othersRow(S.normalize({}), [], null), { games: [], live: false });
+  // An older plays.json without `last`.
+  assert.deepStrictEqual(S.othersPlaying({ games: { a: { total: [3] } } }, ids, 'mine', now), []);
+  assert.deepStrictEqual(S.latelyPlayed(d, { games: { a: { days: { '2026-12-25': [9, 0, 0] } }, b: { days: { '2026-12-26': [1, 0, 0] } }, c: { days: { '2026-12-26': [4, 0, 0] } }, e: { days: { '2026-12-26': [0, 1, 0] } } } }), ['c', 'b', 'a']);
   assert.strictEqual(S.swedishDay(new Date('2026-12-23T22:59:00Z')), '2026-12-23');
   assert.strictEqual(S.swedishDay(new Date('2026-12-23T23:00:00Z')), '2026-12-24');
   assert.strictEqual(S.swedishDay(new Date('2027-07-01T22:00:00Z')), '2027-07-02', 'summer time');
-  assert.deepStrictEqual(S.suggestions(S.normalize({}), '2026-12-23'), []);
 });
 
 test('games can be sorted on most played, those off that list last', () => {
@@ -398,6 +393,11 @@ test('continue playing: the latest games first, only ones on the list', () => {
   assert.deepStrictEqual(S.recentGames(d, {}), []);
 });
 
+test('own arcade: every game with a world board can be picked', () => {
+  const d = { games: [{ id: 'a', url: 'https://kallejandersson.github.io/a/' }, { id: 'squeaky-peek-party', url: 'https://kallejandersson.github.io/peekparty/' }, { id: 'c', url: 'https://example.com/' }] };
+  assert.deepStrictEqual(S.hallGames(d).map(g => g.id), ['a']);
+});
+
 test('daily challenges: six a day for everyone, streaks are always there', () => {
   const ids = Array.from({ length: 20 }, (_, i) => 'g' + i);
   const d = S.normalize({ games: ids.map(id => ({ id, title: id, mobile: id === 'g3' ? 'no' : 'yes', url: 'https://kallejandersson.github.io/' + id + '/' })),
@@ -407,10 +407,6 @@ test('daily challenges: six a day for everyone, streaks are always there', () =>
   assert.strictEqual(plain.length, 6);
   assert.notDeepStrictEqual(plain, row('2026-12-25', {}), 'new ones the next day');
   assert.deepStrictEqual(plain, S.dailySix(d, '2026-12-24'));
-  for (let i = 0; i < 40; i++) {
-    const day = S.addDays('2026-12-24', i), six = S.dailySix(d, day);
-    assert.ok(S.suggestionIds(d, null, day).every(id => !six.includes(id)), 'a challenge is not suggested too');
-  }
   for (let i = 0; i < 40; i++) assert.ok(!row(S.addDays('2026-12-24', i), {}).includes('g3'), 'desktop games are not picked');
   const other = ids.find(id => !plain.includes(id) && id !== 'g3');
   // A streak game leads, and finishing it moves nothing.

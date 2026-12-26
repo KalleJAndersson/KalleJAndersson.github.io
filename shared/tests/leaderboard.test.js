@@ -183,7 +183,7 @@ test('games on shared/levelkit.js: the board counts the levels the game has', fu
 test('names given to new players survive the 14 character limit', function () {
   var words = {}, store = {};
   global.localStorage = { getItem: function (k) { return k in store ? store[k] : null; }, setItem: function (k, v) { store[k] = String(v); } };
-  var page = { document: { addEventListener: function () {} }, location: { pathname: '/scoops/', protocol: 'http:', hostname: 'localhost' } };
+  var page = { addEventListener: function () {}, document: { addEventListener: function () {} }, location: { pathname: '/scoops/', protocol: 'http:', hostname: 'localhost' } };
   require('vm').runInNewContext(require('fs').readFileSync(__dirname + '/../mailbox.js', 'utf8').replace('})(this);', '})(page);'),
     { page: page, localStorage: global.localStorage });
   var M = page.Mailbox;
