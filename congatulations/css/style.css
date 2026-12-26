@@ -1,0 +1,8 @@
+:root { --bg: #0d4f58; --edge: #a8324a; --accent: #ffcf4a; --accent2: #d08a1a; --alt: #ff9d84; --alt2: #cf5b4a; }
+h1 em { font-style: normal; color: #ffe27a; }
+#hearts { gap: 5px; }
+#hearts canvas { height: 22px; width: auto; }
+#pot { background: #ffcf4a; color: #4a2508; }
+#pot.wait { background: rgba(20,24,40,.42); color: #fff; }
+#pot canvas { height: 22px; width: auto; margin-right: 6px; }
+@media (max-width: 380px) { .hud > * { padding: 0 7px; } }

@@ -11,6 +11,13 @@
       ["night","🌌","Under the northern lights",""],
       ["all","🫎","Captain of Air Moose",""],
       ["daily","📅","Five flights of the day",""] ] },
+    "bearminimum": { title: "Bear Minimum", save: "bearminimum.v1", at: "badges", badges: [
+      ["tuck10","🛏️","Tuck in 10 bears in a round",""],
+      ["deep20","🍄","Dig down to 20",""],
+      ["times10","🍯","A sack worth ×10",""],
+      ["quiet30","🤫","Tuck in 30 bears and wake none",""],
+      ["deep45","💎","Dig down to 45",""],
+      ["k100","👑","Score 100,000",""] ] },
     "boobreakfast": { title: "Boo & Breakfast", save: "boobreakfast.v1", at: "badges", badges: [
       ["open","🗝️","Open for business: your first night",""],
       ["domino","🁫","A domino of three merges",""],
@@ -50,6 +57,20 @@
       ["tower5","🧗","Reach the fifth tower",""],
       ["high18","🪐","Build 18 cats high",""],
       ["k25","👑","Score 25,000",""] ] },
+    "congatulations": { title: "Conga-tulations", save: "congatulations.v1", at: "badges", badges: [
+      ["taxi1","🚕","Fill a taxi",""],
+      ["trio3","👯","Three of a kind in a row, three times",""],
+      ["line15","💃","A line of 15 guests",""],
+      ["cab2000","💰","2,000 points in one taxi",""],
+      ["line25","🐉","A line of 25 guests",""],
+      ["k20","👑","Score 20,000",""] ] },
+    "crumbsafterdark": { title: "Crumbs After Dark", save: "crumbsafterdark.v1", at: "badges", badges: [
+      ["room2","🚪","Get out of the first room",""],
+      ["dark10","🌙","Eat 10 slices in the dark",""],
+      ["boo3","👻","Scare 3 guards in a round",""],
+      ["swept","🧹","Not a crumb left in a room",""],
+      ["room8","🖼️","Reach room 8",""],
+      ["k12","👑","Score 12,000",""] ] },
     "dayforknight": { title: "Day for Knight", save: "dayforknight.v1", at: "badges", badges: [
       ["m250","🏰","Run 250 metres",""],
       ["x5","✨","Reach ×5",""],
