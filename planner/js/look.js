@@ -93,7 +93,7 @@
   // A look that is on without its points (the prices went up on 26 Dec 2026) goes back to the usual one.
   // Not before the points are known: on a new phone they come a moment after the look.
   function lock(known) {
-    var l = V.lookOf(V.get().look || 'light');
+    var l = V.lookOf(V.chosen(V.get()));
     if (known && l.points && !earned(l)) V.set({ look: undefined });
   }
   lock(points() > 0);
@@ -136,6 +136,7 @@
     [].forEach.call(document.querySelectorAll('#dlg-settings [data-set]'), function (b) {
       var k = b.getAttribute('data-set');
       b.setAttribute('aria-checked', String(k === 'evening' ? V.eveningOn(s) : s[k]));
+      if (k === 'evening') b.hidden = V.chosen(s) !== 'light'; // the other looks are dark all day
     });
     var grid = $('look-grid'), has = points();
     var focus = grid.contains(document.activeElement) && document.activeElement.getAttribute('data-to');
@@ -143,7 +144,7 @@
     V.LOOKS.forEach(function (x) {
       var b = document.createElement('button'), pic = document.createElement('span'), name = document.createElement('b'), ok = open(x);
       b.type = 'button'; b.className = 'look-card'; b.setAttribute('data-to', x.id);
-      b.setAttribute('aria-pressed', String((s.look || 'light') === x.id));
+      b.setAttribute('aria-pressed', String(V.chosen(s) === x.id));
       pic.className = 'look-pic ' + x.id; pic.textContent = x.icon; pic.setAttribute('aria-hidden', 'true');
       name.textContent = x.name;
       b.appendChild(pic); b.appendChild(name);

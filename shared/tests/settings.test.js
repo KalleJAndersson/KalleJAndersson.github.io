@@ -17,15 +17,22 @@ test('the settings survive the trip in a link', function () {
   assert.strictEqual(V.untail('#vp.vabc12345.0.4b616c6c65'), null);
   assert.strictEqual(V.untail('#lb=quilt'), null);
 });
-test('dark by itself in the evening, until a look is chosen', function () {
-  assert.strictEqual(V.lookNow(V.clean({}), 12), 'light');
-  assert.strictEqual(V.lookNow(V.clean({}), 21), 'dark');
-  assert.strictEqual(V.lookNow(V.clean({}), 6), 'dark');
+test('dark is the look until another one is chosen', function () {
+  assert.strictEqual(V.lookNow(V.clean({}), 12), 'dark');
+  assert.strictEqual(V.lookNow(V.clean({ sound: false, at: 5 }), 12), 'dark');
+  assert.strictEqual(V.lookNow(V.clean({ look: 'light' }), 12), 'light');
   assert.strictEqual(V.lookNow(V.clean({ look: 'light' }), 21), 'light');
   assert.strictEqual(V.lookNow(V.clean({ look: 'sea', evening: true }), 21), 'sea');
+  assert.strictEqual(V.lookNow(V.clean({ evening: false }), 21), 'light'); // said no to dark before it was the default
+});
+test('light turns dark in the evening only when asked to', function () {
   var s = V.clean({ evening: true });
+  assert.strictEqual(V.lookNow(V.clean(V.pick(V.clean({}), 'light', 12)), 21), 'light');
   assert.strictEqual(V.lookNow(V.clean(V.pick(s, 'light', 21)), 21), 'light'); // picked now, so shown now
   assert.strictEqual(V.lookNow(V.clean(V.pick(s, 'light', 12)), 21), 'dark');
+  assert.strictEqual(V.lookNow(V.clean(V.pick(s, 'light', 12)), 6), 'dark');
+  // An earned look that is locked again goes back to dark.
+  assert.strictEqual(V.lookNow(V.clean(Object.assign(V.pick(V.clean({}), 'sea', 12), { look: undefined })), 12), 'dark');
 });
 test('the arcade has the same file', function () {
   assert.strictEqual(fs.readFileSync(path.join(site, 'planner/js/settings.js'), 'utf8'), fs.readFileSync(path.join(site, 'shared/settings.js'), 'utf8'));
