@@ -112,6 +112,38 @@
     if ($('btn-settings')) $('btn-settings').classList.toggle('fresh', !!on);
   }
 
+  // ---- What is new in the settings (Kalle, 26 Dec 2026) ----
+  // A red dot on ⚙️ for players who were here before, and one beside each new thing in the window. The one on ⚙️ goes when
+  // the settings are opened, the ones inside when they are closed again.
+  // SOMETHING NEW OR MOVED IN THE SETTINGS: put data-new="<day>-<word>" on its row or heading in index.html, a text never
+  // used before, and take away the old ones. That is all.
+  var SEEN = 'planner.settings.seen', newcomer = true;
+  try { newcomer = !localStorage.getItem('mb.cid'); } catch (e) { /* private mode: no dots */ } // js/player.js gives a new player an id after this
+  function news() {
+    var seen = [];
+    try { seen = JSON.parse(localStorage.getItem(SEEN)) || []; } catch (e) { /* nothing seen yet */ }
+    return [].filter.call(document.querySelectorAll('#dlg-settings [data-new]'), function (x) { return seen.indexOf(x.getAttribute('data-new')) < 0; });
+  }
+  function seeNews() {
+    var ids = [].map.call(document.querySelectorAll('#dlg-settings [data-new]'), function (x) { return x.getAttribute('data-new'); });
+    try { localStorage.setItem(SEEN, JSON.stringify(ids)); } catch (e) { /* private mode */ }
+  }
+  function newsDot(on) {
+    $('btn-settings').classList.toggle('news', on);
+    $('btn-settings').setAttribute('aria-label', on ? 'Settings, something is new' : 'Settings');
+  }
+  function startNews() {
+    if (newcomer) seeNews();
+    newsDot(news().length > 0);
+    $('btn-settings').addEventListener('click', function () {
+      news().forEach(function (x) { x.classList.add('is-new'); });
+      newsDot(false); seeNews();
+    });
+    $('dlg-settings').addEventListener('close', function () {
+      [].forEach.call(this.querySelectorAll('.is-new'), function (x) { x.classList.remove('is-new'); });
+    });
+  }
+
   // ---- The page ----
   function draw() {
     if (!document.body) return;
@@ -182,6 +214,7 @@
     draw();
     if (!$('look-grid')) return;
     dot();
+    startNews();
     if (!V.canBuzz) document.querySelector('[data-set=buzz]').hidden = true; // iPhones never vibrate for a page
     $('look-grid').addEventListener('click', choose);
     $('btn-settings').addEventListener('click', function () { dot(false); draw(); $('dlg-settings').showModal(); });

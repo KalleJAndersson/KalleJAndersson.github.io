@@ -2,8 +2,10 @@
    game tiles. On top of retro.css, which is shared with the members' pages. */
 :root { --soft: 0 2px 0 rgba(42,36,112,.10), 0 6px 18px rgba(42,36,112,.13); --navy: #2a2470; }
 #planner { max-width: 1440px; margin: 0 auto; padding: 0 20px 40px; }
-#planner > *, #planner .hall, #planner .cup, #planner .titles { margin-left: 0; margin-right: 0; }
-.now, .rivals, .board, #planner > .start, .all-title { margin-top: 18px; }
+#planner > *, #games > *, #planner .hall, #planner .cup, #planner .titles { margin-left: 0; margin-right: 0; }
+.now, .rivals, .board, #planner > :is(.start, .surprise, .creature), .all-title { margin-top: 18px; }
+/* Not on this player's page (js/arrange.js) */
+.put-away, .now[hidden] { display: none !important; }
 #planner :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 .start { min-width: 0; margin: 0; }
@@ -30,8 +32,19 @@
   .hero-card img { flex: 1 1 0; height: 0; min-height: 150px; aspect-ratio: auto; }
   .now:has(.hero-col + .side > .again:not([hidden]) + #daily:not([hidden])) { grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 14px 22px; }
   .now:has(.hero-col + .side > .again:not([hidden]) + #daily:not([hidden])) .side { display: contents; }
-  .now:has(.hero-col + .side > .again:not([hidden]) + #daily:not([hidden])) .again { grid-column: 1; grid-row: 2; }
+  .now:has(.hero-col + .side > .again:not([hidden]) + #daily:not([hidden])) .again { grid-column: 1; grid-row: 2; align-self: end; }
   .now:has(.hero-col + .side > .again:not([hidden]) + #daily:not([hidden])) #daily { grid-column: 2; grid-row: 1 / span 2; }
+  .now:has(.hero-col + .side > .again:not([hidden]) + #daily:not([hidden])) .creature { grid-column: 2; grid-row: 3; margin: 0; }
+  .now:has(.hero-col + .side > .again:not([hidden]) + #daily:not([hidden]) + .creature) .again { grid-row: 2 / span 2; }
+}
+/* Nothing beside it: the picture to the left, name and button to the right */
+.now.alone { grid-template-columns: minmax(0, 1fr); }
+.now.alone .side { display: none; }
+@media (min-width: 701px) {
+  .now.alone .hero-card { flex-direction: row; display: flex; height: auto; }
+  .now.alone .hero-card img { flex: 0 0 46%; width: 46%; height: auto; min-height: 0; aspect-ratio: 16 / 9.4; }
+  .now.alone .hero-foot { flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 20px; text-align: center; }
+  .now.alone .hero-name { font-size: 2rem; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-go { animation: none; } .hero-card img { transition: none; } }
 
@@ -71,8 +84,8 @@ a.start-card:hover, a.start-card:focus-visible { border-color: var(--pink); }
 @media (min-width: 901px) {
   /* Two in a row and at most two rows, never with an empty place */
   .side .again .start-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .again .start-card:nth-child(n + 5) { display: none; }
-  .again .start-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .side .again .start-card:nth-child(n + 5) { display: none; }
+  .side .again .start-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 .daily-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
 .start-info { margin: 0 0 8px; }
