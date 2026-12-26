@@ -740,14 +740,48 @@
   // cups: weekly cups won, left out when there are none.
   // Badges, medals and creatures (scores.awards { cid: { n, name } }), the first three of a weekly cup and podiums in King of the Hill (scores.hill.by) give points in the same way.
   // So do squad battles (scores.squads.by).
-  function playerRanking(scores, gameIds, week) {
-    var cups = trophies(scores, week);
+  // planner: with it (as for titles) every player also gets what is on their card: best, kinds (cardFacts), titles: the categories they
+  // hold the title of, and card: { style, badges } when they have made one.
+  function playerRanking(scores, gameIds, week, planner) {
+    var cups = trophies(scores, week), held = {};
+    if (planner) titleHolders(scores, planner).forEach(function (t) { var c = t.list[0] && t.list[0].c; if (c) (held[c] = held[c] || []).push(t.category); });
     return rankPlayers(scores, gameIds, week).map(function (p) {
       var out = { name: p.name, points: p.points, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won, place: p.place };
       if (cups[p.c]) out.cups = cups[p.c];
       if (scores && scores.pics && scores.pics[p.c]) out.pic = scores.pics[p.c]; // the creature that is their picture
+      if (planner) {
+        Object.assign(out, cardFacts(p.boards, planner));
+        if (held[p.c]) out.titles = held[p.c];
+        if (scores && scores.cards && scores.cards[p.c]) out.card = scores.cards[p.c];
+      }
       return out;
     });
+  }
+
+  // What a player is good at, from their places (boards, as playerStanding gives them): { best: { id, place, of }, kinds: [category, ...] }.
+  // best: the best place, and of equal ones the one with most players. kinds: at most two, best first. A place counts for how much of
+  // the board is behind it, one good game says less than three, and a kind that few games have says more about a player than Puzzle or Cozy,
+  // which half of the arcade is. Same rule in worker/guest-mailbox.js (a test).
+  function cardFacts(boards, planner) {
+    var ids = Object.keys(boards || {}).sort(), out = {}, by = {}, all = {}, order = (planner && planner.categories) || [], n = ((planner && planner.games) || []).length;
+    var worth = function (c) { return by[c].sum / (by[c].n + 2) * Math.log(1 + n / all[c]); };
+    ids.forEach(function (id) {
+      var b = boards[id];
+      if (!out.best || b.place < out.best.place || (b.place === out.best.place && b.of > out.best.of)) out.best = { id: id, place: b.place, of: b.of };
+    });
+    ((planner && planner.games) || []).forEach(function (g) {
+      var b = boards && boards[g.id];
+      (g.categories || []).forEach(function (c) {
+        all[c] = (all[c] || 0) + 1;
+        if (!b) return;
+        var k = by[c] = by[c] || { sum: 0, n: 0 };
+        k.sum += (b.of - b.place + 1) / b.of; k.n++;
+      });
+    });
+    out.kinds = Object.keys(by).filter(function (c) { return NO_TITLE.indexOf(c) < 0; }).sort(function (a, b) {
+      return worth(b) - worth(a) || order.indexOf(a) - order.indexOf(b);
+    }).slice(0, 2);
+    return out;
   }
 
   // ---- Weekly cup ----
@@ -799,7 +833,7 @@
   // One player's own line in that ranking, for the banner: { points, games, place }.
   // All 0 for someone who is not in it yet. Same rule in worker/guest-mailbox.js (a test keeps them in step).
   // boards: { game: { place, of, by, top, beat, best } }: the player's place in every game they are in, of how many, who is right
-  // ahead and who is first, and those two's scores (left out for whoever is first themselves). The page sees from it who passed the player.
+  // ahead and who is first, those two's scores (left out for whoever is first themselves) and their pictures (byPic, topPic). The page sees from it who passed the player.
   function playerStanding(scores, gameIds, cid, week) {
     var me = rankPlayers(scores, gameIds, week).filter(function (p) { return p.c === cid; })[0], cups = trophies(scores, week)[cid];
     var out = me ? { points: me.points, games: me.games, place: me.place, boards: me.boards } : { points: 0, games: 0, place: 0 };
@@ -826,6 +860,14 @@
   // planner: { categories, games: [{ id, categories }] }. Returns [{ category, name, points, mine?, you: points }], name '' when nobody has it.
   var NO_TITLE = ['Party', 'Best on desktop'];
   function titles(scores, planner, cid) {
+    return titleHolders(scores, planner).map(function (t) {
+      var list = t.list, me = list.filter(function (p) { return p.c === cid; })[0], out = { category: t.category, name: list[0] ? list[0].name : '', points: list[0] ? list[0].points : 0, you: me ? me.points : 0 };
+      if (me && me === list[0]) out.mine = true;
+      return out;
+    });
+  }
+  // [{ category, list }], the players of each category with the best first. With visitor ids.
+  function titleHolders(scores, planner) {
     var games = (planner && planner.games) || [], boards = (scores && scores.games) || {};
     return ((planner && planner.categories) || []).filter(function (c) { return NO_TITLE.indexOf(c) < 0; }).map(function (category) {
       var ids = games.filter(function (g) { return (g.categories || []).indexOf(category) >= 0; }).map(function (g) { return g.id; });
@@ -839,9 +881,7 @@
         var x = last(a.c), y = last(b.c);
         return b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || (x < y ? -1 : x > y ? 1 : 0);
       });
-      var me = list.filter(function (p) { return p.c === cid; })[0], out = { category: category, name: list[0] ? list[0].name : '', points: list[0] ? list[0].points : 0, you: me ? me.points : 0 };
-      if (me && me === list[0]) out.mine = true;
-      return out;
+      return { category: category, list: list };
     });
   }
 
@@ -856,7 +896,11 @@
     Object.keys(boards || {}).forEach(function (id) {
       var b = boards[id], before = (was.lost || {})[id], old = before ? before.was : was.places[id];
       out.places[id] = b.place;
-      if (b.place > old) out.lost[id] = { was: old, by: old === 1 ? b.top : b.by };
+      if (b.place > old) {
+        out.lost[id] = { was: old, by: old === 1 ? b.top : b.by };
+        var pic = old === 1 ? b.topPic : b.byPic;
+        if (pic) out.lost[id].pic = pic;
+      }
     });
     return out;
   }
@@ -873,7 +917,7 @@
   // from: where the points come from.
   var CUP_POINTS = [10, 5, 3]; // for the first three of a weekly cup (Kalle, 26 Dec 2026)
   function rankPlayers(scores, gameIds, week) {
-    var games = (scores && scores.games) || {};
+    var games = (scores && scores.games) || {}, pics = (scores && scores.pics) || {};
     var banned = {};
     (Array.isArray(scores && scores.hiddenPlayers) ? scores.hiddenPlayers : []).forEach(function (c) { banned[c] = true; });
     var ids = Array.isArray(gameIds) ? gameIds : Object.keys(games);
@@ -898,6 +942,8 @@
         p.games++;
         if (place === 0) { p.wins++; p.won.push(id); }
         p.boards[id] = place ? { place: place + 1, of: n, by: String(list[place - 1].n || ''), top: String(list[0].n || ''), beat: list[place - 1].s, best: list[0].s } : { place: 1, of: n };
+        if (place && pics[list[place - 1].c]) p.boards[id].byPic = pics[list[place - 1].c];
+        if (place && pics[list[0].c]) p.boards[id].topPic = pics[list[0].c];
         if (place < 3) p.podiums++;
       });
     });
@@ -1048,7 +1094,7 @@
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
     guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
-    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerStats: playerStats, playerStanding: playerStanding, earned: earned, titles: titles, passed: passed, cupWeek: cupWeek, cupScore: cupScore, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
+    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerStats: playerStats, playerStanding: playerStanding, earned: earned, titles: titles, cardFacts: cardFacts, passed: passed, cupWeek: cupWeek, cupScore: cupScore, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
     rankScores: rankScores, autoRank: autoRank, RANK_WEIGHTS: RANK_WEIGHTS,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };

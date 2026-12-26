@@ -102,8 +102,9 @@
     var old = points();
     if (!(n > old)) { lock(fresh); return; }
     try { localStorage.setItem(BEST, String(n)); } catch (e) { /* private mode */ }
-    // A new look is waiting: a dot on ⚙️ until the settings are opened.
-    if (V.LOOKS.some(function (l) { return l.points > old && l.points <= n; })) dot(true);
+    if (window.ArcadeSign) window.ArcadeSign.redraw();
+    // A new look or sign is waiting: a dot on ⚙️ until the settings are opened.
+    if (V.LOOKS.concat(window.ArcadeSign ? window.ArcadeSign.SIGNS : []).some(function (l) { return l.points > old && l.points <= n; })) dot(true);
     lock(fresh);
     draw();
   } };

@@ -1,0 +1,164 @@
+/* What players make their own: the neon sign (js/sign.js), the player card (js/card.js) and their rows of games (js/arrange.js).
+   Signs and cards have their own colours, the same in every look. */
+
+/* ---- The sign ---- */
+@font-face { font-family: "Yellowtail"; src: url(fonts/yellowtail-400.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Tilt Neon"; src: url(fonts/tilt-neon-400.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Monoton"; src: url(fonts/monoton-400.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Limelight"; src: url(fonts/limelight-400.woff2) format("woff2"); font-display: block; }
+html .topbar h1#sign { flex: 0 1 auto; min-width: 0; max-width: min(400px, 100%); line-height: 1; letter-spacing: 0; text-shadow: none; }
+html .topbar h1#sign::before { content: none; }
+.sign {
+  position: relative; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: .3em; height: 44px; padding: 0 14px; border: 0; border-radius: 10px;
+  background: linear-gradient(#1d1230, #110a1f); box-shadow: inset 0 0 0 2px #38265a, inset 0 0 18px -4px var(--neon), 0 2px 6px rgba(0,0,0,.35);
+  color: #fff; font-size: 27px; font-weight: normal; line-height: 1; letter-spacing: 0; white-space: nowrap; vertical-align: top;
+}
+button.sign { cursor: pointer; }
+button.sign:focus-visible { outline: 3px solid #fff36b; outline-offset: 2px; }
+.sign-text { flex: none; padding: .1em .06em; color: color-mix(in srgb, var(--neon) 18%, #fff); text-shadow: 0 0 2px var(--neon), 0 0 5px var(--neon), 0 0 11px var(--neon), 0 0 22px var(--neon); }
+.sign[data-sign=classic] .sign-text { font-family: "Yellowtail", cursive; transform: translateY(-.03em) rotate(-2deg); }
+.sign[data-sign=diner] { font-size: 23px; }
+.sign[data-sign=diner] .sign-text { font-family: "Tilt Neon", sans-serif; padding-bottom: .2em; border-bottom: 2px solid color-mix(in srgb, var(--neon) 35%, #fff); box-shadow: 0 5px 7px -3px var(--neon); }
+.sign[data-sign=pixel] { font-size: 21px; }
+.sign[data-sign=pixel] .sign-text { font-family: var(--pixel); }
+.sign[data-sign=bulbs] { font-size: 21px; padding: 0 20px; }
+.sign[data-sign=bulbs] .sign-text { font-family: "Limelight", serif; }
+.sign[data-sign=bulbs]::before, .sign[data-sign=bulbs]::after {
+  --b: radial-gradient(circle, #fffbe0 0 1.5px, var(--neon) 2.5px, transparent 4px);
+  content: ""; position: absolute; inset: 1px; background: var(--b) 0 0 / 18px 9px repeat-x, var(--b) 9px 100% / 18px 9px repeat-x; animation: sign-bulbs 1.1s steps(1) infinite;
+}
+.sign[data-sign=bulbs]::after { background-position: 9px 0, 0 100%; animation-delay: -.55s; }
+@keyframes sign-bulbs { 0% { opacity: 1; } 50% { opacity: .3; } }
+.sign[data-sign=motel] { font-size: 22px; }
+.sign[data-sign=motel] .sign-text { font-family: "Tilt Neon", sans-serif; text-transform: uppercase; }
+.sign svg { flex: none; overflow: visible; fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.sign-arrow { width: 40px; height: 26px; stroke: #ffe14d; filter: drop-shadow(0 0 4px #ffb300); }
+.sign-arrow .in { stroke: var(--neon); stroke-dasharray: 5 7; animation: sign-run .7s linear infinite; }
+@keyframes sign-run { to { stroke-dashoffset: -12; } }
+.sign[data-sign=disco] { font-size: 21px; }
+.sign[data-sign=disco] .sign-text { font-family: "Monoton", sans-serif; color: var(--neon); filter: drop-shadow(0 0 3px var(--neon)); text-shadow: none; animation: sign-disco 5s linear infinite; }
+@keyframes sign-disco { 50% { filter: drop-shadow(0 0 3px var(--neon)) hue-rotate(70deg) brightness(1.25); } }
+.sign[data-sign=rainbow] { --neon: #b14dff; }
+.sign[data-sign=rainbow] .sign-text { font-family: "Yellowtail", cursive; color: transparent; text-shadow: none; background: linear-gradient(90deg, #ff5c8a, #ffb03b, #fff04d, #4dff9a, #40d9ff, #b98aff, #ff5c8a) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 1px rgba(255,255,255,.8)) drop-shadow(0 0 6px rgba(200,120,255,.9)); animation: sign-rainbow 6s linear infinite; }
+@keyframes sign-rainbow { to { background-position: -200% 0; } }
+.sign[data-sign=jackpot] { --neon: #ffb300; font-size: 22px; background: linear-gradient(#4a0d18, #26060d); box-shadow: inset 0 0 0 2px #e8a91c, inset 0 0 20px -2px #ffb300, 0 2px 6px rgba(0,0,0,.35); }
+.sign[data-sign=jackpot] .sign-text { font-family: "Limelight", serif; color: transparent; text-shadow: none; background: linear-gradient(100deg, #ffd24a 0 38%, #fffbe6 50%, #ffc22e 62%) 0 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 5px #ff9500); animation: sign-shine 3.5s linear infinite; }
+@keyframes sign-shine { from { background-position: 160% 0; } to { background-position: -100% 0; } }
+.sign-crown { order: -1; width: 28px; height: 22px; stroke: #ffd24a; filter: drop-shadow(0 0 4px #ff9500); }
+.sign-crown circle { fill: #ff4d6d; stroke: none; }
+.sign.lit .sign-text { animation-name: sign-on; animation-duration: 1.1s; animation-iteration-count: 1; }
+.sign.lit:is([data-sign=disco], [data-sign=rainbow], [data-sign=jackpot]) .sign-text { animation: none; }
+.sign.lit[data-sign=disco] .sign-text { animation: sign-disco 5s linear infinite; }
+.sign.lit[data-sign=rainbow] .sign-text { animation: sign-rainbow 6s linear infinite; }
+.sign.lit[data-sign=jackpot] .sign-text { animation: sign-shine 3.5s linear infinite; }
+@keyframes sign-on { 0%, 18%, 26%, 48% { opacity: .25; } 10%, 22%, 32%, 55%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sign, .sign *, .sign::before, .sign::after { animation: none !important; } }
+@media (max-width: 900px) { .sign { height: 40px; } }
+/* The sign has the name, so it is not said twice. Only the weekly cups that were beside it stay. */
+.topbar.named .playing-as :is(.you-are, .as, .my-tag b), .topbar.named .my-name:not(:has(.cups)) { display: none; }
+/* Then all of the banner is one row, and on a phone two: the sign and ⚙️, then the points, Room and Shelf */
+@media (min-width: 561px) and (max-width: 900px) {
+  .topbar.named:has(#btn-settings) { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+  .topbar.named .playing-as p { grid-column: 2; grid-row: 1; }
+  .topbar.named .my-pages { grid-column: 3; }
+  .topbar.named .gear { grid-column: 4; }
+}
+@media (max-width: 560px) {
+  .sign { padding: 0 11px; }
+  .topbar.named h1#sign { grid-column: 1 / 3; }
+  .topbar.named .my-pages { grid-column: 2 / -1; grid-row: 2; }
+  .topbar.named .playing-as p { grid-column: 1; grid-row: 2; justify-content: flex-start; }
+  .topbar:not(.named) .sign { padding: 0 9px; font-size: 21px; }
+  .topbar:not(.named) .sign:is([data-sign=pixel], [data-sign=bulbs], [data-sign=disco]) { font-size: 17px; }
+}
+
+/* Without the name on it the banner needs more room for the rest */
+@media (min-width: 901px) and (max-width: 1150px) { html .topbar:not(.named) h1#sign { max-width: 210px; } }
+
+/* The window to change it */
+#dlg-sign { width: min(460px, 94vw); box-sizing: border-box; padding-top: 0; }
+#dlg-sign .set-head h2 { flex: 1; min-width: 0; margin: 0; }
+#dlg-sign .dlg-x { position: static; float: none; flex: none; margin: 0; }
+#dlg-sign :is(button):focus-visible, #dlg-card button:focus-visible, .row-icons button:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+.sign-now { display: flex; justify-content: center; align-items: center; height: 96px; margin-bottom: 12px; border-radius: 13px; background: repeating-linear-gradient(0deg, transparent 0 15px, rgba(0,0,0,.4) 15px 17px), repeating-linear-gradient(90deg, #3c2340 0 38px, #331d38 38px 40px); }
+.sign-now .sign { height: 60px; font-size: 38px; }
+.sign-now .sign:is([data-sign=pixel], [data-sign=bulbs], [data-sign=motel], [data-sign=disco], [data-sign=jackpot]) { font-size: 30px; }
+.sign-colours { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+.sign-colours[hidden] { display: none; }
+.sign-colour { aspect-ratio: 1; max-height: 44px; width: 100%; padding: 0; border: 3px solid transparent; border-radius: 50%; background: radial-gradient(circle, #fff 0 12%, var(--neon) 46%); background-clip: padding-box; cursor: pointer; justify-self: center; }
+.sign-colour[aria-pressed=true] { border-color: #4d9000; box-shadow: 0 0 10px var(--neon); }
+html[data-look] .sign-colour[aria-pressed=true] { border-color: #fff; }
+.sign-grid { margin-top: 12px; }
+.sign-pic { display: flex; align-items: center; justify-content: center; height: 66px; border-radius: 8px; background: #2c1a33; }
+.look-card:disabled .sign-pic { filter: saturate(.6) brightness(.75); }
+
+/* ---- The player card ---- */
+#hall [data-player] { cursor: pointer; }
+.hall-list li[data-player]:is(:hover, :focus-within) { background: rgba(255,255,255,.22); }
+.podium [data-player]:hover .hall-name { color: #fff36b; text-decoration: underline; }
+.rivals p .pet-pic { width: 30px; height: 30px; margin: -8px 4px -6px 0; }
+#dlg-card { width: min(400px, 94vw); box-sizing: border-box; }
+#dlg-card .dlg-x { position: sticky; z-index: 3; top: 0; float: right; margin: -4px -4px -44px 0; }
+.pcard { position: relative; box-sizing: border-box; overflow: hidden; border-radius: 18px; border: 4px solid var(--rim); background: var(--back); color: #fff; }
+.pcard.c-night { --rim: #8f7bff; --back: radial-gradient(circle at 82% 14%, #fff3c4 0 15px, transparent 16px), linear-gradient(transparent 82%, #120c2c 82%), repeating-linear-gradient(90deg, transparent 0 24px, #1c1444 24px 58px, transparent 58px 70px) 0 100% / 100% 34% no-repeat, linear-gradient(#1b1450, #4a2a86); }
+.pcard.c-candy { --rim: #ffc3e4; --back: repeating-linear-gradient(45deg, rgba(255,255,255,.12) 0 14px, transparent 14px 28px), linear-gradient(#c22676, #8c2a9c); }
+.pcard.c-ocean { --rim: #7fe9ff; --back: radial-gradient(circle at 12% 76%, transparent 0 7px, rgba(255,255,255,.4) 8px 9px, transparent 10px), radial-gradient(circle at 90% 30%, transparent 0 10px, rgba(255,255,255,.35) 11px 12px, transparent 13px), radial-gradient(circle at 80% 48%, transparent 0 5px, rgba(255,255,255,.35) 6px 7px, transparent 8px), linear-gradient(#0b7a94, #063a5c); }
+.pcard.c-forest { --rim: #a4e08a; --back: radial-gradient(ellipse 50% 22% at 15% 100%, #0c3b28 98%, transparent), radial-gradient(ellipse 60% 28% at 80% 100%, #114a31 98%, transparent), linear-gradient(#2a7a4d, #1a5540); }
+.pcard.c-sunset { --rim: #ffd08a; --back: radial-gradient(circle at 50% var(--sun-y, 78px), rgba(255,200,90,.38) 0 var(--sun, 80px), transparent calc(var(--sun, 80px) + 2px)), linear-gradient(#a43a78, #b84a3c 60%, #5c2450); }
+.pcard.c-stars { --rim: #c9d4ff; --back: radial-gradient(circle at 14% 18%, #fff 0 2px, transparent 3px), radial-gradient(circle at 86% 12%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 76% 40%, #ffe9b8 0 2px, transparent 3px), radial-gradient(circle at 22% 52%, #bfe0ff 0 1.5px, transparent 2.5px), radial-gradient(circle at 50% 8%, #fff 0 1px, transparent 2px), radial-gradient(circle at 92% 70%, #fff 0 2px, transparent 3px), radial-gradient(circle at 8% 84%, #fff 0 1.5px, transparent 2.5px), radial-gradient(ellipse 80% 40% at 60% 40%, rgba(180,70,200,.55), transparent), #0c0b30; }
+.pcard.c-pixel { --rim: #38f0ff; --back: linear-gradient(rgba(255,60,200,.28) 2px, transparent 2px) 0 0 / 26px 26px, linear-gradient(90deg, rgba(255,60,200,.28) 2px, transparent 2px) 0 0 / 26px 26px, linear-gradient(#1c0b38, #470f6b); }
+.pcard.c-gold { --rim: #ffe07a; --back: linear-gradient(120deg, transparent 30%, rgba(255,240,180,.3) 45%, transparent 60%), linear-gradient(#8a5a08, #5c3404); }
+.card-dlg .pcard:not(.card-style) { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 20px 14px 14px; text-align: center; }
+.card-dlg .pcard > * { flex: none; max-width: 100%; }
+.card-face { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fff, #dfe6ff); border: 4px solid var(--rim); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.card-face .pet-pic { width: 84px; height: 84px; margin: 0; }
+.card-letter { font: normal 52px/1 var(--pixel); color: #5a3a9c; }
+html .card-dlg h2.card-name { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: #fff; font: bold 1.7rem/1.15 Verdana, Tahoma, sans-serif; letter-spacing: 0; text-shadow: 0 2px 4px rgba(0,0,0,.55); }
+.card-dlg .pcard p { margin: 0; }
+.card-title { padding: 4px 12px; border-radius: 99px; background: #ffe14d; color: #3b2300; font-weight: bold; font-size: 1rem; }
+.card-line { font-size: 1.1rem; font-style: italic; line-height: 1.35; text-shadow: 0 1px 3px rgba(0,0,0,.65); text-wrap: balance; }
+.card-badges { display: flex; justify-content: center; align-items: flex-start; gap: 8px; width: 100%; }
+.card-badge { flex: 0 1 104px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .85rem; line-height: 1.2; text-shadow: 0 1px 3px rgba(0,0,0,.7); overflow-wrap: break-word; }
+.badge-ic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fff8d6, #ffd24a); box-shadow: 0 0 0 3px #b87a08, 0 3px 7px rgba(0,0,0,.4); font-size: 1.75rem; line-height: 1; text-shadow: none; }
+.badge-ic .pet-pic { width: 42px; height: 42px; margin: 0; }
+html .card-dlg a.card-best { flex-direction: row; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; padding-right: 12px; text-align: left; border-color: transparent; background: rgba(0,0,0,.45); color: #fff; box-shadow: none; }
+html .card-dlg a.card-best:is(:hover, :focus-visible) { border-color: var(--rim); }
+.card-best img { width: 82px; height: 58px; flex: none; aspect-ratio: auto; border-radius: 9px 0 0 9px; }
+.card-best > span:first-child { padding-left: 12px; }
+.card-best > span:not(.card-place) { flex: 1; min-width: 0; }
+.card-best small { display: block; font-size: .85rem; }
+.card-best b { display: block; font-size: 1.05rem; line-height: 1.2; overflow-wrap: anywhere; }
+.card-place { font-family: var(--pixel); font-size: 1.5rem; color: #fff36b; }
+.card-points { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; font-size: .95rem; text-shadow: 0 1px 3px rgba(0,0,0,.65); }
+.card-points b { color: #fff36b; }
+.card-make { width: 100%; min-height: 44px; margin-top: 12px; }
+.card-wins { margin-top: 12px; }
+.card-wins summary { min-height: 32px; display: list-item; padding: 6px 2px; font-weight: bold; cursor: pointer; }
+.card-wins ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+#dlg-card h3 { margin: 16px 0 8px; font-size: 1.05rem; }
+#dlg-card h3 .pick-count { display: inline-block; font-size: 1rem; }
+.card-styles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.card-style { --sun: 18px; --sun-y: 26px; height: 56px; padding: 0; border-radius: 12px; border-color: transparent; cursor: pointer; }
+.card-style[aria-pressed=true] { border-color: #4d9000; box-shadow: 0 0 0 2px #fff inset; }
+html[data-look] .card-style[aria-pressed=true] { border-color: #8be04a; }
+.badge-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.badge-pick { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 9px 5px 7px; border: 3px solid #d5dff3; border-radius: 13px; background: #f6f9ff; color: #2a2470; font: inherit; font-size: .84rem; line-height: 1.2; overflow-wrap: anywhere; cursor: pointer; }
+.badge-pick[aria-pressed=true] { border-color: #4d9000; background: #dcf7e6; }
+html[data-look] .badge-pick { background: var(--panel2); border-color: var(--edge); color: var(--ink); }
+html[data-look] .badge-pick[aria-pressed=true] { border-color: #8be04a; background: #1d4a31; color: #fff; }
+
+/* ---- The player's own rows ---- */
+#row-body { clear: both; }
+.row-head { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.row-head h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.row-pen { flex: none; display: grid; place-items: center; width: 40px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--pink-dark); cursor: pointer; }
+.row-pen:hover { background: rgba(130,130,170,.22); }
+.row-pen svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
+#planner > .own-row .start-card { max-width: 220px; }
+.arr-list li.mine { grid-template-columns: 46px 32px minmax(0, 1fr) 44px 48px; }
+.arr-new { width: 100%; min-height: 46px; margin-top: 12px; }
+.arr-new[hidden] { display: none; }
+.row-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+.row-icons button { height: 46px; padding: 0; border: 3px solid var(--line, #d5dff3); border-radius: 12px; background: none; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.row-icons button[aria-pressed=true] { border-color: #4d9000; background: rgba(110,200,60,.22); }
+#dlg-row .pick-foot .row-delete { margin-left: auto; }
