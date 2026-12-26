@@ -128,6 +128,9 @@ a.myhall-name span { text-decoration: underline; text-underline-offset: 3px; }
 .squads p { flex: 1; min-width: 0; margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .squads p b { display: block; font-size: 1.15rem; }
 .kingpart { border-color: #d99a10; background: #fff3cf; color: #4a3300; }
+/* What can be won: points for the leaderboard */
+.prize { display: inline-block; padding: 3px 9px; border-radius: 11px; background: #ffd23f; color: #3a2a00; font-size: .85rem; font-weight: bold; line-height: 1.25; }
+.squads .prize { margin-top: 6px; }
 .squads.on { background: #2b1450; border-color: #ffd23f; color: #fff; }
 .squads .btn { min-height: 44px; display: inline-flex; align-items: center; flex: none; }
 /* The badge in its frame, the same rules as shared/squadbadge.css on the site */

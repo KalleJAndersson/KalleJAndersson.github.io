@@ -1351,8 +1351,8 @@
     var bar = $('own-tabs'), open = lsGet(LS_OWN), q = topSquad(), had = bar.contains(document.activeElement) && document.activeElement.getAttribute('aria-controls');
     var parts = [
       ['myhall', '🕹️', 'Your arcade', ownReady(state.halls), hallNews() ? 'something new' : ''],
-      ['squads', '⚔️', 'Squad battles', ownReady(state.squads), q && q.phase !== 'sent' ? squadNews(q) : ''],
-      ['hill', '👑', 'King of the Hill', ownReady([]), '']
+      ['squads', '⚔️', 'Squad battles', ownReady(state.squads), q && q.phase !== 'sent' ? squadNews(q) : '', true],
+      ['hill', '👑', 'King of the Hill', ownReady([]), '', true] // true: gives leaderboard points (Kalle, 26 Dec 2026: make it clear)
     ].filter(function (p) { return p[3]; });
     $('own').hidden = !parts.length;
     ['myhall', 'squads', 'hill'].forEach(function (id) { $(id).hidden = id !== open || !parts.some(function (p) { return p[0] === id; }); });
@@ -1360,14 +1360,14 @@
     bar.textContent = '';
     parts.forEach(function (p) {
       var on = p[0] === open;
-      bar.appendChild(el('button', { type: 'button', class: 'own-tab own-' + p[0] + (p[4] ? ' fresh' : ''), 'aria-expanded': String(on), 'aria-controls': p[0], 'aria-label': p[2] + (p[4] ? ': ' + p[4] : ''), onclick: function () { openOwn(on ? '' : p[0]); } },
-        [el('span', { 'aria-hidden': 'true', text: p[1] }), p[2]]));
+      bar.appendChild(el('button', { type: 'button', class: 'own-tab own-' + p[0] + (p[4] ? ' fresh' : ''), 'aria-expanded': String(on), 'aria-controls': p[0], 'aria-label': p[2] + (p[5] ? ', win leaderboard points' : '') + (p[4] ? ': ' + p[4] : ''), onclick: function () { openOwn(on ? '' : p[0]); } },
+        [el('span', { 'aria-hidden': 'true', text: p[1] }), p[2], p[5] ? el('small', { class: 'prize', text: '🏆 Points' }) : null]));
     });
     if (had) { var again = bar.querySelector('[aria-controls="' + had + '"]'); if (again) again.focus(); }
     var hill = $('hill');
     if (!hill.firstChild) {
       hill.appendChild(el('span', { class: 'myhall-pic', 'aria-hidden': 'true', text: '👑' }));
-      hill.appendChild(el('p', {}, [el('b', { text: 'King of the Hill' }), el('span', { text: 'One player goes out every round. Be the last one left! With friends or against the computer.' })]));
+      hill.appendChild(el('p', {}, [el('b', { text: 'King of the Hill' }), el('span', { text: 'One player goes out every round. Be the last one left! With friends or against the computer.' }), el('small', { class: 'prize', text: '🏆 3, 2 and 1 leaderboard points with 4 real players' })]));
       hill.appendChild(el('a', { class: 'btn primary shelf-link', href: P.GAMES + '/hill.html', target: '_blank', rel: 'noopener', text: 'Play' }));
     }
   }
@@ -1394,7 +1394,7 @@
     root.classList.toggle('on', !!news);
     root.textContent = '';
     root.appendChild(q ? el('span', { class: 'sqb f' + (q.frame || 0), 'aria-hidden': 'true', text: q.badge }) : el('span', { class: 'myhall-pic', 'aria-hidden': 'true', text: '⚔️' }));
-    root.appendChild(el('p', {}, [el('b', { text: q ? q.name : 'Squad battles' }), el('span', { text: news || squadDares() || (q ? 'Challenge another squad!' : 'Challenge another squad with your friends.') })]));
+    root.appendChild(el('p', {}, [el('b', { text: q ? q.name : 'Squad battles' }), el('span', { text: news || squadDares() || (q && q.short ? 'Your squad lead needs ' + plural(q.short, 'more point', 'more points') + ' to challenge.' : q ? 'Challenge another squad!' : 'Challenge another squad with your friends.') }), news ? null : el('small', { class: 'prize', text: '🏆 Win up to 20 leaderboard points' })]));
     root.appendChild(el('a', { class: 'btn primary shelf-link', href: P.GAMES + '/squads.html', target: '_blank', rel: 'noopener', text: q ? 'Your squad' : 'Start a squad' }));
   }
 
