@@ -206,6 +206,9 @@ html[data-look] .myhall { background: #12393a; border-color: #2a8f86; color: #df
 html[data-look] .myhall-head h2 { color: #7fe6d8; }
 html[data-look] .myhall-league li { background: rgba(0,0,0,.28); }
 html[data-look] .myhall-league li.me { background: #7a5a0c; color: #fff; }
+html[data-look] .together { background: var(--panel); border-color: #1f9d74; color: var(--ink); }
+html[data-look] .tog-game { background: var(--panel2, #2b2358); color: var(--ink); }
+html[data-look] .tog-bar { background: rgba(0,0,0,.45); }
 html[data-look] .squads { background: var(--panel); border-color: #7a5be0; color: var(--ink); }
 html[data-look] .squads.on { background: #2b1450; border-color: #ffd23f; color: #fff; }
 html[data-look] .pick { background: var(--panel2); border-color: var(--edge); color: var(--ink); }

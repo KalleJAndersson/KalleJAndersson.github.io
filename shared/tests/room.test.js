@@ -13,10 +13,38 @@ test('every thing can be drawn, has its own name and says how it is won', functi
     assert.ok(/^<svg /.test(s) && !/undefined|NaN/.test(s), i.key);
     if (!i.need) { assert.strictEqual(R.how(i, {}), ''); return; }
     assert.ok(R.NEED[i.need[0]] && i.need[1] > 0, i.key);
-    assert.ok(['points', 'badges', 'titles'].indexOf(i.need[0]) >= 0 || i.need[0] in facts, i.key + ' is counted by Trophies.facts');
+    assert.ok(i.slot === 'poster' || ['points', 'badges', 'titles'].indexOf(i.need[0]) >= 0 || i.need[0] in facts, i.key + ' is counted by Trophies.facts');
   });
-  R.SLOTS.forEach(function (s) { assert.ok(R.ITEMS.filter(function (i) { return i.slot === s && !i.need; }).length >= 2, s + ' has something to choose from the start'); });
+  R.SLOTS.forEach(function (s) { assert.ok(R.ITEMS.filter(function (i) { return i.slot === s && !i.need; }).length >= (s === 'poster' ? 1 : 2), s + ' has something to choose from the start'); });
   for (var h = 0; h < 24; h++) assert.ok(!/undefined|NaN/.test(R.picture(R.clean(null), h, [])));
+});
+
+test('posters: every picture everyone uncovers together can hang in a room, and only for those who helped', function () {
+  var Q = require('../posters.js'), room = R.clean(null), old = R.unpack('#rm=stripes.wood.bulbs.round.town&sp=....&gm=');
+  assert.deepStrictEqual(R.ITEMS.filter(function (i) { return i.slot === 'poster' && i.need; }).map(function (i) { return i.id; }), Q.IDS);
+  assert.strictEqual(fs.readFileSync(path.join(__dirname, '../posters.js'), 'utf8'), fs.readFileSync(path.join(__dirname, '../../planner/js/posters.js'), 'utf8'), 'the arcade has the same file');
+  Q.IDS.forEach(function (id) {
+    assert.ok(Q.NAMES[id] && /^[a-z0-9]{1,20}$/.test(id) && !/undefined|NaN/.test(Q.draw(id) + R.poster(id)), id);
+    var ids = Q.draw(id).match(/ id="[^"]+"/g) || [];
+    assert.strictEqual(new Set(ids).size, ids.length, id + ' uses an id twice');
+    assert.ok(!/undefined|NaN/.test(R.picture(R.clean({ poster: id }), 12, [])));
+  });
+  assert.ok(R.unlock(room, {}).indexOf('poster.train') < 0 && R.unlock(room, { p_train: 1 }).indexOf('poster.train') >= 0);
+  assert.strictEqual(old.room.poster, 'none', 'a link from before the posters');
+  assert.strictEqual(R.unpack(R.pack(R.clean({ poster: 'train' }), [])).room.poster, 'train');
+});
+
+test('the cover: one square per piece, the same for everyone, and never one that comes back', function () {
+  var Q = require('../posters.js');
+  [100, 480, 600, 660, 1240].forEach(function (goal) {
+    var s = Q.grid(goal), all = Q.covered(goal, 0, '2026-12-28');
+    assert.ok(s.cols * s.rows >= goal && s.cols * (s.rows - 1) < goal);
+    assert.strictEqual(new Set(all).size, goal);
+    assert.ok(Math.max.apply(null, all) < goal);
+    assert.deepStrictEqual(Q.covered(goal, 40, '2026-12-28'), all.slice(40));
+    assert.deepStrictEqual(Q.covered(goal, goal + 5, '2026-12-28'), []);
+    assert.notDeepStrictEqual(all, Q.covered(goal, 0, '2027-01-04'));
+  });
 });
 
 test('a window costs what the look with the same name costs', function () {

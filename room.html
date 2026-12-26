@@ -43,6 +43,7 @@
     #left { left: 6px; } #right { right: 6px; }
 
     /* An arcade machine with the game's picture on its screen */
+    #world .poster { width: 200px; height: 143px; }
     .machine { width: 124px; height: 236px; transition: transform .15s; }
     .machine:hover { transform: translateY(-5px); }
     .machine img { position: absolute; left: 15px; top: 48px; width: 94px; height: 72px; border-radius: 5px; object-fit: cover; background: #1d1440; }
@@ -184,6 +185,7 @@
   <script src="shared/titles.js"></script>
   <script src="shared/awards.js"></script>
   <script src="shared/shelflink.js"></script>
+  <script src="shared/posters.js"></script>
   <script src="shared/room.js"></script>
   <script src="shared/roomsend.js"></script>
   <script>
@@ -193,7 +195,7 @@
     'use strict';
     var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink;
     var BOOK = Object.assign({ vb: { badges: T.ARCADE.map(function (b) { return [b.id]; }) } }, window.BadgeBook);
-    var arcade = null, live = null, boards = {}, titles = [], held = null, count = 0, me = null, hallGames = [], facts = {};
+    var arcade = null, live = null, boards = {}, titles = [], held = null, posters = [], count = 0, me = null, hallGames = [], facts = {};
     // A friend's room: everything comes from the link, and nothing is saved.
     var visit = R.unpack(text), friend = visit && LINK.unpack(text, BOOK), saves = {};
     if (!friend) visit = null;
@@ -269,11 +271,11 @@
       return e;
     }
 
-    var MID = 310; // from the middle of the window to the first machine
+    function gap() { return room.poster === 'none' ? 310 : 400; } // from the middle of the window to the first machine: a poster needs more
     // How big: the room is always as high as the screen, and more of it shows on a tall one.
     function measure(n) {
       var vw = view.clientWidth, vh = view.clientHeight, s = Math.max(.15, Math.min(vh / 780, Math.max(vh / 1150, vw / 840)));
-      var h = Math.max(780, vh / s), more = h - 780, left = Math.ceil(n / 2), right = n - left;
+      var MID = gap(), h = Math.max(780, vh / s), more = h - 780, left = Math.ceil(n / 2), right = n - left;
       var b = { s: s, h: h, wall: Math.round(540 + more * .45), slots: [Math.max(3, left), Math.max(3, right)] };
       b.floor = h - b.wall;
       var w = 230 + b.slots[0] * 140 + 2 * MID + b.slots[1] * 140 + 230 + 190;
@@ -373,9 +375,15 @@
       });
       if (!won.length) e.appendChild(el('span', 'none', '🏅'));
       put(e, box.r0 + 10 + bw / 2, base - 278, bw, 186, 2);
+      // The poster hangs to the right of the window, and the titles move to the left of it.
+      if (room.poster !== 'none') {
+        var ps = el('button', 'poster'), what = window.Posters.NAMES[room.poster];
+        ps.innerHTML = R.svg(210, 150, R.poster(room.poster));
+        put(says(ps, what + ': we uncovered it together', box.mid + 289, base - 414), box.mid + 289, base - 268, 200, 143, 2);
+      }
       titles.filter(function (t) { return t.mine; }).slice(0, 4).forEach(function (t, i) {
         var b = el('button', 'rosette'); b.appendChild(el('span', '', N.icon(t.category)));
-        x = box.mid + (i % 2 ? 1 : -1) * 222; var y = base - 306 + Math.floor(i / 2) * 104;
+        x = box.mid + (room.poster === 'none' ? (i % 2 ? 1 : -1) * 222 : i % 2 ? -318 : -226); var y = base - 306 + Math.floor(i / 2) * 104;
         put(says(b, N.name(t.category), x, y - 76), x, y, 74, 74, 2);
       });
     }
@@ -459,14 +467,17 @@
     $('card').addEventListener('click', function (e) { if (e.target === this) this.close(); });
 
     // ---------- decorating ----------
-    var TABS = [['thing', '🪴 Things'], ['wall', '🧱 Wall'], ['floor', '🟫 Floor'], ['lights', '💡 Lights'], ['rug', '🧶 Rug'], ['view', '🪟 Window'], ['games', '🕹️ Games']];
+    var TABS = [['thing', '🪴 Things'], ['wall', '🧱 Wall'], ['floor', '🟫 Floor'], ['lights', '💡 Lights'], ['rug', '🧶 Rug'], ['view', '🪟 Window'], ['poster', '🖼️ Poster'], ['games', '🕹️ Games']];
     function say(t) { $('say').textContent = t; }
     function news() { return R.ITEMS.filter(function (i) { return i.need && room.have.indexOf(i.key) >= 0 && room.seen.indexOf(i.key) < 0; }); }
     function count_() {
       if (friend) return;
       var badges = T.badges(window.BadgeBook, read, keys(), { cups: T.cups(read, count).length }), f = T.facts(read, keys(), { cups: T.cups(read, count).length });
       facts = Object.assign({}, f, { badges: badges.reduce(function (n, g) { return n + g.won; }, 0), points: me ? me.points : 0, titles: titles.filter(function (t) { return t.mine; }).length });
-      var have = R.unlock(room, facts);
+      posters.forEach(function (id) { facts['p_' + id] = 1; });
+      var have = R.unlock(room, facts), won = have.filter(function (k) { return /^poster\./.test(k) && R.item('poster', k.slice(7)).need && room.have.indexOf(k) < 0; });
+      // The first one hangs itself up, so the player sees that they got it.
+      if (won.length && room.poster === 'none' && !room.have.some(function (k) { return won[0] !== k && /^poster\.(?!none)/.test(k); })) room.poster = won[0].slice(7);
       if (have.join() !== room.have.join()) { room.have = have; save(); }
       var n = news().length; $('news').hidden = !n; $('news').textContent = n; $('news').setAttribute('aria-label', n + ' new');
     }
@@ -479,7 +490,7 @@
       say('');
       picks(true);
       draw();
-      if (t === 'thing') lookAt(box.spots[spot]); else if (t !== 'games') lookAt(box.mid);
+      if (t === 'thing') lookAt(box.spots[spot]); else if (t === 'poster') lookAt(box.mid + (room.poster === 'none' ? 0 : 200)); else if (t !== 'games') lookAt(box.mid);
     }
     function change(slot, id) {
       if (slot === 'thing') room.spots = R.place(room.spots, spot, id); else room[slot] = id;
@@ -506,7 +517,9 @@
         if (tab === 'thing') root.appendChild(pick(el('span', 'big', '✕'), 'Nothing', !room.spots[spot], function () { change('thing', ''); }));
         R.ITEMS.filter(function (i) { return i.slot === tab; }).forEach(function (i) {
           var has = room.have.indexOf(i.key) >= 0, on = tab === 'thing' ? room.spots[spot] === i.id : room[tab] === i.id, how = R.how(i, facts);
-          var b = pick(R.sample(i, hour()), i.name, on, function () { if (has) { say(''); change(tab, i.id); } else say('🔒 ' + i.name + ': ' + how); });
+          // A picture that is still covered stays a secret.
+          var secret = tab === 'poster' && !has, name = secret ? 'Secret picture' : tab === 'poster' && i.need ? window.Posters.NAMES[i.id] : i.name;
+          var b = pick(secret ? el('span', 'big', '🖼️') : R.sample(i, hour()), name, on, function () { if (has) { say(''); change(tab, i.id); } else say('🔒 ' + name + ': ' + how); });
           if (!has) { b.classList.add('locked'); b.appendChild(el('span', 'lock', '🔒')); b.appendChild(el('small', '', how)); }
           if (shown.indexOf(i.key) >= 0) b.appendChild(el('span', 'fresh', 'New'));
           root.appendChild(b);
@@ -555,6 +568,7 @@
         takeArcade(got[1]);
         if (friend && now && arcade) nowPlaces();
         if (k) {
+          posters = ((k.together && k.together.posters) || []).filter(function (id) { return R.item('poster', id); });
           me = k.me || null; titles = k.titles || []; count = (k.me && k.me.cups) || 0;
           var mine = (k.me && k.me.boards) || {};
           if (arcade) {
