@@ -233,7 +233,7 @@
     var DOOR = R.svg(150, 320, '<path d="M0 320V24Q0 8 16 8h118q16 0 16 16v296z" fill="#5a2f8a"/><path d="M14 320V34q0-10 10-10h102q10 0 10 10v286z" fill="#8f56d8"/><rect x="30" y="66" width="90" height="96" rx="10" fill="#bfeaff"/><path d="M36 150 96 72M60 156l54-70" stroke="#fff" stroke-width="7" opacity=".6"/><rect x="30" y="184" width="90" height="112" rx="10" fill="#7a45c0"/><circle cx="118" cy="190" r="9" fill="#ffd23f"/><rect x="18" y="-22" width="114" height="42" rx="9" fill="#2b2358" stroke="#ffd23f" stroke-width="4"/>');
 
     // ---------- the room ----------
-    var world = $('world'), view = $('view'), scale = 1, box = null, pets = [], spot = 2, tab = '', tipEl = null, tipTimer = 0;
+    var world = $('world'), view = $('view'), scale = 1, box = null, pets = [], spot = 2, tab = '', tipEl = null, tipTimer = 0, wide = 0;
     // Puts a thing in the room. x: its middle, y: where its bottom is.
     function put(e, x, y, w, h, z) { e.style.left = (x - w / 2) + 'px'; e.style.top = (y - h) + 'px'; if (z != null) e.style.zIndex = Math.round(z); world.appendChild(e); return e; }
     // A word about something, over it, until the next tap.
@@ -271,7 +271,8 @@
     }
 
     function draw() {
-      var list = machines(), old = box, at = old ? (view.scrollLeft + view.clientWidth / 2) / scale - old.mid : 0, e;
+      var list = machines(), old = box, at = old ? (view.scrollLeft + wide / 2) / scale - old.mid : 0, e; // what is in the middle stays there
+      wide = view.clientWidth;
       box = measure(list.length + (tab === 'games' && list.length < R.MACHINES ? 1 : 0)); scale = box.s;
       var base = box.wall, y;
       tip('');
@@ -573,7 +574,7 @@
     draw();
     ask();
     requestAnimationFrame(step);
-    if (window.ResizeObserver) { var size = ''; new ResizeObserver(function () { var s = view.clientWidth + 'x' + view.clientHeight; if (s !== size) { size = s; draw(); } }).observe(view); }
+    if (window.ResizeObserver) { var size = ''; new ResizeObserver(function () { var s = view.clientWidth + 'x' + view.clientHeight; if (s !== size) { size = s; draw(); if (tab === 'thing') lookAt(box.spots[spot]); } }).observe(view); }
     else window.addEventListener('resize', draw);
     // Back from a game: there may be something new.
     if (!friend) document.addEventListener('visibilitychange', function () { if (!document.hidden) { count_(); draw(); ask(); } });
