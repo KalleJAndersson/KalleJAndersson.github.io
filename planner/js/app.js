@@ -1371,7 +1371,8 @@
 
   // Squad battles (Kalle, 26 Dec 2026): squads.html on the games' site does it all, this only tells what is going on.
   // r.squads: a line per squad from the mailbox (squadLines there); an older mailbox sends none, and then nothing shows.
-  function takeSquads(r) { if (Array.isArray(r.squads)) state.squads = r.squads; }
+  // r.squadsOpen: how many squads look for a battle right now, against anyone.
+  function takeSquads(r) { if (Array.isArray(r.squads)) { state.squads = r.squads; state.squadsOpen = r.squadsOpen || 0; } }
   function squadNews(q) {
     var now = Date.now(), min = Math.ceil((q.end - now) / 60000), vs = q.vs ? ' against ' + q.vs : '';
     if (q.start && q.end > now) return q.start > now ? 'The battle' + vs + ' starts now!' : 'Battle' + vs + ': ' + min + ' min left!';
@@ -1380,6 +1381,7 @@
     if (q.phase === 'lobby') return 'Get ready for the battle' + vs + '.';
     return q.phase === 'sent' ? 'Waiting for someone to accept.' : '';
   }
+  function squadDares() { var n = state.squadsOpen; return n ? n + (n === 1 ? ' squad is' : ' squads are') + ' looking for a battle!' : ''; }
   // The squad where the most is going on.
   function topSquad() { return (state.squads || []).slice().sort(function (a, b) { return !!squadNews(b) - !!squadNews(a) || (b.end || 0) - (a.end || 0); })[0]; }
   function renderSquads() {
@@ -1389,7 +1391,7 @@
     root.classList.toggle('on', !!news);
     root.textContent = '';
     root.appendChild(q ? el('span', { class: 'sqb f' + (q.frame || 0), 'aria-hidden': 'true', text: q.badge }) : el('span', { class: 'myhall-pic', 'aria-hidden': 'true', text: '⚔️' }));
-    root.appendChild(el('p', {}, [el('b', { text: q ? q.name : 'Squad battles' }), el('span', { text: news || (q ? 'Challenge another squad!' : 'Challenge another squad with your friends.') })]));
+    root.appendChild(el('p', {}, [el('b', { text: q ? q.name : 'Squad battles' }), el('span', { text: news || squadDares() || (q ? 'Challenge another squad!' : 'Challenge another squad with your friends.') })]));
     root.appendChild(el('a', { class: 'btn primary shelf-link', href: P.GAMES + '/squads.html', target: '_blank', rel: 'noopener', text: q ? 'Your squad' : 'Start a squad' }));
   }
 
