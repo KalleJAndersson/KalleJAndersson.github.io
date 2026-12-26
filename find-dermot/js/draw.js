@@ -24,6 +24,11 @@
   function drawPerson(ctx, p) {
     ctx.save();
     ctx.translate(p.x, p.y);
+    if (p.size) ctx.scale(p.size, p.size);
+    if (p.turn) { ctx.translate(0, -R.TURN_AT); ctx.rotate(p.turn); ctx.translate(0, R.TURN_AT); }
+    if (p.balls) {     // in the ball pit up to the waist
+      ctx.beginPath(); ctx.rect(-30, -80, 60, 66); ctx.clip();
+    }
     if (p.swim) {      // in the water up to the waist
       ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(0, -13, 14, 4.5, 0, 0, 7); ctx.fill();
       ctx.beginPath(); ctx.rect(-30, -80, 60, 67); ctx.clip();
@@ -31,8 +36,10 @@
     if (p.flip) ctx.scale(-1, 1);
 
     // shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.18)';
-    ctx.beginPath(); ctx.ellipse(0, 0, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
+    if (!p.turn) {
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.beginPath(); ctx.ellipse(0, 0, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
+    }
 
     // held item behind (balloon string goes up)
     if (p.item === 'balloon') {
@@ -182,6 +189,11 @@
       ctx.fillStyle = hc; ctx.fillRect(-6.8, -41.5, 13.6, 2);
     }
     ctx.restore();
+    if (p.balls) for (var b = 0; b < 4; b++) {
+      ctx.fillStyle = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71', '#9b59b6', '#e67e22'][(p.balls * (b + 3) + b * b) % 6];
+      ctx.beginPath(); ctx.arc(p.x - 11 + b * 7.4, p.y - 10 + (b % 2) * 2, 5.6, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(p.x - 12.6 + b * 7.4, p.y - 12 + (b % 2) * 2, 1.5, 0, 7); ctx.fill();
+    }
   }
 
   function drawProp(ctx, pr) {
@@ -581,12 +593,39 @@
     return list;
   }
 
-  function drawScene(ctx, scene, list) {
+  // Where everybody walks, the whole crowd is drawn again for every picture. So each of them is drawn once here, on one
+  // big sheet, and copied from it. SHEET: how sharp the sheet is; zoomed in further than that, people are drawn as usual.
+  var SHEET = 2, CELL_W = 38, CELL_H = 68, ACROSS = 24;
+  function sheetOf(scene) {
+    var n = scene.people.length, s = document.createElement('canvas'), c = s.getContext('2d');
+    s.width = CELL_W * SHEET * ACROSS; s.height = CELL_H * SHEET * Math.ceil(n / ACROSS); c.scale(SHEET, SHEET);
+    scene.people.forEach(function (p, i) {
+      p.cell = i;
+      drawPerson(c, Object.assign({}, p, { x: (i % ACROSS) * CELL_W + CELL_W / 2, y: Math.floor(i / ACROSS) * CELL_H + CELL_H - 4, flip: false }));
+    });
+    return s;
+  }
+  function copyPerson(ctx, sheet, p) {
+    var sx = (p.cell % ACROSS) * CELL_W * SHEET, sy = Math.floor(p.cell / ACROSS) * CELL_H * SHEET;
+    ctx.save(); ctx.translate(p.x, p.y); if (p.flip) ctx.scale(-1, 1);
+    ctx.drawImage(sheet, sx, sy, CELL_W * SHEET, CELL_H * SHEET, -CELL_W / 2, 4 - CELL_H, CELL_W, CELL_H); ctx.restore();
+  }
+
+  // view (may be left out): the part of the map that shows, { x0, y0, x1, y1, sharp: pixels per unit }
+  function drawScene(ctx, scene, list, view) {
+    var walking = view && scene.level.move && view.sharp < SHEET * 1.4;
+    if (walking && !scene.sheet) scene.sheet = sheetOf(scene);
     for (var i = 0; i < list.length; i++) {
-      if (list[i].prop) drawProp(ctx, list[i].prop);
-      else drawPerson(ctx, list[i].person);
+      var p = list[i].person, pr = list[i].prop, at = p || pr;
+      if (view && (at.x < view.x0 - 120 || at.x > view.x1 + 120 || at.y < view.y0 - 10 || at.y > view.y1 + 190)) continue;
+      if (pr) drawProp(ctx, pr);
+      else if (walking) copyPerson(ctx, scene.sheet, p);
+      else drawPerson(ctx, p);
     }
     drawOverlay(ctx, scene);
+    if (scene.level.photo) {       // every colour turns brown; what is light stays light
+      ctx.save(); ctx.globalCompositeOperation = 'color'; ctx.fillStyle = '#a5814e'; ctx.fillRect(0, 0, R.WORLD.w, R.WORLD.h); ctx.restore();
+    }
   }
 
   root.DermotDraw = {

@@ -244,12 +244,16 @@
     45: { pic: '⛰️', say: ['Mountains, {you}! Follow the zigzag up and down.', 'Zigzag, {you}. Up, down, up, down. Like my blood pressure.'] },
     49: { pic: '🐌', say: ['Round and round to the middle, {you}, like a snail shell.', 'A snail shell, {you}. Start in the corner, end in the middle. It’s your animal.'] },
     51: { pic: '📐', say: ['Fold it corner to corner, {you}, like my headscarf. Both halves match.', 'Folded corner to corner, {you}. Both halves match. Nobody else’s do, with you.'] },
-    X1: { pic: '🗝️', say: ['My secret chest, {you}! Only the very best helpers get to see these quilts.', 'My secret chest. 140 stars, {you}? I counted twice. Don’t touch anything.'] }
+    61: { pic: '🔲', say: ['Four patches make a square, {you}. Then the very same square again, and again.', 'Four in a square, {you}. Then the same four again. Even a parrot could do it.'] },
+    65: { pic: '👣', say: ['Every other row takes one step to the side, {you}. Like bricks in a wall!', 'Every other row moves one step, {you}. One. Like bricks. Like your brain.'] },
+    69: { pic: '💠', say: ['A diamond, {you}! Count your steps from the middle and out.', 'Count the steps from the middle, {you}. Slowly. I have until Christmas.'] },
+    73: { pic: '✚', say: ['A big plus sign in the middle, {you}, and it grows into the corners.', 'A plus sign, {you}. It grows into the corners. You’ve seen one, on your sums. Rarely.'] },
+    X1: { pic: '🗝️', say: ['My secret chest, {you}! Only the very best helpers get to see these quilts.', 'My secret chest. That many stars, {you}? I counted twice. Don’t touch anything.'] }
   };
   function twist(n) {
     var t = TWISTS[Shell.name(n)], mean = G.temper() > 3 ? 1 : 0;
     return t ? { html: '<div class="granFace">' + G.face(G.look('start')) + '</div>' + (t.pic ? '<span>' + t.pic + '</span>' : ''), text: G.fill(t.say[mean]), go: t.go ? t.go[mean] : '🧵 Yes, Grandma' } : null;
   }
-  Shell.init({ levels: R.LEVELS.length, extra: R.EXTRA.length, expertStars: 140, levelName: 'Quilt', expertLabel: '🎓 Expert quilts', expertRule: '6 extra quilts. One heart, and the clock is ticking', start: start, blank: blank, home: hello, twist: twist });
+  Shell.init({ levels: R.LEVELS.length, extra: R.EXTRA.length, expertStars: 181, levelName: 'Quilt', expertLabel: '🎓 Expert quilts', expertRule: '6 extra quilts. One heart, and the clock is ticking', start: start, blank: blank, home: hello, twist: twist });
   window.__game = { quilt: function () { return q; }, now: function () { return now; }, ready: function () { return taps; } };
 })();

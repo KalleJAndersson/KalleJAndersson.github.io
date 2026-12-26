@@ -6,7 +6,9 @@
   var LOOKS = [
     { out: ['#6fbf5b', '#5fae50'], floor: ['#a9e07c', '#9bd670'], top: '#3f9a4c', topSpot: ['#4fae58', '#368b45', '#58b95f'], side: '#256b39', edge: '#7fd07a', bits: ['#fff', '#ffd94f', '#ff9ac2'], tree: 'round', mover: '#e8673c' },
     { out: ['#f3d796', '#ebca82'], floor: ['#8fdcb0', '#80d2a4'], top: '#e6b872', topSpot: ['#edc583', '#dbaa62', '#f2d097'], side: '#a9743c', edge: '#fbe3b4', bits: ['#fff', '#ff8f7a', '#fff2cf'], tree: 'palm', mover: '#e2543f' },
-    { out: ['#dcebf7', '#cfe2f2'], floor: ['#a6dcc6', '#97d1ba'], top: '#f4faff', topSpot: ['#fff', '#e3effa', '#fff'], side: '#8db4d6', edge: '#fff', bits: ['#cfe4f6', '#fff', '#b9d5ee'], tree: 'pine', mover: '#5a7fd0' }
+    { out: ['#dcebf7', '#cfe2f2'], floor: ['#a6dcc6', '#97d1ba'], top: '#f4faff', topSpot: ['#fff', '#e3effa', '#fff'], side: '#8db4d6', edge: '#fff', bits: ['#cfe4f6', '#fff', '#b9d5ee'], tree: 'pine', mover: '#5a7fd0' },
+    { out: ['#dfa95c', '#d39a4c'], floor: ['#c9d877', '#bccc68'], top: '#b5522f', topSpot: ['#cc6a35', '#9c4229', '#e08a3c'], side: '#6e2c22', edge: '#f0a355', bits: ['#ffd25e', '#e8623a', '#fff0c4'], tree: 'autumn', mover: '#7a4fb0' },
+    { out: ['#2a2558', '#352e6b'], floor: ['#b9b4dc', '#aca6d3'], top: '#5a4c9c', topSpot: ['#6b5cb0', '#4c3f88', '#7d6fc2'], side: '#1f1a48', edge: '#a99bea', bits: ['#fff', '#ffe58a', '#8fe3ff'], tree: 'crater', mover: '#ff7d4d' }
   ];
   function look(n) { return LOOKS[n] || LOOKS[0]; }
   function rnd(i) { var x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }
@@ -82,8 +84,14 @@
   function tree(c, x, y, r, kind, i) {
     K.oval(c, x + r * 0.25, y + r * 0.35, r * 1.02, r * 0.95, 'rgba(0,40,20,.16)');
     var k, a;
-    if (kind === 'round') {
-      var g = i % 3 === 1 ? ['#3b8f47', '#4ba454', '#66bb63'] : ['#2f8044', '#409a50', '#59b060'];
+    if (kind === 'crater') {
+      if (i % 5 === 2) {       // a small planet with a ring
+        K.disc(c, x, y, r * 0.62, '#e8804f'); K.disc(c, x - r * 0.14, y - r * 0.16, r * 0.42, '#ffa66b');
+        c.strokeStyle = '#ffe0a8'; c.lineWidth = r * 0.13; c.beginPath(); c.ellipse(x, y, r, r * 0.28, -0.4, -0.35, 3.5); c.stroke(); return;
+      }
+      K.disc(c, x, y, r * 0.86, '#6d64a8'); K.disc(c, x + r * 0.05, y + r * 0.07, r * 0.7, '#3b3474'); K.disc(c, x + r * 0.1, y + r * 0.14, r * 0.52, '#474088');
+    } else if (kind === 'round' || kind === 'autumn') {
+      var g = kind === 'autumn' ? [['#c9512c', '#e06d33', '#f39149'], ['#d98a1f', '#eda72e', '#ffc95a'], ['#a83a2c', '#c44f36', '#dd6f4c']][i % 3] : i % 3 === 1 ? ['#3b8f47', '#4ba454', '#66bb63'] : ['#2f8044', '#409a50', '#59b060'];
       for (k = 0; k < 7; k++) K.disc(c, x + Math.cos(k * 0.9) * r * 0.6, y + Math.sin(k * 0.9) * r * 0.6, r * 0.46, g[0]);
       K.disc(c, x - r * 0.06, y - r * 0.08, r * 0.74, g[1]); K.disc(c, x - r * 0.2, y - r * 0.24, r * 0.42, g[2]);
     } else if (kind === 'palm') {

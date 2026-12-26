@@ -34,11 +34,11 @@ for (var li = 0; li < R.LEVELS.length; li++) {
     test(lv.name + ': exactly one Dermot over 200 seeds, nobody else matches him', function () {
       for (var seed = 1; seed <= 200; seed++) {
         var sc = R.generateScene(li, seed * 7919);
-        var full = sc.people.filter(function (p) { return R.featureCount(p) === 4; });
+        var full = sc.people.filter(function (p) { return R.featureCount(p) === 4 && !(p.copy && p.item === 'none'); });      // a robot has no tea
         assert.strictEqual(full.length, 1, 'seed ' + seed);
         assert.ok(full[0].isDermot);
         sc.people.forEach(function (p) {
-          if (!p.isDermot) assert.ok(R.featureCount(p) <= lv.decoyFeatures, 'too Dermot-like');
+          if (!p.isDermot && !p.copy) assert.ok(R.featureCount(p) <= lv.decoyFeatures, 'too Dermot-like');
         });
       }
     });
@@ -58,7 +58,7 @@ for (var li = 0; li < R.LEVELS.length; li++) {
         var sc = R.generateScene(li, seed * 31337), d = sc.dermot;
         sc.people.forEach(function (p) {
           if (p === d) return;
-          var ahead = p.y > d.y && p.y - d.y < 32 && Math.abs(p.x - d.x) < 15;
+          var k = lv.size || 1, ahead = lv.float ? p.y > d.y && Math.hypot(p.x - d.x, p.y - d.y) < 34 : p.y > d.y && p.y - d.y < 32 * k && Math.abs(p.x - d.x) < 15 * k;
           assert.ok(!ahead, 'seed ' + seed);
         });
       }
@@ -86,14 +86,19 @@ test('hint circle always contains Dermot', function () {
   }
 });
 
-test('22 places, and each has its own id, picture and icon', function () {
-  assert.strictEqual(R.LEVELS.length, 22);
-  global.self = { DermotRules: R }; require('../js/places.js'); var P = global.self.DermotPlaces, ids = {};
-  R.LEVELS.forEach(function (l, i) { assert.ok(!ids[l.id] && l.icon, l.name); ids[l.id] = 1; if (i >= 10) assert.ok(P.GROUNDS[l.id], l.name + ' has no ground'); });
+test('42 places, and each has its own id, picture and icon', function () {
+  assert.strictEqual(R.LEVELS.length, 42);
+  global.self = { DermotRules: R }; require('../js/places.js'); require('../js/places2.js'); var P = global.self.DermotPlaces, ids = {};
+  R.LEVELS.forEach(function (l, i) { assert.ok(!ids[l.id] && l.icon, l.name); ids[l.id] = 1; if (i >= 10) assert.ok(P.GROUNDS[l.id], l.name + ' has no ground'); if (i >= 22) Object.keys(l.props).forEach(function (k) { assert.ok(P.PROPS[k] || ['bench', 'speaker', 'lamp', 'kiosk', 'crates', 'balloons'].indexOf(k) >= 0, k + ' has no picture'); }); });
   delete global.self;
 });
-test('the later the place, the more lookalikes', function () {
-  for (var i = 1; i < R.LEVELS.length; i++) if (!R.LEVELS[i].dark && !R.LEVELS[i - 1].dark && i !== 10) assert.ok(R.LEVELS[i].decoys >= R.LEVELS[i - 1].decoys, R.LEVELS[i].name);
+test('the later the place, the more lookalikes, unless the place makes it hard in another way', function () {
+  var other = ['dark', 'move', 'fog', 'lights', 'photo', 'float', 'copies'], most = 0;
+  R.LEVELS.forEach(function (l, i) {
+    if (i === 10 || i === 22) most = 0;       // each batch of places starts a little easier
+    if (other.some(function (k) { return l[k]; })) return;
+    assert.ok(l.decoys >= most, l.name); most = l.decoys;
+  });
 });
 test('in the stadium everybody has a seat of their own', function () {
   var sc = R.generateScene(11, 5), seen = {};
@@ -103,9 +108,41 @@ test('swimmers are in the pool, and now and then Dermot is one of them', functio
   var wet = 0; for (var s = 1; s < 80; s++) { var sc = R.generateScene(10, s * 31); if (sc.dermot.swim) wet++; assert.ok(sc.people.filter(function (p) { return p.swim; }).length > 10); }
   assert.ok(wet > 2 && wet < 60, wet);
 });
+function at(id) { for (var i = 0; i < R.LEVELS.length; i++) if (R.LEVELS[i].id === id) return i; }
+test('in the old photograph nobody else has his four shapes, whatever the colour', function () {
+  for (var s = 1; s < 150; s++) R.generateScene(at('photo'), s * 77).people.forEach(function (p) { assert.ok(p.isDermot || R.shapeCount(p) < 4); });
+});
+test('in the marathon and at the crossing everybody walks, stays on the map, and no prop can hide Dermot', function () {
+  ['marathon', 'crossing'].forEach(function (id) {
+    for (var s = 1; s < 60; s++) {
+      var sc = R.generateScene(at(id), s * 13), x = sc.dermot.x;
+      assert.ok(sc.props.every(function (p) { return p.y < sc.dermot.y - 48; }));
+      for (var t = 0; t < 120; t += 7.3) {
+        R.stroll(sc, t);
+        sc.people.forEach(function (p) { assert.ok(p.x >= 29 && p.x <= R.WORLD.w - 29); });
+        assert.ok(R.hitTest(sc, sc.dermot.x, sc.dermot.y - 30));
+      }
+      R.stroll(sc, 0); assert.ok(Math.abs(sc.dermot.x - x) < 1e-6);
+    }
+  });
+});
+test('a floating Dermot is hit on his hat, whichever way up he is', function () {
+  for (var s = 1; s < 80; s++) {
+    var sc = R.generateScene(at('orbit'), s * 19), d = sc.dermot;
+    assert.ok(R.hitTest(sc, d.x + 20 * Math.sin(d.turn), d.y - 24 - 20 * Math.cos(d.turn)));
+    assert.ok(!R.hitTest(sc, d.x + 45 * Math.sin(d.turn), d.y - 24 - 45 * Math.cos(d.turn)));
+  }
+});
+test('forty robots, and nobody stands in front of the real mug', function () {
+  for (var s = 1; s < 80; s++) {
+    var sc = R.generateScene(at('factory'), s * 23), d = sc.dermot;
+    assert.ok(sc.people.filter(function (p) { return p.copy; }).length > 30); assert.strictEqual(d.item, 'mug');
+    sc.people.forEach(function (p) { assert.ok(p === d || !(p.y > d.y && p.y - d.y < 32 && Math.abs(p.x - d.x) < 24)); });
+  }
+});
 test('the total: an old total stands for the first ten places until they add up to more', function () {
   assert.strictEqual(R.totalOf({}, 0, 10), 0); assert.strictEqual(R.totalOf({ beach: 900, pool: 800 }, 7000, 10), 7800);
-  var all = {}; R.LEVELS.forEach(function (l) { all[l.id] = 900; }); assert.strictEqual(R.totalOf(all, 7000, 10), 22 * 900);
+  var all = {}; R.LEVELS.forEach(function (l) { all[l.id] = 900; }); assert.strictEqual(R.totalOf(all, 7000, 10), 42 * 900);
 });
 
 console.log('\n' + passed + ' tests passed');

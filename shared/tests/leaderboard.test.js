@@ -92,17 +92,17 @@ test('race boards: total on-screen play time to finish, only runs seen from the 
   });
 });
 
-test('Grandma\'s Quilt: stars first, then the lowest total time, 198 stars at most', function () {
-  var fill = function (n, v) { return Array(n).fill(v); }, score = function (s) { return L.levelScore(s, 60, 6); };
-  var full = { stars: fill(60, 3), times: fill(60, 20), extra: fill(6, 3), extraTimes: fill(6, 40) };
-  assert.deepStrictEqual(L.splitStars(score(full)), { stars: 198, secs: 1440 });
-  assert.strictEqual(L.READERS.quilt.fmtBest(score(full)), '198 ⭐ · ⏱ 24:00');
+test('Grandma\'s Quilt: stars first, then the lowest total time, 258 stars at most', function () {
+  var fill = function (n, v) { return Array(n).fill(v); }, score = function (s) { return L.levelScore(s, 80, 6); };
+  var full = { stars: fill(80, 3), times: fill(80, 20), extra: fill(6, 3), extraTimes: fill(6, 40) };
+  assert.deepStrictEqual(L.splitStars(score(full)), { stars: 258, secs: 1840 });
+  assert.strictEqual(L.READERS.quilt.fmtBest(score(full)), '258 ⭐ · ⏱ 30:40');
   var faster = Object.assign({}, full, { extraTimes: [39.9, 40, 40, 40, 40, 40] });
   assert.ok(score(faster) > score(full), 'a tenth of a second is enough');
-  var slowButMore = { stars: fill(60, 3), times: [], extra: [3] }, quickButFewer = { stars: fill(60, 3), times: fill(60, 1) };
+  var slowButMore = { stars: fill(80, 3), times: [], extra: [3] }, quickButFewer = { stars: fill(80, 3), times: fill(80, 1) };
   assert.ok(score(slowButMore) > score(quickButFewer), 'stars come before time');
   assert.strictEqual(score(Object.assign({ expert: fill(36, 3) }, full)), score(full), 'old expert stars do not count');
-  assert.strictEqual(L.splitStars(score({ stars: fill(99, 9), extra: fill(99, 9) })).stars, 198, 'never more than 198');
+  assert.strictEqual(L.splitStars(score({ stars: fill(99, 9), extra: fill(99, 9) })).stars, 258, 'never more than 258');
   assert.deepStrictEqual(L.splitStars(score({ stars: [3, 0, 2], times: [12.3] })), { stars: 5, secs: 612.3 }, 'no time counts as ten minutes');
   assert.ok(score({ stars: [1] }) > 234, 'passes every score from before, which were plain stars');
   assert.strictEqual(L.READERS.quilt.fmtBest(108), '108 ⭐');
@@ -235,7 +235,7 @@ test('stars there are to win, and scores as the arcade writes them', function ()
     // b has a time with the same stars, c only one from when it had two
     'antbridge.times': '{"b":{"s":3,"t":41.5},"c":{"s":2,"t":9}}', 'daedalus.save.v1': '{"best":{"c1r1":{"stars":3,"moves":1}}}', 'labyrinth.times': '{"c1r1":{"s":3,"t":2}}' };
   global.localStorage = { getItem: function (k) { return store[k] || null; }, setItem: function () {} };
-  assert.deepStrictEqual([L.starsOf('quilt'), L.starsOf('trickle'), L.starsOf('antbridge'), L.starsOf('cattower'), L.starsOf('nope')], [[5, 198], [3, 108], [8, 48], null, null]);
+  assert.deepStrictEqual([L.starsOf('quilt'), L.starsOf('trickle'), L.starsOf('antbridge'), L.starsOf('cattower'), L.starsOf('nope')], [[5, 258], [3, 108], [8, 48], null, null]);
   assert.strictEqual(L.READERS.antbridge.best(), 8e6 + 999999 - 415 - 6000 - 6000);
   assert.strictEqual(L.READERS.antbridge.fmtBest(L.READERS.antbridge.best()), '8 ⭐ · ⏱ 20:42');
   assert.strictEqual(L.READERS.labyrinth.best(), 3e6 + 999999 - 20);

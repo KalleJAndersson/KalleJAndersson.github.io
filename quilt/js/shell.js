@@ -3,7 +3,7 @@
  * the result panel. The game itself only draws a level and calls win / miss.
  *
  *   Shell.init({ levels: 24, start: function (level) {...}, twist: function (level) { return {pic or html, text, go} or null; } })
- *   extra: 6, expertStars: 140   expert levels after the last one, open from 140 stars; the ordinary levels never change
+ *   extra: 6, expertStars: 181   expert levels after the last one, open from 181 stars; the ordinary levels never change
  *   Shell.miss()  -> true when the last heart is gone
  *   Shell.win(quip, taps, title, secs) / Shell.lose(quip, title)   title is optional; taps = the fewest taps that solve it;
  *       secs = how long it took: with equal stars the lowest sum of best times wins (shared/leaderboard.js, levelScore)
@@ -51,6 +51,8 @@
   function total() {
     return save.stars.concat(save.expert, save.extra).reduce(function (t, v) { return t + (Number(v) || 0); }, 0);
   }
+  // The level's name on the month's board. The extra ones were 61 to 66 while there were 60 ordinary ones, and stay so.
+  function monthly(n) { return isExtra(n) ? 60 + n - opt.levels : n > 60 ? 'n' + n : n; }
   function count() { return opt.levels + opt.extra; }
   function reach() { return total() >= opt.expertStars ? count() : opt.levels; }
   function full() { return isExtra(level) ? 1 : HEARTS; }
@@ -89,6 +91,7 @@
       (function (k) { b.addEventListener('click', function () { play(k); }); })(n);
       box.appendChild(b);
     }
+    Chapters.show(box, { per: 30, names: ['The big chest', 'The attic', 'Under the bed'], now: next });
     $('playBtn').textContent = next > 1 ? '▶ ' + opt.levelName + ' ' + name(next) : '▶ Play';
     tally();
     if (opt.home) opt.home(save);
@@ -150,7 +153,7 @@
       } else timed += ' · your best: ' + clock(best);
     }
     if (BATTLE) { if (won) BATTLE.won(level, stars, secs); }
-    else if (won && window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: level, stars: stars, secs: secs });
+    else if (won && window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: monthly(level), stars: stars, secs: secs });
     if (stars > had) put(list(level), slot(level), stars);
     store();
     var last = level >= reach();
@@ -170,6 +173,9 @@
     init: function (o) {
       opt = o;
       opt.extra = o.extra || 0;
+      // 26 Dec 2026: 60 quilts became 80, and the extra ones moved from 140 stars to 181. Whoever had opened them keeps them open.
+      if (!save.grown) { save.grown = total() >= 140 ? 'open' : 'yes'; store(); }
+      if (save.grown === 'open') opt.expertStars = 140;
       $('playBtn').addEventListener('click', function () { play(nextLevel()); });
       $('backBtn').addEventListener('click', home);
       $('homeBtn').addEventListener('click', home);

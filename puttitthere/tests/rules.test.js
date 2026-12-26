@@ -39,8 +39,8 @@ function solve(cells, max) {
   return 99;
 }
 
-test('38 holes, every one can be played and finished under par by a good player', function () {
-  assert.strictEqual(HOLES.length, 38);
+test('56 holes, every one can be played and finished under par by a good player', function () {
+  assert.strictEqual(HOLES.length, 56);
   HOLES.forEach(function (h, i) {
     assert.strictEqual(R.problem(h.cells), '', h.name);
     var n = solve(h.cells, h.par);

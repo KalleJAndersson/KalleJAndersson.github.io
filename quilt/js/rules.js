@@ -20,7 +20,9 @@
   //   ring = frames from the edge to the middle, snake = in turn along one row and back along the next,
   //   minus = first - second = third, fold = mirrored both ways (folded in four)
   //   blocks = squares of two by two, spin = the same upside down, zigzag = mountains, spiral = in turn along a spiral,
-  //   corner = folded corner to corner, once = every one once in each row and column, climb = one more (or less) per step
+  //   corner = folded corner to corner, once = every one once in each row and column, climb = one more (or less) per step,
+  //   tile = four in a square, the same square over and over, brick = every other row one step along,
+  //   diamond = diamonds round the middle, star = a plus sign that grows out to the corners
   var LEVELS = [
     { r: 3, c: 3, holes: 1, opts: 3, rules: { shape: 'stripe' } },
     { r: 3, c: 3, holes: 2, opts: 4, rules: { shape: 'stripe', bg: 'cross' } },
@@ -81,7 +83,27 @@
     { r: 5, c: 5, holes: 6, opts: 6, rules: { shape: 'corner', ink: 'corner', bg: 'spiral' } },
     { r: 5, c: 4, holes: 5, opts: 6, rules: { count: 'climb', shape: 'diag', bg: 'snake' } },
     { r: 6, c: 6, moth: true, rules: { rot: 'turn', shape: 'spiral', bg: 'zigzag', ink: 'check' } },
-    { r: 6, c: 6, holes: 8, opts: 6, rules: { rot: 'turn', shape: 'zigzag', bg: 'spiral', ink: 'blocks' } }
+    { r: 6, c: 6, holes: 8, opts: 6, rules: { rot: 'turn', shape: 'zigzag', bg: 'spiral', ink: 'blocks' } },
+    { r: 4, c: 4, holes: 3, opts: 5, rules: { shape: 'tile' } },
+    { r: 5, c: 5, holes: 4, opts: 6, rules: { shape: 'tile', bg: 'stripe' } },
+    { r: 5, c: 5, moth: true, rules: { shape: 'tile', bg: 'diag' } },
+    { r: 6, c: 6, holes: 6, opts: 6, rules: { shape: 'tile', bg: 'ring', ink: 'cross' } },
+    { r: 4, c: 4, holes: 3, opts: 5, rules: { shape: 'brick' } },
+    { r: 5, c: 5, holes: 5, opts: 6, rules: { shape: 'brick', bg: 'tile' } },
+    { r: 5, c: 5, moth: true, rules: { shape: 'brick', bg: 'check', ink: 'stripe' } },
+    { r: 6, c: 6, holes: 7, opts: 6, rules: { rot: 'turn', bg: 'brick', shape: 'diag' } },
+    { r: 5, c: 5, holes: 4, opts: 5, rules: { shape: 'diamond' } },
+    { r: 5, c: 5, holes: 5, opts: 6, rules: { shape: 'diamond', bg: 'brick' } },
+    { r: 5, c: 5, moth: true, rules: { shape: 'diamond', bg: 'tile' } },
+    { r: 4, c: 3, holes: 4, opts: 6, rules: { count: 'sum', shape: 'brick', bg: 'diag' } },
+    { r: 5, c: 5, holes: 4, opts: 5, rules: { shape: 'star' } },
+    { r: 5, c: 5, holes: 6, opts: 6, rules: { shape: 'star', bg: 'diamond' } },
+    { r: 6, c: 6, moth: true, rules: { rot: 'turn', shape: 'tile', bg: 'brick', ink: 'diag' } },
+    { r: 5, c: 5, holes: 6, opts: 6, rules: { shape: 'once', bg: 'star', ink: 'brick' } },
+    { r: 5, c: 4, holes: 6, opts: 6, rules: { count: 'climb', shape: 'tile', bg: 'zigzag' } },
+    { r: 5, c: 5, holes: 7, opts: 6, rules: { shape: 'corner', bg: 'diamond', ink: 'tile' } },
+    { r: 5, c: 5, moth: true, rules: { rot: 'turn', shape: 'diamond', bg: 'star', ink: 'brick' } },
+    { r: 6, c: 6, holes: 10, opts: 6, rules: { rot: 'turn', shape: 'tile', bg: 'brick', ink: 'spiral' } }
   ];
   // Only in expert mode, numbered on from the levels above. Append new ones at the end.
   var EXTRA = [
@@ -116,6 +138,10 @@
   function blocks(r, c) { return (r >> 1) + (c >> 1); }
   // Up and down like mountains; side = the mountains lie on their side.
   function zigzag(r, c, R, C, side) { return side ? c + Math.abs(r - (R >> 1)) : r + Math.abs(c - (C >> 1)); }
+  function tile(r, c) { return r % 2 * 2 + c % 2; }
+  function brick(r, c, R, C, down) { return down ? r + c % 2 : c + r % 2; }
+  function diamond(r, c, R, C) { return Math.abs(r - (R >> 1)) + Math.abs(c - (C >> 1)); }
+  function star(r, c, R, C) { return Math.min(Math.abs(r - (R >> 1)), Math.abs(c - (C >> 1))); }
   // How far along the spiral a patch lies, from the top left corner to the middle.
   function spiral(r, c, R, C, down) {
     if (down) return spiral(c, r, C, R);
@@ -158,6 +184,10 @@
         if (kind === 'blocks') v = pool[blocks(r, c) % p];
         if (kind === 'zigzag') v = pool[zigzag(r, c, R, C, down) % 3];
         if (kind === 'spiral') v = pool[spiral(r, c, R, C, down) % 3];
+        if (kind === 'tile') v = pool[tile(r, c)];
+        if (kind === 'brick') v = pool[brick(r, c, R, C, down) % 3];
+        if (kind === 'diamond') v = pool[diamond(r, c, R, C) % 3];
+        if (kind === 'star') v = pool[star(r, c, R, C)];
         if (kind === 'spin') v = half[Math.min(i, R * C - 1 - i)];
         if (kind === 'corner') v = half[Math.min(r, c) * C + Math.max(r, c)];
         if (kind === 'once') v = pool[(rows[r] + cols[c]) % C];
@@ -187,9 +217,14 @@
       if (ok && h in val) out[val[h]] = true;
     }
     for (p = 1; p <= 4; p++) for (a = 0; a < p; a++) for (b = 0; b < p; b++) groups(function (r, c) { return (a * r + b * c) % p; });
-    for (p = 2; p <= 4; p++) for (a = 0; a < 2; a++) [snake, zigzag, spiral].forEach(function (way) { groups(function (r, c) { return way(r, c, R, C, a) % p; }); });
+    for (p = 2; p <= 4; p++) for (a = 0; a < 2; a++) [snake, zigzag, spiral, brick].forEach(function (way) { groups(function (r, c) { return way(r, c, R, C, a) % p; }); });
     for (p = 2; p <= 3; p++) groups(function (r, c) { return blocks(r, c) % p; });
     groups(function (r, c) { return ring(r, c, R, C); });
+    groups(tile);
+    if (R % 2 && C % 2) {       // these need a middle patch
+      for (p = 2; p <= 5; p++) groups(function (r, c) { return diamond(r, c, R, C) % p; });
+      groups(function (r, c) { return star(r, c, R, C); });
+    }
     if (!noMirror) [function (r, c) { return r * C + C - 1 - c; }, function (r, c) { return (R - 1 - r) * C + c; },
       function (r, c) { return n - 1 - (r * C + c); }].concat(R === C ? [function (r, c) { return c * C + r; }, function (r, c) { return (C - 1 - c) * C + R - 1 - r; }] : []).forEach(function (flip) {
       var fits = true;
