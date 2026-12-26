@@ -367,9 +367,12 @@
       // Whether challenges give points is up to the mailbox, so ask it. Once a point is saved the answer is known anyway.
       // It also tells about the weekly cup.
       // It never holds up the Hall of Fame for more than a few seconds.
-      var asked = !guestApi() ? {} : Promise.race([
-        fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
-          .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j || {}; }, function () { return {}; }),
+      var answer = !guestApi() ? null : fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j || {}; }, function () { return {}; });
+      // The player's own arcades come only from the mailbox, so they are taken however late it answers.
+      if (answer) answer.then(function (j) { takeHalls(j.halls); renderHalls(view()); });
+      var asked = !answer ? {} : Promise.race([
+        answer,
         new Promise(function (done) { setTimeout(done, 4000, {}); })
       ]);
       p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), asked]).then(function (res) {
@@ -557,7 +560,7 @@
   function renderHall() {
     renderPlayingAs(); // the player's own points come with the ranking
     var mine = howFar() ? myStanding(S.playerName(lsGet(LS_PLAYER))) : null;
-    if (mine) window.ArcadeLook.points(mine.points, state.hallStatus === 'ready'); // looks are earned with them
+    if (mine) window.ArcadeLook.points(mine.points); // looks are earned with them
     renderBoard(); // first, as the sizes need it on screen
     var was = state.hallEmpty;
     drawHall();
@@ -1571,22 +1574,6 @@
     return el('button', { class: 'btn dlg-x', type: 'button', text: '✕', 'aria-label': 'Close', title: 'Close', onclick: closeGame });
   }
 
-  // The top of a game's card: the picture, then name, facts, Play and the heart.
-  // On a wide screen the picture sits beside the rest.
-  function gameTop(g, play, facts) {
-    return el('div', { class: 'game-top' }, [
-      thumbEl(g, play, true),
-      el('div', { class: 'game-lead' }, [
-        el('h2', { text: g.title }),
-        el('div', { class: 'game-facts' }, facts.concat(g.releaseDate ? el('span', { text: 'Released ' + day(g.releaseDate) }) : null)),
-        el('div', { class: 'game-act' }, [
-          play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener' }, [playIc(), 'Play']) : null,
-          heart(g)
-        ])
-      ])
-    ]);
-  }
-
   function renderGame(d) {
     state.gameDirty = false;
     var g = S.findGame(d, state.openGameId);
@@ -1663,8 +1650,20 @@
 
     body.appendChild(closeX());
     body.appendChild(el('div', {}, [
-      gameTop(g, play, [g.addedBy ? el('span', { text: 'Added by ' + g.addedBy }) : null]),
-      g.description ? el('p', { class: 'game-text', text: g.description }) : null,
+      el('div', { class: 'dlg-head' }, [
+        el('div', { class: 'stack', style: 'gap:6px' }, [
+          el('h2', { text: g.title }),
+          el('div', { class: 'row muted small' }, [
+            play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener' }, [playIc(), 'Play']) : null,
+            heart(g),
+            mobileChip(g),
+            g.releaseDate ? el('span', { text: 'Released ' + day(g.releaseDate) }) : null,
+            g.addedBy ? el('span', { text: 'Added by ' + g.addedBy }) : null
+          ])
+        ]),
+      ]),
+      thumbEl(g, play, true),
+      g.description ? el('p', { text: g.description, style: 'line-height:1.5' }) : null,
 
       el('div', { class: 'section' }, [
         el('h3', { text: 'Rating' }),
@@ -1774,17 +1773,25 @@
   // Game view for guests: picture, play, description, categories, and (when
   // the guest mailbox is set up) a guest rating and comments.
   function renderGuestGame(g, body, draftText, hadFocus) {
-    var play = safeUrl(g.url), info = guestInfo(g.id);
-    // Playable on a phone is what players expect, so only the exceptions are told.
-    var tags = g.categories.concat(g.status && g.status !== 'Playable' ? g.status : [], g.mobile === 'no' ? 'Desktop only' : []);
+    var play = safeUrl(g.url);
     body.appendChild(closeX());
     body.appendChild(el('div', {}, [
-      gameTop(g, play, [
-        info.average === null ? null : el('span', { class: 'avg' }, [el('span', { class: 'star', text: '★ ' }),
-          info.average.toFixed(1) + ' from ' + info.count + ' guest' + (info.count === 1 ? '' : 's')])
+      el('div', { class: 'dlg-head' }, [
+        el('div', { class: 'stack', style: 'gap:6px' }, [
+          el('h2', { text: g.title }),
+          el('div', { class: 'row muted small' }, [
+            play ? el('a', { class: 'btn primary play', href: play, target: '_blank', rel: 'noopener' }, [playIc(), 'Play']) : null,
+            heart(g),
+            g.status ? el('span', { class: 'status', text: g.status }) : null,
+            mobileChip(g),
+            g.releaseDate ? el('span', { text: 'Released ' + day(g.releaseDate) }) : null
+          ])
+        ]),
       ]),
-      g.description ? el('p', { class: 'game-text', text: g.description }) : null,
-      tags.length ? el('div', { class: 'chips' }, tags.map(function (c) { return el('span', { class: 'chip', text: c }); })) : null,
+      thumbEl(g, play, true),
+      g.description ? el('p', { text: g.description, style: 'line-height:1.5' }) : null,
+      g.categories.length ? el('div', { class: 'chips' },
+        g.categories.map(function (c) { return el('span', { class: 'chip', text: c }); })) : null,
       guestApi() ? guestRateAndComment(g, draftText) : null
     ]));
     if (hadFocus) { var box = body.querySelector('#comment-text'); if (box) box.focus(); }
@@ -1795,13 +1802,16 @@
     var info = guestInfo(g.id);
     var mine = me.ratings[g.id] || 0;
     var busy = false;
+    var nameInput = el('input', { maxlength: 40, placeholder: 'Your name (optional)', 'aria-label': 'Your name', autocomplete: 'nickname' });
+    nameInput.value = me.name;
+    nameInput.addEventListener('change', function () { var m = guestMe(); m.name = nameInput.value.trim(); saveGuestMe(m); });
     // Bots fill in every field; people never see this one.
     var trap = el('input', { name: 'website', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true', class: 'trap' });
     var send = function (path, body, done) {
       if (busy) return;
       busy = true;
       var m = guestMe();
-      m.name = S.playerName(lsGet(LS_PLAYER)) || m.name; // every player has a name (js/player.js)
+      m.name = nameInput.value.trim();
       saveGuestMe(m);
       guestPost(path, Object.assign({ game: g.id, cid: m.cid, name: m.name, website: trap.value }, body)).then(function () {
         done(m);
@@ -1832,7 +1842,12 @@
     } }, [box, trap, el('div', { class: 'row end' }, [el('button', { class: 'btn primary', type: 'submit', text: 'Post comment' })])]);
     return el('div', { class: 'section guest-section' }, [
       el('h3', { text: 'Rate and comment' }),
-      el('div', { class: 'rate-row' }, [stars, el('span', { class: 'muted small', text: mine ? 'Your rating (tap again to clear)' : 'Your rating' })]),
+      el('div', { class: 'row', style: 'justify-content:space-between;flex-wrap:wrap' }, [
+        el('div', { class: 'row' }, [stars, el('span', { class: 'muted small', text: mine ? 'Your rating (tap again to clear)' : 'Your rating' })]),
+        el('span', { class: 'avg' }, [el('span', { class: 'star', text: '★ ' }),
+          info.average === null ? 'No guest ratings yet' : info.average.toFixed(1) + ' from ' + info.count + ' guest' + (info.count === 1 ? '' : 's')])
+      ]),
+      el('label', { class: 'guest-name' }, ['Name', nameInput]),
       info.comments.length ? el('ul', { class: 'comments' }, info.comments.map(function (c) {
         return el('li', { class: 'comment guest-comment' }, [
           el('div', { class: 'by' }, [el('span', { text: c.name + ' · ' + when(c.at) })]),
