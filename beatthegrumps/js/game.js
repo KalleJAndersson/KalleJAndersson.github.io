@@ -22,7 +22,8 @@
     try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ }
     return better;
   }
-  function open(n) { return n === 0 || save.stars[n - 1] || save.stars[n]; }
+  // one hard level never stops you: the one after it is open too
+  function open(n) { return n === 0 || save.stars[n - 1] || save.stars[n] || (n > 1 && save.stars[n - 2]); }
   function next() { for (var n = 0; n < N; n++) if (!save.stars[n]) return n; return N - 1; }
 
   // ---------- layout: board, the 8 beats under it, then the band; beside the board on a wide screen ----------
@@ -51,7 +52,7 @@
       if (e.type === 'hit') {
         if (e.chord > 1) fx.burst(X(e.f.x), Y(e.f.y), 3 + e.chord * 2, ['#ffd23e', '#ff7fd0', '#58b4ff'], 60 + e.chord * 35, 4);
         if (!quiet && e.chord > 1 && (chordT <= 0 || e.chord > chordN)) { chordN = e.chord; chordT = 0.55; fx.say((e.chord > 3 ? 'WOW! ' : '') + 'CHORD ×' + e.chord, X(e.f.x), Y(e.f.y) - o.tile * 0.7, 15 + e.chord * 3, ['', '', '#fff', '#ffd23e', '#ff9a4d', '#ff7fd0', '#ff7fd0'][Math.min(6, e.chord)]); if (e.chord > 2) M.chord(level, run.bar, e.chord); }
-        else if (!quiet && e.deaf && Math.random() < 0.3) fx.say('🎧 ?', X(e.f.x), Y(e.f.y) - o.tile * 0.6, 17, '#d6d0e8');
+        else if (!quiet && e.deaf && Math.random() < 0.3) fx.say(e.deaf > 2 ? '🧐 ×3?' : '🎧 ×2?', X(e.f.x), Y(e.f.y) - o.tile * 0.6, 17, '#d6d0e8');
         return;
       }
       if (e.type === 'cheered') { glad.push({ kind: e.f.kind, x: e.f.x, y: e.f.y, t: 0, way: e.f.x < 4 ? -1 : 1 }); if (glad.length > 16) glad.shift(); fx.burst(X(e.f.x), Y(e.f.y), 7, ['#ffd23e', '#ff7fae', '#5fd16a'], 110, 5, 60); if (!quiet) K.sfx('glad', 0.8 + Math.min(4, e.chord) * 0.15); return; }
@@ -63,14 +64,14 @@
       else if (e.type === 'over') over();
     });
   }
-  function toast(t) { var e = $('toast'); e.textContent = t; e.classList.remove('show'); void e.offsetWidth; e.classList.add('show'); }
+  function toast(t, tip) { var e = $('toast'); e.textContent = t; if (tip) { var i = document.createElement('small'); i.textContent = tip; e.appendChild(i); } e.classList.remove('show'); void e.offsetWidth; e.classList.add('show'); }
 
   // ---------- the band to choose from, and the buttons for one musician ----------
   function shop() {
     var box = $('shop'); box.innerHTML = '';
     run.l.band.forEach(function (kind) {
       var b = document.createElement('button'), k = R.BAND[kind]; b.className = 'card'; b.setAttribute('data-kind', kind); b.setAttribute('aria-label', k.name + ' on ' + k.plays + ', ' + k.cost + ' coins');
-      b.innerHTML = '<canvas width="112" height="104"></canvas><b></b><i></i>'; b.querySelector('b').textContent = { drum: 'all near', bells: 'often', trumpet: 'far, strong', bass: 'slows', diva: 'counts as 2' }[kind]; b.querySelector('i').textContent = k.cost;
+      b.innerHTML = '<canvas width="112" height="104"></canvas><b></b><i></i>'; b.querySelector('b').textContent = { drum: 'all near', bells: 'often', trumpet: 'far, strong', bass: 'slows', diva: 'counts as 2', crash: 'one big bang' }[kind]; b.querySelector('i').textContent = k.cost;
       b.style.setProperty('--c', A.COLOR[kind]); K.put(b.querySelector('canvas').getContext('2d'), A.who(kind, false), 56, 55, 88);
       b.addEventListener('pointerdown', function (e) { e.preventDefault(); choose(kind); hold = { id: e.pointerId, card: true }; try { b.setPointerCapture(e.pointerId); } catch (x) { /* already gone */ } });
       b.addEventListener('pointermove', function (e) { if (hold && hold.card && e.pointerId === hold.id) hover = square(e); });
@@ -178,7 +179,7 @@
   }
   // the whole band along the bottom of the title, playing on the beat
   function poster(c) {
-    var s = Math.min(st.w / 5.1, st.h * 0.17, 150), kinds = Object.keys(R.BAND);
+    var s = Math.min(st.w / 5.1, st.h * 0.17, 150), kinds = ['drum', 'bells', 'trumpet', 'bass', 'diva'];
     kinds.forEach(function (k, i) {
       var p = R.BAND[k].beats.indexOf(run.beat) >= 0 ? Math.max(0, 1 - run.beatT / run.beatLen * 0.8) : 0, x = st.w / 2 + (i - 2) * s * 1.02, y = st.h - s * 0.62 - (i % 2 ? s * 0.12 : 0);
       if (p) { c.globalAlpha = p; K.put(c, A.glow(k), x, y, s * 0.8); c.globalAlpha = 1; }
@@ -207,7 +208,7 @@
   }
 
   // ---------- screens ----------
-  function start(n) { K.audio(); begin(n, false); screen = 'play'; show('play'); toast(n ? R.LEVELS[n].name : 'Tap beside the road\nto place your band'); }
+  function start(n) { K.audio(); begin(n, false); screen = 'play'; show('play'); toast(n ? R.LEVELS[n].name : 'Tap beside the road\nto place your band', R.LEVELS[n].tip); }
   function over() {
     screen = 'end'; chosen = null; K.sfx(run.won ? 'win' : 'end'); var better = run.won && keep(level, run.stars, run.score), last = level === N - 1;
     if (run.won) for (var i = 0; i < 5; i++) fx.burst(st.w * (0.15 + i * 0.17), st.h * 0.35, 22, ['#ffd23e', '#ff7fae', '#5fd1c4', '#ff9a4d'], 330, 7, 160);
@@ -220,6 +221,7 @@
   function title() {
     $('titleBest').textContent = save.points ? '🏅 ' + save.points.toLocaleString('en') : ''; var box = $('levels'); box.innerHTML = '';
     R.LEVELS.forEach(function (l, n) { var b = document.createElement('button'); b.textContent = n + 1; b.disabled = !open(n); b.setAttribute('aria-label', 'Level ' + (n + 1) + ', ' + l.name + ', ' + (save.stars[n] || 0) + ' stars'); if (save.stars[n]) b.setAttribute('data-stars', '⭐⭐⭐'.slice(0, save.stars[n])); if (n === next()) b.className = 'next1'; b.addEventListener('click', function () { start(n); }); box.appendChild(b); });
+    if (window.Chapters) Chapters.show(box, { per: 8, names: ['Home town', 'On tour', 'World stars'], now: next() + 1 });
   }
   $('playBtn').addEventListener('click', function () { start(next()); }); $('homeBtn').addEventListener('click', home); $('againBtn').addEventListener('click', function () { start(run.won ? Math.min(N - 1, level + 1) : level); });
   K.mute($('muteBtn'));
