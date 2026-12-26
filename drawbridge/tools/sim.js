@@ -20,20 +20,20 @@ function play(cfg, seed, bot) {
     DR.step(st, DR.DT);
     st.events.length = 0;
   }
-  return { won: st.won, stars: DR.stars(st), score: st.score, par: st.par, hearts: st.hearts, combo: st.bestCombo, perfect: st.perfect };
+  return { won: st.won, stars: DR.stars(st), score: st.score, par: st.par, hearts: st.hearts, combo: st.bestCombo, perfect: st.perfect, lost: Math.round(st.lost) };
 }
 
 if (require.main === module) {
   ['keen', 'slow', 'idle'].forEach(function (bot) {
     console.log('\n== ' + bot + ' ==');
     DR.LEVELS.forEach(function (cfg, li) {
-      var stars = [], pct = [], wins = 0;
+      var stars = [], pct = [], lost = [], wins = 0;
       for (var s = 1; s <= 20; s++) {
         var r = play(cfg, s * 7919 + li, bot);
-        stars.push(r.stars); pct.push(r.score / r.par); if (r.won) wins++;
+        stars.push(r.stars); pct.push(r.score / r.par); lost.push(r.lost); if (r.won) wins++;
       }
       var avg = function (a) { return (a.reduce(function (x, y) { return x + y; }, 0) / a.length).toFixed(2); };
-      console.log('L' + (li + 1), cfg.bridges.join('+'), 'win', wins + '/20', 'stars', avg(stars), 'score/par', avg(pct));
+      console.log('L' + (li + 1), cfg.bridges.join('+'), 'win', wins + '/20', 'stars', avg(stars), 'score/par', avg(pct), 'held up', avg(lost));
     });
     var ds = [], dw = 0;
     for (var d = 1; d <= 20; d++) { var cfg = DR.dailyLevel(d * 104729); var r = play(cfg, d, bot); ds.push(r.stars); if (r.won) dw++; }

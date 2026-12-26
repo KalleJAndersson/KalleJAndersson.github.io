@@ -12,8 +12,11 @@ river, trains cross on the railway, and they take turns.
 - **Rush hour** ⏰: the last 20 seconds of every shift pay double (the edges glow).
 
 Bridge types: **lift** (1.4 s, auto lock), **swing** (2.1 s, slower auto lock),
-**fold** (0.9 s, never locks by itself). 12 shifts in 4 towns, daily shift the
-same for everyone (shared `../shared/daily.js`, streak with grace day), 13 badges,
+**fold** (0.9 s, never locks by itself). **sinking** (0.8 s down, 2.5 s up).
+30 shifts in 10 towns (`LEVELS`), three to a town; each town from the fifth on brings something new:
+fog, sinking bridges, freight trains, sailing races, gusts, four bridges. Equal stars on the leaderboard go to
+the least waiting (`st.lost`, kept in `drawbridge.times`). Daily shift the
+same for everyone (shared `../shared/daily.js`, streak with grace day), 16 badges,
 share text, friend leaderboard (`../shared/leaderboard.js`, key `drawbridge`).
 
 Files: `js/rules.js` (all rules, no DOM), `js/game.js` (drawing, input, screens),

@@ -110,7 +110,7 @@
     var beard = rng() < 0.18;
     var hair = pick(rng, HAIRS);
     return {
-      skin: pick(rng, SKINS),
+      skin: pick(rng, level.skins || SKINS),
       hair: hair,
       hairStyle: pick(rng, ['short', 'short', 'long', 'bun', 'bald', 'curly']),
       hat: hat,
@@ -126,6 +126,14 @@
       itemColor: pick(rng, HAT_COLORS),
       flip: rng() < 0.5
     };
+  }
+
+  // A crowd that likes his clothes: each of his things turns up as often as level.dress says.
+  function dressUp(rng, p, dress) {
+    if (rng() < (dress.hat || 0)) { p.hat = 'bucket'; p.hatColor = COLORS.teal; }
+    if (rng() < (dress.beard || 0)) { p.beard = true; p.beardColor = p.hair = COLORS.ginger; }
+    if (rng() < (dress.top || 0)) { p.topStyle = 'cardigan'; p.top = COLORS.mustard; }
+    if (rng() < (dress.glasses || 0)) p.glasses = 'round';
   }
 
   // Lookalikes share exactly `n` of Dermot's four features.
@@ -182,7 +190,41 @@
     puddle: { w: 70, h: 22, flat: true },
     phonebox: { w: 30, h: 80 },
     carousel: { w: 190, h: 150 },
-    balloons: { w: 40, h: 110 }
+    balloons: { w: 40, h: 110 },
+    pool: { w: 470, h: 200, flat: true },
+    lounger: { w: 60, h: 26, flat: true },
+    slide: { w: 120, h: 150 },
+    checkin: { w: 170, h: 74 },
+    luggage: { w: 46, h: 34 },
+    seats: { w: 110, h: 34 },
+    sign: { w: 90, h: 120 },
+    skis: { w: 26, h: 52 },
+    cabin: { w: 130, h: 104 },
+    flag: { w: 22, h: 50 },
+    dino: { w: 300, h: 150 },
+    statue: { w: 44, h: 110 },
+    vase: { w: 30, h: 56 },
+    tractor: { w: 130, h: 92 },
+    hay: { w: 54, h: 38 },
+    pumpkins: { w: 48, h: 26 },
+    scarecrow: { w: 50, h: 84 },
+    tent: { w: 120, h: 110 },
+    barrels: { w: 52, h: 40 },
+    banner: { w: 26, h: 110 },
+    shields: { w: 80, h: 50 },
+    funnel: { w: 90, h: 130 },
+    lifeboat: { w: 110, h: 44 },
+    ring: { w: 26, h: 40 },
+    rack: { w: 110, h: 60 },
+    till: { w: 90, h: 50 },
+    mannequin: { w: 26, h: 62 },
+    crater: { w: 130, h: 50, flat: true },
+    rocket: { w: 80, h: 180 },
+    rover: { w: 96, h: 56 },
+    dome: { w: 170, h: 96 },
+    teapot: { w: 130, h: 104 },
+    teatable: { w: 80, h: 50 },
+    poster: { w: 70, h: 100 }
   };
 
   // Person sprite footprint relative to their feet (x, y).
@@ -308,6 +350,158 @@
       hats: { none: 5, cap: 3, beanie: 2, bucket: 3, sunhat: 2, headband: 2 },
       tops: { plain: 5, twotone: 4, cardigan: 4 },
       props: { carousel: 1, balloons: 5, foodtruck: 2, stall: 3 }
+    },
+    // 26 Dec 2026: twelve more places. rows: people sit in seats; dark: you search with a torch;
+    // skins: other skin colours; dress: how often the crowd wears one of his things; crowdFeatures: how many of them at most.
+    {
+      id: 'pool',
+      name: 'Splash Pool',
+      blurb: 'Everybody in! Dermot does not take his hat off to swim. Or put down his tea.',
+      count: 440,
+      decoys: 30,
+      decoyFeatures: 3,
+      walk: { y0: 150, y1: 985 },
+      hats: { none: 6, cap: 2, sunhat: 3, bucket: 3, headband: 2 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 },
+      props: { pool: 3, lounger: 12, umbrella: 5, slide: 1, palm: 3 }
+    },
+    {
+      id: 'stadium',
+      name: 'Cup Final',
+      blurb: 'Ninety minutes, extra time and penalties. Dermot is only here for the half-time tea.',
+      count: 560,
+      decoys: 34,
+      decoyFeatures: 3,
+      walk: { y0: 330, y1: 985 },
+      hats: { none: 5, cap: 5, beanie: 3, bucket: 3 },
+      tops: { plain: 4, twotone: 6, cardigan: 3 },
+      props: {},
+      rows: { x: 27, y: 46, aisles: [300, 800, 1300] }
+    },
+    {
+      id: 'dark',
+      name: 'Power Cut',
+      blurb: 'All the lights went out at the night market. Good thing you brought a torch.',
+      count: 260,
+      decoys: 16,
+      decoyFeatures: 3,
+      walk: { y0: 130, y1: 985 },
+      hats: { none: 5, cap: 3, beanie: 1, bucket: 3, sunhat: 2, headband: 1 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 },
+      props: { stall: 6, lamp: 9, crates: 8 },
+      dark: true
+    },
+    {
+      id: 'airport',
+      name: 'Gate 22',
+      blurb: 'The flight is delayed. Dermot has made himself comfortable, but where?',
+      count: 500,
+      decoys: 36,
+      decoyFeatures: 3,
+      walk: { y0: 250, y1: 985 },
+      hats: { none: 6, cap: 4, beanie: 2, bucket: 3, sunhat: 1 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 },
+      props: { checkin: 3, luggage: 16, seats: 9, sign: 3 }
+    },
+    {
+      id: 'ski',
+      name: 'Ski Slope',
+      blurb: 'Fresh snow, fast skis and one man walking slowly downhill with a full mug.',
+      count: 480,
+      decoys: 38,
+      decoyFeatures: 3,
+      walk: { y0: 170, y1: 985 },
+      hats: { beanie: 8, none: 2, bucket: 4, headband: 3 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 },
+      props: { pine: 16, skis: 14, cabin: 2, flag: 10 }
+    },
+    {
+      id: 'museum',
+      name: 'Museum Monday',
+      blurb: 'Free entry today! Dermot says the dinosaur reminds him of an old friend.',
+      count: 500,
+      decoys: 40,
+      decoyFeatures: 3,
+      walk: { y0: 210, y1: 985 },
+      hats: { none: 5, cap: 3, beanie: 1, bucket: 3, sunhat: 2, headband: 1 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 },
+      props: { dino: 2, statue: 6, vase: 9, bench: 5 }
+    },
+    {
+      id: 'farm',
+      name: 'Harvest Festival',
+      blurb: 'Pumpkins, hay and a very big tractor. Dermot is comparing scarecrows.',
+      count: 520,
+      decoys: 42,
+      decoyFeatures: 3,
+      walk: { y0: 160, y1: 985 },
+      hats: { none: 4, sunhat: 6, cap: 3, bucket: 4 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 },
+      props: { tractor: 2, hay: 12, pumpkins: 14, scarecrow: 5 }
+    },
+    {
+      id: 'castle',
+      name: 'Castle Fair',
+      blurb: 'A thousand years ago, everybody drank ale. Dermot asked if they had any tea.',
+      count: 540,
+      decoys: 46,
+      decoyFeatures: 3,
+      walk: { y0: 230, y1: 985 },
+      hats: { none: 5, cap: 1, beanie: 3, bucket: 4, headband: 4 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 },
+      props: { tent: 6, barrels: 9, banner: 8, shields: 5 }
+    },
+    {
+      id: 'ferry',
+      name: 'Ferry to the Islands',
+      blurb: 'Two hours on deck, with waves on both sides. The tea is staying in the mug. So far.',
+      count: 520,
+      decoys: 48,
+      decoyFeatures: 3,
+      walk: { y0: 210, y1: 850 },
+      hats: { none: 5, cap: 3, beanie: 4, bucket: 4, sunhat: 1 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 },
+      props: { funnel: 2, lifeboat: 5, bench: 9, ring: 8 }
+    },
+    {
+      id: 'sale',
+      name: 'The Cardigan Sale',
+      blurb: 'Mustard cardigans, half price, today only. This will not make it easier.',
+      count: 540,
+      decoys: 54,
+      decoyFeatures: 3,
+      walk: { y0: 200, y1: 985 },
+      hats: { none: 5, cap: 3, beanie: 1, bucket: 3, sunhat: 2, headband: 1 },
+      tops: { cardigan: 7, plain: 2, twotone: 1 },
+      props: { rack: 10, till: 3, mannequin: 7 },
+      dress: { top: 0.45 }
+    },
+    {
+      id: 'moon',
+      name: 'Moon Base',
+      blurb: 'The kettle takes for ever up here. The locals are friendly, and rather green.',
+      count: 560,
+      decoys: 58,
+      decoyFeatures: 3,
+      walk: { y0: 160, y1: 985 },
+      hats: { none: 5, cap: 2, beanie: 2, bucket: 4, headband: 3 },
+      tops: { plain: 5, twotone: 3, cardigan: 3 },
+      props: { crater: 9, rocket: 2, rover: 3, dome: 3 },
+      skins: ['#8fd46a', '#6fc48a', '#a8e07a', '#7ab8e0', '#b39ae6', '#f2c9a6', '#5fae7a']
+    },
+    {
+      id: 'fanclub',
+      name: 'The Dermot Fan Club',
+      blurb: 'They love him so much that they all came dressed as him. Only one is the real one.',
+      count: 520,
+      decoys: 95,
+      decoyFeatures: 3,
+      walk: { y0: 190, y1: 985 },
+      hats: { bucket: 6, none: 3, cap: 1, beanie: 1 },
+      tops: { cardigan: 5, plain: 3, twotone: 2 },
+      props: { teapot: 3, teatable: 9, poster: 4, balloons: 5 },
+      dress: { hat: 0.35, beard: 0.3, top: 0.3, glasses: 0.3 },
+      crowdFeatures: 2
     }
   ];
 
@@ -363,7 +557,15 @@
       var r = personRect({ x: x, y: y });
       return tall.some(function (pr) { return rectsOverlap(r, propRect(pr), 2); });
     }
+    // Seats in rows: every seat is used once.
+    var seats = [];
+    if (level.rows) {
+      for (var sy = level.walk.y0 + 50; sy <= level.walk.y1; sy += level.rows.y) for (var sx = 22; sx < WORLD.w - 16; sx += level.rows.x) {
+        if (!level.rows.aisles.some(function (a) { return Math.abs(sx - a) < 24; })) seats.push({ x: sx, y: sy });
+      }
+    }
     function spot() {
+      if (level.rows) return seats.length ? seats.splice(Math.floor(rng() * seats.length), 1)[0] : null;
       for (var tries = 0; tries < 400; tries++) {
         var x = 14 + rng() * (WORLD.w - 28);
         var y = level.walk.y0 + 48 + rng() * (level.walk.y1 - level.walk.y0 - 48);
@@ -377,7 +579,8 @@
       var s = spot();
       if (!s) continue;
       var p = randomPerson(rng, level);
-      stripFeatures(rng, p, 1);
+      if (level.dress) dressUp(rng, p, level.dress);
+      stripFeatures(rng, p, level.crowdFeatures || 1);
       p.x = s.x; p.y = s.y;
       people.push(p);
     }
@@ -391,6 +594,10 @@
 
     // Place Dermot away from the very edges so he is always reachable.
     var dermot = null;
+    if (level.rows) {
+      var free = seats.filter(function (s) { return s.x > 60 && s.x < WORLD.w - 60 && s.y > level.walk.y0 + 80; }), seat = free[Math.floor(rng() * free.length)];
+      dermot = Object.assign({}, DERMOT_LOOK, { x: seat.x, y: seat.y, flip: rng() < 0.5, isDermot: true });
+    }
     for (var t = 0; t < 1000 && !dermot; t++) {
       var dx = 60 + rng() * (WORLD.w - 120);
       var dy = level.walk.y0 + 80 + rng() * (level.walk.y1 - level.walk.y0 - 100);
@@ -403,6 +610,12 @@
       return !(ahead && Math.abs(p.x - dermot.x) < 15);
     });
     people.push(dermot);
+    // Whoever stands in a pool is in the water up to the waist.
+    props.forEach(function (pr) {
+      if (pr.type !== 'pool') return;
+      var r = propRect(pr);
+      people.forEach(function (p) { if (Math.pow((p.x - pr.x) / 215, 2) < 1 && p.y > r.y0 + 26 && p.y < r.y1 - 2) p.swim = true; });
+    });
 
     return { level: level, levelIndex: levelIndex, seed: seed, props: props, people: people, dermot: dermot };
   }

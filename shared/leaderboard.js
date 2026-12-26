@@ -277,6 +277,7 @@
     };
     return r;
   }
+  function leastWaiting(r) { r.unit = ['most stars, then the least waiting', 'flest stjärnor, sedan minst väntan']; return r; }
   function withToday(r, today) { r.today = today; return r; }
   function starsIn(key, field) { return function () { var s = J(key); return s && s[field || 'stars']; }; }
 
@@ -345,7 +346,7 @@
     'pebblelane':      timed({ unit: ['cases solved', 'fall lösta'], best: function () { var s = J('pebblelane.v1'); return s && s.stats ? s.stats.won : 0; } }, clockOf('pebblelane')),
     'hedgelight':      { unit: ['points', 'poäng'], best: function () { var s = J('hedgelight-v1'); return s ? s.best : 0; }, today: own('hedgelight-v1', 'daily') },
     'burrow':          daily('burrow', { dailyIsBest: true, unit: ['points', 'poäng'], best: function () { var s = J('burrow-v1'); return s && s.profile ? s.profile.best : 0; } }),
-    'drawbridge':      daily('drawbridge', { unit: ['stars', 'stjärnor'], best: stars('drawbridgeRush.v1') }),
+    'drawbridge':      daily('drawbridge', leastWaiting(starTimes('drawbridge', 90, starsIn('drawbridgeRush.v1')))), // a shift always lasts as long, so its time is the waiting
     'oneplank':        withToday(starTimes('oneplank', 108, starsIn('oneplank.v1')), own('oneplank.v1', 'daily')),
     // Ice Road: stars on the lakes; the daily lake has its own points board (1000 per season + coins left x10)
     'iceroad':         daily('iceroad', starTimes('iceroad', 48, starsIn('iceroad.v1'))),
@@ -390,7 +391,7 @@
   };
 
   // The most stars there are in the other star games (a new level there: change it here too, tests/leaderboard.test.js checks).
-  var MAX_STARS = { fossiljakt: 48, loshu: 432, trickle: 108, drawbridge: 36 };
+  var MAX_STARS = { fossiljakt: 48, loshu: 432, trickle: 108 };
   // [stars won, stars there are], or null for a game without stars. For the "Stars left" filter.
   function starsOf(game) {
     var g = READERS[game], max = g && (g.max || MAX_STARS[game]), have;
