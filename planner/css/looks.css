@@ -1,4 +1,4 @@
-/* The other looks of the arcade: dark, space, and the ones earned with points (winter, sea, retro). js/settings.js sets
+/* The other looks of the arcade: dark, space, and the ones earned with points (winter, sea, forest, retro, dragon). js/settings.js sets
    data-look on <html>; without it the page is the light one and only the switch and the settings window apply.
    All of them are dark and share the rules, each has its colours. The site's shared/looks.css has the same colours. */
 
@@ -31,6 +31,11 @@
 
 /* The settings window */
 #dlg-settings { width: min(460px, 94vw); box-sizing: border-box; }
+/* The title and ✕ stay on top of what scrolls */
+#dlg-settings { padding-top: 0; }
+.set-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; margin: 0 -16px 8px; padding: 12px 16px 8px; background: var(--card, #fff); }
+#dlg-settings .set-head h2 { flex: 1; margin: 0; }
+#dlg-settings .dlg-x { position: static; float: none; flex: none; margin: 0; }
 #dlg-settings h3 { margin: 16px 0 8px; font-size: 1.1rem; }
 .sets { clear: both; display: grid; gap: 8px; }
 .set { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 8px 12px; border: 2px solid #d5dff3; border-radius: 13px; background: #f6f9ff; color: #2a2470; font: inherit; text-align: left; cursor: pointer; }
@@ -48,13 +53,14 @@ a.set::after { content: ""; width: 9px; height: 9px; margin-right: 6px; border: 
 .set[aria-checked=true] > i::after { transform: translateX(22px); }
 .set:hover, .look-card:not(:disabled):hover { border-color: var(--pink); }
 #dlg-settings :is(button, a):focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
-.look-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.look-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 .look-card { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; padding: 5px 5px 8px; border: 3px solid #d5dff3; border-radius: 13px; background: #f6f9ff; color: #2a2470; font: inherit; text-align: center; cursor: pointer; }
 .look-card[aria-pressed=true] { border-color: #4d9000; }
 .look-card:disabled { cursor: default; color: inherit; }
-.look-card b { font-size: .95rem; line-height: 1.15; overflow-wrap: anywhere; }
+.look-card b { font-size: .95rem; line-height: 1.15; }
+.look-paid { font-weight: 700; }
 .look-card small { font-size: .82rem; line-height: 1.2; }
-.look-pic { display: flex; align-items: center; justify-content: center; height: 58px; border-radius: 8px; font-size: 1.9rem; line-height: 1; }
+.look-pic { display: flex; align-items: center; justify-content: center; height: 66px; border-radius: 8px; font-size: 1.9rem; line-height: 1; }
 .look-card:disabled .look-pic { filter: saturate(.55) brightness(.85); }
 .look-pic.light { background: linear-gradient(#bfe7ff, #fff3fa); }
 .look-pic.dark { background: linear-gradient(#4a2a5e, #15141d); }
@@ -62,6 +68,8 @@ a.set::after { content: ""; width: 9px; height: 9px; margin-right: 6px; border: 
 .look-pic.winter { background: radial-gradient(circle at 18% 30%, #fff 0 2px, transparent 3px), radial-gradient(circle at 82% 22%, #fff 0 2px, transparent 3px), radial-gradient(circle at 72% 60%, #fff 0 1.5px, transparent 2.5px), radial-gradient(ellipse 90% 40% at 50% 105%, #dff0fb 0 98%, transparent), linear-gradient(#0a1a36, #2a6f86); }
 .look-pic.sea { background: radial-gradient(circle at 20% 40%, transparent 0 4px, #bff5ff 5px 6px, transparent 7px), radial-gradient(circle at 82% 28%, transparent 0 3px, #bff5ff 4px 5px, transparent 6px), radial-gradient(ellipse 90% 30% at 50% 105%, #d9bd84 0 98%, transparent), linear-gradient(#1aa0b0, #04384f); }
 .look-pic.retro { background: linear-gradient(transparent 62%, #17062e 62%), radial-gradient(circle at 50% 62%, #ffb13d 0, #ff3cc8 26px, transparent 27px), #2e1257; }
+.look-pic.forest { background: radial-gradient(circle at 18% 35%, #f6ffb0 0 2px, transparent 5px), radial-gradient(circle at 80% 28%, #f6ffb0 0 2px, transparent 5px), radial-gradient(circle at 72% 62%, #f6ffb0 0 1.5px, transparent 4px), radial-gradient(ellipse 90% 34% at 50% 105%, #2b7a5c 0 98%, transparent), linear-gradient(#0b2a3a, #1a6a60); }
+.look-pic.dragon { background: radial-gradient(circle at 16% 40%, #ffd23d 0 2px, transparent 3px), radial-gradient(circle at 84% 30%, #ffd23d 0 2px, transparent 3px), radial-gradient(ellipse 80% 36% at 50% 108%, #ffc83d 0 98%, transparent), linear-gradient(#2a0808, #d9481a); }
 .look-bar { display: block; height: 7px; margin: 0 6px; border-radius: 9px; background: linear-gradient(90deg, var(--pink) var(--full), rgba(130,130,170,.35) var(--full)); }
 
 /* The heart that makes a game a favourite */
@@ -98,6 +106,8 @@ html[data-look=space] { --bg: #0b0a2a; --panel: #1b1849; --panel2: #2a2566; --ed
 html[data-look=winter] { --bg: #0a1a36; --panel: #14305a; --panel2: #1e4274; --edge: #4a7fb8; --bar: linear-gradient(100deg, #0c2244, #1d5078); --board: linear-gradient(160deg, #123058, #1d5078 55%, #2a6f86); --glow: #a8e4ff; --hover: #d8f3ff; }
 html[data-look=sea] { --bg: #032c42; --panel: #06425c; --panel2: #0b5873; --edge: #2690a3; --bar: linear-gradient(100deg, #04384f, #0a7484); --board: linear-gradient(160deg, #053c55, #0a6478 55%, #0f7d80); --glow: #8ff5ea; --hover: #8ff5ea; }
 html[data-look=retro] { --bg: #0d0420; --panel: #1c0b38; --panel2: #2e1257; --edge: #8a2fc9; --bar: linear-gradient(100deg, #17062e, #5b1080); --board: linear-gradient(160deg, #1f0a40, #4a1280 55%, #7a1478); --glow: #38f0ff; --hover: #ffe14d; --blue: #38f0ff; }
+html[data-look=forest] { --bg: #06201f; --panel: #0d3534; --panel2: #15494a; --edge: #3a8f7c; --bar: linear-gradient(100deg, #0b2a2a, #1a5c50); --board: linear-gradient(160deg, #0d3534, #155a50 55%, #3f4a86); --glow: #a5ffd0; --hover: #a5ffd0; }
+html[data-look=dragon] { --bg: #1c0609; --panel: #34101a; --panel2: #4c1a22; --edge: #b8801e; --bar: linear-gradient(100deg, #2a0808, #7a1a14 60%, #a8541a); --board: linear-gradient(160deg, #3a0c12, #6a1a16 55%, #8a4a12); --glow: #ffd75e; --hover: #ffd75e; --blue: #ffc26b; }
 html[data-look] body { background: var(--bg); }
 
 /* Banner */
@@ -229,17 +239,21 @@ html[data-look] .trends :is(h2, h3) { border-color: var(--edge); }
 html[data-look] .trends .risk { color: #ffc97a; }
 
 /* Looks with a picture: it is behind the page, so the page itself has no ground of its own */
-html:is([data-look=space], [data-look=winter], [data-look=sea], [data-look=retro]) body { background: none; }
+html[data-look]:not([data-look=dark]) body { background: none; }
 html[data-look=space] { --glow: #7fe3ff; --hover: #7fe3ff; }
 html[data-look=space] .topbar h1::before { content: "🪐 "; text-shadow: none; }
 html[data-look=winter] .topbar h1::before { content: "❄️ "; text-shadow: none; }
 html[data-look=sea] .topbar h1::before { content: "🐠 "; text-shadow: none; }
 html[data-look=retro] .topbar h1::before { content: "👾 "; text-shadow: none; }
+html[data-look=forest] .topbar h1::before { content: "🍄 "; text-shadow: none; }
+html[data-look=dragon] .topbar h1::before { content: "🐉 "; text-shadow: none; }
 html:not([data-look=dark])[data-look] :is(.hero-card, .hero-wait, .start-card:not(.done), .tile) { border-color: var(--edge); }
 html:not([data-look=dark])[data-look] :is(.hero-card, a.start-card, .tile):hover { border-color: var(--hover); box-shadow: 0 0 22px var(--hover); }
 html:not([data-look=dark])[data-look] :is(.start h2, .all-title) { color: var(--glow); text-shadow: 0 1px 3px var(--bg), 0 0 12px var(--bg); }
 html[data-look=space] .hero-card { box-shadow: 0 0 34px rgba(160,111,240,.5); }
 html[data-look=retro] .hero-card { box-shadow: 0 0 30px rgba(255,60,200,.55); }
+html[data-look=forest] .hero-card { box-shadow: 0 0 30px rgba(95,240,200,.4); }
+html[data-look=dragon] .hero-card { box-shadow: 0 0 34px rgba(255,170,40,.6); }
 html:not([data-look=dark])[data-look] :is(.start-info, .creature p) { text-shadow: 0 0 4px var(--bg), 0 1px 2px var(--bg); }
 #scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 #scene.space { background: linear-gradient(180deg, #0b0a2a, #1a1050 55%, #3a1660); }
@@ -312,6 +326,45 @@ html:not([data-look=dark])[data-look] .creature { padding: 6px 12px; border-radi
 @keyframes grid { from { background-position: 0 0, 50% 0; } to { background-position: 0 60px, 50% 0; } }
 @keyframes hop-px { 50% { transform: translateY(-12px); } }
 
+/* Magic forest: tall trees in the mist, an owl, mushrooms that glow and fireflies */
+#scene.forest { background: linear-gradient(180deg, #08222e, #115049 60%, #0c3a35); }
+.for-moon { left: 56%; top: 70px; width: 90px; height: 90px; border-radius: 50%; background: #e9ffe0; opacity: .85; box-shadow: 0 0 80px 34px rgba(190,255,210,.28); }
+.for-trees { left: 0; bottom: 0; width: 100%; height: 100%; }
+.for-mist { left: -20%; right: -20%; bottom: 8%; height: 34%; background: radial-gradient(ellipse 40% 45% at 30% 50%, rgba(160,255,220,.24), transparent), radial-gradient(ellipse 40% 45% at 72% 60%, rgba(160,220,255,.2), transparent); animation: mist 18s ease-in-out infinite alternate; }
+.for-side { left: 0; bottom: 0; width: 24vw; height: 100%; }
+.for-side.right { left: auto; right: 0; transform: scaleX(-1); }
+.for-owl .eyes { transform-origin: 0 -10px; animation: blink 5s infinite; }
+.for-floor { left: 0; bottom: 0; width: 100%; height: max(150px, 24vh); }
+.for-flies { inset: -30px; background: radial-gradient(circle at 60px 70px, #f8ffb4 0 2.4px, rgba(220,255,120,.35) 3.5px, transparent 11px), radial-gradient(circle at 260px 200px, #f8ffb4 0 2px, rgba(220,255,120,.35) 3px, transparent 9px), radial-gradient(circle at 150px 320px, #f8ffb4 0 2.6px, rgba(220,255,120,.35) 4px, transparent 12px); background-size: 360px 380px; animation: flies 9s ease-in-out infinite alternate; }
+.for-flies.two { background-size: 290px 330px; background-position: 120px 90px; animation: flies 7s ease-in-out -3s infinite alternate-reverse; }
+@keyframes mist { to { transform: translateX(10%); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@keyframes flies { 0% { transform: translate(-14px, 12px); opacity: .35; } 50% { transform: translate(10px, -8px); opacity: 1; } 100% { transform: translate(24px, 14px); opacity: .5; } }
+
+/* Dragon gold: a volcano, a castle, a heap of gold and a dragon that breathes fire */
+#scene.dragon { background: linear-gradient(180deg, #14040a, #4a0f14 50%, #a83a14 82%); }
+.drg-glow { left: 10%; right: 10%; bottom: 10%; height: 70%; background: radial-gradient(ellipse at 50% 60%, rgba(255,140,40,.6), transparent 65%); animation: glow-drg 4s ease-in-out infinite; }
+.drg-land { left: 0; bottom: 0; width: 100%; height: max(300px, 52vh); }
+.drg-lava { animation: lava 3s ease-in-out infinite; }
+.drg-flag { transform-origin: 975px 70px; animation: flag 1.2s ease-in-out infinite alternate; }
+.drg-hoard { right: 2%; bottom: -8px; width: min(420px, 62vw); }
+#scene-front { position: fixed; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; }
+.drg-fly { position: absolute; left: 0; top: 0; width: 340px; filter: drop-shadow(0 10px 14px rgba(0,0,0,.5)); animation: dragon 50s linear 1s infinite backwards; }
+.drg-fly svg { display: block; width: 100%; overflow: visible; }
+.drg-wing { transform-origin: 158px 102px; animation: wing .9s ease-in-out infinite alternate; }
+.drg-wing.far { transform-origin: 180px 98px; animation-delay: -.12s; }
+.drg-fly .drg-fire { position: absolute; right: 88%; top: 40%; width: 46%; transform-origin: 100% 50%; animation: fire 50s linear 1s infinite backwards; }
+.drg-embers { left: 0; right: 0; top: 0; bottom: -320px; background: radial-gradient(circle at 40px 60px, #ffd23d 0 1.8px, transparent 3px), radial-gradient(circle at 190px 150px, #ff8a2e 0 2.4px, transparent 3.6px), radial-gradient(circle at 280px 260px, #ffb52e 0 1.6px, transparent 2.6px); background-size: 320px 320px; animation: embers 15s linear infinite; }
+.drg-embers.near { background-size: 440px 320px; background-position: 90px 40px; animation-duration: 9s; opacity: .7; }
+.drg-coin { position: fixed; z-index: 50; width: 16px; height: 16px; margin: -8px; border-radius: 50%; box-sizing: border-box; border: 2px solid #b87a08; background: radial-gradient(circle at 35% 30%, #fff6b8, #ffc83d 60%); pointer-events: none; }
+@keyframes glow-drg { 50% { opacity: .65; } }
+@keyframes lava { 50% { filter: brightness(1.25); } }
+@keyframes flag { to { transform: skewY(9deg) scaleX(.85); } }
+@keyframes wing { from { transform: rotate(-9deg); } to { transform: rotate(16deg) scaleY(.62); } }
+@keyframes dragon { 0% { transform: translate(calc(100vw + 60px), 22vh); } 4% { transform: translate(66vw, 34vh); } 8% { transform: translate(34vw, 24vh); } 12% { transform: translate(-6vw, 32vh); } 17%, 100% { transform: translate(-560px, 14vh); } }
+@keyframes fire { 0%, 5% { transform: scale(0); } 5.8%, 6.8%, 7.8% { transform: scale(1); } 6.3%, 7.3% { transform: scale(.8, .88); } 9%, 100% { transform: scale(0); } }
+@keyframes embers { to { transform: translateY(-320px); } }
+
 @media (max-width: 760px) {
   .sky-ringed { width: 190px; right: -60px; }
   .sky-blue { width: 120px; left: -44px; }
@@ -320,10 +373,14 @@ html:not([data-look=dark])[data-look] .creature { padding: 6px 12px; border-radi
   .sky-ringed, .sky-blue, .sky-moon { opacity: .55; }
   .sky-rocket { width: 66px; }
   .sea-whale { width: 190px; opacity: .4; }
+  .drg-fly { width: 230px; }
+  .for-side { width: 34vw; opacity: .8; overflow: visible; }
+  .drg-lava { opacity: .5; }
   .ret-cat { width: 64px; } .ret-coin, .ret-heart { width: 34px; opacity: .7; } .ret-ship { width: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #scene > *, .sky-rocket .flame, .ret-floor i { animation: none; }
+  #scene *, #scene { animation: none; }
+  #scene-front { display: none; }
   .sea-fish.one { transform: translate(12vw, 34vh); } .sea-fish.two { transform: translate(78vw, 66vh); } .sea-fish.three { transform: translate(40vw, 80vh); }
   .sky-rocket { transform: translate(8vw, 62vh) rotate(-22deg); }
 }

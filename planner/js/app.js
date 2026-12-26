@@ -557,7 +557,7 @@
   function renderHall() {
     renderPlayingAs(); // the player's own points come with the ranking
     var mine = howFar() ? myStanding(S.playerName(lsGet(LS_PLAYER))) : null;
-    if (mine) window.ArcadeLook.points(mine.points); // looks are earned with them
+    if (mine) window.ArcadeLook.points(mine.points, state.hallStatus === 'ready'); // looks are earned with them
     renderBoard(); // first, as the sizes need it on screen
     var was = state.hallEmpty;
     drawHall();

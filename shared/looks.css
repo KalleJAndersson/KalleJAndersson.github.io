@@ -9,8 +9,12 @@ html[data-look=winter] { --bg: #0a1a36; --panel: #14305a; --panel2: #1e4274; --e
   --sky: radial-gradient(circle at 30px 40px, #fff 0 2px, transparent 3px) 0 0 / 200px 200px, radial-gradient(circle at 150px 120px, #cfe6ff 0 1.5px, transparent 2.5px) 0 0 / 200px 200px, linear-gradient(#0a1a36, #1b4a6e); }
 html[data-look=sea] { --bg: #032c42; --panel: #06425c; --panel2: #0b5873; --edge: #2690a3; --bar: linear-gradient(100deg, #04384f, #0a7484);
   --sky: radial-gradient(circle at 60px 60px, transparent 0 6px, rgba(190,245,255,.35) 7px 8px, transparent 9px) 0 0 / 260px 260px, radial-gradient(circle at 190px 170px, transparent 0 3px, rgba(190,245,255,.35) 4px 5px, transparent 6px) 0 0 / 260px 260px, linear-gradient(#0a6f86, #03263b 800px); }
+html[data-look=forest] { --bg: #06201f; --panel: #0d3534; --panel2: #15494a; --edge: #3a8f7c; --bar: linear-gradient(100deg, #0b2a2a, #1a5c50); --link: #a5ffd0;
+  --sky: radial-gradient(circle at 60px 70px, #f8ffb4 0 2px, rgba(220,255,120,.3) 3px, transparent 10px) 0 0 / 280px 300px, radial-gradient(circle at 200px 220px, #f8ffb4 0 1.6px, rgba(220,255,120,.3) 2.6px, transparent 8px) 0 0 / 280px 300px, linear-gradient(#08222e, #115049 900px); }
 html[data-look=retro] { --bg: #0d0420; --panel: #1c0b38; --panel2: #2e1257; --edge: #8a2fc9; --bar: linear-gradient(100deg, #17062e, #5b1080); --link: #38f0ff;
   --sky: linear-gradient(rgba(255,60,200,.16) 0 1px, transparent 1px) 0 0 / 44px 44px, linear-gradient(90deg, rgba(255,60,200,.16) 0 1px, transparent 1px) 0 0 / 44px 44px, #0d0420; }
+html[data-look=dragon] { --bg: #1c0609; --panel: #34101a; --panel2: #4c1a22; --edge: #b8801e; --bar: linear-gradient(100deg, #2a0808, #7a1a14 60%, #a8541a); --link: #ffc26b;
+  --sky: radial-gradient(circle at 40px 60px, #ffd23d 0 1.8px, transparent 3px) 0 0 / 240px 240px, radial-gradient(circle at 170px 150px, #ff8a2e 0 2.2px, transparent 3.4px) 0 0 / 240px 240px, linear-gradient(#14040a, #6a1a14 900px); }
 
 html[data-look] body { background: var(--sky) fixed, var(--bg); color: var(--ink); }
 html[data-look] header { background: var(--bar); border-bottom-color: var(--edge); }
