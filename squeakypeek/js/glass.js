@@ -413,44 +413,54 @@
       var p = self.toGlass(e);
       if (!SP.beginSwipe(self.S)) { (o.onBlocked || noop)(); return; }
       try { c.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
-      ptr.down = true; ptr.x = p.px; ptr.y = p.py; ptr.gx = p.x; ptr.gy = p.y;
-      ptr.lastT = performance.now(); ptr.speed = 0; ptr.dryWarned = false; ptr.angle = 0;
-      ptr.path = [{ x: p.x, y: p.y }];
-      (o.onSwipeStart || noop)();
-      // a tap clears a little spot too
-      var cl = SP.wipe(self.S, p.x, p.y, p.x + 0.001, p.y);
-      (o.onSeg || noop)(p.x, p.y, p.x + 0.001, p.y);
-      if (cl) self.checkRegions();
-      if (audio()) audio().squeakStart();
+      self.down(p);
     });
     c.addEventListener('pointermove', function (e) {
       if (!ptr.down) return;
       e.preventDefault();
-      var p = self.toGlass(e), now = performance.now();
-      var dx = p.x - ptr.gx, dy = p.y - ptr.gy, dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 0.004) return;
-      var w = self.S.win, had = w.swipeLeft;
-      var cleared = SP.wipe(self.S, ptr.gx, ptr.gy, p.x, p.y);
-      (o.onSeg || noop)(ptr.gx, ptr.gy, p.x, p.y);
-      if (had > 0) {
-        self.wipeFx(ptr.gx, ptr.gy, p.x, p.y, cleared);
-        ptr.path.push({ x: p.x, y: p.y });
-      }
-      if (cleared) self.checkRegions();
-      var dt = Math.max(1, now - ptr.lastT) / 1000;
-      ptr.speed = ptr.speed * 0.6 + (dist / dt) * 0.4;
-      ptr.angle = Math.atan2(dy, dx) + Math.PI / 2;
-      ptr.lastT = now; ptr.x = p.px; ptr.y = p.py; ptr.gx = p.x; ptr.gy = p.y;
-      if (audio()) audio().squeakSpeed(w.swipeLeft > 0 ? ptr.speed : 0);
-      if (had > 0 && w.swipeLeft <= 0 && !ptr.dryWarned) {
-        ptr.dryWarned = true;
-        if (audio()) { audio().squeakStop(); audio().dry(); }
-        (o.onDry || noop)();
-      }
+      self.drag(self.toGlass(e));
     });
     function up() { self.release(); }
     c.addEventListener('pointerup', up);
     c.addEventListener('pointercancel', up);
+  };
+
+  // The squeegee touches the glass at p, and is then drawn along to p (as from toGlass).
+  P.down = function (p) {
+    var self = this, o = this.o, ptr = this.ptr;
+    ptr.down = true; ptr.x = p.px; ptr.y = p.py; ptr.gx = p.x; ptr.gy = p.y;
+    ptr.lastT = performance.now(); ptr.speed = 0; ptr.dryWarned = false; ptr.angle = 0;
+    ptr.path = [{ x: p.x, y: p.y }];
+    (o.onSwipeStart || noop)();
+    // a tap clears a little spot too
+    var cl = SP.wipe(self.S, p.x, p.y, p.x + 0.001, p.y);
+    (o.onSeg || noop)(p.x, p.y, p.x + 0.001, p.y);
+    if (cl) self.checkRegions();
+    if (audio()) audio().squeakStart();
+  };
+  P.drag = function (p) {
+    var self = this, o = this.o, ptr = this.ptr;
+    var now = performance.now();
+    var dx = p.x - ptr.gx, dy = p.y - ptr.gy, dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 0.004) return;
+    var w = self.S.win, had = w.swipeLeft;
+    var cleared = SP.wipe(self.S, ptr.gx, ptr.gy, p.x, p.y);
+    (o.onSeg || noop)(ptr.gx, ptr.gy, p.x, p.y);
+    if (had > 0) {
+      self.wipeFx(ptr.gx, ptr.gy, p.x, p.y, cleared);
+      ptr.path.push({ x: p.x, y: p.y });
+    }
+    if (cleared) self.checkRegions();
+    var dt = Math.max(1, now - ptr.lastT) / 1000;
+    ptr.speed = ptr.speed * 0.6 + (dist / dt) * 0.4;
+    ptr.angle = Math.atan2(dy, dx) + Math.PI / 2;
+    ptr.lastT = now; ptr.x = p.px; ptr.y = p.py; ptr.gx = p.x; ptr.gy = p.y;
+    if (audio()) audio().squeakSpeed(w.swipeLeft > 0 ? ptr.speed : 0);
+    if (had > 0 && w.swipeLeft <= 0 && !ptr.dryWarned) {
+      ptr.dryWarned = true;
+      if (audio()) { audio().squeakStop(); audio().dry(); }
+      (o.onDry || noop)();
+    }
   };
 
   // Lift the squeegee (also called by the game when you guess mid-swipe).
