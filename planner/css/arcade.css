@@ -367,3 +367,5 @@ body.guest #game-body :is(.small, .by) { font-size: .95rem; }
 }
 @media (max-width: 640px) { .together { padding: 11px; gap: 12px; } .tog-pic { flex: 1 0 100%; } .tog-side { flex: 1 0 100%; } }
 @media (prefers-reduced-motion: reduce) { .tog-cover .gone { animation: none; } }
+/* Bigger text on a narrow phone: the three tabs still fit */
+@media (max-width: 380px) { html.vb-big .board-tab { padding: 9px 5px 10px; font-size: .92rem; } }

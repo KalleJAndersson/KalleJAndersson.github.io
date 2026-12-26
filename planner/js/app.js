@@ -9,6 +9,7 @@
   var N = window.Titles;
   var V = window.VBSettings;
   var A = window.ArcadeArrange;
+  var K = window.PlayerCard;
 
   var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
   var LS_TOKEN = 'planner.token';
@@ -110,6 +111,85 @@
     var list = V.favs().ids.map(function (id) { return S.findGame(d, id); }).filter(function (g) { return g && safeUrl(g.url); });
     $('favs').hidden = !list.length;
     fillRow($('favs-row'), list.map(function (g) { return g.id + ' ' + g.title; }).join('\n'), function () { return list.map(function (g) { return startCard(g); }); });
+  }
+
+  // ---- The player's own rows of games (js/arrange.js) ----
+  function renderRows(d) {
+    d = here(d);
+    var rows = A.rows();
+    [].forEach.call(document.querySelectorAll('.own-row'), function (x) { if (!rows.some(function (r) { return 'row-' + r.id === x.id; })) x.remove(); });
+    rows.forEach(function (r) {
+      var id = 'row-' + r.id, root = $(id), list = r.games.map(function (g) { return S.findGame(d, g); }).filter(function (g) { return g && safeUrl(g.url); });
+      if (!root) {
+        root = el('section', { class: 'start own-row', id: id, 'aria-labelledby': id + '-title' }, [el('div', { class: 'row-head' }, [
+          el('h2', { id: id + '-title' }), el('button', { type: 'button', class: 'row-pen', title: 'Change this row', onclick: function () {
+            openRowForm(A.rows().filter(function (x) { return x.id === r.id; })[0]);
+          } })]), el('div', { class: 'start-row' })]);
+        root.querySelector('.row-pen').innerHTML = A.PEN;
+        $('planner').appendChild(root); // layout() puts it in its place
+      }
+      $(id + '-title').textContent = r.icon + ' ' + r.name;
+      root.querySelector('.row-pen').setAttribute('aria-label', 'Change ' + r.name);
+      root.hidden = !list.length;
+      fillRow(root.querySelector('.start-row'), list.map(function (g) { return g.id + ' ' + g.title; }).join('\n'), function () { return list.map(function (g) { return startCard(g); }); });
+    });
+  }
+
+  // row: the one to change, or null for a new one.
+  function openRowForm(row) {
+    var d = view(), root = $('row-body'), icon = row ? row.icon : A.ICONS[0];
+    var title = el('input', { maxlength: A.ROW.name, placeholder: 'On the bus', required: true, autocomplete: 'off' });
+    title.value = row ? row.name : '';
+    var save = el('button', { type: 'submit', class: 'btn primary', text: 'Save' });
+    var picker = gamePicker(d, d.games.filter(function (g) { return safeUrl(g.url); }), row ? row.games : [], 1, A.ROW.games, save);
+    var icons = el('div', { class: 'row-icons', role: 'group', 'aria-label': 'Picture' }, A.ICONS.map(function (x) {
+      return el('button', { type: 'button', text: x, 'aria-pressed': String(x === icon), onclick: function () {
+        icon = x;
+        [].forEach.call(icons.children, function (b) { b.setAttribute('aria-pressed', String(b.textContent === x)); });
+      } });
+    }));
+    $('row-title').textContent = row ? 'Change your row' : 'New row of games';
+    root.textContent = '';
+    root.appendChild(el('form', { class: 'stack', onsubmit: function (e) {
+      e.preventDefault();
+      if (document.activeElement === picker.find || !picker.picked.length) return; // Enter in the search
+      A.saveRow({ icon: icon, name: title.value, games: picker.picked }, row && row.id);
+      $('dlg-row').close();
+      if (!row) toast('"' + title.value.trim() + '" is in your arcade now');
+    } }, [
+      el('label', {}, ['Name of the row', title]), icons, picker.find, picker.tiles,
+      el('div', { class: 'pick-foot' }, [picker.count, row ? armable(el('button', { type: 'button', class: 'btn row-delete' }), 'Delete row', 'Really delete?', function () { A.saveRow(null, row.id); $('dlg-row').close(); }) : null, save])
+    ]));
+    $('dlg-row').showModal();
+    root.scrollTop = 0;
+  }
+
+  // Tiles of games to pick from: the picked ones first, then the ones played last. picked changes as they are tapped,
+  // and save can only be pressed with enough of them.
+  function gamePicker(d, games, had, least, most, save) {
+    var picked = had.filter(function (id) { return S.findGame(d, id); }), order = {};
+    S.recentGames(d, played().last, 500).forEach(function (g, i) { order[g.id] = i; });
+    var at = function (g) { return picked.indexOf(g.id) >= 0 ? -1 : g.id in order ? order[g.id] : 1000; };
+    games = games.map(function (g, i) { return { g: g, at: at(g), i: i }; }).sort(function (a, b) { return a.at - b.at || a.i - b.i; }).map(function (x) { return x.g; });
+    var find = el('input', { type: 'search', placeholder: 'Search games', 'aria-label': 'Search games' }), count = el('b', { class: 'pick-count', role: 'status' });
+    var tell = function () { count.textContent = picked.length + ' / ' + most; count.classList.toggle('full', picked.length === most); save.disabled = picked.length < least; };
+    var tiles = games.map(function (g) {
+      var b = el('button', { type: 'button', class: 'pick', 'aria-pressed': String(picked.indexOf(g.id) >= 0), onclick: function () {
+        var i = picked.indexOf(g.id);
+        if (i >= 0) picked.splice(i, 1);
+        else if (picked.length < most) picked.push(g.id);
+        else { count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump'); return; }
+        b.setAttribute('aria-pressed', String(i < 0));
+        tell();
+      } }, [pic(g, { loading: 'lazy' }), el('span', { text: g.title })]);
+      return b;
+    });
+    find.addEventListener('input', function () {
+      var t = find.value.trim().toLowerCase();
+      games.forEach(function (g, i) { tiles[i].hidden = g.title.toLowerCase().indexOf(t) < 0; });
+    });
+    tell();
+    return { picked: picked, find: find, count: count, tiles: el('div', { class: 'picks' }, tiles) };
   }
 
   // Our own play mark (.play-ic in arcade.css): phones draw the ▶ character as an emoji. disc = white on a green disc.
@@ -394,7 +474,7 @@
       p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), asked]).then(function (res) {
         state.plays = res[1].data || {};
         showHeld(S.heldScores(res[0].data).waiting.length);
-        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), others: S.othersPlaying(res[1].data, ids(), cid, Date.now()), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves, halls: res[2].halls, squads: res[2].squads, squadsOpen: res[2].squadsOpen, squadFrom: res[2].squadFrom, hallFrom: res[2].hallFrom, hallBadges: res[2].hallBadges };
+        return { players: S.playerRanking(res[0].data, ids(), undefined, view()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), others: S.othersPlaying(res[1].data, ids(), cid, Date.now()), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves, halls: res[2].halls, squads: res[2].squads, squadsOpen: res[2].squadsOpen, squadFrom: res[2].squadFrom, hallFrom: res[2].hallFrom, hallBadges: res[2].hallBadges };
       });
     } else if (state.guest && guestApi()) {
       p = fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
@@ -467,6 +547,8 @@
     var root = $('playing-as');
     var name = S.playerName(lsGet(LS_PLAYER));
     renderNameRow();
+    window.ArcadeSign.name(name);
+    $('btn-my-card').hidden = !howFar();
     root.textContent = '';
     root.hidden = !name;
     if (!name) return;
@@ -521,7 +603,7 @@
   // sends none, and then they do not show. LS_PREFS: { cid, visits, squads, pic, at: when they were changed here }.
   var LS_PREFS = 'planner.prefs', picking = false;
   function savePrefs(p, at) {
-    state.prefs = { visits: p.visits, squads: p.squads, pic: p.pic };
+    state.prefs = { visits: p.visits, squads: p.squads, pic: p.pic, card: p.card };
     lsSet(LS_PREFS, JSON.stringify(Object.assign({ cid: lsGet('mb.cid'), at: at }, state.prefs)));
   }
   function takePrefs(j) {
@@ -529,6 +611,7 @@
     var cid = lsGet('mb.cid'), had = null;
     try { had = JSON.parse(lsGet(LS_PREFS)); } catch (e) { /* none yet */ }
     state.pets = (j.me && j.me.pets) || [];
+    state.won = (j.me && j.me.won) || [];
     // Another server of the mailbox may not know the newest change yet.
     if (had && had.cid === cid && Date.now() - had.at < 90e3) j = { prefs: had };
     // The player turned out to be known in the games under another id: a no stays a no.
@@ -767,15 +850,14 @@
   }
 
   // ---- Where a player is number one ----
-  // Opens beside a player in the Hall of Fame: on hover with a mouse, on a tap or Enter otherwise.
+  // Opens beside a player in the Hall of Fame on hover with a mouse. A tap opens their card instead, which has the same list.
   // It lives outside the Hall of Fame, which is redrawn every time the ranking loads.
   // An older mailbox sends no "won" list; then nothing opens.
-  var wins = { el: null, name: '', pinned: false, timer: null };
+  var wins = { el: null, name: '', timer: null };
 
   function hallNameEl(p) {
     var name = S.playerName(p.name);
-    return p.won ? el('button', { type: 'button', class: 'hall-name', text: name, 'aria-haspopup': 'dialog', 'aria-label': name + ', number one in ' + plural(p.wins, 'game', 'games') })
-      : el('span', { class: 'hall-name', text: name, title: name });
+    return el('button', { type: 'button', class: 'hall-name', text: name, title: name, 'aria-haspopup': 'dialog', 'aria-label': name + ', player card' });
   }
 
   // 🏆 beside the name of someone who has won weekly cups, with the number when it is more than one.
@@ -794,19 +876,147 @@
     return pet ? el('div', { class: 'hall-with-pic' }, [pet, name]) : name;
   }
 
+  // ---- The player card (js/card.js) ----
+  // The names and pictures of the badges are on the games' address, and only asked for when a card needs them.
+  var bookAsked = null;
+  function badgeBook() {
+    if (!bookAsked) bookAsked = Promise.all(['badgebook.js', 'trophies.js'].map(function (f) {
+      return new Promise(function (done, fail) { document.head.appendChild(el('script', { src: P.GAMES + '/shared/' + f, onload: done, onerror: fail })); });
+    })).catch(function () { bookAsked = null; }); // no connection: asked again with the next card
+    return bookAsked;
+  }
+  function badgeOf(id) { return K.badge(id, window.BadgeBook, window.Trophies && window.Trophies.ARCADE, C.name); }
+  function badgeEl(b) { return el('span', { class: 'badge-ic', 'aria-hidden': 'true' }, [b.pet ? petEl(b.pet) : b.icon]); }
+
+  // The player's own card, also when they are not on the list.
+  function myCard() {
+    var name = S.playerName(lsGet(LS_PLAYER)), me = myStanding(name) || {}, p = state.prefs || {}, boards = me.boards || {};
+    var out = { name: name, points: me.points || 0, place: me.points ? me.place : 0, cups: me.cups, pic: p.pic, card: p.card,
+      titles: (state.titles || []).filter(function (t) { return t.mine; }).map(function (t) { return t.category; }), won: Object.keys(boards).filter(function (id) { return boards[id].place === 1; }) };
+    return Object.assign(out, S.cardFacts(boards, view()));
+  }
+  // Is this line of the ranking the player's own? It has no visitor ids, so everything it says has to fit.
+  function isMe(p) {
+    var me = state.me;
+    return !!me && S.playerName(p.name) === S.playerName(lsGet(LS_PLAYER)) && p.points === me.points && p.games === me.games && p.place === me.place;
+  }
+
+  // p: a line of the ranking, or myCard(). With an older mailbox it only says where the player is first.
+  function openCard(p, mine) {
+    if (!mine && isMe(p)) { mine = true; p = myCard(); }
+    if (!mine && !p.kinds) {
+      var first = {};
+      (p.won || []).forEach(function (id) { first[id] = { place: 1, of: 1 }; });
+      p = Object.assign({}, p, S.cardFacts(first, view()));
+    }
+    drawCard(p, mine);
+    if (!$('dlg-card').open) $('dlg-card').showModal();
+    $('dlg-card').scrollTop = 0;
+  }
+  function drawCard(p, mine) {
+    var root = $('card-body');
+    root.textContent = '';
+    root.appendChild(cardEl(p));
+    if (mine && state.prefs && state.prefs.card !== undefined) root.appendChild(el('button', { type: 'button', class: 'btn primary card-make', text: '🎨 Design your card', onclick: function () { designCard(p); } }));
+    var games = view().games.filter(function (g) { return (p.won || []).indexOf(g.id) >= 0; }).sort(function (a, b) { return a.title.localeCompare(b.title); });
+    if (games.length) root.appendChild(el('details', { class: 'card-wins' }, [
+      el('summary', { text: '👑 Number one in ' + plural(games.length, 'game', 'games') }),
+      el('ul', {}, games.map(function (g) { return el('li', {}, [safeUrl(g.url) ? el('a', { class: 'win-game', href: g.url, target: '_blank', rel: 'noopener' }, [playIc(), g.title]) : g.title]); }))
+    ]));
+  }
+  function cardEl(p) {
+    var name = S.playerName(p.name), card = p.card || { style: 'night', badges: [] }, best = p.best && S.findGame(view(), p.best.id);
+    // The title that goes with the line under it comes first.
+    var kinds = p.kinds || [], titles = kinds.concat(p.titles || []).filter(function (c, i, all) { return (p.titles || []).indexOf(c) >= 0 && all.indexOf(c) === i; });
+    var badges = el('div', { class: 'card-badges' }), fill = function () {
+      badges.textContent = '';
+      card.badges.map(badgeOf).filter(Boolean).forEach(function (b) {
+        badges.appendChild(el('div', { class: 'card-badge', title: b.name + ' · ' + b.from }, [badgeEl(b), el('b', { text: b.name })]));
+      });
+    };
+    fill();
+    if (card.badges.some(function (id) { return !badgeOf(id); })) badgeBook().then(fill);
+    return el('div', { class: 'pcard c-' + card.style }, [
+      el('div', { class: 'card-face' }, [petEl(p.pic) || el('span', { class: 'card-letter', 'aria-hidden': 'true', text: name.replace(/^The /, '').charAt(0).toUpperCase() })]),
+      el('h2', { class: 'card-name' }, [name, cupsEl(p.cups)]),
+      titles.length ? el('p', { class: 'card-title', title: titles.map(N.name).join('\n') }, [N.icon(titles[0]) + ' ' + N.name(titles[0]),
+        titles.length > 1 ? el('span', { text: ' +' + (titles.length - 1), 'aria-label': 'and ' + plural(titles.length - 1, 'more title', 'more titles') }) : null]) : null,
+      el('p', { class: 'card-line', text: K.tagline(p.kinds, name) }),
+      card.badges.length ? badges : null,
+      best && safeUrl(best.url) ? el('a', { class: 'card-best start-card', href: best.url, target: '_blank', rel: 'noopener', title: 'Play ' + best.title }, [
+        pic(best), el('span', {}, [el('small', { text: 'Best game' }), el('b', { text: best.title })]), el('span', { class: 'card-place', text: '#' + p.best.place })
+      ]) : null,
+      p.place ? el('p', { class: 'card-points' }, ['#' + p.place + ' in the Hall of Fame', el('b', { text: plural(p.points, 'pt', 'pts') })]) : null
+    ]);
+  }
+
+  // Everything is tried on the card first and saved in one go.
+  function designCard(p) {
+    var root = $('card-body'), had = p.card || { style: 'night', badges: [] }, now = { style: had.style, badges: had.badges.slice(), pic: p.pic || '' };
+    var pets = (state.pets || []).slice().reverse(), show = el('div', {}), error = el('p', { class: 'error', role: 'alert', hidden: true });
+    var paint = function () {
+      show.textContent = '';
+      show.appendChild(cardEl(Object.assign({}, p, { pic: now.pic, card: now })));
+      [].forEach.call(root.querySelectorAll('[data-pick]'), function (b) {
+        var x = b.getAttribute('data-pick');
+        b.setAttribute('aria-pressed', String(x === 's-' + now.style || x === 'p-' + now.pic || now.badges.indexOf(x.slice(2)) >= 0 && x[0] === 'b'));
+      });
+      count.textContent = now.badges.length + ' / ' + K.BADGES;
+    };
+    var count = el('span', { class: 'pick-count', role: 'status' });
+    var button = function (key, cls, kids, on, label) { return el('button', { type: 'button', class: cls, 'data-pick': key, title: label, 'aria-label': label, onclick: function () { on(); paint(); } }, kids); };
+    var badges = el('div', { class: 'badge-grid', role: 'group', 'aria-label': 'Badges' }), list = K.toPick(state.won || []);
+    var fill = function () {
+      badges.textContent = '';
+      list.forEach(function (id) {
+        var b = badgeOf(id);
+        if (b) badges.appendChild(button('b-' + id, 'badge-pick', [badgeEl(b), el('b', { text: b.name })], function () {
+          var i = now.badges.indexOf(id);
+          if (i >= 0) now.badges.splice(i, 1); else if (now.badges.length < K.BADGES) now.badges.push(id);
+          else { count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump'); }
+        }, b.name + ', ' + b.from));
+      });
+      paint();
+    };
+    var save = el('button', { type: 'button', class: 'btn primary', text: 'Save', onclick: function () {
+      save.disabled = true; error.hidden = true;
+      guestPost('/me', { cid: lsGet('mb.cid'), pic: now.pic, card: { style: now.style, badges: now.badges } }).then(function (r) {
+        savePrefs(r.prefs, Date.now());
+        renderPrefs();
+        loadRanking();
+        drawCard(Object.assign({}, p, { pic: r.prefs.pic, card: r.prefs.card }), true);
+        $('dlg-card').scrollTop = 0;
+      }, function (e) { error.textContent = 'Not saved. ' + e.message; error.hidden = false; save.disabled = false; });
+    } });
+    root.textContent = '';
+    [show,
+      el('h3', { text: 'Background' }),
+      el('div', { class: 'card-styles', role: 'group', 'aria-label': 'Background' }, K.STYLES.map(function (x) { return button('s-' + x.id, 'card-style pcard c-' + x.id, [], function () { now.style = x.id; }, x.name); })),
+      el('h3', { text: 'Your picture' }),
+      pets.length ? el('div', { class: 'pet-grid' }, [''].concat(pets).map(function (w) { return button('p-' + w, '', [petEl(w), w ? C.name(w) : 'None'], function () { now.pic = w; }, w ? C.name(w) : 'None'); }))
+        : el('p', { text: 'Finish ' + C.NEED + ' challenges in a week to win a creature' }),
+      el('h3', {}, ['Badges ', count]),
+      list.length ? badges : el('p', { text: 'Win badges in the games to show them here' }),
+      el('div', { class: 'pick-foot' }, [error, el('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: function () { drawCard(p, true); } }), save])
+    ].forEach(function (x) { root.appendChild(x); });
+    fill();
+    badgeBook().then(fill);
+    $('dlg-card').scrollTop = 0;
+  }
+
   function closeWins() {
     clearTimeout(wins.timer);
     if (wins.el) wins.el.remove();
-    wins.el = null; wins.pinned = false;
+    wins.el = null;
   }
 
-  function openWins(row, pin) {
+  function openWins(row) {
     var p = (state.ranking || [])[Number(row.getAttribute('data-player'))];
     if (!p || !p.won) { closeWins(); return; }
     closeWins();
     var name = S.playerName(p.name), games = view().games.filter(function (g) { return p.won.indexOf(g.id) >= 0; })
       .sort(function (a, b) { return a.title.localeCompare(b.title); });
-    wins.name = p.name; wins.pinned = !!pin;
+    wins.name = p.name;
     wins.el = el('div', { class: 'hall-wins' + (games.length > 5 ? ' many' : ''), role: 'dialog', 'aria-label': 'Where ' + name + ' is number one' }, [
       el('p', { class: 'hall-wins-head' }, [games.length ? '👑 ' : '', el('b', { text: name }),
         games.length ? ' is number one in ' + plural(games.length, 'game', 'games') : ' is not number one in any game yet']),
@@ -832,7 +1042,7 @@
   function bindWins() {
     var near = function (e, sel) { return e.target.closest ? e.target.closest(sel) : null; };
     document.addEventListener('pointerover', function (e) {
-      if (e.pointerType !== 'mouse' || wins.pinned) return;
+      if (e.pointerType !== 'mouse') return;
       clearTimeout(wins.timer);
       if (near(e, '.hall-wins')) return;
       var row = near(e, '#hall .has-wins');
@@ -844,10 +1054,9 @@
     });
     document.addEventListener('click', function (e) {
       if (near(e, '.hall-wins')) return;
-      var row = near(e, '#hall .has-wins');
-      if (!row) { closeWins(); return; }
-      var p = (state.ranking || [])[Number(row.getAttribute('data-player'))];
-      if (wins.el && wins.pinned && p && p.name === wins.name) closeWins(); else openWins(row, true);
+      var row = near(e, '#hall [data-player]'), p = row && (state.ranking || [])[Number(row.getAttribute('data-player'))];
+      closeWins();
+      if (p) openCard(p);
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeWins(); });
     window.addEventListener('resize', closeWins);
@@ -1043,15 +1252,18 @@
   var BESIDE = { again: 0, daily: 1, creature: 0, start: 1 }; // 1: a row with big cards, only one of those fits beside the game
   function layout() {
     var q = topSquad(), urgent = q && q.phase !== 'sent' && squadNews(q) && !$('own').hidden ? ['own'] : [];
-    var show = A.plan(A.saved(), { fresh: howFar() < STEP.own, urgent: urgent });
-    A.PARTS.forEach(function (p) { $(p.id).classList.toggle('put-away', show.indexOf(p.id) < 0); });
+    // The player's own rows are not made before the games are in.
+    var parts = A.parts(A.rows()).filter(function (p) { return $(p.id); });
+    var show = A.plan(A.saved(), { fresh: howFar() < STEP.own, urgent: urgent, rows: A.rows() }).filter($);
+    parts.forEach(function (p) { $(p.id).classList.toggle('put-away', show.indexOf(p.id) < 0); });
     var now = $('now'), main = [$('offbar')], side = [], col = [$('hero')], big = 0, near = false;
     show.forEach(function (id) {
       var x = $(id);
       if (id === 'hero') { near = !x.hidden; main.push(now); return; }
       if (near && !x.hidden) {
         if (id === 'surprise' && !side.length) { col.push(x); return; }
-        if (id in BESIDE && big + BESIDE[id] < 2) { big += BESIDE[id]; side.push(x); return; }
+        var size = x.classList.contains('own-row') ? 1 : BESIDE[id];
+        if (size >= 0 && big + size < 2) { big += size; side.push(x); return; }
         near = false;
       }
       main.push(x);
@@ -1062,7 +1274,7 @@
     };
     put($('planner'), main); put(now.firstElementChild, col); put($('side'), side);
     // What is put away waits at the end of the page.
-    A.PARTS.forEach(function (p) { if (p.id !== 'hero' && show.indexOf(p.id) < 0) $('planner').appendChild($(p.id)); });
+    parts.forEach(function (p) { if (p.id !== 'hero' && show.indexOf(p.id) < 0) $('planner').appendChild($(p.id)); });
     if (main.indexOf(now) < 0) $('planner').appendChild(now);
     now.hidden = $('hero').hidden || show.indexOf('hero') < 0;
     now.classList.toggle('alone', !side.length);
@@ -1284,11 +1496,11 @@
   function renderRivals(d) {
     var root = $('rivals'), kept = readPlaces(), mine = S.playerName(lsGet(LS_PLAYER)), lost = (kept && kept.cid === lsGet('mb.cid') && kept.lost) || {};
     // Lost first places first. The player's own other phone is no rival.
-    var list = Object.keys(lost).map(function (id) { return { g: S.findGame(d, id), was: lost[id].was, by: S.playerName(lost[id].by) }; })
+    var list = Object.keys(lost).map(function (id) { return { g: S.findGame(d, id), was: lost[id].was, by: S.playerName(lost[id].by), pic: lost[id].pic }; })
       .filter(function (x) { return x.g && safeUrl(x.g.url) && x.by && x.by !== mine; })
       .sort(function (a, b) { return a.was - b.was || a.g.title.localeCompare(b.g.title); }).slice(0, RIVALS);
     root.hidden = !list.length;
-    var key = JSON.stringify(list.map(function (x) { return [x.g.id, x.g.title, x.was, x.by]; }));
+    var key = JSON.stringify(list.map(function (x) { return [x.g.id, x.g.title, x.was, x.by, x.pic]; }));
     if (root.getAttribute('data-rivals') === key) return;
     root.setAttribute('data-rivals', key);
     root.textContent = '';
@@ -1296,7 +1508,7 @@
     root.appendChild(el('ul', {}, list.map(function (x) {
       return el('li', {}, [
         pic(x.g),
-        el('p', {}, [el('b', { text: x.by }), x.was === 1 ? ' took your first place in ' : ' passed you in ', el('b', { text: x.g.title })]),
+        el('p', {}, [petEl(x.pic), el('b', { text: x.by }), x.was === 1 ? ' took your first place in ' : ' passed you in ', el('b', { text: x.g.title })]),
         el('a', { class: 'btn primary play', href: safeUrl(x.g.url), target: '_blank', rel: 'noopener' }, [playIc(), 'Take it back']),
         el('button', { type: 'button', class: 'rival-x', 'aria-label': 'Hide ' + x.g.title, title: 'Hide', text: '✕', onclick: function () {
           var p = readPlaces();
@@ -1531,47 +1743,26 @@
 
   // h: the arcade to change, or null for a new one.
   function openHallForm(h) {
-    var d = view(), root = $('hall-dlg-body'), last = played().last, order = {}, name = h ? null : hallNameField();
-    var picked = h ? h.games.filter(function (id) { return S.findGame(d, id); }) : [];
-    S.recentGames(d, last, 500).forEach(function (g, i) { order[g.id] = i; });
-    var at = function (g) { return picked.indexOf(g.id) >= 0 ? -1 : g.id in order ? order[g.id] : 1000; }; // the picked ones, then the ones played last
-    var games = S.hallGames(d).map(function (g, i) { return { g: g, at: at(g), i: i }; }).sort(function (a, b) { return a.at - b.at || a.i - b.i; }).map(function (x) { return x.g; });
-    var title = el('input', { maxlength: 24, placeholder: 'My arcade' }), find = el('input', { type: 'search', placeholder: 'Search games', 'aria-label': 'Search games' });
+    var d = view(), root = $('hall-dlg-body'), name = h ? null : hallNameField();
+    var title = el('input', { maxlength: 24, placeholder: 'My arcade' }), error = el('p', { class: 'error', role: 'alert', hidden: true });
     title.value = h ? h.title : '';
-    var count = el('b', { class: 'pick-count', role: 'status' }), error = el('p', { class: 'error', role: 'alert', hidden: true });
     var save = el('button', { type: 'submit', class: 'btn primary', text: h ? 'Save' : 'Open my arcade' });
-    var tell = function () { count.textContent = picked.length + ' / ' + HALL_MAX; count.classList.toggle('full', picked.length === HALL_MAX); save.disabled = picked.length < HALL_MIN; };
-    var tiles = games.map(function (g) {
-      var b = el('button', { type: 'button', class: 'pick', 'aria-pressed': String(picked.indexOf(g.id) >= 0), onclick: function () {
-        var i = picked.indexOf(g.id);
-        if (i >= 0) picked.splice(i, 1);
-        else if (picked.length < HALL_MAX) picked.push(g.id);
-        else { count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump'); return; }
-        b.setAttribute('aria-pressed', String(i < 0));
-        tell();
-      } }, [pic(g, { loading: 'lazy' }), el('span', { text: g.title })]);
-      return b;
-    });
-    find.addEventListener('input', function () {
-      var t = find.value.trim().toLowerCase();
-      games.forEach(function (g, i) { tiles[i].hidden = g.title.toLowerCase().indexOf(t) < 0; });
-    });
+    var picker = gamePicker(d, S.hallGames(d), h ? h.games : [], HALL_MIN, HALL_MAX, save), picked = picker.picked;
     $('hall-dlg-title').textContent = h ? 'Change your arcade' : 'Build your own arcade';
     root.textContent = '';
     root.appendChild(el('form', { class: 'stack', onsubmit: function (e) {
       e.preventDefault();
-      if (document.activeElement === find || picked.length < HALL_MIN) return; // Enter in the search
+      if (document.activeElement === picker.find || picked.length < HALL_MIN) return; // Enter in the search
       if (name) name.save();
       hallSubmit(save, error, { do: h ? 'edit' : 'create', code: h ? h.code : undefined, title: title.value, games: picked }, function (r) {
         if (!h) toast(r.point ? '🏅 New badge: Open your own arcade. +1 point!' : 'Your arcade is open!');
       });
     } }, [
       el('div', { class: 'grid2' }, [el('label', {}, ['Name of the arcade', title]), name && name.el]),
-      find,
-      el('div', { class: 'picks' }, tiles),
-      el('div', { class: 'pick-foot' }, [count, error, save])
+      picker.find,
+      picker.tiles,
+      el('div', { class: 'pick-foot' }, [picker.count, error, save])
     ]));
-    tell();
     $('dlg-hall').showModal();
     root.scrollTop = 0;
   }
@@ -1655,6 +1846,7 @@
   function renderStart(d) {
     renderOffline(d);
     renderFavs(d);
+    renderRows(d);
     paintHearts();
     renderRivals(d);
     renderHalls(d);
@@ -2461,6 +2653,9 @@
     change[b.getAttribute('data-pref')] = b.getAttribute('aria-checked') !== 'true';
     setPref(change);
   });
+  A.onEdit(openRowForm);
+  $('btn-my-card').addEventListener('click', function () { openCard(myCard(), true); });
+  $('dlg-card').addEventListener('click', function (e) { if (e.target === this) this.close(); });
   A.onChange(function () { if (state.user) { renderStart(view()); renderHall(); } });
   // A game played in another tab.
   ['online', 'offline'].forEach(function (ev) { window.addEventListener(ev, function () { if (state.user) render(); }); });

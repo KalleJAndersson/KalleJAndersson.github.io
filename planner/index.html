@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/arcade.css">
   <link rel="stylesheet" href="css/looks.css">
   <link rel="stylesheet" href="css/alive.css">
+  <link rel="stylesheet" href="css/mine.css">
   <!-- VB icons -->
   <link rel="icon" type="image/png" sizes="32x32" href="icons/vb-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/vb-192.png">
@@ -35,7 +36,8 @@
 </head>
 <body>
   <header class="topbar">
-    <h1>VB Arcade</h1>
+    <!-- A neon sign, with the player's name: js/sign.js -->
+    <h1 id="sign">VB Arcade</h1>
     <!-- "You are playing as ...", filled by renderPlayingAs() in js/app.js -->
     <div class="playing-as" id="playing-as" hidden></div>
     <!-- Opens the settings, with the looks of the page: js/look.js -->
@@ -50,6 +52,7 @@
       <button type="button" class="btn ghost" id="btn-signout">Sign out</button>
     </div>
   </header>
+  <script src="js/sign.js"></script>
 
   <!-- Planner. "loading" shows only the first game, the empty places beside it and the loading line until the games are in.
        How much of it shows depends on how many games the player has played: STEP in js/app.js. The order of the parts is
@@ -192,7 +195,10 @@
   <dialog id="dlg-settings" class="dlg" aria-labelledby="settings-title">
     <div class="set-head"><h2 id="settings-title">Settings</h2><button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button></div>
     <div class="sets">
-      <button type="button" class="set go" id="btn-arrange" data-new="2026-12-26-arrange"><span class="set-ic" aria-hidden="true">🧩</span><span><b>Arrange my arcade</b></span></button>
+      <button type="button" class="set go" id="btn-arrange" data-new="2026-12-26-rows"><span class="set-ic" aria-hidden="true">🧩</span><span><b>Arrange my arcade</b><small>And make your own game rows</small></span></button>
+      <button type="button" class="set go" id="btn-your-sign" data-new="2026-12-26-sign"><span class="set-ic" aria-hidden="true">🪧</span><span><b>Your sign</b></span></button>
+      <!-- Shown by renderPlayingAs() in js/app.js, for a player who has played -->
+      <button type="button" class="set go" id="btn-my-card" data-new="2026-12-26-card" hidden><span class="set-ic" aria-hidden="true">🪪</span><span><b>Your player card</b></span></button>
       <!-- "Change name", filled by renderNameRow() in js/app.js -->
       <div id="set-name" hidden></div>
       <!-- "Your picture", filled by renderPicRow() in js/app.js -->
@@ -229,7 +235,30 @@
   <dialog id="dlg-arrange" class="dlg" aria-labelledby="arrange-title">
     <div class="set-head"><h2 id="arrange-title">Arrange my arcade</h2><button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button></div>
     <ol class="arr-list" id="arrange-list"></ol>
+    <button type="button" class="btn primary arr-new" id="arrange-new">+ New row of games</button>
     <button type="button" class="btn arr-reset" id="arrange-reset">Back to the normal order</button>
+  </dialog>
+
+  <!-- A row of the player's own games: openRowForm() in js/app.js -->
+  <dialog id="dlg-row" class="dlg wide hall-dlg" aria-labelledby="row-title">
+    <button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button>
+    <h2 id="row-title"></h2>
+    <div id="row-body"></div>
+  </dialog>
+
+  <!-- The neon sign: js/sign.js -->
+  <dialog id="dlg-sign" class="dlg" aria-labelledby="sign-title">
+    <div class="set-head"><h2 id="sign-title">Your sign</h2><button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button></div>
+    <div class="sign-now" id="sign-now"></div>
+    <div class="sign-colours" id="sign-colours" role="group" aria-label="Colour"></div>
+    <div class="sets"><button type="button" role="switch" class="set" id="sign-name"><span class="set-ic" aria-hidden="true">👤</span><span><b>Your name on the sign</b></span><i></i></button></div>
+    <div class="look-grid sign-grid" id="sign-grid" role="group" aria-label="Sign"></div>
+  </dialog>
+
+  <!-- A player's card, and making one's own: openCard() in js/app.js -->
+  <dialog id="dlg-card" class="dlg card-dlg" aria-label="Player card">
+    <button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button>
+    <div id="card-body"></div>
   </dialog>
 
   <!-- Your own arcade: picking its games, and an invitation to a friend's. Filled by openHallForm() and openInvite() in js/app.js -->
@@ -293,6 +322,7 @@
   <script src="js/posters.js"></script>
   <script src="js/titles.js"></script>
   <script src="js/arrange.js"></script>
+  <script src="js/card.js"></script>
   <script src="js/app.js"></script>
   <script src="js/alive.js"></script>
 </body>
