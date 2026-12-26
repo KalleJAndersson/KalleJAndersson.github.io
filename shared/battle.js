@@ -12,7 +12,7 @@
  * Fair play: a round must begin inside the battle, and one that began before it is not stopped. Nobody tells when a round begins, but it can't be before the first
  * touch after the last round (or after the page was opened), so that is what is sent. What could not be sent is tried again.
  *
- * Save: "mb.squad" = { skew: the mailbox's clock minus this one, ms, battles: [{ code, phase, start, end, games: [folder], seeds: { folder: number }, us, foe }],
+ * Save: "mb.squad" = { skew: the mailbox's clock minus this one, ms, battles: [{ code, phase, open: anyone could accept it, start, end, games: [folder], seeds: { folder: number }, us, foe }],
  *   wait: [{ game, score, from, to }] rounds not sent yet, at }. Only there for players who have been in a squad.
  * "mb.battlewins" = the squads beaten, one each with the ranking it had: [{ vs, badge, frame, place, at, n, ... }], for the trophy in
  *   the room (shared/room.js) and the trophy shelf (trophies.html). */
@@ -26,9 +26,9 @@
     var battles = [];
     (r.squads || []).forEach(function (q) {
       (q.battles || []).forEach(function (b) {
-        if (!b.us || b.phase === 'over' || b.phase === 'sent') return;
+        if (!b.us || b.phase === 'over' || (b.phase === 'sent' && !b.open)) return;
         var foe = b[b.us === 'a' ? 'b' : 'a'], late = b.extra;
-        battles.push({ code: b.code, phase: b.phase, us: b.us, foe: foe ? foe.name : '', start: late ? late.start : b.start, end: late ? late.end : b.end,
+        battles.push({ code: b.code, phase: b.phase, us: b.us, open: !!b.open, foe: foe ? foe.name : '', start: late ? late.start : b.start, end: late ? late.end : b.end,
           games: late ? (late.game ? [late.game.folder] : []) : b.games.map(function (g) { return g.folder; }), playing: b.playing,
           seeds: late ? {} : b.games.reduce(function (o, g) { o[g.folder] = g.seed || 0; return o; }, {}) }); // which levels: shared/battlemode.js
       });
@@ -43,7 +43,7 @@
   function askIn(s, now) {
     var best = 0;
     ((s && s.battles) || []).forEach(function (b) {
-      var t = b.start > now ? b.start - now + 1000 : b.start && b.end > now && !b.games.length ? 2000 : b.end > now ? Math.min(60e3, b.end - now + 1000) : 60e3;
+      var t = b.start > now ? b.start - now + 1000 : b.start && b.end > now && !b.games.length ? 2000 : b.end > now ? Math.min(60e3, b.end - now + 1000) : b.open && !b.start ? 30e3 : 60e3;
       best = best ? Math.min(best, t) : t;
     });
     return best;
@@ -112,6 +112,8 @@
     var s = read(KEY), now = clock();
     if (!s || rung) return;
     s.battles.forEach(function (b) {
+      // Someone took their open challenge while they were playing something.
+      if (b.open && b.phase === 'lobby' && b.us === 'a' && !doc.hidden && Date.now() - s.at < 120e3) once(b.code + 'dare', b.foe + ' accepted your challenge!', 'Open Squad battles and press Ready within 15 minutes.', !touched);
       if (!b.playing || (b.games.length && b.games.indexOf(M.game) < 0)) return;
       var k = b.code + b.start, more = b.end - now;
       if (b.start > now) { if (!doc.hidden && b.start - now < 40e3) once(k + 'soon', 'The battle starts in ' + left(b.start - now), 'Wait for it: rounds before the start don\'t count.'); return; }

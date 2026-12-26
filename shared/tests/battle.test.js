@@ -8,7 +8,7 @@ var on = { code: 'C', phase: 'on', us: 'b', playing: true, a: { name: 'Foxes' },
 
 test('only battles that are going on are kept, and the rounds not sent yet stay', function () {
   var s = B.digest({ now: 5000, squads: [{ battles: [on, Object.assign({}, on, { phase: 'over' }), Object.assign({}, on, { us: '' })] }] }, { wait: [1] }, 3000);
-  assert.deepStrictEqual(s, { skew: 2000, wait: [1], at: 3000, battles: [{ code: 'C', phase: 'on', us: 'b', foe: 'Foxes', start: 1000, end: 100000, games: ['x', 'y'], seeds: { x: 7, y: 0 }, playing: true }] });
+  assert.deepStrictEqual(s, { skew: 2000, wait: [1], at: 3000, battles: [{ code: 'C', phase: 'on', us: 'b', open: false, foe: 'Foxes', start: 1000, end: 100000, games: ['x', 'y'], seeds: { x: 7, y: 0 }, playing: true }] });
 });
 test('a round belongs to a battle in one of its games, between the start and the end', function () {
   var s = B.digest({ now: 0, squads: [{ battles: [on] }] }, null, 0);
@@ -19,6 +19,12 @@ test('a round belongs to a battle in one of its games, between the start and the
 test('after a tie only the surprise game counts, with its own clock', function () {
   var s = B.digest({ now: 0, squads: [{ battles: [Object.assign({}, on, { phase: 'on2', extra: { start: 200000, end: 500000, game: g('z') } })] }] }, null, 0);
   assert.ok(B.live(s, 'z', 200001) && !B.live(s, 'x', 200001));
+});
+test('an open challenge that waits is kept, a challenge by link is not', function () {
+  var sent = { code: 'D', phase: 'sent', us: 'a', a: { name: 'Us' }, b: null, start: 0, end: 0, games: [], extra: null, playing: false };
+  var s = B.digest({ now: 0, squads: [{ battles: [sent, Object.assign({}, sent, { open: true })] }] }, null, 0);
+  assert.deepStrictEqual(s.battles.map(function (b) { return [b.open, b.foe]; }), [[true, '']]);
+  assert.ok(B.askIn(s, 5000) === 30000 && !B.live(s, 'x', 5000));
 });
 test('it asks again right after a start or an end, and never without a battle', function () {
   assert.strictEqual(B.askIn({ battles: [] }, 0), 0);

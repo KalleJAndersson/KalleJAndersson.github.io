@@ -107,10 +107,12 @@
     label { display: block; margin: 0 0 12px; font-weight: 700; }
     input { display: block; width: 100%; height: 46px; margin-top: 4px; padding: 0 12px; border: 2px solid var(--edge); border-radius: 11px; background: #fff; color: #2a2470; }
     .choose { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 4px 0 12px; } .choose.four { grid-template-columns: repeat(4, 1fr); }
+    .whom { margin: 0 0 14px; } .lobby { margin: 12px 0; }
+    .choose.two { grid-template-columns: 1fr 1fr; } .choose.two button { font-size: 16px; line-height: 1.15; padding: 4px; }
     .choose.three { grid-template-columns: repeat(3, 1fr); } .choose.three button { font-size: 17px; } .kind { margin: 16px 0 0; }
     .choose button { min-height: 46px; padding: 0; border: 3px solid var(--edge); border-radius: 12px; background: var(--panel2); color: inherit; font-size: 23px; font-weight: 800; cursor: pointer; }
     .choose button[aria-pressed=true] { border-color: #ff53a6; background: #ffe0ef; color: #2a2470; }
-    @media (max-width: 480px) { .choose:not(.four, .three) { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 480px) { .choose:not(.four, .three, .two) { grid-template-columns: repeat(4, 1fr); } }
     .past .btn { min-height: 44px; }
     #toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; width: max-content; max-width: 92vw; padding: 11px 18px; border-radius: 14px; background: #2b1450; color: #fff; border: 2px solid #ffd23f; font-weight: 700; text-align: center; }
 
@@ -172,12 +174,16 @@
     function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('toast').hidden = true; }, 4500); }
 
     // ---------- the mailbox ----------
+    // An open challenge that someone took, but a squad was not ready in time (or changed its mind).
+    function openLobby(r) { var l = []; ((r && r.squads) || []).forEach(function (q) { q.battles.forEach(function (b) { if (b.open && b.phase === 'lobby') l.push(b.code); }); }); return l; }
     // Another server of the mailbox may be a little behind: its answer is left alone when it knows less than the last one.
     function total(r) { var n = 0; JSON.stringify(r.squads, function (k, v) { if (k === 'score') n += Math.log(v + 1); return v; }); return n; }
     function take(r) {
       skew = r.now - Date.now();
       if (!r.squads) return;
       if (got && (r.v < got.v || (r.v === got.v && total(r) < total(got) - 1e-6))) return;
+      var all = r.squads.reduce(function (l, q) { return l.concat(q.battles.map(function (b) { return b.code; })); }, []);
+      if (openLobby(got).some(function (c) { return all.indexOf(c) < 0; })) toast('The battle was called off. Nobody loses.');
       got = r; B.keep(r); failed = '';
     }
     function ask() {
@@ -255,10 +261,11 @@
         }) : null]);
       })), el('p', 'muted small', 'When someone is removed, the old invitation link stops working. The squad keeps its wins and losses.')], { text: 'Invite a friend', go: function () { inviteFriend(q); return Promise.resolve(); } }).disabled = q.full;
     }
-    // Picks half of the games. o: { title, text, size: fixed, or 0 to choose, go(size, games, minutes) }
+    // Picks half of the games. o: { title, text, size: fixed, or 0 to choose, go(size, games, minutes, anyone) }
+    // who: ask if the challenge is for anyone. not: why it can't be.
     function pickGames(o) {
-      var size = o.size || 4, minutes = 60, picked = [], count = el('span', 'count', '', { role: 'status' }), save;
-      var tell = function () { count.textContent = picked.length + ' / ' + size / 2; save.disabled = picked.length !== size / 2; help.textContent = 'Pick ' + plural(size / 2, 'game') + '. The other squad picks as many. Nobody sees them before the start.'; };
+      var size = o.size || 4, minutes = 60, anyone = false, picked = [], count = el('span', 'count', '', { role: 'status' }), save;
+      var tell = function () { count.textContent = picked.length + ' / ' + size / 2; save.disabled = picked.length !== size / 2 || !!(anyone && o.not); if (whom) whom.textContent = !anyone ? 'You get a link to send them.' : o.not || 'On the list for 30 minutes, first to accept gets it. Then you have 15 minutes to get ready. They never see your names.'; help.textContent = 'Pick ' + plural(size / 2, 'game') + '. The other squad picks as many. Nobody sees them before the start.'; };
       var paint = function () { tiles.forEach(function (t, i) { t.setAttribute('aria-pressed', String(picked.indexOf(got.games[i].id) >= 0)); }); tell(); };
       var games = got.games, help = el('p', 'muted'), tiles = games.map(function (g) {
         return el('button', 'tile', [pic(g.folder), g.title], { type: 'button', click: function () {
@@ -269,17 +276,20 @@
       });
       var sizes = o.size ? null : [2, 4, 6, 8].map(function (n) { return el('button', '', String(n), { type: 'button', 'aria-label': n + ' games', 'aria-pressed': String(n === size), click: function () { size = n; picked = picked.slice(0, n / 2); sizes.forEach(function (b) { b.setAttribute('aria-pressed', String(b === this)); }, this); paint(); } }); });
       var times = [[30, '30 min'], [60, '1 hour'], [120, '2 hours']].map(function (t) { return el('button', '', t[1], { type: 'button', 'aria-pressed': String(t[0] === minutes), click: function () { minutes = t[0]; times.forEach(function (b) { b.setAttribute('aria-pressed', String(b === this)); }, this); } }); });
+      var whom = o.who ? el('p', 'muted whom', '', { role: 'status' }) : null, who = [['A squad we know', false], ['Any squad', true]].map(function (t) { return el('button', '', t[0], { type: 'button', 'aria-pressed': String(t[1] === anyone), click: function () { anyone = t[1]; who.forEach(function (b) { b.setAttribute('aria-pressed', String(b === this)); }, this); tell(); } }); });
       var shelf = function (title, levels) {
         var list = tiles.filter(function (t, i) { return !!window.BattleMode.LEVELS[games[i].folder] === levels; });
         return list.length ? [el('h3', 'kind', title), el('div', 'mine', list)] : [];
       };
-      save = open(o.title, [sizes && el('h3', '', 'How many games?'), sizes && el('div', 'choose four', sizes, { role: 'group', 'aria-label': 'How many games' }), 
-        sizes && el('h3', '', 'How long?'), sizes && el('div', 'choose three', times, { role: 'group', 'aria-label': 'How long' }), help].concat(shelf('Best score', false), shelf('Three hard levels, the same for both squads', true)), { text: o.text, go: function () { return o.go(size, picked, minutes); } }, count);
+      save = open(o.title, [whom && el('h3', '', 'Against whom?'), whom && el('div', 'choose two', who, { role: 'group', 'aria-label': 'Against whom' }), whom, sizes && el('h3', '', 'How many games?'), sizes && el('div', 'choose four', sizes, { role: 'group', 'aria-label': 'How many games' }), 
+        sizes && el('h3', '', 'How long?'), sizes && el('div', 'choose three', times, { role: 'group', 'aria-label': 'How long' }), help].concat(shelf('Best score', false), shelf('Three hard levels, the same for both squads', true)), { text: o.text, go: function () { return o.go(size, picked, minutes, anyone); } }, count);
       paint();
     }
+    // Why the squad can't meet squads it doesn't know, or ''.
+    function noStrangers(q) { return q.players.length < 2 ? 'You need to be at least two in your squad. Invite a friend first!' : q.quiet ? 'Someone in your squad has turned off challenges from other squads in the settings.' : ''; }
     function challenge(q, again) {
-      pickGames({ title: again ? 'Rematch!' : 'Challenge a squad', text: again ? 'Send the rematch' : 'Make the challenge', size: 0, go: function (size, games, minutes) {
-        return send({ do: 'challenge', code: q.code, size: size, minutes: minutes, games: games, again: again }).then(function () { if (again) toast('The rematch is waiting for them.'); });
+      pickGames({ title: again ? 'Rematch!' : 'Challenge a squad', text: again ? 'Send the rematch' : 'Make the challenge', size: 0, who: !again && !!got.open, not: noStrangers(q), go: function (size, games, minutes, anyone) {
+        return send({ do: 'challenge', code: q.code, size: size, minutes: minutes, games: games, again: again, open: anyone }).then(function () { if (again) toast('The rematch is waiting for them.'); });
       } });
     }
     function accept(q, b) {
@@ -297,6 +307,7 @@
       var side = function (k) { var q = b[k]; return el('div', '', q ? [badge(q), el('b', '', q.name), q.place ? el('small', '', rank(q)) : null, extra && extra(k, q)] : [b.to ? badge(b.to) : el('div', 'sqb', '?'), el('b', '', b.to ? b.to.name : 'Who dares?')]); };
       return el('div', 'vs', [side('a'), el('div', 'mid', b.start ? b.won.a + '–' + b.won.b : 'VS'), side('b')]);
     }
+    function clockAt(t) { return new Date(t - skew).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
     function clock(to, cls) { return el('p', 'clock ' + (cls || ''), '', { 'data-to': to }); }
     function gameRow(b, g, on, key) {
       var more = opened[key], players = function (k) {
@@ -320,16 +331,16 @@
       var ready = function () {
         var mine = b[us].ready > now(), they = foe.ready > now(), few = ph === 'lobby' && b[us].players.length < 2;
         if (few) return [el('p', 'say', 'You need to be at least two. Invite a friend!'), btn('Invite a friend', 'main big', function () { inviteFriend(q); })];
-        return [el('p', 'say', mine ? 'Waiting for ' + foe.name + '. Your Ready lasts until ' + new Date(b[us].ready - skew).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.' : they ? foe.name + ' is ready!' : 'Press it when everyone who will play is here. The clock starts when both squads are ready.'),
+        return [el('p', 'say', mine ? 'Waiting for ' + foe.name + '. Your Ready lasts until ' + clockAt(b[us].ready) + '.' : they ? foe.name + ' is ready!' : 'Press it when everyone who will play is here. The clock starts when both squads are ready.'),
           el('div', 'btns', [mine ? btn('Not ready after all', '', act({ do: 'ready', battle: b.code, on: false })) : btn('We are ready!', 'go big', act({ do: 'ready', battle: b.code, on: true }))])];
       };
       if (ph === 'sent' && !us) { // someone else's challenge
         box = [face(b), el('p', 'say', (b.a ? b.a.name : 'They') + (b.to ? ' wants a rematch: ' : ' challenges you: ') + b.size + ' games in ' + long(b.minutes) + '!')];
         if (q) box.push(el('div', 'btns', [btn('Pick your ' + (b.size === 2 ? 'game' : plural(b.size / 2, 'game')), 'go', function () { accept(q, b); }), b.to ? off('No thanks') : btn('No thanks', '', function () { guest = null; shown = ''; draw(); })]));
       } else if (ph === 'sent') {
-        box = [face(b), el('p', 'say', b.to ? 'Waiting for ' + b.to.name + ' to accept.' : 'Send the link to the squad you want to beat.')].concat(b.to ? [] : btn('Send the challenge', 'main big', function () { sendChallenge(q, b); }), tiles, el('div', 'btns', off('Call it off')));
+        box = [face(b), el('p', 'say', b.to ? 'Waiting for ' + b.to.name + ' to accept.' : b.open ? 'Waiting for a squad to accept. Your challenge is on the list until ' + clockAt(b.until) + '.' : 'Send the link to the squad you want to beat.')].concat(b.to || b.open ? [] : btn('Send the challenge', 'main big', function () { sendChallenge(q, b); }), tiles, el('div', 'btns', off('Call it off')));
       } else if (ph === 'lobby') {
-        box = [face(b, isReady)].concat(us ? ready() : [], tiles, us ? el('div', 'btns', off('Call it off')) : []);
+        box = [face(b, isReady)].concat(us ? ready() : [], us && b.open ? el('p', 'muted center lobby', 'Both squads must be ready before ' + clockAt(b.until) + '. Otherwise the battle is called off, and nobody loses.') : [], tiles, us ? el('div', 'btns', off('Call it off')) : []);
       } else if (ph === 'soon' || ph === 'soon2') {
         box = [face(b, function (k, s) { return el('small', '', names(s.players)); }), el('p', 'say', ph === 'soon' ? 'The games are shown in' : 'The surprise game is shown in'), clock((b.extra || b).start, 'huge')];
       } else if (ph === 'on' || ph === 'counting') {
@@ -366,9 +377,17 @@
         return el('li', r.you ? 'you' : '', [el('b', 'place', ['', '🥇', '🥈', '🥉'][r.place] || '#' + r.place), badge(r, '--d:42px'), el('span', 'who', [r.name, el('small', '', tally(r.tally))]), el('b', '', r.points + (r.points === 1 ? ' pt' : ' pts'))]);
       })), el('p', 'muted small', 'A win gives 3 points, a draw 1. A loss takes 1. Beating a stronger squad gives more.')]);
     }
+    // Squads that look for a battle right now. q: the player's squad, or null.
+    function dares(q) {
+      var why = q ? noStrangers(q) : 'Create a squad with a friend, and you can take one.';
+      return el('section', 'panel', [el('h3', '', '📣 Open challenges'), got.open.length ? el('ul', 'past', got.open.map(function (b) {
+        return el('li', '', [badge(b, '--d:42px'), el('span', 'who', [b.name, el('small', '', rank(b) + ' · ' + plural(b.players, 'player')), el('small', '', plural(b.size, 'game') + ' in ' + long(b.minutes))]),
+          why ? null : btn('Accept', 'go', function () { accept(q, b); })]);
+      })) : el('p', 'muted', 'No squad is looking for a battle right now.' + (why || q.battles.some(function (b) { return b.us && b.phase === 'sent'; }) ? '' : ' Post a challenge for any squad, and you are first on the list.')), got.open.length && why ? el('p', 'muted small', why) : null]);
+    }
     function squadOn() { var on = read(ON), l = (got && got.squads) || []; return l.filter(function (q) { return q.code === on; })[0] || l[0] || null; }
     function draw() {
-      var q = squadOn(), key = JSON.stringify([got && [got.squads, got.wins, got.ranking], q && q.code, guest, invite, got ? '' : failed, now() > 0 && q && q.battles.map(function (b) { return [b.a, b.b].map(function (s) { return s && s.ready > now(); }); })]);
+      var q = squadOn(), key = JSON.stringify([got && [got.squads, got.wins, got.ranking, got.open], q && q.code, guest, invite, got ? '' : failed, now() > 0 && q && q.battles.map(function (b) { return [b.a, b.b].map(function (s) { return s && s.ready > now(); }); })]);
       if (key === shown) return;
       shown = key;
       var main = $('main'), list = [], add = function (e) { list.push(e); };
@@ -384,6 +403,8 @@
           var going = q.battles.some(function (b) { return b.us && b.phase !== 'over'; });
           q.battles.filter(function (b) { return !(going && b.phase === 'over'); }).forEach(function (b) { add(battle(q, b)); });
           if (!going) add(el('section', 'panel center', btn('⚔️ Challenge a squad', 'go big', function () { challenge(q); })));
+          // An own challenge on the list gives way when they accept another one.
+          if (got.open && q.battles.every(function (b) { return !b.us || b.phase === 'over' || (b.open && b.phase === 'sent'); })) add(dares(q));
           add(squadPanel(q));
           if (q.past.length) add(el('section', 'panel', [el('h3', '', 'Battles so far'), el('ul', 'past', q.past.map(function (p) { return el('li', '', [el('span', '', p.won > 0 ? '🏆' : p.won < 0 ? '💪' : '🤝'), el('span', '', p.badge + ' ' + p.vs), el('b', '', p.us + '–' + p.them)]); }))]));
           if (got.ranking.length) add(ranking());
@@ -391,6 +412,7 @@
         } else if (!guest && !invite) {
           add(el('section', 'panel center', [el('div', 'result', [el('div', 'pic', '🦊⚔️🐙'), el('h2', '', 'Your squad against theirs')]),
             el('p', 'say', 'Get together 2 to 5 friends, challenge another squad and pick half of the games each. The squad that wins the most games wins!'), el('div', 'btns', btn('Create a squad', 'go big', function () { createSquad(); }))]));
+          if (got.open && got.open.length) add(dares(null));
           if (got.ranking.length) add(ranking());
         }
       }
@@ -405,7 +427,7 @@
     function tick() {
       [].forEach.call(document.querySelectorAll('[data-to]'), function (e) {
         var s = Math.max(0, Math.ceil((Number(e.getAttribute('data-to')) - now()) / 1000)), two = function (n) { return (n < 10 ? '0' : '') + n; };
-        e.textContent = e.classList.contains('huge') ? s : (s >= 3600 ? '1:' + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ':' + two(s % 60);
+        e.textContent = e.classList.contains('huge') ? s : (s >= 3600 ? Math.floor(s / 3600) + ':' + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ':' + two(s % 60);
         e.classList.toggle('hurry', s < 300 && !e.classList.contains('huge'));
       });
     }
