@@ -51,6 +51,8 @@
 .side { display: grid; gap: 14px; min-width: 0; }
 .start-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 .side .start-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#start .start-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.side #start .start-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .start-card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: #fff; border: 3px solid #fff; border-radius: 13px; box-shadow: var(--soft); color: #1b3f86; text-decoration: none; }
 /* Never "content" on the picture itself: iPhones then show an empty box instead of the picture */
 .start-card:empty::before { content: ""; }
@@ -209,6 +211,8 @@ body.guest .cat-chips { order: 3; flex: 1 1 100%; min-width: 0; display: flex; f
   .start-row, .side .start-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 138px; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -12px; padding: 0 12px 8px; scroll-padding: 12px; scrollbar-width: none; }
   .start-row::-webkit-scrollbar, body.guest .cat-chips::-webkit-scrollbar { display: none; }
   .start-card { scroll-snap-align: start; }
+  /* Only four: two by two, all in sight */
+  #start .start-row { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; margin: 0; padding: 0; }
   .again .start-row, .side .again .start-row { grid-auto-columns: 164px; }
   .myhall .start-row { grid-template-columns: none; margin: 0 -16px; padding: 0 16px 8px; scroll-padding: 16px; }
   .myhall-head .btn { flex: 1; }

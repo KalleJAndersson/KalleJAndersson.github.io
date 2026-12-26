@@ -38,7 +38,8 @@
     saves: false,     // the mailbox can keep a player's progress for a new phone
     challengePoints: false, // the mailbox gives a point for a finished challenge (an older one doesn't)
     hallStatus: 'loading', // 'loading' until the first fresh ranking, then 'ready', 'failed' or 'off' (no ranking to ask for)
-    plays: null,         // members: plays.json itself, for the suggestions row
+    plays: null,         // members: plays.json itself, for the row with what others play
+    others: null,        // what other players played last [{ id, ago: minutes }], null until the mailbox has answered
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
     hallTab: 'players',  // phone: which half of the Hall of Fame shows
     boardTab: 'hall',    // which part of the board shows: 'hall', 'cup' or 'titles'
@@ -378,7 +379,7 @@
       ]);
       p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), asked]).then(function (res) {
         state.plays = res[1].data || {};
-        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves, halls: res[2].halls, hallBadges: res[2].hallBadges };
+        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), others: S.othersPlaying(res[1].data, ids(), cid, Date.now()), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves, halls: res[2].halls, hallBadges: res[2].hallBadges };
       });
     } else if (state.guest && guestApi()) {
       p = fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
@@ -386,12 +387,14 @@
         .then(function (j) {
           if (!j || !Array.isArray(j.players)) return null;
           // An older mailbox sends no games: count every game from 3 so the list still shows.
-          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, hallBadges: j.hallBadges };
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), others: Array.isArray(j.others) ? j.others : [], challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, hallBadges: j.hallBadges };
         });
     } else {
       p = Promise.resolve(null);
     }
     var retry = function () {
+      // No answer: the row with what others play shows what the page knows by itself meanwhile.
+      if (!state.others) { state.others = []; renderStart(view()); }
       // A busy mailbox or a dropped request must not leave the widget missing: try again soon.
       if (tries >= RANKING_RETRIES.length) {
         if (state.hallStatus === 'loading') { state.hallStatus = 'failed'; renderHall(); }
@@ -404,11 +407,13 @@
       if (!r) {
         if (state.file || (state.guest && guestApi())) return retry();
         state.hallStatus = 'off';
+        state.others = [];
+        renderStart(view());
         renderHall();
         return false;
       }
       var playsChanged = JSON.stringify(r.games) !== JSON.stringify(state.played);
-      state.ranking = r.players; state.played = r.games; state.today = r.today; state.me = r.me; state.challengePoints = r.challengePoints;
+      state.ranking = r.players; state.played = r.games; state.today = r.today; state.me = r.me; state.others = r.others; state.challengePoints = r.challengePoints;
       state.cup = r.cup; state.titles = r.titles; state.saves = r.saves;
       takeHalls(r);
       notePassed(r.me);
@@ -925,7 +930,7 @@
   var STEP = { own: 1, cup: 3, titles: 5 };
   function howFar() { return state.file ? Infinity : Object.keys(played().last).length; }
 
-  // The suggestions sit beside the big game for a new player, and under the board for everyone else.
+  // What others play sits beside the big game for a new player, and under the board for everyone else.
   function layout() {
     var fresh = howFar() < STEP.own, start = $('start');
     $('planner').classList.toggle('fresh', fresh);
@@ -1388,7 +1393,7 @@
       : '✈️ No internet, and no games saved yet.';
   }
 
-  // Everything above the games. The suggestions are six new games a day.
+  // Everything above the games. What others play comes with the ranking.
   function renderStart(d) {
     renderOffline(d);
     layout();
@@ -1403,13 +1408,12 @@
     var known = !!(state.guest || state.plays); // members: wait for the plays
     var hero = renderMine(d, known), fresh = howFar() < STEP.own;
     renderSurprise(d, hero);
-    var easy = S.suggestions(d, S.swedishDay(), state.plays).filter(function (g) { return safeUrl(g.url) && !(fresh && g === hero); });
-    $('start').hidden = !easy.length;
-    var top = d.shelves.filter(function (s) { return s.id === 'start'; })[0];
-    if (top) $('start-title').textContent = top.icon + ' ' + top.label;
-    if (known) {
-      fillRow($('start-row'), easy.map(function (g) { return g.id + ' ' + g.title + ' ' + g.url; }).join('\n'),
-        function () { return easy.map(function (g) { return startCard(g); }); });
+    if (known && state.others) {
+      var row = S.othersRow(d, state.others, state.plays, fresh ? hero : null);
+      $('start').hidden = !row.games.length;
+      $('start-title').textContent = row.live ? '👀 Others are playing right now' : '👀 Others just played';
+      fillRow($('start-row'), row.games.map(function (g) { return g.id + ' ' + g.title + ' ' + g.url; }).join('\n'),
+        function () { return row.games.map(function (g) { return startCard(g); }); });
     }
     renderPlayed(d);
   }

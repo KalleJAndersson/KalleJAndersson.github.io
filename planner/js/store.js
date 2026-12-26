@@ -356,7 +356,7 @@
     return s ? s.games.map(function (g) { return findGame(d, g); }).filter(Boolean) : [];
   }
 
-  // The calendar day in Sweden, "2026-12-23": the suggestions change at midnight there for everyone.
+  // The calendar day in Sweden, "2026-12-23": the first game and the points of the day change at midnight there for everyone.
   function swedishDay(date) {
     var p = {};
     new Intl.DateTimeFormat('en', { timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit' })
@@ -364,13 +364,11 @@
     return p.year + '-' + p.month + '-' + p.day;
   }
 
-  // ---- Today's suggestions ----------------------------------------------------
-  // Six games, all picked anew every day (Kalle, 23 Dec): three from place 6 to 20 on most
-  // played and three random ones, the same for everyone. A game may come back the next day.
-  // Games that need several players and the games kept off the top lists are never picked.
-  // The places are taken from plays.json, which counts plays per day, as they were when the
-  // day before began, so tomorrow's row is settled when today starts.
-  var POPULAR_FROM = 6, POPULAR_TO = 20, SUGGEST_EACH = 3;
+  // ---- Others are playing right now --------------------------------------------
+  // Four games that other players opened or finished a round in last (Kalle, 26 Dec, instead of Today's suggestions).
+  // plays.json keeps the two latest players per game, `last: [[tag, seconds]]`, so the player who asks can be left out.
+  // Games that need several players, computer games and the games kept off the top lists are not shown.
+  var OTHERS_SHOWN = 4, OTHERS_LIST = 16, NOW_MINUTES = 30;
 
   // Games that need several players: category Party, unless the party shelf lists them as
   // `solo` too. Games with a party mode beside the normal one don't have the category.
@@ -389,43 +387,38 @@
     return (h ^ (h >>> 13)) >>> 0;
   }
 
-  // The most played places as they were when the day `before` began.
-  function placesBefore(plays, ids, before) {
-    var games = {}, all = (plays && plays.games) || {};
-    ids.forEach(function (id) {
-      var days = (all[id] && all[id].days) || {};
-      games[id] = { total: [Object.keys(days).reduce(function (n, k) { return n + (k < before ? Number(days[k][0]) || 0 : 0); }, 0)] };
+  // A visitor in plays.json: enough to know one's own plays again, not the visitor id itself.
+  function playerTag(cid) { return (hash('plays ' + cid) % 1679616).toString(36); }
+
+  // The games other players played last, newest first: [{ id, ago: minutes }]. The mailbox does the same (kept in step by a test).
+  function othersPlaying(plays, gameIds, cid, nowMs) {
+    var games = (plays && plays.games) || {}, me = playerTag(cid || '');
+    return gameIds.map(function (id) {
+      var at = ((games[id] && games[id].last) || []).filter(function (l) { return l[0] !== me; }).map(function (l) { return l[1]; });
+      return { id: id, ago: at.length ? Math.max(0, Math.floor((nowMs / 1000 - Math.max.apply(null, at)) / 60)) : -1 };
+    }).filter(function (g) { return g.ago >= 0; }).sort(function (a, b) { return a.ago - b.ago; }).slice(0, OTHERS_LIST);
+  }
+
+  // The games played on the latest days, for a mailbox that doesn't tell about others yet: newest day first, then most plays.
+  function latelyPlayed(d, plays) {
+    var all = (plays && plays.games) || {}, rows = d.games.map(function (g) {
+      var days = (all[g.id] && all[g.id].days) || {}, day = Object.keys(days).filter(function (k) { return days[k][0] > 0; }).sort().pop();
+      return { id: g.id, day: day || '', n: day ? days[day][0] : 0 };
     });
-    return mostPlayedShown(mostPlayed({ games: games }, ids));
+    return rows.filter(function (r) { return r.day; })
+      .sort(function (a, b) { return a.day < b.day ? 1 : a.day > b.day ? -1 : b.n - a.n; })
+      .slice(0, OTHERS_LIST).map(function (r) { return r.id; });
   }
 
-  // The row on a day as ids, popular and random taking turns.
-  function suggestionIds(d, plays, day) {
-    var games = d.games.filter(function (g) { return !g.releaseDate || g.releaseDate < day; });
-    var place = {}, order = {};
-    placesBefore(plays, games.map(function (g) { return g.id; }), addDays(day, -1)).forEach(function (g) { place[g.id] = g.place; });
-    var six = dailySix(d, day); // those have a row of their own
-    var can = games.filter(function (g) {
-      return g.url && six.indexOf(g.id) === -1 && g.mobile !== 'no' && MOST_PLAYED_HIDDEN.indexOf(g.id) === -1 && !isParty(d, g);
-    }).map(function (g) { order[g.id] = hash(day + ' ' + g.id); return g.id; })
-      .sort(function (a, b) { return order[a] - order[b]; });
-    var popular = can.filter(function (id) { return place[id] >= POPULAR_FROM && place[id] <= POPULAR_TO; }).slice(0, SUGGEST_EACH);
-    // Too few popular ones (hardly any plays yet): more random ones instead.
-    var random = can.filter(function (id) { return popular.indexOf(id) === -1; }).slice(0, 2 * SUGGEST_EACH - popular.length);
-    var row = [];
-    while (popular.length || random.length) row = row.concat(popular.splice(0, 1), random.splice(0, 1));
-    return row;
-  }
-
-  // The games to show. The public list carries the rows ready made (d.suggested, tools/make-seed.js);
-  // members work them out from plays.json.
-  function suggestions(d, ymd, plays) {
-    var ids;
-    if (d.suggested) {
-      var days = Object.keys(d.suggested).sort();
-      ids = d.suggested[days.filter(function (k) { return k <= ymd; }).pop() || days[0]];
-    } else ids = suggestionIds(d, plays, ymd);
-    return (ids || []).map(function (id) { return findGame(d, id); }).filter(Boolean);
+  // The row: { games, live }. others: from othersPlaying, or empty. The rest is filled from d.lately (the public list,
+  // tools/make-seed.js) or plays.json (members). live: somebody played every one of them in the last half hour.
+  function othersRow(d, others, plays, skip) {
+    var ago = {}, ids = (others || []).map(function (o) { ago[o.id] = o.ago; return o.id; });
+    ids = ids.concat((d.lately || latelyPlayed(d, plays)).filter(function (id) { return ids.indexOf(id) < 0; }));
+    var games = ids.map(function (id) { return findGame(d, id); }).filter(function (g) {
+      return g && g !== skip && g.url && g.mobile !== 'no' && MOST_PLAYED_HIDDEN.indexOf(g.id) < 0 && !isParty(d, g);
+    }).slice(0, OTHERS_SHOWN);
+    return { games: games, live: games.length > 0 && games.every(function (g) { return ago[g.id] <= NOW_MINUTES; }) };
   }
 
   // The big game a brand-new player meets first: one of the best ranked that is quick to start, works alone and
@@ -954,7 +947,7 @@
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
-    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, suggestionIds: suggestionIds, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, hallGames: hallGames, playedGames: playedGames, PLAYED: PLAYED, playedAs: playedAs, playedWhy: playedWhy, scoreText: scoreText, surprise: surprise, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
+    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, playerTag: playerTag, othersPlaying: othersPlaying, latelyPlayed: latelyPlayed, othersRow: othersRow, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, hallGames: hallGames, playedGames: playedGames, PLAYED: PLAYED, playedAs: playedAs, playedWhy: playedWhy, scoreText: scoreText, surprise: surprise, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,
