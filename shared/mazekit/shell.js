@@ -129,7 +129,7 @@
       if (run.lives) { card({ title: o.say.lost, score: run.score, list: ranks(), text: '❤️'.repeat(run.lives), main: ['↻ Try again', soloRound], side: ['🏠 Home', stop] }); return; }
       finish();
     }
-    function keep() { var better = run.score > save.best; save.plays++; save.best = Math.max(save.best, run.score); store(id + '.v1', JSON.stringify(save)); return better; }
+    function keep() { var better = run.score > save.best; if (root.Leaderboard && root.Leaderboard.season) root.Leaderboard.season({ score: run.score }); save.plays++; save.best = Math.max(save.best, run.score); store(id + '.v1', JSON.stringify(save)); return better; }
     function finish() {
       var better = keep(); mode = 'done';
       card({ title: better ? 'New best!' : 'Good game!', score: run.score, list: [], text: 'Round ' + run.n + (better ? '' : ' · best ' + save.best.toLocaleString('en')), main: ['▶ Again', solo], side: ['🏠 Home', title] });

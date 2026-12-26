@@ -475,6 +475,7 @@
     if (window.Mailbox) Mailbox.finished(); // the round is over
     var day = run.shift.day;
     lastSum = PP.endShift(run);
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: lastSum.score });
     save();
     $('hud').classList.add('hidden');
     var won = !dailyKey && lastSum.passed && day === PP.LAST_STORY_DAY;

@@ -121,6 +121,7 @@
     mode = 'shop';
     if (!dailyKey && run.stars.length === SC.TUNING.weekDays) {
       var ws = weekStars(run);
+      if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: ws });
       try { if (ws > best()) localStorage.setItem(BEST, ws); } catch (e) { /* ignore */ }
     }
     if (!dailyKey) save();

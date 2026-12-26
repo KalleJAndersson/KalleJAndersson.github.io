@@ -233,6 +233,7 @@
       toast(msg);
       setTimeout(function () { if (g) { renderBoard(); } }, 360);
     }
+    if (g.mode === 'classic' && window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: g.score });
     if (g.mode === 'classic' && g.score > save.best) save.best = g.score;
     if (g.mode === 'daily' && g.score >= PP.DAILY_TARGET && g.score - res.points < PP.DAILY_TARGET) {
       var fin = PP.finishDaily(save, dayKey, g.score);

@@ -131,6 +131,42 @@ test('the other level games: old expert stars do not count, and the level counts
   delete global.localStorage;
 });
 
+test('this month: rounds, stars and points per level, and scores that only grow, from zero every month', function () {
+  var a = L.seasonRound(null, '2026-12', { score: 500 });
+  a = L.seasonRound(a, '2026-12', { score: 300 });
+  assert.strictEqual(L.seasonScore(a, '2026-12'), 500);
+  assert.strictEqual(L.seasonScore(a, '2027-01'), 0);
+  assert.strictEqual(L.seasonScore(L.seasonRound(a, '2027-01', { score: 40 }), '2027-01'), 40);
+  var b = null;
+  [[1, 2, 9], [1, 3, 20], [1, 3, 12], [1, 3, 15], [1, 2, 1], [2, 1, 0]].forEach(function (r) { b = L.seasonRound(b, '2026-12', { level: r[0], stars: r[1], secs: r[2] }); });
+  assert.deepStrictEqual(b.stars, { 1: [3, 12], 2: [1, 0] });
+  assert.strictEqual(L.splitStars(L.seasonScore(b, '2026-12')).stars, 4);
+  var c = null;
+  [[1, 100], [2, 50], [1, 70]].forEach(function (r) { c = L.seasonRound(c, '2026-12', { level: r[0], points: r[1] }); });
+  assert.strictEqual(L.seasonScore(c, '2026-12'), 150);
+  var d = L.seasonGrow(null, '2026-12', 1000);
+  assert.strictEqual(L.seasonScore(d, '2026-12'), 0, 'what was there before does not count');
+  d = L.seasonGrow(d, '2026-12', 1200);
+  assert.strictEqual(L.seasonScore(d, '2026-12'), 200);
+  d = L.seasonGrow(d, '2027-01', 1250);
+  assert.strictEqual(L.seasonScore(d, '2027-01'), 50);
+  assert.strictEqual(L.seasonScore(L.seasonGrow(d, '2027-01', 30), '2027-01'), 80, 'the save was started again');
+});
+
+test('every game with a board tells how each round went, for the friends\' leagues', function () {
+  var fs = require('fs'), root = __dirname + '/../../', silent = Object.keys(L.READERS).filter(function (g) {
+    if (L.READERS[g].race || L.READERS[g].grow) return false;
+    var pages = fs.readdirSync(root + g).filter(function (f) { return /\.html$/.test(f); }).map(function (f) { return fs.readFileSync(root + g + '/' + f, 'utf8'); }).join('\n');
+    var code = [pages];
+    (pages.match(/src="[^"?]+\.js/g) || []).forEach(function (s) {
+      var f = root + g + '/' + s.slice(5);
+      if (!/shared\/leaderboard\.js$/.test(f) && fs.existsSync(f)) code.push(fs.readFileSync(f, 'utf8'));
+    });
+    return !/Leaderboard\.season\(/.test(code.join('\n'));
+  });
+  assert.deepStrictEqual(silent, []);
+});
+
 test('games on shared/levelkit.js: the board counts the levels the game has', function () {
   var store = {}, fs = require('fs');
   global.localStorage = { getItem: function (k) { return k in store ? store[k] : null; } };

@@ -511,6 +511,7 @@
     if (!dailyKey) {
       var had = S.stars[idx] || 0; S.stars[idx] = Math.max(had, stars);
       S.best[idx] = Math.max(S.best[idx] || 0, st.score);
+      if (st.won && window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: idx, stars: stars, secs: Math.max(0.1, st.lost) });
       if (st.won) held = waited(idx, had, stars, st.lost);
     }
     var dl = $('endDaily'); dl.textContent = '';

@@ -795,6 +795,7 @@
   }
 
   function saveBest() {
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: S.sweetness });
     if (S.sweetness > best) {
       best = S.sweetness;
       try { localStorage.setItem('jj.best', String(best)); } catch (e) { /* ignore */ }

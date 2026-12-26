@@ -316,6 +316,7 @@
     if (S.path && (S.phase === 'roundWon' || S.phase === 'gameOver')) {
       pathEnd();
     } else if (S.phase === 'roundWon') {
+      if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: S.total });
       if (S.total > best) saveBest(S.total);
       openShop();
     } else if (S.phase === 'gameOver') {
@@ -707,6 +708,7 @@
   }
 
   function gameOver() {
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: S.total });
     if (window.Mailbox) Mailbox.finished(); // the round is over
     mode = 'over';
     SFX.lose();

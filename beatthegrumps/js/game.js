@@ -17,6 +17,7 @@
   if (!save || !save.stars) save = { stars: {}, pts: {}, points: 0 };
   function keep(n, stars, pts) {
     var better = pts > (save.pts[n] || 0) && save.pts[n] !== undefined;
+    if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: n, points: pts });
     save.stars[n] = Math.max(save.stars[n] || 0, stars); save.pts[n] = Math.max(save.pts[n] || 0, pts);
     save.points = Object.keys(save.pts).reduce(function (a, k) { return a + save.pts[k]; }, 0);
     try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ }

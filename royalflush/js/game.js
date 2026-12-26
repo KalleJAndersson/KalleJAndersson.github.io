@@ -76,7 +76,7 @@
     if (r.over) over = 3;
   }
   function finish() {
-    var best = g.score > save.best; save.best = Math.max(save.best, g.score); save.hand = Math.max(save.hand || 0, g.best);
+    var best = g.score > save.best; if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: g.score }); save.best = Math.max(save.best, g.score); save.hand = Math.max(save.hand || 0, g.best);
     try { localStorage.setItem('royalflush.v1', JSON.stringify(save)); } catch (e) { /* private mode */ }
     $('cardTitle').textContent = best ? 'New best!' : 'All wet!'; $('cardScore').textContent = g.score.toLocaleString('en');
     $('cardText').textContent = 'Best hand: ' + R.HANDS[g.best].name.replace('!', '') + (best ? '' : ' · best ' + save.best.toLocaleString('en'));

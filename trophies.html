@@ -191,6 +191,10 @@
       <h2>World records</h2>
       <p class="about">Games where you have been number one in the world. They stay here forever, even if someone beats you. 👑 = you are still number one.</p>
       <ul class="shelf" id="records"></ul>
+      <div id="hallsBox" hidden>
+        <h2>Friends' arcades</h2>
+        <ul class="shelf" id="halls"></ul>
+      </div>
       <h2>Creatures of the week</h2>
       <ul class="shelf" id="pets"></ul>
       <h2>Badges</h2>
@@ -363,6 +367,17 @@
       more.querySelector('summary').textContent = rest.length - 4 + ' more titles';
     }
 
+    // Arcades with friends that were closed: a keepsake with the name and dates, no points. "mb.halls" = what the mailbox told last.
+    function drawHalls() {
+      var list = read('mb.halls');
+      list = Array.isArray(list) ? list : [];
+      $('hallsBox').hidden = !list.length;
+      fill('halls', list.slice().reverse().map(function (h) {
+        var from = day(Date.parse(h.from)), to = day(Date.parse(h.to));
+        return item('title', rosette('🎖️'), '', [h.title, from, to === from ? '' : 'to ' + to]);
+      }));
+    }
+
     function gameLink(folder) { return location.origin + '/' + folder + '/'; }
 
     function today() { var now = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; }; return now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate()); }
@@ -394,6 +409,7 @@
           { game: c.game, art: c.game ? '' : '🏆', big: '🏆 Weekly cup', sub: 'Winner' + (c.title ? ' in ' + c.title : ''), link: c.game && playable(c.game) ? gameLink(c.game) : '', text: 'I won the weekly cup' + (c.title ? ' in ' + c.title : '') + ' at VB Arcade. Can you beat me?' });
       }) : [item('ghost', cup(''), '', ['Win a weekly cup'])]);
       drawTitles();
+      drawHalls();
       fill('records', records.length ? records.map(function (r) {
         return item(r.now ? 'now' : '', frame(r.folder), r.folder, [r.title, L.showBest(r.folder, r.score), day(r.at)],
           { game: r.folder, big: '👑 ' + (L.showBest(r.folder, r.score) || 'Number one'), sub: (r.score ? 'Number one in ' : 'in ') + r.title, link: playable(r.folder) ? gameLink(r.folder) : '', text: 'I was number one in ' + r.title + (r.score ? ' with ' + L.showBest(r.folder, r.score) : '') + '. Can you beat me?' });
@@ -567,6 +583,7 @@
           titles = ranking.titles || [];
           count = (ranking.me && ranking.me.cups) || 0;
           if (ranking.me && ranking.me.hall) write('mb.hall', 1); // the badge for opening an own arcade
+          if (Array.isArray(ranking.hallBadges)) write('mb.halls', ranking.hallBadges);
           C.keepWin(ranking.cup);
           thisCup = ranking.cup;
           var ids = games ? T.wins(ranking, L.rules.cleanName(name()), L.rules.cleanName) : null;
