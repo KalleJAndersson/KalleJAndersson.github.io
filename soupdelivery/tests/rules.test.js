@@ -59,4 +59,8 @@ test('a parked car keeps its soup, and soup never comes back', function () {
 test('things stand on the road, inside the route', function () {
   R.LEVELS.forEach(function (lv) { lv.things.forEach(function (o) { assert.ok(o[0] > 20 && o[0] < lv.length - 5 && Math.abs(o[1]) <= 0.5); }); });
 });
+test('no cats for a clean run, one from the first spill, never more than six', function () {
+  var r = R.newRun(1), seen = [1, 0.99, 0.98, 0.9, 0.75, 0.5, 0].map(function (k) { r.soup = k; return R.cats(r); });
+  assert.deepStrictEqual(seen, [0, 0, 1, 2, 3, 6, 6]);
+});
 console.log(passed + ' passed');

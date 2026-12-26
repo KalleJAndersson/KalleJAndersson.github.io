@@ -1,18 +1,54 @@
-/* Shared look in ../shared/racekit.css */
-:root { --bg: #86c65f; --bg2: #6e2638; --edge: #8a2a1c; }
-.soup { position: absolute; left: 50%; transform: translateX(-50%); top: calc(64px + env(safe-area-inset-top)); width: min(80vw, 330px); height: 26px;
-  border-radius: 13px; background: rgba(0,0,0,.4); border: 2px solid #fff8ea; pointer-events: none; }
-.soup i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 11px; }
-.soup, .route { filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); } .soup i { box-shadow: inset 0 4px 0 rgba(255,255,255,.35); }
-.route canvas { display: block; }
-.soup b { position: absolute; top: -5px; bottom: -5px; width: 3px; left: 50%; background: #fff; box-shadow: 0 0 0 1px #2b2622; }
-.soup em { position: absolute; inset: 0 0 0 10px; text-align: left; font: 800 .95rem/22px system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
-.soup.spill { animation: spill .12s infinite alternate; border-color: #ff5a4a; }
-@keyframes spill { to { transform: translate(-50%, 3px); } }
-.route { position: absolute; left: 50%; transform: translateX(-50%); top: calc(100px + env(safe-area-inset-top)); width: min(80vw, 330px); height: 22px; pointer-events: none; }
-.route::before { content: ''; position: absolute; left: 0; right: 14px; top: 12px; border-top: 3px dashed rgba(255,255,255,.75); }
-.route i { position: absolute; left: 0; font-style: normal; font-size: 1rem; transform: translateX(-50%) scaleX(1); }
-.route b { position: absolute; right: -6px; font-size: 1.1rem; }
-.toast { top: 20%; font-size: 1.6rem; }
+/* Soup Delivery GP: an evening in the old town. Shared basics in ../shared/racekit.css, the street in js/street.js. */
+@font-face { font-family: Shrikhand; src: url(../fonts/shrikhand.woff2) format('woff2'); font-display: swap; }   /* SIL Open Font License, fonts/OFL.txt */
+:root { --bg: #8f3f63; --bg2: #3a1f45; --accent: #d8402f; --accent2: #8f2118; --cream: #fff3df; --ink2: #46233a; --sign: Shrikhand, Georgia, serif; }
 
-#title h1 { font-size: clamp(2.3rem, 11.4vw, 3.6rem); max-width: none; }
+/* The title is an enamel shop sign on two chains. */
+#title h1 { position: relative; margin: 26px 0 0; padding: 12px 34px 16px; display: grid; justify-items: center; line-height: .95; color: var(--cream); font: 400 clamp(2.3rem, 11.5vw, 3.3rem)/.95 var(--sign); letter-spacing: .01em;
+  background: #1f7a6d; border-radius: 22px; transform: none; text-shadow: 0 3px 0 #0f4a45;
+  box-shadow: inset 0 0 0 4px #1f7a6d, inset 0 0 0 7px var(--cream), 0 6px 0 #0f4a45, 0 14px 22px rgba(40,10,40,.4); transform-origin: 50% -40px; animation: swing 5s ease-in-out infinite; }
+#title h1::before, #title h1::after { content: ''; position: absolute; top: -60px; height: 62px; width: 0; border-left: 5px dotted #3a2440; }
+#title h1::before { left: 18%; } #title h1::after { right: 18%; }
+#title h1 i { position: absolute; right: -26px; bottom: -24px; width: 62px; height: 62px; display: grid; place-items: center; font-size: 1.55rem; font-style: normal; background: var(--accent); border-radius: 50%; text-shadow: none;
+  box-shadow: inset 0 0 0 3px var(--cream), 0 4px 0 var(--accent2); transform: rotate(9deg); }
+@keyframes swing { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+
+/* How to play: one strip off the menu board instead of three cards. */
+.pics { gap: 0; background: #33293f; border: 5px solid #a8683c; border-radius: 12px; box-shadow: 0 5px 0 #6b3c22, 0 10px 18px rgba(40,10,40,.35); }
+.pic { background: none; box-shadow: none; border-radius: 0; color: var(--cream); width: 108px; padding: 7px 4px 8px; } .pic + .pic { border-left: 2px dashed rgba(255,243,223,.3); }
+.pic span { height: 36px; } .pic b { font-size: .86rem; }
+
+.big { --accent2: #8f2118; font-family: var(--sign); font-weight: 400; letter-spacing: .02em; color: var(--cream); border-radius: 18px; } .big.alt { background: #1f7a6d; box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 5px 0 #0f4a45, 0 10px 18px rgba(0,0,0,.28); }
+
+/* Twelve bowls on a table cloth, each with its own soup. */
+.levels { border-radius: 16px; padding: 14px 12px 18px; background-color: #fff3df; box-shadow: 0 5px 0 rgba(60,20,40,.4), 0 12px 20px rgba(40,10,40,.3);
+  background-image: linear-gradient(90deg, rgba(216,64,47,.42) 50%, transparent 50%), linear-gradient(rgba(216,64,47,.42) 50%, transparent 50%); background-size: 28px 28px; }
+.levels button { width: 48px; height: 48px; border-radius: 50%; color: #fff; font: 400 1.15rem/1 var(--sign); text-shadow: 0 1px 3px rgba(50,10,20,.9), 0 0 2px rgba(50,10,20,.9);
+  background: radial-gradient(circle at 36% 30%, rgba(255,255,255,.5) 0 7%, transparent 8%), radial-gradient(circle, var(--soup) 0 56%, rgba(70,30,40,.35) 57% 60%, #fffdf6 61%); box-shadow: 0 4px 0 #c9b6a4, 0 6px 9px rgba(60,20,40,.35); }
+.levels button:disabled { background: radial-gradient(circle, #e9dccb 0 56%, rgba(70,30,40,.18) 57% 60%, #fffdf6 61%); color: #8a6f6a; text-shadow: none; box-shadow: 0 4px 0 #c9b6a4; }
+.levels button.next { color: #fff; background: radial-gradient(circle at 36% 30%, rgba(255,255,255,.5) 0 7%, transparent 8%), radial-gradient(circle, var(--soup) 0 56%, rgba(70,30,40,.35) 57% 60%, #fffdf6 61%); animation: ready 1.6s ease-in-out infinite; }
+@keyframes ready { 50% { box-shadow: 0 4px 0 #c9b6a4, 0 0 0 5px #ffcf4a; } }
+
+/* On the road: a glass of soup on the left, a string of lamps along the top. */
+.hud button, .hud > span { background: rgba(51,41,63,.78); border-radius: 12px; }
+.soup { position: absolute; left: 20px; top: calc(112px + env(safe-area-inset-top)); width: 34px; height: 170px; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(30,10,40,.4)); }
+.soup .glass { position: absolute; inset: 0; border: 3px solid var(--cream); border-radius: 8px 8px 16px 16px; background: rgba(51,41,63,.6); overflow: hidden; }
+.soup i { position: absolute; left: 0; right: 0; bottom: 0; box-shadow: inset 0 4px 0 rgba(255,255,255,.4), inset 7px 0 0 rgba(255,255,255,.2); }
+.soup b { position: absolute; left: -5px; right: -5px; height: 3px; background: #fff; box-shadow: 0 0 0 1px #2f2740; }
+.soup em { position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 9px; background: rgba(51,41,63,.78); font: 800 .95rem/22px var(--round); }
+.soup.low em { background: var(--accent); }
+.soup.spill { animation: spill .12s infinite alternate; } .soup.spill .glass { border-color: #ff5a4a; }
+@keyframes spill { to { transform: translateX(3px) rotate(2deg); } }
+.route { position: absolute; left: 50%; transform: translateX(-50%); top: calc(66px + env(safe-area-inset-top)); width: min(86vw, 350px); height: 28px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.route::before { content: ''; position: absolute; left: 0; right: 20px; top: 50%; border-top: 2px solid rgba(51,41,63,.7); }
+.route i { position: relative; width: 11px; height: 11px; border-radius: 50%; background: #5a4a66; box-shadow: 0 0 0 2px rgba(51,41,63,.7); } .route b, .route b canvas { display: block; position: relative; }
+.route .on { background: #ffd25e; box-shadow: 0 0 0 2px rgba(51,41,63,.7), 0 0 9px 3px rgba(255,200,90,.75); } .route .here { background: #fff; transform: scale(1.45); }
+.toast { top: 21%; font: 400 1.65rem/1.15 var(--sign); color: var(--cream); padding: 0 56px; }
+
+/* The bill: torn off at the bottom. */
+.result { background: #fffaf0; color: var(--ink2); border-radius: 6px 6px 0 0; padding: 18px 16px 24px; gap: 8px; box-shadow: 0 0 0 100vmax rgba(35,15,45,.5); }
+.result::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 9px; background: radial-gradient(circle at 9px 0, #fffaf0 8.5px, transparent 9px) 50% 0/18px 9px repeat-x; }
+.result h2 { font: 400 1.75rem/1.1 var(--sign); color: var(--accent); }
+.result #resInfo { border: dashed rgba(70,35,58,.35); border-width: 2px 0; padding: 7px 0; width: 100%; }
+.cats { width: 280px; max-width: 100%; height: auto; margin-bottom: -6px; } .cats[hidden] { display: none; } .catline { margin: 0; font-weight: 800; }
+@media (max-height: 640px) { .result::after { display: none; } .soup { height: 120px; } #title h1 { font-size: 2.1rem; margin-top: 18px; } }
+@media (prefers-reduced-motion: reduce) { #title h1, .levels button.next { animation: none; } }
