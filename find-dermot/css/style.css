@@ -84,3 +84,6 @@ button.big:active { transform: translateY(3px); box-shadow: 0 1px 0 #0f6f6d; }
 /* the card before a place: picture above the button on every width */
 #intro .portrait { display: block; margin-left: auto; margin-right: auto; }
 @media (max-width: 375px) { #hud { gap: 6px; padding-left: 8px; padding-right: 8px; } .hud-right { gap: 4px; } .hud-right button { padding: 6px 8px; } }
+
+/* Bigger text (shared/settings.js) */
+@media (max-width: 480px) { html.vb-big #hud { gap: 5px; font-size: 13px; padding-left: 6px; padding-right: 6px; } html.vb-big .hud-left { gap: 5px; } html.vb-big #hud :is(button, .label, small) { font-size: 13px; padding-left: 6px; padding-right: 6px; min-width: 34px; } }

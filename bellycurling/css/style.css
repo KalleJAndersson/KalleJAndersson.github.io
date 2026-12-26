@@ -18,3 +18,6 @@
 
 /* narrow phones: the whole name, on two lines when it needs them */
 @media (max-width: 375px) { #rinkName { height: 44px; padding: 0 5px; display: flex; align-items: center; justify-content: center; font-size: .8rem; line-height: 1.05; white-space: normal; } }
+
+/* Bigger text (shared/settings.js) */
+html.vb-big #rinkName { white-space: normal; font-size: .9rem; line-height: 1.05; }

@@ -8,3 +8,6 @@ html.pixel #cauldron { background: linear-gradient(#5a5cb0 0 78%, #85481f 78%) !
 .modal.intro { background: none; align-items: stretch; padding: calc(6vh + env(safe-area-inset-top)) 12px calc(5vh + env(safe-area-inset-bottom)); } html.pixel .modal.intro .modal-card { background: none !important; box-shadow: none !important; padding: 0; max-width: 900px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; } .modal.intro .pic-strip, .modal.intro .pic-line, .modal.intro h2 img { display: none; }
 html.pixel .modal.intro h2 { font-size: clamp(30px, 9.6vw, 60px); line-height: 1.3; color: #ffd257; text-shadow: 4px 0 0 #2b2350, -4px 0 0 #2b2350, 0 -4px 0 #2b2350, 0 4px 0 #2b2350, 4px 4px 0 #2b2350, -4px 4px 0 #2b2350, 4px -4px 0 #2b2350, -4px -4px 0 #2b2350, 0 10px 0 #e0504a !important; } html.pixel .modal.intro #modal-ok { font-size: 17px; padding: 20px 26px; box-shadow: 0 0 0 4px var(--px-ink), inset -4px -4px 0 var(--px-amber), inset 4px 4px 0 #fff0a0 !important; }
 body[data-at="title"] .phone-tabs { display: none; }
+
+/* Bigger text (shared/settings.js) */
+@media (max-width: 400px) { html.vb-big :is(.ptab, .modal.intro #modal-ok) { font-size: 13px; letter-spacing: 0; } html.vb-big .modal.intro h2 { font-size: 27px; } }

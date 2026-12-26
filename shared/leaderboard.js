@@ -873,6 +873,8 @@
     list.slice(0, 50).forEach(function (e, i) {
       var li = el('li', isMe(e, i) ? 'me' : '');
       li.appendChild(el('span', 'lb-r', i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1)));
+      var pet = e.pic && root.Mailbox && root.Mailbox.pet(e.pic, 28); // the player's picture
+      if (pet) { pet.style.margin = '-4px 0'; li.appendChild(pet); }
       li.appendChild(el('span', 'lb-n', cleanName(e.name) + (e.cups ? ' 🏆' + (e.cups > 1 ? e.cups : '') : ''))); // weekly cups won
       li.appendChild(el('span', 'lb-s', fmt(e.score)));
       ol.appendChild(li);
@@ -972,8 +974,8 @@
       c.appendChild(mg);
     }
     c.appendChild(el('p', 'lb-note', scope === 'world'
-      ? T('Your best score joins the world board by itself. Only your name and score are shown.',
-        'Ditt bästa resultat kommer med på världslistan av sig själv. Bara namn och poäng visas.')
+      ? T('Your best score joins the world board by itself. Only your name, picture and score are shown.',
+        'Ditt bästa resultat kommer med på världslistan av sig själv. Bara namn, bild och poäng visas.')
       : T('Friends scores stay on your phone. Share the link in a group chat: everyone who opens it is added.',
         'Vännernas poäng sparas på din telefon. Dela länken i en gruppchatt: alla som öppnar den läggs till.')));
     doc.body.appendChild(ov);

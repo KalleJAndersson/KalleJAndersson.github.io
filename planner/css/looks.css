@@ -54,6 +54,23 @@ a.set { box-sizing: border-box; text-decoration: none; }
 .set > i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .15s; }
 .set[aria-checked=true] > i { background: #4d9000; }
 .set[aria-checked=true] > i::after { transform: translateX(22px); }
+.set-aa { font-size: 1rem; font-weight: bold; } .set-aa b { display: inline; font-size: 1.5rem; }
+.set-error { margin: 8px 0 0; font-weight: bold; color: #b3123f; }
+html[data-look] .set-error { color: #ff9db4; }
+div.set { box-sizing: border-box; cursor: default; }
+/* Your picture: a creature of the week */
+.pet-pic { display: inline-block; flex: none; width: 26px; height: 26px; margin: -4px 5px -4px 0; vertical-align: middle; }
+.set-ic .pet-pic { width: 40px; height: 40px; margin: -6px -3px; }
+.hall-with-pic { display: flex; align-items: center; min-width: 0; max-width: 100%; }
+.podium .hall-with-pic { flex-direction: column; }
+.podium .hall-with-pic .pet-pic { width: 38px; height: 38px; margin: -4px 0 0; }
+.hall-list .pet-pic { width: 22px; height: 22px; }
+.pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; margin-top: 8px; }
+.pet-grid button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; min-height: 88px; padding: 6px 4px; border: 3px solid #d5dff3; border-radius: 13px; background: #f6f9ff; color: #2a2470; font: inherit; font-size: .88rem; cursor: pointer; }
+.pet-grid button[aria-pressed=true] { border-color: #4d9000; }
+.pet-grid .pet-pic { width: 52px; height: 52px; margin: 0; }
+html[data-look] .pet-grid button { background: var(--panel2); border-color: var(--edge); color: var(--ink); }
+html[data-look] .pet-grid button[aria-pressed=true] { border-color: #8be04a; }
 .set:hover, .look-card:not(:disabled):hover { border-color: var(--pink); }
 #dlg-settings :is(button, a):focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
 .look-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }

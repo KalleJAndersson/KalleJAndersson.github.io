@@ -1,5 +1,6 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; background: #e9e2cf; color: #3b3222; font: 16px/1.4 Georgia, 'Iowan Old Style', serif; }
+html, body { margin: 0; background: #e9e2cf; color: #3b3222; }
+body { font: 16px/1.4 Georgia, 'Iowan Old Style', serif; }
 #app { max-width: 480px; margin: 0 auto; padding: 10px 14px calc(20px + env(safe-area-inset-bottom)); min-height: 100vh; min-height: 100dvh; padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
 .hidden { display: none !important; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

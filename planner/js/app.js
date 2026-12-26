@@ -372,7 +372,7 @@
       var answer = !guestApi() ? null : fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j || {}; }, function () { return {}; });
       // The player's own arcades come only from the mailbox, so they are taken however late it answers.
-      if (answer) answer.then(function (j) { takeHalls(j); takeSquads(j); renderHalls(view()); });
+      if (answer) answer.then(function (j) { takeHalls(j); takeSquads(j); takePrefs(j); renderHalls(view()); });
       var asked = !answer ? {} : Promise.race([
         answer,
         new Promise(function (done) { setTimeout(done, 4000, {}); })
@@ -386,6 +386,7 @@
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
           if (!j || !Array.isArray(j.players)) return null;
+          takePrefs(j);
           // An older mailbox sends no games: count every game from 3 so the list still shows.
           return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), others: Array.isArray(j.others) ? j.others : [], challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, squads: j.squads, hallBadges: j.hallBadges };
         });
@@ -497,6 +498,74 @@
       el('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: function () { renderNameRow(false); } })
     ]));
     box.focus();
+  }
+
+  // ---- Settings that others notice: visits, challenges and the picture ----------
+  // The mailbox keeps them (POST /me), so they are the same in the games and on another phone. An older mailbox
+  // sends none, and then they do not show. LS_PREFS: { cid, visits, squads, pic, at: when they were changed here }.
+  var LS_PREFS = 'planner.prefs', picking = false;
+  function savePrefs(p, at) {
+    state.prefs = { visits: p.visits, squads: p.squads, pic: p.pic };
+    lsSet(LS_PREFS, JSON.stringify(Object.assign({ cid: lsGet('mb.cid'), at: at }, state.prefs)));
+  }
+  function takePrefs(j) {
+    if (!j.prefs) return;
+    var cid = lsGet('mb.cid'), had = null;
+    try { had = JSON.parse(lsGet(LS_PREFS)); } catch (e) { /* none yet */ }
+    state.pets = (j.me && j.me.pets) || [];
+    // Another server of the mailbox may not know the newest change yet.
+    if (had && had.cid === cid && Date.now() - had.at < 90e3) j = { prefs: had };
+    // The player turned out to be known in the games under another id: a no stays a no.
+    var no = {};
+    ['visits', 'squads'].forEach(function (k) { if (had && had.cid !== cid && had[k] === false && j.prefs[k]) no[k] = false; });
+    if (Object.keys(no).length) {
+      state.prefs = j.prefs;
+      if (!state.prefBusy) setPref(no); // when that fails, LS_PREFS still has the old id and the next ranking tries again
+      return;
+    }
+    savePrefs(j.prefs, had && had.cid === cid ? had.at : 0);
+    renderPrefs();
+  }
+  function setPref(change) {
+    var before = state.prefs;
+    state.prefs = Object.assign({}, before, change);
+    $('pref-error').hidden = true;
+    state.prefBusy = true;
+    renderPrefs();
+    return guestPost('/me', Object.assign({ cid: lsGet('mb.cid') }, change)).then(function (r) {
+      savePrefs(r.prefs, Date.now());
+      if ('pic' in change) loadRanking();
+    }, function (e) {
+      state.prefs = before;
+      $('pref-error').textContent = 'Not saved. ' + e.message;
+      $('pref-error').hidden = false;
+      $('pref-error').scrollIntoView({ block: 'nearest' });
+    }).then(function () { state.prefBusy = false; renderPrefs(); });
+  }
+  function renderPrefs() {
+    var p = state.prefs, root = $('set-pic');
+    $('set-prefs').hidden = root.hidden = !p;
+    if (!p) return;
+    [].forEach.call(document.querySelectorAll('[data-pref]'), function (b) { b.setAttribute('aria-checked', String(p[b.getAttribute('data-pref')])); });
+    // Your picture: one of the creatures of the week that live on the trophy shelf.
+    var pets = state.pets || [], at = document.activeElement, focus = root.contains(at) ? at.getAttribute('data-pic') : null;
+    root.textContent = '';
+    if (!pets.length) {
+      root.appendChild(el('div', { class: 'set' }, [el('span', { class: 'set-ic', 'aria-hidden': 'true', text: '🐾' }),
+        el('span', {}, [el('b', { text: 'Your picture' }), el('small', { text: 'Finish ' + C.NEED + ' challenges in a week to win a creature' })])]));
+      return;
+    }
+    root.appendChild(el('button', { type: 'button', class: 'set go', 'data-pic': 'open', 'aria-expanded': String(picking), onclick: function () { picking = !picking; renderPrefs(); } }, [
+      el('span', { class: 'set-ic', 'aria-hidden': 'true' }, [petEl(p.pic) || '🐾']),
+      el('span', {}, [el('b', { text: 'Your picture' }), el('small', { text: p.pic ? C.name(p.pic) : 'Shown beside your name' })])
+    ]));
+    if (picking) {
+      root.appendChild(el('div', { class: 'pet-grid', role: 'group', 'aria-label': 'Your picture' }, [''].concat(pets.slice().reverse()).map(function (w) {
+        return el('button', { type: 'button', 'data-pic': w || 'none', 'aria-pressed': String(p.pic === w), onclick: function () { if (p.pic !== w && !state.prefBusy) setPref({ pic: w }); } }, [petEl(w), w ? C.name(w) : 'None']);
+      })));
+    }
+    var back = focus && root.querySelector('[data-pic="' + focus + '"]');
+    if (back) back.focus();
   }
 
   function changePlayerName(from, to) {
@@ -692,7 +761,17 @@
   function cupsEl(n) {
     return n ? el('span', { class: 'cups', title: plural(n, 'weekly cup', 'weekly cups') + ' won', role: 'img', 'aria-label': plural(n, 'weekly cup', 'weekly cups') + ' won', text: '🏆' + (n > 1 ? n : '') }) : null;
   }
-  function cupName(p) { return p.cups ? el('div', { class: 'hall-cup-name' }, [hallNameEl(p), cupsEl(p.cups)]) : hallNameEl(p); }
+  // The picture a player has chosen, a creature of the week by its Monday. Nothing without one.
+  function petEl(week) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(week || '')) return null;
+    var s = el('span', { class: 'pet-pic', 'aria-hidden': 'true' });
+    s.innerHTML = C.draw(week); // our own drawing, nothing from outside in it
+    return s;
+  }
+  function cupName(p) {
+    var name = p.cups ? el('div', { class: 'hall-cup-name' }, [hallNameEl(p), cupsEl(p.cups)]) : hallNameEl(p), pet = petEl(p.pic);
+    return pet ? el('div', { class: 'hall-with-pic' }, [pet, name]) : name;
+  }
 
   function closeWins() {
     clearTimeout(wins.timer);
@@ -1046,12 +1125,12 @@
     if (root.getAttribute('data-cup') === key) return;
     root.setAttribute('data-cup', key);
     var left = Math.round((Date.parse(S.addDays(c.week, 6)) - Date.parse(S.swedishDay())) / 864e5);
-    var row = function (place, name, score, cups, me) {
+    var row = function (place, name, score, cups, me, pet) {
       return el('li', { class: me ? 'me' : '' }, [el('span', { class: 'cup-place', text: MEDALS[place - 1] || '#' + place }),
-        el('span', { class: 'cup-name' }, [S.playerName(name), cups ? ' ' : null, cupsEl(cups)]), el('span', { class: 'cup-score', text: S.cupScore(score) })]);
+        el('span', { class: 'cup-name' }, [petEl(pet), S.playerName(name), cups ? ' ' : null, cupsEl(cups)]), el('span', { class: 'cup-score', text: S.cupScore(score) })]);
     };
-    var you = c.you, rows = c.list.slice(0, 3).map(function (p, i) { return row(i + 1, p.name, p.score, p.cups, you && you.place === i + 1); });
-    if (you && you.place > 3) rows.push(row(you.place, S.playerName(lsGet(LS_PLAYER)), you.score, state.me && state.me.cups, true));
+    var you = c.you, rows = c.list.slice(0, 3).map(function (p, i) { return row(i + 1, p.name, p.score, p.cups, you && you.place === i + 1, p.pic); });
+    if (you && you.place > 3) rows.push(row(you.place, S.playerName(lsGet(LS_PLAYER)), you.score, state.me && state.me.cups, true, state.prefs && state.prefs.pic));
     root.textContent = '';
     root.appendChild(el('div', { class: 'cup-head' }, [el('h2', { text: '🏆 Weekly cup' })]));
     root.appendChild(el('div', { class: 'cup-body' }, [
@@ -1190,10 +1269,10 @@
   // A player in the league: the name leads to their room, as it is right now (an older mailbox tells about no rooms).
   function leagueName(h, p) {
     var name = S.playerName(p.you ? lsGet(LS_PLAYER) : p.name);
-    if (!p.room) return el('span', { class: 'myhall-name', text: name });
+    if (!p.room) return el('span', { class: 'myhall-name' }, [petEl(p.pic), name]);
     // The own room is opened as from the banner; shelf-link takes the player along (js/player.js).
     return el('a', { class: 'myhall-name' + (p.you ? ' shelf-link' : ''), href: P.GAMES + '/room.html' + (p.you ? '' : '#visit=' + h.code + '.' + p.room), target: '_blank', rel: 'noopener',
-      title: p.you ? 'Your room' : 'Visit the room of ' + name, 'aria-label': p.you ? name + ', your room' : 'Visit the room of ' + name }, ['🛋️ ', el('span', { text: name })]);
+      title: p.you ? 'Your room' : 'Visit the room of ' + name, 'aria-label': p.you ? name + ', your room' : 'Visit the room of ' + name }, [petEl(p.pic), '🛋️ ', el('span', { text: name })]);
   }
 
   function seasonName(m) { return new Date(m + '-15T12:00:00').toLocaleDateString('en', { month: 'long' }); }
@@ -2234,7 +2313,13 @@
   P.connect(function () { renderPlayingAs(); sendPlayerName(); if (state.user) renderStart(view()); });
   holdContinue();
   renderPlayingAs();
-  $('dlg-settings').addEventListener('close', function () { renderNameRow(); });
+  $('dlg-settings').addEventListener('close', function () { renderNameRow(); picking = false; $('pref-error').hidden = true; renderPrefs(); });
+  $('set-prefs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pref]'), change = {};
+    if (!b || state.prefBusy) return;
+    change[b.getAttribute('data-pref')] = b.getAttribute('aria-checked') !== 'true';
+    setPref(change);
+  });
   // A game played in another tab.
   ['online', 'offline'].forEach(function (ev) { window.addEventListener(ev, function () { if (state.user) render(); }); });
   window.addEventListener('online', retryPics);

@@ -4,7 +4,7 @@ var V = require('../settings.js'), site = path.join(__dirname, '..', '..');
 function test(name, fn) { fn(); console.log('ok -', name); }
 
 test('whatever was saved comes back whole', function () {
-  assert.deepStrictEqual(V.clean(null), { sound: true, buzz: true, calm: false, look: undefined, evening: undefined, at: 0 });
+  assert.deepStrictEqual(V.clean(null), { sound: true, buzz: true, calm: false, text: false, look: undefined, evening: undefined, at: 0 });
   assert.strictEqual(V.clean({ look: 'nope', at: -3 }).look, undefined);
   assert.deepStrictEqual(V.cleanFavs({ ids: ['a', 'a', '<b>', 'c'], at: 5 }), { ids: ['a', 'c'], at: 5 });
 });
@@ -13,6 +13,8 @@ test('the settings survive the trip in a link', function () {
   assert.strictEqual(t.hash, '#vp.vabc12345.0.4b616c6c65');
   assert.deepStrictEqual(t.settings, s);
   assert.deepStrictEqual(V.untail('#vp.vabc12345.0.4b' + V.tail(V.clean({ at: 9 }))).settings, V.clean({ at: 9 }));
+  var big = V.clean({ text: true, look: 'dark', at: 1798286400866 });
+  assert.deepStrictEqual(V.untail('#vp.vabc12345.0.4b' + V.tail(big)), { hash: '#vp.vabc12345.0.4b', settings: big });
   assert.strictEqual(V.tail(V.clean({})), '');
   assert.strictEqual(V.untail('#vp.vabc12345.0.4b616c6c65'), null);
   assert.strictEqual(V.untail('#lb=quilt'), null);
@@ -33,6 +35,13 @@ test('light turns dark in the evening only when asked to', function () {
   assert.strictEqual(V.lookNow(V.clean(V.pick(s, 'light', 12)), 6), 'dark');
   // An earned look that is locked again goes back to dark.
   assert.strictEqual(V.lookNow(V.clean(Object.assign(V.pick(V.clean({}), 'sea', 12), { look: undefined })), 12), 'dark');
+});
+test('bigger text: small sizes grow, headings hardly', function () {
+  assert.strictEqual(V.bigger('14px'), 'max(14px,min(14px*1.25,14px*.75 + 8px))');
+  assert.strictEqual(V.bigger('clamp(1rem, 4vw, 2rem)'), 'max(clamp(1rem, 4vw, 2rem),min(clamp(1rem, 4vw, 2rem)*1.25,clamp(1rem, 4vw, 2rem)*.75 + 8px))');
+  assert.strictEqual(V.bigger('calc(1rem + 2px)'), 'max((1rem + 2px),min((1rem + 2px)*1.25,(1rem + 2px)*.75 + 8px))');
+  ['.9em', '100%', 'inherit', 'large', '0', 'calc(1em + 2px)'].forEach(function (s) { assert.strictEqual(V.bigger(s), '', s); }); // follow their parent
+  assert.ok(/^max/.test(V.bigger('2em')));
 });
 test('the arcade has the same file', function () {
   assert.strictEqual(fs.readFileSync(path.join(site, 'planner/js/settings.js'), 'utf8'), fs.readFileSync(path.join(site, 'shared/settings.js'), 'utf8'));
