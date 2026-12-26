@@ -119,7 +119,7 @@
     fx.draw(c, dt);
     if (mode === 'play') helper(c);
     if (mode === 'title') { c.fillStyle = 'rgba(8,16,38,.32)'; c.fillRect(-9, -9, st.w + 18, st.h + 18); }
-    if (flash > 0) { c.fillStyle = 'rgba(255,248,215,' + flash * 0.7 + ')'; c.fillRect(-20, -20, st.w + 40, st.h + 40); }
+    if (flash > 0 && !K.calm) { c.fillStyle = 'rgba(255,248,215,' + flash * 0.7 + ')'; c.fillRect(-20, -20, st.w + 40, st.h + 40); }
   }
   function animal(c, a, i) {
     var size = u * a.r * 2.5, x = X(a.x), y = Y(a.y), k = 1 + Math.sin(a.bump * 9) * a.bump * 0.16, party = g.state === 'party';

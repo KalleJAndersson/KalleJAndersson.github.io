@@ -435,7 +435,7 @@
       var sh = u < 0.75 ? (1 - u) * 0.02 : 0;
       cam.a += (Math.random() - 0.5) * sh;
       if (st.reason.indexOf('pit') >= 0) cam.eye = Math.max(-0.6, 0.5 - u * 3);
-      $('flash').style.opacity = u > 0.18 && u < 0.7 ? (0.25 + 0.25 * Math.sin(R.t * 50)) : 0;
+      $('flash').style.opacity = u > 0.18 && u < 0.7 && !VBSettings.calm() ? (0.25 + 0.25 * Math.sin(R.t * 50)) : 0;
     }
     if (R.t >= R.list[R.list.length - 1].t1) {
       R.done = true; $('flash').style.opacity = 0;

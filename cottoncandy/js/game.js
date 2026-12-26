@@ -337,7 +337,7 @@
     ctx.setTransform(pixelScale, 0, 0, pixelScale, 0, 0);
     if (shake > 0) {
       shake -= dt;
-      ctx.translate((Math.random() - 0.5) * 12 * shake, (Math.random() - 0.5) * 12 * shake);
+      if (!VBSettings.calm()) ctx.translate((Math.random() - 0.5) * 12 * shake, (Math.random() - 0.5) * 12 * shake);
     }
     drawBackground();
 

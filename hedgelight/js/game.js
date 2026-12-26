@@ -255,7 +255,7 @@
   function draw() {
     var dawn = Math.max(0, (HL.nightT(g) - (HL.NIGHT - 40)) / 40); // the sky warms over the last 40 s
     if (g.nights) dawn = Math.max(dawn, 1 - HL.nightT(g) / HL.MORNING); // endless: and it gets dark again after dawn
-    var sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
+    var rock = VBSettings.calm() ? 0 : shake, sx = (Math.random() - .5) * rock, sy = (Math.random() - .5) * rock;
     var cx = W / 2 - g.p.x * S + sx, cy = H / 2 - g.p.y * S + sy;
     ctx.setTransform(DPR * S, 0, 0, DPR * S, DPR * cx, DPR * cy);
 

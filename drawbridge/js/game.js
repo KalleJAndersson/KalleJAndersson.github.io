@@ -398,7 +398,7 @@
   function render(g, time, dt) {
     cx.setTransform(1, 0, 0, 1, 0, 0);
     cx.clearRect(0, 0, cv.width, cv.height);
-    var sx = shake > 0 ? (Math.random() - 0.5) * shake * 6 : 0;
+    var sx = shake > 0 && !VBSettings.calm() ? (Math.random() - 0.5) * shake * 6 : 0;
     cx.setTransform(scale, 0, 0, scale, ox + sx * dpr, oy);
     drawWorld(g, time);
     if (!g) return;

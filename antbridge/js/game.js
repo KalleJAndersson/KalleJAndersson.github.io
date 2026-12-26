@@ -471,7 +471,7 @@
     ctx.setTransform(pxr, 0, 0, pxr, OX * pxr, 0);
     if (!S.level) { drawTitle(); return; }
     ctx.save();
-    if (S.shake > 0) ctx.translate((Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake);
+    if (S.shake > 0 && !VBSettings.calm()) ctx.translate((Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake);
     ctx.drawImage(background(S.level), -OX, 0, W + OX * 2, H);
     if (S.mode === 'build') drawBuild(ctx); else if (S.sim) drawSim(ctx);
     ctx.restore();
