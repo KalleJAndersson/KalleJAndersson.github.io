@@ -52,7 +52,8 @@
   </header>
 
   <!-- Planner. "loading" shows only the first game, the empty places beside it and the loading line until the games are in.
-       How much of it shows depends on how many games the player has played: layout() in js/app.js. -->
+       How much of it shows depends on how many games the player has played: STEP in js/app.js. The order of the parts is
+       the player's own (js/arrange.js), so layout() in js/app.js moves them: here they are only gathered. -->
   <main id="planner" class="loading">
     <p class="offbar" id="offbar" role="status" hidden></p>
 
@@ -81,9 +82,9 @@
             <p class="start-info" id="daily-point" hidden>Finish a challenge and get <b>+1 point</b> in the Hall of Fame!</p>
           </div>
           <div class="start-row" id="daily-row"></div>
-          <!-- The creature of the week, filled by renderCreature() in js/app.js -->
-          <div class="creature" id="creature" hidden></div>
         </section>
+        <!-- The creature of the week, filled by renderCreature() in js/app.js -->
+        <div class="creature" id="creature" hidden></div>
         <!-- Four games other players played last, filled by renderStart(). A new player sees them here, others under the board. -->
         <section class="start" id="start" aria-labelledby="start-title">
           <h2 id="start-title">👀 Others just played</h2>
@@ -120,6 +121,7 @@
     </section>
 
     <div id="booting" class="booting" role="status"><p>Loading the games…</p></div>
+    <section class="games" id="games" aria-labelledby="all-title">
     <h2 class="all-title" id="all-title">🎮 All games</h2>
     <section class="toolbar">
       <input type="search" id="f-text" placeholder="Search games">
@@ -149,6 +151,7 @@
     <section class="grid" id="grid"></section>
     <p class="muted empty" id="empty" hidden>No games match.</p>
     <section id="removed" class="removed" hidden></section>
+    </section>
   </main>
 
   <!-- Team sign-in. No button on the page: Ctrl+Shift+G or an address ending in #signin opens it. -->
@@ -188,9 +191,11 @@
   <!-- Settings, for the arcade and all games: js/look.js and js/settings.js -->
   <dialog id="dlg-settings" class="dlg" aria-labelledby="settings-title">
     <div class="set-head"><h2 id="settings-title">Settings</h2><button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button></div>
-    <h3 class="set-first">Look</h3>
+    <!-- data-new: a red dot for players who were here before, see js/look.js -->
+    <h3 class="set-first" data-new="2026-12-26-looks">Look</h3>
     <div class="look-grid" id="look-grid" role="group" aria-label="Look"></div>
     <div class="sets">
+      <button type="button" class="set go" id="btn-arrange" data-new="2026-12-26-arrange"><span class="set-ic" aria-hidden="true">🧩</span><span><b>Arrange my arcade</b></span></button>
       <button type="button" role="switch" class="set" data-set="evening"><span class="set-ic" aria-hidden="true">🌙</span><span><b>Dark in the evening</b><small>From 20 to 7, when the look is Light</small></span><i></i></button>
       <!-- "Change name", filled by renderNameRow() in js/app.js -->
       <div id="set-name" hidden></div>
@@ -215,6 +220,13 @@
       <!-- Shown and worded by renderKeep() in js/app.js -->
       <a class="set keep-link" id="keep-link" href="https://kallejandersson.github.io/progress.html" target="_blank" rel="noopener" hidden><span class="set-ic" aria-hidden="true">📱</span><span><b id="keep-text"></b></span></a>
     </div>
+  </dialog>
+
+  <!-- Arrange my arcade: the parts of the page, to drag and to hide. Filled by js/arrange.js -->
+  <dialog id="dlg-arrange" class="dlg" aria-labelledby="arrange-title">
+    <div class="set-head"><h2 id="arrange-title">Arrange my arcade</h2><button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button></div>
+    <ol class="arr-list" id="arrange-list"></ol>
+    <button type="button" class="btn arr-reset" id="arrange-reset">Back to the normal order</button>
   </dialog>
 
   <!-- Your own arcade: picking its games, and an invitation to a friend's. Filled by openHallForm() and openInvite() in js/app.js -->
@@ -277,6 +289,7 @@
   <script src="js/creatures.js"></script>
   <script src="js/posters.js"></script>
   <script src="js/titles.js"></script>
+  <script src="js/arrange.js"></script>
   <script src="js/app.js"></script>
   <script src="js/alive.js"></script>
 </body>

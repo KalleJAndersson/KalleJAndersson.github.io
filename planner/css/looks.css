@@ -8,6 +8,13 @@
 .gear:focus-visible { outline: 3px solid #fff36b; outline-offset: 1px; }
 /* A new look has been earned */
 .gear.fresh::after { content: ""; position: absolute; top: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background: #fff36b; border: 2px solid #c2136b; }
+/* Something in the settings is new: js/look.js */
+.gear.news::after, #dlg-settings .is-new::before { content: ""; position: absolute; box-sizing: border-box; width: 15px; height: 15px; border-radius: 50%; background: #f01e2c; border: 2px solid #fff; }
+.gear.news::after { top: -2px; right: -2px; }
+#dlg-settings .is-new { position: relative; }
+#dlg-settings .is-new::before { top: -6px; right: -4px; }
+#dlg-settings h3.is-new { width: fit-content; }
+#dlg-settings h3.is-new::before { top: 2px; right: -22px; }
 .playing-as[hidden] + .gear { margin-left: auto; }
 @media (max-width: 900px) {
   /* Two rows: the title and the buttons, then who is playing and the points */
@@ -56,6 +63,32 @@ a.set { box-sizing: border-box; text-decoration: none; }
 .set-error { margin: 8px 0 0; font-weight: bold; color: #b3123f; }
 html[data-look] .set-error { color: #ff9db4; }
 div.set { box-sizing: border-box; cursor: default; }
+
+/* Arrange my arcade: js/arrange.js */
+#dlg-arrange { width: min(460px, 94vw); box-sizing: border-box; padding-top: 0; }
+#dlg-arrange .set-head h2 { flex: 1; min-width: 0; margin: 0; }
+#dlg-arrange .dlg-x { position: static; float: none; flex: none; margin: 0; }
+.arr-list { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.arr-list li { display: grid; grid-template-columns: 46px 32px minmax(0, 1fr) 48px; align-items: center; gap: 4px; min-height: 48px; box-sizing: border-box; border: 2px solid #d5dff3; border-radius: 13px; background: #f6f9ff; color: #2a2470; }
+.arr-list b { font-size: 1.05rem; line-height: 1.2; padding-left: 4px; overflow-wrap: anywhere; }
+.arr-list button { display: grid; place-items: center; height: 100%; min-height: 44px; padding: 0; border: 0; border-radius: 11px; background: none; color: inherit; cursor: pointer; }
+.arr-list svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.arr-grip { touch-action: none; }
+.arr-list .arr-grip { cursor: grab; }
+.arr-grip svg { opacity: .65; }
+.arr-list li.off { border-style: dashed; background: none; }
+.arr-list li.off :is(b, .set-ic) { opacity: .6; }
+.arr-eye[aria-pressed=true] .slash { display: none; }
+.arr-list .arr-eye[aria-pressed=true] { color: #3f7d00; }
+.arr-list.moving { user-select: none; -webkit-user-select: none; }
+.arr-list.moving li:not(.held) { transition: transform .15s; }
+.arr-list li.held { position: relative; z-index: 1; border-color: var(--pink); box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+.arr-list li.held.off { background: var(--card, #fff); }
+.arr-list li.held .arr-grip { cursor: grabbing; }
+.arr-reset { width: 100%; min-height: 44px; margin-top: 12px; }
+.arr-reset:disabled { opacity: .5; cursor: default; }
+#dlg-arrange button:focus-visible { outline: 3px solid var(--blue); outline-offset: -1px; }
+@media (prefers-reduced-motion: reduce) { .arr-list.moving li:not(.held) { transition: none; } }
 /* Your picture: a creature of the week */
 .pet-pic { display: inline-block; flex: none; width: 26px; height: 26px; margin: -4px 5px -4px 0; vertical-align: middle; }
 .set-ic .pet-pic { width: 40px; height: 40px; margin: -6px -3px; }
@@ -246,8 +279,10 @@ html[data-look] .mover button { background: var(--panel2); border-color: var(--e
 
 /* Settings window and hearts */
 html[data-look] :is(.gear, .my-points) { background: rgba(255,255,255,.13); }
-html[data-look] :is(.set, .look-card) { background: var(--panel2); border-color: var(--edge); color: var(--ink); }
+html[data-look] :is(.set, .look-card, .arr-list li:not(.off)) { background: var(--panel2); border-color: var(--edge); color: var(--ink); }
 html[data-look] .set small { color: var(--muted); }
+html[data-look] .arr-list li.off { border-color: var(--edge); color: var(--ink); }
+html[data-look] .arr-list .arr-eye[aria-pressed=true] { color: #9be04a; }
 html[data-look] :is(.set:hover, .look-card:not(:disabled):hover) { border-color: var(--pink); }
 html[data-look] .look-card[aria-pressed=true] { border-color: #8fd23a; }
 html[data-look] .heart { background: rgba(20,16,45,.82); }

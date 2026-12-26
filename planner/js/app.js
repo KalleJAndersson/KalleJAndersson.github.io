@@ -8,6 +8,7 @@
   var C = window.Creatures;
   var N = window.Titles;
   var V = window.VBSettings;
+  var A = window.ArcadeArrange;
 
   var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
   var LS_TOKEN = 'planner.token';
@@ -385,7 +386,7 @@
       var answer = !guestApi() ? null : fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j || {}; }, function () { return {}; });
       // The player's own arcades come only from the mailbox, so they are taken however late it answers.
-      if (answer) answer.then(function (j) { if (j.together !== undefined) { state.together = j.together; renderTogether(view()); } takeHalls(j); takeSquads(j); takePrefs(j); renderHalls(view()); });
+      if (answer) answer.then(function (j) { if (j.together !== undefined) { state.together = j.together; renderTogether(view()); } takeHalls(j); takeSquads(j); takePrefs(j); renderHalls(view()); layout(); });
       var asked = !answer ? {} : Promise.race([
         answer,
         new Promise(function (done) { setTimeout(done, 4000, {}); })
@@ -1034,12 +1035,37 @@
   var STEP = { own: 1, cup: 3, titles: 5 };
   function howFar() { return state.file ? Infinity : Object.keys(played().last).length; }
 
-  // What others play sits beside the big game for a new player, and under the board for everyone else.
+  // A player who has arranged the page has seen the list of its parts, so nothing in it waits for more games.
+  function reached(n) { return !!A.saved() || howFar() >= n; }
+
+  // Puts the parts in the player's order (js/arrange.js). On a computer the rows that follow the big game sit beside it,
+  // and "Surprise me" right after it sits under it.
+  var BESIDE = { again: 0, daily: 1, creature: 0, start: 1 }; // 1: a row with big cards, only one of those fits beside the game
   function layout() {
-    var fresh = howFar() < STEP.own, start = $('start');
-    $('planner').classList.toggle('fresh', fresh);
-    if (fresh) { if (start.parentNode !== $('side')) $('side').appendChild(start); }
-    else if (start.parentNode === $('side')) $('planner').insertBefore(start, $('booting'));
+    var q = topSquad(), urgent = q && q.phase !== 'sent' && squadNews(q) && !$('own').hidden ? ['own'] : [];
+    var show = A.plan(A.saved(), { fresh: howFar() < STEP.own, urgent: urgent });
+    A.PARTS.forEach(function (p) { $(p.id).classList.toggle('put-away', show.indexOf(p.id) < 0); });
+    var now = $('now'), main = [$('offbar')], side = [], col = [$('hero')], big = 0, near = false;
+    show.forEach(function (id) {
+      var x = $(id);
+      if (id === 'hero') { near = !x.hidden; main.push(now); return; }
+      if (near && !x.hidden) {
+        if (id === 'surprise' && !side.length) { col.push(x); return; }
+        if (id in BESIDE && big + BESIDE[id] < 2) { big += BESIDE[id]; side.push(x); return; }
+        near = false;
+      }
+      main.push(x);
+    });
+    // Moved only when out of place, so rows keep where they were scrolled to.
+    var put = function (box, list) {
+      list.forEach(function (x, i) { var next = i ? list[i - 1].nextElementSibling : box.firstElementChild; if (next !== x) box.insertBefore(x, next); });
+    };
+    put($('planner'), main); put(now.firstElementChild, col); put($('side'), side);
+    // What is put away waits at the end of the page.
+    A.PARTS.forEach(function (p) { if (p.id !== 'hero' && show.indexOf(p.id) < 0) $('planner').appendChild($(p.id)); });
+    if (main.indexOf(now) < 0) $('planner').appendChild(now);
+    now.hidden = $('hero').hidden || show.indexOf('hero') < 0;
+    now.classList.toggle('alone', !side.length);
   }
 
   // The big game at the top: the one played last, or a good first one.
@@ -1075,16 +1101,16 @@
   var CONTINUE = 6; // the first of them is the big one
   function played() { return P.history(Object.assign(lsAll('lb.sent.'), lsAll('mb.last.'), lsAll('mb.daily.'))); }
   function renderMine(d, known) {
-    var mine = played(), far = howFar();
+    var mine = played();
     var again = S.recentGames(d, mine.last, CONTINUE).filter(function (g) { return safeUrl(g.url); });
     var hero = renderHero(d, again[0]), more = again.slice(1);
     $('again').hidden = !more.length;
     renderKeep(again.length > 0);
     fillRow($('again-row'), more.map(function (g) { return g.id; }).join(' '), function () { return more.map(function (g) { return startCard(g); }); });
     if (!known) return hero;
-    var today = far < STEP.own ? [] : S.challenges(d, todayYmd(), mine.days);
+    var today = !reached(STEP.own) ? [] : S.challenges(d, todayYmd(), mine.days);
     $('daily').hidden = !today.length;
-    $('creature').hidden = far < STEP.cup;
+    $('creature').hidden = !reached(STEP.cup);
     renderCreature();
     var point = state.challengePoints;
     $('daily-point').hidden = !point;
@@ -1131,9 +1157,11 @@
   // Before the games are in: as many empty places as there will be cards, so nothing jumps.
   function holdContinue() {
     var n = Math.min(CONTINUE, Object.keys(played().last).length);
-    layout();
     $('again').hidden = n < 2;
     for (var i = 1; i < n; i++) $('again-row').appendChild(el('span', { class: 'start-card' }));
+    $('daily').hidden = !reached(STEP.own);
+    for (i = 0; i < 6; i++) $('daily-row').appendChild(el('span', { class: 'start-card' }));
+    layout();
   }
 
   // The weekly cup. Empty (so without a tab) without a mailbox that has one, when the
@@ -1172,7 +1200,7 @@
   var LS_PIECES = 'planner.pieces', piecesFrom = null; // { week, n }: what the player saw last time, so the new pieces go away before their eyes
   function renderTogether(d) {
     var t = state.together, root = $('together'), Q = window.Posters;
-    root.hidden = !t || t.week !== S.cupWeek() || !Q.has(t.pic) || howFar() < STEP.own;
+    root.hidden = !t || t.week !== S.cupWeek() || !Q.has(t.pic) || !reached(STEP.own);
     if (root.hidden) return;
     var games = t.games.map(function (id) { return S.findGame(d, id); }).filter(function (g) { return g && safeUrl(g.url); });
     var key = JSON.stringify([t, games.length, S.swedishDay()]);
@@ -1350,9 +1378,9 @@
   // Your arcade, squad battles and King of the Hill in one place (Kalle, 26 Dec 2026: "one unified widget to not overload the startpage").
   // It is a row of three buttons until one is tapped, and the one that was open last is open next time. A dot: something waits there.
   var LS_OWN = 'planner.own.open';
-  function openOwn(id) { lsSet(LS_OWN, id); renderOwn(); }
+  function openOwn(id) { lsSet(LS_OWN, id); if (id) A.show('own'); renderOwn(); }
   // Can this part be shown? list: from the mailbox, an older mailbox sends none. New players see it once they have played a game.
-  function ownReady(list) { return !!list && (list.length > 0 || howFar() >= STEP.own); }
+  function ownReady(list) { return !!list && (list.length > 0 || reached(STEP.own)); }
   function renderOwn() {
     var bar = $('own-tabs'), open = lsGet(LS_OWN), q = topSquad(), had = bar.contains(document.activeElement) && document.activeElement.getAttribute('aria-controls');
     var parts = [
@@ -1626,7 +1654,6 @@
   // Everything above the games. What others play comes with the ranking.
   function renderStart(d) {
     renderOffline(d);
-    layout();
     renderFavs(d);
     paintHearts();
     renderRivals(d);
@@ -1646,6 +1673,7 @@
       fillRow($('start-row'), row.games.map(function (g) { return g.id + ' ' + g.title + ' ' + g.url; }).join('\n'),
         function () { return row.games.map(function (g) { return startCard(g); }); });
     }
+    layout(); // last, when it is known what there is to show
     renderPlayed(d);
   }
 
@@ -2433,6 +2461,7 @@
     change[b.getAttribute('data-pref')] = b.getAttribute('aria-checked') !== 'true';
     setPref(change);
   });
+  A.onChange(function () { if (state.user) { renderStart(view()); renderHall(); } });
   // A game played in another tab.
   ['online', 'offline'].forEach(function (ev) { window.addEventListener(ev, function () { if (state.user) render(); }); });
   window.addEventListener('online', retryPics);
