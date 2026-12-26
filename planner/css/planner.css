@@ -194,7 +194,6 @@ a.btn { text-decoration: none; display: inline-block; }
 /* Guest posts (from the guest mailbox) */
 .guest-line { font-size: .85rem; color: var(--muted); }
 .guest-line .star { color: var(--star); }
-.guest-section .guest-name { max-width: 260px; margin: 10px 0; }
 .comment.guest-comment { background: #f4effa; border-left-color: #9a7cc4; }
 .hidden-post { opacity: .5; }
 .comment.hidden-post p { text-decoration: line-through; }
