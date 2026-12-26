@@ -198,7 +198,9 @@
       cards[i].classList.toggle('wrong', i === r.guess && r.result === 'wrong');
       cards[i].classList.toggle('off', i !== w.answer && i !== r.guess);
     }
-    if (r.result !== 'waved') {
+    if (ShowMe.on) {               // the film leaves the question about the story out
+      SPAudio.right(); reveal();
+    } else if (r.result !== 'waved') {
       // Stories: what's going on in there? Answered below the window, before the glass comes off,
       // so the dirty glass stays in view while you think.
       mode = 'story';
@@ -286,6 +288,36 @@
     var d = S.win.def;
     if (d.boss) toast('★ The Penthouse: four look-alikes! ★', 2.4);
     else if (game === 'tower') toast(d.name + (d.pigeons ? ' · pigeons 🐦' : '') + (d.rain ? ' · rain 🌧️' : ''), 1.6);
+  }
+
+  // ------------------------------------------------------------ moving pictures before the first window
+
+  // Only the hats differ: wipe where the hat is, look, tap the one with the same hat.
+  function film(then) {
+    ShowMe.first({ key: 'sp.intro', secs: 8, skipAt: { right: 12, top: 74 }, then: then, script: function* (h) {
+      game = 'street'; S = SP.newRun(4); SP.startStreet(S);
+      var w = S.win, look = { hat: 'tophat', hair: '#b8461f', glasses: 'round', mouth: 'smile', shirt: '#2e86ab', pet: 'cat', wall: 'clock', room: 1, skin: 1 };
+      ['beanie', 'tophat', 'flowers'].forEach(function (hat, i) { w.cards[i].look = Object.assign({}, look, { hat: hat }); w.cards[i].real = i === 1; });
+      w.answer = 1; w.grime = w.grime.map(function () { return 1; }); w.ver++;
+      show('play'); beginWindow(); $('toast').classList.add('hidden');
+      function glass(x, y) { var r = $('glass').getBoundingClientRect(); return { x: r.left + (SPGlass.M + x) * view.u, y: r.top + (SPGlass.M + y) * view.u }; }
+      function hat(i) { return function () { var r = $('card' + i).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.width * 0.35 }; }; }
+      function put(x, y) { return { px: (SPGlass.M + x) * view.u, py: (SPGlass.M + y) * view.u, x: x, y: y }; }
+      yield 0.7;
+      yield h.go(function () { return glass(0.1, 0.4); }, 0.6);
+      // wipe
+      SP.beginSwipe(S); view.down(put(0.1, 0.4)); h.press(true);
+      var t = 0;
+      yield function (dt) { t += dt; var k = ShowMe.soft(t / 1.1), x = 0.1 + 0.8 * k, y = 0.4 - 0.05 * Math.sin(k * 3.14); view.drag(put(x, y)); h.at(glass(x, y)); return t > 1.1; };
+      view.release(); h.press(false); yield 0.25; h.hide();
+      // look
+      h.ring(function () { return glass(0.5, 0.36); }, 3.4, view.u * 0.17); yield 0.75;
+      h.mark(false, hat(0)); SPAudio.dry(); yield 0.5; h.mark(false, hat(2)); SPAudio.dry(); yield 0.6;
+      h.ring(hat(1), 1.5, $('card1').clientWidth * 0.24); yield 0.35;
+      // tap
+      yield h.go($('card1'), 0.55); yield h.tap(function () { onGuess(1); });
+      h.hide(); h.mark(true, function () { return glass(0.84, 0.3); }); yield 2;
+    } });
   }
 
   // ------------------------------------------------------------ streets
@@ -384,6 +416,9 @@
 
   function startTower(n) {
     SPAudio.unlock();
+    film(function () { beginTower(n); });
+  }
+  function beginTower(n) {
     game = 'tower';
     S = SP.newTower((Math.random() * 1e9) >>> 0, n);
     SP.startStreet(S);
@@ -448,6 +483,9 @@
     SPAudio.unlock();
     var k = DailyRun.key();
     if (dailyPlayed(k)) { refreshDaily(); toast('One try a day. Come back tomorrow!'); return; }
+    film(function () { beginDaily(k); });
+  }
+  function beginDaily(k) {
     save('sp.dailyTried', k);                     // a peek at the answer would spoil a retry
     dailyKey = k;
     game = 'daily';
@@ -519,16 +557,15 @@
   $('startBtn').addEventListener('click', function () {
     SPAudio.unlock();
     try { localStorage.removeItem('sp.run'); } catch (e) { /* ignore */ }
-    S = SP.newRun((Math.random() * 1e9) >>> 0);
-    beginStreet();
+    film(function () { S = SP.newRun((Math.random() * 1e9) >>> 0); beginStreet(); });
   });
-  $('contBtn').addEventListener('click', function () {
-    SPAudio.unlock();
+  $('contBtn').addEventListener('click', function () { SPAudio.unlock(); film(carryOn); });
+  function carryOn() {
     var sv = savedRun();
     S = SP.newRun(sv.seed);
     S.street = sv.street; S.coins = sv.coins; S.score = sv.score; S.up = sv.up || {}; S.stars = sv.stars || [];
     beginStreet();
-  });
+  }
   $('towerBtn').addEventListener('click', function () { SPAudio.unlock(); towerList(); });
   $('towerBack').addEventListener('click', titleScreen);
   $('dailyBtn').addEventListener('click', startDaily);

@@ -24,3 +24,10 @@ html { background: #ffe0a0; } body { background: none; } #app { background: none
 #shop { background: rgba(40,20,60,.4); } #shop .card { border-radius: 28px; box-shadow: inset 0 0 0 6px #ffe3ec, 0 14px 40px rgba(60,20,50,.4); } h2 { font-weight: 900; font-size: 1.7rem; } .up { border-radius: 18px; } .up button { border-radius: 99px; box-shadow: 0 3px 0 #c98a1a; font-weight: 900; }
 #payout .log canvas { display: block; }
 @media (max-height: 640px) { #title h1 { font-size: 2.5rem; } .track { min-height: 170px; } #title .tag { margin: 6px 0 10px; } }
+
+/* a phone on its side: the tubs beside the stand, so that the cone gets the height */
+@media (max-height: 480px) and (min-width: 600px) {
+  #app { max-width: 860px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr); }
+  #topbar { grid-column: 1 / -1; border-radius: 0 0 20px 20px; margin-top: 0; } #view { height: 100%; }
+  #controls { margin: 8px 48px 14px 0; border-radius: 22px; display: flex; flex-direction: column; justify-content: center; } .tub { height: 62px; }
+}

@@ -60,11 +60,11 @@
       if (e.type === 'build' || e.type === 'up') { K.sfx(e.type); fx.burst(X(e.m.x + 0.5), Y(e.m.y + 0.6), 12, [A.COLOR[e.m.kind], '#fff'], 120, 5); }
       else if (e.type === 'hurt') { K.sfx('hurt'); shake = 1; if (navigator.vibrate) navigator.vibrate(90); fx.say('−' + e.hurt + ' 💡', X(run.l.goal.x), Y(8.2), 28, '#ff8a7a'); }
       else if (e.type === 'wave') { K.sfx('wave'); toast(e.last ? 'Last wave!' : 'Wave ' + e.wave + ' of ' + run.l.waves.length); }
-      else if (e.type === 'cleared') { fx.say('+' + e.pay + ' 🪙', X(4), Y(5), 28, '#ffd23e'); if (level === 0 && !hinted) { hinted = true; toast('Tap a musician to move its beat.\nSame beat = chord!'); } }
+      else if (e.type === 'cleared') { fx.say('+' + e.pay + ' 🪙', X(4), Y(5), 28, '#ffd23e'); if (level === 0 && !hinted && !ShowMe.on) { hinted = true; toast('Tap a musician to move its beat.\nSame beat = chord!'); } }
       else if (e.type === 'over') over();
     });
   }
-  function toast(t, tip) { var e = $('toast'); e.textContent = t; if (tip) { var i = document.createElement('small'); i.textContent = tip; e.appendChild(i); } e.classList.remove('show'); void e.offsetWidth; e.classList.add('show'); }
+  function toast(t, tip) { if (ShowMe.on) return; var e = $('toast'); e.textContent = t; if (tip) { var i = document.createElement('small'); i.textContent = tip; e.appendChild(i); } e.classList.remove('show'); void e.offsetWidth; e.classList.add('show'); }
 
   // ---------- the band to choose from, and the buttons for one musician ----------
   function shop() {
@@ -203,12 +203,40 @@
     K.text($('coins'), '🪙 ' + run.coins); K.text($('lives'), '💡 ' + run.lives); K.text($('wave'), Math.max(1, run.wave) + '/' + run.l.waves.length); K.text($('score'), run.score.toLocaleString('en'));
     cards = document.getElementsByClassName('card'); for (var i = 0; i < cards.length; i++) { var poor = run.coins < R.BAND[cards[i].getAttribute('data-kind')].cost; if (cards[i].pkPoor !== poor) { cards[i].pkPoor = poor; cards[i].classList.toggle('poor', poor); } }
     if (chosen) { var p = R.upCost(chosen) > run.coins; if (p !== panel.poor) { panel.poor = p; $('upBtn').classList.toggle('poor', p); } }
-    var calm = !run.queue.length && !run.foes.length && !run.over && run.wave < run.l.waves.length, b = $('next'); if (b.pkOn !== calm) { b.pkOn = calm; b.classList.toggle('show', calm); }
+    var calm = !ShowMe.on && !run.queue.length && !run.foes.length && !run.over && run.wave < run.l.waves.length, b = $('next'); if (b.pkOn !== calm) { b.pkOn = calm; b.classList.toggle('show', calm); }
     if (calm) K.text(b, run.wave ? '▶ Next +' + Math.floor(run.rest) + '🪙' : '▶ Start');
   }
 
   // ---------- screens ----------
-  function start(n) { K.audio(); begin(n, false); screen = 'play'; show('play'); toast(n ? R.LEVELS[n].name : 'Tap beside the road\nto place your band', R.LEVELS[n].tip); }
+  function start(n) { K.audio(); film(function () { go(n); }); }
+  // Moving pictures before the first level: two musicians beside the road, each on beats of its own, hardly reach
+  // the big grump. Move one of them to the beats of the other, and it is a chord.
+  function film(then) {
+    ShowMe.first({ key: 'beatthegrumps.intro', secs: 13, skipAt: { right: 12, top: 78 }, then: then, script: function* (h) {
+      begin(0, false); run.l = Object.assign({}, run.l, { band: ['drum', 'trumpet'] }); run.coins = 160; run.wave = 1; run.rest = 99; screen = 'play'; show('play'); shop();
+      function at(x, y) { return function () { return { x: X(x), y: Y(y) }; }; }
+      function card(k) { return document.querySelector('.card[data-kind="' + k + '"]'); }
+      function* bring(kind, x, y) {
+        yield h.go(card(kind), 0.55); choose(kind); h.press(true); yield 0.15;
+        var a = card(kind).getBoundingClientRect(), t = 0; a = { x: a.left + a.width / 2, y: a.top + a.height / 2 };
+        yield function (dt) { t += dt; var k = ShowMe.soft(t / 0.7), b = { x: X(x + 0.5), y: Y(y + 0.5) }, p = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; h.at(p); hover = square({ clientX: p.x, clientY: p.y }); return t > 0.8; };
+        hover = null; put({ x: x, y: y, on: true }); h.press(false); yield 0.25;
+      }
+      yield 0.6;
+      yield* bring('drum', 3, 2);
+      var f = R.foe(run, 'big', 1.6, 0); f.hp = f.full = 125; K.sfx('wave');
+      yield* bring('trumpet', 4, 2);
+      h.hide(); yield 0.5;
+      h.ring(function () { return { x: st.w / 2, y: o.strip + 24, w: o.stripW, h: 48, round: 13 }; }, 1.5); yield 1.3;      // the beats: never in the same square
+      var m = R.at(run, 4, 2);
+      yield h.go(at(4.5, 2.5), 0.5); yield h.tap(function () { chosen = m; K.sfx('click'); panel(); });
+      yield h.go($('backBeat'), 0.5); yield h.tap(function () { move(-1); }); yield 0.12; yield h.tap(function () { move(-1); });
+      h.hide(); h.ring(function () { return { x: st.w / 2 - o.stripW * 7 / 16, y: o.strip + 24, w: o.stripW / 8, h: 48, round: 9 }; }, 2.2);
+      var t = 0; yield function (dt) { t += dt; return run.cheered > 0 || t > 6; };
+      h.mark(true, at(4, 4)); yield 1.4;
+    } });
+  }
+  function go(n) { begin(n, false); screen = 'play'; show('play'); toast(n ? R.LEVELS[n].name : 'Tap beside the road\nto place your band', R.LEVELS[n].tip); }
   function over() {
     screen = 'end'; chosen = null; K.sfx(run.won ? 'win' : 'end'); var better = run.won && keep(level, run.stars, run.score), last = level === N - 1;
     if (run.won) for (var i = 0; i < 5; i++) fx.burst(st.w * (0.15 + i * 0.17), st.h * 0.35, 22, ['#ffd23e', '#ff7fae', '#5fd1c4', '#ff9a4d'], 330, 7, 160);

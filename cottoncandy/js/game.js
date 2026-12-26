@@ -293,7 +293,7 @@
       var w = Math.min(1, (a.t - T1) / (T2 - T1));
       drawCandy(a.candy, { scale: 1.18 - 0.18 * w, oy: -40 * (1 - w) + 40 * w * w, alpha: 1 - w });
     }
-    if (a.t > T2 + 0.55) {
+    if (a.t > T2 + 0.55 && !ShowMe.on) {
       anim = null;
       afterThrow();
     }
@@ -574,8 +574,8 @@
   }
 
   var dailyKey = null;     // set while playing the daily run
-  function startRun(seed, key) {
-    SFX.unlock();
+  function startRun(seed, key) { SFX.unlock(); film(function () { beginRun(seed, key); }); }
+  function beginRun(seed, key) {
     dailyKey = typeof key === 'string' ? key : null;
     S = CC.newRun(dailyKey ? seed : (Math.random() * 4294967295) >>> 0);
     CC.startRound(S);
@@ -584,6 +584,52 @@
     show(null);
     syncHud();
     floater('Round 1: hints are on. Pluck the red-ringed bits!', CX, UP ? 176 : 120, '#fff', 20);
+  }
+
+  // ------------------------------------------------------------ moving pictures before the first round
+
+  // An oval bin and a candy that nearly fits: pluck the end that sticks out, move it over the hole, turn it, throw.
+  function film(then) {
+    ShowMe.first({ key: 'cc.intro', secs: 10, skipAt: UP ? { right: 12, top: 118 } : { right: 14, top: 112 }, then: then, script: function* (h) {
+      dailyKey = null;
+      S = CC.newRun(11); CC.startRound(S);
+      S.hole = CC.buildHole('heart', 0, S.hole.area);
+      // cut to the shape of the hole, but for one lump on its side
+      var c = S.candy, lump = [];
+      c.x = c.y = c.angle = 0;
+      CC.evaluate(S, null, null, { skipCoverage: true }).offenders.forEach(function (p) {
+        if (Math.abs(Math.atan2(p.y, p.x) - 0.35) < 0.34) lump.push(p); else p.alive = false;
+      });
+      lump.sort(function (a, b) { return Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x); });
+      c.x = UP ? -105 : -120; c.y = 85; c.angle = -0.8;
+      mode = 'aim'; spawnT = 0; ev = null; particles = []; floaters = []; show(null); syncHud();
+      function at(x, y) { var r = canvas.getBoundingClientRect(); return { x: r.left + (CX + x) / W * r.width, y: r.top + (CY + y) / H * r.height }; }
+      function stick() { return at(c.x, c.y); }
+      function bit() { var w = CC.puffWorld(c, lump[0]); return at(w.x, w.y); }
+      // run fn(0..1) for a while, with the finger where the thing is
+      function slide(secs, fn) { var t = 0; return function (dt) { t += dt; fn(ShowMe.soft(t / secs)); ev = null; return t >= secs; }; }
+      yield 0.8;
+      // move it by the stick
+      yield h.go(stick, 0.6); h.press(true); yield 0.2;
+      var x0 = c.x, y0 = c.y, a0 = c.angle;
+      pointer.dragCandy = true;
+      yield slide(0.9, function (k) { CC.moveCandy(S, x0 * (1 - k), y0 * (1 - k)); h.at(stick); });
+      pointer.dragCandy = false; h.press(false); yield 0.25;
+      // turn it
+      yield h.go($('rotR'), 0.5); h.press(true); yield 0.12;
+      yield slide(1.1, function (k) { c.angle = a0 * (1 - k); });
+      h.press(false); yield 0.35;
+      // pluck what still sticks out
+      yield h.go(bit, 0.55); h.press(true); yield 0.15;
+      while (lump.length) {
+        if (lump[0].alive) { yield h.go(bit, 0.12); var w = CC.puffWorld(c, lump[0]); pluckAt(CX + w.x, CY + w.y); }
+        lump.shift();
+      }
+      h.press(false); yield 0.4;
+      // 4. throw
+      yield h.go($('throwBtn'), 0.45); yield h.tap(throwCandy);
+      h.hide(); yield 0.9; h.mark(true, at(0, 0)); yield 1.15;
+    } });
   }
 
   function openShop() {
@@ -734,8 +780,8 @@
     if (UP) sc.scrollTop = here.y - sc.clientHeight * 0.6; else sc.scrollLeft = here.x - sc.clientWidth / 2;
   }
 
-  function startPath(n) {
-    SFX.unlock();
+  function startPath(n) { SFX.unlock(); film(function () { beginPath(n); }); }
+  function beginPath(n) {
     dailyKey = null;
     pathLevel = n;
     S = CCPath.start(n);
