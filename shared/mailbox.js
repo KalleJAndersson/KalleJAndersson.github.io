@@ -26,6 +26,9 @@
  * A game reports the end of a round with Mailbox.finished(). DailyRun.finish,
  * Leaderboard.submit and a new score in the leaderboard already do it.
  *
+ * The settings chosen in the arcade (sound, vibration, calm mode, look, favourites) are in shared/settings.js, which
+ * every game loads first; this file only passes them between the game and the arcade.
+ *
  * It loads shared/cup.js (the weekly cup) in games with a daily run. The arcade opens the week's game
  * with ?cup, which makes the button marked data-cup glow the way ?daily does.
  *
@@ -159,7 +162,7 @@
       }
     } catch (e) { return; }
     var more = extras();
-    var msg = { type: 'vb-player', first: more.first, stars: more.stars, kinds: more.kinds, cid: cid(), name: ls('lb.name'), sent: sent, last: last, daily: daily, week: json('mb.week'), saved: root.Offline ? root.Offline.folders() : undefined };
+    var msg = { type: 'vb-player', first: more.first, stars: more.stars, kinds: more.kinds, cid: cid(), name: ls('lb.name'), sent: sent, last: last, daily: daily, week: json('mb.week'), settings: json('mb.settings') || undefined, favs: json('mb.favs') || undefined, saved: root.Offline ? root.Offline.folders() : undefined };
     text = JSON.stringify(msg);
     if (text === told) return;
     told = text;
@@ -383,7 +386,9 @@
   if (GAME && add) add('arcadestats.js'); // time played and more, for the badges on the trophy shelf
   if (root.opener) {
     root.addEventListener('message', function (e) {
-      var m = e.data;
+      var m = e.data, V = root.VBSettings;
+      // Newer settings or favourites than the game knew (shared/settings.js).
+      if (e.origin === PLANNER && m && m.type === 'vb-settings' && V) { V.take(m.settings); V.takeFavs(m.favs); tell(); return; }
       if (e.origin !== PLANNER || !m || m.type !== 'vb-rename' || typeof m.name !== 'string' || !m.name) return;
       ls('lb.name', m.name.slice(0, 20));
       tell();

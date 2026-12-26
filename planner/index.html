@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-looks>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,6 +29,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- /VB icons -->
   <!-- Here, not at the end: sets the chosen look before the page is drawn -->
+  <script src="js/settings.js"></script>
   <script src="js/look.js"></script>
 </head>
 <body>
@@ -36,12 +37,14 @@
     <h1>VB Arcade</h1>
     <!-- "You are playing as ...", filled by renderPlayingAs() in js/app.js -->
     <div class="playing-as" id="playing-as" hidden></div>
-    <!-- Light, dark or space: js/look.js -->
-    <div class="looks" id="looks" role="group" aria-label="Look of the page">
+    <!-- Light, dark or space, and the settings: js/look.js -->
+    <div class="look-tools"><div class="looks" id="looks" role="group" aria-label="Look of the page">
       <button type="button" data-to="light" title="Light" aria-label="Light">☀️</button>
       <button type="button" data-to="dark" title="Dark" aria-label="Dark">🌙</button>
       <button type="button" data-to="space" title="Space" aria-label="Space">🚀</button>
+      <button type="button" id="look-extra" hidden></button>
     </div>
+    <button type="button" class="gear" id="btn-settings" title="Settings" aria-label="Settings">⚙️</button></div>
     <div class="topbar-actions" id="topbar-actions" hidden>
       <button type="button" class="btn primary" id="btn-add">+ Add game</button>
       <button type="button" class="btn" id="btn-categories">Categories</button>
@@ -57,6 +60,12 @@
        How much of it shows depends on how many games the player has played: layout() in js/app.js. -->
   <main id="planner" class="loading">
     <p class="offbar" id="offbar" role="status" hidden></p>
+
+    <!-- The games with a heart, newest first: renderFavs() in js/app.js -->
+    <section class="start favs" id="favs" aria-labelledby="favs-title" hidden>
+      <h2 id="favs-title">❤️ Favourites</h2>
+      <div class="start-row" id="favs-row"></div>
+    </section>
 
     <!-- One big game to play right away, filled by renderHero(): the one played last, or a good first one. -->
     <section class="now" id="now" aria-label="Play now">
@@ -167,6 +176,20 @@
         </div>
       </details>
     </form>
+  </dialog>
+
+  <!-- Settings, for the arcade and all games: js/look.js and js/settings.js -->
+  <dialog id="dlg-settings" class="dlg" aria-labelledby="settings-title">
+    <button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button>
+    <h2 id="settings-title">Settings</h2>
+    <div class="sets">
+      <button type="button" role="switch" class="set" data-set="sound"><span class="set-ic" aria-hidden="true">🔊</span><span><b>Sound</b></span><i></i></button>
+      <button type="button" role="switch" class="set" data-set="buzz"><span class="set-ic" aria-hidden="true">📳</span><span><b>Vibration</b></span><i></i></button>
+      <button type="button" role="switch" class="set" data-set="calm"><span class="set-ic" aria-hidden="true">🍃</span><span><b>Calm mode</b><small>Less shaking, flashing and movement</small></span><i></i></button>
+      <button type="button" role="switch" class="set" data-set="evening"><span class="set-ic" aria-hidden="true">🌙</span><span><b>Dark in the evening</b><small>From 20 to 7, when the look is Light</small></span><i></i></button>
+    </div>
+    <h3>Look</h3>
+    <div class="look-grid" id="look-grid" role="group" aria-label="Look"></div>
   </dialog>
 
   <!-- Game details -->

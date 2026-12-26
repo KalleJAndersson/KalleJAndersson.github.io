@@ -243,7 +243,7 @@
     drawWindsock();
     FJArt.awning(ctx, W, 80, DPR);
     drawFloaters();
-    if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.6) + ')'; ctx.fillRect(0, 0, W, H); }
+    if (flash > 0 && !VBSettings.calm()) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.6) + ')'; ctx.fillRect(0, 0, W, H); }
   }
 
 

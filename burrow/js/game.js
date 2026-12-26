@@ -638,7 +638,9 @@
       l.appendChild(item('🤝', 'Friendships', 'Who gets on with whom', '', friendsSheet));
       l.appendChild(item('📖', 'How to play', 'The short version', '', helpSheet));
       l.appendChild(item('🏅', 'Badges', 'Kept between runs', '', badgeSheet));
-      l.appendChild(item(data.sound ? '🔊' : '🔇', 'Sound', data.sound ? 'On' : 'Off', '', function () { data.sound = !data.sound; persist(); menuSheet(); }));
+      var snd = item(data.sound ? '🔊' : '🔇', 'Sound', data.sound ? 'On' : 'Off', '', function () { data.sound = !data.sound; persist(); menuSheet(); });
+      snd.setAttribute('data-sound', ''); // shared/settings.js
+      l.appendChild(snd);
       l.appendChild(item('🏠', 'Title screen', 'Your bunker is saved', '', function () { closeSheet(); renderTitle(); }));
       var gu = item('🏳️', 'Give up this run', 'Ends the run and counts your score now', '', function () {
         if (!gu.dataset.sure) { gu.dataset.sure = 1; gu.querySelector('small').textContent = 'Tap again to end the run'; return; }

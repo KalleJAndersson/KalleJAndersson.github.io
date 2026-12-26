@@ -1,0 +1,58 @@
+/* The arcade's looks on the small pages (trophies.html, offline.html, progress.html): <html data-looks>, with
+   data-look set by shared/settings.js. The arcade itself has its own css/looks.css with the same colours.
+   Every look but the light one is dark, so they share the rules. Loaded after the page's own style. */
+html[data-look] { color-scheme: dark; --ink: #eceaf8; --muted: #b7b4d2; --link: #a9c8ff; }
+html[data-look=dark] { --bg: #15141d; --panel: #22202e; --panel2: #2e2b3d; --edge: #454159; --bar: linear-gradient(180deg, #4a2a5e, #2b1a3f); --sky: linear-gradient(#1d1b29, #15141d 700px); }
+html[data-look=space] { --bg: #0b0a2a; --panel: #1b1849; --panel2: #2a2566; --edge: #5146a8; --bar: linear-gradient(100deg, #0b0a2a, #2c1a6b 55%, #6a1f7c);
+  --sky: radial-gradient(circle at 20px 30px, #fff 0 1px, transparent 1.7px) 0 0 / 240px 240px, radial-gradient(circle at 130px 90px, #cfe6ff 0 1.3px, transparent 2px) 0 0 / 240px 240px, linear-gradient(#0b0a2a, #1a1050); }
+html[data-look=winter] { --bg: #0a1a36; --panel: #14305a; --panel2: #1e4274; --edge: #4a7fb8; --bar: linear-gradient(100deg, #0c2244, #1d5078);
+  --sky: radial-gradient(circle at 30px 40px, #fff 0 2px, transparent 3px) 0 0 / 200px 200px, radial-gradient(circle at 150px 120px, #cfe6ff 0 1.5px, transparent 2.5px) 0 0 / 200px 200px, linear-gradient(#0a1a36, #1b4a6e); }
+html[data-look=sea] { --bg: #032c42; --panel: #06425c; --panel2: #0b5873; --edge: #2690a3; --bar: linear-gradient(100deg, #04384f, #0a7484);
+  --sky: radial-gradient(circle at 60px 60px, transparent 0 6px, rgba(190,245,255,.35) 7px 8px, transparent 9px) 0 0 / 260px 260px, radial-gradient(circle at 190px 170px, transparent 0 3px, rgba(190,245,255,.35) 4px 5px, transparent 6px) 0 0 / 260px 260px, linear-gradient(#0a6f86, #03263b 800px); }
+html[data-look=retro] { --bg: #0d0420; --panel: #1c0b38; --panel2: #2e1257; --edge: #8a2fc9; --bar: linear-gradient(100deg, #17062e, #5b1080); --link: #38f0ff;
+  --sky: linear-gradient(rgba(255,60,200,.16) 0 1px, transparent 1px) 0 0 / 44px 44px, linear-gradient(90deg, rgba(255,60,200,.16) 0 1px, transparent 1px) 0 0 / 44px 44px, #0d0420; }
+
+html[data-look] body { background: var(--sky) fixed, var(--bg); color: var(--ink); }
+html[data-look] header { background: var(--bar); border-bottom-color: var(--edge); }
+html[data-look] h1 { text-shadow: 1px 1px 0 rgba(0,0,0,.5); }
+
+/* offline.html, progress.html */
+html[data-look] :is(.box, .grid > a, main > section) { background: var(--panel); border-color: var(--edge); color: var(--ink); }
+html[data-look] .grid img { background: var(--panel2); }
+html[data-look] .box .bar { background: var(--panel2); }
+html[data-look] main > section :is(button, .go) { border-color: var(--edge); background: #c2136b; }
+html[data-look] main > section button.alt { background: var(--panel2); color: var(--ink); }
+html[data-look] main input { background: var(--bg); border-color: var(--edge); color: var(--ink); }
+html[data-look] main input::placeholder { color: var(--muted); }
+html[data-look] .err { color: #ff9d95; }
+
+/* trophies.html: the cabinet stays wood, a darker one, and what was paper is dark */
+html[data-look] .tally li { background: rgba(0,0,0,.35); }
+html[data-look] .cabinet { border-color: #5d3418 #472611 #38200e #4f2c14; box-shadow: 0 14px 40px rgba(0,0,0,.6), inset 0 0 0 2px #2c1709; }
+html[data-look] .cabinet h2 { background: linear-gradient(#5e3517, #43240f); }
+html[data-look] .shelf { background:
+  repeating-linear-gradient(transparent 0 var(--stand), #8a5629 var(--stand) calc(var(--stand) + 3px), #653a19 calc(var(--stand) + 3px) calc(var(--stand) + var(--plank) - 8px), #391f0a calc(var(--stand) + var(--plank) - 8px) calc(var(--stand) + var(--plank))),
+  radial-gradient(ellipse 60% 90% at 50% 0, rgba(255,214,130,.3), transparent), #331b0d; }
+html[data-look] .points { background: radial-gradient(ellipse 60% 90% at 50% 0, rgba(255,214,130,.3), transparent), #331b0d; }
+html[data-look] :is(.games, .about) { background: #331b0d; }
+html[data-look] .points p { background: var(--bg); }
+html[data-look] :is(.from, .friend .from:hover, .game, .take) { background: var(--panel); color: var(--ink); border-bottom-color: var(--edge); }
+html[data-look] .from:hover { background: var(--panel2); }
+html[data-look] .take.free { background: var(--panel2); }
+html[data-look] :is(.from, .row a)::after { border-color: #ffb870; }
+html[data-look] .take > i { background: var(--bg); }
+html[data-look] .take .bar { background: var(--bg); }
+html[data-look] .game-head a { color: var(--link); }
+html[data-look] .kinds li, html[data-look] .row { border-color: var(--edge); }
+html[data-look] .medal i { border-color: var(--edge); }
+html[data-look] .medal.won i { border-color: #b87a08; }
+html[data-look] summary { background: var(--panel2); color: var(--ink); }
+html[data-look] #sheet { background: var(--panel); color: var(--ink); }
+html[data-look] .sheet-head { background: var(--bar); }
+html[data-look] .sheet-head h2 { background: none; text-shadow: 1px 1px 0 rgba(0,0,0,.5); }
+html[data-look] .sheet-head button { background: rgba(0,0,0,.4); }
+html[data-look] .switch button { background: var(--panel2); border-color: var(--edge); color: var(--ink); }
+html[data-look] .switch button[aria-pressed=true] { background: #fff36b; border-color: #fff36b; color: #2a2470; }
+html[data-look] .row .what small { color: var(--muted); }
+html[data-look] .row strong { background: rgba(0,0,0,.4); }
+html[data-look] .row strong.could { background: var(--panel2); color: var(--muted); }

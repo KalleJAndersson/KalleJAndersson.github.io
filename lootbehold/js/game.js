@@ -212,7 +212,7 @@
     if (dirty) { place(); st.still(function (b) { D.place(b, 0, P.sw, 0, P.sceneB, P.floor, zone); D.ground(b, P.left, P.wide ? 0 : P.sceneB, P.bw, st.h, zone); if (!P.wide) { b.fillStyle = 'rgba(20,8,30,.7)'; b.fillRect(0, P.sceneB - 2, st.w, 4); } else { b.fillStyle = 'rgba(20,8,30,.6)'; b.fillRect(P.left - 3, 0, 6, st.h); } D.belt(b, P.left, P.bw, P.belt, P.beltH, P.bx, P.gap, zone); }); dirty = false; }
     if (!held) born += dt; if (!held && !g.over && !kit.busy()) secs += dt;
     if (!held) { qt -= dt * (1 + Math.max(0, queue.length - 4) * 0.18); while (qt <= 0 && queue.length) qt = act(queue.shift()); if (qt < 0) qt = 0; }
-    st.paint(); if (shake > 0) { shake -= dt; c.save(); c.translate(Math.sin(time * 70) * shake * 14, Math.cos(time * 60) * shake * 10); }
+    st.paint(); if (shake > 0) { shake -= dt; c.save(); if (!K.calm) c.translate(Math.sin(time * 70) * shake * 14, Math.cos(time * 60) * shake * 10); }
     c.save(); c.beginPath(); c.rect(0, 0, P.sw, P.sceneB); c.clip(); drawScene(c, dt, time); c.restore();
     if (!held) { drawPile(c, dt, time); drawBelt(c, dt, time); } drawShots(c, dt); K.puffs(c, puffs, dt); if (shake > 0) c.restore();
     for (var i = words.length - 1; i >= 0; i--) { var w = words[i]; w.a += dt; if (w.a > 1) { words.splice(i, 1); continue; } c.globalAlpha = Math.min(1, (1 - w.a) * 3); A.put(c, A.word(w.t, w.size, w.color), Math.max(50, Math.min(st.w - 50, w.x)), Math.max(70, w.y - w.a * 36), 0.6 + 0.4 * Math.min(1, w.a * 9)); c.globalAlpha = 1; }
