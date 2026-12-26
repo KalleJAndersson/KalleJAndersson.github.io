@@ -1,0 +1,115 @@
+/* An arcade that lives: the seasons, the time of day and the surprise of the day. Drawn by js/alive.js, which sets
+   data-season, data-sky (dawn, day, dusk, night) and data-xmas on <html>, on the light and the dark look only. */
+
+/* The sky behind the page. Text lies on it everywhere, so the light one stays pale and the dark one dark. */
+#alive-sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(var(--s1), var(--s2) 60%, var(--s3)); }
+html[data-season] body { background: none; }
+html[data-season] { --s1: #c9ecff; --s2: #e9f7ff; --s3: #fff3fa; }
+html[data-sky=dawn] { --s1: #dcecff; --s2: #ffeef0; --s3: #fff0d8; }
+html[data-sky=dusk] { --s1: #e6e0ff; --s2: #ffe6ee; --s3: #ffe2c8; }
+html[data-sky=night] { --s1: #d9dcff; --s2: #e6e3ff; --s3: #f0e9ff; }
+html[data-look=dark][data-season] { --s1: #1a1d2e; --s2: #181827; --s3: #1b1a2a; }
+html[data-look=dark][data-sky=dawn] { --s1: #191a30; --s2: #2a2036; --s3: #40283a; }
+html[data-look=dark][data-sky=dusk] { --s1: #1a1733; --s2: #32203f; --s3: #4c2838; }
+html[data-look=dark][data-sky=night] { --s1: #0f1022; --s2: #14142a; --s3: #1a1836; }
+html[data-look=dark]:is([data-sky=night], [data-sky=dusk]) #alive-sky::before { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(circle at 30px 40px, #fff 0 1px, transparent 1.7px), radial-gradient(circle at 170px 110px, #cfe0ff 0 1.3px, transparent 2px), radial-gradient(circle at 90px 210px, #ffe9b8 0 1px, transparent 1.7px);
+  background-size: 260px 260px; opacity: .7; animation: alive-twinkle 6s ease-in-out infinite; }
+html[data-look=dark][data-sky=dusk] #alive-sky::before { opacity: .35; animation: none; }
+@keyframes alive-twinkle { 50% { opacity: .35; } }
+html[data-season]:not([data-look]):not([data-sky=day]) :is(.start h2, .all-title) { color: #a50f5a; }
+
+/* Along the lower edge of the banner */
+#garland { position: absolute; left: 0; right: 0; top: 100%; height: 26px; background-repeat: repeat-x; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(20,10,50,.22)); }
+#garland i { position: absolute; inset: 0; background-repeat: repeat-x; animation: alive-blink 2.4s ease-in-out infinite; }
+#garland i + i { animation-delay: -1.2s; }
+@keyframes alive-blink { 50% { opacity: .45; } }
+/* Room for it above the first row */
+html[data-season] #planner { padding-top: 10px; }
+/* Snow on the big card */
+html[data-season=winter] .hero::before { content: ""; position: absolute; z-index: 1; left: 9px; right: 9px; top: -7px; height: 17px; pointer-events: none; border-radius: 9px 9px 0 0; filter: drop-shadow(0 1px 1px rgba(20,40,90,.25));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='17'%3E%3Cpath d='M0 0h130v8q-9 8-19 1-11 11-23 1-10 7-19 0-13 10-26 0-10 6-19-1-12 8-24-1z' fill='%23fff'/%3E%3C/svg%3E") repeat-x; }
+
+/* Falling in front of the page. Only over the top half, and never in the way of a tap */
+#alive-fall { position: fixed; inset: 0 0 auto; height: 58vh; z-index: 4; overflow: hidden; pointer-events: none; -webkit-mask: linear-gradient(#000 45%, transparent); mask: linear-gradient(#000 45%, transparent); }
+#alive-fall i { position: absolute; top: -24px; opacity: .85; animation: alive-fall var(--t) linear var(--d) infinite; }
+#alive-fall svg { display: block; width: 100%; filter: drop-shadow(0 1px 1px rgba(40,50,110,.45)); animation: alive-sway 4.5s ease-in-out var(--d) infinite alternate; }
+#alive-fall .fly { top: var(--y); animation: alive-glow 4s ease-in-out var(--d) infinite; }
+#alive-fall .fly svg { filter: none; animation: alive-drift var(--t) ease-in-out var(--d) infinite alternate; }
+html:not([data-look]) #alive-fall .fly svg { filter: drop-shadow(0 0 2px #a88a00); }
+@keyframes alive-fall { to { transform: translateY(62vh); } }
+@keyframes alive-sway { from { transform: translateX(-16px) rotate(-50deg); } to { transform: translateX(22px) rotate(110deg); } }
+@keyframes alive-glow { 50% { opacity: .1; } }
+@keyframes alive-drift { from { transform: translate(-30px, 18px); } to { transform: translate(44px, -26px); } }
+@media (max-width: 760px) { #alive-fall i:nth-child(n + 9) { display: none; } }
+
+/* The town at the end of the page */
+#alive-town { height: 240px; margin-top: -10px; overflow: hidden; pointer-events: none; }
+#alive-town svg { display: block; width: 100%; height: 100%; }
+html[data-season] { --far: #b4dcb0; --near: #8ccb7c; --fir: #4f9a68; --crown: #6fbf5e; --h1: #fff0d6; --h2: #ffd9dc; --h3: #d9ebff; --r1: #e07a6a; --r2: #7f90d8; --arc: #ff6fb5; --arc2: #c2136b; --sign: #3b1f8f; --win: #a9d8f2; --neon: #ffd6ec; }
+html[data-season=spring] { --far: #c2e6b0; --near: #9bd582; --crown: #ffadd2; }
+html[data-season=autumn] { --far: #e6cf94; --near: #cfae62; --crown: #ee8b35; }
+html[data-season=winter] { --far: #dcebf8; --near: #f6fbff; --fir: #3f8a70; --crown: #b9a89a; }
+html[data-season]:not([data-look]):is([data-sky=dusk], [data-sky=night]) { --h1: #f3d9c4; --h2: #eec3cf; --h3: #c5cdf0; --win: #ffd35c; --neon: #fff36b; }
+html[data-look=dark][data-season] { --far: #26402f; --near: #1e3526; --fir: #23553f; --crown: #356b3a; --h1: #6b5f63; --h2: #6e4f62; --h3: #4d5a7c; --r1: #7a3d45; --r2: #3d4678; --arc: #7a2a62; --arc2: #b0316f; --sign: #1d1140; --win: #56678c; }
+html[data-look=dark][data-season=spring] { --crown: #a85a82; }
+html[data-look=dark][data-season=autumn] { --far: #4a3a25; --near: #3a2d1c; --crown: #a5561f; }
+html[data-look=dark][data-season=winter] { --far: #3c4c70; --near: #64769c; --crown: #5b5262; }
+html[data-look=dark]:is([data-sky=dusk], [data-sky=night]) { --win: #ffcf5a; --neon: #ff8fd0; }
+#alive-town .win { fill: var(--win); }
+#alive-town .crown { fill: var(--crown); }
+#alive-town .snow { display: none; fill: #fff; }
+html[data-season=winter] #alive-town .snow { display: inline; }
+html[data-look=dark] #alive-town .snow { fill: #b7c6e6; }
+#alive-town .stars { display: none; fill: #fff; }
+html[data-look=dark][data-sky=night] #alive-town .stars { display: inline; }
+#alive-town .cloud { fill: #fff; animation: alive-cloud 40s ease-in-out infinite alternate; }
+html[data-look=dark] #alive-town .cloud { fill: #39405e; opacity: .7; }
+@keyframes alive-cloud { from { transform: translateX(-60px); } to { transform: translateX(80px); } }
+#alive-town .sun { fill: #ffd23f; }
+#alive-town .moon { display: none; }
+html:is([data-sky=dusk], [data-sky=dawn]) #alive-town .sun { fill: #ff8f4f; transform: translateY(62px); }
+html[data-look=dark][data-sky=day] #alive-town .sun { fill: #c9a24a; }
+html[data-sky=night] #alive-town .sun { display: none; }
+html[data-sky=night] #alive-town .moon { display: inline; }
+#alive-town .dots { display: none; }
+html[data-season=spring] #alive-town .dots { display: inline; fill: #ff7fb8; }
+html[data-season=summer] #alive-town .dots { display: inline; fill: #fff; opacity: .9; }
+html[data-season=autumn] #alive-town .dots { display: inline; fill: #d9601f; }
+#alive-town .neon { fill: none; stroke: var(--neon); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+#alive-town :is(.b0, .b1) { fill: #fff3b0; }
+#alive-town .glass { fill: #bfe6f7; }
+html[data-look=dark] #alive-town .glass { fill: #56678c; }
+#alive-town .spill { display: none; fill: #ffe27a; opacity: .3; }
+/* The lights come on */
+html:is([data-sky=dusk], [data-sky=night]) #alive-town .neon { filter: drop-shadow(0 0 4px var(--neon)); }
+html:is([data-sky=dusk], [data-sky=night]) #alive-town .b0 { animation: alive-blink 1.6s steps(2) infinite; }
+html:is([data-sky=dusk], [data-sky=night]) #alive-town .b1 { animation: alive-blink 1.6s steps(2) -.8s infinite; }
+html:is([data-sky=dusk], [data-sky=night]) #alive-town .g1 { fill: #6fe3ff; }
+html:is([data-sky=dusk], [data-sky=night]) #alive-town .g2 { fill: #ff9ad2; }
+html:is([data-sky=dusk], [data-sky=night]) #alive-town .spill { display: inline; }
+html:is([data-sky=dusk], [data-sky=night]) #alive-town .late { animation: alive-late 23s steps(1) infinite; }
+@keyframes alive-late { 0%, 60% { opacity: 1; } 61%, 85% { opacity: .35; } 86% { opacity: 1; } }
+
+/* The surprise of the day: peeks up from behind the cards, and sits on them once it is found */
+.hide-spot { position: relative; height: 0; }
+.hider { position: absolute; bottom: 0; width: 56px; height: 44px; padding: 0; border: 0; background: none; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hider span { position: absolute; left: 6px; bottom: 0; width: 44px; height: 44px; transform: translateY(23px); animation: alive-peek 9s ease-in-out infinite; }
+.hider svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hider:is(:hover, :focus-visible) span { animation: none; transform: translateY(14px); }
+.hider:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+.hider.found { overflow: visible; z-index: 2; }
+.hider.found span { width: 40px; height: 40px; left: 8px; transform: none; animation: none; }
+@keyframes alive-peek { 0%, 62%, 100% { transform: translateY(23px); } 68%, 74% { transform: translateY(12px) rotate(-7deg); } 80%, 88% { transform: translateY(12px) rotate(7deg); } }
+#alive-bits { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+#alive-bits i { position: absolute; width: 12px; height: 12px; margin: -6px; background: currentColor; box-shadow: 0 0 0 1px rgba(40,30,80,.18); }
+#alive-bits .bit0 { border-radius: 50%; }
+#alive-bits .bit1 { height: 7px; border-radius: 2px; }
+#alive-bits .bit2 { width: 17px; height: 17px; box-shadow: none; clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 81% 96%, 50% 75%, 19% 96%, 30% 60%, 0 38%, 38% 36%); }
+
+@media (max-width: 760px) { #alive-town { height: 200px; } }
+/* Less motion: the season is still there, but nothing moves or falls */
+@media (prefers-reduced-motion: reduce) {
+  #alive-fall { display: none; }
+  #alive-sky::before, #garland i, #alive-town *, .hider span { animation: none !important; }
+}
