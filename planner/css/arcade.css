@@ -128,6 +128,14 @@ a.myhall-name span { text-decoration: underline; text-underline-offset: 3px; }
 .squads p { flex: 1; min-width: 0; margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .squads p b { display: block; font-size: 1.15rem; }
 .kingpart { border-color: #d99a10; background: #fff3cf; color: #4a3300; }
+/* How far it is to a squad or an arcade of one's own */
+.meter { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 7px; }
+.meter > i { flex: 1 1 90px; max-width: 200px; height: 12px; border-radius: 99px; overflow: hidden; background: rgba(120,100,190,.35); }
+.meter > i i { display: block; height: 100%; border-radius: 99px; background: #ffc400; }
+.myhall.none p .meter b, .squads p .meter b { display: inline; font-size: .9rem; white-space: nowrap; }
+/* What can be won: points for the leaderboard */
+.prize { display: inline-block; padding: 3px 9px; border-radius: 11px; background: #ffd23f; color: #3a2a00; font-size: .85rem; font-weight: bold; line-height: 1.25; }
+.squads .prize { margin-top: 6px; }
 .squads.on { background: #2b1450; border-color: #ffd23f; color: #fff; }
 .squads .btn { min-height: 44px; display: inline-flex; align-items: center; flex: none; }
 /* The badge in its frame, the same rules as shared/squadbadge.css on the site */

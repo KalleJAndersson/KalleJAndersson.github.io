@@ -376,7 +376,7 @@
     }).concat(room.bots.map(function (b) {
       return el('li', '', [face(b), el('span', '', [b.name, el('small', '', H.LEVELS[b.bot])]), host ? el('button', 'x', '✕', { type: 'button', 'aria-label': 'Remove ' + b.name, click: function () { room.bots.splice(room.bots.indexOf(b), 1); tell(); } }) : null]);
     })).concat(all < H.LEAST ? el('li', 'free', (H.LEAST - all) + ' more needed') : [])),
-      host && all < H.MOST ? el('div', 'add', [1, 2, 3].map(function (l) { var b = btn(null, 'l' + l, function () { addBot(l); tell(); }); b.setAttribute('aria-label', 'Add a computer player: ' + H.LEVELS[l]); b.appendChild(face({ bot: l })); b.appendChild(doc.createTextNode('+ ' + H.LEVELS[l])); return b; })) : null]));
+      host && all < H.MOST ? el('div', 'add', [1, 2, 3].map(function (l) { var b = btn(null, 'l' + l, function () { addBot(l); tell(); }); b.setAttribute('aria-label', 'Add a computer player: ' + H.LEVELS[l]); b.appendChild(face({ bot: l })); b.appendChild(doc.createTextNode('+ ' + H.LEVELS[l])); return b; })) : null, offline ? null : prize(list.length)]));
     var what = [thumb(room.one), el('span', '', one ? [one[1] + ' every round'] : 'A new game every round')];
     box.appendChild(el('section', 'panel stack', [
       host ? el('button', 'pick', what.concat(el('span', 'btn', 'Change')), { type: 'button', click: chooseGame }) : el('div', 'pick', what),
@@ -385,6 +385,11 @@
     ]));
     var go = box.querySelector('.btn.go'); if (go) go.disabled = all < H.LEAST;
     root.scrollTo(0, top);
+  }
+  // What can be won: points for the leaderboard need real players.
+  function prize(real) {
+    var more = H.REAL - real;
+    return el('p', 'prize', more > 0 ? '🏆 ' + more + ' more real ' + (more === 1 ? 'player' : 'players') + ', and the top three can win leaderboard points' : '🏆 The top three can win 3, 2 and 1 leaderboard points');
   }
   function addBot(level) {
     var used = room.bots.map(function (b) { return b.name; }), name = H.BOTS.filter(function (n) { return used.indexOf(n) < 0; });
@@ -418,7 +423,7 @@
     var pic = hill([{ look: '🦁', name: '' }, { look: '🦊', name: '' }, { look: '🐼', name: '' }, { bot: 1, name: '' }, { look: '🐸', name: '' }, { bot: 3, name: '' }], true);
     [].forEach.call(pic.querySelectorAll('b'), function (b) { b.remove(); });
     var medals = [['👑', st.first], ['🥈', st.second], ['🥉', st.third]].filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ' ' + x[1]; }).join('   ');
-    box.appendChild(el('section', 'panel stack', [pic, el('p', 'say', '4 to 10 players, one game at a time. The lowest score goes out every round, until one is left.'), medals ? el('p', 'say', medals) : null,
+    box.appendChild(el('section', 'panel stack', [pic, el('p', 'say', '4 to 10 players, one game at a time. The lowest score goes out every round, until one is left.'), el('p', 'prize', '🏆 The top three win 3, 2 and 1 leaderboard points, with at least ' + H.REAL + ' real players'), medals ? el('p', 'say', medals) : null,
       error ? el('p', 'error', error, { role: 'alert' }) : null, el('label', '', ['Your name', name]),
       asked ? btn('Join the game', 'go big', function () { enter(asked); }) : btn('New game', 'go big', function () { save(); create(); }),
       asked ? null : el('form', 'codein', [into, el('button', 'btn', 'Join', { type: 'submit' })], { submit: function (e) { e.preventDefault(); var c = into.value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length === 5) enter(c); else into.focus(); } })]));
