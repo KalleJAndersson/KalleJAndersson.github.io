@@ -45,7 +45,7 @@
     plays: null,         // members: plays.json itself, for the row with what others play
     others: null,        // what other players played last [{ id, ago: minutes }], null until the mailbox has answered
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
-    hallTab: 'players',  // phone: which half of the Hall of Fame shows
+    hallTab: '',         // which half of the Hall of Fame shows when it is one at a time: 'players' or 'games', '' until one is picked: see hallTab()
     boardTab: 'hall',    // which part of the board shows: 'hall', 'cup' or 'titles'
     filter: { text: '', category: '', status: '', priority: '', played: '', sort: 'rank', unrated: false, open: false }
   };
@@ -664,6 +664,11 @@
 
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
+  // Someone who has not played yet meets the most played games first, on every screen (Kalle, 26 Dec 2026).
+  // The players are one press away, and first again once a game is played.
+  function firstTime() { return howFar() < STEP.own; }
+  function hallTab() { return state.hallTab || (firstTime() ? 'games' : 'players'); }
+
   // Narrow screens show players or most played, one at a time (keep in step with css/retro.css).
   function hallTabs() { return !!(window.matchMedia && window.matchMedia('(max-width: 1000px)').matches); }
 
@@ -705,14 +710,14 @@
     var HALL_TOP = hallTop();
     var rest = list.slice(3, HALL_TOP);
     var best = list.length ? list[0].points || 1 : 1;
-    var phone = hallTabs();
-    var tab = phone ? state.hallTab : '';
+    var phone = hallTabs(), one = phone || (firstTime() && played.length > 0 && list.length > 0);
+    var tab = !one ? '' : played.length ? hallTab() : 'players';
     var tabBtn = function (key, label) {
-      return el('button', { type: 'button', class: 'hall-tab' + (state.hallTab === key ? ' on' : ''), 'aria-pressed': String(state.hallTab === key), text: label,
+      return el('button', { type: 'button', class: 'hall-tab' + (tab === key ? ' on' : ''), 'aria-pressed': String(tab === key), text: label,
         onclick: function () { state.hallTab = key; renderHall(); } });
     };
     var dayStar = playerOfDayEl();
-    root.className = 'hall' + (tab ? ' hall-tab-' + tab : '');
+    root.className = 'hall' + (tab ? ' hall-one hall-tab-' + tab : '');
     root.appendChild(el('div', { class: 'hall-head' }, [
       el('h2', { text: '🏆 Hall of Fame' }),
       // The last ranking seen is shown while the fresh one loads.
@@ -757,7 +762,7 @@
       foot.push(el('button', { type: 'button', class: 'btn', text: 'Sort games on most played', onclick: sortByPlays }));
     }
     root.appendChild(el('div', { class: 'hall-foot' }, foot));
-    if (gamesCol) fitGames(root, body, gamesCol, gamesList, phone);
+    if (gamesCol) fitGames(root, body, gamesCol, gamesList, tab);
   }
 
   // ---- Where a player is number one ----
@@ -866,14 +871,14 @@
   });
 
   // The Hall of Fame keeps its size: the most played list drops rows until it is no
-  // taller than the players beside it (on a narrow screen: than the players' tab).
-  function fitGames(root, body, gamesCol, gamesList, phone) {
+  // taller than the players beside it (one at a time: than the players' tab).
+  function fitGames(root, body, gamesCol, gamesList, tab) {
     var room;
-    if (phone) {
+    if (tab) {
       root.classList.remove('hall-tab-games');
       root.classList.add('hall-tab-players');
       room = body.offsetHeight;
-      root.className = 'hall hall-tab-' + state.hallTab;
+      root.className = 'hall hall-one hall-tab-' + tab;
       if (!room) return;
       body.style.minHeight = room + 'px';
     } else {
@@ -881,7 +886,7 @@
       Array.prototype.forEach.call(body.children, function (c) { if (c !== gamesCol) room = Math.max(room, c.offsetHeight); });
       if (!room || gamesCol.offsetTop > body.children[0].offsetTop + 20) return; // wrapped under: nothing to sit beside
     }
-    var limit = phone ? room - 8 : room;
+    var limit = tab ? room - 8 : room;
     while (gamesList.children.length > 3 && gamesCol.offsetHeight > limit) gamesList.removeChild(gamesList.lastChild);
   }
 
@@ -1023,8 +1028,8 @@
   }
 
   // ---- What shows, a bit at a time (Kalle, 25 Dec 2026) ----
-  // A new player meets one big game, a few more and all games. The rest comes as they play:
-  // after 1 game what they played, today's challenges and the Hall of Fame; after 3 the weekly cup and
+  // A new player meets one big game, a few more, the most played ones and all games. The rest comes as they play:
+  // after 1 game what they played, today's challenges and the Hall of Fame with its players first; after 3 the weekly cup and
   // the creature of the week; after 5 who is best in every category. Members see everything.
   var STEP = { own: 1, cup: 3, titles: 5 };
   function howFar() { return state.file ? Infinity : Object.keys(played().last).length; }
@@ -1095,7 +1100,7 @@
   var BOARDS = [['hall', '🏆', 'Hall of Fame'], ['cup', '🥇', 'Weekly cup'], ['titles', '👑', 'Titles']];
   function renderBoard() {
     var far = howFar(), has = {
-      hall: far >= STEP.own && !state.hallEmpty,
+      hall: !state.hallEmpty,
       cup: far >= STEP.cup && !!$('cup').firstChild,
       titles: far >= STEP.titles && !!$('titles').firstChild
     };

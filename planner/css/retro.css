@@ -310,23 +310,23 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
 .hall-foot .hall-day { margin: 0; padding: 0; background: none; border: 0; gap: 7px; flex: 1 1 0; line-height: 1.2; }
 .hall-foot .hall-day-label { font-size: .75rem; }
 @media (max-width: 350px) { .hall-foot .hall-day { gap: 5px; } .hall-foot .hall-day-label { font-size: .62rem; } .hall-foot .hall-day b { font-size: .8rem; } }
-/* Players / Most played switch: phones only, a computer shows both side by side */
+/* Players / Most played switch: narrow screens and first-time visitors (.hall-one), others see both side by side */
 .hall-tabs { display: none; gap: 4px; }
 .hall-tab {
   font: inherit; font-size: .8rem; color: #e9dcff; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.25);
   border-radius: 12px; padding: 2px 9px; cursor: pointer; white-space: nowrap;
 }
 .hall-tab.on { background: #fff36b; color: #2a2470; border-color: #fff36b; font-weight: bold; }
+.hall-one .hall-tabs { display: flex; margin-left: auto; }
+.hall-tab-players .hall-col-games { display: none; }
+.hall-tab-games .podium, .hall-tab-games .hall-players { display: none; }
+.hall-tab-games .hall-body { align-items: stretch; }
+.hall-tab-games .hall-col-title { display: none; }
+.hall-one .hall-col { flex-basis: 100%; }
 @media (max-width: 900px) { .hall-players .hall-sub { display: none; } }
-/* Narrow screens (keep 1000px in step with hallTabs() in js/app.js): one half at a time */
+/* Narrow screens (keep 1000px in step with hallTabs() in js/app.js) */
 @media (max-width: 1000px) {
-  .hall-tabs { display: flex; margin-left: auto; }
   .hall-head { flex-wrap: nowrap; padding-right: 10px; }
-  .hall-tab-players .hall-col-games { display: none; }
-  .hall-tab-games .podium, .hall-tab-games .hall-players { display: none; }
-  .hall-tab-games .hall-body { align-items: stretch; }
-  .hall-tab-games .hall-col-title { display: none; }
-  .hall-col { flex-basis: 100%; }
 }
 @media (max-width: 560px) {
   .hall-rule { display: none; }
