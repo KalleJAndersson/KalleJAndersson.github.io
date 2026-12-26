@@ -459,7 +459,11 @@
       me ? el('span', { class: 'my-points', text: plural(me.points, 'pt', 'pts') + (me.earned ? ' · +' + me.earned.today + ' today' : '') }) : null
     ]));
     // On the games' address, where the badges are saved. js/player.js takes the player along.
-    if (howFar()) root.appendChild(el('a', { class: 'btn shelf-link', href: P.GAMES + '/trophies.html', target: '_blank', rel: 'noopener', 'aria-label': 'Trophy shelf' }, ['🏆 ', el('span', { class: 'shelf-long', text: 'Trophy shelf' }), el('span', { class: 'shelf-short', text: 'Shelf' })]));
+    if (!howFar()) return;
+    var to = function (page, icon, long, short) {
+      return el('a', { class: 'btn shelf-link', href: P.GAMES + page, target: '_blank', rel: 'noopener', 'aria-label': long }, [icon + ' ', el('span', { class: 'shelf-long', text: long }), el('span', { class: 'shelf-short', text: short })]);
+    };
+    root.appendChild(el('span', { class: 'my-pages' }, [to('/room.html', '🛋️', 'Your room', 'Room'), to('/trophies.html', '🏆', 'Trophy shelf', 'Shelf')]));
   }
 
   // In the settings window: the name, and a field in its place while it is changed (edit).

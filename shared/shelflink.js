@@ -11,6 +11,7 @@
  *   hand, so unpack only lets through what can be on a shelf.
  *   book: { folder: { save, at, badges: [[id, ...], ...] } }, shared/badgebook.js, with the arcade's own under 'vb'.
  *   A game's badges are sent as one number, a bit for each in the order of the book: add new badges last.
+ * The link to a player's room (room.html) is the same with the room's own part after it (shared/room.js).
  * No DOM here, so Node can test it. */
 (function (root) {
   'use strict';
@@ -56,6 +57,18 @@
     return s;
   }
 
+  // What to pack, from the player's own saves. T: shared/trophies.js, o: { name, day, book: shared/badgebook.js,
+  // me: the player's points from the mailbox or null, titles: from the mailbox, count: weekly cups won, held: folders first in now }
+  function gather(T, read, keys, o) {
+    var e = o.me && o.me.earned, badges = {};
+    T.badges(o.book, read, keys, {}).forEach(function (g) { if (g.won) badges[g.folder || 'vb'] = g.badges.filter(function (b) { return b.won; }).map(function (b) { return b.id; }); });
+    return {
+      name: o.name, day: o.day, points: e ? { total: o.me.points, place: o.me.place, games: e.games, challenges: e.challenges, badges: e.badges, cups: e.cups } : null,
+      cups: T.cups(read, o.count), records: T.records(read, keys, o.held), titles: o.titles.filter(function (t) { return t.mine; }),
+      pets: (read('mb.pets') || []).slice().sort(), cats: read('mb.cats') || {}, badges: badges
+    };
+  }
+
   // The same as the saves the shelf reads in a browser: { key: value }. title(folder): the game's name.
   function store(s, book, title) {
     var out = { 'mb.pets': s.pets, 'mb.cats': s.cats, 'mb.arcade': s.badges.vb || [], 'mb.cupwins': s.cups.map(function (c) { return { week: c.week, game: c.game, score: c.score, title: c.game ? title(c.game) : '' }; }) };
@@ -69,7 +82,7 @@
     return out;
   }
 
-  var api = { pack: pack, unpack: unpack, store: store };
+  var api = { pack: pack, unpack: unpack, gather: gather, store: store };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ShelfLink = api;
 })(this);

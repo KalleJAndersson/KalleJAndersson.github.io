@@ -200,6 +200,8 @@ table.fit tbody tr:hover td { background: #fff1f8; }
 .playing-as { margin-left: auto; display: flex; align-items: center; gap: 6px 10px; color: #fff; text-shadow: 1px 1px 0 #9e0b52; }
 .playing-as[hidden] { display: none; }
 .playing-as p { margin: 0; }
+/* The ways to the player's room and trophy shelf */
+.my-pages { display: flex; gap: 6px; }
 .playing-as .my-points { margin-left: 6px; font-weight: bold; color: #fff36b; white-space: nowrap; }
 
 /* Hall of Fame: players' world ranking above the games */
@@ -355,7 +357,8 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
   .playing-as p { text-align: right; line-height: 1.25; }
   .playing-as p span { display: block; font-size: .75rem; }
   .playing-as .my-points { margin-left: 0; }
-  .playing-as .btn { padding: 4px 8px; font-size: .8rem; text-align: center; }
+  .playing-as .btn { padding: 5px 8px; min-height: 32px; display: flex; align-items: center; gap: 4px; font-size: .8rem; white-space: nowrap; }
+  .my-pages { flex-direction: column; gap: 5px; }
   .shelf-long { display: none; }
   .playing-as .shelf-short { display: inline; }
   .hall-body { padding: 8px 10px 0; }
