@@ -56,18 +56,21 @@
       at: f && f.at > 0 ? Math.floor(Number(f.at)) : 0
     };
   }
-  // Dark by itself in the evening: on until the player has chosen a look.
-  function eveningOn(s) { return s.evening === undefined ? !s.look : s.evening; }
+  // The look that is chosen. Dark until the player picks one (Kalle, 26 Dec 2026). It was light until then, so a
+  // player who only said no to dark evenings wants it light.
+  function chosen(s) { return s.look || (s.evening === false ? 'light' : 'dark'); }
+  // Light turns dark by itself in the evening: only for a player who asked for it.
+  function eveningOn(s) { return s.evening === true; }
   function isEvening(hour) { return hour >= EVENING || hour < MORNING; }
   // The look to show now. Only the light one turns dark.
   function lookNow(s, hour) {
-    var look = s.look || 'light';
+    var look = chosen(s);
     return look === 'light' && eveningOn(s) && isEvening(hour) ? 'dark' : look;
   }
   // The player picks a look. Light in the evening means light now, so then the evening no longer decides.
   function pick(s, look, hour) {
     var out = { look: look };
-    out.evening = look === 'light' && isEvening(hour) ? false : eveningOn(s);
+    out.evening = look === 'light' && isEvening(hour) ? false : s.evening;
     return out;
   }
 
@@ -84,7 +87,7 @@
       evening: m[5] === 'x' ? undefined : m[5] === '1', look: m[6], at: parseInt(m[7], 36) }) };
   }
 
-  var api = { LOOKS: LOOKS, lookOf: lookOf, clean: clean, cleanFavs: cleanFavs, eveningOn: eveningOn, isEvening: isEvening, lookNow: lookNow, pick: pick, tail: tail, untail: untail };
+  var api = { LOOKS: LOOKS, lookOf: lookOf, clean: clean, cleanFavs: cleanFavs, chosen: chosen, eveningOn: eveningOn, isEvening: isEvening, lookNow: lookNow, pick: pick, tail: tail, untail: untail };
 
   // ---------- browser ----------
   api.browser = function (root) {
