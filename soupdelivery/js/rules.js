@@ -18,23 +18,23 @@
   function s(n, hill) { return { n: n, c: 0, h: hill || 0 }; }
   function b(n, k, hill) { return { n: n, c: (k < 0 ? -1 : 1) * BEND[Math.abs(k)], h: hill || 0 }; }
   var THINGS = {
-    bump: { wide: true, icon: '' }, hole: { r: 0.36, icon: '' },
-    hay: { r: 0.42, icon: '🛢️' }, cow: { r: 0.45, icon: '🐄' }, hen: { r: 0.36, icon: '🐔', walk: 0.5 },
-    tractor: { r: 0.5, icon: '🚜', v: 4.5 }
+    bump: { wide: true }, hole: { r: 0.36 },
+    barrel: { r: 0.42 }, piano: { r: 0.45 }, goose: { r: 0.36, walk: 0.5 },
+    cart: { r: 0.5, v: 4.5 }
   };
   var LEVELS = [
     { who: 'Mr. Bun', soup: 'Tomato soup', color: '#e2492f', par: 18, road: [s(60), b(40, 1), s(30), b(40, -1), s(35)], things: [] },
     { who: 'The twins', soup: 'Pea soup', color: '#8fae3c', par: 19.5, road: [s(45), b(35, 2), s(40), b(35, -2), s(50)], things: [] },
-    { who: 'Farmer Fig', soup: 'Corn soup', color: '#f2c230', par: 20, road: [s(50), b(40, 1), s(60), b(40, -1), s(40)], things: [[60, 0.4, 'hay'], [110, -0.4, 'hay'], [150, 0.4, 'hay'], [185, -0.3, 'hay']] },
-    { who: 'Aunt Olga', soup: 'Beetroot soup', color: '#a3215b', par: 20.5, road: [s(40), b(28, 3), s(50), b(28, -3), s(60)], things: [[110, 0, 'hay']] },
+    { who: 'Farmer Fig', soup: 'Corn soup', color: '#f2c230', par: 20, road: [s(50), b(40, 1), s(60), b(40, -1), s(40)], things: [[60, 0.4, 'barrel'], [110, -0.4, 'barrel'], [150, 0.4, 'barrel'], [185, -0.3, 'barrel']] },
+    { who: 'Aunt Olga', soup: 'Beetroot soup', color: '#a3215b', par: 20.5, road: [s(40), b(28, 3), s(50), b(28, -3), s(60)], things: [[110, 0, 'barrel']] },
     { who: 'The school', soup: 'Pumpkin soup', color: '#f08a24', par: 22, road: [s(60), b(30, 1), s(40), b(35, 2), s(60)], things: [[50, 0, 'bump'], [115, 0, 'bump'], [190, 0, 'bump']] },
     { who: 'Captain Cod', soup: 'Fish soup', color: '#f0d9b0', par: 22, road: [s(30, 3), b(40, 1, -3), s(40, 3), b(40, -2, -3), s(40, 2), b(30, 1, -2), s(30)], things: [[70, 0.3, 'hole'], [90, -0.3, 'hole'], [165, 0.35, 'hole'], [205, -0.1, 'hole']] },
-    { who: 'The vicar', soup: 'Onion soup', color: '#c98b3c', par: 22.5, road: [s(50), b(40, 2), s(60), b(40, -1), s(60)], things: [[75, 0.4, 'tractor'], [150, -0.4, 'tractor'], [195, 0, 'hay']] },
-    { who: 'The night nurse', soup: 'Spinach soup', color: '#3f8f4a', par: 25, road: [s(35), b(26, 3), b(26, -3), s(40), b(26, 2), b(26, -2), s(60)], things: [[145, 0, 'bump'], [205, 0.3, 'hay']] },
-    { who: 'The bakers', soup: 'Mushroom soup', color: '#a98467', par: 25, road: [s(60), b(40, -1), s(50), b(30, 3), s(80)], things: [[45, 0, 'hen'], [85, 0.3, 'hen'], [125, -0.2, 'hen'], [205, 0, 'hen'], [230, 0.4, 'hole']] },
-    { who: 'The hilltop inn', soup: 'Carrot soup', color: '#f5842b', par: 27, road: [s(30, 4), b(40, 2, 4), s(30, 3), b(30, -3, 3), s(50, -5), b(40, 2, -5), s(50, -3)], things: [[60, -0.3, 'hole'], [150, 0, 'bump'], [185, 0.3, 'hay'], [240, -0.2, 'cow']] },
-    { who: 'The opera', soup: 'Blueberry soup', color: '#5b4fb0', par: 29, road: [s(40), b(30, 3), s(30), b(30, -3), s(60), b(30, 3), s(60)], things: [[85, 0.4, 'tractor'], [170, 0, 'bump'], [185, -0.3, 'hen'], [260, 0.2, 'cow']] },
-    { who: 'The King', soup: 'Golden soup', color: '#ffcf3a', par: 35, road: [s(40, 2), b(30, 2, 2), b(30, -3), s(50, -3), b(40, 1), s(30), b(28, 3, 3), b(28, -3, -3), s(70)], things: [[60, 0, 'hole'], [130, 0, 'bump'], [150, 0.3, 'tractor'], [205, -0.3, 'hen'], [290, 0, 'cow'], [320, 0.3, 'hen']] }
+    { who: 'The vicar', soup: 'Onion soup', color: '#c98b3c', par: 22.5, road: [s(50), b(40, 2), s(60), b(40, -1), s(60)], things: [[75, 0.4, 'cart'], [150, -0.4, 'cart'], [195, 0, 'barrel']] },
+    { who: 'The night nurse', soup: 'Spinach soup', color: '#3f8f4a', par: 25, road: [s(35), b(26, 3), b(26, -3), s(40), b(26, 2), b(26, -2), s(60)], things: [[145, 0, 'bump'], [205, 0.3, 'barrel']] },
+    { who: 'The bakers', soup: 'Mushroom soup', color: '#a98467', par: 25, road: [s(60), b(40, -1), s(50), b(30, 3), s(80)], things: [[45, 0, 'goose'], [85, 0.3, 'goose'], [125, -0.2, 'goose'], [205, 0, 'goose'], [230, 0.4, 'hole']] },
+    { who: 'The hilltop inn', soup: 'Carrot soup', color: '#f5842b', par: 27, road: [s(30, 4), b(40, 2, 4), s(30, 3), b(30, -3, 3), s(50, -5), b(40, 2, -5), s(50, -3)], things: [[60, -0.3, 'hole'], [150, 0, 'bump'], [185, 0.3, 'barrel'], [240, -0.2, 'piano']] },
+    { who: 'The opera', soup: 'Blueberry soup', color: '#5b4fb0', par: 29, road: [s(40), b(30, 3), s(30), b(30, -3), s(60), b(30, 3), s(60)], things: [[85, 0.4, 'cart'], [170, 0, 'bump'], [185, -0.3, 'goose'], [260, 0.2, 'piano']] },
+    { who: 'The King', soup: 'Golden soup', color: '#ffcf3a', par: 35, road: [s(40, 2), b(30, 2, 2), b(30, -3), s(50, -3), b(40, 1), s(30), b(28, 3, 3), b(28, -3, -3), s(70)], things: [[60, 0, 'hole'], [130, 0, 'bump'], [150, 0.3, 'cart'], [205, -0.3, 'goose'], [290, 0, 'piano'], [320, 0.3, 'goose']] }
   ];
   LEVELS.forEach(function (lv) {
     lv.curve = []; lv.hill = [0];
@@ -105,11 +105,16 @@
     return r.t > r.lv.par ? 1 : percent(r) >= FULL * 100 ? 3 : 2;
   }
 
+  // The first spill brings a street cat running, and every tenth of the pot after that one more.
+  // They are only there for the fun of it: no points, no stars.
+  var CATS = 6;
+  function cats(r) { var lost = 100 - percent(r); return lost < 2 ? 0 : Math.min(CATS, 1 + Math.floor(lost / 10)); }
+
   // Points for the leaderboard: 10 for every per cent of soup, 100 for every second under par.
   function speedPoints(lv, t) { return Math.max(0, Math.round((lv.par - t) * 100)); }
   function points(r) { return percent(r) * 10 + speedPoints(r.lv, r.t); }
 
-  var api = { points: points, speedPoints: speedPoints, VMAX: VMAX, NEED: NEED, FULL: FULL, LEVELS: LEVELS, newRun: newRun, step: step, brim: brim, stars: stars, percent: percent, curveAt: curveAt, hillAt: hillAt, SIDE_K: SIDE_K };
+  var api = { cats: cats, CATS: CATS, points: points, speedPoints: speedPoints, VMAX: VMAX, NEED: NEED, FULL: FULL, LEVELS: LEVELS, newRun: newRun, step: step, brim: brim, stars: stars, percent: percent, curveAt: curveAt, hillAt: hillAt, SIDE_K: SIDE_K };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;
 })(this);
