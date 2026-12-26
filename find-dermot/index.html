@@ -57,34 +57,43 @@
     </div>
     <p class="rules">You start each level on 1000 points and lose 8 every second until you tap him. Wrong taps cost 5 seconds, hints cost 15. Watch out for lookalikes: they share some of his clothes, but only Dermot has all of it. Drag to look around, pinch or scroll to zoom.</p>
     <button id="btn-start" class="big">▶ Start</button>
-    <button id="btn-over" class="link hidden">↻ Start over from level 1</button>
+    <button id="btn-places" class="link hidden">All places</button>
     <p id="best" class="best"></p>
   </div>
 
   <div id="intro" class="panel hidden">
-    <div class="level-tag" id="intro-num">Level 1 of 4</div>
+    <div class="level-tag" id="intro-num">Level 1</div>
     <h2 id="intro-name">Sunny Beach</h2>
     <p id="intro-blurb"></p>
     <canvas class="portrait" width="360" height="420"></canvas>
     <button id="btn-go" class="big">Go!</button>
   </div>
 
+  <div id="places" class="panel hidden">
+    <h2>All places</h2>
+    <div id="place-grid"></div>
+    <button id="btn-back" class="link">← Back</button>
+  </div>
+
   <div id="found" class="panel small hidden">
     <h2>There he is!</h2>
     <p id="found-text"></p>
     <div id="found-points" class="points"></div>
+    <p id="found-best" class="best"></p>
     <button id="btn-next" class="big">Next level</button>
+    <button id="btn-retry" class="link">↻ Again</button>
   </div>
 
   <div id="end" class="panel hidden">
     <h2>All found!</h2>
-    <table id="end-table"></table>
     <div id="end-total" class="points"></div>
     <p id="end-best" class="best"></p>
-    <button id="btn-again" class="big">Play again</button>
+    <table id="end-table"></table>
+    <button id="btn-again" class="big">All places</button>
   </div>
 
   <script src="js/rules.js"></script>
+  <script src="js/places.js"></script>
   <script src="js/draw.js"></script>
   <script src="js/main.js"></script>
 <script src="../shared/leaderboard.js" defer></script>

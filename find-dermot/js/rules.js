@@ -25,6 +25,13 @@
     return Math.max(SCORE.min, Math.round(SCORE.max - SCORE.perSecond * t));
   }
 
+  // Everything won: the best points per place. old: a total for the first `first` places from before places were saved one by one.
+  function totalOf(pts, old, first) {
+    var a = 0, b = 0;
+    LEVELS.forEach(function (l, i) { if (i < first) a += pts[l.id] || 0; else b += pts[l.id] || 0; });
+    return Math.max(a, old || 0) + b;
+  }
+
   // Small deterministic RNG (mulberry32) so scenes can be reproduced from a seed.
   function makeRng(seed) {
     var a = (seed >>> 0) || 1;
@@ -232,7 +239,7 @@
 
   var LEVELS = [
     {
-      id: 'beach',
+      id: 'beach', icon: '🏖️',
       name: 'Sunny Beach',
       blurb: 'Dermot is on holiday. Somewhere between the umbrellas he is sipping tea in the sun.',
       count: 150,
@@ -244,7 +251,7 @@
       props: { umbrella: 12, towel: 22, sandcastle: 6, palm: 4 }
     },
     {
-      id: 'market',
+      id: 'market', icon: '🧺',
       name: 'Market Day',
       blurb: 'Saturday market in the old square. Dermot is hunting for the perfect teabag.',
       count: 230,
@@ -256,7 +263,7 @@
       props: { stall: 9, crates: 10, fountain: 1, lamp: 6 }
     },
     {
-      id: 'snow',
+      id: 'snow', icon: '⛄',
       name: 'Winter Fair',
       blurb: 'Hats everywhere. Dermot refuses to swap his bucket hat for a beanie.',
       count: 300,
@@ -268,7 +275,7 @@
       props: { pine: 14, snowman: 6, rink: 1, cocoa: 3 }
     },
     {
-      id: 'festival',
+      id: 'festival', icon: '🎸',
       name: 'Festival Night',
       blurb: 'The headline act is on. Dermot is somewhere in the crowd with a very full mug.',
       count: 400,
@@ -280,7 +287,7 @@
       props: { speaker: 4, tower: 3, foodtruck: 3 }
     },
     {
-      id: 'park',
+      id: 'park', icon: '🌳',
       name: 'Picnic in the Park',
       blurb: 'Sunday in the park. Dermot brought a flask, a blanket and absolutely no sandwiches.',
       count: 430,
@@ -292,7 +299,7 @@
       props: { pond: 1, oak: 9, bench: 8, blanket: 14 }
     },
     {
-      id: 'station',
+      id: 'station', icon: '🚉',
       name: 'Rush Hour Station',
       blurb: 'The 8:15 is late again. Dermot is calmly waiting with a cup of tea while everyone rushes past.',
       count: 460,
@@ -304,7 +311,7 @@
       props: { pillar: 8, board: 2, bench: 6, kiosk: 2 }
     },
     {
-      id: 'zoo',
+      id: 'zoo', icon: '🐧',
       name: 'Day at the Zoo',
       blurb: 'Dermot wants to see the penguins. Everyone else wants to see the penguins too.',
       count: 480,
@@ -316,7 +323,7 @@
       props: { enclosure: 4, oak: 5, kiosk: 2, balloons: 3 }
     },
     {
-      id: 'harbour',
+      id: 'harbour', icon: '⚓',
       name: 'Harbour Walk',
       blurb: 'Fish and chips by the water. Dermot only came for the tea stand at the end of the pier.',
       count: 500,
@@ -328,7 +335,7 @@
       props: { nets: 8, bollard: 14, crates: 6, lamp: 6 }
     },
     {
-      id: 'rain',
+      id: 'rain', icon: '☔',
       name: 'Rainy High Street',
       blurb: 'Bucket hats are suddenly very popular. Dermot was wearing his long before it rained.',
       count: 540,
@@ -340,7 +347,7 @@
       props: { puddle: 18, phonebox: 4, lamp: 8 }
     },
     {
-      id: 'carnival',
+      id: 'carnival', icon: '🎠',
       name: 'Grand Carnival',
       blurb: 'The biggest crowd of the year. Find Dermot one last time, somewhere near the carousel.',
       count: 600,
@@ -354,7 +361,7 @@
     // 26 Dec 2026: twelve more places. rows: people sit in seats; dark: you search with a torch;
     // skins: other skin colours; dress: how often the crowd wears one of his things; crowdFeatures: how many of them at most.
     {
-      id: 'pool',
+      id: 'pool', icon: '🏊',
       name: 'Splash Pool',
       blurb: 'Everybody in! Dermot does not take his hat off to swim. Or put down his tea.',
       count: 440,
@@ -366,7 +373,7 @@
       props: { pool: 3, lounger: 12, umbrella: 5, slide: 1, palm: 3 }
     },
     {
-      id: 'stadium',
+      id: 'stadium', icon: '🏟️',
       name: 'Cup Final',
       blurb: 'Ninety minutes, extra time and penalties. Dermot is only here for the half-time tea.',
       count: 560,
@@ -379,7 +386,7 @@
       rows: { x: 27, y: 46, aisles: [300, 800, 1300] }
     },
     {
-      id: 'dark',
+      id: 'dark', icon: '🔦',
       name: 'Power Cut',
       blurb: 'All the lights went out at the night market. Good thing you brought a torch.',
       count: 260,
@@ -392,7 +399,7 @@
       dark: true
     },
     {
-      id: 'airport',
+      id: 'airport', icon: '✈️',
       name: 'Gate 22',
       blurb: 'The flight is delayed. Dermot has made himself comfortable, but where?',
       count: 500,
@@ -404,7 +411,7 @@
       props: { checkin: 3, luggage: 16, seats: 9, sign: 3 }
     },
     {
-      id: 'ski',
+      id: 'ski', icon: '⛷️',
       name: 'Ski Slope',
       blurb: 'Fresh snow, fast skis and one man walking slowly downhill with a full mug.',
       count: 480,
@@ -416,7 +423,7 @@
       props: { pine: 16, skis: 14, cabin: 2, flag: 10 }
     },
     {
-      id: 'museum',
+      id: 'museum', icon: '🦕',
       name: 'Museum Monday',
       blurb: 'Free entry today! Dermot says the dinosaur reminds him of an old friend.',
       count: 500,
@@ -428,7 +435,7 @@
       props: { dino: 2, statue: 6, vase: 9, bench: 5 }
     },
     {
-      id: 'farm',
+      id: 'farm', icon: '🎃',
       name: 'Harvest Festival',
       blurb: 'Pumpkins, hay and a very big tractor. Dermot is comparing scarecrows.',
       count: 520,
@@ -440,7 +447,7 @@
       props: { tractor: 2, hay: 12, pumpkins: 14, scarecrow: 5 }
     },
     {
-      id: 'castle',
+      id: 'castle', icon: '🏰',
       name: 'Castle Fair',
       blurb: 'A thousand years ago, everybody drank ale. Dermot asked if they had any tea.',
       count: 540,
@@ -452,7 +459,7 @@
       props: { tent: 6, barrels: 9, banner: 8, shields: 5 }
     },
     {
-      id: 'ferry',
+      id: 'ferry', icon: '⛴️',
       name: 'Ferry to the Islands',
       blurb: 'Two hours on deck, with waves on both sides. The tea is staying in the mug. So far.',
       count: 520,
@@ -464,7 +471,7 @@
       props: { funnel: 2, lifeboat: 5, bench: 9, ring: 8 }
     },
     {
-      id: 'sale',
+      id: 'sale', icon: '🧥',
       name: 'The Cardigan Sale',
       blurb: 'Mustard cardigans, half price, today only. This will not make it easier.',
       count: 540,
@@ -477,7 +484,7 @@
       dress: { top: 0.45 }
     },
     {
-      id: 'moon',
+      id: 'moon', icon: '🌙',
       name: 'Moon Base',
       blurb: 'The kettle takes for ever up here. The locals are friendly, and rather green.',
       count: 560,
@@ -490,7 +497,7 @@
       skins: ['#8fd46a', '#6fc48a', '#a8e07a', '#7ab8e0', '#b39ae6', '#f2c9a6', '#5fae7a']
     },
     {
-      id: 'fanclub',
+      id: 'fanclub', icon: '🫖',
       name: 'The Dermot Fan Club',
       blurb: 'They love him so much that they all came dressed as him. Only one is the real one.',
       count: 520,
@@ -648,6 +655,7 @@
     PROP_SIZES: PROP_SIZES,
     PERSON_BOX: PERSON_BOX,
     levelScore: levelScore,
+    totalOf: totalOf,
     makeRng: makeRng,
     featureCount: featureCount,
     dermotFeatures: dermotFeatures,
