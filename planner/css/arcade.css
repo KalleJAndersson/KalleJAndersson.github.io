@@ -80,8 +80,21 @@ a.start-card:hover, a.start-card:focus-visible { border-color: var(--pink); }
 .creature[hidden] { display: none; }
 .creature-pic { width: 60px; height: 60px; }
 
+/* Your arcade, squad battles and King of the Hill: three buttons, and the part that is open under them */
+.own { margin-top: 18px; --own: #35b3a5; }
+.own[hidden], .no-net .own { display: none; }
+.own-tabs { display: flex; gap: 8px; }
+.own-tab { position: relative; flex: 1 1 0; min-width: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 8px; border: 2px solid var(--own); border-radius: 14px; background: #e2f8f4; color: #17474a; font: bold 1rem/1.2 Verdana, Tahoma, sans-serif; box-shadow: var(--soft); cursor: pointer; }
+.own-tab span { font-size: 1.35rem; line-height: 1; }
+.own-squads { --own: #7a5be0; background: #ece6ff; color: #2b1b5e; }
+.own-hill { --own: #d99a10; background: #fff3cf; color: #4a3300; }
+.own-tab:hover { background: #fff; }
+.own-tab[aria-expanded=true] { background: #3b1f8f; border-color: #3b1f8f; color: #fff36b; }
+.own-tab[aria-expanded=true]::before { content: ""; position: absolute; left: 50%; bottom: -10px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: #3b1f8f; }
+.own-tab.fresh::after { content: ""; position: absolute; top: -5px; right: -3px; width: 13px; height: 13px; border-radius: 50%; background: var(--pink); border: 2px solid #fff; }
+
 /* Your own arcade: its games, and the league beside them */
-.myhall { margin-top: 18px; padding: 14px 16px; border: 2px solid #35b3a5; border-radius: 14px; background: #e2f8f4; color: #17474a; box-shadow: var(--soft); }
+.myhall { margin-top: 12px; padding: 14px 16px; border: 2px solid #35b3a5; border-radius: 14px; background: #e2f8f4; color: #17474a; box-shadow: var(--soft); }
 .myhall[hidden] { display: none; }
 .myhall.none { display: flex; align-items: center; gap: 14px; }
 .myhall-pic { font-size: 2.2rem; line-height: 1; }
@@ -110,10 +123,11 @@ a.myhall-name span { text-decoration: underline; text-underline-offset: 3px; }
 .no-net .myhall { display: none; }
 
 /* Squad battles */
-.squads { margin-top: 14px; padding: 12px 16px; display: flex; align-items: center; gap: 14px; border: 2px solid #7a5be0; border-radius: 14px; background: #ece6ff; color: #2b1b5e; box-shadow: var(--soft); }
+.squads { margin-top: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 14px; border: 2px solid #7a5be0; border-radius: 14px; background: #ece6ff; color: #2b1b5e; box-shadow: var(--soft); }
 .squads[hidden], .no-net .squads { display: none; }
 .squads p { flex: 1; min-width: 0; margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .squads p b { display: block; font-size: 1.15rem; }
+.kingpart { border-color: #d99a10; background: #fff3cf; color: #4a3300; }
 .squads.on { background: #2b1450; border-color: #ffd23f; color: #fff; }
 .squads .btn { min-height: 44px; display: inline-flex; align-items: center; flex: none; }
 /* The badge in its frame, the same rules as shared/squadbadge.css on the site */
@@ -126,7 +140,7 @@ a.myhall-name span { text-decoration: underline; text-underline-offset: 3px; }
 .sqb:is(.f1, .f2, .f3, .f4)::after { position: absolute; left: 50%; bottom: calc(var(--d) / -6); transform: translateX(-50%); padding: 0 .35em; border-radius: 99px; background: #2b1450; border: 1px solid var(--f2); color: var(--f1); font-size: calc(var(--d) * .19); line-height: 1.35; white-space: nowrap; }
 .sqb.f1::after { content: '★'; } .sqb.f2::after { content: '★★'; } .sqb.f3::after { content: '★★★'; } .sqb.f4::after { content: '💎'; }
 
-.hall-news { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; padding: 8px 8px 8px 14px; border: 2px solid #e0a81a; border-radius: 14px; background: #fff8d6; color: #3a2a00; }
+.hall-news { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 8px 8px 8px 14px; border: 2px solid #e0a81a; border-radius: 14px; background: #fff8d6; color: #3a2a00; }
 .hall-news[hidden] { display: none; }
 .hall-news span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
@@ -251,6 +265,8 @@ body.guest .cat-chips { order: 3; flex: 1 1 100%; min-width: 0; display: flex; f
   .hero-foot { padding: 10px 12px; }
   .hero-name { font-size: 1.25rem; }
   .hero-go { padding: 12px 18px; font-size: 1.15rem; }
+  .own-tabs { gap: 6px; }
+  .own-tab { flex-direction: column; gap: 4px; padding: 8px 4px; font-size: .88rem; }
   .board-tabs { gap: 4px; padding: 0 6px; }
   .board-tab.fresh::after { top: -4px; right: -3px; }
   .board-tab { padding: 9px 9px 10px; font-size: .88rem; white-space: nowrap; }

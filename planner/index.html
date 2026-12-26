@@ -101,12 +101,17 @@
     <!-- Who passed the player since the last visit. Filled by renderRivals() in js/app.js -->
     <section class="rivals" id="rivals" aria-labelledby="rivals-title" hidden></section>
 
-    <!-- The player's own arcade: games of their choice and a league between friends. Filled by renderHalls() in js/app.js -->
-    <p class="hall-news" id="hall-news" role="status" hidden></p>
-    <section class="myhall" id="myhall" aria-label="Your own arcade" hidden></section>
-
-    <!-- Squad battles: the way to squads.html on the games' site, and what is going on. Filled by renderSquads() in js/app.js -->
-    <section class="squads" id="squads" aria-label="Squad battles" hidden></section>
+    <!-- Playing with friends, in one place that is closed until the player opens a part of it. renderOwn() in js/app.js -->
+    <section class="own" id="own" aria-label="Play with friends" hidden>
+      <div class="own-tabs" id="own-tabs"></div>
+      <!-- The player's own arcade: games of their choice and a league between friends. Filled by renderHalls() -->
+      <p class="hall-news" id="hall-news" role="status" hidden></p>
+      <section class="myhall" id="myhall" aria-label="Your own arcade" hidden></section>
+      <!-- Squad battles: the way to squads.html on the games' site, and what is going on. Filled by renderSquads() -->
+      <section class="squads" id="squads" aria-label="Squad battles" hidden></section>
+      <!-- King of the Hill: the way to hill.html on the games' site -->
+      <section class="squads kingpart" id="hill" aria-label="King of the Hill" hidden></section>
+    </section>
 
     <!-- The picture everyone uncovers together, one a week. Filled by renderTogether() in js/app.js -->
     <section class="together" id="together" aria-labelledby="together-title" hidden></section>

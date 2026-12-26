@@ -60,6 +60,15 @@
   var GAME = (/\/([^\/]+)\/(index\.html)?$/.exec(loc.pathname) || [])[1] || '';
   var PLAYED_EVERY = 10 * 60e3, FINISHED_EVERY = 15e3;
 
+  // In the frame of a round in King of the Hill (hill.html): no tabs that lead away, and no word about squad battles.
+  var HILL = !!GAME && /[?&]hill=/.test(loc.search);
+  if (HILL) {
+    doc.documentElement.setAttribute('data-moregames', 'off');
+    var tabs = doc.createElement('style');
+    tabs.textContent = '.lb-btn,.mg-tab{display:none!important}';
+    doc.head.appendChild(tabs);
+  }
+
   function ls(k, v) {
     try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* private mode */ }
     return null;
@@ -410,6 +419,8 @@
   function squad(o) { return post('/squad', Object.assign({ cid: cid(), name: nameMe() }, o)); }
   function battle(code) { return get('/battle?code=' + encodeURIComponent(code) + '&cid=' + encodeURIComponent(cid())); }
   function battleRound(o) { return post('/battle', Object.assign({ cid: cid(), name: nameMe() }, o)); }
+  // My place in King of the Hill (hill.html): { match, place, of, real, got: { folder: score } }. Answers { points } for the podium.
+  function hill(o) { return post('/hill', Object.assign({ cid: cid(), name: nameMe() }, o)); }
   function save(body) { return post('/save', body, true); }
   function load(code) { return post('/load', { code: code }); }
 
@@ -458,7 +469,7 @@
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', cupToo); else cupToo();
   }
 
-  var api = { url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, squads: squads, squad: squad, battle: battle, battleRound: battleRound, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  var api = { url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 
   welcome();
   showDaily();
@@ -466,7 +477,7 @@
   root.Mailbox = api;
   if (GAME && add) add('awards.js'); // points for new badges
   if (GAME && add) add('roomsend.js'); // the player's room, for friends who visit
-  if (GAME && add) add('battle.js'); // rounds for the player's squad while a battle is on
+  if (GAME && add && !HILL) add('battle.js'); // rounds for the player's squad while a battle is on
   if (GAME && add) add('arcadestats.js'); // time played and more, for the badges on the trophy shelf
   if (root.opener) {
     root.addEventListener('message', function (e) {

@@ -1318,13 +1318,14 @@
   }
 
   // A friend closed an arcade the player was in: told until it is put away.
+  // An arcade that was closed since the player last looked.
+  function hallNews() { var all = state.hallBadges || []; return all.length > (Number(lsGet(LS_HALL_SEEN)) || 0) ? all[all.length - 1] : null; }
   function renderHallNews() {
-    var root = $('hall-news'), all = state.hallBadges || [], b = all.length > (Number(lsGet(LS_HALL_SEEN)) || 0) ? all[all.length - 1] : null;
-    root.hidden = !b;
+    var root = $('hall-news'), all = state.hallBadges || [], b = hallNews();
     root.textContent = '';
     if (!b) return;
     root.appendChild(el('span', {}, ['🎖️ ', el('b', { text: b.title }), ' has closed. Its badge is on your ', el('a', { class: 'shelf-link', href: P.GAMES + '/trophies.html', target: '_blank', rel: 'noopener', text: 'trophy shelf' }), '.']));
-    root.appendChild(el('button', { type: 'button', class: 'rival-x', 'aria-label': 'Hide', title: 'Hide', text: '✕', onclick: function () { lsSet(LS_HALL_SEEN, String(all.length)); renderHallNews(); } }));
+    root.appendChild(el('button', { type: 'button', class: 'rival-x', 'aria-label': 'Hide', title: 'Hide', text: '✕', onclick: function () { lsSet(LS_HALL_SEEN, String(all.length)); renderHallNews(); renderOwn(); } }));
   }
 
   // A player in the league: the name leads to their room, as it is right now (an older mailbox tells about no rooms).
@@ -1337,6 +1338,37 @@
   }
 
   function seasonName(m) { return new Date(m + '-15T12:00:00').toLocaleDateString('en', { month: 'long' }); }
+  // Your arcade, squad battles and King of the Hill in one place (Kalle, 26 Dec 2026: "one unified widget to not overload the startpage").
+  // It is a row of three buttons until one is tapped, and the one that was open last is open next time. A dot: something waits there.
+  var LS_OWN = 'planner.own.open';
+  function openOwn(id) { lsSet(LS_OWN, id); renderOwn(); }
+  // Can this part be shown? list: from the mailbox, an older mailbox sends none. New players see it once they have played a game.
+  function ownReady(list) { return !!list && (list.length > 0 || howFar() >= STEP.own); }
+  function renderOwn() {
+    var bar = $('own-tabs'), open = lsGet(LS_OWN), q = topSquad(), had = bar.contains(document.activeElement) && document.activeElement.getAttribute('aria-controls');
+    var parts = [
+      ['myhall', '🕹️', 'Your arcade', ownReady(state.halls), hallNews() ? 'something new' : ''],
+      ['squads', '⚔️', 'Squad battles', ownReady(state.squads), q && q.phase !== 'sent' ? squadNews(q) : ''],
+      ['hill', '👑', 'King of the Hill', ownReady([]), '']
+    ].filter(function (p) { return p[3]; });
+    $('own').hidden = !parts.length;
+    ['myhall', 'squads', 'hill'].forEach(function (id) { $(id).hidden = id !== open || !parts.some(function (p) { return p[0] === id; }); });
+    $('hall-news').hidden = $('myhall').hidden || !hallNews();
+    bar.textContent = '';
+    parts.forEach(function (p) {
+      var on = p[0] === open;
+      bar.appendChild(el('button', { type: 'button', class: 'own-tab own-' + p[0] + (p[4] ? ' fresh' : ''), 'aria-expanded': String(on), 'aria-controls': p[0], 'aria-label': p[2] + (p[4] ? ': ' + p[4] : ''), onclick: function () { openOwn(on ? '' : p[0]); } },
+        [el('span', { 'aria-hidden': 'true', text: p[1] }), p[2]]));
+    });
+    if (had) { var again = bar.querySelector('[aria-controls="' + had + '"]'); if (again) again.focus(); }
+    var hill = $('hill');
+    if (!hill.firstChild) {
+      hill.appendChild(el('span', { class: 'myhall-pic', 'aria-hidden': 'true', text: '👑' }));
+      hill.appendChild(el('p', {}, [el('b', { text: 'King of the Hill' }), el('span', { text: 'One player goes out every round. Be the last one left! With friends or against the computer.' })]));
+      hill.appendChild(el('a', { class: 'btn primary shelf-link', href: P.GAMES + '/hill.html', target: '_blank', rel: 'noopener', text: 'Play' }));
+    }
+  }
+
   // Squad battles (Kalle, 26 Dec 2026): squads.html on the games' site does it all, this only tells what is going on.
   // r.squads: a line per squad from the mailbox (squadLines there); an older mailbox sends none, and then nothing shows.
   function takeSquads(r) { if (Array.isArray(r.squads)) state.squads = r.squads; }
@@ -1348,12 +1380,12 @@
     if (q.phase === 'lobby') return 'Get ready for the battle' + vs + '.';
     return q.phase === 'sent' ? 'Waiting for someone to accept.' : '';
   }
+  // The squad where the most is going on.
+  function topSquad() { return (state.squads || []).slice().sort(function (a, b) { return !!squadNews(b) - !!squadNews(a) || (b.end || 0) - (a.end || 0); })[0]; }
   function renderSquads() {
-    var root = $('squads'), list = state.squads;
-    root.hidden = !list || (!list.length && howFar() < STEP.own);
-    if (root.hidden) return;
-    // The squad where the most is going on.
-    var q = list.slice().sort(function (a, b) { return !!squadNews(b) - !!squadNews(a) || (b.end || 0) - (a.end || 0); })[0], news = q ? squadNews(q) : '';
+    var root = $('squads'), q = topSquad();
+    if (!ownReady(state.squads)) return;
+    var news = q ? squadNews(q) : '';
     root.classList.toggle('on', !!news);
     root.textContent = '';
     root.appendChild(q ? el('span', { class: 'sqb f' + (q.frame || 0), 'aria-hidden': 'true', text: q.badge }) : el('span', { class: 'myhall-pic', 'aria-hidden': 'true', text: '⚔️' }));
@@ -1364,10 +1396,9 @@
   function renderHalls(d) {
     renderHallNews();
     renderSquads();
+    renderOwn();
     var root = $('myhall'), list = state.halls;
-    // Shown once the player has played a game, or was invited.
-    root.hidden = !list || (!list.length && howFar() < STEP.own);
-    if (root.hidden) return;
+    if (!ownReady(list)) return;
     var h = list.filter(function (x) { return x.code === lsGet(LS_HALL_ON); })[0] || list[0];
     var key = JSON.stringify([h, list.map(function (x) { return [x.code, x.title]; }), d.games.length, !!state.hallBadges]);
     if (root.getAttribute('data-halls') === key) return;
@@ -1446,7 +1477,7 @@
   function hallSubmit(btn, error, body, done) {
     if (btn.disabled) return;
     btn.disabled = true; error.hidden = true;
-    hallPost(body).then(function (r) { $('dlg-hall').close(); done(r); scrollToEl($('myhall')); },
+    hallPost(body).then(function (r) { $('dlg-hall').close(); done(r); openOwn('myhall'); scrollToEl($('own')); },
       function (e) { error.textContent = e.message; error.hidden = false; }).then(function () { btn.disabled = false; });
   }
 
@@ -1512,7 +1543,7 @@
     fetch(api + '/hall?code=' + code + '&cid=' + encodeURIComponent(lsGet('mb.cid')), { cache: 'no-store' }).then(function (r) {
       return r.json().then(function (j) { if (!r.ok) throw new Error(r.status === 404 ? 'That arcade is gone.' : j.error); return j.hall; });
     }).then(function (h) {
-      if (h.joined) { lsSet(LS_HALL_ON, h.code); renderHalls(view()); if (!$('myhall').hidden) scrollToEl($('myhall')); return; }
+      if (h.joined) { lsSet(LS_HALL_ON, h.code); renderHalls(view()); openOwn('myhall'); if (!$('myhall').hidden) scrollToEl($('own')); return; }
       var d = view(), root = $('hall-dlg-body'), name = hallNameField(), error = el('p', { class: 'error', role: 'alert', hidden: true });
       var join = el('button', { type: 'submit', class: 'btn primary', text: 'Join' });
       $('hall-dlg-title').textContent = '🕹️ ' + h.title;

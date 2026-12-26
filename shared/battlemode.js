@@ -13,7 +13,9 @@
  * NEW GAME: a line in FRESH or LEVELS below if it needs one, this file in its index.html, and its id on the shelf "battle" in the planner.
  * Not possible: idle games that grow for days, party games without a round alone, and Burrow (its score only means something at the end:
  * a shelter that was just begun already has 775 points).
- * Save: <key>@<battle code>, thrown away when the battle is no longer known. */
+ * Save: <key>@<battle code>, thrown away when the battle is no longer known.
+ *
+ * King of the Hill (hill.html) opens the FRESH games in the same way, with ?hill=<the round> in place of a battle: an empty save for every round. */
 (function (root) {
   'use strict';
   var FRESH = {
@@ -27,7 +29,7 @@
     boobreakfast: [18, 30], handsfull: [18, 30], gravytrain: [18, 30], greaseglory: [18, 30], lootbehold: [18, 30], outtolaunch: [18, 30],
     nothingbutnest: [18, 30], gnomeadvantage: [18, 30], airmoose: [18, 30]
   };
-  var DRAWN = 3, MARK = /^(.+)@([A-Za-z0-9]{6,12})$/;
+  var DRAWN = 3, MARK = /^(.+)@([A-Za-z0-9]{6,20})$/;
 
   // ---------- rules (no DOM) ----------
   function needs(game) { return !!(FRESH[game] || LEVELS[game]); }
@@ -57,17 +59,18 @@
   try { state = JSON.parse(store.getItem('mb.squad')); } catch (e) { /* private mode */ }
   function now() { return Date.now() + ((state && state.skew) || 0); }
   if (!needs(GAME)) return;
-  if (code) mine = ((state && state.battles) || []).filter(function (b) { return b.code === code && b.playing && b.games.indexOf(GAME) >= 0 && now() >= b.start && now() < b.end; })[0] || null;
+  var hill = (/[?&]hill=([A-Za-z0-9]{6,20})(?:&|$)/.exec(root.location.search) || [])[1] || '';
+  if (hill) code = hill; else if (code) mine = ((state && state.battles) || []).filter(function (b) { return b.code === code && b.playing && b.games.indexOf(GAME) >= 0 && now() >= b.start && now() < b.end; })[0] || null;
   try {
     // Saves from battles that are gone
-    var known = ((state && state.battles) || []).map(function (b) { return b.code; });
+    var known = ((state && state.battles) || []).map(function (b) { return b.code; }).concat(hill || []);
     Object.keys(store).forEach(function (k) { var m = MARK.exec(k); if (m && known.indexOf(m[2]) < 0) store.removeItem(k); });
   } catch (e) { /* private mode */ }
-  if (!mine) { // an old link, or the time is up: the game as usual
+  if (!mine && !hill) { // an old link, or the time is up: the game as usual
     if (code) try { root.history.replaceState(null, '', root.location.pathname + root.location.hash); } catch (e) { /* fine */ }
     return;
   }
-  api.on = { code: code, foe: mine.foe, end: mine.end, levels: draw(GAME, (mine.seeds || {})[GAME] || 0) };
+  if (mine) api.on = { code: code, foe: mine.foe, end: mine.end, levels: draw(GAME, (mine.seeds || {})[GAME] || 0) };
 
   // The saves that are put aside
   var aside = LEVELS[GAME] ? [GAME + '.v1'] : FRESH[GAME], S = root.Storage && root.Storage.prototype;

@@ -51,12 +51,23 @@
     ['back', '🪃', 'Come back to a game after a week', function (f) { return f.back; }, 1],
     ['early', '🐓', 'Play before 7 in the morning', function (f) { return f.early; }, 1],
     ['xmas', '🎄', 'Play on Christmas Eve or Christmas Day', function (f) { return f.xmas; }, 1],
-    ['hall', '🏟️', 'Open your own arcade', function (f) { return f.hall; }, 1]
+    ['hall', '🏟️', 'Open your own arcade', function (f) { return f.hall; }, 1],
+    // King of the Hill (Kalle, 26 Dec 2026), counted in "mb.hill" by shared/hill.js. They can be won against the computer too.
+    ['hillplay', '⛰️', 'Play a game of King of the Hill', function (f) { return f.hill.games; }, 1],
+    ['hillpod', '🥉', 'Stand on the podium in King of the Hill', function (f) { return f.hillPods; }, 1],
+    ['hillwin', '🥇', 'Become King of the Hill', function (f) { return f.hill.first; }, 1],
+    ['hillwin5', '🏰', 'Become King of the Hill 5 times', function (f) { return f.hill.first; }, 5],
+    ['hillwin25', '🐲', 'Become King of the Hill 25 times', function (f) { return f.hill.first; }, 25],
+    ['hillten', '🗻', 'Become King of the Hill with 10 players', function (f) { return f.hill.ten; }, 1],
+    ['hillhard', '🤖', 'Become King of the Hill against 3 hard computer players', function (f) { return f.hill.hard; }, 1],
+    ['hillclose', '😅', 'Be the last one to stay in 10 rounds of King of the Hill', function (f) { return f.hill.close; }, 10],
+    ['hillreal', '🤝', 'Stand on the podium in King of the Hill with 4 real players', function (f) { return f.hill.real; }, 1]
   ].map(function (b) { return { id: b[0], icon: b[1], name: b[2], n: b[3], goal: b[4], unit: b[5] || '' }; });
 
   // more: { cups: weekly cups won, tried: categories played, kinds: of how many }, what the saves here do not tell.
   function facts(read, keys, more) {
     var seen = {}, streak = 0, firsts = 0, firstDays = {}, s = read('mb.stats') || {}, top = s.top || {}, fav = s.fav || {}, pets = read('mb.pets');
+    var hill = Object.assign({ games: 0, first: 0, second: 0, third: 0, ten: 0, hard: 0, close: 0, real: 0 }, read('mb.hill'));
     keys.forEach(function (k) {
       var m = /^mb\.(?:last|seen)\.(.+)$/.exec(k), at;
       if (m) seen[m[1]] = true;
@@ -72,7 +83,8 @@
       dayFirsts: Object.keys(firstDays).reduce(function (n, d) { return Math.max(n, firstDays[d]); }, 0),
       mins: Math.floor((s.secs || 0) / 60), dayMins: Math.floor((top.secs || 0) / 60), dayGames: top.games || 0, dayBeat: top.beat || 0, dayDaily: top.daily || 0,
       days: s.days || 0, fav: Object.keys(fav).reduce(function (n, g) { return Math.max(n, fav[g]); }, 0),
-      back: s.back ? 1 : 0, early: s.early ? 1 : 0, xmas: s.xmas ? 1 : 0, hall: read('mb.hall') ? 1 : 0
+      back: s.back ? 1 : 0, early: s.early ? 1 : 0, xmas: s.xmas ? 1 : 0, hall: read('mb.hall') ? 1 : 0,
+      hill: hill, hillPods: hill.first + hill.second + hill.third
     });
   }
   // The arcade's badges as [{ id, icon, name, how, won }]. "mb.arcade" = [id, ...] are the ones won before: they stay,
