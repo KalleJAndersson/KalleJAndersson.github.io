@@ -317,7 +317,7 @@
     var m = room.match, playing = !!m && m.phase !== 'over', s = seat(me), inIt = !!s && !s.place;
     if (hosting() || line) { var hash = '#hill=' + room.code; if (root.location.hash !== hash && !offline) root.history.replaceState(null, '', root.location.pathname + root.location.search + hash); }
     inRoom(room.code + ' ' + (hosting() && here().length < 2 ? 'alone' : room.gen));
-    if (s && s.place) finished(m, s);
+    if (s && s.place) finished(m, s); else if (s && m.n === 1) started(m);
     $('play').hidden = !playing; $('main').hidden = $('head').hidden = playing;
     if (!m) { stopFrame(); lobby(); return; }
     var key = m.id + m.n + m.phase + (m.phase === 'over' ? room.host + here().length : '');
@@ -429,11 +429,30 @@
   // As soon as my place is known: counted for the badges, and told to the mailbox.
   function finished(m, s) {
     var st = read('mb.hill') || {};
-    if (st.last === m.id) return;
+    if (st.last === m.id) { if (m.phase === 'over') witness(m, s); return; }
     write('mb.hill', H.note(st, m, me));
     if (M.live()) M.finished(true);
-    var w = (read(WAIT) || []).concat({ match: m.id, place: s.place, of: m.seats.length, real: H.real(m), got: got1, at: Date.now() }).slice(-20);
+    var w = (read(WAIT) || []).concat({ match: m.id, place: s.place, of: m.seats.length, real: H.real(m), got: got1, seat: me, told: podium(m), at: Date.now() }).slice(-20);
+    if (m.phase === 'over') saw = m.id;
     got1 = {}; write(WAIT, w); report(); badges();
+  }
+  // Who is on the podium, as far as it is known: the mailbox gives points for a place that another phone has seen too.
+  function podium(m) { var o = {}; m.seats.forEach(function (x) { if (x.place && x.place <= 3) o[x.place] = x.id; }); return o; }
+  // I was out before the end, and now everybody's place is known.
+  var saw = '', begun = '';
+  function witness(m, s) {
+    if (saw === m.id || H.real(m) < H.REAL) return;
+    saw = m.id;
+    var w = read(WAIT) || [], mine = w.filter(function (x) { return x.match === m.id; })[0];
+    if (!mine) w.push(mine = { match: m.id, place: s.place, of: m.seats.length, real: H.real(m), got: {}, seat: me, at: Date.now() });
+    mine.told = podium(m); delete asked[m.id];
+    write(WAIT, w.slice(-20)); report();
+  }
+  // A match begins: whoever closes the page before the end has still been in it.
+  function started(m) {
+    if (begun === m.id || H.real(m) < H.REAL || !M.live()) return;
+    begun = m.id;
+    M.hill({ match: m.id, of: m.seats.length, real: H.real(m), seat: me, start: 1 }).catch(function () { /* an older mailbox, or no internet: told at the end */ });
   }
   var got1 = {}, reporting = false, asked = {};
   function report() {
@@ -446,8 +465,8 @@
     reporting = true;
     (function one(i) {
       var x = w[i]; asked[x.match] = 1;
-      var more = function () { if (i + 1 < w.length) one(i + 1); else reporting = false; }, away = function () { write(WAIT, (read(WAIT) || []).filter(function (y) { return y.match !== x.match; })); };
-      M.hill(x).then(function (r) { if (r.points > 0) M.showPoint(r.points, '👑'); if (r.done) away(); more(); },
+      var more = function () { if (i + 1 < w.length) one(i + 1); else reporting = false; }, away = function () { write(WAIT, (read(WAIT) || []).filter(function (y) { return y.match !== x.match || JSON.stringify(y.told) !== JSON.stringify(x.told); })); };
+      M.hill(x).then(function (r) { if (r.points > 0) M.showPoint(r.points, '👑'); if (r.held) toast('Your podium points will be checked by hand first.'); if (r.done) away(); more(); },
         function (e) { if (e && e.status === 400) away(); if (e && e.status === 404) reporting = false; else more(); }); // 404: an older mailbox
     })(0);
   }

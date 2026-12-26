@@ -582,6 +582,11 @@
         });
         return;
       }
+      if (p.on === 'hill') {
+        var w = at(at(at(d, 'hill', {}), 'by', {}), h.c, { n: 0, name: h.n, at: h.at, won: [0, 0, 0] });
+        w.n += p.s; w.won[p.place - 1]++;
+        return;
+      }
       if (p.on === 'cup') {
         var cup = at(at(d, 'cups', {}), p.week, { game: h.game, list: [] });
         if (cup.game === h.game) cup.list = put(cup.list, p.s);
@@ -603,6 +608,11 @@
   // The score of one part and why it waits, in words. limit: data/limits.json for the game, best: the best real score on the board now.
   function heldWords(part, limit, best) {
     var l = limit || {}, n = function (v) { return Number(v).toLocaleString('en'); };
+    if (part.on === 'hill') {
+      return { where: 'King of the Hill', score: ['1st', '2nd', '3rd'][part.place - 1] + ' of ' + part.of + ' players, +' + part.s, why: {
+        few: 'Only ' + part.v + ' real players were heard from. It takes four.', split: 'The phones do not agree about who came there.', alone: 'No other phone has confirmed it.',
+        high: 'One of the scores in the match is not possible.', fast: 'The match was over too fast.', 'new': 'Too many of the players were new that day.' }[part.why] || '' };
+    }
     var secs = function (v) { return v < 60 ? n(Math.round(v * 10) / 10) + ' seconds' : n(Math.round(v / 60)) + ' minutes'; };
     var star = l.stars && (part.s >= 1e6 || !l.top), day = part.on === 'today' || part.on === 'cup', timed = part.on === 'today' && l.day && l.day.secs;
     var score = part.on === 'awards' ? n(part.ids.length) + ' badges and medals' : timed ? secs(Math.max(0, 1e7 - part.s))
