@@ -95,7 +95,7 @@ button.icon.off { opacity: .45; }
 /* ---------- quick, picture-first start ---------- */
 :root { --guide-paper: #fff8ec; --guide-paper2: #f8e6c4; --guide-ink: #4a3826; --guide-muted: #8a6a45; --guide-frame: #d39b3d; --guide-glow: #ffe08a; --guide-goal: #4b8f97; }
 body .g-bubble { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
-body .g-skip { box-shadow: none; background: transparent; border: 0; padding: 2px 8px; }
+body .g-skip { box-shadow: none; background: transparent; border: 0; padding: 4px 14px; }
 body .g-skip:active { transform: none; }
 body .g-next { color: #4a3826; background: linear-gradient(180deg, #ffe3a3, #f5b94f); border-color: #d39b3d; box-shadow: 0 3px 0 #b9832c; }
 
@@ -169,3 +169,8 @@ body .g-next { color: #4a3826; background: linear-gradient(180deg, #ffe3a3, #f5b
 .phone .strip { zoom: 1.25; }
 .phone #dayBanner { zoom: 1.3; top: 120px; }
 .phone .help-rows p { font-size: 17px; }
+
+/* A phone shows the stage at about half size, so buttons need twice the height to be easy to tap. */
+.phone .topbar button, .phone .screen .col button, .phone .screen > .row button { min-height: 50px; min-width: 50px; }
+
+@media (pointer: coarse) { html:not(.phone) .topbar button, html:not(.phone) .screen .col button, html:not(.phone) .screen > .row button { min-height: 46px; min-width: 46px; } }

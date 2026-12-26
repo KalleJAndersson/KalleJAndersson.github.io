@@ -24,6 +24,9 @@ Then:
    `lang` and `data-phone`.
 2. `js/rules.js`: write the rules here, with no DOM. `tests/rules.test.js`:
    test them (`node mygame/tests/rules.test.js`).
+   Then run `node shared/tools/screens.js mygame`: it opens the game on a small, a normal and a
+   large phone, a foldable and a tablet, lists what is cut off, covered or too small to tap, and
+   saves a picture per game in /tmp/screens. Look at the picture too: it can't see inside a canvas.
 3. `js/game.js`: screens, input, drawing. `css/style.css`: the look.
 4. Add the game to the planner: `data/planner.json` in Peasant-s-Bargain/vp
    (with `releaseDate`, `mobile`, categories). That is the only planner file

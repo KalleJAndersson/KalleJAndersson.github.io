@@ -129,3 +129,5 @@ summary { font-weight: bold; font-size: 14px; cursor: pointer; }
 .photohelp { margin: 0 0 6px; }
 .myslot { width: 100%; background: rgba(255,255,255,.6); border: 2px dashed #6cbfe6; box-shadow: none; color: #1d6a91; font-size: 16px; padding: 12px; border-radius: 12px; }
 .myslot.next { background: linear-gradient(#fffdf2, #ffe9b0); border-color: #e0b850; color: #2b3a4a; font-size: 18px; }
+
+@media (pointer: coarse) { .mini { min-height: 36px; } .howto summary { padding: 8px 0; } .back { padding: 8px 0; margin-top: 2px; } }

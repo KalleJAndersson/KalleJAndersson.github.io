@@ -245,3 +245,9 @@ kbd { font-family: inherit; font-size: 10px; background: #dfe9e3; border: 1px so
 .portrait #titleArt .tb > svg { width: 62px; height: 70px; }
 .portrait .lvl-ic, .portrait .lvl-ic svg { height: 26px; width: 26px; }
 @media (prefers-reduced-motion: reduce) { .item svg, #beltBand, #titleArt *, #chute::before { animation: none !important; } }
+
+/* Easy to hit with a thumb, also where a tablet or an open foldable shows the stage at a smaller size. */
+@media (pointer: coarse) {
+  button.icon, #langBtn { min-height: 40px; min-width: 44px; }
+  @media (min-width: 600px) { button.icon, #langBtn, button.qs-toggle { min-height: 50px; min-width: 54px; font-size: 18px; } }
+}

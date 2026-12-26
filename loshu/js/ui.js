@@ -649,7 +649,7 @@
     var used = document.querySelector('.play-top').offsetHeight + (tip.classList.contains('hidden') ? 0 : tip.offsetHeight + 8) +
       trayH + 14 + 52 + 14 + 10 + 22;
     var maxH = window.innerHeight - used;
-    var S = Math.max(240, Math.min(avail, maxH / 0.98));
+    var S = Math.max(200, Math.min(avail, maxH / 0.98));
     var gut = Math.round(S * 0.09), pad = Math.round(S * 0.025);
     var cell = (S - 2 * gut - 2 * pad) / n;
     geo = { n: n, S: S, gut: gut, pad: pad, cell: cell, H: gut + pad * 2 + cell * n + gut * 0.9, trayH: trayH };

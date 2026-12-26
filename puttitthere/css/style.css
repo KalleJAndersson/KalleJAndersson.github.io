@@ -9,3 +9,6 @@
 .row { display: flex; gap: 8px; margin-top: 8px; }
 .row .big { min-width: 0; flex: 1; min-height: 48px; font-size: 1.1rem; padding: 6px; }
 #cardStars:empty { display: none; }
+
+/* narrow phones: the whole name, on two lines when it needs them */
+@media (max-width: 375px) { #holeName { height: 44px; padding: 0 5px; display: flex; align-items: center; justify-content: center; font-size: .8rem; line-height: 1.05; white-space: normal; } }

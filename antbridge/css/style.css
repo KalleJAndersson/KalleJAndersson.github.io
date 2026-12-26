@@ -105,3 +105,8 @@ button.nudge::after { content: '👇'; position: absolute; left: 50%; top: -34px
 .phone #intro { width: 520px; }
 .phone .touchOnly.hint-touch { display: block; position: absolute; left: 50%; top: 62px; transform: translateX(-50%); zoom: 1.2;
   background: rgba(255, 246, 223, .85); border-radius: 14px; padding: 3px 12px; font-size: 12.5px; white-space: nowrap; pointer-events: none; }
+
+/* A phone shows the stage at about half size, so buttons need twice the height to be easy to tap. */
+.phone #hud .bar button { min-height: 50px; min-width: 50px; }
+.phone .muteBtn.icon { min-height: 50px; min-width: 50px; }
+html:not(.phone) #hud .bar button { min-height: 44px; }

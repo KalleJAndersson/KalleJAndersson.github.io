@@ -88,3 +88,4 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 #shareBox { background: #f6ecdc; border-radius: 12px; padding: 10px; font-family: inherit; white-space: pre-wrap; text-align: left; font-size: .95rem; margin: 10px 0 0; }
 
 @media (min-width: 700px) and (min-height: 700px) { h1 { font-size: 3.2rem; } }
+@media (pointer: coarse) { .how summary { padding: 8px 0; margin: -8px 0; } }

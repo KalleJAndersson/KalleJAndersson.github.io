@@ -133,3 +133,5 @@ button.share { margin-top: 10px; background: #e3f0ff; }
   .sea { padding: 2px 4px; }
   #tools, #runBar { padding: 3px 8px 4px; }
 }
+
+@media (pointer: coarse) { .sea, .mat { min-height: 38px; } }

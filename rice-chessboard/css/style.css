@@ -474,3 +474,5 @@ button.bow {
   .chronicle { margin: 8px 10px 16px; }
   .toast { bottom: calc(82px + env(safe-area-inset-bottom)); }
 }
+
+@media (pointer: coarse) { .mult { min-width: 40px; min-height: 36px; } .tab { min-height: 36px; } }

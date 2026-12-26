@@ -283,3 +283,9 @@ html:not(.phone.portrait) #title:not(.withgrid) #expertBtn { grid-column: 1 / -1
 .phone:not(.portrait) #lurker { width: 72px; height: 72px; }
 @media (max-height: 620px) { #lurker { width: 74px; height: 74px; } .phone.portrait #title .col { gap: 9px 8px; } }
 @media (prefers-reduced-motion: reduce) { #lurker { animation: none; } }
+
+/* A tablet or an open foldable shows the wide stage at a smaller size: make the buttons bigger there. */
+@media (pointer: coarse) {
+  html:not(.phone) #title .col button { font-size: 21px; padding: 12px 18px; }
+  html:not(.phone) button.icon { min-width: 48px; min-height: 48px; }
+}

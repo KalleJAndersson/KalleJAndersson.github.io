@@ -962,6 +962,7 @@
     }
     btn.addEventListener('click', open);
     doc.body.appendChild(btn);
+    if (/edge/.test(where)) keepClear();
 
     fromLink();
     root.addEventListener('hashchange', fromLink);
@@ -971,12 +972,58 @@
     root.addEventListener('pagehide', poll);
   }
 
+  // Is there a button or a word of the game where a tab on the right (or left) edge would sit?
+  function inTheWay(tab, top, height) {
+    var w = tab.offsetWidth, left = tab.classList.contains('lb-left') ? 0 : root.innerWidth - w;
+    for (var y = top - 2; y <= top + height + 2; y += (height + 4) / Math.ceil(height / 12)) {
+      for (var x = left + 1; x < left + w; x += (w - 2) / 3) {
+        var e = doc.elementsFromPoint(x, y).filter(function (n) { return n !== tab && !tab.contains(n); })[0];
+        if (!e) continue;
+        // A tile that fills the screen is a play field, not a button.
+        var b = e.closest('button,a[href],input,select,summary,[role=button]');
+        if (b && b.offsetHeight < root.innerHeight / 2) return true;
+        for (var t = e.firstChild; t; t = t.nextSibling) {
+          if (t.nodeType !== 3 || !t.nodeValue.trim()) continue;
+          var range = doc.createRange(); range.selectNodeContents(t);
+          var hit = [].some.call(range.getClientRects(), function (q) { return q.right > left && q.left < left + w && q.bottom > top && q.top < top + height; });
+          if (hit) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // On a narrow screen the tab can land on top of a button or a word of the game.
+  // Then it slides up or down the edge to the nearest free spot, and back when it can.
+  function keepClear() {
+    var free = 0, down = false;
+    function busy(top) { return inTheWay(btn, top, btn.offsetHeight); }
+    function check() {
+      if (doc.hidden || down || root.innerWidth > 1000 || !btn.offsetHeight || getComputedStyle(btn).position !== 'fixed' || doc.querySelector('.lb-ov,.mg-ov,.ws-ov')) return;
+      var moved = btn.style.marginTop, now = btn.getBoundingClientRect().top, rest = now - (parseFloat(moved) || 0);
+      if (moved && !busy(rest)) { if (++free > 1) { btn.style.marginTop = ''; free = 0; } return; }
+      free = 0;
+      if (!busy(now)) return;
+      for (var d = 8; d < root.innerHeight * 0.4; d += 8) {
+        for (var s = -1; s < 2; s += 2) {
+          var top = rest + s * d;
+          if (top > 56 && top + 60 < root.innerHeight && !busy(top)) { btn.style.marginTop = s * d + 'px'; return; }
+        }
+      }
+    }
+    doc.addEventListener('pointerdown', function () { down = true; }, true);
+    ['pointerup', 'pointercancel'].forEach(function (n) { doc.addEventListener(n, function () { down = false; setTimeout(check, 350); }, true); });
+    root.addEventListener('resize', function () { btn.style.marginTop = ''; setTimeout(check, 200); });
+    setTimeout(check, 300);
+    setInterval(check, 1200);
+  }
+
   // How a best score of any game is written, for the trophy shelf.
   function showBest(game, score, inSwedish) {
     var g = READERS[game] || {};
     return !score ? '' : g.fmtBest ? g.fmtBest(score) : short(score) + ' ' + (g.unit ? g.unit[inSwedish ? 1 : 0] : inSwedish ? 'poäng' : 'points');
   }
 
-  root.Leaderboard = { showBest: showBest, compare: compare, compareHtml: compareHtml, mine: mine, place: place, submit: submit, open: open, poll: poll, game: GAME, rules: api };
+  root.Leaderboard = { showBest: showBest, compare: compare, compareHtml: compareHtml, mine: mine, place: place, inTheWay: inTheWay, submit: submit, open: open, poll: poll, game: GAME, rules: api };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', mount); else mount();
 })(this);

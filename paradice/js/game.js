@@ -42,7 +42,7 @@
   st.onfit = function () {
     var w = st.w, h = st.h, small = h < 700, duel = mode === 'play' && g.players.length > 1, top = duel ? 104 : 62, foot = small ? 168 : 210;
     if (mode === 'title') { top = small ? 104 : Math.max(150, h * 0.23); foot = small ? 262 : 330; if (friend) foot += 90; }
-    L.p = Math.min(w / 4.55, (h - top - foot) / (mode === 'title' ? 2.9 : 3.2), 150); L.v = Math.round(Math.max(0.74, Math.min(1.04, ((h - top - foot) / L.p - 1.75) / 2)) * 50) / 50; L.ix = w / 2; L.iy = top + (h - top - foot) * 0.5 + L.p * 0.22; L.d = Math.min((w - 28) / 5.35, small ? 62 : 74); L.dy = h - foot + L.d * 0.62 + (small ? 4 : 14); L.bank = h - foot - 18; L.tag = Math.max(11, Math.min(15, L.p * 0.128));
+    L.p = Math.min(w / 4.55, (h - top - foot) / (mode === 'title' ? 2.9 : 3.2), 150); L.v = Math.round(Math.max(0.74, Math.min(1.04, ((h - top - foot) / L.p - 1.75) / 2)) * 50) / 50; L.ix = w / 2; L.iy = top + (h - top - foot) * 0.5 + L.p * 0.22; L.d = Math.min((w - 28) / 5.35, small ? 62 : 74); L.dy = h - foot + L.d * 0.62 + (small ? 4 : 14); L.bank = h - foot - 18; L.tag = Math.max(10, Math.min(15, L.p * 0.14));
     if (L.fit !== w + '|' + h) { L.fit = w + '|' + h; K.dropPics(); }
     var list = []; R.LIST.forEach(function (k) { list.push(function () { D.ghost(k, L.p); D.made(k, L.p, stage()); }); }); for (var i = 1; i < 7; i++) (function (v) { list.push(function () { D.die(v, false, L.d); D.die(v, true, L.d); }); })(i); [1, 2, 3, 4].forEach(function (n) { list.push(function () { D.sky(w, h, n); }); list.push(function () { D.island(L.p, n, L.v); }); }); EndlessKit.warm(list);
   };

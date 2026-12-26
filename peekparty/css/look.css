@@ -18,3 +18,6 @@ button.big { min-height: 56px; font-weight: 900; color: #4a2508; background: lin
 #dirtPct, .phead span { color: #fff; }
 .timer { background: rgba(30,0,60,.55); } .timer i { background: linear-gradient(90deg, #ff4fa3, #ffe14d); }
 #msg h2, #codeRow .lbl { color: #fff; opacity: 1; text-shadow: 0 1px 4px rgba(40,0,70,.7); }
+
+/* the language button sits above the logo, never under it */
+#home h1 { position: relative; z-index: 1; } .pp .lang { position: relative; z-index: 3; margin-bottom: 12px; }
