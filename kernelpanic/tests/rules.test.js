@@ -45,6 +45,27 @@ g = M.newGame(R, [{}, { skill: 0.5 }, { skill: 0.5 }], { seed: 5, ready: 0, crat
 const v = M.unpack(R, JSON.parse(JSON.stringify(M.pack(g)))); assert.deepStrictEqual(v.t, g.t); assert.deepStrictEqual(v.paint, g.paint); assert.strictEqual(v.B.length, g.B.length); assert.deepStrictEqual(M.at(v.P[1]), M.at(g.P[1]));
 // computer players: rounds end, and the good ones win more
 for (let s = 1; s <= 30; s++) { g = M.newGame(R, R.solo(1).concat(R.solo(4)), { seed: s, ready: 0, crates: R.crates }); const did = new Set(); for (let t = 0; t < 12; t += M.STEP) { M.step(g, M.STEP); g.ev.splice(0).forEach(e => { if (e.e === 'drop') did.add(e.p); }); } assert.strictEqual(did.size, 6, 'everybody gets going, seed ' + s); }
+// the boards: alike from both ends, every tile can be reached, nothing in the way of the plates and the walkway
+for (const id of Object.keys(R.PLACES)) {
+  g = M.newGame(R, Array(6).fill({}), { seed: 2, ready: 0, crates: 1, place: id });
+  assert.deepStrictEqual(g.t, g.t.slice().reverse(), id);
+  const seen = new Set([0]), todo = [0]; while (todo.length) { const i = todo.pop(), x = i % M.W, y = (i / M.W) | 0; M.DIRS.forEach(d => { const a = x + d[0], b = y + d[1], j = b * M.W + a; if (a >= 0 && b >= 0 && a < M.W && b < M.H && g.t[j] !== M.SOLID && !seen.has(j)) { seen.add(j); todo.push(j); } }); }
+  assert.strictEqual(seen.size, g.t.filter(t => t !== M.SOLID).length, id + ': all in one piece');
+  for (let i = 0; i < M.N; i++) if (R.bare(g, i)) assert.strictEqual(g.t[i], M.FLOOR, id);
+  for (let s = 1; s <= 8; s++) { g = M.newGame(R, R.solo(1).concat(R.solo(4)), { seed: s, ready: 0, crates: R.crates, place: id }); const did = new Set(); for (let t = 0; t < 12; t += M.STEP) { M.step(g, M.STEP); g.ev.splice(0).forEach(e => { if (e.e === 'drop') did.add(e.p); }); } assert.strictEqual(did.size, 6, id + ': everybody gets going, seed ' + s); }
+}
+// alone a new board every other round; with friends never the same twice in a row
+assert.deepStrictEqual([1, 2, 3, 5, 7, 9].map(n => R.place(n, true)), ['foyer', 'foyer', 'kitchen', 'fair', 'drivein', 'foyer']);
+for (let k = 0, last = ''; k < 60; k++) { const q = R.place(k, false, last, Math.random); assert.ok(R.PLACES[q]); assert.notStrictEqual(q, last); last = q; }
+// kitchen: a cob on a hot plate goes off early
+g = empty(2, { place: 'kitchen' }); p = g.P[0]; put(g.P[1], 10, 12); put(p, 3, 2); M.drop(g, p); assert.ok(g.B[0].t < 1); put(p, 0, 12); run(g, 1.1); assert.strictEqual(g.B.length, 0); assert.strictEqual(g.t[at(3, 2)], M.FLOOR);
+// fairground: the walkway takes along players and cobs, and the phones see the same
+g = empty(2, { place: 'fair' }); p = g.P[0]; put(g.P[1], 10, 12); put(p, 3, 2); M.steer(p, [0, 0, 0, 0]); run(g, 1); assert.ok(p.x > 3.6 && p.y === 2, 'the walkway moves me');
+put(p, 4, 2); M.drop(g, p); put(p, 0, 12); run(g, 0.4); const w = M.unpack(R, JSON.parse(JSON.stringify(M.pack(g)))); assert.strictEqual(w.place, 'fair'); assert.strictEqual(w.B[0].off, g.B[0].off); assert.ok(Math.abs(w.B[0].ox - g.B[0].ox) < 0.02);
+run(g, 1.4); assert.ok(g.B[0].i % M.W + g.B[0].ox > 5, 'the walkway moves the cob');
+// drive-in: dark, with flashes from the film, and light when the cups fall; computer players only see cobs close by
+g = empty(2, { place: 'drivein' }); g.left = R.time - 3; assert.strictEqual(R.dark(g), 1); assert.ok(R.sees(g, { x: 0, y: 0 }, { i: at(2, 2) })); assert.ok(!R.sees(g, { x: 0, y: 0 }, { i: at(8, 8) }));
+g.left = R.time - 9.2; assert.strictEqual(R.dark(g), 0); g.left = 0; assert.strictEqual(R.dark(g), 0); g.place = 'foyer'; g.left = R.time - 3; assert.strictEqual(R.dark(g), 0);
 let good = 0, bad = 0;
 for (let s = 1; s <= 40; s++) { g = M.newGame(R, [{ skill: 1 }, { skill: 0 }, { skill: 1 }, { skill: 0 }], { seed: s, ready: 0, crates: R.crates }); run(g, 130); assert.ok(g.over); g.winners.forEach(i => i % 2 ? bad++ : good++); }
 assert.ok(good > bad, good + ' to ' + bad);

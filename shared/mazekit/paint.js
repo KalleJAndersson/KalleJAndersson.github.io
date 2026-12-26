@@ -3,6 +3,8 @@
  *   pillar, crate, solid(c)     a box in 100 units, standing on 0, 50 and up to about 0, -85
  *   soft(c, n)                  what lies on a SOFT tile; ground(c, g, i, x, y, s) for the floor under everything
  *   bomb(c, color)              in 100 units around 0, 0; flame(c, x, y, s, k, f, i): k runs from 0 to 1
+ *   over(c, g, geo, me, off)   last, on top of everything (darkness)
+ *   back, pillar and crate also get the id of the place, for games with several boards (rules.place, rules.PLACES)
  *   item(c, kind)               a thing to pick up */
 (function (root) {
   'use strict';
@@ -49,13 +51,13 @@
   }
   function star(c, x, y, r) { c.fillStyle = '#ffe14d'; c.beginPath(); for (var i = 0; i < 10; i++) { var a = i * 0.6283 - 1.57, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); }
 
-  function block(c, T, name, x, y, s, drop) { A.put(c, A.unit(name, 110, 160, s, function (q) { q.translate(0, 22); T[name](q); }), x, y - s * 0.22 - (drop || 0), 1); }
+  function block(c, T, name, x, y, s, drop, place, n) { A.put(c, A.unit(name + (place || '') + (n || 0), 110, 160, s, function (q) { q.translate(0, 22); T[name](q, place, n || 0); }), x, y - s * 0.22 - (drop || 0), 1); }
 
   /* geo: { s, ox, oy } (ox, oy: the middle of tile 0). seats: [{ look }], me: my seat, off: small corrections of where players are drawn */
   function board(c, T, g, geo, seats, me, off, time) {
     var s = geo.s, i, k, x, y, b, f, list = [];
     function X(v) { return geo.ox + v * s; } function Y(v) { return geo.oy + v * s; }
-    if (T.ground) for (i = 0; i < M.N; i++) T.ground(c, g, i, X(i % M.W), Y((i / M.W) | 0), s);
+    if (T.ground) for (i = 0; i < M.N; i++) T.ground(c, g, i, X(i % M.W), Y((i / M.W) | 0), s, time);
     g.fall.forEach(function (q) { x = X(q.i % M.W); y = Y((q.i / M.W) | 0); k = 1 - Math.min(1, q.t / 1.6); c.fillStyle = 'rgba(20,0,20,' + (0.25 + 0.3 * k) + ')'; c.beginPath(); c.ellipse(x, y + s * 0.2, s * 0.5 * k + 2, s * 0.3 * k + 1, 0, 0, 6.2832); c.fill(); });
     for (i = 0; i < M.N; i++) {
       x = X(i % M.W); y = Y((i / M.W) | 0);
@@ -76,17 +78,18 @@
       for (k = 0; k < g.B.length; k++) {
         b = g.B[k]; if (((b.i / M.W) | 0) !== row) continue;
         f = 1 + Math.sin(time * (b.t < 0.7 ? 26 : 11)) * (b.t < 0.7 ? 0.1 : 0.05);
-        x = X(b.i % M.W); y = Y(row); K.oval(c, x, y + s * 0.32, s * 0.33, s * 0.12, 'rgba(20,10,30,.28)');
+        x = X(b.i % M.W + (b.ox || 0)); y = Y(row + (b.oy || 0)); K.oval(c, x, y + s * 0.32, s * 0.33, s * 0.12, 'rgba(20,10,30,.28)');
         A.put(c, A.unit('bomb' + b.by, 120, 120, s, function (q) { T.bomb(q, COLORS[b.by]); }), x, y - s * 0.04, f * (b.power === 1 ? 0.75 : 1), Math.sin(time * 8 + b.i) * 0.06);
       }
       for (i = row * M.W; i < (row + 1) * M.W; i++) {
         x = X(i % M.W); y = Y(row);
-        if (g.t[i] === M.PILLAR) block(c, T, 'pillar', x, y, s); else if (g.t[i] === M.CRATE) block(c, T, 'crate', x, y, s); else if (g.t[i] === M.SOLID) block(c, T, 'solid', x, y, s);
+        if (g.t[i] === M.PILLAR) block(c, T, 'pillar', x, y, s, 0, g.place, i % 3); else if (g.t[i] === M.CRATE) block(c, T, 'crate', x, y, s, 0, g.place); else if (g.t[i] === M.SOLID) block(c, T, 'solid', x, y, s);
       }
       guys(row + 0.5);
       g.fall.forEach(function (q) { if (((q.i / M.W) | 0) === row && q.t < 0.45) block(c, T, 'solid', X(q.i % M.W), Y(row), s, q.t * s * 12); });
     }
     guys(99);
+    if (T.over) T.over(c, g, geo, me, off, time);
   }
   root.MazePaint = { board: board, guy: guy, star: star, head: head, COLORS: COLORS, LOOKS: LOOKS, dark: dark };
 })(window);

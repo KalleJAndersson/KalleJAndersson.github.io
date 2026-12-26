@@ -22,6 +22,24 @@
 
   var ORDER = []; ROUND.forEach(function (i, k) { ORDER[i] = k; });
 
+  // The boards. Half of each (rows 0 to 6); the other half is the same, turned round. # stands still, o is a hot plate.
+  var LATTICE = ['...........', '.#.#.#.#.#.', '...........', '.#.#.#.#.#.', '...........', '.#.#.#.#.#.', '...........'];
+  var PLACES = {
+    foyer: { name: 'Cinema foyer', map: LATTICE },
+    kitchen: { name: 'Kitchen', tip: 'Cobs pop fast on a hot plate', map: ['...........', '.#.#.#.#.#.', '...o...o...', '.#.###.#.#.', '..o.....o..', '.#.#...#.#.', '.....o.....'] },
+    fair: { name: 'Fairground', tip: 'The walkway moves you and the cobs', map: ['...........', '.#.#.#.#.#.', '...........', '.#.#.#.#.#.', '...........', '.#.#...#.#.', '.....#.....'], ring: [2, 2, 8, 10] },
+    drivein: { name: 'Drive-in at night', tip: 'Lights out! The film lights up the dark', map: ['...........', '.#.#.#.#.#.', '...........', '.#..#.#..#.', '...........', '.##.#.#.##.', '...........'] }
+  };
+  var ORDER_OF = Object.keys(PLACES), QUICK = 0.95, SHOW = 9, FLASH = 1.3, NIGHT = 4;
+  ORDER_OF.forEach(function (id) {
+    var p = PLACES[id], r = p.ring; p.walls = []; p.hot = {}; p.belt = {};
+    p.map.forEach(function (row, y) { row.split('').forEach(function (c, x) { var i = y * M.W + x; if (c === '.') return; [i, M.N - 1 - i].forEach(function (j) { if (c === 'o') p.hot[j] = true; else if (p.walls.indexOf(j) < 0) p.walls.push(j); }); }); });
+    if (!r) return;
+    for (var x = r[0]; x < r[2]; x++) { p.belt[r[1] * M.W + x] = 1; p.belt[r[3] * M.W + x + 1] = 3; }
+    for (var y = r[1]; y < r[3]; y++) { p.belt[y * M.W + r[2]] = 0; p.belt[(y + 1) * M.W + r[0]] = 2; }
+  });
+  function place(g) { return PLACES[g.place] || PLACES.foyer; }
+
   function knock(g, p, by) {
     p.out = true; p.walk = false; p.dx = p.dy = p.sx = p.sy = 0; p.bird = 3; p.last = g.time;
     if (by >= 0 && by !== p.i) g.P[by].kos++;
@@ -29,9 +47,27 @@
   }
   var Rules = {
     id: 'kernelpanic', time: 60, fuse: 2.2, blast: 0.45, ownSafe: false, crowns: 3, FEED: FEED, PERKS: PERKS,
+    PLACES: PLACES,
+    // Alone: a new board every other round. With friends (alone false): any board but the last one.
+    place: function (n, alone, last, rnd) {
+      if (alone) return ORDER_OF[Math.floor((n - 1) / 2) % ORDER_OF.length];
+      var left = ORDER_OF.filter(function (id) { return id !== last; }); return left[Math.floor(rnd() * left.length)];
+    },
+    board: function (g) { return place(g).walls; },
+    bare: function (g, i) { return !!place(g).hot[i] || place(g).belt[i] !== undefined; },
+    fuseAt: function (g, i) { return place(g).hot[i] ? QUICK : Rules.fuse; },
+    belt: function (g, i) { return place(g).belt[i]; },
+    // How dark it is, 0 to 1: the drive-in, except in the flashes from the film and when the cups come down.
+    dark: function (g) {
+      if (g.place !== 'drivein' || g.left <= 0 || g.over) return 0;
+      if (g.ready > 0) return Math.max(0, Math.min(1, 1 - g.ready));
+      var t = (Rules.time - g.left) % SHOW; if (Rules.time - g.left < SHOW - 1) return 1;
+      return t < FLASH ? Math.max(0, (t - FLASH + 0.4) / 0.4) : t > SHOW - 0.15 ? (SHOW - t) / 0.15 : 1;
+    },
+    sees: function (g, p, b) { return Rules.dark(g) < 0.5 || Math.abs(b.i % M.W - p.x) + Math.abs(((b.i / M.W) | 0) - p.y) <= NIGHT; },
     setup: function (g) { g.next = 0; g.wait = 0; },
     settle: function (g, f) {
-      f.cells.forEach(function (i, k) { if (f.was[k] !== M.SOFT && g.t[i] === M.FLOOR && !M.bombAt(g, i) && !M.hot(g, i)) g.t[i] = M.SOFT; });
+      f.cells.forEach(function (i, k) { if (f.was[k] !== M.SOFT && g.t[i] === M.FLOOR && !M.bombAt(g, i) && !M.hot(g, i) && !Rules.bare(g, i)) g.t[i] = M.SOFT; });
     },
     hit: function (g, p, f) { knock(g, p, f.by); },
     pace: function (g, p) { return g.t[M.at(p)] === M.SOFT ? 0.52 : 1; },

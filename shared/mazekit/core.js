@@ -12,6 +12,9 @@
  *   board(g)                    the tiles with a pillar, for a board of its own; clear: free steps round every start
  *   reach(g, i, power)          the tiles of a blast, when it is not a cross
  *   free                        true: people walk in eight directions, not along rows and columns
+ *   bare(g, i)                  no crate on tile i; fuseAt(g, i): another fuse there
+ *   belt(g, i)                  a moving walkway on tile i: 0 down, 1 right, 2 up, 3 left (else undefined)
+ *   sees(g, p, b)               false: computer player p does not know about b yet
  *   worth(g, p, cells)          for computer players: how good a blast over these tiles would be
  *   like(g, p, i)               for computer players: how good it is just to stand on tile i
  * Everything a phone needs to draw goes through pack() and unpack(). */
@@ -20,6 +23,8 @@
   var W = 11, H = 13, N = W * H, FLOOR = 0, PILLAR = 1, CRATE = 2, SOFT = 3, SOLID = 4, STEP = 1 / 40;
   var DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]];
   var STARTS = [[0, 0], [10, 12], [10, 0], [0, 12], [0, 6], [10, 6]];
+
+  var BELT = 0.9;      // tiles a second on a moving walkway
 
   function rng(seed) {
     var a = seed >>> 0;
@@ -31,7 +36,7 @@
   /* seats: [{ skill: undefined for a person, 0 to 1 for a computer player }], opts: { seed, crates (share of the free tiles), solo, ready } */
   function newGame(rules, seats, opts) {
     opts = opts || {};
-    var g = { rules: rules, t: [], paint: [], P: [], B: [], F: [], I: {}, fall: [], ev: [], time: 0, ready: opts.ready === undefined ? 3 : opts.ready, left: rules.time, over: false, winners: [], solo: !!opts.solo, rnd: rng(opts.seed || 1) };
+    var g = { rules: rules, place: opts.place, t: [], paint: [], P: [], B: [], F: [], I: {}, fall: [], ev: [], time: 0, ready: opts.ready === undefined ? 3 : opts.ready, left: rules.time, over: false, winners: [], solo: !!opts.solo, rnd: rng(opts.seed || 1) };
     var i, x, y, share = opts.crates === undefined ? 0.62 : opts.crates;
     for (i = 0; i < N; i++) { x = i % W; y = (i / W) | 0; g.t.push(x % 2 && y % 2 ? PILLAR : FLOOR); g.paint.push(-1); }
     if (rules.board) { g.t.fill(FLOOR); rules.board(g).forEach(function (j) { g.t[j] = PILLAR; }); }
@@ -39,6 +44,7 @@
     for (i = 0; i <= (N - 1) / 2; i++) {
       x = i % W; y = (i / W) | 0;
       if (g.t[i] === PILLAR || STARTS.some(function (s) { return Math.abs(s[0] - x) + Math.abs(s[1] - y) < (rules.clear || 2); })) continue;
+      if (rules.bare && rules.bare(g, i)) continue;
       if (g.rnd() < share) g.t[i] = g.t[N - 1 - i] = CRATE;
     }
     var turn = Math.floor(g.rnd() * 4);      // who starts in which corner; two players always get opposite ones
@@ -97,6 +103,12 @@
   }
   function face(p, dx, dy) { p.face = dy > 0 ? 0 : dx > 0 ? 1 : dy < 0 ? 2 : 3; }
   function walk(g, p, dt) {
+    stride(g, p, dt);
+    var d = !p.out && g.rules.belt ? g.rules.belt(g, at(p)) : undefined;
+    // The walkway takes along whoever stands on it, but never pulls back somebody who is stepping off.
+    if (d !== undefined && Math.abs(DIRS[d][0] ? p.y - Math.round(p.y) : p.x - Math.round(p.x)) < 0.001) go(g, p, DIRS[d][0], DIRS[d][1], BELT * dt);
+  }
+  function stride(g, p, dt) {
     p.walk = false;
     if (p.stun > 0 || (!p.dx && !p.dy)) return;
     if (p.out) {      // a bird: straight over everything
@@ -123,6 +135,22 @@
     });
     return out;
   }
+  function fuse(g, i) { return g.rules.fuseAt ? g.rules.fuseAt(g, i) : g.rules.fuse; }
+  // The next tile along the walkway, or -1 when something is in the way.
+  function along(g, i) {
+    var d = g.rules.belt ? g.rules.belt(g, i) : undefined; if (d === undefined) return -1;
+    var x = i % W + DIRS[d][0], y = ((i / W) | 0) + DIRS[d][1], j = y * W + x;
+    return x < 0 || y < 0 || x >= W || y >= H || g.t[j] !== FLOOR || bombAt(g, j) ? -1 : j;
+  }
+  function ride(g, b, dt) {      // ox, oy: how far it is from the middle of its tile
+    var d = g.rules.belt(g, b.i), m = BELT * dt, j; if (d === undefined) return;
+    if (!b.off) { b.ox = Math.sign(b.ox) * Math.max(0, Math.abs(b.ox) - m); b.oy = Math.sign(b.oy) * Math.max(0, Math.abs(b.oy) - m); if (!b.ox && !b.oy && along(g, b.i) >= 0) b.off = true; return; }
+    j = along(g, b.i); if (j < 0) { b.off = false; return; }
+    b.ox += DIRS[d][0] * m; b.oy += DIRS[d][1] * m;
+    if (Math.abs(b.ox) + Math.abs(b.oy) >= 0.5) { b.i = j; b.ox = -DIRS[d][0] * 0.5; b.oy = -DIRS[d][1] * 0.5; b.off = false; }
+  }
+  // Where one that goes off in t seconds will be by then.
+  function later(g, i, t) { for (var n = g.rules.belt ? Math.floor(t * BELT + 0.5) : 0; n > 0; n--) { var j = along(g, i); if (j < 0) break; i = j; } return i; }
   function drop(g, p) {
     var i = at(p);
     if (g.over || g.ready > 0 || p.stun > 0 || bombAt(g, i) || g.t[i] === PILLAR || g.t[i] === CRATE || g.t[i] === SOLID) return false;
@@ -130,7 +158,7 @@
     else if (p.live >= p.max) return false;
     else p.live++;
     if (g.t[i] === SOFT) g.t[i] = FLOOR;
-    var b = { i: i, by: p.i, own: p.i, t: g.rules.fuse, power: p.out ? 1 : p.power, bird: p.out, seen: g.P.map(function (q) { return q.person ? 0 : g.time + (1 - q.skill) * g.rnd() * 2.6; }) };
+    var b = { i: i, by: p.i, own: p.i, ox: 0, oy: 0, t: fuse(g, i), power: p.out ? 1 : p.power, bird: p.out, seen: g.P.map(function (q) { return q.person ? 0 : g.time + (1 - q.skill) * g.rnd() * 2.6; }) };
     b.seen[p.i] = 0;
     g.B.push(b); g.ev.push({ e: 'drop', i: i, p: p.i });
     return true;
@@ -154,7 +182,7 @@
   function danger(g, p, extra) {
     var T = [], bombs = [], i, k, m;
     for (i = 0; i < N; i++) T.push(Infinity);
-    g.B.forEach(function (b) { if (b.seen[p.i] <= g.time) bombs.push({ i: b.i, t: b.t, by: b.by, c: reach(g, b.i, b.power) }); });
+    g.B.forEach(function (b) { if (b.seen[p.i] > g.time || (g.rules.sees && !g.rules.sees(g, p, b))) return; var i = later(g, b.i, b.t); bombs.push({ i: i, t: b.t, by: b.by, c: reach(g, i, b.power) }); });
     if (extra) bombs.push(extra);
     for (var turn = 0, more = true; more && turn < 8; turn++) {
       more = false;
@@ -207,10 +235,10 @@
       return;
     }
     if (p.live < p.max && !bombAt(g, here)) {
-      var cells = reach(g, here, p.power), worth = g.rules.worth(g, p, cells);
-      if (!g.rules.ownSafe && traps(g, p, { i: here, t: g.rules.fuse, by: p.i, c: cells })) worth += 10;
+      var wait = fuse(g, here), spot = later(g, here, wait), cells = reach(g, spot, p.power), worth = g.rules.worth(g, p, cells);
+      if (!g.rules.ownSafe && traps(g, p, { i: spot, t: wait, by: p.i, c: cells })) worth += 10;
       if (worth >= 1 && g.rnd() < 0.35 + p.skill * 0.65) {
-        var T2 = danger(g, p, { i: here, t: g.rules.fuse, by: p.i, c: cells }), w2 = ways(g, p, T2);
+        var T2 = danger(g, p, { i: spot, t: wait, by: p.i, c: cells }), w2 = ways(g, p, T2);
         var hide = best(w2, function (i, d) { return T2[i] === Infinity ? -d : -Infinity; });
         if (hide >= 0 && T2[hide] === Infinity && drop(g, p)) { p.go = first(w2, hide); return; }
         p.bad[here] = g.time + 4;       // nowhere to hide from here: try another spot
@@ -252,7 +280,7 @@
       walk(g, p, dt);
       if (!p.out && (g.rules.free || (Math.abs(p.x - Math.round(p.x)) < 0.3 && Math.abs(p.y - Math.round(p.y)) < 0.3)) && g.rules.step) g.rules.step(g, p, at(p));
     }
-    g.B.slice().forEach(function (b) { b.t -= dt; if (b.t <= 0) explode(g, b); });
+    g.B.slice().forEach(function (b) { if (g.rules.belt) ride(g, b, dt); b.t -= dt; if (b.t <= 0) explode(g, b); });
     for (i = g.F.length - 1; i >= 0; i--) { f = g.F[i]; f.t -= dt; if (f.t <= 0) { g.F.splice(i, 1); if (g.rules.settle) g.rules.settle(g, f); } }
     g.P.forEach(function (q) { if (!q.out) for (var k = 0, j = at(q); k < g.F.length; k++) if (g.F[k].cells.indexOf(j) >= 0) { g.rules.hit(g, q, g.F[k]); if (q.out) break; } });
     g.rules.tick(g, dt);
@@ -263,17 +291,17 @@
   // ---------- to the other phones ----------
   function r2(n) { return Math.round(n * 100) / 100; }
   function pack(g, ev) {
-    return { t: g.t.join(''), c: g.paint.map(function (c) { return c < 0 ? '.' : c; }).join(''), I: g.I, l: r2(g.left), r: r2(g.ready), o: g.over ? g.winners : 0, e: ev || [],
+    return { k: g.place, t: g.t.join(''), c: g.paint.map(function (c) { return c < 0 ? '.' : c; }).join(''), I: g.I, l: r2(g.left), r: r2(g.ready), o: g.over ? g.winners : 0, e: ev || [],
       P: g.P.map(function (p) { return [r2(p.x), r2(p.y), p.face, (p.walk ? 1 : 0) + (p.out ? 2 : 0), p.max, p.power, r2(p.speed), p.live, r2(p.stun), r2(p.safe), p.ate, p.kos, r2(p.bird), p.dx, p.dy]; }),
-      B: g.B.map(function (b) { return [b.i, b.by, r2(b.t), b.power]; }), F: g.F.map(function (f) { return [f.cells, f.by, r2(f.t), f.at]; }), D: g.fall.map(function (f) { return [f.i, r2(f.t)]; }) };
+      B: g.B.map(function (b) { return [b.i, b.by, r2(b.t), b.power, r2(b.ox), r2(b.oy), b.off ? 1 : 0]; }), F: g.F.map(function (f) { return [f.cells, f.by, r2(f.t), f.at]; }), D: g.fall.map(function (f) { return [f.i, r2(f.t)]; }) };
   }
   function unpack(rules, s) {
-    return { rules: rules, t: s.t.split('').map(Number), paint: s.c.split('').map(function (c) { return c === '.' ? -1 : +c; }), I: s.I, left: s.l, ready: s.r, over: !!s.o, winners: s.o || [], ev: s.e,
+    return { rules: rules, place: s.k, t: s.t.split('').map(Number), paint: s.c.split('').map(function (c) { return c === '.' ? -1 : +c; }), I: s.I, left: s.l, ready: s.r, over: !!s.o, winners: s.o || [], ev: s.e,
       P: s.P.map(function (a, i) { return { i: i, x: a[0], y: a[1], face: a[2], walk: !!(a[3] & 1), out: !!(a[3] & 2), max: a[4], power: a[5], speed: a[6], live: a[7], stun: a[8], safe: a[9], ate: a[10], kos: a[11], bird: a[12], dx: a[13], dy: a[14], sx: 0, sy: 0 }; }),
-      B: s.B.map(function (a) { return { i: a[0], by: a[1], t: a[2], power: a[3] }; }), F: s.F.map(function (a) { return { cells: a[0], by: a[1], t: a[2], at: a[3] }; }), fall: s.D.map(function (a) { return { i: a[0], t: a[1] }; }) };
+      B: s.B.map(function (a) { return { i: a[0], by: a[1], t: a[2], power: a[3], ox: a[4], oy: a[5], off: !!a[6] }; }), F: s.F.map(function (a) { return { cells: a[0], by: a[1], t: a[2], at: a[3] }; }), fall: s.D.map(function (a) { return { i: a[0], t: a[1] }; }) };
   }
 
-  var api = { W: W, H: H, N: N, FLOOR: FLOOR, PILLAR: PILLAR, CRATE: CRATE, SOFT: SOFT, SOLID: SOLID, STEP: STEP, STARTS: STARTS, MAX: STARTS.length, rng: rng, newGame: newGame, step: step, end: end, at: at, open: open, walk: walk,
+  var api = { W: W, H: H, N: N, FLOOR: FLOOR, PILLAR: PILLAR, CRATE: CRATE, SOFT: SOFT, SOLID: SOLID, STEP: STEP, STARTS: STARTS, MAX: STARTS.length, rng: rng, newGame: newGame, step: step, end: end, at: at, open: open, walk: walk, ride: ride, BELT: BELT, DIRS: DIRS,
     reach: reach, drop: drop, explode: explode, bombAt: bombAt, hot: hot, danger: danger, steer: steerPerson, pack: pack, unpack: unpack };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Maze = api;
 })(typeof window !== 'undefined' ? window : globalThis);

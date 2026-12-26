@@ -27,7 +27,7 @@
       '<button id="partyBtn" class="big alt">👥 Play with friends</button><p class="best" id="best"></p>');
     var play = el('section', 'screen'); play.id = 'play';
     play.innerHTML = '<div class="hud"><button id="back" aria-label="Leave">🏠</button><span id="round"></span><span class="grow" id="score"></span><span id="lives"></span><span id="clock"></span><button id="mute"></button></div><div id="chips"></div>' +
-      '<div id="big"></div><div id="toast" class="toast"></div><div id="pad"><div id="stick"><i></i></div><button id="drop" aria-label="Drop"></button></div><div id="mine"></div>' +
+      '<div id="sign"><b></b><span></span></div><div id="big"></div><div id="toast" class="toast"></div><div id="pad"><div id="stick"><i></i></div><button id="drop" aria-label="Drop"></button></div><div id="mine"></div>' +
       '<div id="card" class="card"><h2 id="cardTitle"></h2><p class="score" id="cardScore"></p><div class="list" id="cardList"></div><p id="cardText"></p><button id="main" class="big"></button><button id="side" class="big alt"></button></div>';
     var lobby = el('section', 'screen'); lobby.id = 'lobby';
     lobby.innerHTML = '<h2 id="lobbyTitle"></h2><div id="enter"><input id="name" maxlength="12" autocomplete="nickname" placeholder="Your name" aria-label="Your name"></div>' +
@@ -104,12 +104,15 @@
       g = game; seats = who; me = mine; off = g.P.map(function () { return { x: 0, y: 0 }; }); puffs = []; words = []; fly = []; acc = 0; shake = 0; keys = []; lift(); st.fit();
       if (mode === 'title') return;
       $('card').classList.remove('show'); doc.body.classList.remove('done'); screen('play'); chips(true); $('mine').hidden = me < 0;
+      var where = R.PLACES && R.PLACES[g.place], sign = $('sign'); sign.firstChild.textContent = [mode === 'solo' ? 'Round ' + run.n : '', where ? where.name : ''].filter(Boolean).join(' · '); sign.lastChild.textContent = where && where.tip || '';
     }
+    var lastPlace = '';
+    function place(n, alone) { return R.place ? lastPlace = R.place(n, alone, lastPlace, Math.random) : undefined; }
     function rnd() { return (Math.random() * 1e9) | 0; }
     function botLooks(n, taken) { var free = D.LOOKS.filter(function (l) { return taken.indexOf(l) < 0; }), out = []; while (out.length < n) out.push(free.splice((Math.random() * free.length) | 0, 1)[0]); return out; }
     function demo() {      // four computer players behind the title
       var looks = botLooks(4, []); mode = 'title'; run = null;
-      begin(M.newGame(R, looks.map(function (l, i) { return { skill: 0.5 + i * 0.12 }; }), { seed: rnd(), ready: 0, crates: R.crates }), looks.map(function (l) { return { look: l }; }), -1);
+      begin(M.newGame(R, looks.map(function (l, i) { return { skill: 0.5 + i * 0.12 }; }), { seed: rnd(), ready: 0, crates: R.crates, place: place(0, false) }), looks.map(function (l) { return { look: l }; }), -1);
     }
     function title() { hang(); demo(); screen('title'); faces(); $('best').textContent = save.best ? '🏅 ' + save.best.toLocaleString('en') : ''; }
 
@@ -117,8 +120,7 @@
     function solo() { mode = 'solo'; run = { n: 1, score: 0, lives: 3 }; soloRound(); }
     function soloRound() {
       var bots = R.solo(run.n), looks = botLooks(bots.length, [look]); run.had = run.score; run.done = false;
-      begin(M.newGame(R, [{}].concat(bots), { seed: rnd(), crates: R.crates, solo: true }), [{ look: look, name: 'You' }].concat(looks.map(function (l) { return { look: l }; })), 0);
-      if (run.n > 1) K.toast($('toast'), 'Round ' + run.n);
+      begin(M.newGame(R, [{}].concat(bots), { seed: rnd(), crates: R.crates, solo: true, place: place(run.n, true) }), [{ look: look, name: 'You' }].concat(looks.map(function (l) { return { look: l }; })), 0);
     }
     function soloEnd() {
       var won = g.winners.indexOf(0) >= 0; run.score = run.had + R.score(g, run.n, won);
@@ -223,7 +225,7 @@
       var h = humans(), b = botCount(), i; while (room.bots.length < b) { i = room.bots.length; room.bots.push({ name: BOTS[i], look: botLooks(1, h.map(function (p) { return p.look; }).concat(room.bots.map(function (q) { return q.look; })))[0], crowns: 0 }); }
       room.n++; room.playing = true; mode = 'host';
       var who = h.concat(room.bots.slice(0, b)).map(function (p) { return { pid: p.pid, look: p.look, name: p.name, crowns: p.crowns, person: !!p.pid, src: p }; });
-      begin(M.newGame(R, who.map(function (s) { return s.pid ? {} : { skill: 0.45 }; }), { seed: rnd(), crates: R.crates }), who, who.findIndex(function (s) { return s.pid === pid; })); news = []; out = 0;
+      begin(M.newGame(R, who.map(function (s) { return s.pid ? {} : { skill: 0.45 }; }), { seed: rnd(), crates: R.crates, place: place(room.n, false) }), who, who.findIndex(function (s) { return s.pid === pid; })); news = []; out = 0;
       room.people.forEach(function (p) { if (p.on && p.pid !== pid) net.send(p.pid, roundFor(p)); }); tell();
     }
     function partyEnd() {
@@ -304,6 +306,7 @@
       K.text($('clock'), left > 0 || o.lead ? left : '!!'); K.text($('round'), mode === 'solo' ? 'R' + run.n : '👑' + R.crowns); $('lives').hidden = mode !== 'solo';
       K.text($('score'), mode === 'solo' ? (run.done ? run.score : run.had + R.score(g, run.n, false)).toLocaleString('en') : code); if (mode === 'solo') K.text($('lives'), '❤️' + run.lives);
       if (big !== shownBig) { shownBig = big; var b = $('big'); b.textContent = big; b.className = ''; if (big) { void b.offsetWidth; b.className = 'pop'; } }
+      $('sign').classList.toggle('show', g.ready > 0 && !!$('sign').firstChild.textContent);
       chips(); if (!p) return;
       var h = p.out ? (o.birds && mode !== 'solo' ? '<span>🐤 ' + (p.bird > 0 ? Math.ceil(p.bird) : 'Drop!') + '</span>' : '') : o.line(g, p); if ($('mine').pkHtml !== h) { $('mine').pkHtml = h; $('mine').innerHTML = h; }
       $('drop').classList.toggle('none', p.out ? p.bird > 0 : p.live >= p.max || p.stun > 0);
@@ -315,7 +318,7 @@
       if (mode === 'guest') guest(dt); else if (g) local(dt);
       if (next > 0 && room) { next -= dt; if (next <= 0) partyRound(); }
       if (mode === 'solo' || mode === 'host' || mode === 'guest') hud();
-      if (dirty) { st.still(function (c) { T.back(c, st.w, st.h, geo); }); dirty = false; }
+      if (dirty) { st.still(function (c) { T.back(c, st.w, st.h, geo, g.place); }); dirty = false; }
       st.paint(); var c = st.ctx;
       if (shake > 0 && !K.calm) c.setTransform(st.dpr, 0, 0, st.dpr, Math.sin(time * 71) * shake * 4 * st.dpr, Math.cos(time * 63) * shake * 4 * st.dpr);
       D.board(c, T, g, geo, seats, me, off, time);
@@ -336,7 +339,7 @@
       var k = Math.exp(-dt * 13); off.forEach(function (w) { w.x *= k; w.y *= k; });
       if (g.ready > 0) { g.ready -= dt; return; }
       tidy(dt); if (g.over) return;
-      g.left = Math.max(0, g.left - dt); g.B.forEach(function (b) { b.t -= dt; }); g.fall.forEach(function (f) { f.t = Math.max(0, f.t - dt); });
+      g.left = Math.max(0, g.left - dt); g.B.forEach(function (b) { b.t -= dt; if (R.belt) M.ride(g, b, dt); }); g.fall.forEach(function (f) { f.t = Math.max(0, f.t - dt); });
       g.P.forEach(function (p) { M.walk(g, p, dt); });
     }
 
