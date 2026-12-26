@@ -216,8 +216,6 @@ body.guest .cat-chips { order: 3; flex: 1 1 100%; min-width: 0; display: flex; f
   .topbar { flex-wrap: nowrap; }
   .topbar h1 { flex: none; font-size: 1.05rem; }
   .topbar .playing-as { min-width: 0; }
-  .playing-as form { flex-wrap: nowrap; }
-  .playing-as input { flex: 1 1 0; min-width: 0; }
   .now { margin-top: 12px; gap: 14px; }
   .hero-card img { aspect-ratio: 16 / 10; }
   .hero-foot { padding: 10px 12px; }

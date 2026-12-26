@@ -182,6 +182,8 @@
   <dialog id="dlg-settings" class="dlg" aria-labelledby="settings-title">
     <div class="set-head"><h2 id="settings-title">Settings</h2><button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button></div>
     <div class="sets">
+      <!-- "Change name", filled by renderNameRow() in js/app.js -->
+      <div id="set-name" hidden></div>
       <button type="button" role="switch" class="set" data-set="sound"><span class="set-ic" aria-hidden="true">🔊</span><span><b>Sound</b></span><i></i></button>
       <button type="button" role="switch" class="set" data-set="buzz"><span class="set-ic" aria-hidden="true">📳</span><span><b>Vibration</b></span><i></i></button>
       <button type="button" role="switch" class="set" data-set="calm"><span class="set-ic" aria-hidden="true">🍃</span><span><b>Calm mode</b><small>Less shaking, flashing and movement</small></span><i></i></button>

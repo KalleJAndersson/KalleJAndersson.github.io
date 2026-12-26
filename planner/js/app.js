@@ -439,29 +439,43 @@
     return S.standingByName(state.ranking, name, scored);
   }
 
-  function renderPlayingAs(edit) {
+  function renderPlayingAs() {
     var root = $('playing-as');
+    var name = S.playerName(lsGet(LS_PLAYER));
+    renderNameRow();
+    root.textContent = '';
+    root.hidden = !name;
+    if (!name) return;
+    var me = howFar() ? myStanding(name) : null;
+    root.appendChild(el('p', {}, [
+      el('span', { text: 'You are playing as' }), ' ', el('b', { text: name }), me && me.cups ? ' ' : null, me ? cupsEl(me.cups) : null,
+      me ? ' ' : null,
+      me ? el('span', { class: 'my-points', text: plural(me.points, 'pt', 'pts') + (me.earned ? ' · +' + me.earned.today + ' today' : '') }) : null
+    ]));
+    // On the games' address, where the badges are saved. js/player.js takes the player along.
+    if (howFar()) root.appendChild(el('a', { class: 'btn shelf-link', href: P.GAMES + '/trophies.html', target: '_blank', rel: 'noopener', 'aria-label': 'Trophy shelf' }, ['🏆 ', el('span', { class: 'shelf-long', text: 'Trophy shelf' }), el('span', { class: 'shelf-short', text: 'Shelf' })]));
+  }
+
+  // In the settings window: the name, and a field in its place while it is changed (edit).
+  function renderNameRow(edit) {
+    var root = $('set-name');
     // Redraws from other tabs or a refresh must not throw away what is being typed.
-    if (edit === undefined && root.querySelector('form')) return;
+    if (edit === undefined && root.querySelector('form') && $('dlg-settings').open) return;
     var name = S.playerName(lsGet(LS_PLAYER));
     root.textContent = '';
     root.hidden = !name;
     if (!name) return;
     if (!edit) {
-      var me = howFar() ? myStanding(name) : null;
-      root.appendChild(el('p', {}, [
-        el('span', { text: 'You are playing as' }), ' ', el('b', { text: name }), me && me.cups ? ' ' : null, me ? cupsEl(me.cups) : null,
-        me ? ' ' : null,
-        me ? el('span', { class: 'my-points', text: plural(me.points, 'pt', 'pts') + (me.earned ? ' · +' + me.earned.today + ' today' : '') }) : null
-      ]));
-      // On the games' address, where the badges are saved. js/player.js takes the player along.
-      if (howFar()) root.appendChild(el('a', { class: 'btn shelf-link', href: P.GAMES + '/trophies.html', target: '_blank', rel: 'noopener', 'aria-label': 'Trophy shelf' }, ['🏆 ', el('span', { class: 'shelf-long', text: 'Trophy shelf' }), el('span', { class: 'shelf-short', text: 'Shelf' })]));
-      root.appendChild(el('button', { type: 'button', class: 'btn', text: 'Change name', onclick: function () { renderPlayingAs(true); } }));
+      var row = el('button', { type: 'button', class: 'set go', onclick: function () { renderNameRow(true); } }, [
+        el('span', { class: 'set-ic', 'aria-hidden': 'true', text: '👤' }), el('span', {}, [el('b', { text: 'Change name' }), el('small', { text: name })])
+      ]);
+      root.appendChild(row);
+      if (edit === false) row.focus();
       return;
     }
     var box = el('input', { id: 'player-name', maxlength: 14, 'aria-label': 'Your player name', placeholder: 'Your name', autocomplete: 'nickname' });
     box.value = S.isGivenName(name) ? '' : name;
-    root.appendChild(el('form', { onsubmit: function (e) {
+    root.appendChild(el('form', { class: 'set name-form', onsubmit: function (e) {
       e.preventDefault();
       var next = S.playerName(box.value);
       if (!next) { box.focus(); return; }
@@ -469,15 +483,16 @@
     } }, [
       box,
       el('button', { type: 'submit', class: 'btn primary', text: 'Save' }),
-      el('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: function () { renderPlayingAs(false); } })
+      el('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: function () { renderNameRow(false); } })
     ]));
     box.focus();
   }
 
   function changePlayerName(from, to) {
-    if (from === to) { renderPlayingAs(false); return; }
-    if (!P.rename(to)) { toast('This browser does not let the page save your name.', true); return; }
-    renderPlayingAs(false);
+    if (from === to) { renderNameRow(false); return; }
+    if (!P.rename(to)) { $('dlg-settings').close(); toast('This browser does not let the page save your name.', true); return; }
+    renderNameRow(false);
+    renderPlayingAs();
     // Show it in the ranking at once, unless two players share the old name.
     var same = (state.ranking || []).filter(function (p) { return S.playerName(p.name) === from; });
     if (same.length === 1) { same[0].name = to; renderHall(); }
@@ -1214,7 +1229,7 @@
     box.value = S.isGivenName(now) ? '' : now;
     return { el: el('label', {}, ['Your name', box]), save: function () {
       var next = S.playerName(box.value);
-      if (next && next !== S.playerName(lsGet(LS_PLAYER)) && P.rename(next)) { renderPlayingAs(false); sendPlayerName(); }
+      if (next && next !== S.playerName(lsGet(LS_PLAYER)) && P.rename(next)) { renderPlayingAs(); sendPlayerName(); }
     } };
   }
 
@@ -2151,6 +2166,7 @@
   P.connect(function () { renderPlayingAs(); sendPlayerName(); if (state.user) renderStart(view()); });
   holdContinue();
   renderPlayingAs();
+  $('dlg-settings').addEventListener('close', function () { renderNameRow(); });
   // A game played in another tab.
   ['online', 'offline'].forEach(function (ev) { window.addEventListener(ev, function () { if (state.user) render(); }); });
   window.addEventListener('online', retryPics);
