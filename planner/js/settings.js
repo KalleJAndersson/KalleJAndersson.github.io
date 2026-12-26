@@ -30,9 +30,11 @@
     { id: 'light', name: 'Light', icon: '☀️', bar: '#ff53a6' },
     { id: 'dark', name: 'Dark', icon: '🌙', bar: '#2b1a3f' },
     { id: 'space', name: 'Space', icon: '🚀', bar: '#0b0a2a' },
-    { id: 'winter', name: 'Winter night', icon: '❄️', bar: '#0c2244', points: 20 },
-    { id: 'sea', name: 'Underwater', icon: '🐠', bar: '#04384f', points: 60 },
-    { id: 'retro', name: 'Retro arcade', icon: '👾', bar: '#17062e', points: 120 }
+    { id: 'winter', name: 'Winter night', icon: '❄️', bar: '#0c2244', points: 200 },
+    { id: 'sea', name: 'Underwater', icon: '🐠', bar: '#04384f', points: 400 },
+    { id: 'forest', name: 'Magic forest', icon: '🍄', bar: '#0b2a2a', points: 750 },
+    { id: 'retro', name: 'Retro arcade', icon: '👾', bar: '#17062e', points: 1000 },
+    { id: 'dragon', name: 'Dragon gold', icon: '🐉', bar: '#2a0808', points: 2000 }
   ];
   var EVENING = 20, MORNING = 7;
   function lookOf(id) { return LOOKS.filter(function (l) { return l.id === id; })[0]; }
