@@ -38,6 +38,11 @@
 #big.pop { animation: bigpop .7s ease-out both; }
 @keyframes bigpop { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.15); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
 
+#sign { position: absolute; left: 0; right: 0; top: calc(108px + env(safe-area-inset-top)); display: flex; justify-content: center; pointer-events: none; opacity: 0; transition: opacity .25s; flex-direction: column; align-items: center; }
+#sign.show { opacity: 1; }
+#sign b, #sign span { padding: 5px 16px; border-radius: 14px; background: rgba(20,14,34,.86); font-weight: 900; font-size: 1.25rem; }
+#sign span { margin-top: 4px; font-size: .98rem; font-weight: 800; } #sign span:empty { display: none; }
+
 #card { max-height: 86vh; overflow-y: auto; }
 .list { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .who { display: flex; align-items: center; gap: 9px; padding: 4px 10px 4px 5px; border-radius: 14px; color: #fff; font-weight: 900; text-shadow: 0 1px 2px rgba(0,0,0,.4); text-align: left; }
