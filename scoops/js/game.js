@@ -6,6 +6,8 @@
   var canvas = $('view'), g = canvas.getContext('2d');
   var W = 540, H = 760, scale = 1, dpr = 1;
   var R = 50;                          // scoop radius in canvas units
+  var TOP = 262;                       // the scooper stays below this line, clear of the guest and the order
+  var low = 0;                         // how far the cone is held down, so that a tall one still shows its top
   var SAVE = 'scoops.run', BEST = 'scoops.best';
 
   var run = null, day = null;
@@ -21,21 +23,35 @@
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 3);
-    var cw = canvas.clientWidth, ch = canvas.clientHeight;
-    scale = cw / W;
-    H = Math.max(560, ch / scale);
+    var cw = canvas.clientWidth - 2 * edge(), ch = canvas.clientHeight;
+    if (cw <= 0 || ch <= 0) return;
+    scale = Math.min(cw / 540, ch / 560);        // never less than 560 high: on a short screen it gets wider instead
+    W = cw / scale; H = ch / scale;
     canvas.width = Math.round(cw * dpr);
-    canvas.height = Math.round(H * scale * dpr);
+    canvas.height = Math.round(ch * dpr);
+    hold(1);
   }
   // the canvas also changes size when the top row and the tubs come and go
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas); else window.addEventListener('resize', resize);
 
-  function rimY() { return H - 158; }
+  function edge() { return parseFloat(getComputedStyle(canvas).paddingLeft) || 0; }
+
+  // A tall cone would grow up behind the order. So the scoops of a tall order are a little smaller, and the cone
+  // goes down behind the counter as it fills: there is always room for the top scoop and the scooper above it.
+  function hold(ease) {
+    var c = day && SC.current(day);
+    if (!c) return;
+    var most = c.order.length - 1, n = Math.min(day.cone.stack.length, most);
+    var r = Math.max(40, Math.min(50, (H - 158 - TOP) / (2.1 + 1.42 * most)));
+    R += (r - R) * ease;
+    low += (Math.max(0, TOP - (H - 158 - r * (2.1 + 1.42 * n))) - low) * ease;
+  }
+  function rimY() { return H - 158 + low; }
   function scoopY(i) { return rimY() - R * 0.5 - i * R * 1.42; }
   function stackX(x) { return W / 2 + x * R; }
   function scooperY() {
     var n = day ? day.cone.stack.length : 0;
-    return Math.max(270, scoopY(n) - R * 1.6);
+    return Math.max(TOP, scoopY(n) - R * 1.6);
   }
 
   // ------------------------------------------------------------ storage
@@ -190,7 +206,7 @@
     var stack = day.cone.stack.slice();
     var gr = SC.serve(run, day);
     if (!gr) return;
-    leaving = { stack: stack, t: 0, look: c.look, mood: gr.mood };
+    leaving = { stack: stack, t: 0, look: c.look, mood: gr.mood, y: rimY(), r: R };
     var say = { delighted: ['Perfect!', 'Wow!', 'Dreamy!'], happy: ['Yum!', 'Thanks!', 'Lovely!'], meh: ['Hmm...', 'Close enough.'], grumpy: ["That's not mine!", 'Huh?'] }[gr.mood];
     bubble = { text: say[Math.floor(Math.random() * say.length)], t: 1.4, mood: gr.mood };
     floatText('+' + gr.pay, W / 2, scooperY(), '#c07a00');
@@ -217,16 +233,51 @@
   var dailyKey = null;
   function startDaily(seed, key) {
     SFX.unlock();
-    dailyKey = key;
-    run = SC.newRun(seed);
-    run.day = 3;
-    startDay();
+    film(function () {
+      dailyKey = key;
+      run = SC.newRun(seed);
+      run.day = 3;
+      startDay();
+    });
+  }
+
+  // ------------------------------------------------------------ moving pictures before the first round
+
+  var still = false;                   // the film stops the stand for a moment while the finger comes down
+  function film(then) {
+    ShowMe.first({ key: 'scoops.intro', secs: 10, skipAt: { right: 14, top: 78 }, then: function () { still = false; then(); }, script: function* (h) {
+      run = SC.newRun(3); startDay();
+      day.queue = [{ name: 'Ada', look: 1, order: ['strawberry', 'vanilla'], patience: 40 }];
+      day.waitLeft = day.waitMax = 40; day.cone.phase = -2.2; day.target = 9;
+      function at(x, y) { return function () { var r = canvas.getBoundingClientRect(); return { x: r.left + edge() + x() * scale, y: r.top + y() * scale }; }; }
+      function tub(id) { return document.querySelector('[data-flavor="' + id + '"]'); }
+      function over(test) { return function () { if (test(SC.scooperX(run, day))) still = true; return still; }; }
+      function drop(id) { return h.tap(function () { still = false; tapTub(id); }); }
+      var cone = at(function () { return W / 2; }, function () { return rimY() - 20; });
+      yield 1;
+      h.ring(at(function () { return 262; }, function () { return 160; }), 1.3, 22 * scale);       // the bottom scoop of the order
+      yield 0.6;
+      yield h.go(tub('strawberry'), 0.6);
+      yield over(function (x) { return x > 1.1; });
+      yield drop('strawberry');                                                                  // too early
+      yield 0.25; h.mark(false, cone); yield 1;
+      yield over(function (x) { return Math.abs(x) < 0.07; });
+      yield 0.25; yield drop('strawberry');
+      yield 0.2; h.mark(true, at(function () { return W / 2 + 96; }, function () { return scoopY(0); })); yield 0.15;
+      yield h.go(tub('vanilla'), 0.5);
+      yield over(function (x) { return Math.abs(x) < 0.07; });
+      yield 0.25; yield drop('vanilla');
+      h.hide(); h.mark(true, at(function () { return W / 2 + 96; }, function () { return scoopY(1); }));
+      yield 2;
+    } });
   }
   $('startBtn').addEventListener('click', function () {
     SFX.unlock();
-    dailyKey = null;
-    run = load() || SC.newRun((Date.now() % 1e9) | 0);
-    startDay();
+    film(function () {
+      dailyKey = null;
+      run = load() || SC.newRun((Date.now() % 1e9) | 0);
+      startDay();
+    });
   });
   $('newRunBtn').addEventListener('click', function () {
     try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ }
@@ -373,7 +424,7 @@
     g.fillStyle = '#fff';
     g.beginPath(); g.moveTo(x + 2, y + 70); g.lineTo(x - 22, y + 86); g.lineTo(x + 2, y + 96); g.fill();
     // mini cone with the order
-    var cx = x + 62, base = y + h - 46, r = 17;
+    var cx = x + 62, base = y + h - 46, r = Math.min(17, 100 / (1.5 + 1.38 * (c.order.length - 1)));   // a tall order fits in the card
     var st = day.cone.stack;
     drawCone(cx, base, 0.42);
     c.order.forEach(function (f, i) {
@@ -433,10 +484,10 @@
       if (!c || pause >= 0.45) drawLedge();
       if (lt < 0.55) {
         // the handed-over cone flies to the guest
-        var k = lt / 0.55, cx = W / 2 + (130 - W / 2) * k, cy = rimY() + (210 - rimY()) * k, s = 1 - 0.55 * k;
-        drawCone(cx, cy, s, run.upgrades.waffle);
+        var k = lt / 0.55, cx = W / 2 + (130 - W / 2) * k, cy = leaving.y + (210 - leaving.y) * k, r = leaving.r * (1 - 0.55 * k);
+        drawCone(cx, cy, r / R, run.upgrades.waffle);
         leaving.stack.forEach(function (sc, i) {
-          drawScoop(sc.flavor, cx + sc.x * R * s, cy - (R * 0.5 + i * R * 1.42) * s, R * s, sc.melt);
+          drawScoop(sc.flavor, cx + sc.x * r, cy - (0.5 + i * 1.42) * r, r, sc.melt);
         });
       }
     }
@@ -466,11 +517,12 @@
         var y = scoopY(i) - a * a * R * 1.6;
         drawScoop(sc.flavor, stackX(sc.x), y, R, sc.melt);
       });
-      if (run.day === 1 && day.idx === 0 && st.length === 0 && pause <= 0) {
-        g.fillStyle = 'rgba(255,253,244,.92)'; roundRect(W / 2 - 176, 278, 352, 58, 22); g.fill();
+      if (low > 1) Art.counter(g, W, H, Math.min(1, low / 12));
+      if (run.day === 1 && day.idx === 0 && st.length === 0 && pause <= 0 && !ShowMe.on) {
+        g.fillStyle = 'rgba(255,253,244,.92)'; roundRect(W / 2 - 176, H - 86, 352, 58, 22); g.fill();
         g.fillStyle = '#5a3b4a'; g.font = 'bold 17px "Trebuchet MS", sans-serif'; g.textAlign = 'center';
-        g.fillText('Tap ' + SC.FLAVOR[c.order[0]].name + ' when the scooper', W / 2, 300);
-        g.fillText('is over the cone', W / 2, 322);
+        g.fillText('Tap ' + SC.FLAVOR[c.order[0]].name + ' when the scooper', W / 2, H - 64);
+        g.fillText('is over the cone', W / 2, H - 42);
       }
     }
 
@@ -542,7 +594,8 @@
   function frame(t) {
     var dt = Math.min(0.05, (t - lastT) / 1000 || 0);
     lastT = t;
-    if (mode === 'play') {
+    if (mode === 'play' && !still) {
+      if (!leaving || leaving.t > 0.55) hold(Math.min(1, dt * 7));
       if (pause > 0) pause -= dt;
       if (leaving) { leaving.t += dt; if (leaving.t > 1.1) leaving = null; }
       if (bubble) { bubble.t -= dt; if (bubble.t <= 0) bubble = null; }
@@ -565,7 +618,8 @@
       }
       updateParts(dt);
       hud();
-      if (SC.dayOver(day) && !leaving && parts.length === 0) closeDay();
+      if (ShowMe.on) { /* the film ends by itself */ }
+      else if (SC.dayOver(day) && !leaving && parts.length === 0) closeDay();
       else if (SC.dayOver(day) && !leaving) parts = parts.filter(function (p) { return p.kind !== 'puddle'; });
     }
     draw();
