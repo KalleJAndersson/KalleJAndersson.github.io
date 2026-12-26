@@ -1,0 +1,10 @@
+:root { --bg: #2a1f66; --edge: #c43f8a; --accent: #ffcf4a; --accent2: #d08a1a; --alt: #8fe0ff; --alt2: #3f97c9; }
+h1 em { font-style: normal; color: #8fe8ff; }
+#hearts { gap: 5px; }
+#hearts canvas { height: 22px; width: auto; }
+#mult { background: #ffcf4a; color: #3a1f5e; min-width: 58px; }
+#mult.one { background: rgba(20,24,40,.42); color: #fff; }
+#mult.pop { animation: pop .3s ease-out; }
+@keyframes pop { 40% { transform: scale(1.22); } }
+@media (max-width: 380px) { .hud > * { padding: 0 7px; } }
+@media (prefers-reduced-motion: reduce) { #mult.pop { animation: none; } }

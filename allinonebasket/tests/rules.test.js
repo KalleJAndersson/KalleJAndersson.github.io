@@ -1,0 +1,19 @@
+/* node allinonebasket/tests/rules.test.js   (tools/bot.js prints how rounds go for different players) */
+'use strict';
+var assert = require('assert'), R = require('../js/rules.js'), round = require('../tools/bot.js'), passed = 0;
+function test(name, fn) { fn(); passed++; console.log('ok -', name); }
+function run(g, secs, stop) { for (var i = 0; i < secs / R.STEP && !g.over && !(stop && stop()); i++) R.step(g, R.STEP); }
+// a world of these rows: m mat, y yard, r a road with one car, e an empty road
+function world(text) { var g = R.newGame(1); g.rows = []; for (var i = 0; i < 80; i++) { var k = text[i] || 'y', q = { y: i, type: { m: 'mat', y: 'yard', r: 'road', e: 'road' }[k], s: i > 3 ? 1 : 0, blocks: {}, things: {} }; if (q.type === 'road') { q.dir = 1; q.v = 1; q.off = 0; q.period = 30; q.cars = k === 'r' ? [{ x: 4, len: 2, name: 'car', look: 0 }] : []; } g.rows.push(q); } return g; }
+
+test('an egg on the way is picked up and makes the hen slower', function () { var g = world('myy'); g.rows[2].things[4] = 'egg'; var before = R.pace(g); R.go(g, 0); run(g, 0.5); assert.strictEqual(g.eggs, 1); assert.ok(R.pace(g) > before); });
+test('every egg is worth more than the one before, a golden one counts as three', function () { assert.strictEqual(R.worth(1, 0, 0), 10); assert.strictEqual(R.worth(2, 0, 0), 30); assert.strictEqual(R.worth(3, 0, 0), 60); assert.strictEqual(R.worth(0, 1, 0), 60); assert.ok(R.worth(3, 0, 4) > 100); });
+test('the eggs are sold on the next mat, once', function () { var g = world('myyemyy'); g.eggs = 3; for (var i = 0; i < 3; i++) { R.go(g, 0); run(g, 0.6); } assert.strictEqual(g.y, 4); assert.strictEqual(g.eggs, 0); assert.strictEqual(g.score, 60 + 5); R.go(g, 0); run(g, 0.4); R.go(g, 2); run(g, 0.4); assert.strictEqual(g.score, 65); });
+test('a car costs a heart and every egg, and the hen starts again in the yard', function () { var g = world('myyryy'); g.eggs = 4; g.y = g.at = 2; R.go(g, 0); run(g, 3, function () { return g.hearts < 3; }); assert.strictEqual(g.hearts, 2); assert.strictEqual(g.eggs, 0); run(g, 1.6); assert.strictEqual(g.y, 0); assert.strictEqual(g.score, 0); });
+test('bushes and the edges stop the hen', function () { var g = world('myy'); g.rows[2].blocks[4] = 1; R.go(g, 0); run(g, 0.4); assert.strictEqual(g.y, 1); g.x = 0; R.go(g, 3); run(g, 0.4); assert.strictEqual(g.x, 0); });
+test('the fox comes when the hen waits, and never in the first yard', function () { var g = world('myyemyy'); run(g, 30); assert.strictEqual(g.hearts, 3); g.y = g.at = g.far = 5; run(g, 30, function () { return g.hearts < 3; }); assert.strictEqual(g.why, 'fox'); });
+test('a full basket always fits between two cars on every road', function () { for (var s = 1; s < 25; s++) { var g = R.newGame(s); while (g.rows.length < 40) g.rows.push(0); g.rows.forEach(function (q) { if (q.type !== 'road') return; var c = q.cars, slow = 0.42; for (var i = 0; i < c.length; i++) { var n = c[(i + 1) % c.length], d = i + 1 < c.length ? n.x - c[i].x : q.period - c[i].x + n.x; assert.ok(d - c[i].len / 2 - n.len / 2 > q.v * slow + 0.5, 'room ' + s); } }); } });
+test('there is always a way through the bushes', function () { for (var s = 1; s < 40; s++) { var g = R.newGame(s); g.rows.forEach(function (q) { assert.ok(Object.keys(q.blocks).length <= 3); }); } });
+test('the same seed brings the same road', function () { var a = round(4, 5, 0.3, 0.7, 60), b = round(4, 5, 0.3, 0.7, 60); assert.strictEqual(a.score, b.score); });
+test('rounds end, and full baskets pay for those who dare', function () { function mid(eggs) { return [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (s) { var g = round(s, eggs, 0.3, 0.8, 900); assert.ok(g.over); return g.score / g.rows[g.far].s; }).sort(function (a, b) { return a - b; })[4]; } var low = mid(1), high = mid(8); assert.ok(high > low * 1.5, low + ' ' + high); });
+console.log(passed + ' tests passed');

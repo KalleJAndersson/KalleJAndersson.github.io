@@ -1,7 +1,7 @@
 /* endless.js: the frame around an endless highscore game drawn with playkit.js (hedgehogpinball,
  * slothinahurry, cattower, shorething, bubblesqueak, paradice,
  * dayforknight, icetomeetyou, fauxpaws, doorsandsnores,
- * congatulations, bearminimum, crumbsafterdark): one round that gets harder until it is lost, no levels, no highest score.
+ * congatulations, bearminimum, crumbsafterdark, bankholiday, allinonebasket, milkywash): one round that gets harder until it is lost, no levels, no highest score.
  * It writes the page around the canvas: title, top row and result card, and keeps the best round in
  * <folder>.v1 as { best }, which shared/leaderboard.js reads.
  *
@@ -18,6 +18,8 @@
  *   kit.once(key)                          true until kit.once(key, true) has been called: for helpers shown to new players
  *   kit.own, kit.put()                     free place in the save
  *   var fx = EndlessKit.fx()               fx.burst, fx.ring, fx.word, then fx.draw(ctx, dt) every frame
+ *   EndlessKit.keys(ctx, x, y, ['←', '→', 'Space'], alpha)   key caps in a row with their middle at x, y: the first hint on a computer
+ *   EndlessKit.mouse             true when the player has a mouse, not a touch screen
  *   EndlessKit.warm([function, ...])       makes pictures before they are needed */
 (function (root) {
   'use strict';
@@ -129,5 +131,19 @@
       }
     };
   }
-  root.EndlessKit = { create: create, fx: fx, warm: warm, game: GAME };
+  // Key caps in a row, ready-made like everything else.
+  function keys(c, x, y, list, alpha) {
+    var w = list.map(function (t) { return t.length > 1 ? 26 + t.length * 11 : 46; }), all = w.reduce(function (a, b) { return a + b + 8; }, -8), left = x - all / 2, was = c.globalAlpha;
+    c.globalAlpha = was * (alpha === undefined ? 1 : alpha);
+    list.forEach(function (t, i) {
+      var p = K.pic('key' + t, w[i] + 4, 56, function (q) {
+        K.box(q, 2, 6, w[i], 48, 11); q.fillStyle = '#2b2350'; q.fill(); K.box(q, 4, 4, w[i] - 4, 42, 9); q.fillStyle = '#fff'; q.fill();
+        q.fillStyle = '#2b2350'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = '900 ' + (t.length > 1 ? 17 : 23) + 'px ui-rounded, "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif'; q.fillText(t, 2 + w[i] / 2, 26);
+      });
+      c.drawImage(p, left - 2, y - 28, w[i] + 4, 56); left += w[i] + 8;
+    });
+    c.globalAlpha = was;
+  }
+  var mouse = !!(root.matchMedia && root.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  root.EndlessKit = { keys: keys, mouse: mouse, create: create, fx: fx, warm: warm, game: GAME };
 })(window);

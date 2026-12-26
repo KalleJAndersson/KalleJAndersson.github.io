@@ -433,6 +433,10 @@
     'congatulations': daily('congatulations', { unit: ['points', 'poäng'], best: function () { var s = J('congatulations.v1'); return s ? s.best : 0; } }),
     'bearminimum': daily('bearminimum', { unit: ['points', 'poäng'], best: function () { var s = J('bearminimum.v1'); return s ? s.best : 0; } }),
     'crumbsafterdark': daily('crumbsafterdark', { unit: ['points', 'poäng'], best: function () { var s = J('crumbsafterdark.v1'); return s ? s.best : 0; } }),
+    // Falling bags, crossing the road and space rocks with a twist (26 Dec, shared/endless.js)
+    'bankholiday': daily('bankholiday', { unit: ['points', 'poäng'], best: function () { var s = J('bankholiday.v1'); return s ? s.best : 0; } }),
+    'allinonebasket': daily('allinonebasket', { unit: ['points', 'poäng'], best: function () { var s = J('allinonebasket.v1'); return s ? s.best : 0; } }),
+    'milkywash': daily('milkywash', { unit: ['points', 'poäng'], best: function () { var s = J('milkywash.v1'); return s ? s.best : 0; } }),
     'sneezerocket':    { unit: ['points', 'poäng'], best: function () { var s = J('sneezerocket.v1'); return s ? s.best : 0; } }
   };
 
