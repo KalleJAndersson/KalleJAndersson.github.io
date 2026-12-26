@@ -636,7 +636,7 @@
   function heldCard(h, ctx, titles, down) {
     var limit = (ctx.limits || {})[h.game], board = ((ctx.scores.games || {})[h.game] || {}).best || [];
     var best = board.filter(function (e) { return !e.hidden && !/^seed/.test(e.c); }).reduce(function (m, e) { return Math.max(m, e.s); }, 0);
-    var p = ((ctx.plays && ctx.plays.players) || {})[S.playerKey(h.c)], yes = el('button', { class: 'btn primary', type: 'button', text: 'Yes, put it on the board' }), no = down ? null : el('button', { class: 'btn', type: 'button', text: 'No, keep it off' });
+    var p = ((ctx.plays && ctx.plays.players) || {})[S.playerKey(h.c)], yes = el('button', { class: 'btn primary', type: 'button', text: h.parts.every(function (x) { return x.on === 'hill'; }) ? 'Yes, give the points' : 'Yes, put it on the board' }), no = down ? null : el('button', { class: 'btn', type: 'button', text: h.parts.every(function (x) { return x.on === 'hill'; }) ? 'No points' : 'No, keep it off' });
     var answer = function (ok) {
       yes.disabled = true; if (no) no.disabled = true;
       $('check-error').hidden = true;
