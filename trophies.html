@@ -66,6 +66,12 @@
     .rosette { position: relative; width: 78px; height: 78px; margin-bottom: 22px; border-radius: 50%; border: 7px dotted #ffd0e6; background: #ff53a6; background-clip: padding-box; display: flex; align-items: center; justify-content: center; }
     .rosette::before { content: ''; position: absolute; z-index: 0; left: 6px; right: 6px; top: 46px; height: 44px; background: linear-gradient(90deg, #d6337f 44%, transparent 44% 56%, #d6337f 56%); clip-path: polygon(0 0, 100% 0, 100% 100%, 78% 80%, 56% 100%, 44% 100%, 22% 80%, 0 100%); }
     .rosette span { position: relative; width: 56px; height: 56px; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 0 4px #ff53a6; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+    /* A finished month in a league: a gold, silver or bronze cup with the place on it. */
+    .cup .no { position: absolute; left: 0; right: 0; top: 26px; text-align: center; font: 900 30px/1 system-ui, sans-serif; color: #5a3a00; }
+    .metal2 svg { filter: grayscale(1) brightness(1.18); }
+    .metal3 svg { filter: hue-rotate(-18deg) saturate(.85) brightness(.8); }
+    .metal2 .no { color: #33364a; }
+    .metal3 .no { color: #3d1c00; }
     /* The player's points: a lit scoreboard. */
     .points { margin: 0; padding: 14px 10px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: radial-gradient(ellipse 60% 90% at 50% 0, rgba(255,214,130,.42), transparent), #5c3218; }
     .points p { margin: 0; padding: 8px; border: 3px solid #d9a93f; border-radius: 12px; background: #2b2358; color: #fff; text-align: center; box-shadow: inset 0 0 18px rgba(0,0,0,.6); }
@@ -191,8 +197,8 @@
       <h2>World records</h2>
       <p class="about">Games where you have been number one in the world. They stay here forever, even if someone beats you. 👑 = you are still number one.</p>
       <ul class="shelf" id="records"></ul>
-      <div id="hallsBox" hidden>
-        <h2>Friends' arcades</h2>
+      <div id="hallsBox">
+        <h2>Leagues</h2>
         <ul class="shelf" id="halls"></ul>
       </div>
       <h2>Creatures of the week</h2>
@@ -367,15 +373,26 @@
       more.querySelector('summary').textContent = rest.length - 4 + ' more titles';
     }
 
-    // Arcades with friends that were closed: a keepsake with the name and dates, no points. "mb.halls" = what the mailbox told last.
+    // The leagues with friends: a trophy for every finished month ("mb.leagues") and a keepsake from every arcade that was
+    // closed ("mb.halls"), as the mailbox told last. No points for any of them.
+    function place(n) { return n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
+    function leagueCup(n) {
+      if (n > 3) return rosette(n);
+      var c = cup(''); c.classList.add('metal' + n); c.appendChild(el('span', 'no', n));
+      return c;
+    }
     function drawHalls() {
-      var list = read('mb.halls');
-      list = Array.isArray(list) ? list : [];
-      $('hallsBox').hidden = !list.length;
-      fill('halls', list.slice().reverse().map(function (h) {
+      var months = read('mb.leagues'), closed = read('mb.halls');
+      var list = (Array.isArray(months) ? months : []).map(function (l) {
+        var month = new Date(l.season + '-15T12:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+        return { at: l.season + '-32', li: item(l.place > 3 ? 'title' : '', leagueCup(l.place), '', [l.title, month, place(l.place) + ' of ' + l.of],
+          { art: ['🥇', '🥈', '🥉'][l.place - 1] || '🏅', big: place(l.place) + ' place', sub: l.title + ', ' + month, text: 'I came ' + place(l.place) + ' in ' + l.title + ' in ' + month + '. Can you beat me?' }) };
+      }).concat((Array.isArray(closed) ? closed : []).map(function (h) {
         var from = day(Date.parse(h.from)), to = day(Date.parse(h.to));
-        return item('title', rosette('🎖️'), '', [h.title, from, to === from ? '' : 'to ' + to]);
-      }));
+        return { at: h.to, li: item('title', rosette('🎖️'), '', [h.title, from, to === from ? '' : 'to ' + to]) };
+      })).sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
+      $('hallsBox').hidden = !!friend;
+      fill('halls', list.length ? list.map(function (x) { return x.li; }) : [item('ghost', leagueCup(1), '', ['Finish a month in a league'])]);
     }
 
     function gameLink(folder) { return location.origin + '/' + folder + '/'; }
@@ -584,6 +601,7 @@
           count = (ranking.me && ranking.me.cups) || 0;
           if (ranking.me && ranking.me.hall) write('mb.hall', 1); // the badge for opening an own arcade
           if (Array.isArray(ranking.hallBadges)) write('mb.halls', ranking.hallBadges);
+          if (Array.isArray(ranking.leagues)) write('mb.leagues', ranking.leagues);
           C.keepWin(ranking.cup);
           thisCup = ranking.cup;
           var ids = games ? T.wins(ranking, L.rules.cleanName(name()), L.rules.cleanName) : null;
