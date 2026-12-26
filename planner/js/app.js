@@ -367,9 +367,12 @@
       // Whether challenges give points is up to the mailbox, so ask it. Once a point is saved the answer is known anyway.
       // It also tells about the weekly cup.
       // It never holds up the Hall of Fame for more than a few seconds.
-      var asked = !guestApi() ? {} : Promise.race([
-        fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
-          .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j || {}; }, function () { return {}; }),
+      var answer = !guestApi() ? null : fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j || {}; }, function () { return {}; });
+      // The player's own arcades come only from the mailbox, so they are taken however late it answers.
+      if (answer) answer.then(function (j) { takeHalls(j.halls); renderHalls(view()); });
+      var asked = !answer ? {} : Promise.race([
+        answer,
         new Promise(function (done) { setTimeout(done, 4000, {}); })
       ]);
       p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), asked]).then(function (res) {
