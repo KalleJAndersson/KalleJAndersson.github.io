@@ -108,6 +108,7 @@
     input { display: block; width: 100%; height: 46px; margin-top: 4px; padding: 0 12px; border: 2px solid var(--edge); border-radius: 11px; background: #fff; color: #2a2470; }
     .choose { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 4px 0 12px; } .choose.four { grid-template-columns: repeat(4, 1fr); }
     .whom { margin: 0 0 14px; } .lobby { margin: 12px 0; }
+    .gave { margin: 4px 0 0; } .gave b { white-space: nowrap; }
     .choose.two { grid-template-columns: 1fr 1fr; } .choose.two button { font-size: 16px; line-height: 1.15; padding: 4px; }
     .choose.three { grid-template-columns: repeat(3, 1fr); } .choose.three button { font-size: 17px; } .kind { margin: 16px 0 0; }
     .choose button { min-height: 46px; padding: 0; border: 3px solid var(--edge); border-radius: 12px; background: var(--panel2); color: inherit; font-size: 23px; font-weight: 800; cursor: pointer; }
@@ -282,7 +283,7 @@
         return list.length ? [el('h3', 'kind', title), el('div', 'mine', list)] : [];
       };
       save = open(o.title, [whom && el('h3', '', 'Against whom?'), whom && el('div', 'choose two', who, { role: 'group', 'aria-label': 'Against whom' }), whom, sizes && el('h3', '', 'How many games?'), sizes && el('div', 'choose four', sizes, { role: 'group', 'aria-label': 'How many games' }), 
-        sizes && el('h3', '', 'How long?'), sizes && el('div', 'choose three', times, { role: 'group', 'aria-label': 'How long' }), help].concat(shelf('Best score', false), shelf('Three hard levels, the same for both squads', true)), { text: o.text, go: function () { return o.go(size, picked, minutes, anyone); } }, count);
+        sizes && el('h3', '', 'How long?'), sizes && el('div', 'choose three', times, { role: 'group', 'aria-label': 'How long' }), sizes && el('p', 'muted whom', 'If you win, everyone in your squad gets 1 leaderboard point per hour for each player who scored.'), help].concat(shelf('Best score', false), shelf('Three hard levels, the same for both squads', true)), { text: o.text, go: function () { return o.go(size, picked, minutes, anyone); } }, count);
       paint();
     }
     // Why the squad can't meet squads it doesn't know, or ''.
@@ -352,7 +353,7 @@
       } else {
         var won = us && b.winner === us, lost = us && b.winner && !won, last = b.extra && b.extra.game;
         var cup = won && got.wins.some(function (w) { return w.code === b.code; });
-        box = [el('div', 'result' + (won ? ' won' : ''), [el('div', 'pic', won ? '🏆' : b.winner ? (us ? '💪' : b[b.winner].badge) : '🤝'), el('h2', '', won ? 'You won!' : b.winner ? b[b.winner].name + ' won!' : 'A draw!'), cup ? el('p', '', ['Your trophy is in ', el('a', '', 'your room', { href: 'room.html' }), '.']) : null]),
+        box = [el('div', 'result' + (won ? ' won' : ''), [el('div', 'pic', won ? '🏆' : b.winner ? (us ? '💪' : b[b.winner].badge) : '🤝'), el('h2', '', won ? 'You won!' : b.winner ? b[b.winner].name + ' won!' : 'A draw!'), cup ? el('p', '', ['Your trophy is in ', el('a', '', 'your room', { href: 'room.html' }), '.']) : null, us ? gave(b, won) : null]),
           face(b, function (k, s) { return el('small', '', names(s.players)); }), last ? el('p', 'say', 'Settled by ' + last.title) : null, board(b, (last ? [last] : []).concat(b.games), false)];
         if (us && !won && !foe.quiet) box.splice(1, 0, el('div', 'btns', btn('Rematch', 'main big', function () { challenge(q, b.code); })));
       }
@@ -369,6 +370,13 @@
         q.locked ? el('p', 'say muted', '🔒 The members are locked until the battle is over.')
           : el('div', 'btns', [q.full ? null : btn('Invite a friend', q.players.length < 2 ? 'main' : '', function () { inviteFriend(q); }), q.lead && q.players.length > 1 ? btn('Change members', '', function () { changeMembers(q); }) : null, leave])
       ]);
+    }
+    // What a finished battle gave the player's squad on the leaderboard (an older mailbox doesn't say).
+    function gave(b, won) {
+      var p = b.points;
+      if (!p || (b.winner && !won)) return null;
+      if (p.again) return el('p', 'gave', 'No points this time: these two squads had already met today.');
+      return p.mine ? el('p', 'gave', [el('b', '', '+' + p.mine + (p.mine === 1 ? ' point' : ' points')), ' on the leaderboard for ' + (b.winner ? 'everyone in your squad' : 'everyone in both squads')]) : null;
     }
     function tally(t) { return plural(t[0], 'win') + ' · ' + (t[1] ? plural(t[1], 'draw') + ' · ' : '') + t[2] + (t[2] === 1 ? ' loss' : ' losses'); }
     // The squads by wins and losses. The mailbox sends the best ones, and the player's own wherever they are.

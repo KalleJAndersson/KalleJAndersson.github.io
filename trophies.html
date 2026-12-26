@@ -485,7 +485,7 @@
       $('pTotal').textContent = me.points;
       $('pPlace').textContent = me.place ? '#' + me.place + ' in the world' : 'points';
       $('pToday').textContent = '+' + e.today;
-      fill('pFrom', [['🎮', 'Games', e.games, gamesSheet], ['📅', 'Challenges', e.challenges, dailySheet], ['🏅', 'Badges', e.badges, badgeSheet], ['🏆', 'Cups', e.cups, cupSheet]].concat(e.hill ? [['👑', 'King of the Hill', e.hill, hillSheet]] : []).map(function (x) {
+      fill('pFrom', [['🎮', 'Games', e.games, gamesSheet], ['📅', 'Challenges', e.challenges, dailySheet], ['🏅', 'Badges', e.badges, badgeSheet], ['🏆', 'Cups', e.cups, cupSheet]].concat(e.hill ? [['👑', 'King of the Hill', e.hill, hillSheet]] : []).concat(e.squads ? [['⚔️', 'Squads', e.squads, squadSheet]] : []).map(function (x) {
         var li = el('li'), b = el(friend ? 'div' : 'button', 'from'), text = el('span');
         if (!friend) { b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); }
         b.appendChild(el('i', '', x[0])); text.appendChild(el('b', '', x[1])); text.appendChild(document.createTextNode(points(x[2]))); b.appendChild(text);
@@ -618,6 +618,12 @@
       var st = read('mb.hill') || {};
       return { say: 'The first three get 3, 2 and 1 point when at least four real players take part. You have got ' + points(n) + '.',
         parts: [['', [['👑', 'First', st.first], ['🥈', 'Second', st.second], ['🥉', 'Third', st.third]].filter(function (x) { return x[2]; }).map(function (x) { return row({ art: icon(x[0]), title: x[1], text: x[2] + (x[2] === 1 ? ' time' : ' times') }); }), '']] };
+    }
+
+    // Points for squad battles (squads.html).
+    function squadSheet(n) {
+      return { say: 'When your squad wins, everyone in it gets 1 point per hour for each player who scored. 2 against 2 for an hour gives 4 points. A draw gives half. Two squads can get points from each other once a day. You have got ' + points(n) + '.',
+        parts: [['', [row({ art: icon('⚔️'), title: 'Squad battles', text: 'Challenge another squad', href: 'squads.html' })], '']] };
     }
 
     // What the mailbox knows: cups won, and where the player is number one right now.

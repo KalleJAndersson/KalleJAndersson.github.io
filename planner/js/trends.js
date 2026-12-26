@@ -573,7 +573,7 @@
     var heads = [['Player'], ['Mobile/desktop', 'Percent of the time played on phones and tablets, and on computers'], ['Time played', 'Since 26 Dec 2026'],
       ['Days', 'Different days played, since 26 Dec 2026'], ['Last played'], ['Points', 'The same points as in the Hall of Fame'], ['Games', 'Games with a score on the world board'],
       ['Wins', 'Games where the player is number one'], ['Top 3', 'Games where the player is first, second or third'],
-      ['Challenges', 'Points from finished daily challenges, included in Points'], ['Badges', 'Points from badges, medals, creatures and weekly cups, included in Points'], ['Latest best score', 'When the player last set a new best score']];
+      ['Challenges', 'Points from finished daily challenges, included in Points'], ['Badges', 'Points from badges, medals, creatures, weekly cups, King of the Hill and squad battles, included in Points'], ['Latest best score', 'When the player last set a new best score']];
     var ranked = {};
     players.forEach(function (p) { ranked[p.key] = 1; });
     var others = keys.filter(function (k) { return !ranked[k]; }).map(function (k) { return counted[k]; });
