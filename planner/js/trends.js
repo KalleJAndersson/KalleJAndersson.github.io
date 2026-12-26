@@ -551,7 +551,15 @@
     var from = new Date(Date.now() - 7 * 864e5).toISOString();
     var real = players.filter(function (p) { return !p.seeded; });
     var counted = (plays && plays.players) || {}, keys = Object.keys(counted);
-    var came = keys.filter(function (k) { return counted[k].old || counted[k].days > 1; }).length;
+    // Each player's oldest best score: the game may not know that they played before, such as in another browser.
+    var first = {};
+    Object.keys((scores && scores.games) || {}).forEach(function (id) {
+      (scores.games[id].best || []).forEach(function (e) {
+        var k = S.playerKey(e.c), day = e.at ? S.swedishDay(new Date(e.at)) : '';
+        if (day && (!first[k] || day < first[k])) first[k] = day;
+      });
+    });
+    var came = keys.filter(function (k) { return cameBack(counted[k], first[k]); }).length;
     [[real.length, 'Players'], [real.filter(function (p) { return p.lastBest >= from; }).length, 'With a new best score, last 7 days']].forEach(function (t) {
       $('players-tiles').appendChild(tile(t[0].toLocaleString('en-US'), t[1]));
     });
@@ -589,6 +597,7 @@
     ])]));
   }
 
+  function cameBack(c, firstScore) { return !!c.old || c.days > 1 || (!!firstScore && firstScore < c.since); }
   function playedCells(c) {
     return [deviceCell(c), el('td', { text: duration(c && total(c.secs)) }), el('td', { text: c && c.days ? String(c.days) : '–' }), el('td', { text: (c && c.last) || '–' })];
   }
