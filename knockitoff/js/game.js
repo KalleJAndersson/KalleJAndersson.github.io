@@ -4,14 +4,16 @@
   var R = window.Rules, K = window.PlayKit, D = window.Draw, N = R.LEVELS.length;
   var $ = function (id) { return document.getElementById(id); };
   var save = K.levels('knockitoff.v1'), st = K.stage($('stage'));
+  save.open = function (n) { return n === 1 || !!save.stars(n) || !!save.stars(n - 1) || (n > 2 && !!save.stars(n - 2)); };   // one hard cat never stops you
   // mode: title (two cats play by themselves) | match | duo; you: which cat you are
   var mode = 'title', level = 1, L = R.LEVELS[0], g = R.newGame(L), minds = [], cats = [5, 0], u = 30, ox = 0, oy = 0, dirty = true;
   var time = 0, acc = 0, puffs = [], drops = [], floor = [], shake = 0, slow = 0, mood = [0, 0], glad = [0, 0], count = 0, ended = 0, away = [0, 0], blink = 0;
+  var hops = {}, spin = 0;        // jellies that wobble, how far the turntable has turned
   var help = 0, idle = 0, show = 0;
   try { help = +localStorage.getItem('knockitoff.help') || 0; } catch (e) { /* new player */ }
 
   K.sounds({
-    tap: [['sine', 260, 150, 0.09, 0.3], ['triangle', 900, 500, 0.03, 0.1]], soft: [['sine', 180, 110, 0.08, 0.2]], bump: [['triangle', 420, 240, 0.06, 0.16]], post: [['triangle', 1300, 1000, 0.12, 0.12]],
+    tap: [['sine', 260, 150, 0.09, 0.3], ['triangle', 900, 500, 0.03, 0.1]], soft: [['sine', 180, 110, 0.08, 0.2]], bump: [['triangle', 420, 240, 0.06, 0.16]], boing: [['sine', 170, 460, 0.18, 0.35], ['sine', 240, 620, 0.14, 0.15, 0.05]], pop: [['square', 900, 120, 0.07, 0.12], ['triangle', 500, 90, 0.1, 0.3]], post: [['triangle', 1300, 1000, 0.12, 0.12]],
     smash: [['square', 1900, 300, 0.12, 0.07], ['triangle', 2600, 900, 0.2, 0.1, 0.04], ['triangle', 1700, 500, 0.3, 0.09, 0.09]], thud: [['sine', 150, 50, 0.25, 0.4]], splash: [['sine', 700, 120, 0.3, 0.25]],
     crack: [['square', 1500, 250, 0.1, 0.07], ['triangle', 2200, 700, 0.18, 0.1, 0.03]], meow: [['triangle', 520, 880, 0.14, 0.2], ['triangle', 880, 470, 0.3, 0.2, 0.13]], hiss: [['sawtooth', 1500, 1900, 0.25, 0.05], ['triangle', 900, 1500, 0.12, 0.2]],
     big: [['triangle', 392, 784, 0.2, 0.2], ['triangle', 587, 1175, 0.25, 0.16, 0.12]], serve: [['sine', 440, 520, 0.06, 0.12]], tick: [['triangle', 620, 620, 0.1, 0.2]], go: [['triangle', 930, 930, 0.25, 0.22]],
@@ -36,13 +38,14 @@
   function begin(m, n) {
     mode = m; level = n; L = m === 'duo' ? R.DUO : R.LEVELS[n - 1]; g = R.newGame(L); cats = m === 'duo' ? [5, 1] : [L.cat === 5 ? 0 : 5, L.cat];
     minds = m === 'duo' ? [] : [R.mind(1, L)]; reset(); warm(); count = 2.4; g.wait = 0;
-    if (m === 'match') K.toast($('toast'), L.name);
+    if (m === 'match') { K.toast($('toast'), L.name); if (L.tip) { var i = document.createElement('small'); i.textContent = L.tip; $('toast').appendChild(i); $('toast').ktText = null; } }
     $('card').classList.remove('show'); K.show('play'); document.body.classList.remove('done');
   }
   function reset() { puffs = []; drops = []; floor = []; mood = [0, 0]; glad = [0, 0]; shake = slow = ended = acc = idle = show = 0; dirty = true; fingers = {}; keys = {}; }
   function home() {
     mode = 'title'; K.show('title'); $('card').classList.remove('show'); demo(); warm();
     K.grid($('levels'), save, N, function (n) { begin('match', n); });
+    Chapters.show($('levels'), { per: 10, names: ['House cats', 'Out and about'], now: save.next(N) });
     K.text($('titleBest'), save.points() ? '★ ' + save.total() + '/' + N * 3 + '   🏅 ' + save.points().toLocaleString('en') : '');
   }
   function demo() { L = R.LEVELS[2]; g = R.newGame({ table: 0, things: ['mug', 'yarn', 'fish', 'plant'] }); g.wait = 0; cats = [5, 1]; minds = [R.mind(0, R.LEVELS[4]), R.mind(1, R.LEVELS[4])]; reset(); count = 0; }
@@ -100,12 +103,12 @@
     g.events.splice(0).forEach(function (e) {
       var x = X(e.x), y = Y(e.y);
       if (e.type === 'hit') {
-        if (!quiet) { K.sfx(e.hard > 0.25 ? 'tap' : 'soft', { mug: 1.2, yarn: 0.7, jar: 1, cookie: 1.5, fish: 0.9, plant: 0.6 }[e.kind], 0.25 + e.hard * 0.75); if (e.hard > 0.5 && e.side === 0) K.buzz(12); }
+        if (!quiet) { K.sfx(e.hard > 0.25 ? 'tap' : 'soft', { mug: 1.2, yarn: 0.7, jar: 1, cookie: 1.5, fish: 0.9, plant: 0.6, balloon: 0.8, ice: 1.8, cake: 0.5, mouse: 1.4 }[e.kind], 0.25 + e.hard * 0.75); if (e.hard > 0.5 && e.side === 0) K.buzz(12); }
         if (e.hard > 0.3) K.burst(puffs, x, y, 3 + e.hard * 7, ['#fff', '#ffe9a8'], u * 7 * e.hard, u * 0.13, 0);
         if (e.hard > 0.6) shake = Math.max(shake, e.hard * 0.45);
       }
       if (e.type === 'bump' && !quiet) K.sfx('bump', 1, e.hard);
-      if (e.type === 'post' && !quiet) K.sfx('post', 1, 0.3 + e.hard);
+      if (e.type === 'post') { if (e.jelly) hops[e.x] = 1; if (!quiet) K.sfx(e.jelly ? 'boing' : 'post', 1, 0.3 + e.hard); }
       if (e.type === 'crack') { if (!quiet) K.sfx('crack'); K.burst(puffs, x, y, 18, ['#d8f3f7', '#fff', '#a9d6de'], u * 9, u * 0.14, 0); shake = 0.5; }
       if (e.type === 'big') { if (!quiet) K.sfx('big'); glad[e.side] = 1.2; K.burst(puffs, x, y, 16, ['#ffd94f', '#fff', '#f0a08c'], u * 7, u * 0.16, 0); }
       if (e.type === 'scared') { if (!quiet) { K.sfx('hiss'); K.buzz(50); } mood[e.side] = 1.4; K.burst(puffs, x, y, 12, ['#fff', '#4fa84c'], u * 6, u * 0.13, 0); }
@@ -121,9 +124,9 @@
   }
   function crash(d) {
     var wet = d.kind === 'fish', x = Math.max(16, Math.min(st.w - 16, d.x)), y = d.by ? Math.min(st.h - 14, d.y) : Math.max(14, d.y);
-    if (mode !== 'title') { K.sfx(wet ? 'splash' : d.kind === 'yarn' || d.kind === 'cookie' ? 'thud' : 'smash'); K.sfx('meow', d.by ? 0.85 : 1.15, 0.5); K.buzz(35); }
-    K.burst(puffs, x, y, 22, { mug: ['#49b3d4', '#e9fbff', '#7a4a30'], yarn: ['#ff9cbf', '#e4558a'], jar: ['#d8f3f7', '#dc9a55'], cookie: ['#dc9a55', '#5a3318'], fish: ['#8fd8f5', '#fff'], plant: ['#d9704a', '#57b85f', '#5b3b2a'] }[d.kind], u * 9, u * 0.17, u * 10);
-    shake = 1; floor.push({ kind: d.kind, x: x, y: y, a: d.a }); if (floor.length > 16) floor.shift();
+    if (mode !== 'title') { K.sfx(wet ? 'splash' : d.kind === 'balloon' ? 'pop' : d.kind === 'cake' ? 'thud' : d.kind === 'yarn' || d.kind === 'cookie' ? 'thud' : 'smash'); K.sfx('meow', d.by ? 0.85 : 1.15, 0.5); K.buzz(35); }
+    K.burst(puffs, x, y, 22, { mug: ['#49b3d4', '#e9fbff', '#7a4a30'], yarn: ['#ff9cbf', '#e4558a'], jar: ['#d8f3f7', '#dc9a55'], cookie: ['#dc9a55', '#5a3318'], fish: ['#8fd8f5', '#fff'], plant: ['#d9704a', '#57b85f', '#5b3b2a'], balloon: ['#a566ea', '#d9b8ff'], ice: ['#c4ecfa', '#fff', '#6fb9dc'], cake: ['#ffb3cc', '#fff', '#e2405a'], mouse: ['#a3aec4', '#ffcf4a', '#6a7388'] }[d.kind], u * 9, u * 0.17, u * 10);
+    shake = 1; if (d.kind !== 'balloon') floor.push({ kind: d.kind, x: x, y: y, a: d.a }); if (floor.length > 16) floor.shift();
   }
   function frame(dt) {
     time += dt; shake = Math.max(0, shake - dt * 3.2); slow = Math.max(0, slow - dt);
@@ -147,14 +150,17 @@
 
   function draw(dt) {
     var c = st.ctx, i, o, k;
-    if (dirty) { st.still(function (b) { D.room(b, st.w, st.h, L.table && mode !== 'title' ? L.table : 0, ox, oy, u, g.gap, g.level.posts); }); dirty = false; }
+    if (dirty) { st.still(function (b) { D.room(b, st.w, st.h, L.table && mode !== 'title' ? L.table : 0, ox, oy, u, g.gap, g.level.posts, g.level.susan); }); dirty = false; }
     st.paint();
     if (shake > 0 && !K.calm) c.setTransform(st.dpr, 0, 0, st.dpr, Math.sin(time * 71) * shake * 6 * st.dpr, Math.cos(time * 63) * shake * 6 * st.dpr);
     for (i = 0; i < floor.length; i++) { o = floor[i]; D.thing(c, o.kind, o.x, o.y, R.KINDS[o.kind].r * u * 0.62, o.a, 0.62); }
+    if (L.susan && mode !== 'title') { spin += dt * L.susan[3] * (count > 0 ? 0.3 : 1); D.susan(c, X(L.susan[0]), Y(L.susan[1]), L.susan[2] * u, spin); }
+    if (L.posts && mode !== 'title') L.posts.forEach(function (p) { if (p[2] !== 'jelly') return; hops[p[0]] = Math.max(0, (hops[p[0]] || 0) - dt * 2.6); D.jelly(c, X(p[0]), Y(p[1]), u * 0.84, hops[p[0]], time); });
+    if (g.wind) breeze(c);
     if (mode !== 'title') { D.number(c, g.score[0], X(5), Y(11.6), u); D.number(c, g.score[1], X(5), Y(3.4), u, mode === 'duo'); }
     if (g.tuna) D.tuna(c, X(g.tuna.x), Y(g.tuna.y), u * 0.7, time);
     for (i = 0; i < g.things.length; i++) {
-      o = g.things[i]; k = o.kind === 'fish' ? Math.atan2(o.vy, o.vx) : o.a;
+      o = g.things[i]; k = o.kind === 'fish' || o.kind === 'mouse' ? Math.atan2(o.vy, o.vx) : o.a;
       if (o.stay > 4) { c.strokeStyle = 'rgba(255,80,60,' + (0.5 + 0.4 * Math.sin(time * 12)) + ')'; c.lineWidth = 4; c.beginPath(); c.arc(X(o.x), Y(o.y), (o.r + 0.2) * u, 0, 6.283); c.stroke(); }
       if (o.fresh > 0) { c.globalAlpha = 1 - o.fresh / 0.35; D.thing(c, o.kind, X(o.x), Y(o.y), o.r * u, k, 1 + o.fresh * 2); c.globalAlpha = 1; } else D.thing(c, o.kind, X(o.x), Y(o.y), o.r * u, k);
     }
@@ -169,6 +175,12 @@
     K.puffs(c, puffs, dt);
     if (count > 0 && mode !== 'title') { k = Math.ceil(count / 0.8); var f = count / 0.8 - Math.floor(count / 0.8); c.globalAlpha = Math.min(1, f * 2.5); c.save(); c.translate(st.w / 2, st.h / 2); c.scale(1.1 + (1 - f) * 0.5, 1.1 + (1 - f) * 0.5); big(c, k); c.restore(); c.globalAlpha = 1; }
     helper(c, dt);
+  }
+  // Streaks over the table show which way the wind blows, and how hard.
+  function breeze(c) {
+    var f = g.wind / g.level.fan, way = f > 0 ? 1 : -1; c.strokeStyle = 'rgba(255,255,255,' + (0.75 * Math.abs(f)).toFixed(2) + ')'; c.lineWidth = Math.max(2, u * 0.08); c.lineCap = 'round'; c.beginPath();
+    for (var i = 0; i < 11; i++) { var k = ((i * 0.37 + time * way * (0.5 + i % 3 * 0.12)) % 1 + 1) % 1, x = X(k * (R.W - 1.6) + 0.8), y = Y(0.8 + i * 1.33 + Math.sin(i * 5) * 0.3); c.moveTo(x - way * u * 0.9, y); c.quadraticCurveTo(x - way * u * 0.3, y - u * 0.22, x, y); c.lineTo(x + way * u * 0.25, y - u * 0.05); }
+    c.stroke();
   }
   function big(c, n) { var p = K.pic('count' + n, 140, 140, function (d) { K.disc(d, 70, 70, 62, 'rgba(30,20,50,.55)'); d.font = '900 92px ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif'; d.textAlign = 'center'; d.textBaseline = 'middle'; d.fillStyle = '#ffcf4a'; d.fillText(n, 70, 76); }); c.drawImage(p, -70, -70, 140, 140); }
   function heads(c) {

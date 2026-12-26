@@ -29,6 +29,18 @@ test('the cucumber scares a paw away, tuna makes it big', function () {
 test('nobody can sit on a thing: it slides off their own edge', function () {
   var g = R.newGame(plain, rng(5)); g.wait = 99; g.paws[0].tx = 0; R.add(g, 'mug', 5, 12); run(g, 12); assert.strictEqual(g.score[1], 1);
 });
+test('balloons stop soon, ice does not, and the mouse drives by itself', function () {
+  function go(kind) { var g = R.newGame(plain, rng(6)); g.wait = 99; g.paws[0].tx = g.paws[1].tx = 0; var o = R.add(g, kind, 5, 7.5, 3, 0); o.turn = 0; run(g, 0.8); return o.vx; }
+  assert.ok(go('balloon') < 1.2 && go('ice') > 2.8 && go('mouse') > 3.5, go('balloon') + ' ' + go('ice') + ' ' + go('mouse'));
+});
+test('jelly kicks, the turntable carries round, the wind blows sideways, a cake is worth 3', function () {
+  function put(level, x, y, vx, vy, s, kind) { var g = R.newGame(Object.assign({}, plain, level), rng(7)); g.wait = 99; g.paws[0].tx = g.paws[1].tx = 0; var o = R.add(g, kind || 'mug', x, y, vx, vy); run(g, s); return { o: o, g: g }; }
+  assert.ok(put({ posts: [[5, 7.5, 'jelly']] }, 5, 10, 0, -9, 0.25).o.vy > 8);
+  assert.ok(Math.abs(put({ susan: [5, 7.5, 2.5, 3] }, 6, 7.5, 0, 0, 0.5).o.vy) > 0.8);
+  assert.ok(put({ fan: 7 }, 3, 7.5, 0, 0, 1).o.x > 3.5);
+  assert.deepStrictEqual(put({}, 5, 13, 0, 12, 1, 'cake').g.score, [0, 3]);
+});
+test('at least twice the 10 cats there were', function () { assert.ok(R.LEVELS.length >= 20); R.LEVELS.forEach(function (l, i) { assert.strictEqual(l.cat, i); }); });
 test('matches end, and later cats are harder', function () {
   var player = { quick: 14.5, eye: 0.2, miss: 1.35 }, rate = R.LEVELS.map(function (L, i) {
     var won = 0, time = 0, N = process.env.SHOW ? 30 : 8;
@@ -41,5 +53,6 @@ test('matches end, and later cats are harder', function () {
     return won / N;
   });
   assert.ok(rate[0] >= 0.75 && rate[0] + rate[1] > rate[8] + rate[9]);
+  assert.ok(rate[10] + rate[11] > rate[18] + rate[19]);
 });
 console.log(passed + ' tests passed');
