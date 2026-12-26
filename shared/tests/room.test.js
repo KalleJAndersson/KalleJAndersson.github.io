@@ -69,6 +69,24 @@ test('a link to a room: everything comes back, and only what can be in a room', 
   assert.deepStrictEqual([bad.room.wall, bad.room.spots, bad.list], ['stripes', ['', 'sofa', '', '', ''], [{ folder: 'ok', place: 0 }, { folder: 'constructor', place: 2 }]]);
 });
 
+test('what the league sees: sent again only when something has changed', function () {
+  var S = require('../roomsend.js'), B = require('../badgebook.js'), save = { 'mb.room': R.clean({ auto: ['quilt'], spots: ['', '', 'sofa'] }), 'mb.pets': ['2026-12-21'] };
+  var text = function (day, name) { return S.text({ T: T, K: K, R: R, book: B, read: function (k) { return save[k] || null; }, keys: Object.keys(save), name: name || 'Åsa', day: day }); };
+  var a = text('2026-12-26'), sent = { cid: 'me', text: a };
+  assert.ok(/^shelf=1&[A-Za-z0-9&=.~%_-]+$/.test(a), 'the mailbox only takes these characters: ' + a);
+  assert.deepStrictEqual(R.unpack(a).list, [{ folder: 'quilt', place: 0 }]);
+  assert.deepStrictEqual(K.unpack(a, B).pets, ['2026-12-21']);
+  assert.ok(S.news(a, null, 'me') && !S.news(a, sent, 'me') && S.news(a, sent, 'other'));
+  assert.ok(!S.news(text('2026-12-27'), sent, 'me'), 'a new day is no news');
+  save['mb.room'].spots[2] = 'plant';
+  assert.ok(S.news(text('2026-12-26'), sent, 'me'));
+  // Everything won in every game still fits in what the mailbox takes (LIMITS.roomSize in vp)
+  Object.keys(B).forEach(function (f) { var o = save[B[f].save] = save[B[f].save] || {}, p = B[f].at.split('.'); p.slice(0, -1).forEach(function (k) { o = o[k] = o[k] || {}; }); o[p[p.length - 1]] = B[f].badges.map(function (b) { return b[0]; }); save['mb.first.' + f] = { at: 1766000000000, score: 123456789, title: f }; });
+  for (var i = 0; i < 100; i++) save['mb.pets'].push(new Date(Date.UTC(2026, 11, 28) + i * 7 * 864e5).toISOString().slice(0, 10));
+  console.log('   most: ' + text('2026-12-26').length + ' characters');
+  assert.ok(text('2026-12-26').length < 6000);
+});
+
 test('the page is saved for playing without internet', function () {
   assert.ok(/'room\.html'/.test(fs.readFileSync(path.join(__dirname, '../tools/offline.js'), 'utf8')));
 });

@@ -78,7 +78,7 @@
     .pet i { position: absolute; left: 0; right: 0; bottom: -20px; font: 800 19px/22px system-ui, sans-serif; text-align: center; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
     .glow { animation: glow 2.6s ease-in-out infinite alternate; }
     @keyframes glow { from { opacity: 1; } to { opacity: .72; } }
-    @media (prefers-reduced-motion: reduce) { .glow, .pet > span { animation: none !important; } .machine { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .glow, #knock::before, .pet > span { animation: none !important; } .machine { transition: none; } }
     #tip { z-index: 4000; width: max-content; max-width: 330px; padding: 8px 16px; border-radius: 16px; background: #fffdf7; color: #2a2470; font-weight: 700; text-align: center; box-shadow: 0 5px 16px rgba(20,8,40,.45); pointer-events: none; transform-origin: 50% 100%; }
 
     /* Places for things, while decorating */
@@ -86,10 +86,18 @@
     .deco .spot { display: block; width: 150px; height: 74px; border: 5px dashed #fff !important; border-radius: 50%; background: rgba(43,35,88,.45) !important; color: #fff !important; font-size: 40px !important; line-height: 60px !important; }
     .deco .spot.on { border-style: solid !important; border-color: #fff36b !important; background: rgba(255,83,166,.6) !important; }
 
+    /* At a friend's door, until it opens */
+    #knock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: #fff; font-size: 20px; font-weight: 700; text-align: center; padding: 20px; }
+    #knock::before { content: ''; width: 110px; height: 190px; border: 10px solid #5a2f8a; border-bottom: 0; border-radius: 16px 16px 0 0; background: radial-gradient(circle at 84% 56%, #ffd23f 6px, transparent 7px), linear-gradient(#bfeaff, #bfeaff) 50% 20px / 56px 58px no-repeat, #8f56d8; animation: knock 1s ease-in-out infinite; }
+    #knock.closed::before { animation: none; filter: brightness(.6); }
+    #knock p { margin: 0; }
+    @keyframes knock { 0%, 60%, 100% { transform: none; } 10%, 30% { transform: rotate(-1.500deg); } 20%, 40% { transform: rotate(1.500deg); } }
     /* Under the room */
     #bar { flex: none; display: flex; justify-content: center; gap: 8px; padding: 8px 10px max(8px, env(safe-area-inset-bottom)); background: #2b2358; }
     .btn { position: relative; flex: 1 1 0; min-width: 0; max-width: 260px; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 8px; border: 0; border-bottom: 4px solid rgba(0,0,0,.3); border-radius: 14px; background: #6a55c4; color: #fff; font-weight: 700; line-height: 1.1; text-align: center; text-decoration: none; cursor: pointer; }
     .btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+    #nextName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #next .chev { flex: none; }
     .btn.main { background: #fff36b; color: #2a2470; border-bottom-color: #c98a00; }
     .btn .n { position: absolute; right: -3px; top: -6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #e0245e; color: #fff; font-size: 14px; line-height: 24px; }
 
@@ -143,12 +151,14 @@
   </header>
   <div id="stage">
     <div id="view"><div id="size"><div id="world"></div></div></div>
+    <div id="knock" role="status" hidden><p>Knock knock…</p></div>
     <button type="button" class="round side" id="left" aria-label="Look left"><span class="chev back"></span></button>
     <button type="button" class="round side" id="right" aria-label="Look right"><span class="chev"></span></button>
   </div>
   <div id="bar">
     <button type="button" class="btn main" id="decorate">🎨 Decorate<span class="n" id="news" hidden></span></button>
     <button type="button" class="btn" id="invite">📣 Invite a friend</button>
+    <a class="btn" id="next" hidden><span id="nextName"></span><span class="chev"></span></a>
     <a class="btn main" id="own" href="room.html" hidden>🛋️ Your own room</a>
   </div>
   <section id="deco" aria-label="Decorate" hidden>
@@ -175,14 +185,17 @@
   <script src="shared/awards.js"></script>
   <script src="shared/shelflink.js"></script>
   <script src="shared/room.js"></script>
+  <script src="shared/roomsend.js"></script>
   <script>
-  (function () {
+  // text: a link to a friend's room, or '' for the player's own. now: when it is visited from the league list, what the
+  // mailbox says about it ({ name, places, titles, next }), else null.
+  function openRoom(text, now) {
     'use strict';
     var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink;
     var BOOK = Object.assign({ vb: { badges: T.ARCADE.map(function (b) { return [b.id]; }) } }, window.BadgeBook);
     var arcade = null, live = null, boards = {}, titles = [], held = null, count = 0, me = null, hallGames = [], facts = {};
-    // A link to a friend's room: everything comes from the link, and nothing is saved.
-    var visit = R.unpack(location.hash), friend = visit && LINK.unpack(location.hash, BOOK), saves = {};
+    // A friend's room: everything comes from the link, and nothing is saved.
+    var visit = R.unpack(text), friend = visit && LINK.unpack(text, BOOK), saves = {};
     if (!friend) visit = null;
 
     function $(id) { return document.getElementById(id); }
@@ -202,6 +215,7 @@
 
     var room = visit ? visit.room : R.clean(read('mb.room'));
     function save() { if (!friend) write('mb.room', room); }
+    if (friend && now) friend.name = now.name;
 
     // ---------- the games along the wall ----------
     function lastPlayed() {
@@ -522,7 +536,7 @@
     $('find').addEventListener('input', filter);
     $('picks').addEventListener('wheel', function (e) { if (this.scrollHeight <= this.clientHeight + 1 && e.deltaY) { this.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
     $('decorate').addEventListener('click', function () { openTab('thing'); });
-    $('done').addEventListener('click', function () { openTab(''); });
+    $('done').addEventListener('click', function () { openTab(''); window.RoomSend.check(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tab && !$('card').open) openTab(''); });
 
     // ---------- a link for a friend ----------
@@ -532,8 +546,6 @@
       window.WinShare.trophy({ art: R.picture(room, hour(), s.pets.slice().reverse().map(function (w) { return Z.draw(w, false); })), big: 'My room', sub: 'at VB Arcade', ask: 'Come and visit!',
         link: location.origin + location.pathname + '#' + LINK.pack(s, BOOK) + '&' + R.pack(room, machines()), text: 'Come and see my room at VB Arcade!' });
     });
-    window.addEventListener('hashchange', function () { location.reload(); });
-
     // ---------- what the arcade and the mailbox know ----------
     function takeArcade(got) { if (!got || !Array.isArray(got.games)) return; arcade = got; live = got.games.map(window.MoreGames.folderOf); }
     function get(url) { return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
@@ -541,6 +553,7 @@
       Promise.all([M.live() && !friend ? get(M.url + '/ranking?cid=' + encodeURIComponent(M.cid())) : null, get(window.MoreGames.ARCADE + 'data/seed.json')]).then(function (got) {
         var k = got[0];
         takeArcade(got[1]);
+        if (friend && now && arcade) nowPlaces();
         if (k) {
           me = k.me || null; titles = k.titles || []; count = (k.me && k.me.cups) || 0;
           var mine = (k.me && k.me.boards) || {};
@@ -558,7 +571,16 @@
         count_();
         if (tab) picks();
         draw();
+        if (!friend) window.RoomSend.check();
       });
+    }
+
+    // Their places as they are today. Only the arcade's list knows which game is in which folder.
+    function nowPlaces() {
+      var by = {};
+      arcade.games.forEach(function (g) { var f = window.MoreGames.folderOf(g); if (f && now.places[g.id]) by[f] = now.places[g.id]; });
+      visit.list.forEach(function (m) { m.place = by[m.folder] || 0; });
+      held = Object.keys(by).filter(function (f) { return by[f] === 1; });
     }
 
     if (friend) {
@@ -567,7 +589,10 @@
       titles = friend.titles.filter(function (t) { return N.NAMES[t.category]; }).map(function (t) { return { category: t.category, points: t.points, mine: true }; });
       $('decorate').hidden = $('invite').hidden = $('shelf').hidden = true; $('own').hidden = false;
       $('title').textContent = whose(name()) + ' room';
-      $('title').appendChild(el('small', '', new Date(friend.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })));
+      if (now) {
+        titles = (now.titles || []).filter(function (t) { return N.NAMES[t.category]; }).map(function (t) { return { category: t.category, points: t.points, mine: true }; });
+        if (now.next) { $('next').hidden = false; $('next').href = '#visit=' + now.code + '.' + now.next.who; $('nextName').textContent = whose(now.next.name) + ' room'; }
+      } else $('title').appendChild(el('small', '', new Date(friend.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })));
       document.title = whose(name()) + ' room · VB Arcade';
     }
     count_();
@@ -578,6 +603,32 @@
     else window.addEventListener('resize', draw);
     // Back from a game: there may be something new.
     if (!friend) document.addEventListener('visibilitychange', function () { if (!document.hidden) { count_(); draw(); ask(); } });
+  }
+
+  // From the league list: room.html#visit=<arcade>.<tag>. The mailbox has the room as it is right now.
+  (function () {
+    'use strict';
+    var M = window.Mailbox, m = /^#visit=([0-9A-Z]{8})\.([0-9a-z]{1,8})$/.exec(location.hash), $ = function (id) { return document.getElementById(id); };
+    window.addEventListener('hashchange', function () { location.reload(); });
+    if (!m) { openRoom(location.hash, null); return; }
+    var at = Date.now();
+    function closed(text) {
+      $('title').textContent = 'VB Arcade';
+      $('decorate').hidden = $('invite').hidden = $('shelf').hidden = $('left').hidden = $('right').hidden = true; $('own').hidden = false;
+      $('knock').className = 'closed'; $('knock').querySelector('p').textContent = text;
+    }
+    $('title').textContent = '…'; $('bar').style.visibility = 'hidden'; $('left').hidden = $('right').hidden = true; $('knock').hidden = false;
+    fetch(M.url + '/room?code=' + m[1] + '&who=' + m[2] + '&cid=' + encodeURIComponent(M.cid()), { cache: 'no-store' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw Object.assign(new Error(), { status: r.status }); return j.room; });
+    }).then(function (r) {
+      if (!window.Room.unpack(r.link)) throw new Error();
+      $('knock').hidden = true;
+      r.code = m[1];
+      openRoom(r.link, r);
+      // Back after a while: the friend may have changed something.
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - at > 60e3) location.reload(); });
+    }).catch(function (e) { closed(e.status === 404 ? 'That room is closed right now.' : 'Nobody opened. Check the internet and try again.'); })
+      .then(function () { $('bar').style.visibility = ''; });
   })();
   </script>
 </body>

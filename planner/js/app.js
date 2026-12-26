@@ -1186,6 +1186,15 @@
     root.appendChild(el('button', { type: 'button', class: 'rival-x', 'aria-label': 'Hide', title: 'Hide', text: '✕', onclick: function () { lsSet(LS_HALL_SEEN, String(all.length)); renderHallNews(); } }));
   }
 
+  // A player in the league: the name leads to their room, as it is right now (an older mailbox tells about no rooms).
+  function leagueName(h, p) {
+    var name = S.playerName(p.you ? lsGet(LS_PLAYER) : p.name);
+    if (!p.room) return el('span', { class: 'myhall-name', text: name });
+    // The own room is opened as from the banner; shelf-link takes the player along (js/player.js).
+    return el('a', { class: 'myhall-name' + (p.you ? ' shelf-link' : ''), href: P.GAMES + '/room.html' + (p.you ? '' : '#visit=' + h.code + '.' + p.room), target: '_blank', rel: 'noopener',
+      title: p.you ? 'Your room' : 'Visit the room of ' + name, 'aria-label': p.you ? name + ', your room' : 'Visit the room of ' + name }, ['🛋️ ', el('span', { text: name })]);
+  }
+
   function seasonName(m) { return new Date(m + '-15T12:00:00').toLocaleDateString('en', { month: 'long' }); }
   function renderHalls(d) {
     renderHallNews();
@@ -1233,7 +1242,7 @@
         el('ol', {}, h.players.map(function (p) {
           return el('li', { class: p.you ? 'me' : '' }, [
             el('span', { class: 'myhall-place', text: !p.points ? '–' : MEDALS[p.place - 1] || '#' + p.place }),
-            el('span', { class: 'myhall-name', text: S.playerName(p.you ? lsGet(LS_PLAYER) : p.name) }),
+            leagueName(h, p),
             p.crowns ? el('span', { class: 'myhall-crowns', title: plural(p.crowns, 'season', 'seasons') + ' won', text: '👑' + (p.crowns > 1 ? ' ' + p.crowns : '') }) : null,
             el('span', { class: 'myhall-games', title: 'Games with a score', text: p.games + '/' + h.games.length }),
             el('b', { text: plural(p.points, 'pt', 'pts') })
