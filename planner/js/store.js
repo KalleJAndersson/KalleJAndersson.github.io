@@ -389,6 +389,8 @@
 
   // A visitor in plays.json: enough to know one's own plays again, not the visitor id itself.
   function playerTag(cid) { return (hash('plays ' + cid) % 1679616).toString(36); }
+  // Links a player's counts in plays.json (players) to their scores. The mailbox does the same (kept in step by a test).
+  function playerKey(cid) { return playerTag(cid) + '-' + hash('player ' + cid).toString(36); }
 
   // The games other players played last, newest first: [{ id, ago: minutes }]. The mailbox does the same (kept in step by a test).
   function othersPlaying(plays, gameIds, cid, nowMs) {
@@ -703,7 +705,7 @@
   // challenges and awards (points from finished challenges, and from badges and cups, already in points), lastBest (when their
   // newest best score was set, '' without one) and seeded (one of the made-up starting players).
   function playerStats(scores, gameIds) {
-    return rankPlayers(scores, gameIds).map(function (p) { p.awards = p.from.badges + p.from.cups; delete p.c; delete p.boards; delete p.from; return p; });
+    return rankPlayers(scores, gameIds).map(function (p) { p.awards = p.from.badges + p.from.cups; p.key = playerKey(p.c); delete p.c; delete p.boards; delete p.from; return p; });
   }
 
   // One player's own line in that ranking, for the banner: { points, games, place }.
@@ -947,7 +949,7 @@
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
-    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, playerTag: playerTag, othersPlaying: othersPlaying, latelyPlayed: latelyPlayed, othersRow: othersRow, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, hallGames: hallGames, playedGames: playedGames, PLAYED: PLAYED, playedAs: playedAs, playedWhy: playedWhy, scoreText: scoreText, surprise: surprise, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
+    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, playerTag: playerTag, playerKey: playerKey, othersPlaying: othersPlaying, latelyPlayed: latelyPlayed, othersRow: othersRow, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, hallGames: hallGames, playedGames: playedGames, PLAYED: PLAYED, playedAs: playedAs, playedWhy: playedWhy, scoreText: scoreText, surprise: surprise, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,

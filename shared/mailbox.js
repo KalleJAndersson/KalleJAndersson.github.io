@@ -5,6 +5,9 @@
  *   a game (at most once per 10 minutes per game), and "finished" when a round
  *   ends. Members see the counts on the planner's 📈 Trends → 🎮 Plays page.
  *   No names, no cookies; only a random visitor id that never leaves the mailbox.
+ *   With them goes whether this is a phone or tablet ("mobile") or a computer ("desktop"), whether the
+ *   player has played on an earlier day, and which "finished" is the first one of a play. The time played
+ *   (Mailbox.time(), from shared/arcadestats.js) is sent every five minutes and when the game is left.
  * - Level counts: Mailbox.solve tells how rare it is to solve a level (shared/smart.js).
  * - World leaderboards: shared/leaderboard.js uses Mailbox.score/board.
  * - Player names: a new player is called "The Sleepy Player" (a random word from
@@ -44,6 +47,7 @@
  * "lb.name" (the player's name, shared with leaderboard.js and the planner),
  * "mb.seen.<game>" (played here before), "mb.last.<game>" (when it was last played, ms),
  * "mb.daily.<game>" (the last two days its daily was finished, newest first),
+ * "mb.open.<game>" (1 while a counted play has no finished round yet),
  * "mb.point.<game>" (the last of those days the mailbox has heard about), sessionStorage "mb.played.<game>". */
 (function (root) {
   'use strict';
@@ -212,8 +216,42 @@
     });
   }
 
+  // A phone or tablet, or a computer? A computer with a touch screen has a mouse as its main pointer. An iPad says it is a Mac.
+  function device() {
+    var n = root.navigator || {};
+    if (/Android|iPhone|iPad|iPod|Mobi/i.test(n.userAgent || '')) return 'mobile';
+    return root.matchMedia && root.matchMedia('(pointer: coarse)').matches ? 'mobile' : 'desktop';
+  }
+  // Has this player played any game on an earlier day?
+  function playedBefore() {
+    var today = dayKey(Date.now());
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i), at = k.indexOf('mb.last.') === 0 ? Number(localStorage.getItem(k)) : 0;
+        if (at > 0 && dayKey(at) < today) return true;
+      }
+    } catch (e) { /* private mode */ }
+    return false;
+  }
+
+  // Time played, in seconds, that the mailbox has not heard about yet.
+  var unsent = 0, TIME_EVERY = 300, TIME_MIN = 10;
+  function time(secs) {
+    unsent += secs;
+    if (unsent >= TIME_EVERY) sendTime();
+  }
+  function sendTime() {
+    if (!GAME || unsent < TIME_MIN || !live()) return;
+    var secs = Math.round(unsent);
+    unsent = 0;
+    post('/play', { game: GAME, cid: cid(), kind: 'time', secs: secs, device: device() }).catch(function () {});
+  }
+  doc.addEventListener('visibilitychange', function () { if (doc.hidden) sendTime(); });
+  root.addEventListener('pagehide', sendTime);
+
   function played() {
     if (!GAME) return;
+    var back = playedBefore();
     ls('mb.last.' + GAME, String(Date.now()));
     if (!live()) return;
     var now = Date.now(), last = Number(ss('mb.played.' + GAME)) || 0;
@@ -221,7 +259,12 @@
     ss('mb.played.' + GAME, String(now));
     var first = !ls('mb.seen.' + GAME);
     ls('mb.seen.' + GAME, '1');
-    post('/play', { game: GAME, cid: cid(), kind: 'played', first: first }).catch(function () {});
+    var open = ls('mb.open.' + GAME);
+    ls('mb.open.' + GAME, '1');
+    post('/play', { game: GAME, cid: cid(), kind: 'played', first: first, device: device(), back: back }).then(function (r) {
+      // Opened again within ten minutes: still the same play, which may have finished a round already.
+      if (r.counted === false && !open) ls('mb.open.' + GAME, '');
+    }).catch(function () {});
   }
 
   function dayKey(ms) {
@@ -320,7 +363,9 @@
     if (now - lastFinished < FINISHED_EVERY) return;
     lastFinished = now;
     played(); // a round can't end without a start (also covers games that never got a tap)
-    post('/play', { game: GAME, cid: cid(), kind: 'finished' }).catch(function () {});
+    var done = !!ls('mb.open.' + GAME);
+    ls('mb.open.' + GAME, '');
+    post('/play', { game: GAME, cid: cid(), kind: 'finished', done: done }).catch(function () {});
   }
 
   // World leaderboard: send a score, read a board.
@@ -377,7 +422,7 @@
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', cupToo); else cupToo();
   }
 
-  var api = { url: URL_, game: GAME, cid: cid, live: live, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, showPoint: showPoint, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  var api = { url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, showPoint: showPoint, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 
   welcome();
   showDaily();

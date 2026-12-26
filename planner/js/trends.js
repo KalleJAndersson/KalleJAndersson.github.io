@@ -389,7 +389,8 @@
   }
 
   // ---- Plays: counts sent by the games through the guest mailbox -----------
-  // data/plays.json: { games: { <id>: { total: [played, finished, new players], days: { <YYYY-MM-DD>: [p, f, n] } } } }
+  var QUIT_FROM = 5; // plays before a game can be in the "most often quit" chart
+  // data/plays.json, described in worker/guest-mailbox.js: { games: { <id>: { total: [played, finished, new players], days: { <YYYY-MM-DD>: [p, f, n] } } } }
 
   function isoDay(ms) { return new Date(ms).toISOString().slice(0, 10); }
 
@@ -404,6 +405,66 @@
     return out;
   }
 
+  // Mobile or desktop, time played and quitting have been counted since 26 Dec 2026, by games that say which device they are on.
+  function total(pair) { return pair ? (pair[0] || 0) + (pair[1] || 0) : 0; }
+  function addPairs(list) { return list.reduce(function (t, p) { return p ? [t[0] + (p[0] || 0), t[1] + (p[1] || 0)] : t; }, [0, 0]); }
+  // [70, 30]: how many percent on mobile and on desktop. By time played; by plays when no time has come in. null: nothing counted.
+  function deviceShare(secs, dev) {
+    var by = total(secs) ? secs : dev, all = total(by);
+    if (!all) return null;
+    var m = Math.round(by[0] / all * 100);
+    return [m, 100 - m];
+  }
+  // How many percent of the plays had no finished round. null: nothing counted, or a game that never tells of a finished round.
+  function quitShare(g) {
+    var n = total(g.dev);
+    if (!n || !(g.total && g.total[1])) return null;
+    return Math.round((1 - Math.min(1, (g.done || 0) / n)) * 100);
+  }
+  function duration(secs) {
+    if (!secs) return '–';
+    if (secs < 60) return Math.round(secs) + ' s';
+    var m = Math.round(secs / 60);
+    return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min';
+  }
+  function tile(value, label) {
+    return el('div', { class: 'card tile' }, [el('div', { class: 'value', text: value }), el('div', { class: 'label', text: label })]);
+  }
+  function deviceCell(o) {
+    var s = o && deviceShare(o.secs, o.dev), secs = (o && o.secs) || [0, 0], dev = (o && o.dev) || [0, 0];
+    if (!s) return el('td', { text: '–' });
+    return el('td', { class: 'dev', title: 'Mobile: ' + duration(secs[0]) + ', ' + dev[0] + ' plays. Desktop: ' + duration(secs[1]) + ', ' + dev[1] + ' plays.' }, [
+      el('span', { text: s[0] + '/' + s[1] }),
+      el('span', { class: 'dev-bar', 'aria-hidden': 'true' }, s.map(function (n, i) {
+        return n ? el('i', { class: i ? 'desk' : 'mob', style: 'flex:' + n }) : null;
+      }))
+    ]);
+  }
+  function legend() {
+    return el('p', { class: 'dev-legend small' }, [el('i', { class: 'mob' }), 'Mobile (phones and tablets)', el('i', { class: 'desk' }), 'Desktop']);
+  }
+  // 24 columns, one per hour of the day in Sweden.
+  function hoursCard(hours) {
+    var rows = [], h, max = 0, best = 0;
+    for (h = 0; h < 24; h++) { rows.push(hours[h] || [0, 0]); if (total(rows[h]) > max) { max = total(rows[h]); best = h; } }
+    var clock = function (n) { return (n < 10 ? '0' : '') + n % 24 + ':00'; };
+    return el('div', { class: 'card' }, [
+      el('h4', { text: 'Time of day (plays per hour, Swedish time)' }),
+      legend(),
+      el('div', { class: 'hours' }, rows.map(function (r, n) {
+        var text = clock(n) + '–' + clock((n + 1) % 24) + ': ' + total(r) + ' plays (' + r[0] + ' mobile, ' + r[1] + ' desktop)';
+        return el('div', { class: 'hour', title: text, role: 'img', 'aria-label': text }, [
+          el('div', { class: 'hour-col' }, [
+            r[1] ? el('i', { class: 'desk', style: 'height:' + r[1] / max * 100 + '%' }) : null,
+            r[0] ? el('i', { class: 'mob', style: 'height:' + r[0] / max * 100 + '%' }) : null
+          ]),
+          el('span', { class: 'muted', text: n % 6 ? '' : (n < 10 ? '0' : '') + n })
+        ]);
+      })),
+      el('p', { class: 'small takeaway', text: 'Busiest hour: ' + clock(best) + ' to ' + clock((best + 1) % 24) + ', with ' + max + ' plays.' })
+    ]);
+  }
+
   function renderPlays(plays, games) {
     var now = Date.now();
     var root = $('plays-body');
@@ -416,11 +477,15 @@
     var tiles = $('plays-tiles');
     [[sum(week, 0), 'Plays, last 7 days'], [sum(month, 0), 'Plays, last 30 days'],
       [sum(month, 1), 'Rounds finished, 30 days'], [sum(month, 2), 'New players, 30 days']].forEach(function (t) {
-      tiles.appendChild(el('div', { class: 'card tile' }, [
-        el('div', { class: 'value', text: t[0].toLocaleString('en-US') }),
-        el('div', { class: 'label', text: t[1] })
-      ]));
+      tiles.appendChild(tile(t[0].toLocaleString('en-US'), t[1]));
     });
+    var all = Object.keys(plays.games).map(function (id) { return plays.games[id]; });
+    var secs = addPairs(all.map(function (g) { return g.secs; })), dev = addPairs(all.map(function (g) { return g.dev; }));
+    var share = deviceShare(secs, dev);
+    if (share) {
+      tiles.appendChild(tile(share[0] + '/' + share[1], '% mobile / desktop'));
+      tiles.appendChild(tile(duration(total(dev) ? total(secs) / total(dev) : 0), 'Average time per play'));
+    } else root.appendChild(el('p', { class: 'card muted', text: 'Mobile and desktop, time played, quitting and time of day are not counted yet. They start when the new mailbox code is in place.' }));
 
     var points = [];
     for (var i = 13; i >= 0; i--) {
@@ -428,31 +493,45 @@
       Object.keys(plays.games).forEach(function (id) { var r = (plays.games[id].days || {})[day]; n += r ? r[0] : 0; });
       points.push([day.slice(5), n]);
     }
-    root.appendChild(chartCard({ title: 'Plays per day, all games (last 14 days)', points: points, takeaway: 'Days are in UTC. A visitor counts once per game every 10 minutes.' }));
+    var charts = el('div', { class: 'topic-grid' }, [chartCard({ title: 'Plays per day, all games (last 14 days)', points: points, takeaway: 'Days are in UTC. A visitor counts once per game every 10 minutes.' })]);
+    root.appendChild(charts);
+    if (plays.hours) charts.appendChild(hoursCard(plays.hours));
 
     var byId = {};
     games.forEach(function (g) { byId[g.id] = g; });
+    var quit = Object.keys(plays.games).filter(function (id) { return byId[id] && total(plays.games[id].dev) >= QUIT_FROM && quitShare(plays.games[id]) > 0; })
+      .map(function (id) { return [byId[id].title, quitShare(plays.games[id])]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 10);
+    if (quit.length) {
+      var card = chartCard({ title: 'Most often quit before a round is finished', unit: '%', points: quit, takeaway: 'Share of plays without a finished round, for games with at least ' + QUIT_FROM + ' plays.' });
+      card.classList.add('named-bars');
+      charts.appendChild(card);
+    }
     var ids = Object.keys(plays.games).filter(function (id) { return byId[id]; }).sort(function (a, b) {
       return month[b][0] - month[a][0] || plays.games[b].total[0] - plays.games[a].total[0] || byId[a].title.localeCompare(byId[b].title);
     });
-    var pct = function (f, p) { return p ? Math.round(Math.min(1, f / p) * 100) + '%' : '–'; };
     var table = el('table', { class: 'fit plays' }, [
-      el('thead', null, [el('tr', null, ['Game', '7 days', '30 days', 'All time', 'Finished', 'New players'].map(function (h, i) {
-        return el('th', { text: h, title: i === 4 ? 'Rounds finished per play (all time)' : i === 5 ? 'First play on a device (all time)' : null });
+      el('thead', null, [el('tr', null, [['Game'], ['Mobile/desktop', 'Percent of the time played on phones and tablets, and on computers'], ['7 days', 'Plays'], ['30 days', 'Plays'], ['All time', 'Plays'],
+        ['Time per play', 'Average time played'], ['Quit', 'Plays without a finished round. – for games that never tell of a finished round'],
+        ['Rounds per play', 'Rounds finished per play (all time)'], ['New players', 'First play on a device (all time)']].map(function (h) {
+        return el('th', { text: h[0], title: h[1] });
       }))]),
       el('tbody', null, ids.map(function (id) {
-        var t = plays.games[id].total || [0, 0, 0];
+        var g = plays.games[id], t = g.total || [0, 0, 0], q = quitShare(g);
         return el('tr', null, [
           el('td', null, [gameChip(byId[id], false)]),
+          deviceCell(g),
           el('td', { text: String(week[id][0]) }),
           el('td', { text: String(month[id][0]) }),
           el('td', { text: String(t[0]) }),
-          el('td', { text: pct(t[1], t[0]) }),
+          el('td', { text: duration(total(g.dev) ? total(g.secs) / total(g.dev) : 0) }),
+          el('td', { text: q === null ? '–' : q + '%' }),
+          el('td', { text: t[0] ? (t[1] / t[0]).toFixed(1) : '–' }),
           el('td', { text: String(t[2]) })
         ]);
       }))
     ]);
     root.appendChild(el('h3', { class: 'sub', text: 'Per game' }));
+    if (share) root.appendChild(legend());
     root.appendChild(el('div', { class: 'table-wrap' }, [table]));
     var none = games.filter(function (g) { return !plays.games[g.id]; });
     if (none.length) root.appendChild(el('p', { class: 'muted small', text: 'No plays yet: ' + none.map(function (g) { return g.title; }).join(', ') + '.' }));
@@ -460,9 +539,9 @@
   }
 
   // ---- Players: everyone on the world boards, ranked as in the Hall of Fame ---
-  // scores: data/scores.json, null when it could not be read.
+  // scores: data/scores.json, null when it could not be read. plays.players has what each player's games counted, by S.playerKey.
 
-  function renderPlayers(scores, games) {
+  function renderPlayers(scores, games, plays) {
     var root = $('players-body');
     var players = S.playerStats(scores, games.map(function (g) { return g.id; }));
     if (!players.length) {
@@ -471,21 +550,32 @@
     }
     var from = new Date(Date.now() - 7 * 864e5).toISOString();
     var real = players.filter(function (p) { return !p.seeded; });
+    var counted = (plays && plays.players) || {}, keys = Object.keys(counted);
+    var came = keys.filter(function (k) { return counted[k].old || counted[k].days > 1; }).length;
     [[real.length, 'Players'], [real.filter(function (p) { return p.lastBest >= from; }).length, 'With a new best score, last 7 days']].forEach(function (t) {
-      $('players-tiles').appendChild(el('div', { class: 'card tile' }, [
-        el('div', { class: 'value', text: t[0].toLocaleString('en-US') }),
-        el('div', { class: 'label', text: t[1] })
-      ]));
+      $('players-tiles').appendChild(tile(t[0].toLocaleString('en-US'), t[1]));
     });
-    var heads = [['Player'], ['Points', 'The same points as in the Hall of Fame'], ['Games', 'Games with a score on the world board'],
+    if (keys.length) {
+      $('players-tiles').appendChild(tile(Math.round(came / keys.length * 100) + '%', 'Came back another day (' + came + ' of ' + keys.length + ')'));
+      var time = keys.reduce(function (n, k) { return n + total(counted[k].secs); }, 0), days = keys.reduce(function (n, k) { return n + counted[k].days; }, 0);
+      $('players-tiles').appendChild(tile(duration(days ? time / days : 0), 'Average time per player and day'));
+    }
+    if (plays && plays.visits) root.appendChild(visitsCard(plays.visits));
+    var heads = [['Player'], ['Mobile/desktop', 'Percent of the time played on phones and tablets, and on computers'], ['Time played', 'Since 26 Dec 2026'],
+      ['Days', 'Different days played, since 26 Dec 2026'], ['Last played'], ['Points', 'The same points as in the Hall of Fame'], ['Games', 'Games with a score on the world board'],
       ['Wins', 'Games where the player is number one'], ['Top 3', 'Games where the player is first, second or third'],
       ['Challenges', 'Points from finished daily challenges, included in Points'], ['Badges', 'Points from badges, medals, creatures and weekly cups, included in Points'], ['Latest best score', 'When the player last set a new best score']];
+    var ranked = {};
+    players.forEach(function (p) { ranked[p.key] = 1; });
+    var others = keys.filter(function (k) { return !ranked[k]; }).map(function (k) { return counted[k]; });
+    if (keys.length) root.appendChild(legend());
     root.appendChild(el('div', { class: 'table-wrap' }, [el('table', { class: 'fit players' }, [
       el('thead', null, [el('tr', null, heads.map(function (h) { return el('th', { text: h[0], title: h[1] }); }))]),
       el('tbody', null, players.map(function (p) {
         return el('tr', null, [
           el('td', null, [el('span', { class: 'muted', text: '#' + p.place + ' ' }), el('b', { text: S.playerName(p.name) || 'No name' }),
-            p.seeded ? el('span', { class: 'muted small', text: ' (made up)' }) : null]),
+            p.seeded ? el('span', { class: 'muted small', text: ' (made up)' }) : null])
+        ].concat(playedCells(counted[p.key]), [
           el('td', null, [el('b', { text: String(p.points) })]),
           el('td', { text: String(p.games) }),
           el('td', { text: String(p.wins) }),
@@ -493,9 +583,30 @@
           el('td', { text: String(p.challenges) }),
           el('td', { text: String(p.awards) }),
           el('td', { text: p.lastBest && !p.seeded ? S.swedishDay(new Date(p.lastBest)) : '–' })
-        ]);
-      }))
+        ]));
+      }).concat(others.length ? [el('tr', null, [el('td', { class: 'muted', text: others.length + (others.length === 1 ? ' player' : ' players') + ' without a score' })]
+        .concat(playedCells(sumPlayers(others)), heads.slice(5).map(function () { return el('td', { text: '–' }); })))] : []))
     ])]));
+  }
+
+  function playedCells(c) {
+    return [deviceCell(c), el('td', { text: duration(c && total(c.secs)) }), el('td', { text: c && c.days ? String(c.days) : '–' }), el('td', { text: (c && c.last) || '–' })];
+  }
+  function sumPlayers(list) {
+    return {
+      secs: addPairs(list.map(function (c) { return c.secs; })), dev: addPairs(list.map(function (c) { return c.dev; })),
+      days: list.reduce(function (n, c) { return n + c.days; }, 0), last: list.map(function (c) { return c.last; }).sort().pop()
+    };
+  }
+  // visits: { day: [players, of them back from an earlier day] }
+  function visitsCard(visits) {
+    var points = [], back = 0, all = 0, today = S.swedishDay(new Date());
+    for (var i = 13; i >= 0; i--) {
+      var day = S.addDays(today, -i), v = visits[day] || [0, 0];
+      points.push([day.slice(5), v[0]]);
+      all += v[0]; back += v[1];
+    }
+    return chartCard({ title: 'Players per day (last 14 days)', points: points, takeaway: all ? Math.round(back / all * 100) + '% of them had played on an earlier day.' : 'Nobody in these days.' });
   }
 
   // ---- Start ----------------------------------------------------------------
@@ -526,7 +637,7 @@
       renderMechanics(a, games);
       renderMoney(a, games);
       renderPlays(res[2].data, games);
-      renderPlayers(res[3].data, games);
+      renderPlayers(res[3].data, games, res[2].data);
       $('gate').hidden = true;
       $('content').hidden = false;
       window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });

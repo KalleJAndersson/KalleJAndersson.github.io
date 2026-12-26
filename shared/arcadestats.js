@@ -4,7 +4,7 @@
  * shared/mailbox.js loads it in every game, so a new game needs nothing. Time counts while the game is on screen
  * and was touched in the last two minutes. shared/leaderboard.js tells about a beaten best score (event "vb-beat").
  *
- * Nothing is sent anywhere. Save: "mb.stats" = { secs, days: different days played, day: the last of them,
+ * The time played also goes to Mailbox.time(), which counts it for the Trends page. Nothing else is sent. Save: "mb.stats" = { secs, days: different days played, day: the last of them,
  *   now: { secs, games: [folder], beat: [folder], daily: n } that day,
  *   top: { secs, games, beat, daily } the best day of each, fav: { folder: days played }, early, xmas, back } */
 (function (root) {
@@ -48,5 +48,5 @@
     doc.addEventListener(ev, function () { var first = !touched; if (ev === 'pointermove' && first) return; touched = Date.now(); if (first) add({}); }, { capture: true, passive: true });
   });
   doc.addEventListener('vb-beat', function () { add({ beat: true }); });
-  setInterval(function () { if (touched && !doc.hidden && Date.now() - touched < IDLE) add({ secs: TICK }); }, TICK * 1000);
+  setInterval(function () { if (touched && !doc.hidden && Date.now() - touched < IDLE) { add({ secs: TICK }); if (M.time) M.time(TICK); } }, TICK * 1000);
 })(typeof self !== 'undefined' ? self : this);

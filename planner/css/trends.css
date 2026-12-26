@@ -125,3 +125,24 @@ details.mech[open] summary .what::after { content: ""; }
 .ad-no { background: #f6e1df; color: var(--danger); }
 #ads-filter { flex-wrap: wrap; }
 #ads-legend { margin-top: -8px; }
+
+/* Mobile and desktop: how the time played is split */
+:root { --mob: #257de0; --desk: #f47230; }
+html[data-look] { --mob: #338ced; --desk: #e76624; }
+.trends i.mob { background: var(--mob); }
+.trends i.desk { background: var(--desk); }
+table.fit td.dev { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dev-bar { display: flex; gap: 2px; width: 84px; height: 7px; margin: 3px auto 0; }
+.dev-bar i { border-radius: 2px; min-width: 2px; }
+.dev-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 8px 0; }
+.dev-legend i { width: 11px; height: 11px; border-radius: 3px; }
+.dev-legend i.desk { margin-left: 10px; }
+.hours { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; }
+.hour-col { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; height: 130px; border-bottom: 1px solid var(--line); }
+.hour-col i:first-child { border-radius: 3px 3px 0 0; }
+.hour:hover i { filter: brightness(1.15); }
+.hour span { display: block; height: 1.3em; font-size: .75rem; }
+.named-bars .bar-row { grid-template-columns: 120px 1fr; }
+.named-bars .bar-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#players-body > .card { margin-bottom: 16px; }
+table.plays td { white-space: nowrap; }
