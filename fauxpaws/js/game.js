@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   var R = window.Rules, K = window.PlayKit, A = window.Art, D = window.Draw, S = window.Shapes, $ = function (id) { return document.getElementById(id); };
-  var st = K.stage($('stage')), g = R.newGame(7), mode = 'title', time = 0, L = {}, fx = EndlessKit.fx(), pen = null, judge = null, pop = 0, shake = 0, hint = false, show = 0, tick = 9, turn = 0;
+  var st = K.stage($('stage')), g = R.newGame(7), mode = 'title', time = 0, L = {}, fx = EndlessKit.fx(), pen = null, judge = null, pop = 0, shake = 0, hint = false, show = 0, tick = 9, turn = 0, next = null;
+  var OTHER = 1; // the demo's painting when the player's first one is the usual heart
   var SAY = { mirror: 'Draw it mirrored!', flip: 'Draw it upside down!', ghost: 'Invisible ink!', torch: 'Lights out!' };
   K.sounds({
     look: [['triangle', 523, 784, 0.16, 0.14]], blank: [['sine', 520, 260, 0.16, 0.14], ['sawtooth', 900, 300, 0.12, 0.03]], scratch: [['sawtooth', 2300, 1900, 0.035, 0.018]], paint: [['sine', 300, 900, 0.5, 0.1]], tick: [['square', 1100, 1050, 0.03, 0.05]],
@@ -19,9 +20,12 @@
       { id: 'copy20', icon: '🏛️', name: 'Sell 20 copies', test: function () { return g.passed >= 20; } },
       { id: 'k15', icon: '👑', name: 'Score 15,000', test: function (r) { return r.score >= 15000; } }
     ],
-    start: function (round) { g = R.newGame(round.seed); mode = 'play'; clear(); hint = kit.once('draw'); if (hint) g.left = g.job.look = 3.4; },
-    home: function () { mode = 'title'; g = R.newGame(7); clear(); }
+    start: function (round) { if (!kit.once('intro')) return begin(round, kit.once('draw')); mode = 'demo'; next = round; g = R.newGame(7); if (R.newGame(round.seed).job.shape === g.job.shape) g = R.newGame(OTHER); g.left = g.job.look = 2.4; clear(); },
+    home: function () { mode = 'title'; next = null; g = R.newGame(7); clear(); }
   });
+  function begin(round, help) { g = R.newGame(round.seed); mode = 'play'; next = null; clear(); hint = help; if (hint) g.left = g.job.look = 3.4; }
+  function ready() { if (mode !== 'demo') return; kit.once('intro', true); begin(next, true); }      // the raccoon has shown how, or was cut short by a tap
+  function guide() { return mode === 'title' || mode === 'demo' || (mode === 'play' && hint); }
   function clear() { fx.clear(); pen = judge = null; pop = 1; shake = 0; tick = 9; strikes(); }
   st.onfit = function () {
     var w = st.w, h = st.h, tall = h > 620; L.s = Math.min(w * 0.8, (h - 60) * (tall ? 0.52 : 0.56), 460); L.x = (w - L.s) / 2; L.y = Math.max(112, 60 + (h - 60) * 0.12); L.floor = Math.min(h - 96, L.y + L.s * 1.09 + Math.max(24, (h - L.y - L.s) * 0.2));
@@ -33,6 +37,7 @@
   // ---------- one line, drawn anywhere on or near the canvas ----------
   function at(e) { return [(e.clientX - L.x) / L.s * 100, (e.clientY - L.y) / L.s * 100]; }
   $('stage').addEventListener('pointerdown', function (e) {
+    if (mode === 'demo' && !(e.button > 0)) { ready(); return; }
     if (mode !== 'play' || e.button > 0 || pen) return; if (g.phase === 'judge') { if (R.skip(g)) events(); return; }
     var p = at(e); if (p[0] < -14 || p[0] > 114 || p[1] < -14 || p[1] > 114) return; if (g.phase === 'look') { if (g.t < 0.5 || g.job.look - g.left < 0.45) return; R.blank(g); events(); }
     pen = { id: e.pointerId, pts: [p] }; try { $('stage').setPointerCapture(e.pointerId); } catch (x) { /* made up by a test */ }
@@ -42,6 +47,7 @@
   $('stage').addEventListener('pointerup', lift); $('stage').addEventListener('pointercancel', lift);
 
   function events() {
+    if (mode === 'demo' && judge && g.events.some(function (e) { return e.type === 'look'; })) ready();
     g.events.splice(0).forEach(function (e) {
       var quiet = mode === 'title', s = quiet ? function () { /* the title is silent */ } : K.sfx, m = L.x + L.s / 2;
       if (e.type === 'look') { judge = null; pop = 0; show = 0; tick = 9; s('look'); if (g.job.twist && !quiet) kit.toast(SAY[g.job.twist]); }
@@ -52,7 +58,7 @@
     });
   }
   function verdict() {      // said when the paint is dry
-    var r = judge.r, x = L.x + L.s / 2, y = L.y + L.s * 0.5, great = r.pct >= R.GREAT; judge.said = true; if (mode === 'title') return;
+    var r = judge.r, x = L.x + L.s / 2, y = L.y + L.s * 0.5, great = r.pct >= R.GREAT; judge.said = true; if (mode === 'title') return; if (mode === 'demo') { K.sfx('great'); fx.burst(x, y, 34, ['#ffcf4a', '#e0506a', '#4fa8f0', '#5cb85a', '#fff'], 460, 5, 260); return; }
     if (!r.ok) { K.sfx('bad'); shake = 0.7; K.buzz(80); } else { K.sfx(great ? 'great' : 'good', great ? 1 + Math.min(5, g.streak) * 0.05 : 1); K.buzz(great ? 25 : 10); fx.word('+' + r.points.toLocaleString('en'), x, L.y - 8, true); fx.burst(x, y, great ? 34 : 14, ['#ffcf4a', '#e0506a', '#4fa8f0', '#5cb85a', '#fff'], great ? 460 : 280, 5, 260); if (great) kit.toast(g.streak > 1 ? 'Masterpiece ×' + r.mult : 'Masterpiece!'); }
     if (r.calm) K.sfx('calm');
   }
@@ -66,10 +72,10 @@
 
   // ---------- every frame ----------
   // The title: the raccoon copies one painting after another by himself.
-  function self() { var j = g.job, w, n; if (g.phase === 'draw') { if (!self.l || self.j !== j) { self.j = j; w = R.wanted(j); self.l = w.map(function (p, i) { var u = i / w.length * 6.283; return [p[0] * 0.92 + 4 + Math.sin(u * 2 + 1) * 1.6 + Math.sin(u * 5) * 0.8, p[1] * 0.92 + 4 + Math.cos(u * 3) * 1.5]; }); self.t = 0; } self.t += 1 / 60; n = Math.floor(self.t / 2.2 * self.l.length); pen = { pts: self.l.slice(0, Math.max(2, n)) }; if (n >= self.l.length - 2) { pen = null; R.finish(g, self.l.slice(0, -2)); g.strikes = 0; g.over = false; } } }
+  function self(dt) { var j = g.job, w, n; if (g.phase === 'draw') { if (!self.l || self.j !== j) { self.j = j; w = R.wanted(j); self.l = w.map(function (p, i) { var u = i / w.length * 6.283; return [p[0] * 0.92 + 4 + Math.sin(u * 2 + 1) * 1.6 + Math.sin(u * 5) * 0.8, p[1] * 0.92 + 4 + Math.cos(u * 3) * 1.5]; }); self.t = 0; } self.t += dt; n = Math.floor(self.t / 2.2 * self.l.length); pen = { pts: self.l.slice(0, Math.max(2, n)) }; if (n >= self.l.length - 2) { pen = null; R.finish(g, self.l.slice(0, -2)); g.strikes = 0; g.over = false; } } }
   function frame(dt) {
     time += dt; pop = Math.min(1, pop + dt * 3.4); shake = Math.max(0, shake - dt * 2); show = Math.max(0, show - dt * 4); turn += ((g.phase === 'draw' ? 1 : 0) - turn) * Math.min(1, dt * 8);
-    if (mode === 'title') self();
+    if (mode === 'title' || mode === 'demo') self(dt);
     if (mode !== 'over') {
       if (pen && g.phase === 'draw' && g.left <= dt + 0.02 && mode === 'play') { g.left = 0.05; lift(); if (g.phase === 'draw') { R.step(g, 0.1); } } else if (!(hint && g.phase === 'draw' && !pen)) R.step(g, dt);
       events(); if (mode === 'play' && g.phase === 'draw' && g.left < 3.05 && Math.ceil(g.left) < tick) { tick = Math.ceil(g.left); K.sfx('tick'); }
@@ -86,7 +92,7 @@
     if (judge) {
       r = judge.r; if (r.line) { D.copy(c, j.shape, j.twist, r.line, K.calm ? 1 : Math.min(1, judge.t / 0.75)); if (judge.said) { c.save(); c.translate(-r.r.x / r.r.k, -r.r.y / r.r.k); c.scale(1 / r.r.k, 1 / r.r.k); c.globalAlpha = Math.min(1, (judge.t - 0.75) * 3) * 0.95; c.setLineDash([3, 3.4]); c.lineCap = 'round'; c.lineWidth = 1.7 * r.r.k; c.strokeStyle = '#fff'; c.stroke(D.line(R.wanted(j))); c.restore(); } } else D.paper(c, '#fff', 0);
     } else if (g.phase === 'look') {
-      D.original(c, j.shape); if (j.twist === 'torch' && mode !== 'title') { t = (j.look - g.left) / j.look; x = 50 + Math.sin(t * 9) * 26; y = 14 + t * 74; c.beginPath(); c.rect(-9, -9, 118, 118); c.arc(x, y, 27, 0, 6.2832, true); c.fillStyle = '#14122c'; c.fill(); c.strokeStyle = 'rgba(255,235,150,.7)'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 27, 0, 7); c.stroke(); }
+      D.original(c, j.shape); if (guide() && !j.twist) trace(c, j); if (j.twist === 'torch' && mode !== 'title') { t = (j.look - g.left) / j.look; x = 50 + Math.sin(t * 9) * 26; y = 14 + t * 74; c.beginPath(); c.rect(-9, -9, 118, 118); c.arc(x, y, 27, 0, 6.2832, true); c.fillStyle = '#14122c'; c.fill(); c.strokeStyle = 'rgba(255,235,150,.7)'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 27, 0, 7); c.stroke(); }
     } else {
       D.paper(c, '#fff', 0); if (show > 0) { c.globalAlpha = show; D.original(c, j.shape); c.globalAlpha = 1; }
       if (pen && pen.pts.length > 1) { c.lineJoin = c.lineCap = 'round'; c.strokeStyle = '#2b2540'; c.lineWidth = 2.8; var p = j.twist === 'ghost' && mode === 'play' ? pen.pts.slice(-9) : pen.pts; c.stroke(D.line(p, true)); x = p[p.length - 1]; A.D(c, x[0], x[1], 2.6, '#e0506a'); if (pen.pts.length > 14) { c.setLineDash([2, 4]); c.lineWidth = 1.2; c.strokeStyle = 'rgba(43,37,64,.3)'; c.beginPath(); c.moveTo(x[0], x[1]); c.lineTo(pen.pts[0][0], pen.pts[0][1]); c.stroke(); c.setLineDash([]); A.D(c, pen.pts[0][0], pen.pts[0][1], 2.2, '#2f9e6e'); } }
@@ -100,7 +106,7 @@
       x = L.x - s * 0.1; y = L.y + s * 0.74; t = s * 0.34; c.save(); c.translate(x + t / 2, y + t / 2); c.scale(k, k); c.rotate(-0.07); c.translate(-t / 2, -t / 2); c.drawImage(D.frame(t, 1), -t * 0.09 - 6, -t * 0.09 - 6, t * 1.18 + 12, t * 1.18 + 12); c.scale(t / 100, t / 100); c.beginPath(); c.rect(0, 0, 100, 100); c.clip(); D.original(c, j.shape); c.restore();
       if (judge.r.pct && mode === 'play') A.put(c, A.word('“' + j.shape.name + '”', 15, '#fff', '#2b2540'), m, L.y + s * 1.09 + 32, 1);
     }
-    people(c); fx.draw(c, dt); if (hint && mode === 'play' && g.phase === 'draw' && !pen) helper(c);
+    people(c); if (guide() && !judge && !j.twist) mind(c, j); fx.draw(c, dt); if (pen && g.phase === 'draw' && (mode === 'title' || mode === 'demo')) { x = pen.pts[pen.pts.length - 1]; K.hand(c, L.x + x[0] * s / 100, L.y + x[1] * s / 100, 92, 1); } if (hint && mode === 'play' && g.phase === 'draw' && !pen) helper(c);
     if (mode === 'title') { k = c.createLinearGradient(0, st.h - 250, 0, st.h); k.addColorStop(0, 'rgba(20,14,50,0)'); k.addColorStop(1, 'rgba(20,14,50,.6)'); c.fillStyle = k; c.fillRect(0, st.h - 250, st.w, 250); }
   }
   function eye(c, x, y) { var look = g.phase === 'look'; A.D(c, x, y, 16, '#fff'); if (look) { A.O(c, x, y, 11, 7, '#cfe6ff'); A.D(c, x, y, 5.5, '#2b2540'); A.D(c, x - 2, y - 2, 1.8, '#fff'); } else { c.save(); c.translate(x, y); c.rotate(0.7); A.R(c, -3, -11, 6, 15, 2, '#c98a4a'); A.P(c, 'M-3.5 4 H3.5 Q4 9 0 13 Q-4 9 -3.5 4Z', '#e0506a'); c.restore(); } }
@@ -110,6 +116,18 @@
     A.O(c, l + L.r * 0.95, y + L.r * 1.06, L.r * 0.6, L.r * 0.1, 'rgba(30,10,30,.3)'); A.O(c, l + w - L.r * 0.85, y + L.r * 1.06, L.r * 0.6, L.r * 0.1, 'rgba(30,10,30,.3)');
     A.put(c, D.raccoon(L.r, m), l + L.r * 1.0, y - hop, 1, m === 'work' ? Math.sin(time * 7) * 0.03 : 0); A.put(c, D.guard(L.r, n), l + w - L.r * 0.85, y + Math.sin(time * 1.6) * 1.5 - (n === 3 ? Math.abs(Math.sin(time * 12)) * 8 : 0), 1);
     if (n === 0) for (var i = 0; i < 2; i++) { var t = (time * 0.5 + i * 0.5) % 1; c.globalAlpha = 1 - t; A.put(c, A.word('z', 20 + i * 5, '#fff', '#2b407f'), l + w - L.r * 0.5 + t * 16, y - L.r * 0.9 - t * 40, 1); c.globalAlpha = 1; }
+  }
+  // Look: a light runs along the outline, the part to remember.
+  function trace(c, j) {
+    var w = R.wanted(j), k = Math.min(1, Math.max(0, (j.look - g.left - 0.25) / (j.look - 0.6))), n = Math.max(2, Math.floor(k * w.length)), e = w[n - 1]; if (k <= 0) return; if (K.calm) n = w.length;
+    c.lineJoin = c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 5.4; c.stroke(D.line(w.slice(0, n), true)); c.strokeStyle = '#ffb51f'; c.lineWidth = 3; c.stroke(D.line(w.slice(0, n), true)); if (k < 1 && !K.calm) { A.D(c, e[0], e[1], 4.6, '#fff'); A.D(c, e[0], e[1], 3, '#ffb51f'); }
+  }
+  // The raccoon's thought: an open eye while the painting is there, then the painting as he remembers it.
+  function mind(c, j) {
+    var w = Math.min(st.w, L.s * 1.75), z = Math.min(46, L.r * 0.5), x = (st.w - w) / 2 + w * 0.53, y = Math.min(st.h - L.r * 0.92, L.floor + L.r * 0.36), k; if (mode === 'title') y = Math.min(y, st.h - 270); y += Math.sin(time * 2) * 2;
+    A.D(c, x - z * 1.12, y + z * 0.5, z * 0.13, '#fff'); A.D(c, x - z * 0.92, y + z * 0.66, z * 0.08, '#fff'); A.D(c, x, y, z + 3, 'rgba(30,20,60,.3)'); A.D(c, x, y, z, '#fff');
+    if (g.phase === 'look') { k = time % 2.2 < 0.12 ? 0.12 : 1; A.O(c, x, y, z * 0.74, z * 0.48 * k, '#cfe6ff'); c.strokeStyle = '#2b2540'; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y, z * 0.74, z * 0.48 * k, 0, 0, 7); c.stroke(); if (k === 1) { A.D(c, x, y - 1, z * 0.32, '#2b2540'); A.D(c, x - z * 0.1, y - z * 0.13, z * 0.1, '#fff'); } }
+    else { c.save(); c.beginPath(); c.arc(x, y, z - 4, 0, 7); c.clip(); c.translate(x - z * 0.82, y - z * 0.82); c.scale(z * 1.64 / 100, z * 1.64 / 100); D.original(c, j.shape); c.restore(); }
   }
   // The hand draws the first painting for a new player, once around, as a pale line.
   function helper(c) { var w = R.wanted(g.job), k = (time * 0.32) % 1.15, n = Math.max(2, Math.floor(Math.min(1, k) * w.length)), p = w.slice(0, n), e = p[n - 1]; c.save(); c.translate(L.x, L.y); c.scale(L.s / 100, L.s / 100); c.globalAlpha = 0.3; c.lineJoin = c.lineCap = 'round'; c.lineWidth = 3; c.strokeStyle = '#2b2540'; c.stroke(D.line(p, true)); c.restore(); c.globalAlpha = 1; K.hand(c, L.x + e[0] * L.s / 100, L.y + e[1] * L.s / 100, 92, 1); }

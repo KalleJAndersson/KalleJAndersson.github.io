@@ -1,6 +1,6 @@
 /* mazekit/core.js: the rules that the bomb maze games share (kernelpanic, todyefor). No DOM, so Node can test it.
  *
- * A board of W x H tiles with a pillar on every odd/odd tile. Players walk along the rows and columns, put
+ * A board of W x H tiles with a pillar on every odd/odd tile (or where the game wants them). Players walk along the rows and columns, put
  * down things that go off in a cross, and the game's own rules say what the blast does. A game gives `rules`:
  *   fuse, blast (seconds)       time until it goes off, and how long the cross is dangerous
  *   ownSafe                     true: your own blast does nothing to you
@@ -9,6 +9,9 @@
  *   hit(g, p, flame)            a player stands in it
  *   pace(g, p)                  speed factor; step(g, p, i): a player is in the middle of tile i
  *   tick(g, dt)                 every step; ends the round with Maze.end(g, winners)
+ *   board(g)                    the tiles with a pillar, for a board of its own; clear: free steps round every start
+ *   reach(g, i, power)          the tiles of a blast, when it is not a cross
+ *   free                        true: people walk in eight directions, not along rows and columns
  *   worth(g, p, cells)          for computer players: how good a blast over these tiles would be
  *   like(g, p, i)               for computer players: how good it is just to stand on tile i
  * Everything a phone needs to draw goes through pack() and unpack(). */
@@ -31,10 +34,11 @@
     var g = { rules: rules, t: [], paint: [], P: [], B: [], F: [], I: {}, fall: [], ev: [], time: 0, ready: opts.ready === undefined ? 3 : opts.ready, left: rules.time, over: false, winners: [], solo: !!opts.solo, rnd: rng(opts.seed || 1) };
     var i, x, y, share = opts.crates === undefined ? 0.62 : opts.crates;
     for (i = 0; i < N; i++) { x = i % W; y = (i / W) | 0; g.t.push(x % 2 && y % 2 ? PILLAR : FLOOR); g.paint.push(-1); }
+    if (rules.board) { g.t.fill(FLOOR); rules.board(g).forEach(function (j) { g.t[j] = PILLAR; }); }
     // The board looks the same from both ends, so nobody gets a better corner.
     for (i = 0; i <= (N - 1) / 2; i++) {
       x = i % W; y = (i / W) | 0;
-      if (g.t[i] === PILLAR || STARTS.some(function (s) { return Math.abs(s[0] - x) + Math.abs(s[1] - y) < 2; })) continue;
+      if (g.t[i] === PILLAR || STARTS.some(function (s) { return Math.abs(s[0] - x) + Math.abs(s[1] - y) < (rules.clear || 2); })) continue;
       if (g.rnd() < share) g.t[i] = g.t[N - 1 - i] = CRATE;
     }
     var turn = Math.floor(g.rnd() * 4);      // who starts in which corner; two players always get opposite ones
@@ -72,6 +76,25 @@
     }
     return false;
   }
+  // Eight directions, one axis at a time. A player is a box of 2 x HALF; only a tile it is about to enter can stop it,
+  // so nobody gets stuck on a balloon they are still standing beside. A corner that is just touched pushes it aside.
+  var HALF = 0.3;
+  function slide(g, p, a, d, dist, aside) {
+    var b = a === 'x' ? 'y' : 'x', edge = p[a] + d * HALF, was = Math.round(edge), now = Math.round(edge + d * dist);
+    function shut(tb) { return !(a === 'x' ? open(g, p, now, tb) : open(g, p, tb, now)); }
+    if (now === was) { p[a] += d * dist; return true; }
+    var lo = Math.round(p[b] - HALF), hi = Math.round(p[b] + HALF), l = shut(lo), h = shut(hi);
+    if (!l && !h) { p[a] += d * dist; return true; }
+    p[a] = now - d * (0.501 + HALF);
+    if (aside && l !== h) slide(g, p, b, l ? 1 : -1, dist, false);
+    return aside && l !== h;
+  }
+  function roam(g, p, dist) {
+    var x = p.dx || p.sx, y = p.dy || p.sy, k = x && y ? dist * 0.7071 : dist, a = false, b = false;
+    if (x) a = slide(g, p, 'x', x, k, !y); if (y) b = slide(g, p, 'y', y, k, !x);
+    p.x = Math.max(0, Math.min(W - 1, p.x)); p.y = Math.max(0, Math.min(H - 1, p.y));
+    return a || b;
+  }
   function face(p, dx, dy) { p.face = dy > 0 ? 0 : dx > 0 ? 1 : dy < 0 ? 2 : 3; }
   function walk(g, p, dt) {
     p.walk = false;
@@ -80,6 +103,7 @@
       p.x = Math.max(0, Math.min(W - 1, p.x + p.dx * 4.2 * dt)); p.y = Math.max(0, Math.min(H - 1, p.y + p.dy * 4.2 * dt)); p.walk = true; face(p, p.dx, p.dy); return;
     }
     var dist = p.speed * (g.rules.pace ? g.rules.pace(g, p) : 1) * dt;
+    if (g.rules.free) { p.walk = roam(g, p, dist); face(p, p.dx, p.dy); return; }
     if (go(g, p, p.dx, p.dy, dist)) { p.walk = true; face(p, p.dx, p.dy); }
     else if ((p.sx || p.sy) && go(g, p, p.sx, p.sy, dist)) { p.walk = true; face(p, p.sx, p.sy); }
     else face(p, p.dx, p.dy);
@@ -87,6 +111,7 @@
 
   // ---------- things that go off ----------
   function reach(g, i, power) {
+    if (g.rules.reach) return g.rules.reach(g, i, power);
     var out = [i], x = i % W, y = (i / W) | 0;
     DIRS.forEach(function (d) {
       for (var k = 1; k <= power; k++) {
@@ -194,7 +219,7 @@
     var was = p.goal;
     goal = best(w, function (i, d) {
       if (T[i] < Infinity) return -Infinity;
-      var v = g.rules.like(g, p, i) + (p.live < p.max && !(p.bad[i] > g.time) ? Math.min(6, g.rules.worth(g, p, reach(g, i, p.power))) : 0);
+      var v = g.rules.like(g, p, i) + (p.live < p.max && !(p.bad[i] > g.time) ? Math.min(g.rules.cap || 6, g.rules.worth(g, p, reach(g, i, p.power))) : 0);
       return v / (0.7 + d) + (i === was ? 0.25 : 0) + g.rnd() * 0.3 * (1.2 - p.skill);
     });
     p.goal = goal;
@@ -206,6 +231,11 @@
     p.sx = p.sy = 0;
     var dx = p.go % W - p.x, dy = ((p.go / W) | 0) - p.y;
     if (Math.abs(dx) < 0.04 && Math.abs(dy) < 0.04) { p.dx = p.dy = 0; return; }
+    if (g.rules.free) {      // straight ahead, and back to the middle of the row on the way
+      var flat = Math.abs(dx) > Math.abs(dy); p.dx = flat ? Math.sign(dx) : 0; p.dy = flat ? 0 : Math.sign(dy);
+      if (flat && Math.abs(dy) > 0.1) p.sy = Math.sign(dy); if (!flat && Math.abs(dx) > 0.1) p.sx = Math.sign(dx);
+      return;
+    }
     if (Math.abs(dx) > Math.abs(dy)) { p.dx = Math.sign(dx); p.dy = 0; } else { p.dx = 0; p.dy = Math.sign(dy); }
   }
 
@@ -220,7 +250,7 @@
       if (p.out && !p.person) continue;
       if (p.person || p.skill === undefined) { if (p.want > 0) { p.want -= dt; if (drop(g, p)) p.want = 0; } } else steer(g, p, dt);
       walk(g, p, dt);
-      if (!p.out && Math.abs(p.x - Math.round(p.x)) < 0.3 && Math.abs(p.y - Math.round(p.y)) < 0.3 && g.rules.step) g.rules.step(g, p, at(p));
+      if (!p.out && (g.rules.free || (Math.abs(p.x - Math.round(p.x)) < 0.3 && Math.abs(p.y - Math.round(p.y)) < 0.3)) && g.rules.step) g.rules.step(g, p, at(p));
     }
     g.B.slice().forEach(function (b) { b.t -= dt; if (b.t <= 0) explode(g, b); });
     for (i = g.F.length - 1; i >= 0; i--) { f = g.F[i]; f.t -= dt; if (f.t <= 0) { g.F.splice(i, 1); if (g.rules.settle) g.rules.settle(g, f); } }
