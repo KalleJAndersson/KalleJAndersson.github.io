@@ -7,7 +7,7 @@
  * Save: "mb.roomsent" = { cid, text }, what the mailbox has. */
 (function (root) {
   'use strict';
-  var EVERY = 45e3, FIRST = 12e3;
+  var EVERY = 45e3, FIRST = 12e3, AT_HOME = 10e3; // AT_HOME: how often at most from the room itself, where things change fast
 
   // The day is in every link, but a new day is no news.
   function same(text) { return text.replace(/&d=[^&]*/, ''); }
@@ -24,10 +24,11 @@
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.RoomSend = api;
 
-  var M = root.Mailbox, doc = root.document, src = doc.currentScript && doc.currentScript.src, busy = false, stop = false, waitTo = 0;
+  var M = root.Mailbox, doc = root.document, src = doc.currentScript && doc.currentScript.src, busy = false, stop = false, waitTo = 0, later = 0;
   function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function check() {
-    if (busy || stop || !M || !M.live() || Date.now() < waitTo || !read('mb.room')) return;
+    if (busy || stop || !M || !M.live() || !read('mb.room')) return;
+    if (Date.now() < waitTo) { clearTimeout(later); later = setTimeout(check, waitTo - Date.now() + 50); return; }
     if (!root.Room || !root.ShelfLink) { need(); return; }
     if (!root.Trophies || !root.BadgeBook) return; // shared/awards.js is fetching them
     var keys = [], d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; }, cid = M.cid();
@@ -36,11 +37,11 @@
     if (!news(t, read('mb.roomsent'), cid)) return;
     busy = true;
     M.room(t).then(function (r) {
-      busy = false; waitTo = Date.now() + EVERY;
+      busy = false; waitTo = Date.now() + (M.game ? EVERY : AT_HOME);
       if (!r.kept) { stop = true; return; } // in no league: asked again in the next game
       try { localStorage.setItem('mb.roomsent', JSON.stringify({ cid: cid, text: t })); } catch (e) { /* private mode */ }
     }, function (err) {
-      busy = false; waitTo = Date.now() + 3 * EVERY;
+      busy = false; waitTo = Date.now() + (M.game ? 3 * EVERY : EVERY);
       if (err && err.status >= 400 && err.status < 500 && err.status !== 429) stop = true; // an older mailbox: not again on this page
     });
   }
