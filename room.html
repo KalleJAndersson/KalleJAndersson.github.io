@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en" data-looks>
+<head>
+  <meta charset="utf-8">
+  <script src="shared/settings.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Your room · VB Arcade</title>
+  <meta property="og:title" content="🛋️ Come and see my room · VB Arcade">
+  <meta property="og:description" content="My games, my trophies and my creatures.">
+  <meta property="og:image" content="https://kallejandersson.github.io/planner/icons/vb-card.jpg">
+  <link rel="icon" type="image/png" sizes="32x32" href="planner/icons/vb-32.png">
+  <link rel="apple-touch-icon" href="planner/icons/vb-180.png">
+  <meta name="theme-color" content="#ff53a6">
+  <link rel="stylesheet" href="shared/scrollbar.css">
+  <style>
+    @font-face { font-family: VBSilk; src: url(shared/silkscreen.woff2); }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; }
+    body { margin: 0; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; background: #2b2358; color: #2a2470; font: 16px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button, a { font: inherit; -webkit-tap-highlight-color: transparent; }
+    header { flex: none; display: flex; align-items: center; gap: 8px; padding: max(6px, env(safe-area-inset-top)) 10px 6px; background: #ff53a6; color: #fff; border-bottom: 4px solid #9e0b52; }
+    h1 { flex: 1; min-width: 0; margin: 0; font-size: 20px; line-height: 1.15; text-align: center; text-shadow: 1px 1px 0 #9e0b52; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    h1 small { display: block; font-size: 13px; font-weight: 600; }
+    .round { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: #9e0b52; color: #fff; font-size: 20px; text-decoration: none; cursor: pointer; }
+    .chev { width: 11px; height: 11px; border: solid currentColor; border-width: 4px 4px 0 0; transform: translateX(-2px) rotate(45deg); }
+    .chev.back { transform: translateX(2px) rotate(-135deg); }
+
+    /* The room: #world is drawn in its own units and made smaller to fit (fit() below). It is moved sideways. */
+    #stage { position: relative; flex: 1; min-width: 0; min-height: 0; }
+    #view { height: 100%; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-x pan-y; }
+    #view::-webkit-scrollbar { display: none; }
+    #size { position: relative; overflow: hidden; }
+    #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; -webkit-user-select: none; }
+    #world > * { position: absolute; }
+    #world button, #world a { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-decoration: none; }
+    #world svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    #world :focus-visible { outline: 5px solid #2f7bff; outline-offset: 3px; border-radius: 12px; }
+    #shell { left: 0; top: 0; pointer-events: none; }
+    #sign { transform: translateX(-50%); padding: 0 20px 4px; border: 4px solid #ff8fc8; border-radius: 14px; background: #2b1450; box-shadow: 0 0 16px rgba(255,45,149,.6); font-family: VBSilk, monospace; line-height: 38px; white-space: nowrap; color: #fff; pointer-events: none; text-shadow: 0 0 5px #ff2d95, 0 0 12px #ff2d95, 0 0 24px #ff2d95, 0 2px 0 #c2136b; }
+    .side { position: absolute; z-index: 5000; bottom: 10px; width: 48px; height: 48px; background: rgba(43,35,88,.72); }
+    #left { left: 6px; } #right { right: 6px; }
+
+    /* An arcade machine with the game's picture on its screen */
+    .machine { width: 124px; height: 236px; transition: transform .15s; }
+    .machine:hover { transform: translateY(-5px); }
+    .machine img { position: absolute; left: 15px; top: 48px; width: 94px; height: 72px; border-radius: 5px; object-fit: cover; background: #1d1440; }
+    .machine b { position: absolute; left: 8px; right: 8px; top: 8px; height: 26px; overflow: hidden; font: 800 15px/26px system-ui, sans-serif; text-align: center; white-space: nowrap; text-overflow: ellipsis; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.65); }
+    .machine .crown { position: absolute; left: 0; right: 0; top: -36px; font-size: 34px; line-height: 38px; text-align: center; }
+    .machine .rank { position: absolute; left: 34px; right: 34px; top: 181px; height: 30px; font: 800 20px/30px system-ui, sans-serif; text-align: center; color: #fff36b; }
+    .empty { width: 124px; height: 200px; border: 5px dashed rgba(255,255,255,.75) !important; border-radius: 16px; font-size: 50px; color: #fff !important; }
+
+    /* On the walls */
+    .plank { height: 14px; border-radius: 4px; background: linear-gradient(#c98345, #8f5427); box-shadow: 0 6px 8px rgba(20,8,40,.3); }
+    .cup { width: 58px; height: 67px; }
+    .cup .no { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font: 900 21px/1 system-ui, sans-serif; color: #5a3a00; }
+    .metal2 svg { filter: grayscale(1) brightness(1.18); }
+    .metal3 svg { filter: hue-rotate(-18deg) saturate(.85) brightness(.8); }
+    .ghost { opacity: .4; filter: grayscale(1); }
+    #world .frame { width: 78px; height: 78px; padding: 6px; border-radius: 50%; background: conic-gradient(#fff0ad, #c98d14, #ffe68a, #b87a08, #fff0ad, #c98d14, #ffe68a, #b87a08, #fff0ad); box-shadow: 0 6px 8px rgba(20,8,40,.35); }
+    .frame img, .frame span { display: block; width: 66px; height: 66px; border-radius: 50%; background: #3b2a7a; font-size: 32px; line-height: 66px; text-align: center; }
+    .frame i { position: absolute; left: 0; right: 0; top: -24px; font: normal 27px/1 system-ui, sans-serif; text-align: center; }
+    #world .rosette { width: 74px; height: 74px; border-radius: 50%; border: 6px dotted #ffd0e6; background: #ff53a6; background-clip: padding-box; font-size: 30px; }
+    .rosette::before { content: ''; position: absolute; left: 6px; right: 6px; top: 42px; height: 44px; background: linear-gradient(90deg, #d6337f 44%, transparent 44% 56%, #d6337f 56%); clip-path: polygon(0 0, 100% 0, 100% 100%, 78% 80%, 56% 100%, 44% 100%, 22% 80%, 0 100%); }
+    .rosette span { position: absolute; inset: 5px; border-radius: 50%; background: #fff6d8; display: flex; align-items: center; justify-content: center; }
+    .cork { padding: 9px; border: 9px solid #a5632f; border-radius: 10px; background: #dcae74 radial-gradient(#c8965a 2px, transparent 2.5px) 0 0 / 17px 17px; box-shadow: 0 6px 10px rgba(20,8,40,.3); display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; overflow: hidden; }
+    #world .pin { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #b87a08; background: radial-gradient(circle at 35% 25%, #fffbe0, #ffd65a 60%, #eeb021); font-size: 23px; line-height: 38px; }
+    .cork .none { width: 100%; align-self: center; font-size: 40px; text-align: center; opacity: .45; }
+
+    /* On the floor */
+    .pet { width: 118px; height: 118px; will-change: transform; }
+    .pet > span { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; }
+    .pet.walk > span { animation: walk .5s ease-in-out infinite alternate; }
+    .pet.hop > span { animation: hop .55s ease-out; }
+    @keyframes walk { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-5px); } }
+    @keyframes hop { 40% { transform: translateY(-52px) scale(.95, 1.06); } 80% { transform: scale(1.08, .92); } }
+    .pet i { position: absolute; left: 0; right: 0; bottom: -20px; font: 800 19px/22px system-ui, sans-serif; text-align: center; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+    .glow { animation: glow 2.6s ease-in-out infinite alternate; }
+    @keyframes glow { from { opacity: 1; } to { opacity: .72; } }
+    @media (prefers-reduced-motion: reduce) { .glow, #knock::before, .pet > span { animation: none !important; } .machine { transition: none; } }
+    #tip { z-index: 4000; width: max-content; max-width: 330px; padding: 8px 16px; border-radius: 16px; background: #fffdf7; color: #2a2470; font-weight: 700; text-align: center; box-shadow: 0 5px 16px rgba(20,8,40,.45); pointer-events: none; transform-origin: 50% 100%; }
+
+    /* Places for things, while decorating */
+    .spot { display: none; }
+    .deco .spot { display: block; width: 150px; height: 74px; border: 5px dashed #fff !important; border-radius: 50%; background: rgba(43,35,88,.45) !important; color: #fff !important; font-size: 40px !important; line-height: 60px !important; }
+    .deco .spot.on { border-style: solid !important; border-color: #fff36b !important; background: rgba(255,83,166,.6) !important; }
+
+    /* At a friend's door, until it opens */
+    #knock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: #fff; font-size: 20px; font-weight: 700; text-align: center; padding: 20px; }
+    #knock::before { content: ''; width: 110px; height: 190px; border: 10px solid #5a2f8a; border-bottom: 0; border-radius: 16px 16px 0 0; background: radial-gradient(circle at 84% 56%, #ffd23f 6px, transparent 7px), linear-gradient(#bfeaff, #bfeaff) 50% 20px / 56px 58px no-repeat, #8f56d8; animation: knock 1s ease-in-out infinite; }
+    #knock.closed::before { animation: none; filter: brightness(.6); }
+    #knock p { margin: 0; }
+    @keyframes knock { 0%, 60%, 100% { transform: none; } 10%, 30% { transform: rotate(-1.500deg); } 20%, 40% { transform: rotate(1.500deg); } }
+    /* Under the room */
+    #bar { flex: none; display: flex; justify-content: center; gap: 8px; padding: 8px 10px max(8px, env(safe-area-inset-bottom)); background: #2b2358; }
+    .btn { position: relative; flex: 1 1 0; min-width: 0; max-width: 260px; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 8px; border: 0; border-bottom: 4px solid rgba(0,0,0,.3); border-radius: 14px; background: #6a55c4; color: #fff; font-weight: 700; line-height: 1.1; text-align: center; text-decoration: none; cursor: pointer; }
+    .btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+    #nextName { min-width: 0; max-height: 2.3em; overflow: hidden; overflow-wrap: anywhere; white-space: normal; line-height: 1.15; }
+    #next .chev { flex: none; }
+    .btn.main { background: #fff36b; color: #2a2470; border-bottom-color: #c98a00; }
+    .btn .n { position: absolute; right: -3px; top: -6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #e0245e; color: #fff; font-size: 14px; line-height: 24px; }
+
+    #deco { flex: none; display: flex; flex-direction: column; background: #fff8e6; padding-bottom: env(safe-area-inset-bottom); }
+    .tabs { flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 8px 0; }
+    #tabs { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; }
+    #tabs::-webkit-scrollbar { display: none; }
+    #tabs button { position: relative; flex: none; min-height: 42px; padding: 4px 12px; border: 2px solid #c98345; border-radius: 11px; background: #fff; color: #2a2470; font-weight: 700; cursor: pointer; }
+    #tabs button[aria-pressed=true] { background: #2b2358; border-color: #2b2358; color: #fff36b; }
+    #tabs .new::after { content: ''; position: absolute; right: -3px; top: -3px; width: 12px; height: 12px; border-radius: 50%; background: #e0245e; border: 2px solid #fff8e6; }
+    #done { flex: none; min-height: 44px; padding: 4px 16px; border: 0; border-radius: 99px; background: #3f8500; color: #fff; font-weight: 700; cursor: pointer; }
+    #find { flex: none; margin: 6px 10px 0; height: 42px; padding: 0 14px; border: 2px solid #c98345; border-radius: 11px; background: #fff; color: inherit; font: inherit; }
+    #say { flex: none; margin: 0; padding: 5px 12px 0; min-height: 26px; font-size: 14px; font-weight: 600; text-align: center; }
+    #picks { display: flex; gap: 8px; overflow: auto; padding: 5px 10px 10px; overscroll-behavior: contain; }
+    .pick { position: relative; flex: none; width: 112px; padding: 4px 4px 6px; border: 3px solid #ecd7a2; border-radius: 13px; background: #fff; color: #2a2470; font-size: 13px; line-height: 1.15; font-weight: 700; text-align: center; cursor: pointer; }
+    .pick svg, .pick img, .pick .big { display: block; width: 100%; height: 74px; border-radius: 8px; margin-bottom: 4px; object-fit: cover; }
+    .pick .big { font-size: 34px; line-height: 74px; background: #ffeec4; }
+    .pick[aria-pressed=true] { border-color: #ff53a6; background: #ffe6f2; }
+    .pick[aria-pressed=true]::after { content: '✓'; position: absolute; right: -4px; top: -4px; width: 24px; height: 24px; border-radius: 50%; background: #ff53a6; color: #fff; font-size: 15px; line-height: 24px; }
+    .pick.locked svg { filter: grayscale(.85) brightness(.72); }
+    .pick .lock { position: absolute; left: 0; right: 0; top: 24px; font-size: 26px; line-height: 34px; }
+    .pick small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: #6a5530; }
+    .pick .fresh { position: absolute; left: -4px; top: -4px; padding: 1px 7px; border-radius: 9px; background: #e0245e; color: #fff; font-size: 12px; line-height: 18px; }
+    @media (min-width: 700px) and (min-height: 600px) { #picks { flex-wrap: wrap; justify-content: center; max-height: 270px; } }
+
+    #card { width: min(380px, calc(100% - 24px)); max-height: 94dvh; padding: 0; border: 0; border-radius: 20px; background: #fffdf7; color: #2a2470; text-align: center; overflow: auto; }
+    #card::backdrop { background: rgba(20,10,45,.75); }
+    #card img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; background: #3b2a7a; }
+    #card h2 { margin: 12px 16px 2px; font-size: 22px; }
+    #card p { margin: 0 16px; font-size: 17px; }
+    #card .btn { max-width: none; margin: 14px 16px 16px; min-height: 54px; font-size: 19px; background: #3f8500; }
+    #cardX { position: absolute; right: 10px; top: 10px; }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #2f7bff; outline-offset: 2px; }
+    @media (max-height: 420px) { .deco header { display: none; } body.deco { flex-direction: row; } #deco { width: 330px; } #picks { flex-wrap: wrap; } .pick { width: 98px; } header { padding-top: 2px; padding-bottom: 2px; } #bar { padding-top: 4px; padding-bottom: 4px; } .btn { min-height: 42px; } .pick svg, .pick img, .pick .big { height: 44px; } .pick .big { line-height: 44px; } .pick .lock { top: 8px; } }
+    /* The dark looks (shared/looks.css has their colours) */
+    html[data-look] :is(#deco, #card) { background: var(--panel); color: var(--ink); }
+    html[data-look] #bar { background: var(--bg); }
+    html[data-look] :is(.pick, #tabs button, #find) { background: var(--panel2); border-color: var(--edge); color: var(--ink); }
+    html[data-look] #tabs button[aria-pressed=true] { background: #fff36b; border-color: #fff36b; color: #2a2470; }
+    html[data-look] .pick[aria-pressed=true] { border-color: #ff53a6; }
+    html[data-look] .pick small { color: var(--muted); }
+    html[data-look] .pick .big { background: var(--bg); }
+  </style>
+  <link rel="stylesheet" href="shared/looks.css">
+</head>
+<body>
+  <header>
+    <a class="round" id="home" href="https://peasant-s-bargain.github.io/vp-planner/" aria-label="To the arcade" title="To the arcade"><span class="chev back"></span></a>
+    <h1 id="title">Your room</h1>
+    <a class="round" id="shelf" href="trophies.html" aria-label="Trophy shelf" title="Trophy shelf">🏆</a>
+  </header>
+  <div id="stage">
+    <div id="view"><div id="size"><div id="world"></div></div></div>
+    <div id="knock" role="status" hidden><p>Knock knock…</p></div>
+    <button type="button" class="round side" id="left" aria-label="Look left"><span class="chev back"></span></button>
+    <button type="button" class="round side" id="right" aria-label="Look right"><span class="chev"></span></button>
+  </div>
+  <div id="bar">
+    <button type="button" class="btn main" id="decorate">🎨 Decorate<span class="n" id="news" hidden></span></button>
+    <button type="button" class="btn" id="invite">📣 Invite a friend</button>
+    <a class="btn" id="next" hidden><span id="nextName"></span><span class="chev"></span></a>
+    <a class="btn main" id="own" href="room.html" hidden>🛋️ Your own room</a>
+  </div>
+  <section id="deco" aria-label="Decorate" hidden>
+    <div class="tabs"><div id="tabs" role="group" aria-label="What to change"></div><button type="button" id="done">Done</button></div>
+    <input type="search" id="find" placeholder="Search games" aria-label="Search games" hidden>
+    <p id="say" role="status"></p>
+    <div id="picks"></div>
+  </section>
+  <dialog id="card" aria-labelledby="cardTitle">
+    <button type="button" class="round" id="cardX" aria-label="Close">✕</button>
+    <img id="cardPic" alt="">
+    <h2 id="cardTitle"></h2>
+    <p id="cardSay"></p>
+    <a class="btn" id="cardGo">Play</a>
+  </dialog>
+  <script src="shared/badgebook.js"></script>
+  <script src="shared/trophies.js"></script>
+  <script src="shared/moregames.js"></script>
+  <script src="shared/mailbox.js"></script>
+  <script src="shared/leaderboard.js"></script>
+  <script src="shared/cup.js"></script>
+  <script src="shared/creatures.js"></script>
+  <script src="shared/titles.js"></script>
+  <script src="shared/awards.js"></script>
+  <script src="shared/shelflink.js"></script>
+  <script src="shared/room.js"></script>
+  <script src="shared/roomsend.js"></script>
+  <script>
+  // text: a link to a friend's room, or '' for the player's own. now: when it is visited from the league list, what the
+  // mailbox says about it ({ name, places, titles, next }), else null.
+  function openRoom(text, now) {
+    'use strict';
+    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink;
+    var BOOK = Object.assign({ vb: { badges: T.ARCADE.map(function (b) { return [b.id]; }) } }, window.BadgeBook);
+    var arcade = null, live = null, boards = {}, titles = [], held = null, count = 0, me = null, hallGames = [], facts = {};
+    // A friend's room: everything comes from the link, and nothing is saved.
+    var visit = R.unpack(text), friend = visit && LINK.unpack(text, BOOK), saves = {};
+    if (!friend) visit = null;
+
+    function $(id) { return document.getElementById(id); }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function write(k, v) { if (friend) { saves[k] = v; return; } try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+    function read(k) { if (friend) return Object.prototype.hasOwnProperty.call(saves, k) ? saves[k] : null; try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+    function keys() { if (friend) return Object.keys(saves); var out = []; try { for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch (e) { /* none */ } return out; }
+    // A name the arcade gave ("The Sleepy Player") is longer than the ones players may choose.
+    function name() { var n = friend ? friend.name : M.nameMe(); return M.isGiven(n) ? n : L.rules.cleanName(n) || 'A friend'; }
+    function whose(n) { return n + (/s$/i.test(n) ? "'" : "'s"); }
+    function today() { var d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+    function hour() { return new Date().getHours(); }
+    function still() { return V.calm() || matchMedia('(prefers-reduced-motion: reduce)').matches; }
+    function gameOf(f) { return arcade && arcade.games.filter(function (g) { return window.MoreGames.folderOf(g) === f; })[0]; }
+    function gameTitle(f) { var g = gameOf(f), b = window.BadgeBook[f], r = L.rules.READERS[f]; return g ? g.title : b ? b.title : (r && r.title) || 'A game'; }
+    function pic(f) { var i = el('img'); i.alt = ''; i.draggable = false; i.src = 'planner/thumbs/small/' + f + '.webp'; i.addEventListener('error', function () { i.style.visibility = 'hidden'; }); return i; }
+
+    var room = visit ? visit.room : R.clean(read('mb.room'));
+    function save() { if (!friend) write('mb.room', room); }
+    if (friend && now) friend.name = now.name;
+
+    // ---------- the games along the wall ----------
+    function lastPlayed() {
+      return keys().map(function (k) { return /^mb\.last\./.test(k) ? { f: k.slice(8), at: Number(read(k)) || 0 } : null; }).filter(Boolean).sort(function (a, b) { return b.at - a.at; }).map(function (x) { return x.f; });
+    }
+    function machines() {
+      if (visit) return visit.list.filter(function (m) { return !live || live.indexOf(m.folder) >= 0; });
+      var list = room.games || room.auto;
+      if (arcade) {
+        var folders = {};
+        arcade.games.forEach(function (g) { folders[g.id] = window.MoreGames.folderOf(g); });
+        list = R.machines(room, hallGames.map(function (id) { return folders[id]; }), V.favs().ids.map(function (id) { return folders[id]; }), lastPlayed(), function (f) { return live.indexOf(f) >= 0; });
+        if (!room.games && list.join() !== room.auto.join()) { room.auto = list; save(); }
+      } else if (!list.length) list = lastPlayed().slice(0, R.MACHINES);
+      return list.map(function (f) { return { folder: f, place: boards[f] ? boards[f].place : 0 }; });
+    }
+
+    // ---------- drawings only this page needs ----------
+    var PAINT = [['#e2405a', '#a81f38'], ['#3b72e0', '#234a9e'], ['#2fa866', '#1c7446'], ['#8f56d8', '#5f33a0'], ['#f08a24', '#b85e0c'], ['#1ba3b8', '#0f6f80']];
+    function cabinet(i) {
+      var c = PAINT[i % PAINT.length];
+      return R.svg(124, 236, '<ellipse cx="62" cy="230" rx="62" ry="8" fill="rgba(20,10,40,.3)"/><path d="M6 8Q6 0 14 0h96q8 0 8 8v30l-6 8v78l12 26v78H0v-78l12-26V46l-6-8z" fill="' + c[1] + '"/>' +
+        '<rect x="6" y="4" width="112" height="34" rx="7" fill="' + c[0] + '"/><path d="M12 42h100v84H12z" fill="#17102e"/><path d="M12 126h100l11 24H1z" fill="' + c[0] + '"/>' +
+        '<path d="M34 140v-14" stroke="#eee" stroke-width="5" stroke-linecap="round"/><circle cx="34" cy="125" r="7" fill="#ffd23f"/><ellipse cx="72" cy="138" rx="7" ry="5" fill="#fff36b"/><ellipse cx="90" cy="138" rx="7" ry="5" fill="#8fe0f2"/>' +
+        '<path d="M1 150h122v76H1z" fill="' + c[1] + '"/><path d="M1 150h122v9H1z" fill="rgba(0,0,0,.25)"/><rect x="28" y="172" width="68" height="46" rx="6" fill="rgba(0,0,0,.3)"/><path d="M8 164v54M116 164v54" stroke="' + c[0] + '" stroke-width="6" stroke-linecap="round"/>');
+    }
+    var CUP = '<svg viewBox="0 0 92 106" aria-hidden="true"><defs><linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#b87a08"/><stop offset=".28" stop-color="#ffe98f"/><stop offset=".5" stop-color="#f6c02c"/><stop offset=".8" stop-color="#d9930f"/><stop offset="1" stop-color="#8f5a00"/></linearGradient></defs>' +
+      '<path d="M22 14H8c-4 22 6 36 24 38M70 14h14c4 22-6 36-24 38" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/><path d="M18 6h56c0 34-8 54-28 54S18 40 18 6z" fill="url(#gold)"/><ellipse cx="46" cy="6" rx="28" ry="4.500" fill="#ffe98f"/><path d="M41 58h10l3 20H38zM30 78h32l4 8H26z" fill="url(#gold)"/><path d="M20 86h52v18H20z" fill="#33203f"/></svg>';
+    var DOOR = R.svg(150, 320, '<path d="M0 320V24Q0 8 16 8h118q16 0 16 16v296z" fill="#5a2f8a"/><path d="M14 320V34q0-10 10-10h102q10 0 10 10v286z" fill="#8f56d8"/><rect x="30" y="66" width="90" height="96" rx="10" fill="#bfeaff"/><path d="M36 150 96 72M60 156l54-70" stroke="#fff" stroke-width="7" opacity=".6"/><rect x="30" y="184" width="90" height="112" rx="10" fill="#7a45c0"/><circle cx="118" cy="190" r="9" fill="#ffd23f"/><rect x="18" y="-22" width="114" height="42" rx="9" fill="#2b2358" stroke="#ffd23f" stroke-width="4"/>');
+
+    // ---------- the room ----------
+    var world = $('world'), view = $('view'), scale = 1, box = null, pets = [], spot = 2, tab = '', tipEl = null, tipTimer = 0, wide = 0;
+    // Puts a thing in the room. x: its middle, y: where its bottom is.
+    function put(e, x, y, w, h, z) { e.style.left = (x - w / 2) + 'px'; e.style.top = (y - h) + 'px'; if (z != null) e.style.zIndex = Math.round(z); world.appendChild(e); return e; }
+    // A word about something, over it, until the next tap.
+    function tip(text, x, y) {
+      if (tipEl) tipEl.remove();
+      clearTimeout(tipTimer);
+      if (!text) { tipEl = null; return; }
+      tipEl = el('div', '', text); tipEl.id = 'tip'; tipEl.setAttribute('role', 'status');
+      tipEl.style.fontSize = Math.max(18, 16 / scale) + 'px';
+      world.appendChild(tipEl);
+      var w = tipEl.offsetWidth, from = view.scrollLeft / scale + 8, to = (view.scrollLeft + view.clientWidth) / scale - w - 8;
+      tipEl.style.left = Math.max(from, Math.min(to, x - w / 2)) + 'px';
+      tipEl.style.top = Math.max(6, y - tipEl.offsetHeight - 14) + 'px';
+      tipTimer = setTimeout(function () { tip(''); }, 4000);
+    }
+    function says(e, text, x, y) {
+      e.type = 'button'; e.setAttribute('aria-label', text);
+      e.addEventListener('click', function () { tip(text, x, y); });
+      return e;
+    }
+
+    var MID = 310; // from the middle of the window to the first machine
+    // How big: the room is always as high as the screen, and more of it shows on a tall one.
+    function measure(n) {
+      var vw = view.clientWidth, vh = view.clientHeight, s = Math.max(.15, Math.min(vh / 780, Math.max(vh / 1150, vw / 840)));
+      var h = Math.max(780, vh / s), more = h - 780, left = Math.ceil(n / 2), right = n - left;
+      var b = { s: s, h: h, wall: Math.round(540 + more * .45), slots: [Math.max(3, left), Math.max(3, right)] };
+      b.floor = h - b.wall;
+      var w = 230 + b.slots[0] * 140 + 2 * MID + b.slots[1] * 140 + 230 + 190;
+      b.pad = Math.max(0, (vw / s - w) / 2);
+      b.w = w + 2 * b.pad;
+      b.l0 = b.pad + 230; b.l1 = b.l0 + b.slots[0] * 140; b.mid = b.l1 + MID; b.r0 = b.l1 + 2 * MID; b.r1 = b.r0 + b.slots[1] * 140;
+      b.spots = [b.pad + 125, b.mid - 212, b.mid, b.mid + 212, b.r1 + 115];
+      return b;
+    }
+
+    function draw() {
+      var list = machines(), old = box, at = old ? (view.scrollLeft + wide / 2) / scale - old.mid : 0, e; // what is in the middle stays there
+      wide = view.clientWidth;
+      box = measure(list.length + (tab === 'games' && list.length < R.MACHINES ? 1 : 0)); scale = box.s;
+      var base = box.wall, y;
+      tip('');
+      world.textContent = '';
+      world.style.width = box.w + 'px'; world.style.height = box.h + 'px'; world.style.transform = 'scale(' + scale + ')';
+      $('size').style.width = Math.floor(box.w * scale) + 'px'; $('size').style.height = Math.floor(box.h * scale) + 'px';
+      e = el('div'); e.id = 'shell'; e.style.width = box.w + 'px'; e.style.height = box.h + 'px';
+      e.innerHTML = R.svg(box.w, box.h, R.shell(room, box.w, box.wall, box.floor, 'sh', R.evening(hour()))); // our own drawings only
+      world.appendChild(e);
+      e = el('div'); e.innerHTML = R.svg(332, 246, R.windowArt(room.view, hour())); e.style.width = '332px'; e.style.height = '246px'; e.style.pointerEvents = 'none';
+      put(e, box.mid, base - 168, 332, 246, 1);
+      e = el('div', '', whose(name()) + ' room'); e.id = 'sign'; e.style.fontSize = Math.min(32, 760 / e.textContent.length) + 'px';
+      put(e, box.mid, base - 424, 0, 50, 2);
+      e = el('div'); e.innerHTML = R.svg(460, 130, R.rug(room.rug)); e.style.width = '520px'; e.style.height = '147px'; e.style.pointerEvents = 'none';
+      put(e, box.mid, base + 78 + 147, 520, 147, 1);
+      drawWalls(base);
+
+      // The machines, half of them on each side of the window.
+      var spare = tab === 'games' && list.length < R.MACHINES, all = list.length + (spare ? 1 : 0), half = Math.ceil(all / 2);
+      for (var i = 0; i < all; i++) {
+        var x = i < half ? box.l1 - 70 - (half - 1 - i) * 140 : box.r0 + 70 + (i - half) * 140;
+        if (i === list.length) { e = el('button', 'empty', '+'); e.type = 'button'; e.setAttribute('aria-label', 'Add a game'); e.addEventListener('click', function () { say('Pick a game for the new machine.'); }); put(e, x, base + 22, 124, 200, base + 20); }
+        else put(machine(list[i], i), x, base + 26, 124, 236, base + 26);
+      }
+      // Things on the floor, and their places while decorating
+      box.spots.forEach(function (x, i) {
+        var id = room.spots[i], y = base + (i === 2 ? 52 : 44), t = id && R.thing(id), b;
+        if (t) {
+          b = el(tab ? 'button' : 'div'); b.innerHTML = t.svg; b.style.width = t.w + 'px'; b.style.height = t.h + 'px';
+          if (tab) { b.type = 'button'; b.setAttribute('aria-label', 'Change ' + R.item('thing', id).name); b.addEventListener('click', function () { pickSpot(i); }); } else b.style.pointerEvents = 'none';
+          put(b, x, y, t.w, t.h, y);
+        }
+        b = el('button', 'spot' + (i === spot ? ' on' : ''), t ? '' : '+'); b.type = 'button';
+        b.setAttribute('aria-label', 'Place ' + (i + 1)); b.addEventListener('click', function () { pickSpot(i); });
+        if (tab === 'thing') put(b, x, y + 30, 150, 74, t ? y - 1 : y);
+      });
+      e = el('a'); e.href = window.MoreGames.ARCADE; e.setAttribute('aria-label', 'Door to the arcade'); e.innerHTML = DOOR; e.style.width = '150px'; e.style.height = '320px';
+      var sign = el('span', '', 'ARCADE'); sign.style.cssText = 'position:absolute;left:0;right:0;top:-14px;font:22px/26px VBSilk,monospace;color:#fff36b;text-align:center'; e.appendChild(sign);
+      put(e, box.w - box.pad - 100, base + 4, 150, 320, 3);
+      drawPets(base);
+
+      view.scrollLeft = (box.mid + at) * scale - view.clientWidth / 2;
+      sides();
+    }
+
+    function machine(m, i) {
+      var b = el('button', 'machine'), t = gameTitle(m.folder);
+      b.type = 'button'; b.innerHTML = cabinet(i);
+      b.appendChild(pic(m.folder)); b.appendChild(el('b', '', t));
+      if (m.place === 1) b.appendChild(el('span', 'crown', '👑'));
+      if (m.place) b.appendChild(el('span', 'rank', '#' + m.place));
+      b.setAttribute('aria-label', t + (m.place ? ', number ' + m.place + ' in the world' : ''));
+      b.addEventListener('click', function () { openCard(m); });
+      return b;
+    }
+
+    // Cups on a shelf and world records over the machines to the left, the badges to the right, titles beside the window.
+    function drawWalls(base) {
+      var w = box.l1 - box.pad - 60, x0 = box.pad + 30, fits = Math.floor(w / 72), shelf = base - 292, e, i, x;
+      var cups = T.cups(read, count).map(function (c) { return { text: 'Weekly cup' + (c.title ? ' in ' + c.title : '') + (c.week ? ', ' + T.weekText(c.week) : '') }; });
+      var leagues = (friend ? [] : read('mb.leagues') || []).slice().reverse().filter(function (l) { return l.place > 0 && l.place < 4; }).map(function (l) { return { metal: l.place, no: l.place, text: '#' + l.place + ' in ' + l.title }; });
+      var all = cups.concat(leagues).slice(0, fits);
+      e = el('div', 'plank'); e.style.width = w + 'px'; put(e, x0 + w / 2, shelf + 14, w, 14, 2);
+      (all.length ? all : [{ ghost: true, text: 'Win a weekly cup and it stands here' }]).forEach(function (c, i) {
+        var b = el('button', 'cup' + (c.metal ? ' metal' + c.metal : '') + (c.ghost ? ' ghost' : ''));
+        b.innerHTML = CUP; if (c.no) b.appendChild(el('span', 'no', c.no));
+        x = x0 + 42 + i * 72; put(says(b, c.text, x, shelf - 70), x, shelf + 1, 58, 67, 3);
+      });
+      var recs = T.records(read, keys(), held), room84 = Math.floor(w / 92);
+      (recs.length ? recs.slice(0, room84) : [null]).forEach(function (r, i) {
+        var b = el('button', 'frame' + (r ? '' : ' ghost')), img;
+        if (r) { img = el('img'); img.alt = ''; img.src = 'planner/thumbs/icons/' + r.folder + '.png'; img.addEventListener('error', function () { img.replaceWith(el('span', '', '👑')); }); b.appendChild(img); if (r.now) b.appendChild(el('i', '', '👑')); }
+        else b.appendChild(el('span', '', '👑'));
+        x = x0 + 48 + i * 92;
+        put(says(b, r ? 'World record in ' + (friend ? gameTitle(r.folder) : r.title) + (r.score ? ': ' + L.showBest(r.folder, r.score) : '') : 'Be number one in the world and it hangs here', x, shelf - 170), x, shelf - 84, 78, 78, 3);
+      });
+      // The newest badges can't be told apart, so the rarest go first: those of the arcade, then the games with most won.
+      var won = [], bw = box.r1 + 200 - box.r0 - 20, per = Math.floor((bw - 31) / 51);
+      T.badges(window.BadgeBook, read, keys(), { cups: cups.length }).forEach(function (g) { g.badges.forEach(function (b) { if (b.won) won.push({ icon: b.icon, text: b.name + (g.folder ? ' · ' + gameTitle(g.folder) : '') }); }); });
+      e = el('div', 'cork'); e.style.width = bw + 'px'; e.style.height = '186px';
+      won.slice(0, per * 3).forEach(function (b, i) {
+        var px = box.r0 + 10 + 41 + (i % per) * 51, py = base - 278 - 186 + 18 + Math.floor(i / per) * 51;
+        e.appendChild(says(el('button', 'pin', b.icon), b.text, px, py));
+      });
+      if (!won.length) e.appendChild(el('span', 'none', '🏅'));
+      put(e, box.r0 + 10 + bw / 2, base - 278, bw, 186, 2);
+      titles.filter(function (t) { return t.mine; }).slice(0, 4).forEach(function (t, i) {
+        var b = el('button', 'rosette'); b.appendChild(el('span', '', N.icon(t.category)));
+        x = box.mid + (i % 2 ? 1 : -1) * 222; var y = base - 306 + Math.floor(i / 2) * 104;
+        put(says(b, N.name(t.category), x, y - 76), x, y, 74, 74, 2);
+      });
+    }
+
+    // ---------- the creatures ----------
+    function drawPets(base) {
+      var top = base + 122, deep = box.h - 14 - top, was = pets, z = friend ? null : Z.collect(read, write, M.dailyMarks(), today());
+      var weeks = (read('mb.pets') || []).slice().sort().reverse().slice(0, 8);
+      pets = weeks.map(function (w, i) {
+        var b = el('button', 'pet'), in_ = el('span'), old = was.filter(function (q) { return q.week === w; })[0];
+        in_.innerHTML = Z.draw(w, false); b.appendChild(in_); b.type = 'button'; b.setAttribute('aria-label', Z.name(w));
+        b.style.left = b.style.top = '0'; world.appendChild(b);
+        var q = { week: w, e: b, wait: i * .6, dx: old ? old.dx : (i % 2 ? 1 : -1) * (95 + i * 62), dy: old ? old.dy : (i * .37 + .3) % 1, tx: 0, ty: 0, go: false };
+        b.addEventListener('click', function () {
+          q.go = false; q.wait = 2.5; b.classList.remove('hop', 'walk'); void b.offsetWidth; b.classList.add('hop');
+          tip('♥ ' + Z.name(w), box.mid + q.dx, top + q.dy * deep - 118);
+        });
+        stand(q, top, deep);
+        return q;
+      });
+      pets.top = top; pets.deep = deep;
+      // This week's: a shadow until it is won.
+      if (z && !z.won) {
+        var s = el('button', 'pet'), sp = el('span'); sp.innerHTML = Z.draw(z.week, true); s.appendChild(sp); s.appendChild(el('i', '', z.n + ' / ' + Z.NEED));
+        put(says(s, 'Finish ' + Z.NEED + ' daily challenges this week and ' + Z.name(z.week) + ' moves in', box.mid - 250, base + 90), box.mid - 250, base + 206, 118, 118, base + 206);
+      }
+    }
+    function stand(q, top, deep) {
+      var y = top + q.dy * deep;
+      q.e.style.transform = 'translate(' + (box.mid + q.dx - 59).toFixed(1) + 'px,' + (y - 118).toFixed(1) + 'px)';
+      q.e.style.zIndex = Math.round(y);
+    }
+    var last = 0;
+    function step(now) {
+      requestAnimationFrame(step);
+      var dt = Math.min(.1, (now - last) / 1000); last = now;
+      if (still() || !box) { pets.forEach(function (q) { q.e.classList.remove('walk'); }); return; }
+      pets.forEach(function (q) {
+        if (q.go) {
+          var a = q.tx - q.dx, b = (q.ty - q.dy) * pets.deep, far = Math.hypot(a, b), d = 46 * dt;
+          if (far <= d) { q.go = false; q.wait = 1.5 + Math.random() * 5; q.e.classList.remove('walk'); return; }
+          q.dx += a / far * d; q.dy += b / far * d / pets.deep;
+          stand(q, pets.top, pets.deep);
+        } else if ((q.wait -= dt) <= 0) {
+          var reach = box.r1 - box.mid + 60;
+          // Mostly around the rug, now and then a walk along the machines
+          q.tx = (Math.random() * 2 - 1) * (Math.random() < .75 ? 330 : reach); q.ty = Math.random(); q.go = true;
+          q.e.classList.remove('hop'); q.e.classList.add('walk');
+        }
+      });
+    }
+
+    // ---------- moving around ----------
+    function sides() {
+      $('left').hidden = view.scrollLeft < 8; $('right').hidden = view.scrollLeft + view.clientWidth > view.scrollWidth - 8;
+    }
+    function look(dir) { view.scrollBy({ left: dir * view.clientWidth * .75, behavior: still() ? 'auto' : 'smooth' }); }
+    function lookAt(x) { view.scrollTo({ left: x * scale - view.clientWidth / 2, behavior: still() ? 'auto' : 'smooth' }); }
+    $('left').addEventListener('click', function () { look(-1); });
+    $('right').addEventListener('click', function () { look(1); });
+    view.addEventListener('scroll', sides, { passive: true });
+    view.addEventListener('wheel', function (e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.ctrlKey && view.scrollHeight <= view.clientHeight + 1) { view.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    // A mouse can drag the room, as a finger does. A drag is not a click.
+    var drag = null;
+    view.addEventListener('pointerdown', function (e) { drag = e.pointerType === 'mouse' && e.button === 0 ? { x: e.clientX, at: view.scrollLeft, moved: false } : null; });
+    window.addEventListener('pointermove', function (e) { if (!drag) return; if (Math.abs(e.clientX - drag.x) > 6) drag.moved = true; if (drag.moved) view.scrollLeft = drag.at - (e.clientX - drag.x); });
+    window.addEventListener('pointerup', function () { var d = drag; drag = null; if (d && d.moved) { view.addEventListener('click', stop, true); setTimeout(function () { view.removeEventListener('click', stop, true); }, 0); } });
+    function stop(e) { e.stopPropagation(); e.preventDefault(); }
+    view.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    // ---------- a machine up close ----------
+    function openCard(m) {
+      var t = gameTitle(m.folder), who = friend ? name() : 'You', b = boards[m.folder];
+      $('cardPic').src = 'planner/thumbs/' + m.folder + '.jpg';
+      $('cardTitle').textContent = t;
+      $('cardSay').textContent = !m.place ? '' : who + (friend ? ' is ' : ' are ') + (m.place === 1 ? 'number one in the world!' : '#' + m.place + (b && !friend ? ' of ' + b.of : '') + ' in the world.') + (friend ? ' Can you beat that?' : '');
+      $('cardGo').href = m.folder + '/';
+      $('card').showModal();
+    }
+    $('cardX').addEventListener('click', function () { $('card').close(); });
+    $('card').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+
+    // ---------- decorating ----------
+    var TABS = [['thing', '🪴 Things'], ['wall', '🧱 Wall'], ['floor', '🟫 Floor'], ['lights', '💡 Lights'], ['rug', '🧶 Rug'], ['view', '🪟 Window'], ['games', '🕹️ Games']];
+    function say(t) { $('say').textContent = t; }
+    function news() { return R.ITEMS.filter(function (i) { return i.need && room.have.indexOf(i.key) >= 0 && room.seen.indexOf(i.key) < 0; }); }
+    function count_() {
+      if (friend) return;
+      var badges = T.badges(window.BadgeBook, read, keys(), { cups: T.cups(read, count).length }), f = T.facts(read, keys(), { cups: T.cups(read, count).length });
+      facts = Object.assign({}, f, { badges: badges.reduce(function (n, g) { return n + g.won; }, 0), points: me ? me.points : 0, titles: titles.filter(function (t) { return t.mine; }).length });
+      var have = R.unlock(room, facts);
+      if (have.join() !== room.have.join()) { room.have = have; save(); }
+      var n = news().length; $('news').hidden = !n; $('news').textContent = n; $('news').setAttribute('aria-label', n + ' new');
+    }
+    function pickSpot(i) { spot = i; if (tab !== 'thing') { openTab('thing'); } else { draw(); picks(); } lookAt(box.spots[i]); }
+    function openTab(t) {
+      tab = t;
+      document.body.classList.toggle('deco', !!t);
+      $('deco').hidden = !t; $('bar').hidden = !!t; $('find').hidden = t !== 'games'; $('find').value = '';
+      if (!t) { draw(); count_(); $('decorate').focus({ preventScroll: true }); return; }
+      say('');
+      picks(true);
+      draw();
+      if (t === 'thing') lookAt(box.spots[spot]); else if (t !== 'games') lookAt(box.mid);
+    }
+    function change(slot, id) {
+      if (slot === 'thing') room.spots = R.place(room.spots, spot, id); else room[slot] = id;
+      save(); draw(); picks();
+    }
+    function pick(art, title, on, tap) {
+      var b = el('button', 'pick'); b.type = 'button'; b.setAttribute('aria-pressed', String(!!on));
+      if (typeof art === 'string') { b.innerHTML = art; } else b.appendChild(art);
+      b.appendChild(document.createTextNode(title)); b.addEventListener('click', tap);
+      return b;
+    }
+    function picks(fresh) {
+      var root = $('picks'), at = [root.scrollLeft, root.scrollTop], unseen = news().map(function (i) { return i.key; });
+      if (fresh) shown = unseen;
+      $('tabs').textContent = '';
+      TABS.forEach(function (t) {
+        var b = el('button', unseen.some(function (k) { return k.split('.')[0] === t[0]; }) && t[0] !== tab ? 'new' : '', t[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(t[0] === tab));
+        b.addEventListener('click', function () { openTab(t[0]); }); $('tabs').appendChild(b);
+        if (t[0] === tab) setTimeout(function () { $('tabs').scrollLeft = b.offsetLeft - $('tabs').offsetLeft - 60; }, 0);
+      });
+      root.textContent = '';
+      if (tab === 'games') gamePicks(root);
+      else {
+        if (tab === 'thing') root.appendChild(pick(el('span', 'big', '✕'), 'Nothing', !room.spots[spot], function () { change('thing', ''); }));
+        R.ITEMS.filter(function (i) { return i.slot === tab; }).forEach(function (i) {
+          var has = room.have.indexOf(i.key) >= 0, on = tab === 'thing' ? room.spots[spot] === i.id : room[tab] === i.id, how = R.how(i, facts);
+          var b = pick(R.sample(i, hour()), i.name, on, function () { if (has) { say(''); change(tab, i.id); } else say('🔒 ' + i.name + ': ' + how); });
+          if (!has) { b.classList.add('locked'); b.appendChild(el('span', 'lock', '🔒')); b.appendChild(el('small', '', how)); }
+          if (shown.indexOf(i.key) >= 0) b.appendChild(el('span', 'fresh', 'New'));
+          root.appendChild(b);
+        });
+        var seen = unseen.filter(function (k) { return k.split('.')[0] === tab; });
+        if (seen.length) { room.seen = room.seen.concat(seen); save(); }
+      }
+      root.scrollLeft = fresh ? 0 : at[0]; root.scrollTop = fresh ? 0 : at[1];
+    }
+    var shown = [];
+    function gamePicks(root) {
+      var now = machines().map(function (m) { return m.folder; }), last = lastPlayed();
+      root.appendChild(pick(el('span', 'big', '✨'), 'Pick for me', !room.games, function () { room.games = null; save(); draw(); picks(); say(''); }));
+      if (!arcade) { say('The list of games did not load. Check the internet and try again.'); return; }
+      var place = function (f) { var i = now.indexOf(f), j = last.indexOf(f); return i >= 0 ? i : j >= 0 ? 100 + j : 1e4; };
+      arcade.games.map(function (g, i) { return { f: window.MoreGames.folderOf(g), t: g.title, i: i }; }).filter(function (g) { return g.f; }).sort(function (a, b) { return place(a.f) - place(b.f) || a.i - b.i; }).forEach(function (g) {
+        var on = now.indexOf(g.f) >= 0, im = pic(g.f); im.loading = 'lazy';
+        var b = pick(im, g.t, on, function () {
+          if (!on && now.length >= R.MACHINES) { say('There is room for ' + R.MACHINES + ' machines. Take one away first.'); return; }
+          room.games = on ? now.filter(function (f) { return f !== g.f; }) : now.concat(g.f);
+          say(room.games.length + ' / ' + R.MACHINES + ' machines'); save(); draw(); picks(); filter();
+        });
+        b.setAttribute('data-t', g.t.toLowerCase()); root.appendChild(b);
+      });
+    }
+    function filter() { var t = $('find').value.trim().toLowerCase(); $('picks').querySelectorAll('[data-t]').forEach(function (b) { b.hidden = b.getAttribute('data-t').indexOf(t) < 0; }); }
+    $('find').addEventListener('input', filter);
+    $('picks').addEventListener('wheel', function (e) { if (this.scrollHeight <= this.clientHeight + 1 && e.deltaY) { this.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    $('decorate').addEventListener('click', function () { openTab('thing'); });
+    $('done').addEventListener('click', function () { openTab(''); window.RoomSend.check(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tab && !$('card').open) openTab(''); });
+
+    // ---------- a link for a friend ----------
+    $('invite').addEventListener('click', function () {
+      if (!window.WinShare) return;
+      var s = LINK.gather(T, read, keys(), { name: M.nameMe(), day: today(), book: window.BadgeBook, me: me, titles: titles, count: count, held: held });
+      window.WinShare.trophy({ art: R.picture(room, hour(), s.pets.slice().reverse().map(function (w) { return Z.draw(w, false); })), big: 'My room', sub: 'at VB Arcade', ask: 'Come and visit!',
+        link: location.origin + location.pathname + '#' + LINK.pack(s, BOOK) + '&' + R.pack(room, machines()), text: 'Come and see my room at VB Arcade!' });
+    });
+    // ---------- what the arcade and the mailbox know ----------
+    function takeArcade(got) { if (!got || !Array.isArray(got.games)) return; arcade = got; live = got.games.map(window.MoreGames.folderOf); }
+    function get(url) { return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+    function ask() {
+      Promise.all([M.live() && !friend ? get(M.url + '/ranking?cid=' + encodeURIComponent(M.cid())) : null, get(window.MoreGames.ARCADE + 'data/seed.json')]).then(function (got) {
+        var k = got[0];
+        takeArcade(got[1]);
+        if (friend && now && arcade) nowPlaces();
+        if (k) {
+          me = k.me || null; titles = k.titles || []; count = (k.me && k.me.cups) || 0;
+          var mine = (k.me && k.me.boards) || {};
+          if (arcade) {
+            boards = {};
+            arcade.games.forEach(function (g) { var f = window.MoreGames.folderOf(g); if (f && mine[g.id]) boards[f] = mine[g.id]; });
+            held = Object.keys(boards).filter(function (f) { return boards[f].place === 1; });
+          }
+          // Their own arcade first, then one they are in.
+          var halls = Array.isArray(k.halls) ? k.halls : [], h = halls.filter(function (x) { return x.mine; })[0] || halls[0];
+          hallGames = h ? h.games : [];
+          if (Array.isArray(k.leagues)) write('mb.leagues', k.leagues);
+          C.keepWin(k.cup);
+        }
+        count_();
+        if (tab) picks();
+        draw();
+        if (!friend) window.RoomSend.check();
+      });
+    }
+
+    // Their places as they are today. Only the arcade's list knows which game is in which folder.
+    function nowPlaces() {
+      var by = {};
+      arcade.games.forEach(function (g) { var f = window.MoreGames.folderOf(g); if (f && now.places[g.id]) by[f] = now.places[g.id]; });
+      visit.list.forEach(function (m) { m.place = by[m.folder] || 0; });
+      held = Object.keys(by).filter(function (f) { return by[f] === 1; });
+    }
+
+    if (friend) {
+      saves = LINK.store(friend, BOOK, gameTitle);
+      held = friend.records.filter(function (r) { return r.now; }).map(function (r) { return r.folder; });
+      titles = friend.titles.filter(function (t) { return N.NAMES[t.category]; }).map(function (t) { return { category: t.category, points: t.points, mine: true }; });
+      $('decorate').hidden = $('invite').hidden = $('shelf').hidden = true; $('own').hidden = false;
+      $('title').textContent = whose(name()) + ' room';
+      if (now) {
+        titles = (now.titles || []).filter(function (t) { return N.NAMES[t.category]; }).map(function (t) { return { category: t.category, points: t.points, mine: true }; });
+        if (now.next) { $('next').hidden = false; $('next').href = '#visit=' + now.code + '.' + now.next.who; $('nextName').textContent = whose(now.next.name) + ' room'; }
+      } else $('title').appendChild(el('small', '', new Date(friend.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })));
+      document.title = whose(name()) + ' room · VB Arcade';
+    }
+    count_();
+    draw();
+    ask();
+    requestAnimationFrame(step);
+    if (window.ResizeObserver) { var size = ''; new ResizeObserver(function () { var s = view.clientWidth + 'x' + view.clientHeight; if (s !== size) { size = s; draw(); if (tab === 'thing') lookAt(box.spots[spot]); } }).observe(view); }
+    else window.addEventListener('resize', draw);
+    // Back from a game: there may be something new.
+    if (!friend) document.addEventListener('visibilitychange', function () { if (!document.hidden) { count_(); draw(); ask(); } });
+  }
+
+  // From the league list: room.html#visit=<arcade>.<tag>. The mailbox has the room as it is right now.
+  (function () {
+    'use strict';
+    var M = window.Mailbox, m = /^#visit=([0-9A-Z]{8})\.([0-9a-z]{1,8})$/.exec(location.hash), $ = function (id) { return document.getElementById(id); };
+    window.addEventListener('hashchange', function () { location.reload(); });
+    if (!m) { openRoom(location.hash, null); return; }
+    var at = Date.now();
+    function closed(text) {
+      $('title').textContent = 'VB Arcade';
+      $('decorate').hidden = $('invite').hidden = $('shelf').hidden = $('left').hidden = $('right').hidden = true; $('own').hidden = false;
+      $('knock').className = 'closed'; $('knock').querySelector('p').textContent = text;
+    }
+    $('title').textContent = '…'; $('bar').style.visibility = 'hidden'; $('left').hidden = $('right').hidden = true; $('knock').hidden = false;
+    fetch(M.url + '/room?code=' + m[1] + '&who=' + m[2] + '&cid=' + encodeURIComponent(M.cid()), { cache: 'no-store' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw Object.assign(new Error(), { status: r.status }); return j.room; });
+    }).then(function (r) {
+      if (!window.Room.unpack(r.link)) throw new Error();
+      $('knock').hidden = true;
+      r.code = m[1];
+      openRoom(r.link, r);
+      // Back after a while: the friend may have changed something.
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - at > 60e3) location.reload(); });
+    }).catch(function (e) { closed(e.status === 404 ? 'That room is closed right now.' : 'Nobody opened. Check the internet and try again.'); })
+      .then(function () { $('bar').style.visibility = ''; });
+  })();
+  </script>
+</body>
+</html>

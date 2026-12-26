@@ -209,6 +209,7 @@
         <details id="more"><summary></summary><div class="grid" id="moreBadges"></div></details>
       </div>
     </div>
+    <a class="go" id="room" href="room.html">🛋️ Your room</a>
     <a class="go" id="own" href="trophies.html" hidden>🏆 See your own shelf</a>
     <a class="go" href="https://peasant-s-bargain.github.io/vp-planner/">▶ To the arcade</a>
   </main>
@@ -620,13 +621,7 @@
     // ---- Show it to a friend ----
     // What is on this shelf right now, for the link.
     function mine() {
-      var e = me && me.earned, badges = {};
-      T.badges(window.BadgeBook, read, keys(), {}).forEach(function (g) { if (g.won) badges[g.folder || 'vb'] = g.badges.filter(function (b) { return b.won; }).map(function (b) { return b.id; }); });
-      return {
-        name: M.nameMe(), day: today(), points: e ? { total: me.points, place: me.place, games: e.games, challenges: e.challenges, badges: e.badges, cups: e.cups } : null,
-        cups: T.cups(read, count), records: T.records(read, keys(), held), titles: titles.filter(function (t) { return t.mine; }),
-        pets: (read('mb.pets') || []).slice().sort(), cats: read('mb.cats') || {}, badges: badges
-      };
+      return LINK.gather(T, read, keys(), { name: M.nameMe(), day: today(), book: window.BadgeBook, me: me, titles: titles, count: count, held: held });
     }
     $('show').addEventListener('click', function () {
       if (!window.WinShare) return;
@@ -642,7 +637,7 @@
       document.body.className = 'friend';
       $('title').textContent = '🏆 ' + name() + "'s trophy shelf";
       document.title = $('title').textContent;
-      $('show').hidden = true; $('own').hidden = false;
+      $('show').hidden = $('room').hidden = true; $('own').hidden = false;
       held = friend.records.filter(function (r) { return r.now; }).map(function (r) { return r.folder; });
       titles = friend.titles.filter(function (t) { return N.NAMES[t.category]; }).map(function (t) { return { category: t.category, name: name(), points: t.points, you: t.points, mine: true }; });
       draw();
