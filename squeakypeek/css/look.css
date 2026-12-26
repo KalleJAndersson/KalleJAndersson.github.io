@@ -22,3 +22,6 @@ button.alt { color: #fff; background: linear-gradient(#5cc6f2, #2f9bd8); box-sha
 #waveText { white-space: nowrap; }
 @media (max-width: 379px) { #waveText { font-size: 12px; } }
 @media (min-height: 701px) and (max-height: 755px) { #titleArt { max-width: 145px; margin: 10px auto; } }
+
+/* Bigger text (shared/settings.js) */
+html.vb-big #waveText { font-size: 12px; letter-spacing: -.3px; } @media (max-width: 480px) { html.vb-big .card .nm { font-size: 12px; letter-spacing: -.3px; } html.vb-big #hStreet { font-size: 14px; } }

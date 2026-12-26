@@ -188,10 +188,22 @@
     <div class="sets">
       <!-- "Change name", filled by renderNameRow() in js/app.js -->
       <div id="set-name" hidden></div>
+      <!-- "Your picture", filled by renderPicRow() in js/app.js -->
+      <div id="set-pic" hidden></div>
       <button type="button" role="switch" class="set" data-set="sound"><span class="set-ic" aria-hidden="true">🔊</span><span><b>Sound</b></span><i></i></button>
       <button type="button" role="switch" class="set" data-set="buzz"><span class="set-ic" aria-hidden="true">📳</span><span><b>Vibration</b></span><i></i></button>
       <button type="button" role="switch" class="set" data-set="calm"><span class="set-ic" aria-hidden="true">🍃</span><span><b>Calm mode</b><small>Less shaking, flashing and movement</small></span><i></i></button>
+      <button type="button" role="switch" class="set" data-set="text"><span class="set-ic set-aa" aria-hidden="true">A<b>A</b></span><span><b>Bigger text</b><small>Here and in the games</small></span><i></i></button>
       <button type="button" role="switch" class="set" data-set="evening"><span class="set-ic" aria-hidden="true">🌙</span><span><b>Dark in the evening</b><small>From 20 to 7, when the look is Light</small></span><i></i></button>
+    </div>
+    <!-- What others may do: kept by the mailbox, shown and saved by renderPrefs() in js/app.js -->
+    <div id="set-prefs" hidden>
+      <h3>Friends and squads</h3>
+      <div class="sets">
+        <button type="button" role="switch" class="set" data-pref="visits"><span class="set-ic" aria-hidden="true">🛋️</span><span><b>Visits in your room</b><small>From friends in your leagues</small></span><i></i></button>
+        <button type="button" role="switch" class="set" data-pref="squads"><span class="set-ic" aria-hidden="true">⚔️</span><span><b>Challenges from other squads</b><small>For every squad you are in</small></span><i></i></button>
+      </div>
+      <p class="set-error" id="pref-error" role="alert" hidden></p>
     </div>
     <h3>Look</h3>
     <div class="look-grid" id="look-grid" role="group" aria-label="Look"></div>

@@ -11,3 +11,6 @@ html { background: #7cc46c; } body { background: none; }
 @media (min-width: 900px) { #home h1 { font-size: 84px; white-space: nowrap; } } @media (max-height: 640px) { #home .strip, #home .tag { display: none; } }
 #home .mini { top: calc(env(safe-area-inset-top) + 10px); bottom: auto; }
 @media (max-width: 480px) { h1.ck { padding-top: 26px; } }
+
+/* Bigger text (shared/settings.js) */
+@media (max-width: 380px) { html.vb-big .twin .card { padding-left: 8px; padding-right: 8px; gap: 6px; font-size: 1rem; } }

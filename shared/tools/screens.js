@@ -5,6 +5,7 @@
 //   node shared/tools/screens.js quilt hanoi     just these folders (a page works too: nightbus/party.html)
 //   --out=/tmp/screens   where the pictures and report.json go
 //   --only=small,tablet  just these screens
+//   --text               with bigger text (the setting in the arcade)
 //   --steps=4            how many buttons to press after the title
 //
 // For each game it saves <folder>.jpg: one column per screen, one row per step.
@@ -175,6 +176,7 @@ async function run(browser, base, game, size, screen, isLand) {
     viewport: { width: screen.w, height: screen.h }, screen: { width: screen.sw, height: screen.sh },
     isMobile: true, hasTouch: true, deviceScaleFactor: 1, serviceWorkers: 'block'
   });
+  if (args.includes('--text')) await ctx.addInitScript(() => localStorage.setItem('mb.settings', '{"text":true,"at":1}'));
   const page = await ctx.newPage();
   const rows = [], done = [], errors = [];
   page.on('pageerror', e => errors.push('ERROR ' + e.message.slice(0, 120)));

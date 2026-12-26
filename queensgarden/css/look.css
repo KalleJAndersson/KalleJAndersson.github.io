@@ -27,3 +27,6 @@ body[data-at=title] .app { visibility: hidden; }
 
 /* short phones: Undo and Hint on the screen together with the board */
 @media (max-height: 620px) { .rule { font-size: .78rem; padding: 6px 10px; } .board-wrap { max-width: 286px; margin-left: auto; margin-right: auto; } .tools { margin: 8px 0 4px; } }
+
+/* Bigger text (shared/settings.js) */
+@media (max-width: 420px) { html.vb-big .top h1 { font-size: 1.2rem; } html.vb-big .top-sub { font-size: .85rem; white-space: normal; } }

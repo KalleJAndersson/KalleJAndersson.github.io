@@ -343,7 +343,7 @@
         var cup = won && got.wins.some(function (w) { return w.code === b.code; });
         box = [el('div', 'result' + (won ? ' won' : ''), [el('div', 'pic', won ? '🏆' : b.winner ? (us ? '💪' : b[b.winner].badge) : '🤝'), el('h2', '', won ? 'You won!' : b.winner ? b[b.winner].name + ' won!' : 'A draw!'), cup ? el('p', '', ['Your trophy is in ', el('a', '', 'your room', { href: 'room.html' }), '.']) : null]),
           face(b, function (k, s) { return el('small', '', names(s.players)); }), last ? el('p', 'say', 'Settled by ' + last.title) : null, board(b, (last ? [last] : []).concat(b.games), false)];
-        if (us && !won) box.splice(1, 0, el('div', 'btns', btn('Rematch', 'main big', function () { challenge(q, b.code); })));
+        if (us && !won && !foe.quiet) box.splice(1, 0, el('div', 'btns', btn('Rematch', 'main big', function () { challenge(q, b.code); })));
       }
       return el('section', 'panel', box, { 'aria-label': 'Battle' });
     }
