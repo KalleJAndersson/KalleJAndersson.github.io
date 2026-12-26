@@ -1,0 +1,11 @@
+/* A squad's badge: an emoji in a frame that follows its place in the squad ranking (Kalle, 26 Dec 2026).
+   <div class="sqb f3">🦊</div>, f0 wood, f1 bronze, f2 silver, f3 gold, f4 diamond: `frame` in the mailbox's answers. The stars and
+   the gem say the same without colours. Used by squads.html and trophies.html; the arcade has the same rules in vp css/arcade.css. */
+.sqb { --d: 60px; --f1: #a5632f; --f2: #6b3a1a; position: relative; flex: none; box-sizing: border-box; width: var(--d); height: var(--d); border: calc(var(--d) / 11) solid transparent; border-radius: 50%; font-size: calc(var(--d) * .48); line-height: calc(var(--d) * .82); text-align: center;
+  background: linear-gradient(#2b1450, #2b1450) padding-box, conic-gradient(var(--f1), var(--f2), var(--f1), var(--f2), var(--f1), var(--f2), var(--f1)) border-box; box-shadow: 0 0 0 1px rgba(0,0,0,.45); }
+.sqb.f1 { --f1: #f0a868; --f2: #9a5220; }
+.sqb.f2 { --f1: #ffffff; --f2: #8f98ad; }
+.sqb.f3 { --f1: #fff0a0; --f2: #d99a10; }
+.sqb.f4 { --f1: #f2feff; --f2: #35b8e8; box-shadow: 0 0 0 1px rgba(0,0,0,.45), 0 0 calc(var(--d) / 5) #7fe4ff; }
+.sqb:is(.f1, .f2, .f3, .f4)::after { position: absolute; left: 50%; bottom: calc(var(--d) / -6); transform: translateX(-50%); padding: 0 .35em; border-radius: 99px; background: #2b1450; border: 1px solid var(--f2); color: var(--f1); font-size: calc(var(--d) * .19); line-height: 1.35; white-space: nowrap; }
+.sqb.f1::after { content: '★'; } .sqb.f2::after { content: '★★'; } .sqb.f3::after { content: '★★★'; } .sqb.f4::after { content: '💎'; }

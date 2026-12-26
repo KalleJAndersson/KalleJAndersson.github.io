@@ -372,14 +372,14 @@
       var answer = !guestApi() ? null : fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j || {}; }, function () { return {}; });
       // The player's own arcades come only from the mailbox, so they are taken however late it answers.
-      if (answer) answer.then(function (j) { takeHalls(j); renderHalls(view()); });
+      if (answer) answer.then(function (j) { takeHalls(j); takeSquads(j); renderHalls(view()); });
       var asked = !answer ? {} : Promise.race([
         answer,
         new Promise(function (done) { setTimeout(done, 4000, {}); })
       ]);
       p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), asked]).then(function (res) {
         state.plays = res[1].data || {};
-        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), others: S.othersPlaying(res[1].data, ids(), cid, Date.now()), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves, halls: res[2].halls, hallBadges: res[2].hallBadges };
+        return { players: S.playerRanking(res[0].data, ids()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), others: S.othersPlaying(res[1].data, ids(), cid, Date.now()), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves, halls: res[2].halls, squads: res[2].squads, hallBadges: res[2].hallBadges };
       });
     } else if (state.guest && guestApi()) {
       p = fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
@@ -387,7 +387,7 @@
         .then(function (j) {
           if (!j || !Array.isArray(j.players)) return null;
           // An older mailbox sends no games: count every game from 3 so the list still shows.
-          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), others: Array.isArray(j.others) ? j.others : [], challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, hallBadges: j.hallBadges };
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), others: Array.isArray(j.others) ? j.others : [], challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, squads: j.squads, hallBadges: j.hallBadges };
         });
     } else {
       p = Promise.resolve(null);
@@ -416,6 +416,7 @@
       state.ranking = r.players; state.played = r.games; state.today = r.today; state.me = r.me; state.others = r.others; state.challengePoints = r.challengePoints;
       state.cup = r.cup; state.titles = r.titles; state.saves = r.saves;
       takeHalls(r);
+      takeSquads(r);
       notePassed(r.me);
       state.hallStatus = 'ready';
       try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints, cup: r.cup, titles: r.titles, saves: r.saves, halls: state.halls, hallBadges: state.hallBadges })); } catch (e) { /* private mode */ }
@@ -1196,8 +1197,33 @@
   }
 
   function seasonName(m) { return new Date(m + '-15T12:00:00').toLocaleDateString('en', { month: 'long' }); }
+  // Squad battles (Kalle, 26 Dec 2026): squads.html on the games' site does it all, this only tells what is going on.
+  // r.squads: a line per squad from the mailbox (squadLines there); an older mailbox sends none, and then nothing shows.
+  function takeSquads(r) { if (Array.isArray(r.squads)) state.squads = r.squads; }
+  function squadNews(q) {
+    var now = Date.now(), min = Math.ceil((q.end - now) / 60000), vs = q.vs ? ' against ' + q.vs : '';
+    if (q.start && q.end > now) return q.start > now ? 'The battle' + vs + ' starts now!' : 'Battle' + vs + ': ' + min + ' min left!';
+    if (q.phase === 'tie') return 'A tie' + vs + '! One surprise game decides it.';
+    if (q.asked) return 'A squad wants a rematch!';
+    if (q.phase === 'lobby') return 'Get ready for the battle' + vs + '.';
+    return q.phase === 'sent' ? 'Waiting for someone to accept.' : '';
+  }
+  function renderSquads() {
+    var root = $('squads'), list = state.squads;
+    root.hidden = !list || (!list.length && howFar() < STEP.own);
+    if (root.hidden) return;
+    // The squad where the most is going on.
+    var q = list.slice().sort(function (a, b) { return !!squadNews(b) - !!squadNews(a) || (b.end || 0) - (a.end || 0); })[0], news = q ? squadNews(q) : '';
+    root.classList.toggle('on', !!news);
+    root.textContent = '';
+    root.appendChild(q ? el('span', { class: 'sqb f' + (q.frame || 0), 'aria-hidden': 'true', text: q.badge }) : el('span', { class: 'myhall-pic', 'aria-hidden': 'true', text: '⚔️' }));
+    root.appendChild(el('p', {}, [el('b', { text: q ? q.name : 'Squad battles' }), el('span', { text: news || (q ? 'Challenge another squad!' : 'Challenge another squad with your friends.') })]));
+    root.appendChild(el('a', { class: 'btn primary shelf-link', href: P.GAMES + '/squads.html', target: '_blank', rel: 'noopener', text: q ? 'Your squad' : 'Start a squad' }));
+  }
+
   function renderHalls(d) {
     renderHallNews();
+    renderSquads();
     var root = $('myhall'), list = state.halls;
     // Shown once the player has played a game, or was invited.
     root.hidden = !list || (!list.length && howFar() < STEP.own);

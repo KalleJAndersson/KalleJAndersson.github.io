@@ -45,7 +45,7 @@ function build() {
     games[d.name] = Object.assign({ name }, UNLISTED.includes(d.name) ? { unlisted: true } : {}, entry(own.concat(lent, ['planner/thumbs/' + d.name + '.jpg', 'planner/thumbs/icons/' + d.name + '.png'])));
   });
   const shared = entry(walk('shared', ['shared/offline.json']).concat(walk('js').filter(f => /quickstart/.test(f)),
-    ['offline.html', 'trophies.html', 'room.html', 'planner/icons/vb-32.png', 'planner/icons/vb-180.png', 'planner/icons/vb-192.png']));
+    ['offline.html', 'trophies.html', 'room.html', 'squads.html', 'planner/icons/vb-32.png', 'planner/icons/vb-180.png', 'planner/icons/vb-192.png']));
   return { shared, games };
 }
 

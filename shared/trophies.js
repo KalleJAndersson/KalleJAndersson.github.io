@@ -68,7 +68,7 @@
       }
     });
     return Object.assign({ cups: 0, tried: 0, kinds: 0 }, more, {
-      games: Object.keys(seen).length, streak: streak, firsts: firsts, pets: Array.isArray(pets) ? pets.length : 0,
+      games: Object.keys(seen).length, streak: streak, firsts: firsts, pets: Array.isArray(pets) ? pets.length : 0, battles: (read('mb.battlewins') || []).length,
       dayFirsts: Object.keys(firstDays).reduce(function (n, d) { return Math.max(n, firstDays[d]); }, 0),
       mins: Math.floor((s.secs || 0) / 60), dayMins: Math.floor((top.secs || 0) / 60), dayGames: top.games || 0, dayBeat: top.beat || 0, dayDaily: top.daily || 0,
       days: s.days || 0, fav: Object.keys(fav).reduce(function (n, g) { return Math.max(n, fav[g]); }, 0),
