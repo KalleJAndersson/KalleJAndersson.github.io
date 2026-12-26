@@ -32,6 +32,7 @@
     ranking: null,       // players' world ranking [{ place, name, points, games, wins, podiums }]
     today: null,         // player of the day { day, name, points, games }; null: an older mailbox doesn't say
     me: null,         // this player's own line in the ranking { cid, points, games, place }, null until known
+    together: null,   // the week's picture that everyone uncovers together, as the mailbox tells it, null: none
     cup: null,        // the weekly cup as the mailbox tells it (GET /ranking), null: none or an older mailbox
     halls: null,      // the player's own arcades as the mailbox tells them (GET /ranking), null: an older mailbox without them
     hallBadges: null, // badges from closed arcades [{ title, from, to }], null: an older mailbox that can't close them
@@ -351,7 +352,7 @@
           state.today = saved.today || null;
           state.challengePoints = !!saved.challengePoints;
           state.me = saved.me || null;
-          state.cup = saved.cup || null; state.titles = saved.titles || null; state.saves = !!saved.saves;
+          state.cup = saved.cup || null; state.together = saved.together || null; state.titles = saved.titles || null; state.saves = !!saved.saves;
           state.halls = saved.halls || null; state.hallBadges = saved.hallBadges || null;
           renderHall();
         }
@@ -372,7 +373,7 @@
       var answer = !guestApi() ? null : fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j || {}; }, function () { return {}; });
       // The player's own arcades come only from the mailbox, so they are taken however late it answers.
-      if (answer) answer.then(function (j) { takeHalls(j); takeSquads(j); takePrefs(j); renderHalls(view()); });
+      if (answer) answer.then(function (j) { if (j.together !== undefined) { state.together = j.together; renderTogether(view()); } takeHalls(j); takeSquads(j); takePrefs(j); renderHalls(view()); });
       var asked = !answer ? {} : Promise.race([
         answer,
         new Promise(function (done) { setTimeout(done, 4000, {}); })
@@ -388,7 +389,7 @@
           if (!j || !Array.isArray(j.players)) return null;
           takePrefs(j);
           // An older mailbox sends no games: count every game from 3 so the list still shows.
-          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), others: Array.isArray(j.others) ? j.others : [], challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, squads: j.squads, hallBadges: j.hallBadges };
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), others: Array.isArray(j.others) ? j.others : [], challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, squads: j.squads, hallBadges: j.hallBadges, together: j.together || null };
         });
     } else {
       p = Promise.resolve(null);
@@ -416,11 +417,12 @@
       var playsChanged = JSON.stringify(r.games) !== JSON.stringify(state.played);
       state.ranking = r.players; state.played = r.games; state.today = r.today; state.me = r.me; state.others = r.others; state.challengePoints = r.challengePoints;
       state.cup = r.cup; state.titles = r.titles; state.saves = r.saves;
+      if (r.together !== undefined) state.together = r.together;
       takeHalls(r);
       takeSquads(r);
       notePassed(r.me);
       state.hallStatus = 'ready';
-      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints, cup: r.cup, titles: r.titles, saves: r.saves, halls: state.halls, hallBadges: state.hallBadges })); } catch (e) { /* private mode */ }
+      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints, cup: r.cup, together: state.together, titles: r.titles, saves: r.saves, halls: state.halls, hallBadges: state.hallBadges })); } catch (e) { /* private mode */ }
       // Plays move the automatic game ranking too (render() does not draw the Hall of Fame).
       if (playsChanged) render(); else renderStart(view());
       renderHall();
@@ -1147,6 +1149,55 @@
     if (c.last) root.appendChild(el('p', { class: 'cup-last' }, ['Last winner: ', el('b', { text: S.playerName(c.last.name) }), ' 🏆', c.last.title ? ' in ' + c.last.title : '']));
   }
 
+  // Everyone together (Kalle, 26 Dec 2026): each week a covered picture, and every finished round in any game uncovers a piece.
+  // A completed one hangs here the week after. Drawings and cover: js/posters.js, counting: the mailbox.
+  var LS_PIECES = 'planner.pieces', piecesFrom = null; // { week, n }: what the player saw last time, so the new pieces go away before their eyes
+  function renderTogether(d) {
+    var t = state.together, root = $('together'), Q = window.Posters;
+    root.hidden = !t || t.week !== S.cupWeek() || !Q.has(t.pic) || howFar() < STEP.own;
+    if (root.hidden) return;
+    var games = t.games.map(function (id) { return S.findGame(d, id); }).filter(function (g) { return g && safeUrl(g.url); });
+    var key = JSON.stringify([t, games.length, S.swedishDay()]);
+    if (root.getAttribute('data-key') === key) return;
+    root.setAttribute('data-key', key);
+    if (!piecesFrom || piecesFrom.week !== t.week) { try { piecesFrom = JSON.parse(lsGet(LS_PIECES)); } catch (e) { /* none yet */ } }
+    var was = piecesFrom && piecesFrom.week === t.week ? Math.min(piecesFrom.n, t.n) : 0;
+    piecesFrom = { week: t.week, n: t.n };
+    try { localStorage.setItem(LS_PIECES, JSON.stringify(piecesFrom)); } catch (e) { /* private mode */ }
+    var grid = Q.grid(t.goal), left = Math.round((Date.parse(S.addDays(t.week, 6)) - Date.parse(S.swedishDay())) / 864e5);
+    // The covered squares in two colours, as one path each.
+    var cover = function (list, cls) {
+      return [0, 1].map(function (odd) {
+        return '<path class="' + cls + ' c' + odd + '" d="' + list.filter(function (i) { return (i % grid.cols + Math.floor(i / grid.cols)) % 2 === odd; })
+          .map(function (i) { return 'M' + i % grid.cols + ' ' + Math.floor(i / grid.cols) + 'h1v1h-1z'; }).join('') + '"/>';
+      }).join('');
+    };
+    var picture = el('div', { class: 'tog-pic', role: 'img', 'aria-label': t.done ? Q.NAMES[t.pic] : 'A picture with ' + t.n + ' of ' + t.goal + ' pieces uncovered' });
+    // Our own drawings only.
+    picture.innerHTML = Q.draw(t.pic) + '<svg class="tog-cover" viewBox="0 0 ' + grid.cols + ' ' + grid.rows + '" preserveAspectRatio="none" aria-hidden="true">' +
+      cover(Q.covered(t.goal, was, t.week).slice(0, t.n - was), 'gone') + cover(Q.covered(t.goal, t.n, t.week), '') + '</svg>';
+    var bar = el('div', { class: 'tog-bar', 'aria-hidden': 'true' }, [el('span', {})]);
+    bar.firstChild.style.width = 100 * t.n / t.goal + '%';
+    root.textContent = '';
+    root.appendChild(picture);
+    root.appendChild(el('div', { class: 'tog-side' }, [
+      el('div', { class: 'tog-head' }, [el('h2', { id: 'together-title', text: t.done ? '🎉 ' + Q.NAMES[t.pic] : '🖼️ Uncover it together' }),
+        el('span', { class: 'tog-ends', text: left > 1 ? left + ' days left' : left === 1 ? 'Ends tomorrow' : 'Last day!' })]),
+      el('p', { class: 'tog-say', text: t.done ? (t.mine ? 'We did it! The poster is in your room.' : 'We did it! Finish a round and you get the poster too.') : 'Every round you finish uncovers a piece.' }),
+      bar,
+      el('p', { class: 'tog-count' }, [el('b', { text: t.n + ' / ' + t.goal }), el('span', { text: 'You: ' + t.mine })]),
+      t.done ? el('a', { class: 'btn primary shelf-link tog-room', href: P.GAMES + '/room.html', target: '_blank', rel: 'noopener', text: 'Your room' })
+        : el('div', { class: 'tog-games' }, games.map(function (g) {
+          return el('a', { class: 'tog-game', href: safeUrl(g.url), target: '_blank', rel: 'noopener', 'aria-label': 'Play ' + g.title + ': three pieces for a round' }, [pic(g, {}), el('i', { text: '×3' }), el('span', { text: g.title })]);
+        }))
+    ]));
+    if (t.last && t.last.done && Q.has(t.last.pic)) {
+      var frame = el('div', { class: 'tog-frame', role: 'img', 'aria-label': Q.NAMES[t.last.pic] });
+      frame.innerHTML = Q.draw(t.last.pic);
+      root.appendChild(el('figure', { class: 'tog-last' }, [frame, el('figcaption', { text: 'Last week, by all of us' })]));
+    }
+  }
+
   // Who has the best scores in each category (S.titles), the player's own titles first, then the taken ones.
   // A tap shows the games of that category. Hidden until the mailbox tells.
   function renderTitles(d) {
@@ -1520,6 +1571,7 @@
     renderRivals(d);
     renderHalls(d);
     renderCup(d);
+    renderTogether(d);
     renderTitles(d);
     renderBoard();
     d = here(d);

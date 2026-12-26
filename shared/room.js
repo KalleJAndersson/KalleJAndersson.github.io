@@ -3,12 +3,13 @@
  * Kalle, 26 Dec 2026. The player's games stand along the wall as arcade machines, what is won hangs above them and the
  * creatures of the week walk on the floor. Everything else is chosen by the player, and most of it is won by playing.
  *
- * Save: "mb.room" = { wall, floor, lights, rug, view: ids below, spots: [id or '', ...] what stands in the five places,
+ * Save: "mb.room" = { wall, floor, lights, rug, view, poster: ids below, spots: [id or '', ...] what stands in the five places,
  *   games: [folder, ...] or null (the room picks them itself: auto, the ones it
  *   picked last time), have: [id, ...] what was won, which stays, seen: [id, ...]
  *   what the player has looked at }. It starts with "mb.", so it moves along with a progress code.
  *
- * A NEW THING: one line in ITEMS, with its drawing. need: [what, how many], what is a key of NEED; without it it is free.
+ * Posters are the pictures everyone uncovered together (shared/posters.js); the mailbox tells which ones this player helped with.
+ * A NEW POSTER: its id in the list of posters below. A NEW THING: one line in ITEMS, with its drawing. need: [what, how many], what is a key of NEED; without it it is free.
  * No DOM here, so Node can test it. Sizes are in the room's own units: a machine is 124 wide and 236 high. */
 (function (root) {
   'use strict';
@@ -116,6 +117,7 @@
   // ---------- everything there is to choose ----------
   // need: [what (NEED), how many]. The views that cost points cost the same as the look they belong to (shared/settings.js).
   var ITEMS = [
+    ['poster', 'none', 'Nothing'],
     ['wall', 'stripes', 'Pink stripes'], ['wall', 'sky', 'Blue diamonds'], ['wall', 'bricks', 'Bricks', 'games', 3], ['wall', 'dots', 'Mint dots', 'points', 10],
     ['wall', 'stars', 'Night stars', 'points', 50], ['wall', 'neon', 'Neon grid', 'points', 100], ['wall', 'jungle', 'Jungle', 'points', 200], ['wall', 'gold', 'Royal gold', 'points', 500],
     ['floor', 'wood', 'Wood'], ['floor', 'checker', 'Diner'], ['floor', 'arcade', 'Arcade carpet', 'games', 5], ['floor', 'carpet', 'Purple carpet', 'points', 25], ['floor', 'grass', 'Meadow', 'badges', 10], ['floor', 'lava', 'The floor is lava', 'points', 300],
@@ -125,7 +127,7 @@
     ['thing', 'sofa', 'Sofa'], ['thing', 'plant', 'Big plant'], ['thing', 'beanbag', 'Beanbag', 'games', 3], ['thing', 'lamp', 'Floor lamp', 'games', 8], ['thing', 'popcorn', 'Popcorn machine', 'points', 25],
     ['thing', 'gumball', 'Gumball machine', 'badges', 5], ['thing', 'telescope', 'Telescope', 'days', 5], ['thing', 'jukebox', 'Jukebox', 'mins', 60], ['thing', 'claw', 'Claw machine', 'pets', 1], ['thing', 'xmastree', 'Christmas tree', 'xmas', 1],
     ['thing', 'aquarium', 'Aquarium', 'badges', 20], ['thing', 'rocket', 'Rocket', 'games', 20], ['thing', 'den', 'Monster house', 'pets', 3], ['thing', 'throne', 'Throne', 'firsts', 1], ['thing', 'statue', 'Giant cup', 'cups', 1], ['thing', 'battle', 'Battle trophy', 'battles', 1], ['thing', 'egg', 'Dragon egg', 'points', 500]
-  ].map(function (a) { return { slot: a[0], id: a[1], key: a[0] + '.' + a[1], name: a[2], need: a[3] ? [a[3], a[4]] : null }; });
+  ].concat(['fireworks', 'lighthouse', 'balloons', 'treehouse', 'skywhale', 'train', 'robotgarden', 'moonarcade'].map(function (id) { return ['poster', id, 'Poster', 'p_' + id, 1]; })).map(function (a) { return { slot: a[0], id: a[1], key: a[0] + '.' + a[1], name: a[2], need: a[3] ? [a[3], a[4]] : null }; });
   var NEED = {
     points: function (n) { return 'Get ' + n + ' Hall of Fame points'; }, games: function (n) { return 'Play ' + n + ' different games'; },
     badges: function (n) { return 'Win ' + n + ' badges'; }, days: function (n) { return 'Play on ' + n + ' different days'; },
@@ -133,7 +135,9 @@
     pets: function (n) { return n === 1 ? 'Win a creature of the week' : 'Win ' + n + ' creatures of the week'; }, xmas: function () { return 'Play on Christmas Eve or Christmas Day'; },
     firsts: function () { return 'Be number one in the world in a game'; }, cups: function () { return 'Win a weekly cup'; }, battles: function () { return 'Win a squad battle'; }, titles: function () { return 'Hold a title, such as Puzzler of the Arcade'; }
   };
-  var SLOTS = ['wall', 'floor', 'lights', 'rug', 'view'], FIRST = { wall: 'stripes', floor: 'wood', lights: 'bulbs', rug: 'round', view: 'town', spots: ['', 'plant', 'sofa', '', ''] };
+  ITEMS.forEach(function (i) { if (i.slot === 'poster' && i.need) NEED[i.need[0]] = function () { return 'Help uncover this picture in the arcade'; }; });
+  // The poster is last: links from before 26 Dec 2026 have none.
+  var SLOTS = ['wall', 'floor', 'lights', 'rug', 'view', 'poster'], FIRST = { poster: 'none', wall: 'stripes', floor: 'wood', lights: 'bulbs', rug: 'round', view: 'town', spots: ['', 'plant', 'sofa', '', ''] };
   function item(slot, id) { return ITEMS.filter(function (i) { return i.slot === slot && i.id === id; })[0] || null; }
 
   function folders(list) { return (Array.isArray(list) ? list : []).filter(function (f, i, a) { return FOLDER.test(f) && a.indexOf(f) === i; }).slice(0, MACHINES); }
@@ -199,6 +203,12 @@
     return r(0, 0, 332, 246, '#fff', 10) + r(0, 0, 332, 246, 'rgba(60,30,90,.12)', 10) + r(5, 5, 322, 232, '#fff', 8) + '<svg x="16" y="16" width="300" height="210" viewBox="0 0 300 210">' + VIEWS[view](hour) + '</svg>' +
       p('M166 16v210M16 118h300', null, '#fff', 9) + p('M30 96 96 30M46 110 110 46', null, '#fff', 7, 'opacity=".25"') + r(-12, 232, 356, 18, '#fff', 6) + r(-12, 244, 356, 6, 'rgba(60,30,90,.25)', 3);
   }
+  // The pictures everyone uncovers together: shared/posters.js, only needed to draw one.
+  function posters() { return root.Posters || require('./posters.js'); }
+  // A poster in its frame, 210 x 150.
+  function poster(id) {
+    return r(3, 7, 210, 150, 'rgba(20,8,40,.3)', 5) + r(0, 0, 210, 150, '#c98d14', 5) + r(3, 3, 204, 144, '#ffe68a', 3) + r(8, 8, 194, 134, '#fffdf7') + '<svg x="15" y="15" width="180" height="120" viewBox="0 0 600 400">' + posters().art(id) + '</svg>';
+  }
   // The wall with its lights and the floor: w wide, `wall` high and `floor` deep. dim: it is evening, only the lights are bright.
   function shell(room, w, wall, floor, id, dim) {
     var s = '<defs>' + WALLS[room.wall](id + 'w') + FLOORS[room.floor](id + 'f') + '<linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140a32" stop-opacity=".38"/><stop offset=".3" stop-color="#140a32" stop-opacity="0"/></linearGradient></defs>';
@@ -216,19 +226,20 @@
     if (i.slot === 'lights') return svg(400, 300, r(0, 0, 400, 300, '#54468f') + g('translate(0 60)', LIGHTS[i.id]()));
     if (i.slot === 'rug') return svg(500, 375, g('translate(20 122)', RUGS[i.id]()));
     if (i.slot === 'view') return fill(300, 210, VIEWS[i.id](hour));
+    if (i.slot === 'poster') return i.id === 'none' ? svg(120, 90, p('M42 27 78 63M78 27 42 63', null, '#8d63d3', 9)) : fill(600, 400, posters().art(i.id));
     var t = THINGS[i.id], h = t[1] + 16, w = Math.max(h * 4 / 3, t[0] + 16);
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (t[0] - w) / 2 + ' -8 ' + w + ' ' + h + '" aria-hidden="true">' + t[2] + '</svg>';
   }
   // The room as one square picture, to send to a friend. pets: their drawings (shared/creatures.js), which are <svg>s.
   function picture(room, hour, pets) {
     var s = shell(room, 760, 500, 260, 'pc', evening(hour)), stand = function (id, x, y) { var t = id && THINGS[id]; return t ? '<svg x="' + (x - t[0] / 2) + '" y="' + (y - t[1]) + '" width="' + t[0] + '" height="' + t[1] + '" viewBox="0 0 ' + t[0] + ' ' + t[1] + '">' + t[2] + '</svg>' : ''; };
-    s += g('translate(214 120)', windowArt(room.view, hour)) + g('translate(150 580)', RUGS[room.rug]()) + stand(room.spots[1], 130, 550) + stand(room.spots[3], 630, 550) + stand(room.spots[2], 380, 560);
+    s += g('translate(214 120)', windowArt(room.view, hour)) + (room.poster === 'none' ? '' : g('translate(22 176) scale(.82)', poster(room.poster))) + g('translate(150 580)', RUGS[room.rug]()) + stand(room.spots[1], 130, 550) + stand(room.spots[3], 630, 550) + stand(room.spots[2], 380, 560);
     (pets || []).slice(0, 4).forEach(function (a, i) { s += a.replace('<svg ', '<svg x="' + [170, 460, 310, 590][i] + '" y="' + [590, 600, 625, 580][i] + '" width="120" height="120" '); });
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 760"><clipPath id="pc-c"><rect width="760" height="760" rx="60"/></clipPath><g clip-path="url(#pc-c)">' + s + '</g></svg>';
   }
 
   var api = { SPOTS: SPOTS, MACHINES: MACHINES, ITEMS: ITEMS, SLOTS: SLOTS, NEED: NEED, item: item, clean: clean, unlock: unlock, how: how, place: place, machines: machines, pack: pack, unpack: unpack,
-    svg: svg, thing: thing, windowArt: windowArt, shell: shell, rug: function (id) { return RUGS[id](); }, sample: sample, evening: evening, picture: picture };
+    svg: svg, thing: thing, windowArt: windowArt, poster: poster, shell: shell, rug: function (id) { return RUGS[id](); }, sample: sample, evening: evening, picture: picture };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Room = api;
 })(typeof self !== 'undefined' ? self : this);

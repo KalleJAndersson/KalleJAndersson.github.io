@@ -29,6 +29,9 @@
  * A game reports the end of a round with Mailbox.finished(). DailyRun.finish,
  * Leaderboard.submit and a new score in the leaderboard already do it.
  *
+ * Every finished round uncovers a piece of the picture everyone in the arcade uncovers together (shared/posters.js). The
+ * mailbox counts and answers what it gave, and pieces() shows "+1 piece". In games that hardly ever finish a round, time played counts.
+ *
  * The settings chosen in the arcade (sound, vibration, calm mode, look, favourites) are in shared/settings.js, which
  * every game loads first; this file only passes them between the game and the arcade.
  *
@@ -244,7 +247,7 @@
     if (!GAME || unsent < TIME_MIN || !live()) return;
     var secs = Math.round(unsent);
     unsent = 0;
-    post('/play', { game: GAME, cid: cid(), kind: 'time', secs: secs, device: device() }).catch(function () {});
+    post('/play', { game: GAME, cid: cid(), kind: 'time', secs: secs, device: device() }).then(function (r) { pieces(r.together); }).catch(function () {});
   }
   doc.addEventListener('visibilitychange', function () { if (doc.hidden) sendTime(); });
   root.addEventListener('pagehide', sendTime);
@@ -335,21 +338,33 @@
 
   // Points for a finished daily or a new badge. The next one waits until this one is gone.
   var pointFree = 0;
+  function swedish() { return /^sv/i.test(doc.documentElement.lang || ''); }
   function showPoint(n, icon) {
-    var now = Date.now(), wait = Math.max(0, pointFree - now);
-    pointFree = now + wait + 5200;
-    if (wait) setTimeout(function () { popPoint(n, icon); }, wait); else popPoint(n, icon);
+    pop(swedish() ? icon + ' +' + n + ' poäng i Hall of Fame!' : icon + ' +' + n + (n === 1 ? ' point' : ' points') + ' in the Hall of Fame!', 4500);
   }
-  function popPoint(n, icon) {
+  // The picture everyone in the arcade uncovers together (Kalle, 26 Dec 2026): a finished round gave pieces of it.
+  // w: { add, first: the player's first this week, n, goal, done }, from the mailbox. Nothing when the round gave none.
+  function pieces(w) {
+    if (!w || !(w.add > 0)) return;
+    var sv = swedish(), left = w.goal - w.n, text = sv ? '🖼️ +' + w.add + (w.add === 1 ? ' bit' : ' bitar') : '🖼️ +' + w.add + (w.add === 1 ? ' piece' : ' pieces');
+    if (w.done) pop(text + (sv ? '. Bilden är klar!' : '. The picture is complete!'), 4500);
+    else pop(text + ' · ' + (left <= 25 ? (sv ? left + ' kvar!' : left + ' to go!') : w.n + ' / ' + w.goal), 2200);
+  }
+  function pop(text, ms) {
+    var now = Date.now(), wait = Math.max(0, pointFree - now);
+    pointFree = now + wait + ms + 700;
+    if (wait) setTimeout(function () { popNow(text, ms); }, wait); else popNow(text, ms);
+  }
+  function popNow(text, ms) {
     var t = doc.createElement('div');
     t.setAttribute('role', 'status');
-    t.textContent = /^sv/i.test(doc.documentElement.lang || '') ? icon + ' +' + n + ' poäng i Hall of Fame!' : icon + ' +' + n + (n === 1 ? ' point' : ' points') + ' in the Hall of Fame!';
+    t.textContent = text;
     t.style.cssText = 'position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9250;background:#fff36b;color:#2a2470;' +
       'border:3px solid #ff53a6;border-radius:999px;padding:10px 18px;font:700 17px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;white-space:nowrap;' +
       'box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;transition:opacity .5s';
     doc.body.appendChild(t);
-    setTimeout(function () { t.style.opacity = '0'; }, 4500);
-    setTimeout(function () { t.remove(); }, 5100);
+    setTimeout(function () { t.style.opacity = '0'; }, ms);
+    setTimeout(function () { t.remove(); }, ms + 600);
   }
 
   var lastFinished = 0;
@@ -365,7 +380,7 @@
     played(); // a round can't end without a start (also covers games that never got a tap)
     var done = !!ls('mb.open.' + GAME);
     ls('mb.open.' + GAME, '');
-    post('/play', { game: GAME, cid: cid(), kind: 'finished', done: done }).catch(function () {});
+    post('/play', { game: GAME, cid: cid(), kind: 'finished', done: done }).then(function (r) { pieces(r.together); }).catch(function () {});
   }
 
   // World leaderboard: send a score, read a board.
