@@ -35,6 +35,10 @@
 .sets { clear: both; display: grid; gap: 8px; }
 .set { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 8px 12px; border: 2px solid #d5dff3; border-radius: 13px; background: #f6f9ff; color: #2a2470; font: inherit; text-align: left; cursor: pointer; }
 .set[hidden] { display: none; }
+/* Links to other pages, with an arrow */
+.more-sets { margin-top: 16px; }
+a.set { box-sizing: border-box; text-decoration: none; }
+a.set::after { content: ""; width: 9px; height: 9px; margin-right: 6px; border: solid currentColor; border-width: 3px 3px 0 0; transform: rotate(45deg); }
 .set-ic { font-size: 1.5rem; line-height: 1; text-align: center; }
 .set b { display: block; font-size: 1.08rem; line-height: 1.2; }
 .set small { display: block; margin-top: 2px; font-size: .88rem; line-height: 1.3; color: #4a4f72; }
@@ -43,7 +47,7 @@
 .set[aria-checked=true] > i { background: #4d9000; }
 .set[aria-checked=true] > i::after { transform: translateX(22px); }
 .set:hover, .look-card:not(:disabled):hover { border-color: var(--pink); }
-#dlg-settings button:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+#dlg-settings :is(button, a):focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
 .look-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .look-card { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; padding: 5px 5px 8px; border: 3px solid #d5dff3; border-radius: 13px; background: #f6f9ff; color: #2a2470; font: inherit; text-align: center; cursor: pointer; }
 .look-card[aria-pressed=true] { border-color: #4d9000; }
@@ -120,13 +124,13 @@ html[data-look] .notice { background: #3a3016; color: #ffeeb8; }
 
 /* Games: the big one, the rows and the tiles */
 html[data-look] :is(.hero-card, .hero-wait, .start-card, .tile) { background: var(--panel); border-color: var(--panel); color: var(--ink); }
-html[data-look] :is(.hero-foot, .extras .keep-link) { background: var(--panel); }
+html[data-look] .hero-foot { background: var(--panel); }
 html[data-look] :is(.hero-card, a.start-card, .tile):hover, html[data-look] a.start-card:focus-visible { border-color: var(--pink); }
 html[data-look] .start-card.done { border-color: #35a853; }
 html[data-look] :is(.pic, .tile-pic), html[data-look] .start-card:empty::before { background: var(--panel2); }
 html[data-look] .hero-go { background: linear-gradient(#6aa81a, #437f00); box-shadow: 0 4px 0 #234700, inset 0 2px 0 rgba(255,255,255,.25); animation-name: go-dark; }
 @keyframes go-dark { 50% { box-shadow: 0 4px 0 #234700, inset 0 2px 0 rgba(255,255,255,.25), 0 0 0 8px rgba(147,216,35,.2); } }
-html[data-look] :is(.tile-text, .start-info, .keep-link, .creature) { color: var(--ink); }
+html[data-look] :is(.tile-text, .start-info, .creature) { color: var(--ink); }
 html[data-look] .tile-text .desc { color: var(--muted); }
 html[data-look] :is(.tile-stars, .avg .star) { color: #ffc94d; }
 html[data-look] .tile-desk { background: rgba(20,16,45,.85); }
@@ -231,8 +235,7 @@ html[data-look=space] .topbar h1::before { content: "🪐 "; text-shadow: none; 
 html[data-look=winter] .topbar h1::before { content: "❄️ "; text-shadow: none; }
 html[data-look=sea] .topbar h1::before { content: "🐠 "; text-shadow: none; }
 html[data-look=retro] .topbar h1::before { content: "👾 "; text-shadow: none; }
-html:not([data-look=dark])[data-look] :is(.hero-card, .hero-wait, .start-card:not(.done), .tile, .extras .keep-link) { border-color: var(--edge); }
-html:not([data-look=dark])[data-look] .extras .keep-link { border: 2px solid var(--edge); }
+html:not([data-look=dark])[data-look] :is(.hero-card, .hero-wait, .start-card:not(.done), .tile) { border-color: var(--edge); }
 html:not([data-look=dark])[data-look] :is(.hero-card, a.start-card, .tile):hover { border-color: var(--hover); box-shadow: 0 0 22px var(--hover); }
 html:not([data-look=dark])[data-look] :is(.start h2, .all-title) { color: var(--glow); text-shadow: 0 1px 3px var(--bg), 0 0 12px var(--bg); }
 html[data-look=space] .hero-card { box-shadow: 0 0 34px rgba(160,111,240,.5); }

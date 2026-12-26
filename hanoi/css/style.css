@@ -214,3 +214,6 @@ button.pill {
   .mult { padding: 7px 13px; color: var(--ink); }
   .toasts { bottom: calc(86px + env(safe-area-inset-bottom)); width: max-content; max-width: 94vw; }
 }
+
+@media (max-width: 370px) and (orientation: portrait) { .top h1 { font-size: 1.12rem; } }
+@media (pointer: coarse) { button.small, .mult { min-height: 36px; } }

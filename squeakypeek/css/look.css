@@ -10,3 +10,15 @@ button.alt { color: #fff; background: linear-gradient(#5cc6f2, #2f9bd8); box-sha
 #toast, #ptoast { border: 0; border-radius: 99px; box-shadow: 0 4px 0 var(--drop); } #storyPanel, .item, .joinbox, .playersBox, #hSide { background: #fffaf0; border-radius: 26px; box-shadow: 0 5px 0 var(--drop); } .chip { border-radius: 99px; }
 #shop > :is(h2, h3, p), #towers > :is(h2, p), #end > :is(h2, p), #summary, .pp > :is(h2, p, .lbl, .back) { background: rgba(255,250,240,.92); border-radius: 20px; padding: 6px 14px; opacity: 1; font-weight: 700; } #shop h2, #towers h2, #end h2 { font-weight: 900; } .pp > .back { display: inline-block; color: #7a2a24; } #shop > p:empty, #end > p:empty, .pp > .err:empty { display: none; }
 .code { color: #e8503f; font-weight: 900; } .codein, .namein { border: 0; border-radius: 18px; background: #fffaf0; box-shadow: inset 0 0 0 3px #7cc3ea; font-weight: 700; } .lap.on { background: #ffd257; } .phead { background: #fffaf0; border-radius: 20px; padding: 4px 12px; } .prow { border-radius: 16px; background: #f1f5fb; font-weight: 700; }
+/* closed foldables and small phones: the street name, the names and the menu fit */
+@media (max-width: 379px) {
+  #topbar { gap: 4px; } #where { padding: 5px 10px; font-size: 12px; white-space: nowrap; } #where b { font-size: 14px; } #topbar .pill { padding-left: 7px; padding-right: 7px; }
+  .card .nm { font-size: 11.5px; letter-spacing: -.2px; }
+}
+@media (max-height: 700px) {
+  #title { padding-top: 10px; } #title .ck { font-size: clamp(50px, 15vw, 64px); margin-bottom: 0; } #titleArt { width: 27vw; max-width: 110px; border-width: 5px; margin: 8px auto; }
+  .modes { margin-top: 8px; }
+}
+#waveText { white-space: nowrap; }
+@media (max-width: 379px) { #waveText { font-size: 12px; } }
+@media (min-height: 701px) and (max-height: 755px) { #titleArt { max-width: 145px; margin: 10px auto; } }

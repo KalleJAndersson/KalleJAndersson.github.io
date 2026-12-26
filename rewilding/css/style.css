@@ -139,3 +139,4 @@ h2 { margin: 0 0 8px; font-size: 18px; }
   #mapScreen, #playScreen { grid-template-columns: 1fr; }
   #board { --tile: min(64px, calc((100vw - 60px) / var(--cols))); }
 }
+@media (pointer: coarse) { .how summary { padding: 8px 0; margin: -8px 0; } }

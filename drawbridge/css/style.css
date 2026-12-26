@@ -92,3 +92,4 @@ h1 em { color: #fff; font-style: normal; display: block; font-size: 1.25em; }
 .badge.got { opacity: 1; filter: none; background: #ffd27a33; }
 .badge .bi { font-size: 1.6rem; }
 .badge small { font-size: .75rem; opacity: .85; }
+@media (pointer: coarse) { .how summary { padding: 8px 0; margin: -8px 0; } }

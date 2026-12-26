@@ -18,3 +18,5 @@ button.big { font-weight: 900; color: #4a2508; background: linear-gradient(#ffe0
 @media (max-height: 460px) { #title h1 { font-size: 3.2rem; } #title h1 em { display: inline; } #title { padding: 8px 16px; } }
 @media (min-width: 900px) and (max-height: 860px) { #title h1 { font-size: 6.2rem; } #title h1 em { display: inline; } }
 body:is([data-at="title"], [data-at="lakes"]) #play { visibility: hidden; }
+
+@media (max-width: 370px) { #lakeName { font-size: 1.02rem; letter-spacing: -.02em; } }

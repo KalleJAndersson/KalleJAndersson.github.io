@@ -163,7 +163,7 @@
     var rows = n > 6 ? 2 : 1, per = Math.ceil(n / rows);
     var w = shelf.clientWidth - 16, h = shelf.clientHeight - 40;
     var gap = Math.max(6, Math.min(14, w / per * .18));
-    var jw = Math.min(78, (w - gap * (per - 1)) / per - 2, (h / rows - 60) / 2.5);
+    var jw = Math.min(78, (w - gap * (per - 1)) / per - 2, (h / rows - (h < 340 ? 34 : 60)) / 2.5);
     jw = Math.max(26, Math.floor(jw));
     shelf.innerHTML = '';
     for (var r = 0; r < rows; r++) {

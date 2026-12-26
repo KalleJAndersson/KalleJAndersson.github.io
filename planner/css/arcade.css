@@ -3,7 +3,7 @@
 :root { --soft: 0 2px 0 rgba(42,36,112,.10), 0 6px 18px rgba(42,36,112,.13); --navy: #2a2470; }
 #planner { max-width: 1440px; margin: 0 auto; padding: 0 20px 40px; }
 #planner > *, #planner .hall, #planner .cup, #planner .titles { margin-left: 0; margin-right: 0; }
-.now, .rivals, .board, #planner > .start, .extras, .all-title { margin-top: 18px; }
+.now, .rivals, .board, #planner > .start, .all-title { margin-top: 18px; }
 #planner :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 .start { min-width: 0; margin: 0; }
@@ -144,11 +144,8 @@ button.pick { cursor: pointer; }
 /* The tab says it already */
 .tabbed .hall-head h2, .tabbed .cup-head { display: none; }
 
-.extras { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 0; }
-.extras .keep-link { padding: 9px 15px; border-radius: 99px; background: #fff; box-shadow: var(--soft); font-weight: bold; text-decoration: none; }
-.extras .keep-link:hover { color: var(--pink-dark); }
 .offbar { margin: 14px 0 0; padding: 11px 16px; border-radius: 12px; background: var(--navy); color: #fff; font-weight: bold; font-size: 1.05rem; }
-.no-net .board, .no-net .rivals, .no-net .extras, .no-net .creature { display: none; }
+.no-net .board, .no-net .rivals, .no-net .keep-link, .no-net .creature { display: none; }
 
 /* Search, categories and order */
 #planner .toolbar { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; gap: 10px; }

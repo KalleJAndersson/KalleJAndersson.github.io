@@ -911,7 +911,7 @@
     var fresh = howFar() < STEP.own, start = $('start');
     $('planner').classList.toggle('fresh', fresh);
     if (fresh) { if (start.parentNode !== $('side')) $('side').appendChild(start); }
-    else if (start.parentNode === $('side')) $('planner').insertBefore(start, $('extras'));
+    else if (start.parentNode === $('side')) $('planner').insertBefore(start, $('booting'));
   }
 
   // The big game at the top: the one played last, or a good first one.
@@ -1328,7 +1328,7 @@
   // The way to a new phone: progress.html on the games' address, where the saves are.
   function renderKeep(any) {
     $('keep-link').hidden = !state.saves;
-    $('keep-link').textContent = any ? '📱 New phone? Take your progress along' : '📱 Played on another phone? Bring your progress';
+    $('keep-text').textContent = any ? 'New phone? Take your progress along' : 'Played on another phone? Bring your progress';
   }
 
   // ---- Without internet ----

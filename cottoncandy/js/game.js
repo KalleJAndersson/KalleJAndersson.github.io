@@ -27,7 +27,7 @@
     // the stage has the shape of the window: 600 wide in an upright window (controls under the bin),
     // otherwise at least 960 x 640 (controls at the sides)
     var iw = window.innerWidth, ih = window.innerHeight, was = UP;
-    UP = iw / ih < 0.8;
+    UP = iw / ih < 0.95;
     if (UP) { W = 600; H = Math.max(940, 600 * ih / iw); } else { W = Math.max(960, 640 * iw / ih); H = Math.max(640, 960 * ih / iw); }
     CX = W / 2; CY = UP ? Math.max(396, H * 0.375) : H / 2 + 14;
     document.documentElement.classList.toggle('up', UP);
