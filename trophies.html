@@ -485,7 +485,7 @@
       $('pTotal').textContent = me.points;
       $('pPlace').textContent = me.place ? '#' + me.place + ' in the world' : 'points';
       $('pToday').textContent = '+' + e.today;
-      fill('pFrom', [['🎮', 'Games', e.games, gamesSheet], ['📅', 'Challenges', e.challenges, dailySheet], ['🏅', 'Badges', e.badges, badgeSheet], ['🏆', 'Cups', e.cups, cupSheet]].map(function (x) {
+      fill('pFrom', [['🎮', 'Games', e.games, gamesSheet], ['📅', 'Challenges', e.challenges, dailySheet], ['🏅', 'Badges', e.badges, badgeSheet], ['🏆', 'Cups', e.cups, cupSheet]].concat(e.hill ? [['👑', 'King of the Hill', e.hill, hillSheet]] : []).map(function (x) {
         var li = el('li'), b = el(friend ? 'div' : 'button', 'from'), text = el('span');
         if (!friend) { b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); }
         b.appendChild(el('i', '', x[0])); text.appendChild(el('b', '', x[1])); text.appendChild(document.createTextNode(points(x[2]))); b.appendChild(text);
@@ -609,6 +609,13 @@
       if (g) list.unshift(row({ art: pic(window.MoreGames.folderOf(g), icon('🏆')), title: "This week's cup: " + g.title, text: thisCup.you ? 'You are #' + thisCup.you.place : 'You have not played it yet', could: 5, href: g.url + '?cup' }));
       return { say: cups.length ? 'You have won ' + count1(cups.length, 'weekly cup', 'weekly cups') + (n ? ', and got ' + points(n) : '') + '.' : 'No weekly cups won yet. A cup gives 5 points.',
         parts: [['', list, 'No cups won yet.']] };
+    }
+
+    // The podiums in King of the Hill (hill.html).
+    function hillSheet(n) {
+      var st = read('mb.hill') || {};
+      return { say: 'The first three get 3, 2 and 1 point when at least four real players take part. You have got ' + points(n) + '.',
+        parts: [['', [['👑', 'First', st.first], ['🥈', 'Second', st.second], ['🥉', 'Third', st.third]].filter(function (x) { return x[2]; }).map(function (x) { return row({ art: icon(x[0]), title: x[1], text: x[2] + (x[2] === 1 ? ' time' : ' times') }); }), '']] };
     }
 
     // What the mailbox knows: cups won, and where the player is number one right now.
