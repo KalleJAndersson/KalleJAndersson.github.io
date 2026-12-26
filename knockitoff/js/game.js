@@ -189,7 +189,8 @@
     for (i = 0; i < 2; i++) {
       var p = g.paws[i], m = mood[i] > 0 ? 'shock' : glad[i] > 0 ? 'glee' : g.score[1 - i] >= 5 ? 'cross' : 'ok', bob = glad[i] > 0 ? Math.abs(Math.sin(time * 13)) * u * 0.35 : Math.sin(time * 2 + i) * u * 0.05;
       var x = X(5 + (p.x - 5) * 0.22), y = i ? Y(-0.2) - s * 0.24 - bob : Y(R.H + 0.2) + s * 0.4 - bob;
-      if (i && y < s * 0.32) y = s * 0.32;
+      var hat = i && /pirate|chef|crown|glasses|bow/.test(D.CATS[cats[1]].wear) ? 0.43 : 0.32;      // room for what it has on its head
+      if (i && y < s * hat) y = s * hat;
       if (!i && y > st.h - s * 0.28) y = st.h - s * 0.28;
       D.cat(c, cats[i], x, mode === 'duo' && i ? Math.min(y, Y(-0.2) - s * 0.36) : y, s, m, look, mode === 'duo' && i === 1);
     }

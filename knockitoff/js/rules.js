@@ -19,30 +19,31 @@
   };
   // posts: [x, y, 'jelly'] kicks things away. susan: a turntable [x, y, radius, turns this fast]. fan: a wind across the
   // table that changes sides. gap: the opening at both ends (GAP if nothing is said).
+  // most: how many things at once at most (3 if nothing is said).
   // quick: top speed of the paw; eye: seconds between looks; miss: how badly it aims; back: how well it guards
   var LEVELS = [
-    { name: 'Biscuit',   cat: 0, table: 0, things: ['mug', 'yarn'], quick: 7.5, eye: 0.42, miss: 2.6 },
-    { name: 'Mittens',   cat: 1, table: 0, things: ['mug', 'yarn', 'plant'], quick: 9, eye: 0.36, miss: 2.2 },
-    { name: 'Pickle',    cat: 2, table: 1, things: ['yarn', 'jar', 'mug'], quick: 10, eye: 0.32, miss: 2, tuna: 1 },
-    { name: 'Duchess',   cat: 3, table: 2, things: ['mug', 'plant', 'yarn', 'jar'], quick: 11, eye: 0.28, miss: 1.8, posts: [[3, 7.5], [7, 7.5]] },
-    { name: 'Tofu',      cat: 4, table: 3, things: ['fish', 'yarn', 'mug'], quick: 12, eye: 0.26, miss: 1.6, tuna: 1, slip: 0.55 },
-    { name: 'Marmalade', cat: 5, table: 1, things: ['jar', 'yarn', 'plant', 'fish'], quick: 13, eye: 0.23, miss: 1.5, scare: 1 },
-    { name: 'Sir Paws',  cat: 6, table: 2, things: ['mug', 'jar', 'fish'], quick: 14, eye: 0.2, miss: 1.3, tuna: 1, posts: [[5, 7.5]] },
-    { name: 'Noodle',    cat: 7, table: 0, things: ['yarn', 'yarn', 'fish', 'jar'], quick: 15.5, eye: 0.18, miss: 1.2, scare: 1, tuna: 1 },
-    { name: 'Zelda',     cat: 8, table: 3, things: ['fish', 'mug', 'jar'], quick: 17, eye: 0.15, miss: 1.05, slip: 0.45, posts: [[2.4, 7.5], [7.6, 7.5]] },
-    { name: 'Boss Cat',  cat: 9, table: 4, things: ['mug', 'yarn', 'jar', 'fish', 'plant'], quick: 20, eye: 0.12, miss: 0.8, scare: 1, tuna: 1 },
+    { name: 'Biscuit',   cat: 0, table: 0, things: ['mug', 'yarn'], quick: 4.6, eye: 0.56, miss: 3.49, most: 2 },
+    { name: 'Mittens',   cat: 1, table: 0, things: ['mug', 'yarn', 'plant'], quick: 5.3, eye: 0.52, miss: 3.36, most: 2 },
+    { name: 'Pickle',    cat: 2, table: 1, things: ['yarn', 'jar', 'mug'], quick: 6, eye: 0.49, miss: 3.25, most: 2, tuna: 1 },
+    { name: 'Duchess',   cat: 3, table: 2, things: ['mug', 'plant', 'yarn', 'jar'], quick: 6.6, eye: 0.46, miss: 3.14, most: 2, posts: [[3, 7.5], [7, 7.5]] },
+    { name: 'Tofu',      cat: 4, table: 3, things: ['fish', 'yarn', 'mug'], quick: 7, eye: 0.43, miss: 3.06, most: 2, tuna: 1, slip: 0.55 },
+    { name: 'Marmalade', cat: 5, table: 1, things: ['jar', 'yarn', 'plant', 'fish'], quick: 7.5, eye: 0.41, miss: 2.98, most: 2, scare: 1 },
+    { name: 'Sir Paws',  cat: 6, table: 2, things: ['mug', 'jar', 'fish'], quick: 7.9, eye: 0.39, miss: 2.9, tuna: 1, posts: [[5, 7.5]] },
+    { name: 'Noodle',    cat: 7, table: 0, things: ['yarn', 'yarn', 'fish', 'jar'], quick: 8.3, eye: 0.38, miss: 2.82, scare: 1, tuna: 1 },
+    { name: 'Zelda',     cat: 8, table: 3, things: ['fish', 'mug', 'jar'], quick: 8.7, eye: 0.36, miss: 2.76, slip: 0.45, posts: [[2.4, 7.5], [7.6, 7.5]] },
+    { name: 'Boss Cat',  cat: 9, table: 4, things: ['mug', 'yarn', 'jar', 'fish', 'plant'], quick: 9.2, eye: 0.34, miss: 2.66, scare: 1, tuna: 1 },
     // out and about
-    { name: 'Peaches', cat: 10, table: 5, things: ['balloon', 'mug', 'yarn'], quick: 12, eye: 0.27, miss: 1.8, tip: 'Swat the balloon again and again' },
-    { name: 'Captain Whiskers', cat: 11, table: 6, things: ['fish', 'mug', 'jar'], quick: 12.4, eye: 0.25, miss: 1.7, fan: 6, tuna: 1, tip: 'The wind changes sides' },
-    { name: 'Chef Chili', cat: 12, table: 7, things: ['cake', 'mug', 'jar'], quick: 13.5, eye: 0.22, miss: 1.5, tuna: 1, tip: 'Cake is worth 3!' },
-    { name: 'Vinyl', cat: 13, table: 8, things: ['mug', 'yarn', 'jar', 'cake'], quick: 14, eye: 0.21, miss: 1.4, susan: [5, 7.5, 2.3, 3], tip: 'The table turns!' },
-    { name: 'Frost', cat: 14, table: 3, things: ['ice', 'fish', 'yarn'], quick: 14.5, eye: 0.2, miss: 1.35, scare: 1, tip: 'Ice never slows down' },
+    { name: 'Peaches', cat: 10, table: 5, things: ['balloon', 'mug', 'yarn'], quick: 9.6, eye: 0.33, miss: 2.6, tip: 'Swat the balloon again and again' },
+    { name: 'Captain Whiskers', cat: 11, table: 6, things: ['fish', 'mug', 'jar'], quick: 10, eye: 0.32, miss: 2.52, fan: 6, tuna: 1, tip: 'The wind changes sides' },
+    { name: 'Chef Chili', cat: 12, table: 7, things: ['cake', 'mug', 'jar'], quick: 10.4, eye: 0.3, miss: 2.44, tuna: 1, tip: 'Cake is worth 3!' },
+    { name: 'Vinyl', cat: 13, table: 8, things: ['mug', 'yarn', 'jar', 'cake'], quick: 11.1, eye: 0.28, miss: 2.33, susan: [5, 7.5, 2.3, 3], tip: 'The table turns!' },
+    { name: 'Frost', cat: 14, table: 3, things: ['ice', 'fish', 'yarn'], quick: 11.3, eye: 0.27, miss: 2.28, scare: 1, tip: 'Ice never slows down' },
     // the cat palace
-    { name: 'Professor Purr', cat: 15, table: 7, things: ['mouse', 'yarn', 'jar'], quick: 15, eye: 0.19, miss: 1.25, posts: [[2.6, 7.5, 'jelly'], [7.4, 7.5, 'jelly']], tip: 'Jelly kicks, mice drive' },
-    { name: 'Luna', cat: 16, table: 8, things: ['balloon', 'ice', 'cake'], quick: 16, eye: 0.17, miss: 1.15, gap: [1.1, 8.9], tuna: 1, tip: 'A wide edge to guard' },
-    { name: 'Tango', cat: 17, table: 5, things: ['mouse', 'fish', 'plant'], quick: 17, eye: 0.16, miss: 1.1, fan: 9, scare: 1, posts: [[5, 7.5, 'jelly']] },
-    { name: 'Count Meowt', cat: 18, table: 6, things: ['mouse', 'jar', 'cake', 'ice'], quick: 18.5, eye: 0.14, miss: 0.95, susan: [5, 7.5, 2.6, -3.2], tuna: 1, scare: 1 },
-    { name: 'Queen Cleo', cat: 19, table: 9, things: ['cake', 'mouse', 'ice', 'fish', 'jar'], quick: 21, eye: 0.11, miss: 0.72, posts: [[2.2, 7.5, 'jelly'], [7.8, 7.5, 'jelly']], susan: [5, 7.5, 1.7, 3], tuna: 1, scare: 1, tip: 'Bow to the Queen. Then win.' }
+    { name: 'Professor Purr', cat: 15, table: 7, things: ['mouse', 'yarn', 'jar'], quick: 11.9, eye: 0.26, miss: 2.17, posts: [[2.6, 7.5, 'jelly'], [7.4, 7.5, 'jelly']], tip: 'Jelly kicks, mice drive' },
+    { name: 'Luna', cat: 16, table: 8, things: ['balloon', 'ice', 'cake'], quick: 13, eye: 0.23, miss: 1.98, gap: [1.1, 8.9], tuna: 1, tip: 'A wide edge to guard' },
+    { name: 'Tango', cat: 17, table: 5, things: ['mouse', 'fish', 'plant'], quick: 13.3, eye: 0.22, miss: 1.93, fan: 9, scare: 1, posts: [[5, 7.5, 'jelly']] },
+    { name: 'Count Meowt', cat: 18, table: 6, things: ['mouse', 'jar', 'cake', 'ice'], quick: 14.2, eye: 0.2, miss: 1.76, susan: [5, 7.5, 2.6, -3.2], tuna: 1, scare: 1 },
+    { name: 'Queen Cleo', cat: 19, table: 9, things: ['cake', 'mouse', 'ice', 'fish', 'jar'], quick: 16.3, eye: 0.16, miss: 1.39, posts: [[2.2, 7.5, 'jelly'], [7.8, 7.5, 'jelly']], susan: [5, 7.5, 1.7, 3], tuna: 1, scare: 1, tip: 'Bow to the Queen. Then win.' }
   ];
   var GAP = [1.9, 8.1];
   var DUO = { name: '', cat: 5, table: 1, things: ['mug', 'yarn', 'jar', 'fish', 'plant'], tuna: 1, scare: 1 };
@@ -64,7 +65,7 @@
     g.events.push({ type: 'serve' }); g.quiet = 0;
   }
   // How many things may be on the table: more as the match goes on, and when nothing has fallen for a while.
-  function wanted(g) { var s = g.score[0] + g.score[1]; return Math.min(3, 1 + (s >= 4 ? 1 : 0) + (g.quiet > 11 ? 1 : 0)); }
+  function wanted(g) { var s = g.score[0] + g.score[1]; return Math.min(g.level.most || 3, 1 + (s >= 4 ? 1 : 0) + (g.quiet > 11 ? 1 : 0)); }
 
   function hitCircle(o, x, y, r, bounce) {      // something that does not move
     var dx = o.x - x, dy = o.y - y, d = Math.sqrt(dx * dx + dy * dy) || 0.001, over = o.r + r - d;
