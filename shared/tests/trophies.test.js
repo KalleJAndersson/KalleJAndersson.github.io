@@ -54,6 +54,7 @@ test('arcade badges: progress is told, and a won one stays', function () {
   assert.deepStrictEqual(won, ['min30', 'day3', 'first1', 'firstday', 'cup1', 'pet1']);
   assert.deepStrictEqual([b.hours5.how, b.hourday.how, b.beat3.how, b.kinds.how, b.min30.how, b.xmas.how], ['0 / 5 hours', '29 / 60 minutes', '2 / 3', '2 / 3', '', '']);
   assert.ok(see(o, { tried: 3, kinds: 3 }).kinds.won && !see({}).kinds.won, 'not won while the arcade list is unknown');
+  assert.ok(see({ 'mb.hall': 1 }).hall.won && !see({}).hall.won);
   assert.ok(see({ 'mb.arcade': ['kinds'] }, { tried: 3, kinds: 4 }).kinds.won);
   assert.strictEqual(new Set(T.ARCADE.map(function (x) { return x.id; })).size, T.ARCADE.length);
   assert.strictEqual(new Set(T.ARCADE.map(function (x) { return x.icon; })).size, T.ARCADE.length);

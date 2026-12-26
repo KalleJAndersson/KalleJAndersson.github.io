@@ -12,7 +12,7 @@
  *   on the game's world board, first there once, or a badge won in the game. "mb.well" = [folder, ...] and
  *   "mb.cats" = { category: 1-3 } keep what was reached, also when others get better or games are added.
  * - Arcade badges (ARCADE below) are worked out from the saves and from what shared/arcadestats.js counts ("mb.stats").
- *   "mb.arcade" = [id, ...] keeps the ones that were won.
+ *   "mb.arcade" = [id, ...] keeps the ones that were won. "mb.hall" = 1: has opened an own arcade, which the mailbox tells the shelf.
  *
  * Everything is saved under "mb.", so it moves along with a progress code (shared/progress.js).
  * No DOM here, so Node can test it. read(key) returns the parsed save or null, keys is a list of all keys. */
@@ -50,7 +50,8 @@
     ['fav7', '❤️', 'Play the same game on 7 different days', function (f) { return f.fav; }, 7],
     ['back', '🪃', 'Come back to a game after a week', function (f) { return f.back; }, 1],
     ['early', '🐓', 'Play before 7 in the morning', function (f) { return f.early; }, 1],
-    ['xmas', '🎄', 'Play on Christmas Eve or Christmas Day', function (f) { return f.xmas; }, 1]
+    ['xmas', '🎄', 'Play on Christmas Eve or Christmas Day', function (f) { return f.xmas; }, 1],
+    ['hall', '🏟️', 'Open your own arcade', function (f) { return f.hall; }, 1]
   ].map(function (b) { return { id: b[0], icon: b[1], name: b[2], n: b[3], goal: b[4], unit: b[5] || '' }; });
 
   // more: { cups: weekly cups won, tried: categories played, kinds: of how many }, what the saves here do not tell.
@@ -71,7 +72,7 @@
       dayFirsts: Object.keys(firstDays).reduce(function (n, d) { return Math.max(n, firstDays[d]); }, 0),
       mins: Math.floor((s.secs || 0) / 60), dayMins: Math.floor((top.secs || 0) / 60), dayGames: top.games || 0, dayBeat: top.beat || 0, dayDaily: top.daily || 0,
       days: s.days || 0, fav: Object.keys(fav).reduce(function (n, g) { return Math.max(n, fav[g]); }, 0),
-      back: s.back ? 1 : 0, early: s.early ? 1 : 0, xmas: s.xmas ? 1 : 0
+      back: s.back ? 1 : 0, early: s.early ? 1 : 0, xmas: s.xmas ? 1 : 0, hall: read('mb.hall') ? 1 : 0
     });
   }
   // The arcade's badges as [{ id, icon, name, how, won }]. "mb.arcade" = [id, ...] are the ones won before: they stay,

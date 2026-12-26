@@ -100,6 +100,9 @@
     <!-- Who passed the player since the last visit. Filled by renderRivals() in js/app.js -->
     <section class="rivals" id="rivals" aria-labelledby="rivals-title" hidden></section>
 
+    <!-- The player's own arcade: games of their choice and a league between friends. Filled by renderHalls() in js/app.js -->
+    <section class="myhall" id="myhall" aria-label="Your own arcade" hidden></section>
+
     <!-- Hall of Fame, weekly cup and titles, one at a time: renderBoard() in js/app.js -->
     <section class="board" id="board" aria-label="Who is best" hidden>
       <div class="board-tabs" id="board-tabs" role="tablist"></div>
@@ -192,6 +195,13 @@
       <!-- Shown and worded by renderKeep() in js/app.js -->
       <a class="set keep-link" id="keep-link" href="https://kallejandersson.github.io/progress.html" target="_blank" rel="noopener" hidden><span class="set-ic" aria-hidden="true">📱</span><span><b id="keep-text"></b></span></a>
     </div>
+  </dialog>
+
+  <!-- Your own arcade: picking its games, and an invitation to a friend's. Filled by openHallForm() and openInvite() in js/app.js -->
+  <dialog id="dlg-hall" class="dlg wide hall-dlg" aria-labelledby="hall-dlg-title">
+    <button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button>
+    <h2 id="hall-dlg-title"></h2>
+    <div id="hall-dlg-body"></div>
   </dialog>
 
   <!-- Game details -->

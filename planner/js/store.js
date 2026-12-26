@@ -461,6 +461,13 @@
       .sort(function (a, b) { return at(b) - at(a); }).slice(0, n || 6);
   }
 
+  // The games a player can put in their own arcade: all but those without a world board, which could never give points.
+  // NEW GAME without a score (no READERS entry in the site's shared/leaderboard.js): add its id here.
+  var NO_BOARD = ['squeaky-peek-party'];
+  function hallGames(d) {
+    return d.games.filter(function (g) { return folderOf(g) && NO_BOARD.indexOf(g.id) < 0; });
+  }
+
   // Which games the player has played, and what is known about them: { id: { place, of, by, top, beat, best (from the world
   // board, place 0 without a score), last (ms), first (has been number one), stars, max, liked } }. last: { folder: time in ms },
   // boards: playerStanding's, more: { first: [folder], stars: { folder: [won, of how many] }, liked: { id: true } }.
@@ -947,7 +954,7 @@
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
-    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, suggestionIds: suggestionIds, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, playedGames: playedGames, PLAYED: PLAYED, playedAs: playedAs, playedWhy: playedWhy, scoreText: scoreText, surprise: surprise, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
+    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, suggestions: suggestions, suggestionIds: suggestionIds, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, hallGames: hallGames, playedGames: playedGames, PLAYED: PLAYED, playedAs: playedAs, playedWhy: playedWhy, scoreText: scoreText, surprise: surprise, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,
