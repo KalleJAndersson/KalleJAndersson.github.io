@@ -731,9 +731,24 @@
   }
 
   // ---- Players' world ranking ----------------------------------------------
+  // What a place on a board gives. Up to 20 players the first gets as many points as there are players, after that 20 and 5 more for
+  // each time the number doubles: 32 for 100, 48 for 1,000, 81 for 100,000. The last always gets 1 and the others are spread evenly
+  // between (Kalle, 27 Dec 2026). place: 1 = first. Same rule in worker/guest-mailbox.js (a test) and the site's shared/trophies.js.
+  function boardPoints(place, of) {
+    if (of < 2) return 1;
+    var first = of <= 20 ? of : 20 + 5 * Math.log(of / 20) / Math.LN2;
+    return Math.round(1 + (first - 1) * (of - place) / (of - 1));
+  }
+  // The most points someone ever had in the ranking (scores.tops, kept by the mailbox). Points can go down, and whatever they opened stays
+  // open (Kalle, 27 Dec 2026): so this is what everything that takes points is measured by. points: what they have now.
+  function mostPoints(scores, cid, points) {
+    var tops = (scores && scores.tops) || {};
+    return Math.max(Object.prototype.hasOwnProperty.call(tops, cid) ? Number(tops[cid]) || 0 : 0, points || 0);
+  }
+
   // scores: data/scores.json { games: { <id>: { best: [{ c, n, s, at, hidden? }] } }, hiddenPlayers: [cid] }.
-  // In each game's best-ever board the last player gets 1 point and the first gets as
-  // many points as there are players on that board. Equal scores share the better place.
+  // In each game's best-ever board the last player gets 1 point and the first gets as many points as there
+  // are players on it, up to 20, and slowly more after that (boardPoints). Equal scores share the better place.
   // Players are told apart by visitor id; the newest name they used is shown.
   // won: the games the player is first in, as many as wins.
   // On top comes a point for each finished challenge: scores.bonus { cid: { n, name } }, counted by
@@ -832,13 +847,14 @@
     return rankPlayers(scores, gameIds).map(function (p) { p.awards = p.from.badges + p.from.cups + p.from.hill + p.from.squads; p.key = playerKey(p.c); delete p.c; delete p.boards; delete p.from; return p; });
   }
 
-  // One player's own line in that ranking, for the banner: { points, games, place }.
+  // One player's own line in that ranking, for the banner: { points, games, place, most }. most: the most points they ever had.
   // All 0 for someone who is not in it yet. Same rule in worker/guest-mailbox.js (a test keeps them in step).
   // boards: { game: { place, of, by, top, beat, best } }: the player's place in every game they are in, of how many, who is right
   // ahead and who is first, those two's scores (left out for whoever is first themselves) and their pictures (byPic, topPic). The page sees from it who passed the player.
   function playerStanding(scores, gameIds, cid, week) {
     var me = rankPlayers(scores, gameIds, week).filter(function (p) { return p.c === cid; })[0], cups = trophies(scores, week)[cid];
     var out = me ? { points: me.points, games: me.games, place: me.place, boards: me.boards } : { points: 0, games: 0, place: 0 };
+    out.most = mostPoints(scores, cid, out.points);
     if (cups) out.cups = cups;
     return out;
   }
@@ -940,7 +956,7 @@
         if (i === 0 || e.s !== list[i - 1].s) place = i;
         var p = by[e.c] = by[e.c] || { name: '', at: '', points: 0, games: 0, wins: 0, podiums: 0, won: [], boards: {} };
         if (!p.name || String(e.at || '') >= p.at) { p.name = String(e.n || ''); p.at = String(e.at || ''); }
-        p.points += n - place;
+        p.points += boardPoints(place + 1, n);
         p.games++;
         if (place === 0) { p.wins++; p.won.push(id); }
         p.boards[id] = place ? { place: place + 1, of: n, by: String(list[place - 1].n || ''), top: String(list[0].n || ''), beat: list[place - 1].s, best: list[0].s } : { place: 1, of: n };
@@ -991,7 +1007,7 @@
         var list = (Array.isArray(board) ? board : []).filter(function (e) { return e && e.c && !e.hidden && banned.indexOf(e.c) < 0 && e.s > 0; });
         list.forEach(function (e) {
           if (/^seed/.test(e.c) || !isToday(e.at)) return;
-          var points = list.length - list.filter(function (x) { return x.s > e.s; }).length;
+          var points = boardPoints(list.filter(function (x) { return x.s > e.s; }).length + 1, list.length);
           if (!won[e.c] || points > won[e.c].points) won[e.c] = { points: points, at: e.at, name: String(e.n || '') };
         });
       });
@@ -1096,7 +1112,7 @@
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
     guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
-    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, playerStats: playerStats, playerStanding: playerStanding, earned: earned, titles: titles, cardFacts: cardFacts, passed: passed, cupWeek: cupWeek, cupScore: cupScore, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
+    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, boardPoints: boardPoints, playerStats: playerStats, playerStanding: playerStanding, earned: earned, titles: titles, cardFacts: cardFacts, passed: passed, cupWeek: cupWeek, cupScore: cupScore, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
     rankScores: rankScores, autoRank: autoRank, RANK_WEIGHTS: RANK_WEIGHTS,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };

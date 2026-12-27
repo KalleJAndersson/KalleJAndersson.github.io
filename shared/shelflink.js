@@ -4,7 +4,7 @@
  * Nothing is saved anywhere, and whoever opens it keeps their own trophies: trophies.html then reads from store()
  * below in place of the browser's saves, and writes nothing.
  *
- *   s = { name, day: '2026-12-25', points: { total, place, games, challenges, badges, cups } or null,
+ *   s = { name, day: '2026-12-25', points: { total, place, games, challenges, badges, cups, most: the highest total ever, left out when not known } or null,
  *         cups: [{ week, game, score }], titles: [{ category, points }], records: [{ folder, score, at, now }],
  *         pets: ['2026-12-21'], cats: { category: 1-3 }, badges: { folder ('vb' = the arcade): [id, ...] } }
  *   pack(s, book) gives the part after #, unpack(text, book) gives s back or null. Anyone can write such a link by
@@ -28,6 +28,7 @@
     var out = ['shelf=1', 'n=' + esc(s.name || ''), 'd=' + s.day], p = s.points;
     var list = function (key, rows) { if (rows.length) out.push(key + '=' + rows.map(function (r) { return r.join('.'); }).join('~')); };
     if (p) list('p', [[p.total, p.place, p.games, p.challenges, p.badges, p.cups].map(num)]);
+    if (p && p.most) out.push('h=' + num(p.most));
     list('c', s.cups.map(function (c) { return [c.week, c.game, n36(c.score)]; }));
     list('t', s.titles.map(function (t) { return [esc(t.category), num(t.points)]; }));
     list('r', s.records.map(function (r) { return [r.folder, n36(r.score), n36(r.at / 864e5), r.now ? 1 : 0]; }));
@@ -45,6 +46,7 @@
     if (q.shelf !== '1' || !DAY.test(q.d || '') || isNaN(Date.parse(q.d))) return null;
     var rows = function (key) { return (q[key] || '').split('~').filter(Boolean).slice(0, 500).map(function (r) { return r.split('.'); }); };
     var p = (rows('p')[0] || []).map(num), s = { name: un(q.n || '').slice(0, 24), day: q.d, points: p.length === 6 ? { total: p[0], place: p[1], games: p[2], challenges: p[3], badges: p[4], cups: p[5] } : null, cats: {}, badges: {} };
+    if (s.points && num(q.h)) s.points.most = num(q.h);
     s.cups = rows('c').filter(function (r) { return (!r[0] || monday(r[0])) && (!r[1] || FOLDER.test(r[1])); }).map(function (r) { return { week: r[0], game: r[1] || '', score: from36(r[2]) }; });
     s.titles = rows('t').map(function (r) { return { category: un(r[0]).slice(0, 40), points: num(r[1]) }; }).filter(function (t) { return t.category; });
     s.records = rows('r').filter(function (r) { return FOLDER.test(r[0]); }).map(function (r) { return { folder: r[0], score: from36(r[1]), at: from36(r[2]) * 864e5, now: r[3] === '1' }; });
@@ -63,7 +65,7 @@
     var e = o.me && o.me.earned, badges = {};
     T.badges(o.book, read, keys, {}).forEach(function (g) { if (g.won) badges[g.folder || 'vb'] = g.badges.filter(function (b) { return b.won; }).map(function (b) { return b.id; }); });
     return {
-      name: o.name, day: o.day, points: e ? { total: o.me.points, place: o.me.place, games: e.games, challenges: e.challenges, badges: e.badges, cups: e.cups } : null,
+      name: o.name, day: o.day, points: e ? Object.assign({ total: o.me.points, place: o.me.place, games: e.games, challenges: e.challenges, badges: e.badges, cups: e.cups }, o.me.most ? { most: o.me.most } : {}) : null,
       cups: T.cups(read, o.count), records: T.records(read, keys, o.held), titles: o.titles.filter(function (t) { return t.mine; }),
       pets: (read('mb.pets') || []).slice().sort(), cats: read('mb.cats') || {}, badges: badges
     };

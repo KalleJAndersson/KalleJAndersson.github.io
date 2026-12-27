@@ -453,11 +453,19 @@ test('player statistics: the Hall of Fame list with more about each player', fun
   assert.strictEqual(S.playerRanking(scores, ['a', 'b'])[0].seeded, undefined);
 });
 
+test('what a place gives: as many as there are players up to 20, then slowly more, and always 1 for the last', function () {
+  // The same numbers as in the site's shared/tests/trophies.test.js.
+  assert.deepStrictEqual([[1, 1], [1, 2], [2, 2], [3, 14], [1, 20], [20, 20], [1, 21], [21, 21], [1, 100], [50, 100], [100, 100], [1, 1000], [1000, 1000], [1, 1e5], [5e4, 1e5], [1e5, 1e5]]
+    .map(function (x) { return S.boardPoints(x[0], x[1]); }), [1, 2, 1, 12, 20, 1, 20, 1, 32, 16, 1, 48, 1, 81, 41, 1]);
+  for (var of = 1; of <= 20; of++) for (var place = 1; place <= of; place++) assert.strictEqual(S.boardPoints(place, of), of - place + 1);
+});
+
 test('your own points: by visitor id, or by name from a list without ids', function () {
   var scores = { games: { a: { best: [{ c: 'p1', n: 'Anna', s: 9 }, { c: 'p2', n: 'The Sleepy Pla', s: 5 }] } }, bonus: { p2: { n: 2, name: 'x' } } };
-  assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'p2'), { points: 3, games: 1, place: 1, boards: { a: { place: 2, of: 2, by: 'Anna', top: 'Anna', beat: 9, best: 9 } } });
+  assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'p2'), { points: 3, games: 1, place: 1, boards: { a: { place: 2, of: 2, by: 'Anna', top: 'Anna', beat: 9, best: 9 } }, most: 3 });
   assert.strictEqual(JSON.stringify(S.playerRanking(scores, ['a']).concat(S.playerStats(scores, ['a']))).indexOf('boards'), -1, 'places are only for the player');
-  assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'new'), { points: 0, games: 0, place: 0 });
+  assert.deepStrictEqual(S.playerStanding(scores, ['a'], 'new'), { points: 0, games: 0, place: 0, most: 0 });
+  assert.strictEqual(S.playerStanding(Object.assign({ tops: { p2: 40 } }, scores), ['a'], 'p2').most, 40, 'points went down');
   assert.strictEqual(JSON.stringify(S.playerStats(scores, ['a'])).indexOf('p2'), -1, 'no visitor ids');
   var list = S.playerRanking(scores, ['a']), name = 'The Sleepy Player';
   assert.deepStrictEqual(S.standingByName(list, name, true), { points: 3, games: 1, place: 1 });

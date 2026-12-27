@@ -565,7 +565,7 @@
 
     // ---------- the secret door ----------
     // Drawn here, decided in shared/secretdoor.js. At a friend's it is only a locked door.
-    function points() { return me ? me.points || 0 : null; }
+    function points() { return me ? Math.max(me.most || 0, me.points || 0) : null; } // the most they ever had: what is opened stays open
     function drawSecret(base) {
       var at = friend ? 0 : room.door, x = box.pad + 100, e = el('div', 'spill'), b = el('button', 'secret at' + at), l = el('span', 'leaf');
       e.innerHTML = D.spill(); put(e, x, base + 62, 260, 60, 2);
@@ -916,7 +916,7 @@
     function count_() {
       if (friend || early) return;
       var badges = T.badges(window.BadgeBook, read, keys(), { cups: T.cups(read, count).length }), f = T.facts(read, keys(), { cups: T.cups(read, count).length });
-      facts = Object.assign({}, f, { badges: badges.reduce(function (n, g) { return n + g.won; }, 0), points: me ? me.points : 0, titles: titles.filter(function (t) { return t.mine; }).length });
+      facts = Object.assign({}, f, { badges: badges.reduce(function (n, g) { return n + g.won; }, 0), points: points() || 0, titles: titles.filter(function (t) { return t.mine; }).length });
       posters.forEach(function (id) { facts['p_' + id] = 1; });
       var have = R.unlock(room, facts), won = have.filter(function (k) { return /^poster\./.test(k) && R.item('poster', k.slice(7)).need && room.have.indexOf(k) < 0; });
       // The first one hangs itself up, so the player sees that they got it.

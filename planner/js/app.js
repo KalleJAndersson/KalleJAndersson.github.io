@@ -49,7 +49,8 @@
     others: null,        // what other players played last [{ id, ago: minutes }], null until the mailbox has answered
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
     hallTab: '',         // which half of the Hall of Fame shows when it is one at a time: 'players' or 'games', '' until one is picked: see hallTab()
-    boardTab: 'hall',    // which part of the board shows: 'hall', 'cup' or 'titles'
+    records: null,       // own bests beaten this week as the mailbox tells them (GET /ranking), null: an older mailbox
+    boardTab: 'hall',    // which part of the board shows: 'hall', 'cup', 'titles' or 'records'
     filter: { text: '', category: '', status: '', priority: '', played: '', sort: 'rank', unrated: false, open: false }
   };
 
@@ -430,8 +431,7 @@
   }
 
   // ---- Players' world ranking (Hall of Fame) ---------------------------------
-  // Every game's world board (data/scores.json) gives points: first place gets as
-  // many points as there are players on that board, last place gets 1.
+  // Every game's world board (data/scores.json) gives points: last place gets 1, first place the most (boardPoints in js/store.js).
   // Members count it from scores.json with their token; guests ask the mailbox.
   function loadRanking(tries) {
     tries = tries || 0;
@@ -453,7 +453,7 @@
       } catch (e) { /* ignore */ }
     }
     var p, cid = lsGet('mb.cid');
-    var mine = function (m) { return m && typeof m.points === 'number' ? { cid: cid, points: m.points, games: m.games, place: m.place, cups: m.cups, boards: m.boards, earned: m.earned } : null; };
+    var mine = function (m) { return m && typeof m.points === 'number' ? { cid: cid, points: m.points, most: m.most, games: m.games, place: m.place, cups: m.cups, boards: m.boards, earned: m.earned } : null; };
     var ids = function () { return view().games.map(function (g) { return g.id; }); };
     if (state.file) {
       var f = state.file;
@@ -467,7 +467,7 @@
       var answer = !guestApi() ? null : fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j || {}; }, function () { return {}; });
       // The player's own arcades come only from the mailbox, so they are taken however late it answers.
-      if (answer) answer.then(function (j) { if (j.together !== undefined) { state.together = j.together; renderTogether(view()); } takeHalls(j); takeSquads(j); takePrefs(j); renderHalls(view()); layout(); });
+      if (answer) answer.then(function (j) { if (j.together !== undefined) { state.together = j.together; renderTogether(view()); } if (j.records) { state.records = j.records; renderRecords(view()); renderBoard(); } takeHalls(j); takeSquads(j); takePrefs(j); renderHalls(view()); layout(); });
       var asked = !answer ? {} : Promise.race([
         answer,
         new Promise(function (done) { setTimeout(done, 4000, {}); })
@@ -484,7 +484,7 @@
           if (!j || !Array.isArray(j.players)) return null;
           takePrefs(j);
           // An older mailbox sends no games: count every game from 3 so the list still shows.
-          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), others: Array.isArray(j.others) ? j.others : [], challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, squads: j.squads, squadsOpen: j.squadsOpen, squadFrom: j.squadFrom, hallFrom: j.hallFrom, hallBadges: j.hallBadges, together: j.together || null };
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), others: Array.isArray(j.others) ? j.others : [], challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, squads: j.squads, squadsOpen: j.squadsOpen, squadFrom: j.squadFrom, hallFrom: j.hallFrom, hallBadges: j.hallBadges, records: j.records, together: j.together || null };
         });
     } else {
       p = Promise.resolve(null);
@@ -513,6 +513,7 @@
       state.ranking = r.players; state.played = r.games; state.today = r.today; state.me = r.me; state.others = r.others; state.challengePoints = r.challengePoints;
       state.cup = r.cup; state.titles = r.titles; state.saves = r.saves;
       if (r.together !== undefined) state.together = r.together;
+      if (r.records) state.records = r.records;
       takeHalls(r);
       takeSquads(r);
       notePassed(r.me);
@@ -531,6 +532,9 @@
   var LS_PLAYER = 'lb.name';
 
   function lsGet(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+
+  // The most points the player ever had (an older mailbox doesn't tell): what they opened stays open when points go down.
+  function mostOf(me) { return Math.max(me.most || 0, me.points || 0); }
 
   // The player's own points and games, as the Hall of Fame counts them: its list only shows the top.
   // Returns { points, games } or null while they are not known.
@@ -760,7 +764,7 @@
   function renderHall() {
     renderPlayingAs(); // the player's own points come with the ranking
     var mine = howFar() ? myStanding(S.playerName(lsGet(LS_PLAYER))) : null;
-    if (mine) window.ArcadeLook.points(mine.points, state.hallStatus === 'ready'); // looks are earned with them
+    if (mine) window.ArcadeLook.points(mostOf(mine), state.hallStatus === 'ready'); // looks are earned with them
     renderBoard(); // first, as the sizes need it on screen
     var was = state.hallEmpty;
     drawHall();
@@ -892,7 +896,7 @@
   // The player's own card, also when they are not on the list.
   function myCard() {
     var name = S.playerName(lsGet(LS_PLAYER)), me = myStanding(name) || {}, p = state.prefs || {}, boards = me.boards || {};
-    var out = { name: name, points: me.points || 0, place: me.points ? me.place : 0, cups: me.cups, pic: p.pic, card: p.card,
+    var out = { name: name, points: me.points || 0, most: mostOf(me), place: me.points ? me.place : 0, cups: me.cups, pic: p.pic, card: p.card,
       titles: (state.titles || []).filter(function (t) { return t.mine; }).map(function (t) { return t.category; }), won: Object.keys(boards).filter(function (id) { return boards[id].place === 1; }) };
     return Object.assign(out, S.cardFacts(boards, view()));
   }
@@ -975,9 +979,9 @@
       });
       count.textContent = now.badges.length + ' / ' + K.BADGES;
       // One that is not earned yet can be tried on, not saved.
-      var ok = K.open(now.style, p.points || 0, had.style), it = K.STYLES.filter(function (x) { return x.id === now.style; })[0];
+      var ok = K.open(now.style, p.most || 0, had.style), it = K.STYLES.filter(function (x) { return x.id === now.style; })[0];
       save.disabled = !ok;
-      save.textContent = ok ? 'Save' : '🔒 ' + (p.points || 0) + ' / ' + it.points + ' points';
+      save.textContent = ok ? 'Save' : '🔒 ' + (p.most || 0) + ' / ' + it.points + ' points';
     };
     var count = el('span', { class: 'pick-count', role: 'status' });
     var button = function (key, cls, kids, on, label) { return el('button', { type: 'button', class: cls, 'data-pick': key, title: label, 'aria-label': label, onclick: function () { on(); paint(); } }, kids); };
@@ -1008,7 +1012,7 @@
     [show,
       el('h3', { text: 'Background' }),
       el('div', { class: 'card-styles', role: 'group', 'aria-label': 'Background' }, K.STYLES.map(function (x) {
-        var ok = K.open(x.id, p.points || 0, had.style), label = x.name + (ok ? '' : ', ' + x.points + ' points');
+        var ok = K.open(x.id, p.most || 0, had.style), label = x.name + (ok ? '' : ', ' + x.points + ' points');
         return backed('button', { type: 'button', class: 'card-style pcard' + (ok ? '' : ' locked'), 'data-pick': 's-' + x.id, title: label, 'aria-label': label, onclick: function () { now.style = x.id; paint(); } }, x.id,
           ok ? [] : [el('span', { class: 'card-cost', text: '🔒 ' + x.points })]);
       })),
@@ -1352,15 +1356,16 @@
     return hero;
   }
 
-  // ---- The board: Hall of Fame, weekly cup and titles in one place, one at a time ----
+  // ---- The board: Hall of Fame, weekly cup, titles and personal records in one place, one at a time ----
   // A dot marks a tab that is new to the player. Kept in LS_TABS until it is opened.
   var LS_TABS = 'planner.tabs';
-  var BOARDS = [['hall', '🏆', 'Hall of Fame'], ['cup', '🥇', 'Weekly cup'], ['titles', '👑', 'Titles']];
+  var BOARDS = [['hall', '🏆', 'Hall of Fame'], ['cup', '🥇', 'Weekly cup'], ['titles', '👑', 'Titles'], ['records', '📈', 'Records']];
   function renderBoard() {
     var far = howFar(), has = {
       hall: !state.hallEmpty,
       cup: far >= STEP.cup && !!$('cup').firstChild,
-      titles: far >= STEP.titles && !!$('titles').firstChild
+      titles: far >= STEP.titles && !!$('titles').firstChild,
+      records: far >= STEP.cup && !!$('records').firstChild
     };
     var tabs = BOARDS.filter(function (b) { return has[b[0]]; });
     $('board').hidden = !tabs.length;
@@ -1425,6 +1430,35 @@
       rows.length ? el('ol', { class: 'cup-list' }, rows) : el('p', { class: 'cup-empty', text: 'Nobody has played yet. Take the lead!' })
     ]));
     if (c.last) root.appendChild(el('p', { class: 'cup-last' }, ['Last winner: ', el('b', { text: S.playerName(c.last.name) }), ' 🏆', c.last.title ? ' in ' + c.last.title : '']));
+  }
+
+  // Personal records (Kalle, 27 Dec 2026): who beat their own best in the most games this week, and the player's own. A game
+  // counts once a week. Empty (so without a tab) until somebody has one this week or the week before.
+  function renderRecords(d) {
+    var r = state.records, root = $('records'), kinds = lsJson('planner.kinds', {}), OWN = 6;
+    if (!r || r.week !== S.cupWeek() || !(r.top.length || r.last)) { root.textContent = ''; root.removeAttribute('data-records'); return; }
+    var mine = r.mine.map(function (m) { return { g: S.findGame(d, m.id), from: m.from, to: m.to }; }).filter(function (m) { return m.g && safeUrl(m.g.url); });
+    var key = JSON.stringify([r, mine.map(function (m) { return m.g.title; }), kinds, S.swedishDay()]);
+    if (root.getAttribute('data-records') === key) return;
+    root.setAttribute('data-records', key);
+    var left = Math.round((Date.parse(S.addDays(r.week, 6)) - Date.parse(S.swedishDay())) / 864e5), games = function (n) { return n + (n === 1 ? ' game' : ' games'); };
+    var row = function (p, name, me, pet) {
+      return el('li', { class: me ? 'me' : '' }, [el('span', { class: 'cup-place', text: MEDALS[p.place - 1] || '#' + p.place }), el('span', { class: 'cup-name' }, [petEl(pet), S.playerName(name)]), el('span', { class: 'cup-score', text: games(p.n) })]);
+    };
+    var rows = r.top.map(function (p) { return row(p, p.name, p.me, p.pic); });
+    if (r.you && !r.top.some(function (p) { return p.me; })) rows.push(row(r.you, lsGet(LS_PLAYER), true, state.prefs && state.prefs.pic));
+    root.textContent = '';
+    root.appendChild(el('div', { class: 'rec-head' }, [el('h2', { text: 'Most improved this week' }), el('span', { class: 'cup-ends', text: left > 1 ? left + ' days left' : left === 1 ? 'Ends tomorrow' : 'Last day!' })]));
+    root.appendChild(el('p', { class: 'rec-how', text: 'Beat your own best in as many games as you can.' }));
+    root.appendChild(el('div', { class: 'rec-body' }, [
+      rows.length ? el('ol', { class: 'cup-list' }, rows) : el('p', { class: 'cup-empty', text: 'No records yet this week. Set the first one!' }),
+      mine.length ? el('div', { class: 'rec-mine' }, [el('h3', { text: 'Your records' }), el('ul', {}, mine.slice(0, OWN).map(function (m) {
+        // How the game counts is known once it has been opened from here on this phone (js/player.js).
+        var kind = kinds[S.folderOf(m.g)], short = function (n) { return S.scoreText(kind, n).replace(kind === 'race' || kind === 'star' ? '' : ' ' + kind, ''); };
+        return el('li', {}, [pic(m.g), el('a', { href: safeUrl(m.g.url), target: '_blank', rel: 'noopener' }, [el('b', { text: m.g.title }), kind ? el('span', {}, [short(m.from) + ' → ', el('strong', { text: short(m.to) })]) : null])]);
+      })), mine.length > OWN ? el('p', { class: 'rec-more', text: 'and ' + (mine.length - OWN) + ' more' }) : null]) : null
+    ]));
+    if (r.last) root.appendChild(el('p', { class: 'cup-last' }, ['Last week: ', el('b', { text: r.last.names.map(S.playerName).join(', ') }), ' 🏅 ' + games(r.last.n)]));
   }
 
   // Everyone together (Kalle, 26 Dec 2026): each week a covered picture, and every finished round in any game uncovers a piece.
@@ -1581,7 +1615,7 @@
     rows = H.sort(rows);
     var ids = d.games.filter(function (g) { return safeUrl(g.url); }).map(function (g) { return g.id; }), kinds = lsJson('planner.kinds', {});
     var open = rows.filter(function (r) { return r.gap > 0 && r.name === chaseOpen; })[0] || (chaseOpen === null && rows[0] && rows[0].gap > 0 ? rows[0] : null);
-    rows.forEach(function (r) { r.games = r === open ? H.games(r.p, me.boards, ids, S.playerName) : []; });
+    rows.forEach(function (r) { r.games = r === open ? H.games(r.p, me.boards, ids, S.playerName, S.boardPoints) : []; });
     var key = JSON.stringify([me.points, rows.map(function (r) { return [r.i, r.name, r.gap, r.p && [r.p.pic, r.p.place, r.p.points], r === open, r.games]; }), kinds]);
     if (root.getAttribute('data-chase') === key) return;
     root.setAttribute('data-chase', key);
@@ -1763,7 +1797,7 @@
   function takeSquads(r) { if (Array.isArray(r.squads)) { state.squads = r.squads; state.squadsOpen = r.squadsOpen || 0; state.squadFrom = r.squadFrom || 0; } }
   // Creating a squad takes 50 points on the total leaderboard and an own arcade 10 (Kalle, 26 Dec 2026). from: how many it takes, 0 with an
   // older mailbox. Returns how many are missing. Joining a friend's takes none.
-  function missing(from) { return state.me && typeof state.me.points === 'number' ? Math.max(0, (from || 0) - state.me.points) : 0; }
+  function missing(from) { return state.me && typeof state.me.points === 'number' ? Math.max(0, (from || 0) - mostOf(state.me)) : 0; }
   function meterEl(from, short) {
     return el('span', { class: 'meter' }, [
       el('i', { 'aria-hidden': 'true' }, [el('i', { style: 'width:' + 100 * (from - short) / from + '%' })]),
@@ -1991,6 +2025,7 @@
     renderChase(d);
     renderHalls(d);
     renderCup(d);
+    renderRecords(d);
     renderTogether(d);
     renderTitles(d);
     renderBoard();
