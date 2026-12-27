@@ -146,9 +146,9 @@ test('the secret door: a look at 1000 points, open at 5000, and it never locks a
   assert.ok(!D.GAME || fs.existsSync(path.join(__dirname, '../..', D.GAME, 'index.html')), 'the game is there');
 });
 
-test('the garden: opens at ten creatures, travels in the link, and an old link has none', function () {
+test('the garden: opens at five creatures, travels in the link, and an old link has none', function () {
   var G = require('../garden.js'), first = R.clean(null);
-  assert.strictEqual(G.OPEN, 10);
+  assert.strictEqual(G.OPEN, 5);
   G.SLOTS.concat('g_thing').forEach(function (s) {
     assert.ok(R.ITEMS.filter(function (i) { return i.slot === s && !i.need; }).length >= 2, s + ' has something free to choose between');
     if (s !== 'g_thing') assert.ok(R.item(s, first[s]) && !R.item(s, first[s]).need, s + ' starts with something free');

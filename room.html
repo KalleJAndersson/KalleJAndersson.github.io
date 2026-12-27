@@ -153,11 +153,10 @@
     #hedgeScene { left: 50%; top: 40%; width: calc(var(--hole) * 2.5); aspect-ratio: 1500/900; margin: calc(var(--hole) * -.86) 0 0 calc(var(--hole) * -1.15); transition: transform .25s ease-out; }
     #hedgeHole { left: 50%; top: 40%; width: var(--hole); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
     #hedgeHole svg { overflow: visible; }
-    #hedgeInfo { left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); padding: 0 14px; font-size: 18px; font-weight: 700; text-shadow: 0 2px 8px #000; pointer-events: none; }
+    #hedgeInfo { text-wrap: balance; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); padding: 0 14px; font-size: 18px; font-weight: 700; text-shadow: 0 2px 8px #000; pointer-events: none; }
     #hedgeRow { display: grid; grid-template-columns: repeat(5, 46px); justify-content: center; gap: 6px; margin-bottom: 10px; }
     #hedgeRow span { width: 46px; height: 46px; }
     #hedgeRow .none { border: 3px dashed rgba(255,255,255,.45); border-radius: 50%; line-height: 40px; color: rgba(255,255,255,.6); }
-    @media (max-height: 420px), (min-width: 600px) { #hedgeRow { grid-template-columns: repeat(10, 46px); } }
     @media (max-height: 420px) { #hedgeHole { top: 35%; } #hedgeRow { margin-bottom: 4px; } #hedgeInfo { bottom: 8px; } }
 
     /* Places for things, while decorating */
@@ -308,7 +307,7 @@
     // A friend's room: everything comes from the link, and nothing is saved.
     var visit = R.unpack(text), friend = visit && LINK.unpack(text, BOOK), saves = {};
     if (!friend) visit = null;
-    // Kalle's look into the garden before anyone has ten creatures: everything is open, and nothing is saved or sent.
+    // Kalle's look into the garden before anyone has enough creatures: everything is open, and nothing is saved or sent.
     var early = text === '#garden=moth';
     if (early) saves['mb.pets'] = ['2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22'];
 
@@ -572,7 +571,7 @@
       b.addEventListener('click', function () { if (n >= G.OPEN) go('garden'); else if (friend) tip('The garden opens when ' + name() + ' has ' + G.OPEN + ' creatures.', gateX(), base - 330); else overHedge(); });
       put(b, gateX(), base + 4, 230, 340, 3);
     }
-    // The tenth creature opens it, and then the player is shown the way.
+    // The fifth creature opens it, and then the player is shown the way.
     function gateNews() {
       if (friend || room.gate || creatures() < G.OPEN) return;
       room.gate = 1; save(); draw();
