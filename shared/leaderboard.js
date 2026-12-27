@@ -2,7 +2,8 @@
  *
  * 🌍 Everyone (world board, since 18 Dec 2026): when the player beats
  * their best, the score goes to the planner's guest mailbox through
- * shared/mailbox.js, and the board shows the top 50 of everyone who plays.
+ * shared/mailbox.js, and the board shows everyone who plays: the first
+ * TOP (10), three of them on a podium, and the player's own line under them when they are further down (Kalle, 27 Dec 2026).
  * Without mailbox.js on the page, or offline, only the friends board shows.
  * A new player gets a name ("The Sleepy Player", Mailbox.nameMe) with their first
  * score, so they are on the board after one game and can change the name later.
@@ -158,6 +159,20 @@
     return (v < 100 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v)) + units[i];
   }
 
+  // On the board itself the whole number: 13,980 and 13,970 are both "14k" (Kalle, 27 Dec 2026).
+  function whole(n, inSwedish) { return n < 1e7 ? n.toLocaleString(inSwedish ? 'sv' : 'en') : short(n); }
+
+  // Which lines a board shows: { top: the first TOP of the list, me: the player's index in it or -1, below: their own line
+  // when they are further down, { place, name, score, ... } or null }.
+  // you: their place (1 = first) or 0. mine: { name, score, place } for a score that is not in the list, place 0 when nobody knows it.
+  var TOP = 10;
+  function shown(list, you, mine) {
+    var top = list.slice(0, TOP), at = list[you - 1] || {};
+    if (you && you <= TOP) return { top: top, me: you - 1, below: null };
+    if (you) return { top: top, me: -1, below: { place: you, name: at.name || (mine && mine.name) || '', score: at.score || (mine && mine.score) || 0, pic: at.pic, cups: at.cups } };
+    return { top: top, me: -1, below: mine && mine.score > 0 ? mine : null };
+  }
+
   // ---------- how each game's score is read from its own save ----------
   function J(key) { try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; } }
   function N(key) { try { return Number(localStorage.getItem(key)) || 0; } catch (e) { return 0; } }
@@ -264,7 +279,7 @@
     r.points = points;
     r.todayKind = 'points'; r.todayOwn = true;
     r.todayUnit = unit || ['points today', 'poäng idag'];
-    r.fmtToday = function (s) { var t = splitTime(s); return short(t.points) + (t.secs == null ? '' : ' · ⏱ ' + minSec(t.secs)); };
+    r.fmtToday = function (s, say) { var t = splitTime(s); return (say || short)(t.points) + (t.secs == null ? '' : ' · ⏱ ' + minSec(t.secs)); };
     return r;
   }
   // Shared daily run (shared/daily.js) that keeps { scores, times } per day.
@@ -527,7 +542,7 @@
     withTime: withTime, splitTime: splitTime, minSec: minSec, timed: timed,
     starScore: starScore, splitStars: splitStars, levelScore: levelScore,
     dayKey: dayKey, cleanName: cleanName, isRude: isRude, firstPlace: firstPlace, fresh: fresh, merge: merge, record: record, rename: rename,
-    board: board, encode: encode, decode: decode, short: short, READERS: READERS, MAX_STARS: MAX_STARS, starsOf: starsOf, kindOf: kindOf,
+    board: board, encode: encode, decode: decode, short: short, whole: whole, shown: shown, TOP: TOP, READERS: READERS, MAX_STARS: MAX_STARS, starsOf: starsOf, kindOf: kindOf,
     seasonRound: seasonRound, seasonGrow: seasonGrow, seasonScore: seasonScore, raceStep: raceStep, raceSeconds: raceSeconds, clock: clock, RACE_BASE: RACE_BASE
   };
 
@@ -547,9 +562,10 @@
   function T(en, svText) { return sv() ? svText : en; }
   function unit() { return ((mode === 'today' && R.todayUnit) || R.unit || ['points', 'poäng'])[sv() ? 1 : 0]; }
   function fmt(score) {
-    if (mode === 'today' && R.fmtToday) return R.fmtToday(score);
+    var say = function (n) { return whole(n, sv()); };
+    if (mode === 'today' && R.fmtToday) return R.fmtToday(score, say);
     if (mode !== 'today' && R.fmtBest) return R.fmtBest(score);
-    return short(score);
+    return say(score);
   }
   // A race game's old friend board held points, not times: start it again.
   function load(game) {
@@ -635,32 +651,55 @@
     '.lb-btn.lb-edge.lb-left{right:auto;left:0;border-radius:0 12px 12px 0;border-left:none;border-right:2px solid #fff;padding:0 2px 0 0}' +
     '.lb-btn .lb-dot{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#e2483d;border:2px solid #fff;display:none}' +
     '.lb-btn.dot .lb-dot{display:block}' +
-    '.lb-ov{position:fixed;inset:0;z-index:9100;background:rgba(15,15,25,.72);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;font:16px/1.35 system-ui,-apple-system,Segoe UI,sans-serif}' +
-    '.lb-card{background:#fffdf7;color:#2b2622;border-radius:18px;width:100%;max-width:380px;max-height:92vh;overflow:auto;padding:16px;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.4)}' +
-    '.lb-card h2{margin:0 34px 2px 0;font-size:20px}' +
-    '.lb-sub{margin:0 0 10px;font-size:13px;opacity:.7}' +
+    '.lb-ov{position:fixed;inset:0;z-index:9100;background:rgba(15,10,35,.74);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;font:16px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;text-align:left;letter-spacing:0;text-transform:none}' +
+    // The same night sky as the arcade's Hall of Fame. The list scrolls, the rest stays in place.
+    '.lb-card{display:flex;flex-direction:column;color:#fff;border:2px solid #fff36b;border-radius:20px;width:100%;max-width:400px;max-height:100%;overflow:hidden;padding:14px;box-sizing:border-box;box-shadow:0 14px 44px rgba(0,0,0,.5);background:radial-gradient(circle at calc(100% - 78px) 20px,rgba(255,255,255,.9) 0 1px,transparent 2px),radial-gradient(circle at calc(100% - 118px) 42px,rgba(255,243,107,.9) 0 1px,transparent 2px),radial-gradient(circle at 34px 146px,rgba(255,255,255,.8) 0 1px,transparent 2px),radial-gradient(circle at 78px 134px,rgba(255,243,107,.8) 0 1px,transparent 2px),radial-gradient(circle at calc(100% - 44px) 138px,rgba(255,255,255,.8) 0 1px,transparent 2px),linear-gradient(165deg,#3b1f8f 0,#5a1f9e 50%,#a3237e 100%)}' +
+    '.lb-card>*{flex:none}' +
+    '.lb-ov .lb-head{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px}' +
+    '.lb-ov .lb-head div{flex:1;min-width:0}' +
+    '.lb-ov .lb-head h2.lb-t{margin:0;padding:0;border:0;background:none;font:800 21px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff36b;text-align:left;text-shadow:0 2px 0 rgba(0,0,0,.3);letter-spacing:0;text-transform:none;overflow-wrap:anywhere}' +
+    '.lb-ov .lb-sub{margin:2px 0 0;font-size:13px;color:#e9dcff;text-align:left}' +
     // Games style every <button> (and iPhones pad them), so undo that in here: it pushed the ✕ off its circle.
-    '.lb-ov button{box-shadow:none;transform:none}' +
-    '.lb-ov .lb-x{float:right;display:flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;padding:0;min-width:0;min-height:0;border:none;background:#eee5d8;border-radius:50%;width:32px;height:32px;font:18px/1 system-ui,sans-serif;letter-spacing:0;cursor:pointer;color:#2b2622}' +
-    '.lb-tabs{display:flex;gap:6px;margin:6px 0 8px}' +
-    '.lb-tabs button{flex:1;border:2px solid #e4d5bd;background:#fff;border-radius:999px;padding:6px;font:600 14px system-ui,sans-serif;cursor:pointer;color:#2b2622}' +
-    '.lb-tabs button.on{background:#ffcf4a;border-color:#e0a81a}' +
-    '.lb-tabs.lb-mode button{padding:4px;font-size:13px}' +
-    '.lb-list{list-style:none;margin:0;padding:0}' +
-    '.lb-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;margin-bottom:4px;background:#f5efe4}' +
-    '.lb-list li.me{background:#ffe9a8;font-weight:700}' +
-    '.lb-list .lb-r{width:30px;text-align:center;font-size:18px}' +
-    '.lb-list .lb-n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-    '.lb-list .lb-s{font-variant-numeric:tabular-nums;font-weight:700}' +
-    '.lb-empty{text-align:center;padding:14px 6px;opacity:.75;font-size:14px}' +
-    '.lb-wait{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#fff3cf;font-size:14px;overflow-wrap:anywhere}' +
-    '.lb-row{display:flex;gap:6px;margin-top:10px}' +
-    '.lb-row input{flex:1;min-width:0;font:600 16px system-ui,sans-serif;padding:8px 10px;border-radius:10px;border:2px solid #e4d5bd;background:#fff;color:#2b2622}' +
-    '.lb-go{border:none;border-radius:12px;background:#2f9e6b;color:#fff;font:700 16px system-ui,sans-serif;padding:10px 14px;cursor:pointer}' +
-    '.lb-go.wide{width:100%;margin-top:10px}' +
-    '.lb-link{display:block;margin:10px auto 0;border:none;background:none;color:#6b5544;text-decoration:underline;font:13px system-ui,sans-serif;cursor:pointer}' +
-    '.lb-paste{width:100%;box-sizing:border-box;margin-top:8px;min-height:60px;font:13px system-ui,sans-serif;border-radius:10px;border:2px solid #e4d5bd;padding:6px}' +
-    '.lb-note{font-size:12px;opacity:.65;margin:10px 0 0;text-align:center}' +
+    '.lb-ov button{box-shadow:none;transform:none;text-shadow:none;letter-spacing:0;text-transform:none;min-width:0;min-height:0;margin:0}' +
+    '.lb-ov .lb-x{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;border:none;background:rgba(255,255,255,.18);border-radius:50%;width:36px;height:36px;font:18px/1 system-ui,sans-serif;cursor:pointer;color:#fff}' +
+    '.lb-ov .lb-tabs{display:flex;gap:4px;margin:0 0 8px;padding:3px;border-radius:999px;background:rgba(0,0,0,.28)}' +
+    '.lb-ov .lb-tabs button{flex:1;border:none;background:none;border-radius:999px;padding:6px;min-height:34px;font:700 14px system-ui,sans-serif;cursor:pointer;color:#fff;opacity:.75}' +
+    '.lb-ov .lb-tabs button.on{opacity:1;background:#ffcf4a;color:#2a2470}' +
+    '.lb-ov .lb-body{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.45) transparent}' +
+    '.lb-ov .lb-body.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),rgba(0,0,0,.2));mask-image:linear-gradient(#000 calc(100% - 26px),rgba(0,0,0,.2))}' +
+    '.lb-ov .lb-podium{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:4px 0 8px;padding:0;list-style:none}' +
+    '.lb-ov .lb-step{flex:1 1 0;min-width:0;max-width:124px;display:flex;flex-direction:column;align-items:center;text-align:center}' +
+    '.lb-ov .lb-step .lb-n{max-width:100%;box-sizing:border-box;padding:1px 6px;border-radius:9px;font-weight:700;font-size:14px;line-height:1.2;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}' +
+    '.lb-ov .lb-step.me .lb-n{background:#ffe07a;color:#2a2470}' +
+    '.lb-ov .lb-step .lb-s{display:block;margin:2px 0 4px;font-weight:800;font-size:15px;line-height:1.2;color:#fff36b;font-variant-numeric:tabular-nums}' +
+    '.lb-ov .lb-step .lb-s span{display:block;white-space:nowrap}' +
+    '.lb-ov .lb-step .lb-s span+span{font-size:12px;color:#e9dcff}' +
+    '.lb-ov .lb-block{width:100%;box-sizing:border-box;display:flex;justify-content:center;padding-top:3px;border-radius:8px 8px 0 0;font-size:23px;line-height:1.2;box-shadow:inset 0 3px 0 rgba(255,255,255,.55)}' +
+    '.lb-ov .lb-1 .lb-block{height:58px;font-size:30px;background:linear-gradient(#ffe45c,#f0a800)}' +
+    '.lb-ov .lb-2 .lb-block{height:44px;background:linear-gradient(#eef3ff,#9fb1cf)}' +
+    '.lb-ov .lb-3 .lb-block{height:34px;background:linear-gradient(#ffbd7a,#c46a1e)}' +
+    '.lb-ov .lb-list{list-style:none;margin:0;padding:0}' +
+    '.lb-ov .lb-list li{display:flex;align-items:center;gap:8px;box-sizing:border-box;min-height:34px;margin:0 0 4px;padding:4px 10px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:15px}' +
+    '.lb-ov .lb-list li.me{background:#ffe07a;border-color:#fff3b8;color:#2a2470;font-weight:700}' +
+    '.lb-ov .lb-list .lb-r{flex:none;min-width:22px;text-align:center;font-weight:800;color:#7fe3ff;font-variant-numeric:tabular-nums}' +
+    '.lb-ov .lb-list .lb-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.lb-ov .lb-list .lb-s{flex:none;font-variant-numeric:tabular-nums;font-weight:700;color:#fff36b}' +
+    '.lb-ov .lb-list li.me :is(.lb-r,.lb-s){color:#2a2470}' +
+    '.lb-ov .lb-mine{margin:6px 0 0}' +
+    '.lb-ov .lb-mine:empty{display:none}' +
+    '.lb-ov .lb-mine li{margin:0}' +
+    '.lb-ov .lb-empty{margin:0;text-align:center;padding:26px 6px;color:#e9dcff;font-size:14px}' +
+    '.lb-ov .lb-wait{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#fff3cf;color:#2b2622;font-size:14px;overflow-wrap:anywhere}' +
+    '.lb-ov .lb-row{display:flex;gap:6px;margin-top:10px}' +
+    '.lb-ov .lb-row input{flex:1;min-width:0;font:600 16px system-ui,sans-serif;padding:8px 10px;border-radius:12px;border:2px solid #fff;background:#fff;color:#2b2622}' +
+    '.lb-ov .lb-go{border:none;border-radius:12px;background:#2f9e6b;color:#fff;font:700 16px system-ui,sans-serif;padding:10px 14px;cursor:pointer}' +
+    '.lb-ov .lb-go.wide{width:100%;margin-top:10px}' +
+    '.lb-ov .lb-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin-top:4px}' +
+    '.lb-ov .lb-link{border:none;background:none;color:#fff;padding:8px 2px;min-height:36px;text-decoration:underline;text-underline-offset:3px;font:600 13px system-ui,sans-serif;cursor:pointer}' +
+    '.lb-ov .lb-paste{display:block;width:100%;box-sizing:border-box;margin-top:8px;height:60px;font:16px system-ui,sans-serif;border-radius:10px;border:2px solid #fff;background:#fff;color:#2b2622;padding:6px}' +
+    '.lb-ov .lb-note{font-size:12px;line-height:1.35;color:#e9dcff;margin:6px 0 2px;text-align:center}' +
+    // A phone on its side has no room for a list between things that stay: all of it scrolls.
+    '@media (max-height:460px){.lb-ov .lb-card{display:block;overflow-y:auto}.lb-ov .lb-body{overflow:visible}.lb-ov .lb-body.more{-webkit-mask-image:none;mask-image:none}}' +
     '.lb-cmp{box-sizing:border-box;width:100%;max-width:340px;margin:10px auto;padding:10px 12px;border-radius:14px;background:#fff3cf;color:#2b2622;font:14px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;text-align:center}' +
     '.lb-cmp b{display:block;font-size:17px}' +
     '.lb-cmp span{display:block;margin-top:3px}' +
@@ -785,8 +824,15 @@
     }).then(function () { world.busy = false; });
   }
 
-  // Fills `box` with the world board (cached for 20 seconds).
-  function showWorld(box, day, name) {
+  // The score the world board last got from this phone.
+  function sentScore(day) { var s = getSent(); return num(mode === 'today' ? (s.day === day ? s.today : 0) : s.best); }
+  function placeOf(list, name) {
+    for (var i = 0; i < list.length; i++) if (same(cleanName(list[i].name), name)) return i + 1;
+    return 0;
+  }
+
+  // Fills `box` with the world board (cached for 20 seconds), and `under` with the player's own line.
+  function showWorld(box, under, day, name) {
     var draw = function (b) {
       box.innerHTML = '';
       var list = mode === 'today' ? (b.today && b.today.day === day ? b.today.list : []) : b.best;
@@ -795,8 +841,15 @@
       var waits = b.held && b.held[mode === 'today' ? 'today' : 'best'];
       if (waits) box.appendChild(el('p', 'lb-wait', T('⏳ Wow, ', '⏳ Wow, ') + fmt(waits) + T('! A score like that is checked by hand before it goes on the board.',
         '! Ett sådant resultat kollas för hand innan det hamnar på listan.')));
-      box.appendChild(listEl(list || [], function (e, i) { return you ? i === you - 1 : !!name && cleanName(e.name).toLowerCase() === name.toLowerCase(); }));
-      if (!list || !list.length) box.appendChild(el('p', 'lb-empty', mode === 'today'
+      list = list || [];
+      if (!you && name) you = placeOf(list, name);
+      var mine = null, score = you > list.length || !you ? Math.max(myScore(mode), sentScore(day)) : 0;
+      if (name && score && !waits) { // a score the board does not have yet, or a place further down than the mailbox tells names for
+        var o = others(b, mode, name);
+        mine = { name: name, score: score, place: o.cut ? 0 : Math.max(standing(o, score).place, list.filter(function (e) { return e.score > score; }).length + 1) };
+      }
+      fill(box, under, shown(list, you, mine));
+      if (!list.length) box.appendChild(el('p', 'lb-empty', mode === 'today'
         ? T('Nobody has a score today yet. Be the first!', 'Ingen har poäng idag än. Bli först!')
         : T('No scores yet. Be the first on the board!', 'Inga poäng än. Bli först på listan!')));
     };
@@ -903,19 +956,50 @@
     return '<div id="' + id + '"></div>';
   }
 
-  function listEl(list, isMe) {
-    var ol = el('ol', 'lb-list');
-    list.slice(0, 50).forEach(function (e, i) {
-      var li = el('li', isMe(e, i) ? 'me' : '');
-      li.appendChild(el('span', 'lb-r', i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1)));
-      var pet = e.pic && root.Mailbox && root.Mailbox.pet(e.pic, 28); // the player's picture
-      if (pet) { pet.style.margin = '-4px 0'; li.appendChild(pet); }
-      li.appendChild(el('span', 'lb-n', cleanName(e.name) + (e.cups ? ' 🏆' + (e.cups > 1 ? e.cups : '') : ''))); // weekly cups won
-      li.appendChild(el('span', 'lb-s', fmt(e.score)));
-      ol.appendChild(li);
-    });
-    return ol;
+  var MEDALS = ['🥇', '🥈', '🥉'];
+  function petOf(e, size) { return e.pic && root.Mailbox && root.Mailbox.pet(e.pic, size); } // the player's picture
+  function nameOf(e) { return el('span', 'lb-n', cleanName(e.name) + (e.cups ? ' 🏆' + (e.cups > 1 ? e.cups : '') : '')); } // weekly cups won
+  function rowEl(e, place, me) {
+    var li = el('li', me ? 'me' : ''), pet = petOf(e, 28);
+    li.appendChild(el('span', 'lb-r', place ? String(place) : '–'));
+    if (pet) { pet.style.margin = '-4px 0'; li.appendChild(pet); }
+    li.appendChild(nameOf(e));
+    if (e.score) li.appendChild(el('span', 'lb-s', fmt(e.score)));
+    return li;
   }
+  // The first three on a podium, 2nd, 1st, 3rd as in the arcade's Hall of Fame.
+  function podiumEl(top, me) {
+    var box = el('div', 'lb-podium');
+    box.setAttribute('role', 'list');
+    [1, 0, 2].forEach(function (i) {
+      var e = top[i];
+      if (!e) return;
+      var step = el('div', 'lb-step lb-' + (i + 1) + (i === me ? ' me' : '')), pet = petOf(e, i ? 34 : 42), score = el('span', 'lb-s');
+      step.setAttribute('role', 'listitem');
+      if (pet) step.appendChild(pet);
+      step.appendChild(nameOf(e));
+      fmt(e.score).split(' · ').forEach(function (part) { score.appendChild(el('span', '', part)); }); // stars, and the time under them
+      step.appendChild(score);
+      step.appendChild(el('div', 'lb-block', MEDALS[i]));
+      box.appendChild(step);
+    });
+    return box;
+  }
+  // box: in the part that scrolls. under: what stays below it. s: from shown().
+  function fill(box, under, s) {
+    if (s.top.length) box.appendChild(podiumEl(s.top, s.me));
+    if (s.top.length > 3) {
+      var ol = el('ol', 'lb-list');
+      ol.start = 4;
+      s.top.slice(3).forEach(function (e, i) { ol.appendChild(rowEl(e, i + 4, i + 3 === s.me)); });
+      box.appendChild(ol);
+    }
+    under.textContent = '';
+    if (s.below) under.appendChild(rowEl(s.below, s.below.place, true));
+    if (box.parentNode) fade(box.parentNode);
+  }
+  // The last line fades while there is more to scroll to.
+  function fade(box) { box.classList.toggle('more', box.scrollTop + box.clientHeight < box.scrollHeight - 4); }
 
   function close() { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); ov = null; }
   function open() {
@@ -924,15 +1008,19 @@
     poll();
     var day = dayKey(), st = load(GAME), name = getName();
     ov = el('div', 'lb-ov');
+    ov.setAttribute('data-qs-keep', ''); // js/quickstart.js folds long texts away just after a page has loaded, the list here too
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
-    var c = el('div', 'lb-card');
+    var c = el('div', 'lb-card'), head = el('div', 'lb-head'), words = el('div');
+    c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true'); c.setAttribute('aria-label', T('Leaderboard', 'Topplista'));
     ov.appendChild(c);
     var x = el('button', 'lb-x', '✕'); x.setAttribute('aria-label', T('Close', 'Stäng'));
     x.addEventListener('click', close);
-    c.appendChild(x);
-    c.appendChild(el('h2', '', '🏆 ' + title()));
     if (!hasWorld()) scope = 'friends'; else if (R.secret) scope = 'world';
-    c.appendChild(el('p', 'lb-sub', (scope === 'world' ? T('Everyone who plays · ', 'Alla som spelar · ') : T('Friends leaderboard · ', 'Topplista med vänner · ')) + unit()));
+    if (!R.today) mode = 'best';
+    words.appendChild(el('h2', 'lb-t', '🏆 ' + title()));
+    words.appendChild(el('p', 'lb-sub', (scope === 'world' ? T('Everyone who plays · ', 'Alla som spelar · ') : T('Friends leaderboard · ', 'Topplista med vänner · ')) + unit()));
+    head.appendChild(words); head.appendChild(x);
+    c.appendChild(head);
 
     if (hasWorld() && !R.secret) {
       var scopes = el('div', 'lb-tabs');
@@ -952,20 +1040,23 @@
         tabs.appendChild(b);
       });
       c.appendChild(tabs);
-    } else mode = 'best';
+    }
 
-    if (scope === 'world') {
-      var box = el('div', 'lb-world');
-      c.appendChild(box);
-      showWorld(box, day, name);
-    } else {
+    doc.body.appendChild(ov); // now, so that the list knows its height
+    var body = el('div', 'lb-body'), box = el('div'), under = el('ol', 'lb-list lb-mine');
+    under.setAttribute('aria-label', T('Your place', 'Din plats'));
+    body.addEventListener('scroll', function () { fade(body); });
+    body.appendChild(box); c.appendChild(body); c.appendChild(under);
+    if (scope === 'world') showWorld(box, under, day, name);
+    else {
       var list = board(st, mode, day);
-      c.appendChild(listEl(list, function (e) { return !!name && e.name.toLowerCase() === name.toLowerCase(); }));
-      if (!list.length) c.appendChild(el('p', 'lb-empty', mode === 'today'
+      fill(box, under, shown(list, name ? placeOf(list, name) : 0, null));
+      if (!list.length) box.appendChild(el('p', 'lb-empty', mode === 'today'
         ? T('No scores today yet. Play today\'s run!', 'Inga poäng idag än. Spela dagens runda!')
         : T('No scores yet. Play a round, then share the board with friends.', 'Inga poäng än. Spela en runda och dela listan med vänner.')));
     }
 
+    var links = el('div', 'lb-links');
     if (!name) {
       var row = el('div', 'lb-row');
       var inp = el('input'); inp.maxLength = 14; inp.placeholder = T('Your name', 'Ditt namn');
@@ -993,7 +1084,7 @@
         if (!n || isRude(typed)) return;
         var s2 = load(GAME); rename(s2, name, n); s2.me = n; store(GAME, s2); setName(n); open();
       });
-      c.appendChild(rn);
+      links.appendChild(rn);
     }
     var pl = el('button', 'lb-link', T('Got a link from a friend? Paste it here', 'Fått en länk av en vän? Klistra in den här'));
     pl.addEventListener('click', function () {
@@ -1003,20 +1094,21 @@
         var n = importText(ta.value);
         if (n) open(); else go.textContent = T('That link is for another game', 'Länken hör till ett annat spel');
       });
-      pl.parentNode.replaceChild(ta, pl); ta.parentNode.insertBefore(go, ta.nextSibling); ta.focus();
+      links.removeChild(pl); c.insertBefore(ta, links); c.insertBefore(go, links); ta.focus(); fade(body);
     });
-    if (!R.secret) c.appendChild(pl);
+    if (scope === 'friends') links.appendChild(pl);
     if (root.MoreGames && !R.secret) {
       var mg = el('button', 'lb-link', T('🎮 More games', '🎮 Fler spel'));
       mg.addEventListener('click', function () { close(); root.MoreGames.open(); });
-      c.appendChild(mg);
+      links.appendChild(mg);
     }
-    c.appendChild(el('p', 'lb-note', scope === 'world'
+    if (links.firstChild) c.appendChild(links);
+    body.appendChild(el('p', 'lb-note', scope === 'world'
       ? T('Your best score joins the world board by itself. Only your name, picture and score are shown.',
         'Ditt bästa resultat kommer med på världslistan av sig själv. Bara namn, bild och poäng visas.')
       : T('Friends scores stay on your phone. Share the link in a group chat: everyone who opens it is added.',
         'Vännernas poäng sparas på din telefon. Dela länken i en gruppchatt: alla som öppnar den läggs till.')));
-    doc.body.appendChild(ov);
+    fade(body);
   }
 
   // Opening a shared link adds its scores and shows the board.
