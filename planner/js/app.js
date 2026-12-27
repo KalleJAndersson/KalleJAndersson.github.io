@@ -431,8 +431,7 @@
   }
 
   // ---- Players' world ranking (Hall of Fame) ---------------------------------
-  // Every game's world board (data/scores.json) gives points: first place gets as
-  // many points as there are players on that board, last place gets 1.
+  // Every game's world board (data/scores.json) gives points: last place gets 1, first place the most (boardPoints in js/store.js).
   // Members count it from scores.json with their token; guests ask the mailbox.
   function loadRanking(tries) {
     tries = tries || 0;
@@ -454,7 +453,7 @@
       } catch (e) { /* ignore */ }
     }
     var p, cid = lsGet('mb.cid');
-    var mine = function (m) { return m && typeof m.points === 'number' ? { cid: cid, points: m.points, games: m.games, place: m.place, cups: m.cups, boards: m.boards, earned: m.earned } : null; };
+    var mine = function (m) { return m && typeof m.points === 'number' ? { cid: cid, points: m.points, most: m.most, games: m.games, place: m.place, cups: m.cups, boards: m.boards, earned: m.earned } : null; };
     var ids = function () { return view().games.map(function (g) { return g.id; }); };
     if (state.file) {
       var f = state.file;
@@ -533,6 +532,9 @@
   var LS_PLAYER = 'lb.name';
 
   function lsGet(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+
+  // The most points the player ever had (an older mailbox doesn't tell): what they opened stays open when points go down.
+  function mostOf(me) { return Math.max(me.most || 0, me.points || 0); }
 
   // The player's own points and games, as the Hall of Fame counts them: its list only shows the top.
   // Returns { points, games } or null while they are not known.
@@ -762,7 +764,7 @@
   function renderHall() {
     renderPlayingAs(); // the player's own points come with the ranking
     var mine = howFar() ? myStanding(S.playerName(lsGet(LS_PLAYER))) : null;
-    if (mine) window.ArcadeLook.points(mine.points, state.hallStatus === 'ready'); // looks are earned with them
+    if (mine) window.ArcadeLook.points(mostOf(mine), state.hallStatus === 'ready'); // looks are earned with them
     renderBoard(); // first, as the sizes need it on screen
     var was = state.hallEmpty;
     drawHall();
@@ -894,7 +896,7 @@
   // The player's own card, also when they are not on the list.
   function myCard() {
     var name = S.playerName(lsGet(LS_PLAYER)), me = myStanding(name) || {}, p = state.prefs || {}, boards = me.boards || {};
-    var out = { name: name, points: me.points || 0, place: me.points ? me.place : 0, cups: me.cups, pic: p.pic, card: p.card,
+    var out = { name: name, points: me.points || 0, most: mostOf(me), place: me.points ? me.place : 0, cups: me.cups, pic: p.pic, card: p.card,
       titles: (state.titles || []).filter(function (t) { return t.mine; }).map(function (t) { return t.category; }), won: Object.keys(boards).filter(function (id) { return boards[id].place === 1; }) };
     return Object.assign(out, S.cardFacts(boards, view()));
   }
@@ -977,9 +979,9 @@
       });
       count.textContent = now.badges.length + ' / ' + K.BADGES;
       // One that is not earned yet can be tried on, not saved.
-      var ok = K.open(now.style, p.points || 0, had.style), it = K.STYLES.filter(function (x) { return x.id === now.style; })[0];
+      var ok = K.open(now.style, p.most || 0, had.style), it = K.STYLES.filter(function (x) { return x.id === now.style; })[0];
       save.disabled = !ok;
-      save.textContent = ok ? 'Save' : '🔒 ' + (p.points || 0) + ' / ' + it.points + ' points';
+      save.textContent = ok ? 'Save' : '🔒 ' + (p.most || 0) + ' / ' + it.points + ' points';
     };
     var count = el('span', { class: 'pick-count', role: 'status' });
     var button = function (key, cls, kids, on, label) { return el('button', { type: 'button', class: cls, 'data-pick': key, title: label, 'aria-label': label, onclick: function () { on(); paint(); } }, kids); };
@@ -1010,7 +1012,7 @@
     [show,
       el('h3', { text: 'Background' }),
       el('div', { class: 'card-styles', role: 'group', 'aria-label': 'Background' }, K.STYLES.map(function (x) {
-        var ok = K.open(x.id, p.points || 0, had.style), label = x.name + (ok ? '' : ', ' + x.points + ' points');
+        var ok = K.open(x.id, p.most || 0, had.style), label = x.name + (ok ? '' : ', ' + x.points + ' points');
         return backed('button', { type: 'button', class: 'card-style pcard' + (ok ? '' : ' locked'), 'data-pick': 's-' + x.id, title: label, 'aria-label': label, onclick: function () { now.style = x.id; paint(); } }, x.id,
           ok ? [] : [el('span', { class: 'card-cost', text: '🔒 ' + x.points })]);
       })),
@@ -1613,7 +1615,7 @@
     rows = H.sort(rows);
     var ids = d.games.filter(function (g) { return safeUrl(g.url); }).map(function (g) { return g.id; }), kinds = lsJson('planner.kinds', {});
     var open = rows.filter(function (r) { return r.gap > 0 && r.name === chaseOpen; })[0] || (chaseOpen === null && rows[0] && rows[0].gap > 0 ? rows[0] : null);
-    rows.forEach(function (r) { r.games = r === open ? H.games(r.p, me.boards, ids, S.playerName) : []; });
+    rows.forEach(function (r) { r.games = r === open ? H.games(r.p, me.boards, ids, S.playerName, S.boardPoints) : []; });
     var key = JSON.stringify([me.points, rows.map(function (r) { return [r.i, r.name, r.gap, r.p && [r.p.pic, r.p.place, r.p.points], r === open, r.games]; }), kinds]);
     if (root.getAttribute('data-chase') === key) return;
     root.setAttribute('data-chase', key);
@@ -1795,7 +1797,7 @@
   function takeSquads(r) { if (Array.isArray(r.squads)) { state.squads = r.squads; state.squadsOpen = r.squadsOpen || 0; state.squadFrom = r.squadFrom || 0; } }
   // Creating a squad takes 50 points on the total leaderboard and an own arcade 10 (Kalle, 26 Dec 2026). from: how many it takes, 0 with an
   // older mailbox. Returns how many are missing. Joining a friend's takes none.
-  function missing(from) { return state.me && typeof state.me.points === 'number' ? Math.max(0, (from || 0) - state.me.points) : 0; }
+  function missing(from) { return state.me && typeof state.me.points === 'number' ? Math.max(0, (from || 0) - mostOf(state.me)) : 0; }
   function meterEl(from, short) {
     return el('span', { class: 'meter' }, [
       el('i', { 'aria-hidden': 'true' }, [el('i', { style: 'width:' + 100 * (from - short) / from + '%' })]),

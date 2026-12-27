@@ -37,21 +37,21 @@
   }
 
   // The games that close the gap to a rival fastest: [{ id, points, by, score, fresh }], the most points first.
-  // points: how much closer the player gets by taking first place there. Everyone they pass is a point more for them, and
-  // when the rival is one of those the rival also loses one. by, score: who is first, and with what.
+  // points: how much closer the player gets by taking first place there, and when they pass the rival on the way, the rival
+  // also moves down a place. worth: what a place gives (PlannerStore.boardPoints). On a big board a step can be worth nothing. by, score: who is first, and with what.
   // fresh: a game the player has no score in, where the rival is first. How many play it is not known, so the points are the
   // least it can be: a board of the rival alone gives the player 2 and leaves the rival with 1, as before.
   // rival: a line of the ranking, boards: the player's own places (me.boards), or undefined when the mailbox doesn't tell them.
-  function games(rival, boards, ids, nameOf) {
+  function games(rival, boards, ids, nameOf, worth) {
     var name = nameOf(rival.name), won = rival.won || [];
     if (!boards) return [];
     return ids.map(function (id, i) {
       var b = boards[id], first = won.indexOf(id) >= 0;
       if (!b) return first ? { id: id, points: 2, by: name, score: 0, fresh: true, theirs: true, place: 1e9, i: i } : null;
       if (!(b.place > 1)) return null;
-      var theirs = first || nameOf(b.by) === name;
-      return { id: id, points: b.place - 1 + (theirs ? 1 : 0), by: first ? name : nameOf(b.top), score: b.best || 0, fresh: false, theirs: theirs, place: b.place, i: i };
-    }).filter(Boolean).sort(function (a, b) {
+      var theirs = first || nameOf(b.by) === name, at = first ? 1 : b.place - 1; // where the rival is
+      return { id: id, points: worth(1, b.of) - worth(b.place, b.of) + (theirs ? worth(at, b.of) - worth(at + 1, b.of) : 0), by: first ? name : nameOf(b.top), score: b.best || 0, fresh: false, theirs: theirs, place: b.place, i: i };
+    }).filter(function (g) { return g && g.points > 0; }).sort(function (a, b) {
       return b.points - a.points || b.theirs - a.theirs || a.place - b.place || a.i - b.i;
     }).slice(0, GAMES).map(function (g) { return { id: g.id, points: g.points, by: g.by, score: g.score, fresh: g.fresh }; });
   }
