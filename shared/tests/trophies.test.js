@@ -10,6 +10,7 @@ test('badgebook.js holds every badge in every game', function () {
   assert.strictEqual(fs.readFileSync(path.join(site, 'shared/badgebook.js'), 'utf8'), Tool.write(), 'run: node shared/tools/badgebook.js');
   fs.readdirSync(site).forEach(function (g) {
     if (/^[_.]/.test(g) || ['genarp', 'shared', 'planner', 'js'].indexOf(g) >= 0 || !fs.existsSync(path.join(site, g, 'js')) || Book[g]) return;
+    if (fs.existsSync(path.join(site, g, 'index.html')) && /<html[^>]* data-secret/.test(fs.readFileSync(path.join(site, g, 'index.html'), 'utf8'))) return; // its badges are on its own page only
     fs.readdirSync(path.join(site, g, 'js')).forEach(function (f) {
       if (!/\.js$/.test(f)) return;
       assert.ok(!/\b(BADGES|ACHIEVEMENTS)\s*=|\bbadges: \[\s*\{/.test(fs.readFileSync(path.join(site, g, 'js', f), 'utf8')), g + ' has badges: add it to OWN in shared/tools/badgebook.js');

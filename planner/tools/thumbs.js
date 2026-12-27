@@ -43,6 +43,7 @@ function gameFolders() {
   return fs.readdirSync(SITE, { withFileTypes: true })
     .filter(d => d.isDirectory() && !d.name.startsWith('.') && !SKIP.includes(d.name))
     .filter(d => fs.existsSync(path.join(SITE, d.name, 'index.html')))
+    .filter(d => !/<html[^>]* data-secret/.test(fs.readFileSync(path.join(SITE, d.name, 'index.html'), 'utf8')))   // a page that must not show up
     .map(d => d.name).sort();
 }
 

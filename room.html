@@ -105,9 +105,36 @@
     @keyframes aurora { from { opacity: .45; transform: translateY(-14px); } to { opacity: 1; transform: translateY(14px); } }
     @keyframes shoot { 0%, 60% { transform: translate(60px, -40px); opacity: 0; } 66% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translate(-150px, 70px); opacity: 0; } }
     #light { left: 0; top: 0; z-index: 3400; pointer-events: none; }
-    .calm #world * { animation: none !important; }
-    @media (prefers-reduced-motion: reduce) { #world * { animation: none !important; } .glow, #knock::before, .pet > span { animation: none !important; } .machine { transition: none; } }
+    .calm :is(#world, .dark) * { animation: none !important; }
+    @media (prefers-reduced-motion: reduce) { :is(#world, .dark) * { animation: none !important; } .glow, #knock::before, .pet > span { animation: none !important; } .machine { transition: none; } }
     #tip { z-index: 4000; width: max-content; max-width: 330px; padding: 8px 16px; border-radius: 16px; background: #fffdf7; color: #2a2470; font-weight: 700; text-align: center; box-shadow: 0 5px 16px rgba(20,8,40,.45); pointer-events: none; transform-origin: 50% 100%; }
+
+    /* The secret door, the look through its keyhole and the hall behind it (shared/secretdoor.js) */
+    .secret { width: 160px; height: 330px; perspective: 900px; }
+    .secret .leaf { position: absolute; left: 18px; top: 18px; width: 124px; height: 312px; transform-origin: 0 50%; transition: transform .8s ease-in; }
+    .secret.at3 .leaf { transform: rotateY(-24deg); }
+    #world .secret.open .leaf { transform: rotateY(-96deg); }
+    .secret.no .leaf { animation: rattle .45s linear; }
+    @keyframes rattle { 0%, 100% { transform: none; } 15%, 55% { transform: translateX(-4px) rotate(-.7deg); } 35%, 75% { transform: translateX(4px) rotate(.7deg); } }
+    .spill { width: 260px; height: 60px; pointer-events: none; animation: spill 3.700s ease-in-out infinite; }
+    @keyframes spill { 0%, 100% { opacity: .55; } 40% { opacity: 1; } 46% { opacity: .5; } 52% { opacity: 1; } 75% { opacity: .75; } }
+    .dark { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #0d0713; color: #fff; text-align: center; }
+    .dark > * { position: absolute; }
+    .dark svg { display: block; width: 100%; height: 100%; }
+    .dark p { left: 16px; right: 16px; bottom: max(26px, env(safe-area-inset-bottom)); margin: 0; font-size: 18px; font-weight: 700; text-shadow: 0 2px 8px #000; }
+    .dark .round { left: 10px; top: max(10px, env(safe-area-inset-top)); }
+    #peek { touch-action: none; }
+    #peekHall { inset: 0; margin: auto; width: 150vmin; height: 150vmin; left: 50%; top: 50%; right: auto; bottom: auto; margin: -75vmin 0 0 -75vmin; filter: blur(max(5px, 1.1vmin)) brightness(.8); transition: transform .25s ease-out; }
+    #peekHall .gold { position: absolute; left: 36%; top: 33%; width: 28%; height: 44%; }
+    #peekHole { left: 50%; top: 46%; width: min(78vmin, 520px); height: min(78vmin, 520px); transform: translate(-50%, -50%); pointer-events: none; }
+    #peekHole svg { overflow: visible; }
+    #peekEye { left: 50%; top: 46%; width: min(44vmin, 290px); height: min(44vmin, 290px); margin: calc(min(44vmin, 290px) * -.72) 0 0 calc(min(44vmin, 290px) * -.5); animation: eye 11s ease-in-out infinite; pointer-events: none; }
+    @keyframes eye { 0%, 45%, 66%, 100% { transform: translateY(130%); } 48%, 54% { transform: none; } 56% { transform: scaleY(.06); } 58%, 63% { transform: none; } }
+    #hallBack { inset: 0; }
+    #hallShine { left: 50%; top: 50%; width: 130vmin; height: 130vmin; margin: -65vmin 0 0 -65vmin; background: radial-gradient(circle, rgba(255,214,90,.55), rgba(255,90,176,.18) 40%, transparent 66%); animation: spill 4.300s ease-in-out infinite; }
+    #golden { left: 50%; top: 50%; width: min(64vw, 44dvh, 340px); aspect-ratio: 300/470; transform: translate(-50%, -48%); padding: 0; border: 0; background: none; cursor: pointer; }
+    #golden.no svg { animation: rattle .45s linear; }
+    #hallPet { left: 50%; top: 50%; width: min(26vw, 17dvh, 130px); aspect-ratio: 1; margin: min(26vw, 18dvh, 140px) 0 0 min(23vw, 16dvh, 125px); }
 
     /* Places for things, while decorating */
     .spot { display: none; }
@@ -211,6 +238,19 @@
     <p id="cardSay"></p>
     <a class="btn" id="cardGo">Play</a>
   </dialog>
+  <dialog id="peek" class="dark" aria-label="Through the keyhole">
+    <div id="peekHall"></div><div id="peekEye"></div><div id="peekHole"></div>
+    <p id="peekSay"></p>
+    <button type="button" class="round" id="peekX" aria-label="Close">✕</button>
+  </dialog>
+  <dialog id="hall" class="dark" aria-label="The secret arcade">
+    <div id="hallBack"></div>
+    <div id="hallShine"></div>
+    <button type="button" id="golden" aria-label="The golden machine"></button>
+    <div id="hallPet"></div>
+    <p id="hallSay" role="status"></p>
+    <button type="button" class="round" id="hallX" aria-label="Back to the room"><span class="chev back"></span></button>
+  </dialog>
   <script src="shared/badgebook.js"></script>
   <script src="shared/trophies.js"></script>
   <script src="shared/moregames.js"></script>
@@ -224,13 +264,14 @@
   <script src="shared/posters.js"></script>
   <script src="shared/room.js"></script>
   <script src="shared/cozysound.js"></script>
+  <script src="shared/secretdoor.js"></script>
   <script src="shared/roomsend.js"></script>
   <script>
   // text: a link to a friend's room, or '' for the player's own. now: when it is visited from the league list, what the
   // mailbox says about it ({ name, places, titles, next }), else null.
   function openRoom(text, now) {
     'use strict';
-    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink;
+    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink, D = window.SecretDoor;
     var BOOK = Object.assign({ vb: { badges: T.ARCADE.map(function (b) { return [b.id]; }) } }, window.BadgeBook);
     var arcade = null, live = null, boards = {}, titles = [], held = null, posters = [], count = 0, me = null, hallGames = [], facts = {};
     // A friend's room: everything comes from the link, and nothing is saved.
@@ -295,7 +336,7 @@
       clearTimeout(tipTimer);
       if (!text) { tipEl = null; return; }
       tipEl = el('div', '', text); tipEl.id = 'tip'; tipEl.setAttribute('role', 'status');
-      tipEl.style.fontSize = Math.max(18, 16 / scale) + 'px';
+      tipEl.style.fontSize = Math.max(18, 16 / scale) + 'px'; tipEl.style.maxWidth = Math.min(view.clientWidth / scale - 16, Math.max(330, 270 / scale)) + 'px';
       world.appendChild(tipEl);
       var w = tipEl.offsetWidth, from = view.scrollLeft / scale + 8, to = (view.scrollLeft + view.clientWidth) / scale - w - 8;
       tipEl.style.left = Math.max(from, Math.min(to, x - w / 2)) + 'px';
@@ -308,6 +349,7 @@
       return e;
     }
 
+    var SECRET = 180; // the wall furthest to the left, with the secret door
     function gap() { return room.poster === 'none' ? 310 : 400; } // from the middle of the window to the first machine: a poster needs more
     // How big: the room is always as high as the screen, and more of it shows on a tall one.
     function measure(n) {
@@ -315,11 +357,11 @@
       var MID = gap(), h = Math.max(780, vh / s), more = h - 780, left = Math.ceil(n / 2), right = n - left;
       var b = { s: s, h: h, wall: Math.round(540 + more * .45), slots: [Math.max(3, left), Math.max(3, right)] };
       b.floor = h - b.wall;
-      var w = 230 + b.slots[0] * 140 + 2 * MID + b.slots[1] * 140 + 230 + 190;
+      var w = SECRET + 230 + b.slots[0] * 140 + 2 * MID + b.slots[1] * 140 + 230 + 190;
       b.pad = Math.max(0, (vw / s - w) / 2);
       b.w = w + 2 * b.pad;
-      b.l0 = b.pad + 230; b.l1 = b.l0 + b.slots[0] * 140; b.mid = b.l1 + MID; b.r0 = b.l1 + 2 * MID; b.r1 = b.r0 + b.slots[1] * 140;
-      b.spots = [b.pad + 125, b.mid - 212, b.mid, b.mid + 212, b.r1 + 115];
+      b.l0 = b.pad + SECRET + 230; b.l1 = b.l0 + b.slots[0] * 140; b.mid = b.l1 + MID; b.r0 = b.l1 + 2 * MID; b.r1 = b.r0 + b.slots[1] * 140;
+      b.spots = [b.pad + SECRET + 125, b.mid - 212, b.mid, b.mid + 212, b.r1 + 115];
       return b;
     }
 
@@ -371,6 +413,7 @@
       e = el('a'); e.href = window.MoreGames.ARCADE; e.setAttribute('aria-label', 'Door to the arcade'); e.innerHTML = DOOR; e.style.width = '150px'; e.style.height = '320px';
       var sign = el('span', '', 'ARCADE'); sign.style.cssText = 'position:absolute;left:0;right:0;top:-14px;font:22px/26px VBSilk,monospace;color:#fff36b;text-align:center'; e.appendChild(sign);
       put(e, box.w - box.pad - 100, base + 4, 150, 320, 3);
+      drawSecret(base);
       drawPets(base);
 
       view.scrollLeft = (box.mid + at) * scale - view.clientWidth / 2;
@@ -390,7 +433,7 @@
 
     // Cups on a shelf and world records over the machines to the left, the badges to the right, titles beside the window.
     function drawWalls(base) {
-      var w = box.l1 - box.pad - 60, x0 = box.pad + 30, fits = Math.floor(w / 72), shelf = base - 292, e, i, x;
+      var w = box.l1 - box.pad - SECRET - 60, x0 = box.pad + SECRET + 30, fits = Math.floor(w / 72), shelf = base - 292, e, i, x;
       var cups = T.cups(read, count).map(function (c) { return { text: 'Weekly cup' + (c.title ? ' in ' + c.title : '') + (c.week ? ', ' + T.weekText(c.week) : '') }; });
       var leagues = (friend ? [] : read('mb.leagues') || []).slice().reverse().filter(function (l) { return l.place > 0 && l.place < 4; }).map(function (l) { return { metal: l.place, no: l.place, text: '#' + l.place + ' in ' + l.title }; });
       var all = cups.concat(leagues).slice(0, fits);
@@ -430,6 +473,66 @@
         put(says(b, N.name(t.category), x, y - 76), x, y, 74, 74, 2);
       });
     }
+
+    // ---------- the secret door ----------
+    // Drawn here, decided in shared/secretdoor.js. At a friend's it is only a locked door.
+    function points() { return me ? me.points || 0 : null; }
+    function drawSecret(base) {
+      var at = friend ? 0 : room.door, x = box.pad + 100, e = el('div', 'spill'), b = el('button', 'secret at' + at), l = el('span', 'leaf');
+      e.innerHTML = D.spill(); put(e, x, base + 62, 260, 60, 2);
+      b.type = 'button'; b.setAttribute('aria-label', at > 1 ? 'The secret door' : 'A locked door');
+      b.innerHTML = D.frame(); l.innerHTML = D.leaf(at); b.appendChild(l);
+      b.addEventListener('click', function () {
+        if (friend) { rattle(b); tip('🔒 Only ' + name() + ' has the key.', x, base - 300); return; }
+        if (room.door > 1) { enter(b); return; }
+        if (room.door) { peek(); return; }
+        rattle(b); tip(D.says(0, points()), x, base - 300);
+      });
+      put(b, x, base + 4, 160, 330, 3);
+    }
+    function rattle(b) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); }
+    // More points than last time: something has happened at the door, so that is where the player looks.
+    function doorNews() {
+      if (friend || !me) return;
+      var at = D.stage(points(), room.door);
+      if (at === room.door) return;
+      room.door = at; save(); draw();
+      if (tab) return;
+      lookAt(box.pad + 100);
+      setTimeout(function () { tip(at > 1 ? 'Click! The door is unlocked.' : 'There is light in the keyhole now. Have a look!', box.pad + 100, box.wall - 300); }, 700);
+    }
+    var tipFor = 0;
+    function peek() {
+      $('peekSay').textContent = D.says(1, points());
+      if (!$('peekHall').firstChild) { $('peekHall').innerHTML = D.hall() + '<div class="gold">' + D.machine(false, 0) + '</div>'; $('peekEye').innerHTML = D.eye(); $('peekHole').innerHTML = D.keyhole(); }
+      aim(.5, .5); $('peek').showModal();
+    }
+    // The finger moves the eye, so there is a little more to see at the sides.
+    function aim(x, y) { $('peekHall').style.transform = 'translate(' + ((.5 - x) * 34).toFixed(1) + '%,' + ((.5 - y) * 22).toFixed(1) + '%)'; }
+    $('peek').addEventListener('pointermove', function (e) { aim(e.clientX / innerWidth, e.clientY / innerHeight); });
+    function enter(b) {
+      var first = room.door < 3;
+      b.classList.add('open'); clearTimeout(tipFor);
+      tipFor = setTimeout(function () {
+        inHall();
+        if (first) { room.door = 3; save(); }
+      }, still() ? 0 : 900);
+    }
+    function inHall() {
+      if ($('hall').open) return;
+      var best = D.GAME && read(D.GAME + '.v1');
+      $('hallBack').innerHTML = D.hall(); $('golden').innerHTML = D.machine(!!D.GAME, best ? Number(best.best) || 0 : 0);
+      var pet = (read('mb.pets') || []).slice().sort().pop();
+      $('hallPet').innerHTML = pet ? Z.draw(pet, false) : '';
+      $('hallSay').textContent = '';
+      $('hall').showModal();
+    }
+    $('golden').addEventListener('click', function () {
+      if (D.GAME) { location.href = D.GAME + '/'; return; }
+      $('golden').classList.remove('no'); void $('golden').offsetWidth; $('golden').classList.add('no');
+      $('hallSay').textContent = 'The golden machine is still asleep. Come back soon!';
+    });
+    ['peek', 'hall'].forEach(function (id) { $(id + 'X').addEventListener('click', function () { $(id).close(); }); $(id).addEventListener('close', draw); });
 
     // ---------- the creatures ----------
     // Where they are when they don't walk around: round the table, or side by side on the rug.
@@ -660,6 +763,7 @@
         count_();
         if (tab) picks();
         draw();
+        doorNews();
         if (!friend) window.RoomSend.check();
       });
     }
@@ -691,6 +795,8 @@
     requestAnimationFrame(step);
     if (window.ResizeObserver) { var size = ''; new ResizeObserver(function () { var s = view.clientWidth + 'x' + view.clientHeight; if (s !== size) { size = s; draw(); if (tab === 'thing') lookAt(box.spots[spot]); } }).observe(view); }
     else window.addEventListener('resize', draw);
+    // Back from the game in the hall.
+    if (!friend && location.hash === '#hall') { history.replaceState(null, '', location.pathname + location.search); if (room.door > 1) inHall(); }
     // Back from a game: there may be something new.
     if (!friend) document.addEventListener('visibilitychange', function () { if (!document.hidden) { count_(); draw(); ask(); } });
   }

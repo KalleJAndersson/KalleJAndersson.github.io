@@ -130,6 +130,22 @@ test('27 Dec: light, weather, curtains, windowsill, table, creatures and sound',
   assert.deepStrictEqual([R.hourOf(now, 12), R.hourOf(old, 12)], [23, 12], 'the northern lights are out at night');
 });
 
+test('the secret door: a look at 1000 points, open at 5000, and it never locks again', function () {
+  var D = require('../secretdoor.js');
+  assert.deepStrictEqual([0, 999, 1000, 4999, 5000].map(function (n) { return D.stage(n, 0); }), [0, 0, 1, 1, 2]);
+  assert.deepStrictEqual([D.stage(0, 1), D.stage(0, 3), D.stage(9000, 3), D.stage(null, 0)], [1, 3, 3, 0]);
+  assert.strictEqual(D.says(0, 467), '🔒 Locked. Look through the keyhole at 1,000 points · 467\u00a0/\u00a01,000');
+  assert.strictEqual(D.says(1, 1234), 'The door opens at 5,000 points · 1,234\u00a0/\u00a05,000');
+  assert.ok(!/arcade|machine|game|gold/i.test(D.says(0, null) + D.says(1, null)), 'it does not tell what is inside');
+  assert.deepStrictEqual([R.clean({ door: 3 }).door, R.clean({ door: 9 }).door, R.clean(null).door], [3, 0, 0]);
+  assert.strictEqual(R.unpack(R.pack(R.clean({ door: 3, games: [] }), [])).room.door, 0, 'a visitor does not see how far it is');
+  ['frame', 'spill', 'hall', 'keyhole', 'eye'].forEach(function (k) { assert.ok(!/undefined|NaN/.test(D[k]()), k); });
+  [0, 1, 2, 3].forEach(function (i) { assert.ok(!/undefined|NaN/.test(D.leaf(i))); });
+  assert.ok(!/undefined|NaN/.test(D.machine(false, 0) + D.machine(true, 1234)) && /1,234/.test(D.machine(true, 1234)));
+  assert.strictEqual(D.allowed(), false);
+  assert.ok(!D.GAME || fs.existsSync(path.join(__dirname, '../..', D.GAME, 'index.html')), 'the game is there');
+});
+
 test('the page is saved for playing without internet', function () {
   assert.ok(/'room\.html'/.test(fs.readFileSync(path.join(__dirname, '../tools/offline.js'), 'utf8')));
 });

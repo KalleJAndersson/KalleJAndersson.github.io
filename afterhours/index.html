@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- data-secret: a page that must not show up anywhere. The tools that make thumbnails, icons, the offline list and the
+     badge book pass it by. js/gate.js decides who gets in and loads the rest. -->
+<html lang="en" data-phone="portrait" data-secret data-moregames="off">
+<head>
+  <meta charset="utf-8">
+  <script src="../shared/settings.js"></script>
+  <title>VB Arcade</title>
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0b0620">
+  <link rel="stylesheet" href="../shared/playkit.css">
+  <link rel="stylesheet" href="../shared/endless.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
+  <link rel="apple-touch-icon" href="/planner/icons/vb-180.png">
+</head>
+<body>
+  <div id="shut" hidden><div id="leaf"></div><a class="big" href="../room.html">🏠 My room</a></div>
+
+  <canvas id="stage"></canvas>
+
+  <!-- shared/endless.js adds the buttons, the top row and the result card -->
+  <section id="title" class="screen show">
+    <h1></h1>
+  </section>
+
+  <script src="../shared/secretdoor.js"></script>
+  <script src="js/gate.js"></script>
+</body>
+</html>

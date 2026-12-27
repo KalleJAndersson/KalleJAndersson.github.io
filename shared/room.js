@@ -9,7 +9,7 @@
  * Save: "mb.room" = { wall, floor, lights, rug, view, poster, mood, weather, curtains, sill, table, pets, sound: ids below, spots: [id or '', ...] what stands in the five places,
  *   games: [folder, ...] or null (the room picks them itself: auto, the ones it
  *   picked last time), have: [id, ...] what was won, which stays, seen: [id, ...]
- *   what the player has looked at }. It starts with "mb.", so it moves along with a progress code.
+ *   what the player has looked at, door: how far the secret door is (shared/secretdoor.js) }. It starts with "mb.", so it moves along with a progress code.
  *
  * Posters are the pictures everyone uncovered together (shared/posters.js); the mailbox tells which ones this player helped with.
  * A NEW POSTER: its id in the list of posters below. A NEW THING: one line in ITEMS, with its drawing. need: [what, how many], what is a key of NEED; without it it is free.
@@ -280,6 +280,7 @@
     out.spots = (Array.isArray(s.spots) ? s.spots : FIRST.spots).slice(0, SPOTS).map(function (id) { var ok = item('thing', id) && !used[id]; used[id] = 1; return ok ? id : ''; });
     while (out.spots.length < SPOTS) out.spots.push('');
     out.games = Array.isArray(s.games) ? folders(s.games) : null;
+    out.door = [1, 2, 3].indexOf(s.door) >= 0 ? s.door : 0;
     out.auto = folders(s.auto); out.have = keys(s.have); out.seen = keys(s.seen);
     return out;
   }

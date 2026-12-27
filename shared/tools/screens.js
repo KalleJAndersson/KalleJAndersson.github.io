@@ -176,6 +176,8 @@ async function run(browser, base, game, size, screen, isLand) {
     viewport: { width: screen.w, height: screen.h }, screen: { width: screen.sw, height: screen.sh },
     isMobile: true, hasTouch: true, deviceScaleFactor: 1, serviceWorkers: 'block'
   });
+  // A secret page only opens for a player whose door is open (shared/secretdoor.js).
+  if (/<html[^>]* data-secret/.test(fs.readFileSync(path.join(SITE, /\.html$/.test(game) ? game : game + '/index.html'), 'utf8'))) await ctx.addInitScript(() => localStorage.setItem('mb.room', '{"door":3}'));
   if (args.includes('--text')) await ctx.addInitScript(() => localStorage.setItem('mb.settings', '{"text":true,"at":1}'));
   const page = await ctx.newPage();
   const rows = [], done = [], errors = [];

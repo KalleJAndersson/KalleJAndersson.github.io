@@ -16,7 +16,7 @@
     'daedalus lamplight-point riverTurtle lamplighter mj mh picnicpack queensGarden rewild peasantsBargain beforeTheTide sandReckoner ' +
     'livingBridge fleeceToFortune meridian sp uddaut manytomorrows').split(' ');
   // Every game folder.
-  var GAMES = ('airmoose alchemist alembictwo allinonebasket antbridge backseatgrandma bankholiday bearminimum beatthegrumps bellycurling body-sim bokstavsmasken boobreakfast ' +
+  var GAMES = ('afterhours airmoose alchemist alembictwo allinonebasket antbridge backseatgrandma bankholiday bearminimum beatthegrumps bellycurling body-sim bokstavsmasken boobreakfast ' +
     'bridges bubblesqueak burrow caferegulars catchjack cattower chillhill congatulations cottoncandy croft crumbsafterdark dayforknight doorsandsnores drawbridge drawtheline dumplings dustbunny ' +
     'fauxpaws ferrytales find-dermot find-dermot-2 fishinafish flapjacks fossiljakt gnomeadvantage goingup gravytrain greaseglory gridbalancer ' +
     'halfway handsfull hanoi hedgehogpinball hedgelight iceroad icetomeetyou jamjar kernelpanic knockitoff labyrinth lighthouse littlebigbang livingbridge ' +
