@@ -50,7 +50,7 @@
   function need() {
     if (asked || !src) return;
     asked = true;
-    ['shelflink.js', 'room.js'].forEach(function (f) { var s = doc.createElement('script'); s.src = src.replace(/roomsend\.js.*$/, f); s.async = true; s.onload = check; doc.head.appendChild(s); });
+    ['shelflink.js', 'garden.js', 'room.js'].forEach(function (f) { var s = doc.createElement('script'); s.src = src.replace(/roomsend\.js.*$/, f); s.async = false; s.onload = check; doc.head.appendChild(s); });
   }
   if (!M || !M.game) return; // room.html calls check itself
   setTimeout(check, FIRST);

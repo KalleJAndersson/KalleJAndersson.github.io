@@ -136,6 +136,29 @@
     #golden.no svg { animation: rattle .45s linear; }
     #hallPet { left: 50%; top: 50%; width: min(26vw, 17dvh, 130px); aspect-ratio: 1; margin: min(26vw, 18dvh, 140px) 0 0 min(23vw, 16dvh, 125px); }
 
+    /* The garden (shared/garden.js) and the look over its hedge */
+    .gate { width: 230px; height: 340px; }
+    .arrive { animation: arrive .6s ease-out; }
+    @keyframes arrive { from { opacity: 0; } }
+    #world .wish { animation: wish 13s ease-in-out infinite alternate; }
+    @keyframes wish { from { transform: translate(0, 26px) rotate(-3deg); } to { transform: translate(18px, -34px) rotate(4deg); } }
+    #world .turn { transform-origin: 95px 96px; animation: turn 14s linear infinite; }
+    @keyframes turn { to { transform: rotate(360deg); } }
+    .pet .ring { display: none; position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    .pet.wet .ring { display: block; }
+    .pet.wet > span > svg:first-child { clip-path: inset(-30% -20% 13% -20%); }
+    .pet.wet > span { animation: bob 1.9s ease-in-out infinite alternate; }
+    @keyframes bob { from { transform: rotate(-3deg) translateY(-2px); } to { transform: rotate(3deg) translateY(5px); } }
+    #hedge { --hole: min(88vw, 62vh, 560px); background: #0f2f33; touch-action: none; }
+    #hedgeScene { left: 50%; top: 40%; width: calc(var(--hole) * 2.5); aspect-ratio: 1500/900; margin: calc(var(--hole) * -.86) 0 0 calc(var(--hole) * -1.15); transition: transform .25s ease-out; }
+    #hedgeHole { left: 50%; top: 40%; width: var(--hole); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+    #hedgeHole svg { overflow: visible; }
+    #hedgeInfo { text-wrap: balance; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); padding: 0 14px; font-size: 18px; font-weight: 700; text-shadow: 0 2px 8px #000; pointer-events: none; }
+    #hedgeRow { display: grid; grid-template-columns: repeat(5, 46px); justify-content: center; gap: 6px; margin-bottom: 10px; }
+    #hedgeRow span { width: 46px; height: 46px; }
+    #hedgeRow .none { border: 3px dashed rgba(255,255,255,.45); border-radius: 50%; line-height: 40px; color: rgba(255,255,255,.6); }
+    @media (max-height: 420px) { #hedgeHole { top: 35%; } #hedgeRow { margin-bottom: 4px; } #hedgeInfo { bottom: 8px; } }
+
     /* Places for things, while decorating */
     .spot { display: none; }
     .deco .spot { display: block; width: 150px; height: 74px; border: 5px dashed #fff !important; border-radius: 50%; background: rgba(43,35,88,.45) !important; color: #fff !important; font-size: 40px !important; line-height: 60px !important; }
@@ -222,6 +245,7 @@
   <div id="bar">
     <button type="button" class="btn main" id="decorate">🎨 Decorate<span class="n" id="news" hidden></span></button>
     <button type="button" class="btn" id="invite">📣 Invite a friend</button>
+    <button type="button" class="btn" id="back" hidden>🛋️ To the room</button>
     <a class="btn" id="next" hidden><span id="nextName"></span><span class="chev"></span></a>
     <a class="btn main" id="own" href="room.html" hidden>🛋️ Your own room</a>
   </div>
@@ -243,6 +267,11 @@
     <p id="peekSay"></p>
     <button type="button" class="round" id="peekX" aria-label="Close">✕</button>
   </dialog>
+  <dialog id="hedge" class="dark" aria-label="A look into the garden">
+    <div id="hedgeScene"></div><div id="hedgeHole"></div>
+    <div id="hedgeInfo"><div id="hedgeRow"></div><span id="hedgeSay"></span></div>
+    <button type="button" class="round" id="hedgeX" aria-label="Close">✕</button>
+  </dialog>
   <dialog id="hall" class="dark" aria-label="The secret arcade">
     <div id="hallBack"></div>
     <div id="hallShine"></div>
@@ -262,6 +291,7 @@
   <script src="shared/awards.js"></script>
   <script src="shared/shelflink.js"></script>
   <script src="shared/posters.js"></script>
+  <script src="shared/garden.js"></script>
   <script src="shared/room.js"></script>
   <script src="shared/cozysound.js"></script>
   <script src="shared/secretdoor.js"></script>
@@ -271,17 +301,20 @@
   // mailbox says about it ({ name, places, titles, next }), else null.
   function openRoom(text, now) {
     'use strict';
-    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink, D = window.SecretDoor;
+    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink, D = window.SecretDoor, G = window.Garden;
     var BOOK = Object.assign({ vb: { badges: T.ARCADE.map(function (b) { return [b.id]; }) } }, window.BadgeBook);
     var arcade = null, live = null, boards = {}, titles = [], held = null, posters = [], count = 0, me = null, hallGames = [], facts = {};
     // A friend's room: everything comes from the link, and nothing is saved.
     var visit = R.unpack(text), friend = visit && LINK.unpack(text, BOOK), saves = {};
     if (!friend) visit = null;
+    // Kalle's look into the garden before anyone has enough creatures: everything is open, and nothing is saved or sent.
+    var early = text === '#garden=moth';
+    if (early) saves['mb.pets'] = ['2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22'];
 
     function $(id) { return document.getElementById(id); }
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-    function write(k, v) { if (friend) { saves[k] = v; return; } try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
-    function read(k) { if (friend) return Object.prototype.hasOwnProperty.call(saves, k) ? saves[k] : null; try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+    function write(k, v) { if (friend || early) { saves[k] = v; return; } try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+    function read(k) { if (friend || early && k in saves) return Object.prototype.hasOwnProperty.call(saves, k) ? saves[k] : null; try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
     function keys() { if (friend) return Object.keys(saves); var out = []; try { for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch (e) { /* none */ } return out; }
     // A name the arcade gave ("The Sleepy Player") is longer than the ones players may choose.
     function name() { var n = friend ? friend.name : M.nameMe(); return M.isGiven(n) ? n : L.rules.cleanName(n) || 'A friend'; }
@@ -296,6 +329,7 @@
     var room = visit ? visit.room : R.clean(read('mb.room'));
     function save() { if (!friend) write('mb.room', room); }
     if (friend && now) friend.name = now.name;
+    if (early) { room.gate = 1; room.have = room.seen = R.ITEMS.map(function (i) { return i.key; }); }
 
     // ---------- the games along the wall ----------
     function lastPlayed() {
@@ -349,6 +383,7 @@
       return e;
     }
 
+    var GATE = 260; // and the one furthest to the right, with the way to the garden
     var SECRET = 180; // the wall furthest to the left, with the secret door
     function gap() { return room.poster === 'none' ? 310 : 400; } // from the middle of the window to the first machine: a poster needs more
     // How big: the room is always as high as the screen, and more of it shows on a tall one.
@@ -357,7 +392,7 @@
       var MID = gap(), h = Math.max(780, vh / s), more = h - 780, left = Math.ceil(n / 2), right = n - left;
       var b = { s: s, h: h, wall: Math.round(540 + more * .45), slots: [Math.max(3, left), Math.max(3, right)] };
       b.floor = h - b.wall;
-      var w = SECRET + 230 + b.slots[0] * 140 + 2 * MID + b.slots[1] * 140 + 230 + 190;
+      var w = SECRET + 230 + b.slots[0] * 140 + 2 * MID + b.slots[1] * 140 + 230 + 190 + GATE;
       b.pad = Math.max(0, (vw / s - w) / 2);
       b.w = w + 2 * b.pad;
       b.l0 = b.pad + SECRET + 230; b.l1 = b.l0 + b.slots[0] * 140; b.mid = b.l1 + MID; b.r0 = b.l1 + 2 * MID; b.r1 = b.r0 + b.slots[1] * 140;
@@ -366,6 +401,7 @@
     }
 
     function draw() {
+      if (place === 'garden') { drawGarden(); return; }
       var list = machines(), old = box, at = old ? (view.scrollLeft + wide / 2) / scale - old.mid : 0, e; // what is in the middle stays there
       wide = view.clientWidth;
       box = measure(list.length + (tab === 'games' && list.length < R.MACHINES ? 1 : 0)); scale = box.s;
@@ -399,20 +435,11 @@
         else put(machine(list[i], i), x, base + 26, 124, 236, base + 26);
       }
       // Things on the floor, and their places while decorating
-      box.spots.forEach(function (x, i) {
-        var id = room.spots[i], y = base + (i === 2 ? 52 : 44), t = id && R.thing(id), b;
-        if (t) {
-          b = el(tab ? 'button' : 'div'); b.innerHTML = t.svg; b.style.width = t.w + 'px'; b.style.height = t.h + 'px';
-          if (tab) { b.type = 'button'; b.setAttribute('aria-label', 'Change ' + R.item('thing', id).name); b.addEventListener('click', function () { pickSpot(i); }); } else b.style.pointerEvents = 'none';
-          put(b, x, y, t.w, t.h, y);
-        }
-        b = el('button', 'spot' + (i === spot ? ' on' : ''), t ? '' : '+'); b.type = 'button';
-        b.setAttribute('aria-label', 'Place ' + (i + 1)); b.addEventListener('click', function () { pickSpot(i); });
-        if (tab === 'thing') put(b, x, y + 30, 150, 74, t ? y - 1 : y);
-      });
+      drawSpots(function (i) { return base + (i === 2 ? 52 : 44); });
       e = el('a'); e.href = window.MoreGames.ARCADE; e.setAttribute('aria-label', 'Door to the arcade'); e.innerHTML = DOOR; e.style.width = '150px'; e.style.height = '320px';
       var sign = el('span', '', 'ARCADE'); sign.style.cssText = 'position:absolute;left:0;right:0;top:-14px;font:22px/26px VBSilk,monospace;color:#fff36b;text-align:center'; e.appendChild(sign);
-      put(e, box.w - box.pad - 100, base + 4, 150, 320, 3);
+      put(e, box.w - box.pad - GATE - 100, base + 4, 150, 320, 3);
+      drawGate(base);
       drawSecret(base);
       drawPets(base);
 
@@ -534,50 +561,149 @@
     });
     ['peek', 'hall'].forEach(function (id) { $(id + 'X').addEventListener('click', function () { $(id).close(); }); $(id).addEventListener('close', draw); });
 
+    // ---------- the garden (shared/garden.js) ----------
+    function creatures() { return (read('mb.pets') || []).length; }
+    function gateX() { return box.w - box.pad - 135; }
+    function drawGate(base) {
+      var n = Math.min(G.OPEN, room.gate ? G.OPEN : friend ? Math.min(creatures(), G.OPEN - 1) : creatures()), b = el('button', 'gate');
+      b.type = 'button'; b.setAttribute('aria-label', n < G.OPEN ? 'The garden gate, ' + n + ' of ' + G.OPEN + ' creatures' : 'To the garden');
+      b.innerHTML = G.svg(230, 340, G.gate(n));
+      b.addEventListener('click', function () { if (n >= G.OPEN) go('garden'); else if (friend) tip('The garden opens when ' + name() + ' has ' + G.OPEN + ' creatures.', gateX(), base - 330); else overHedge(); });
+      put(b, gateX(), base + 4, 230, 340, 3);
+    }
+    // The fifth creature opens it, and then the player is shown the way.
+    function gateNews() {
+      if (friend || room.gate || creatures() < G.OPEN) return;
+      room.gate = 1; save(); draw();
+      if (tab || place !== 'room') return;
+      lookAt(gateX());
+      setTimeout(function () { tip('The garden gate is open!', gateX(), box.wall - 330); }, 700);
+    }
+    // A bit of the garden, between the leaves.
+    function overHedge() {
+      var has = (read('mb.pets') || []).slice().sort();
+      if (!$('hedgeScene').firstChild) { $('hedgeScene').innerHTML = G.svg(1500, 900, G.still(R.clean(null), 1500, 900, 600, 640)); $('hedgeHole').innerHTML = G.svg(400, 400, G.hedge()); }
+      $('hedgeRow').textContent = '';
+      for (var i = 0; i < G.OPEN; i++) { var c = el('span', has[i] ? '' : 'none', has[i] ? null : '?'); if (has[i]) c.innerHTML = Z.draw(has[i], false); $('hedgeRow').appendChild(c); }
+      $('hedgeSay').textContent = 'The garden opens when you have ' + G.OPEN + ' creatures · ' + has.length + '\u00a0/\u00a0' + G.OPEN;
+      $('hedge').showModal();
+    }
+    $('hedge').addEventListener('pointermove', function (e) { $('hedgeScene').style.transform = 'translate(' + ((.5 - e.clientX / innerWidth) * 16).toFixed(1) + '%,' + ((.5 - e.clientY / innerHeight) * 10).toFixed(1) + '%)'; });
+    $('hedgeX').addEventListener('click', function () { $('hedge').close(); });
+
+    function go(to) {
+      place = to; box = null; spot = 2; tab = ''; pets = [];
+      var out = to === 'garden';
+      document.body.classList.toggle('out', out);
+      $('title').firstChild.nodeValue = friend ? whose(name()) + (out ? ' garden' : ' room') : out ? 'Your garden' : 'Your room';
+      $('home').setAttribute('aria-label', out ? 'Back to the room' : 'To the arcade'); $('home').title = out ? 'Back to the room' : 'To the arcade';
+      $('back').hidden = !out; $('invite').hidden = out || !!friend; $('own').hidden = out || !friend; $('next').hidden = out || !(now && now.next);
+      count_(); draw(); hear(true);
+      if (!out) view.scrollLeft = gateX() * scale - view.clientWidth / 2;
+      sides();
+      world.classList.remove('arrive'); void world.offsetWidth; world.classList.add('arrive');
+    }
+    $('back').addEventListener('click', function () { go('room'); });
+    $('home').addEventListener('click', function (e) { if (place === 'garden') { e.preventDefault(); go('room'); } });
+
+    function drawGarden() {
+      var old = box, at = old ? (view.scrollLeft + wide / 2) / scale - old.mid : 0, vw = view.clientWidth, vh = view.clientHeight;
+      wide = vw;
+      var s = Math.max(.15, Math.min(vh / 780, Math.max(vh / 1150, vw / 840))), h = Math.max(780, vh / s), edge = Math.round(500 + (h - 780) * .5), w = Math.max(G.WIDE, vw / s), mid = w / 2, e;
+      box = { s: s, h: h, wall: edge, w: w, mid: mid, pad: 0, r1: mid + 760, spots: G.SPOTS.map(function (p) { return mid + p[0]; }) }; scale = s;
+      tip(''); world.textContent = '';
+      world.style.width = w + 'px'; world.style.height = h + 'px'; world.style.transform = 'scale(' + s + ')';
+      $('size').style.width = Math.floor(w * s) + 'px'; $('size').style.height = Math.floor(h * s) + 'px';
+      var piece = function (art, x, y, a, b, z, bx) { var d = el('div'); d.innerHTML = G.svg(bx ? bx[0] : a, bx ? bx[1] : b, art); d.style.width = a + 'px'; d.style.height = b + 'px'; d.style.pointerEvents = 'none'; return put(d, x, y, a, b, z); };
+      piece(G.backdrop(room, w, h, edge, mid), w / 2, h, w, h, 0).id = 'shell';
+      G.movers(room, w, edge, mid).forEach(function (m, i) { var d = piece(m.art, m.x + m.w / 2, m.y + m.h, m.w, m.h, 0, m.box); d.className = m.cls; d.style.animationDelay = -i * 1.3 + 's'; });
+      G.pieces(room).forEach(function (q) { piece(q.art, mid + q.x, edge + q.y, q.w, q.h, edge + q.z); });
+      e = el('button'); e.type = 'button'; e.setAttribute('aria-label', 'Back to the room'); e.innerHTML = G.svg(190, 330, G.house()); e.style.width = '190px'; e.style.height = '330px';
+      e.addEventListener('click', function () { go('room'); }); put(e, mid + G.HOUSE, edge + 10, 190, 330, edge + 10);
+      drawSpots(function (i) { return edge + G.SPOTS[i][1]; });
+      for (var i = 0; i < 12; i++) { var f = el('div', 'fly'); f.innerHTML = R.svg(26, 26, R.fly()); f.style.left = (i * 211 + 90) % w + 'px'; f.style.top = edge - 210 + (i * 97) % 380 + 'px'; f.style.animationDelay = -i * .9 + 's'; world.appendChild(f); }
+      document.body.classList.toggle('calm', still());
+      herd(edge + 56, room.g_pets, 16);
+      view.scrollLeft = (mid + at) * s - vw / 2;
+      sides();
+    }
+    // Things to put out, and their places while decorating. at(i): where the bottom of place i is.
+    function thingTab() { return place === 'garden' ? 'g_thing' : 'thing'; }
+    function spotsNow() { return place === 'garden' ? 'g_spots' : 'spots'; }
+    function drawSpots(at) {
+      box.spots.forEach(function (x, i) {
+        var id = room[spotsNow()][i], y = at(i), t = id && (place === 'garden' ? G : R).thing(id), b;
+        if (t) {
+          b = el(tab ? 'button' : 'div'); b.innerHTML = t.svg; b.style.width = t.w + 'px'; b.style.height = t.h + 'px';
+          if (tab) { b.type = 'button'; b.setAttribute('aria-label', 'Change ' + R.item(thingTab(), id).name); b.addEventListener('click', function () { pickSpot(i); }); } else b.style.pointerEvents = 'none';
+          put(b, x, y, t.w, t.h, y);
+        }
+        b = el('button', 'spot' + (i === spot ? ' on' : ''), t ? '' : '+'); b.type = 'button';
+        b.setAttribute('aria-label', 'Place ' + (i + 1)); b.addEventListener('click', function () { pickSpot(i); });
+        if (tab === thingTab()) put(b, x, y + 30, 150, 74, t ? y - 1 : y);
+      });
+    }
+
     // ---------- the creatures ----------
     // Where they are when they don't walk around: round the table, or side by side on the rug.
+    var place = 'room'; // or 'garden'
     var SEATS = [[-172, .42], [176, .36], [-104, .98], [112, 1], [262, .8], [-300, .95], [4, 1], [340, .3]];
     var QUILTS = [['#f08aa4', '#ffd6e0'], ['#5cb8c8', '#d3f1f5'], ['#ffb52e', '#fff0c4'], ['#8f7be0', '#e2dcff']];
     function quilt(i) { var c = QUILTS[i % 4]; return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -8 128 126" aria-hidden="true"><path d="M8 80Q60 66 112 80L122 112Q60 124-2 112z" fill="' + c[0] + '"/><path d="M8 80Q60 66 112 80L114 88Q60 75 6 88z" fill="' + c[1] + '"/><path d="M34 82l-6 34M60 80v39M86 82l6 34M4 100q56 12 112 0" fill="none" stroke="' + c[1] + '" stroke-width="3" opacity=".8"/></svg>'; }
     function cushion(i) { var c = QUILTS[i % 4]; return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -8 128 126" aria-hidden="true"><ellipse cx="60" cy="113" rx="64" ry="13" fill="rgba(20,8,40,.25)"/><ellipse cx="60" cy="108" rx="62" ry="13" fill="' + c[0] + '"/><ellipse cx="60" cy="104" rx="56" ry="9" fill="' + c[1] + '"/></svg>'; }
+    // In the pond, on the grass, and round the fire.
+    var OUT_SEATS = {
+      swim: [[-190, 130], [170, 110], [-60, 170], [60, 88], [250, 146], [-110, 84], [120, 176], [-250, 116]],
+      nap: [[-560, 170], [-440, 200], [-330, 236], [-500, 262], [300, 250], [560, 210], [660, 240], [-390, 285]],
+      dance: [[-470, 150], [-360, 176], [-270, 236], [-420, 250], [-540, 220], [590, 170], [560, 250], [300, 262]]
+    };
     function drawPets(base) {
-      var top = base + 122, deep = box.h - 14 - top, was = pets, z = friend ? null : Z.collect(read, write, M.dailyMarks(), today());
-      var weeks = (read('mb.pets') || []).slice().sort().reverse().slice(0, 8);
-      pets = weeks.map(function (w, i) {
-        var b = el('button', 'pet'), in_ = el('span'), old = was.filter(function (q) { return q.week === w; })[0];
-        in_.innerHTML = Z.draw(w, false, room.pets === 'nap') + (room.pets === 'nap' ? quilt(i) : '');
-        if (room.pets === 'tea') { var u = el('div', 'under'); u.style.width = u.style.height = '118px'; u.innerHTML = cushion(i); b.appendChild(u); }
-        b.appendChild(in_);
-        if (room.pets === 'nap') { var zz = el('div', 'zz', 'Zzz'); zz.style.animationDelay = -i * 1.1 + 's'; b.appendChild(zz); }
-        if (room.pets !== 'walk') b.classList.add(room.pets); b.type = 'button'; b.setAttribute('aria-label', Z.name(w));
-        b.style.left = b.style.top = '0'; world.appendChild(b);
-        var q = { week: w, e: b, wait: i * .6, dx: old ? old.dx : (i % 2 ? 1 : -1) * (95 + i * 62), dy: old ? old.dy : (i * .37 + .3) % 1, tx: 0, ty: 0, go: false };
-        if (room.pets !== 'walk') { q.dx = SEATS[i][0]; q.dy = SEATS[i][1] * Math.min(1, 118 / deep); }
-        b.addEventListener('click', function () {
-          q.go = false; q.wait = 2.5; if (room.pets === 'walk' || room.pets === 'tea') { b.classList.remove('hop', 'walk'); void b.offsetWidth; b.classList.add('hop'); }
-          tip('♥ ' + Z.name(w), box.mid + q.dx, top + q.dy * deep - 118);
-        });
-        stand(q, top, deep);
-        return q;
-      });
-      pets.top = top; pets.deep = deep;
+      var z = friend ? null : Z.collect(read, write, M.dailyMarks(), today());
+      herd(base + 122, room.pets, 8);
       // This week's: a shadow until it is won.
       if (z && !z.won) {
         var s = el('button', 'pet'), sp = el('span'); sp.innerHTML = Z.draw(z.week, true); s.appendChild(sp); s.appendChild(el('i', '', z.n + ' / ' + Z.NEED));
         put(says(s, 'Finish ' + Z.NEED + ' daily challenges this week and ' + Z.name(z.week) + ' moves in', box.mid - 250, base + 90), box.mid - 250, base + 206, 118, 118, base + 206);
       }
     }
+    // The newest `most` creatures. In the garden those without a seat walk around.
+    function herd(top, mode, most) {
+      var out = place === 'garden', deep = box.h - 14 - top, was = pets;
+      var weeks = (read('mb.pets') || []).slice().sort().reverse().slice(0, most);
+      pets = weeks.map(function (w, i) {
+        var seat = mode === 'walk' ? null : out ? OUT_SEATS[mode][i] : SEATS[i], does = seat ? mode : 'walk';
+        var b = el('button', 'pet'), in_ = el('span'), old = was.filter(function (q) { return q.week === w; })[0];
+        in_.innerHTML = Z.draw(w, false, does === 'nap') + (does === 'nap' ? quilt(i) : '');
+        if (does === 'tea') { var u = el('div', 'under'); u.style.width = u.style.height = '118px'; u.innerHTML = cushion(i); b.appendChild(u); }
+        if (out) { var ring = el('div', 'ring'); ring.innerHTML = G.ring(i); in_.appendChild(ring); }
+        b.appendChild(in_);
+        if (does === 'nap') { var zz = el('div', 'zz', 'Zzz'); zz.style.animationDelay = -i * 1.1 + 's'; b.appendChild(zz); }
+        if (does !== 'walk') b.classList.add(does); b.type = 'button'; b.setAttribute('aria-label', Z.name(w));
+        b.style.left = b.style.top = '0'; world.appendChild(b);
+        var q = { week: w, e: b, wait: i * .6, dx: old ? old.dx : (i % 2 ? 1 : -1) * (95 + i * 62), dy: old ? old.dy : (i * .37 + .3) % 1, tx: 0, ty: 0, go: false, sits: !!seat };
+        if (does !== 'walk') { q.dx = seat[0]; q.dy = out ? Math.min(1, (seat[1] + box.wall - top) / deep) : seat[1] * Math.min(1, 118 / deep); }
+        b.addEventListener('click', function () {
+          q.go = false; q.wait = 2.5; if (does === 'walk' || does === 'tea') { b.classList.remove('hop', 'walk'); void b.offsetWidth; b.classList.add('hop'); }
+          tip('♥ ' + Z.name(w), box.mid + q.dx, top + q.dy * deep - 118);
+        });
+        stand(q, top, deep);
+        return q;
+      });
+      pets.top = top; pets.deep = deep;
+    }
     function stand(q, top, deep) {
       var y = top + q.dy * deep;
       q.e.style.transform = 'translate(' + (box.mid + q.dx - 59).toFixed(1) + 'px,' + (y - 118).toFixed(1) + 'px)';
       q.e.style.zIndex = Math.round(y);
+      if (place === 'garden') q.e.classList.toggle('wet', G.wet(q.dx, y - box.wall));
     }
     var last = 0;
     function step(now) {
       requestAnimationFrame(step);
       var dt = Math.min(.1, (now - last) / 1000); last = now;
-      if (still() || !box || room.pets !== 'walk') { pets.forEach(function (q) { q.e.classList.remove('walk'); }); return; }
+      if (still() || !box) { pets.forEach(function (q) { q.e.classList.remove('walk'); }); return; }
       pets.forEach(function (q) {
+        if (q.sits) return;
         if (q.go) {
           var a = q.tx - q.dx, b = (q.ty - q.dy) * pets.deep, far = Math.hypot(a, b), d = 46 * dt;
           if (far <= d) { q.go = false; q.wait = 1.5 + Math.random() * 5; q.e.classList.remove('walk'); return; }
@@ -625,12 +751,13 @@
     // ---------- decorating ----------
 // Each tab: its name and what can be changed there.
     var TABS = [['🪴 Things', ['thing']], ['🕯️ Mood', ['mood', 'lights', 'sound']], ['🪟 Window', ['view', 'weather', 'curtains', 'sill']], ['🫖 Table', ['table']], ['🐾 Creatures', ['pets']], ['🧱 Walls', ['wall', 'floor', 'rug', 'poster']], ['🕹️ Games', ['games']]];
-    var KINDS = { mood: 'Light', lights: 'Lamps', sound: 'Sound', view: 'View', weather: 'Weather', curtains: 'Curtains', sill: 'Windowsill', wall: 'Wall', floor: 'Floor', rug: 'Rug', poster: 'Poster' };
+    var OUTSIDE = [['🌷 Things', ['g_thing']], ['🌙 Night', ['g_sky', 'g_lights', 'g_sound']], ['🌳 Garden', ['g_tree', 'g_pond', 'g_ground']], ['🐾 Creatures', ['g_pets']]];
+    var KINDS = { g_sky: 'Sky', g_lights: 'Lanterns', g_sound: 'Sound', g_tree: 'Treehouse', g_pond: 'Pond', g_ground: 'Ground', mood: 'Light', lights: 'Lamps', sound: 'Sound', view: 'View', weather: 'Weather', curtains: 'Curtains', sill: 'Windowsill', wall: 'Wall', floor: 'Floor', rug: 'Rug', poster: 'Poster' };
     var sayTimer = 0;
     function say(t) { $('say').textContent = t; clearTimeout(sayTimer); if (t) sayTimer = setTimeout(function () { $('say').textContent = ''; }, 5000); }
-    function news() { return R.ITEMS.filter(function (i) { return i.need && room.have.indexOf(i.key) >= 0 && room.seen.indexOf(i.key) < 0; }); }
+    function news() { return R.ITEMS.filter(function (i) { return /^g_/.test(i.slot) === (place === 'garden') && i.need && room.have.indexOf(i.key) >= 0 && room.seen.indexOf(i.key) < 0; }); }
     function count_() {
-      if (friend) return;
+      if (friend || early) return;
       var badges = T.badges(window.BadgeBook, read, keys(), { cups: T.cups(read, count).length }), f = T.facts(read, keys(), { cups: T.cups(read, count).length });
       facts = Object.assign({}, f, { badges: badges.reduce(function (n, g) { return n + g.won; }, 0), points: me ? me.points : 0, titles: titles.filter(function (t) { return t.mine; }).length });
       posters.forEach(function (id) { facts['p_' + id] = 1; });
@@ -640,7 +767,7 @@
       if (have.join() !== room.have.join()) { room.have = have; save(); }
       var n = news().length; $('news').hidden = !n; $('news').textContent = n; $('news').setAttribute('aria-label', n + ' new');
     }
-    function pickSpot(i) { spot = i; if (tab !== 'thing') { openTab('thing'); } else { draw(); picks(); } lookAt(box.spots[i]); }
+    function pickSpot(i) { spot = i; if (tab !== thingTab()) { openTab(thingTab()); } else { draw(); picks(); } lookAt(box.spots[i]); }
     function openTab(t) {
       tab = t;
       document.body.classList.toggle('deco', !!t);
@@ -649,19 +776,19 @@
       say('');
       picks(true);
       draw();
-      if (t === 'thing') lookAt(box.spots[spot]); else if (t === 'poster') lookAt(box.mid + (room.poster === 'none' ? 0 : 200)); else if (t !== 'games') lookAt(box.mid);
+      if (t === thingTab()) lookAt(box.spots[spot]); else if (t === 'g_tree') lookAt(box.mid + G.TREE); else if (t === 'poster') lookAt(box.mid + (room.poster === 'none' ? 0 : 200)); else if (t !== 'games') lookAt(box.mid);
     }
     function change(slot, id) {
-      if (slot === 'thing') room.spots = R.place(room.spots, spot, id); else room[slot] = id;
+      if (slot === thingTab()) room[spotsNow()] = R.place(room[spotsNow()], spot, id); else room[slot] = id;
       save(); draw(); picks();
-      if (slot === 'sound') { hush = false; hear(true); }
+      if (slot === 'sound' || slot === 'g_sound') { hush = false; hear(true); }
       if (slot === 'pets' && !pets.length) say('Your first creature moves in when you win the creature of the week.');
     }
     // The room's sound. It starts with a tap: the first one in the player's own room, the one on the button at a friend's.
     var hush = !!friend;
     function hear(tapped) {
-      var b = $('hear'); b.hidden = room.sound === 'none';
-      if (room.sound === 'none' || hush) window.CozySound.stop(); else if (tapped) window.CozySound.play(room.sound);
+      var b = $('hear'), id = place === 'garden' ? room.g_sound : room.sound; b.hidden = id === 'none';
+      if (id === 'none' || hush) window.CozySound.stop(); else if (tapped) window.CozySound.play(id);
       b.textContent = hush ? '🔇' : '🔊'; b.setAttribute('aria-label', hush ? 'Turn on the sound of the room' : 'Turn off the sound of the room');
     }
     $('hear').addEventListener('click', function () { hush = !hush; hear(true); });
@@ -683,7 +810,7 @@
         if (on) setTimeout(function () { box.scrollLeft = b.offsetLeft - box.offsetLeft - 60; }, 0);
       };
       $('kinds').textContent = ''; $('kinds').hidden = true;
-      TABS.forEach(function (t) {
+      (place === 'garden' ? OUTSIDE : TABS).forEach(function (t) {
         // A tab opens where there is something new.
         var fresh_ = t[1].filter(function (k) { return dot([k]); })[0];
         row($('tabs'), t[0], t[1], fresh_ || t[1][0]);
@@ -692,9 +819,9 @@
       root.textContent = '';
       if (tab === 'games') gamePicks(root);
       else {
-        if (tab === 'thing') root.appendChild(pick(el('span', 'big', '✕'), 'Nothing', !room.spots[spot], function () { change('thing', ''); }));
+        if (tab === thingTab()) root.appendChild(pick(el('span', 'big', '✕'), 'Nothing', !room[spotsNow()][spot], function () { change(thingTab(), ''); }));
         R.ITEMS.filter(function (i) { return i.slot === tab; }).forEach(function (i) {
-          var has = room.have.indexOf(i.key) >= 0, on = tab === 'thing' ? room.spots[spot] === i.id : room[tab] === i.id, how = R.how(i, facts);
+          var has = room.have.indexOf(i.key) >= 0, on = tab === thingTab() ? room[spotsNow()][spot] === i.id : room[tab] === i.id, how = R.how(i, facts);
           // A picture that is still covered stays a secret.
           var secret = tab === 'poster' && !has, name = secret ? 'Secret picture' : tab === 'poster' && i.need ? window.Posters.NAMES[i.id] : i.name;
           var b = pick(secret ? el('span', 'big', '🖼️') : R.sample(i, hour()), name, on, function () { if (has) { say(''); change(tab, i.id); } else say('🔒 ' + name + ': ' + how); });
@@ -726,7 +853,7 @@
     function filter() { var t = $('find').value.trim().toLowerCase(); $('picks').querySelectorAll('[data-t]').forEach(function (b) { b.hidden = b.getAttribute('data-t').indexOf(t) < 0; }); }
     $('find').addEventListener('input', filter);
     $('picks').addEventListener('wheel', function (e) { if (this.scrollHeight <= this.clientHeight + 1 && e.deltaY) { this.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
-    $('decorate').addEventListener('click', function () { openTab('thing'); });
+    $('decorate').addEventListener('click', function () { openTab(thingTab()); });
     $('done').addEventListener('click', function () { openTab(''); window.RoomSend.check(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tab && !$('card').open) openTab(''); });
 
@@ -764,7 +891,8 @@
         if (tab) picks();
         draw();
         doorNews();
-        if (!friend) window.RoomSend.check();
+        gateNews();
+        if (!friend && !early) window.RoomSend.check();
       });
     }
 
@@ -792,8 +920,9 @@
     draw();
     hear(false);
     ask();
+    if (early) go('garden');
     requestAnimationFrame(step);
-    if (window.ResizeObserver) { var size = ''; new ResizeObserver(function () { var s = view.clientWidth + 'x' + view.clientHeight; if (s !== size) { size = s; draw(); if (tab === 'thing') lookAt(box.spots[spot]); } }).observe(view); }
+    if (window.ResizeObserver) { var size = ''; new ResizeObserver(function () { var s = view.clientWidth + 'x' + view.clientHeight; if (s !== size) { size = s; draw(); if (tab === thingTab()) lookAt(box.spots[spot]); } }).observe(view); }
     else window.addEventListener('resize', draw);
     // Back from the game in the hall.
     if (!friend && location.hash === '#hall') { history.replaceState(null, '', location.pathname + location.search); if (room.door > 1) inHall(); }
