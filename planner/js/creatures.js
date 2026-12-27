@@ -113,7 +113,8 @@
   var drawn = 0;
   function pick(list, n, step) { return list[((n * step) % list.length + list.length) % list.length]; }
   // shadow: true draws only its shadow, for one that is not won yet.
-  function draw(week, shadow) {
+  // asleep: with its eyes shut (the player's room at night).
+  function draw(week, shadow, asleep) {
     var t = Date.parse(week + 'T00:00:00Z'), n = Math.round((t - FIRST) / 6048e5), month = new Date(t + 3 * 864e5).getUTCMonth() + 1;
     var c = pick(COLORS, n, 3), b = pick(BODIES, n, 2), xmas = weekOf(week.slice(0, 4) + '-12-24') === week;
     var hand = { x: Math.min(111, 60 + b.w + 13), y: 72 }, mix = n + Math.floor(n / 5), id = 'cr' + (++drawn);
@@ -121,7 +122,7 @@
     var feet = both(el(45, 109, 12, 6.5, c[1]));
     var art = feet + arms + (xmas ? '' : at(b.top, pick(TOPS, n, 4)(c))) + path(b.d, c[0], c[1], 3) +
       '<clipPath id="' + id + '"><path d="' + b.d + '"/></clipPath><g clip-path="url(#' + id + ')">' + pick(COATS, n, 1)(c, b) + el(46, b.top + 9, 13, 5, '#fff', 'opacity=".28" transform="rotate(-18 46 ' + (b.top + 9) + ')"') + '</g>' +
-      both(el(60 - Math.min(b.w - 5, 27), b.eye + 13, 5.5, 3.6, '#ff6f91', 'opacity=".5"')) + pick(EYES, mix, 1)(b.eye) + pick(MOUTHS, n, 1)(b.eye + 15) +
+      both(el(60 - Math.min(b.w - 5, 27), b.eye + 13, 5.5, 3.6, '#ff6f91', 'opacity=".5"')) + (asleep ? both(path('M40 ' + b.eye + 'q7 7 14 0', null, INK, 3.4)) : pick(EYES, mix, 1)(b.eye)) + pick(MOUTHS, n, 1)(b.eye + 15) +
       extra(month, c, b, hand) + (xmas ? at(b.top - 6, santa()) : '');
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -8 128 126" aria-hidden="true"' + (shadow ? ' style="filter:brightness(0) opacity(.45)"' : '') + '>' + art + '</svg>';
   }
