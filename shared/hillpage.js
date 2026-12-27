@@ -414,7 +414,7 @@
   function home(error, asked, back) {
     var st = read('mb.hill') || {}, box = $('main'), given = M.isGiven(M.nameMe()), name = el('input', '', null, { maxlength: 14, placeholder: myName(), autocomplete: 'nickname' }), into = el('input', '', null, { maxlength: 5, placeholder: 'Code', 'aria-label': 'Code of a game', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
     if (!given) name.value = myName();
-    var save = function () { var v = L.rules.cleanName(name.value); if (v) try { root.localStorage.setItem('lb.name', v); } catch (e) { /* private mode */ } };
+    var save = function () { var v = L.rules.cleanName(name.value); if (v && !L.rules.isRude(name.value)) try { root.localStorage.setItem('lb.name', v); } catch (e) { /* private mode */ } };
     var enter = function (c) {
       save(); box.textContent = ''; box.appendChild(el('p', 'panel say', 'Looking for the game…', { role: 'status' }));
       lib(function () { room = null; find(back == null ? [0, 1, 2, 3, 4, 5] : [back, back + 1, back + 2, back + 3], 12000, c).then(function (ok) { if (!ok && !room) home('There is no game with that code right now.'); }); }, function () { home('You need internet to join a game.'); });

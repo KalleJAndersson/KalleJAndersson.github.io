@@ -180,6 +180,14 @@ test('games on shared/levelkit.js: the board counts the levels the game has', fu
   delete global.localStorage;
 });
 
+test('rude names: the same rule as the planner, and new players never get one', function () {
+  var S = require('../../planner/js/store.js');
+  assert.deepStrictEqual(['F u c k', 'sh1t', 'Jävel', 'Ring0701234567', 'x.com'].map(L.isRude), [true, true, true, true, true]);
+  assert.deepStrictEqual(['Ann', 'Gustav 2016', 'Cassie', 'Dickens', 'The Sleepy Player', ''].map(L.isRude), Array(6).fill(false));
+  // The planner's copy gets it from vp after this is merged.
+  if (S.isRude) assert.strictEqual(String(L.isRude).replace(/\s+/g, ' '), String(S.isRude).replace(/\s+/g, ' '));
+});
+
 test('names given to new players survive the 14 character limit', function () {
   var words = {}, store = {};
   global.localStorage = { getItem: function (k) { return k in store ? store[k] : null; }, setItem: function (k, v) { store[k] = String(v); } };
