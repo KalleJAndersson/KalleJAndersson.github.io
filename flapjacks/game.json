@@ -1,0 +1,7 @@
+{
+  "id": "flapjack-weather",
+  "title": "Flapjack Weather",
+  "shelves": ["daily", "battle", "cup", "quick"],
+  "board": "own",
+  "hill": {"secs": 75, "typical": [150, 450, 1100]}
+}

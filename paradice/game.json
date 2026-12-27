@@ -1,0 +1,8 @@
+{
+  "id": "paradice",
+  "title": "Paradice",
+  "shelves": ["daily", "battle", "cup", "quick", "party", "brain"],
+  "solo": true,
+  "board": "points",
+  "hill": {"secs": 90, "typical": [60, 140, 260]}
+}

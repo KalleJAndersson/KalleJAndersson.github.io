@@ -1,0 +1,7 @@
+{
+  "id": "all-in-one-basket",
+  "title": "All in One Basket",
+  "shelves": ["daily", "battle", "cup", "quick"],
+  "board": "points",
+  "hill": {"secs": 75, "typical": [150, 800, 2600]}
+}

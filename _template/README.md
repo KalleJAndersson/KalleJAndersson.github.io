@@ -28,9 +28,29 @@ Then:
    large phone, a foldable and a tablet, lists what is cut off, covered or too small to tap, and
    saves a picture per game in /tmp/screens. Look at the picture too: it can't see inside a canvas.
 3. `js/game.js`: screens, input, drawing. `css/style.css`: the look.
-4. Add the game to the planner: `data/planner.json` in Peasant-s-Bargain/vp
-   (with `releaseDate`, `mobile`, categories). That is the only planner file
-   to edit; a workflow copies it to the public planner.
+4. `game.json`: the game's info file, **the only place where a game is listed** (fields below). Then
+   `node shared/tools/games.js` fills every list in this repo and says what is wrong in words, and
+   `node shared/tests/games.test.js` checks them. Commit the changed files. Never write a game into those lists by hand.
+5. After the merge, put it in the arcade (planner, shelves, limits for odd scores, Trends):
+   `gh api -X POST repos/Peasant-s-Bargain/vp/actions/workflows/sync-public-planner.yml/dispatches -f ref=main`.
+   No pull request in vp is needed. A mistake shows as an error in that run.
+
+### game.json
+
+| Field | What |
+|---|---|
+| `id` | Name in the planner, a-z, 0-9 and `-`: `"milky-wash"` for the folder `milkywash` |
+| `title`, `description`, `categories`, `status`, `mobile` | For the arcade. They count when the game is new; later changes are made in the planner. Categories: Idle / incremental, Puzzle, Party, Simulation, Skill / action, Cozy, Strategy, Stupid, Sports, Racing, Words, Maths, Memory, Cards & dice, Merge & match, Cooking, Building, Search & find, Endless (no highest score), Best on desktop. Status: Prototype or Playable |
+| `released` | Day it came out, only if that is not the day it is put in the arcade |
+| `shelves` | `daily`: a `DailyRun` a new player can start at once. `cup`: a phone game with a daily and no low ceiling, can be the weekly cup. `battle`: squad battles, and King of the Hill if it has `hill`. `sudden`: a quick battle game that can settle a tie. `quick`: a round takes two minutes. `party`, `brain`, `kids`, `swedish` |
+| `solo` | `true` for a game on `party` that can be played alone |
+| `board` | `points`: the best round, `best` in `<folder>.v1`. `stars`: a level game on levelkit, with `levels` (ordinary) and `extra` (expert): most stars, then fastest. `own`: read in another way, with a line of its own in `READERS` in `shared/leaderboard.js`. `none`: no 🏆 |
+| `hill` | For a `battle` game with a score: `secs` in a round, `typical` = what an easy, a medium and a hard computer player usually has by then, `start` = the start button if it is not `#playBtn` or `#startBtn`. The game needs `RoundNow()` (endless.js has it) |
+| `battleLevels` | For a `battle` game with levels: `[first, last]` of the harder levels to draw from, `[18, 30]` for 30 levels |
+| `most`, `good` | The most points the game can give at all, if there is such a number. Without `hill` and `most`: `good`, what a really good round gives |
+
+A prototype has `"status": "Prototype"`, `"board": "none"`, `"shelves": ["quick"]` and no `hill`. More levels later: change `levels`
+and run the tool, then start the vp workflow. A secret page has no `game.json`. This file is public: nothing private in it.
 
 The home screen icon and link preview need nothing from you: after the game is
 merged, the planner-thumbnails workflow takes its screenshot and then
@@ -54,7 +74,7 @@ shows the VB Arcade logo.
 | Time and ranking for a daily puzzle with one answer | `../shared/dayclock.js` (not wired, see its first lines) | leave out |
 | Play counts ("played" / "finished" for the planner's Trends) | `../shared/mailbox.js` | keep |
 | 🎮 More games tab after a round (two similar games + all games in the arcade) | `../shared/moregames.js`, loaded by `mailbox.js` | keep (off: `<html data-moregames="off">`) |
-| 📣 Share your win: picture with the score and a "Can you beat me?" link, from the tab after a round, the 🏆 board and the daily run. Needs the READERS entry in `shared/leaderboard.js` | `../shared/winshare.js`, loaded by `mailbox.js` | keep |
+| 📣 Share your win: picture with the score and a "Can you beat me?" link, from the tab after a round, the 🏆 board and the daily run. Needs a `board` in `game.json` | `../shared/winshare.js`, loaded by `mailbox.js` | keep |
 | ✈️ Works without internet once opened. The files are listed by a workflow (`shared/tools/offline.js`), so keep everything the game needs in its own folder or in `shared/`, and nothing from other sites | `../shared/offline.js` + `/sw.js`, loaded by `mailbox.js` | keep |
 | Moving pictures before the first round: the real game plays a few seconds with a hand that shows the moves, a tap skips it, once per player | `../shared/showme.js`, before `game.js` (not wired, see `film` in `squeakypeek/js/game.js`) | leave out |
 | Home screen icon + link preview (VB Arcade look) | `VB icons` tags in `index.html` | keep |
@@ -64,7 +84,7 @@ shows the VB Arcade logo.
 | Pictures drawn in code: SVG paths, gradients, stickers with a rim, big rimmed words, ready-made pictures that copy fast | `../shared/artkit.js`, after `playkit.js` (not wired, see `lootbehold/js/draw.js`) | optional |
 | Action games drawn on a canvas: ready-made pictures, steady loop, sharpness that adapts so it does not lag, thumb steering, puffs, sounds, title/end look | `../shared/actionkit.js` + `actionkit.css` (not wired, see `dustbunny/` or `chillhill/`) | optional |
 | Bomb maze games for one player or up to six phones: board, walking, computer players, title, thumb stick, party lobby with QR code, crowns, leaderboard-ready save. A new game is a `rules.js`, a `draw.js` and a short `game.js` | `../shared/mazekit/` (not wired, see `kernelpanic/` or `todyefor/`) | optional |
-| Badges | `BADGES` in `js/rules.js`. They also show on the trophy shelf (`/trophies.html`): run `node shared/tools/badgebook.js` after adding or changing any (levelkit and endless games are found by themselves, others need a line in `OWN` there) | leave the list empty |
+| Badges | `BADGES` in `js/rules.js`. They also show on the trophy shelf (`/trophies.html`): run `node shared/tools/games.js` after adding or changing any (levelkit and endless games are found by themselves, others need a line in `OWN` in `shared/tools/badgebook.js`) | leave the list empty |
 
 `game.js` checks for each shared part before using it, so deleting a
 `<!-- POLISH -->` script line in `index.html` turns that part off with no other
@@ -80,10 +100,7 @@ must make it when a round is won **and** when it is lost. Members see them in th
 
 - **Friends' leagues:** they start from zero every month, so tell `Leaderboard.season(...)` about every
   round, also one that is no new best (see the top of `shared/leaderboard.js`; the shared kits do it).
-- **Leaderboard:** add one line to `READERS` in `shared/leaderboard.js`
-  (keyed by folder name), for example
-  `'mygame': { unit: ['points', 'poäng'], best: function () { var s = J('mygame.v1'); return s ? s.best : 0; }, today: dailyRun('mygame') },`
-  and run `node shared/tests/leaderboard.test.js`. Without it the 🏆 button
+- **Leaderboard:** set `board` in `game.json` and run `node shared/tools/games.js`. Without it the 🏆 button
   does not show. The board then has 🌍 Everyone (scores of all players, saved
   through the guest mailbox) and 👥 Friends (share links).
 - **Expert mode** in a level game (rule from 24 Dec 2026, after it went wrong in six games):
@@ -91,20 +108,17 @@ must make it when a round is won **and** when it is lost. Members see them in th
   - Expert mode only **adds** levels at the end (X1 to X6), saved in lists of their own (`extra`, `extraTimes`).
   - It opens for **everyone** at about 70% of the ordinary stars, never only for the top 10%:
     `Smart.expert(button, { min: 63, score: totalStars, extra: 6, label: '🎓 Expert levels', ... })`.
-  - No level gives stars twice. With equal stars the fastest total time wins: in `READERS` write
-    `'mygame': brain('mygame', 30, 6)` (ordinary levels, extra levels).
+  - No level gives stars twice. With equal stars the fastest total time wins: write
+    `"board": "stars", "levels": 30, "extra": 6` in `game.json`.
   - Copy `js/shell.js` from `oddmachine/` (stars) or `quilt/` (hearts and twist cards): both do all of this.
 - **Guide:** rewrite the steps in `js/guide.js`. Each step waits for a real
   action that `game.js` reports with `emit('...')`.
-- **Weekly cup:** a phone game with `DailyRun.mount` and points without a low ceiling can be the cup: add its id to the hidden shelf
-  `cup` in vp `data/planner.json`. Nothing else is needed; the round comes as a daily run with a key ending in `-cup` (`shared/cup.js`).
+- **Weekly cup:** the shelf `cup` in `game.json`. Nothing else is needed; the round comes as a daily run with a key ending in `-cup` (`shared/cup.js`).
 - **Progress for a new phone** (`progress.html`): save under keys that start with the folder name and they move along by themselves.
-- **Today's challenges in the arcade:** a game with a daily goes on the hidden shelf `daily` in vp `data/planner.json`.
+- **Today's challenges in the arcade:** the shelf `daily` in `game.json`.
   `DailyRun.mount` marks its button by itself; put `data-daily` on a daily button of your own, and call `Mailbox.dailyDone()`
   when the daily ends if the game has no `today` score in `shared/leaderboard.js`.
 - **Daily:** `DailyRun.mount` gives the day's seed; use only `Rules.rng(seed)`
   for randomness so everyone gets the same run.
-- **Planner extras:** add the game's `gameMechanics` and `monetisation`
-  entries in vp `data/analytics.json`.
 - **Wide fixed-stage game:** set `data-phone="landscape"` and size the stage
   with `PHONE.wideWidth(w, h)` (see `sandcastle/` or `antbridge/`).

@@ -1,0 +1,7 @@
+{
+  "id": "chill-hill",
+  "title": "Chill Hill",
+  "shelves": ["battle"],
+  "board": "points",
+  "hill": {"secs": 75, "typical": [250, 600, 1100]}
+}

@@ -1,0 +1,7 @@
+{
+  "id": "squeaky-peek",
+  "title": "Squeaky Peek",
+  "shelves": ["daily", "battle", "kids"],
+  "board": "own",
+  "hill": {"secs": 75, "typical": [700, 1800, 3500]}
+}

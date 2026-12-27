@@ -1,0 +1,9 @@
+{
+  "id": "cafe-regulars",
+  "title": "Café Regulars",
+  "shelves": ["battle", "party", "brain"],
+  "board": "stars",
+  "levels": 24,
+  "extra": 6,
+  "battleLevels": [13, 24]
+}

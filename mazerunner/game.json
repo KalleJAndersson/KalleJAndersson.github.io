@@ -1,0 +1,7 @@
+{
+  "id": "mazejogger",
+  "title": "Mind the Maze",
+  "shelves": ["battle", "party", "brain"],
+  "board": "own",
+  "hill": {"secs": 90, "typical": [900, 2200, 4000]}
+}

@@ -112,6 +112,9 @@
   }
   badges();
 
+  // The score so far, for squad battles and King of the Hill (null when no round is going).
+  window.RoundNow = function () { return run && !run.over && screen === 'play' ? run.score : null; };
+
   // What js/guide.js needs to know about the game.
   window.__game = {
     screen: function () { return screen; },

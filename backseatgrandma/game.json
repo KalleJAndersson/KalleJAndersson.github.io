@@ -1,0 +1,7 @@
+{
+  "id": "backseat-grandma",
+  "title": "Backseat Grandma",
+  "shelves": ["battle", "quick"],
+  "board": "own",
+  "hill": {"secs": 90, "typical": [1.4, 2.4, 4.2]}
+}

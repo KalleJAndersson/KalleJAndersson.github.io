@@ -1,0 +1,7 @@
+{
+  "id": "sock-line",
+  "title": "Sock Line",
+  "shelves": ["battle", "quick", "brain", "kids"],
+  "board": "own",
+  "hill": {"secs": 75, "typical": [130, 330, 650]}
+}

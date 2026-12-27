@@ -1,0 +1,7 @@
+{
+  "id": "bank-holiday",
+  "title": "Bank Holiday",
+  "shelves": ["daily", "battle", "cup", "quick", "brain"],
+  "board": "points",
+  "hill": {"secs": 75, "typical": [1200, 2400, 4000]}
+}

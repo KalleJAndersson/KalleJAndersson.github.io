@@ -1,0 +1,7 @@
+{
+  "id": "bear-minimum",
+  "title": "Bear Minimum",
+  "shelves": ["daily", "battle", "cup", "quick", "brain"],
+  "board": "points",
+  "hill": {"secs": 75, "typical": [1500, 5000, 14000]}
+}

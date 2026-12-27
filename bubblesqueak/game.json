@@ -1,0 +1,7 @@
+{
+  "id": "bubble-and-squeak",
+  "title": "Bubble & Squeak",
+  "shelves": ["daily", "battle", "cup", "quick"],
+  "board": "points",
+  "hill": {"secs": 60, "typical": [8000, 20000, 36000]}
+}

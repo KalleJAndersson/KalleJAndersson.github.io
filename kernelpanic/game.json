@@ -1,0 +1,8 @@
+{
+  "id": "kernel-panic",
+  "title": "Kernel Panic",
+  "shelves": ["battle", "quick", "party"],
+  "solo": true,
+  "board": "points",
+  "hill": {"secs": 90, "typical": [120, 400, 850]}
+}

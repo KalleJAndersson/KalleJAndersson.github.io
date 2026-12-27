@@ -10,7 +10,7 @@
  *   seat = { id, name, look, bot: 0 for a person, 1 easy, 2 medium, 3 hard, score, at: seconds into the round when it got there,
  *            sum: places so far added up, tops: rounds as number one, close: rounds as the last one to stay, out: the round they went out, place, left }
  *
- * NEW GAME with an unlimited score: a line in GAMES (a test compares it with shared/tests/battle-games.json) and RoundNow() in the game.
+ * NEW GAME with an unlimited score: "hill" in its game.json (shared/tools/games.js writes GAMES from it) and RoundNow() in the game.
  *   [folder, title, seconds, [easy, medium, hard], the button that starts it when that is not #playBtn or #startBtn, the most the game can give]
  *   easy, medium, hard: what a computer player usually has when the time is up. They are worked out from the
  *   real players' scores (vp data/scores.json), the games' own bots (<game>/tools) and what tapping about gives; vp data/scores.json

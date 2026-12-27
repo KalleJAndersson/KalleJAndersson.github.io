@@ -1,0 +1,7 @@
+{
+  "id": "fish-in-a-fish",
+  "title": "Fish in a Fish",
+  "shelves": ["battle", "sudden", "quick"],
+  "board": "points",
+  "hill": {"secs": 75, "typical": [150, 450, 950]}
+}

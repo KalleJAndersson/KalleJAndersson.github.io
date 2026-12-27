@@ -1,0 +1,9 @@
+{
+  "id": "odd-machine",
+  "title": "The Odd Machine",
+  "shelves": ["battle", "brain"],
+  "board": "stars",
+  "levels": 30,
+  "extra": 6,
+  "battleLevels": [17, 30]
+}
