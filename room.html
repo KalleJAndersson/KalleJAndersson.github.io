@@ -1211,6 +1211,7 @@
     'use strict';
     var M = window.Mailbox, m = /^#visit=([0-9A-Z]{8})\.([0-9a-z]{1,8})$/.exec(location.hash), $ = function (id) { return document.getElementById(id); };
     window.addEventListener('hashchange', function () { location.reload(); });
+    if (M.opening) return; // a short link: shared/mailbox.js opens the page again with the long one
     if (!m) { openRoom(location.hash, null); return; }
     var at = Date.now();
     function closed(text) {

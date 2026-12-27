@@ -181,9 +181,12 @@
     doc.body.classList.toggle('playing', name === 'play');     // hides the 🏆 tab during a round
   }
   function share(url, words, button) {
+    if (root.Mailbox && root.Mailbox.shorten) root.Mailbox.shorten(url, function (short) { send(short, words, button); }); else send(url, words, button);
+  }
+  function send(url, words, button) {
     function said(t) { if (!button) return; var old = button.getAttribute('data-label') || button.textContent; button.setAttribute('data-label', old); button.textContent = t; setTimeout(function () { button.textContent = old; }, 1800); }
     var phone = root.matchMedia && root.matchMedia('(pointer: coarse)').matches;
-    if (phone && root.navigator.share) { root.navigator.share({ text: words, url: url }).catch(function () { /* closed */ }); return; }
+    if (phone && root.navigator.share) { root.navigator.share({ text: words, url: url }).catch(function (e) { if (e && e.name === 'NotAllowedError') said('Tap again'); /* else closed */ }); return; }
     var all = words + ' ' + url;
     if (root.navigator.clipboard && root.navigator.clipboard.writeText) root.navigator.clipboard.writeText(all).then(function () { said('✓ Link copied'); }, function () { root.prompt('Copy this link', all); });
     else root.prompt('Copy this link', all);

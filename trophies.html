@@ -250,6 +250,7 @@
   <script>
   (function () {
     'use strict';
+    if (window.Mailbox.opening) return; // a short link: shared/mailbox.js opens the page again with the long one
     var T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles;
     var held = null, count = 0, live = null, arcade = null, boards = {}, titles = [], thisCup = null, kindsNow = [], badgesNow = []; // live: folders in the arcade now, null until they are known
     var CUP = '<svg viewBox="0 0 92 106" aria-hidden="true"><defs><linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#b87a08"/><stop offset=".28" stop-color="#ffe98f"/><stop offset=".5" stop-color="#f6c02c"/><stop offset=".8" stop-color="#d9930f"/><stop offset="1" stop-color="#8f5a00"/></linearGradient></defs>' +
