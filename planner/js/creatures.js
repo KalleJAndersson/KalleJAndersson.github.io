@@ -9,7 +9,7 @@
  * and "mb.pets" = [week, ...], the ones that were won.
  * All are blob monsters of our own: no cats, dogs or other real animals, and nothing from Kongregate's Kongpanions
  * (Kalle, 25 Dec 2026), so keep animal ears, antlers and the like off them.
- * No DOM. The arcade has its own copy, js/creatures.js in Peasant-s-Bargain/vp (planner/js/ here); a test keeps them equal. */
+ * No DOM. Change it only in Peasant-s-Bargain/vp, js/creatures.js: a workflow copies it to shared/ and planner/js/ on the games' site. */
 (function (root) {
   'use strict';
   var NEED = 5, FIRST = Date.UTC(2026, 11, 21), INK = '#2b2038';

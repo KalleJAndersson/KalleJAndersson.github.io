@@ -5,7 +5,7 @@
  * A NEW PICTURE: a drawing in ART and its name in NAMES here, and its id last in "pictures" in vp data/planner.json. The mailbox
  * needs no new code for it. Rooms (shared/room.js) get the poster by themselves.
  * Drawings are 600 x 400. k goes in front of every id in a drawing, so two of them can be on one page.
- * No DOM. The arcade has its own copy, js/posters.js in Peasant-s-Bargain/vp (planner/js/ here); a test keeps them equal. */
+ * No DOM. Change it only in Peasant-s-Bargain/vp, js/posters.js: a workflow copies it to shared/ and planner/js/ on the games' site. */
 (function (root) {
   'use strict';
   var W = 600, H = 400;

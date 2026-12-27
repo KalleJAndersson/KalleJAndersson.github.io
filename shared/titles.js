@@ -1,7 +1,7 @@
 /* 👑 "Puzzler of the Arcade": the title of whoever has the best scores in a category right now. This is only what the
  * titles are called; who holds them is worked out by S.titles in the arcade's js/store.js and by the mailbox (GET /ranking).
  * A category without a line here gets "<Category> Champion". Party has no title (Kalle, 25 Dec 2026).
- * The arcade has its own copy, js/titles.js in Peasant-s-Bargain/vp (planner/js/ here); a test keeps them equal. */
+ * Change it only in Peasant-s-Bargain/vp, js/titles.js: a workflow copies it to shared/ and planner/js/ on the games' site. */
 (function (root) {
   'use strict';
   var NAMES = {

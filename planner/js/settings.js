@@ -20,7 +20,7 @@
  * and js/player.js in vp). The newest choice wins.
  * Saved: "mb.settings" { sound, buzz, calm, text, look, evening, at } and "mb.favs" { ids, at }.
  *
- * The same file is js/settings.js in vp and planner/js/settings.js here: change all three (a test compares). */
+ * Change it only in Peasant-s-Bargain/vp, js/settings.js: a workflow copies it to shared/ and planner/js/ on the games' site. */
 (function (root, factory) {
   var api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
