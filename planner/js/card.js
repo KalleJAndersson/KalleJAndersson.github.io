@@ -12,10 +12,15 @@
   'use strict';
 
   // The mailbox takes only these (CARD_STYLES in worker/guest-mailbox.js, a test compares). Drawn in css/mine.css.
+  // points: how many Hall of Fame points it takes (Kalle, 27 Dec 2026). Those have a drawing in js/cardart.js too.
   var STYLES = [
     { id: 'night', name: 'City night' }, { id: 'candy', name: 'Candy' }, { id: 'ocean', name: 'Ocean' }, { id: 'forest', name: 'Forest' },
-    { id: 'sunset', name: 'Sunset' }, { id: 'stars', name: 'Stars' }, { id: 'pixel', name: 'Pixels' }, { id: 'gold', name: 'Gold' }
+    { id: 'sunset', name: 'Sunset' }, { id: 'stars', name: 'Stars' }, { id: 'pixel', name: 'Pixels' }, { id: 'gold', name: 'Gold' },
+    { id: 'aurora', name: 'Northern lights', points: 300 }, { id: 'sakura', name: 'Cherry blossom', points: 600 }, { id: 'volcano', name: 'Volcano', points: 1000 },
+    { id: 'castle', name: 'Sky castle', points: 1600 }, { id: 'phoenix', name: 'Phoenix', points: 2500 }
   ];
+  // The one a player has on their card stays, also when points are lost.
+  function open(id, points, had) { var x = STYLES.filter(function (s) { return s.id === id; })[0]; return !!x && (!x.points || points >= x.points || had === id); }
   var BADGES = 3;
 
   // What a player is like: the first half from the category they are best in, the second half from the next one.
@@ -73,5 +78,5 @@
     }).reverse();
   }
 
-  return { STYLES: STYLES, BADGES: BADGES, SAY: SAY, tagline: tagline, badge: badge, toPick: toPick };
+  return { STYLES: STYLES, open: open, BADGES: BADGES, SAY: SAY, tagline: tagline, badge: badge, toPick: toPick };
 });

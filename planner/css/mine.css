@@ -108,6 +108,54 @@ html[data-look] .sign-colour[aria-pressed=true] { border-color: #fff; }
 .pcard.c-stars { --rim: #c9d4ff; --back: radial-gradient(circle at 14% 18%, #fff 0 2px, transparent 3px), radial-gradient(circle at 86% 12%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 76% 40%, #ffe9b8 0 2px, transparent 3px), radial-gradient(circle at 22% 52%, #bfe0ff 0 1.5px, transparent 2.5px), radial-gradient(circle at 50% 8%, #fff 0 1px, transparent 2px), radial-gradient(circle at 92% 70%, #fff 0 2px, transparent 3px), radial-gradient(circle at 8% 84%, #fff 0 1.5px, transparent 2.5px), radial-gradient(ellipse 80% 40% at 60% 40%, rgba(180,70,200,.55), transparent), #0c0b30; }
 .pcard.c-pixel { --rim: #38f0ff; --back: linear-gradient(rgba(255,60,200,.28) 2px, transparent 2px) 0 0 / 26px 26px, linear-gradient(90deg, rgba(255,60,200,.28) 2px, transparent 2px) 0 0 / 26px 26px, linear-gradient(#1c0b38, #470f6b); }
 .pcard.c-gold { --rim: #ffe07a; --back: linear-gradient(120deg, transparent 30%, rgba(255,240,180,.3) 45%, transparent 60%), linear-gradient(#8a5a08, #5c3404); }
+/* The ones that are earned with points: drawn in js/cardart.js, here the colours behind them */
+.pcard.c-aurora { --rim: #7dffd0; --back: linear-gradient(#071433, #0b3350 60%, #0a2440); }
+.pcard.c-sakura { --rim: #ffc0da; --back: linear-gradient(#3a1c66, #7c2f76 45%, #6b2a6c); }
+.pcard.c-volcano { --rim: #ff9a3a; --back: linear-gradient(#24091a, #5c1420 30%, #170a14 60%); }
+.pcard.c-castle { --rim: #ffe28a; --back: linear-gradient(#26308c, #5a45b4 40%, #6b3f9e); }
+.pcard.c-phoenix { --rim: #ffd45e; --back: linear-gradient(#1d0b45, #54124f 45%, #6e1638); }
+.pcard:is(.c-castle, .c-phoenix):not(.card-style) { box-shadow: 0 0 22px -4px var(--rim); }
+.card-art { position: absolute; left: 0; width: 100%; height: auto; pointer-events: none; }
+.card-art.top { top: 0; }
+.card-art.low { bottom: 0; }
+.pcard > :not(.card-art, .card-cost) { position: relative; }
+/* Words on a drawing: a soft dark cloud behind them */
+html .pcard.drawn h2.card-name, .pcard.drawn .card-line, .pcard.drawn .card-badge b, .pcard.drawn .card-points { text-shadow: 0 0 3px #000, 0 1px 5px #000, 0 0 10px rgba(0,0,0,.8); }
+.pcard.drawn a.card-best { background: rgba(12,6,28,.72); }
+.card-art :is(.ca-twinkle, .ca-sway, .ca-bough, .ca-fall, .ca-pulse, .ca-jet, .ca-rise, .ca-flow, .ca-float, .ca-drift, .ca-wing, .ca-tail, .ca-flame, .ca-spin) { animation: 6s ease-in-out infinite alternate; }
+.card-art .ca-twinkle { animation-name: ca-twinkle; animation-duration: 1.8s; }
+.card-art .ca-sway { animation-name: ca-sway; animation-duration: 7s; }
+.card-art .ca-bough { animation-name: ca-bough; transform-origin: 0 40px; }
+.card-art .ca-bough.ca-other { transform-origin: 370px 70px; }
+.card-art .ca-fall { animation: ca-fall 13s linear infinite; }
+.card-art .ca-pulse { animation-name: ca-pulse; animation-duration: 2.6s; }
+.card-art .ca-jet { animation-name: ca-jet; animation-duration: 1.1s; transform-origin: 185px 130px; }
+.card-art .ca-rise { animation: ca-rise 7s linear infinite; }
+.card-art .ca-flow { animation: ca-flow 3s linear infinite; }
+.card-art .ca-float { animation-name: ca-float; animation-duration: 4s; }
+.card-art .ca-drift { animation-name: ca-drift; animation-duration: 9s; }
+.card-art .ca-wing { animation-name: ca-wing; animation-duration: 2.4s; transform-origin: 26px 100px; }
+.card-art .ca-tail { animation-name: ca-tail; animation-duration: 5s; transform-origin: 30px 130px; }
+.card-art .ca-flame { animation-name: ca-flame; animation-duration: 1.3s; transform-origin: 185px 110px; }
+.card-art .ca-spin { animation: ca-spin 90s linear infinite; }
+.card-art .ca-other { animation-delay: -2.2s; }
+@keyframes ca-twinkle { to { opacity: .15; } }
+@keyframes ca-sway { from { transform: translateX(-16px); opacity: .75; } to { transform: translateX(16px); opacity: 1; } }
+@keyframes ca-bough { from { transform: rotate(-1.2deg); } to { transform: rotate(1.6deg); } }
+@keyframes ca-fall { from { transform: translate(0, -80px); } to { transform: translate(-70px, 640px); } }
+@keyframes ca-pulse { from { opacity: .75; } to { opacity: 1; } }
+@keyframes ca-jet { from { transform: scaleY(.9); } to { transform: scaleY(1.06); } }
+@keyframes ca-rise { 0% { transform: translateY(30px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(10px, -150px); opacity: 0; } }
+@keyframes ca-flow { to { stroke-dashoffset: -60; } }
+@keyframes ca-float { from { transform: translateY(-5px); } to { transform: translateY(7px); } }
+@keyframes ca-drift { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+@keyframes ca-wing { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+@keyframes ca-tail { from { transform: rotate(1deg); } to { transform: rotate(-2deg); } }
+@keyframes ca-flame { from { transform: scaleY(.86); } to { transform: scaleY(1.08); } }
+@keyframes ca-spin { to { transform: rotate(360deg); } }
+/* Still: the small ones to choose from. Calm mode counts as a phone that asks for less movement (js/settings.js) */
+.card-style .card-art * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .card-art * { animation: none !important; } }
 .card-dlg .pcard:not(.card-style) { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 20px 14px 14px; text-align: center; }
 .card-dlg .pcard > * { flex: none; max-width: 100%; }
 .card-face { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fff, #dfe6ff); border: 4px solid var(--rim); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
@@ -139,6 +187,8 @@ html .card-dlg a.card-best:is(:hover, :focus-visible) { border-color: var(--rim)
 #dlg-card h3 .pick-count { display: inline-block; font-size: 1rem; }
 .card-styles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .card-style { --sun: 18px; --sun-y: 26px; height: 56px; padding: 0; border-radius: 12px; border-color: transparent; cursor: pointer; }
+.card-style .card-cost { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: block; padding: 1px 0 2px; background: rgba(12,6,28,.8); color: #fff; font: bold .8rem/1.3 Verdana, Tahoma, sans-serif; white-space: nowrap; }
+.card-style.locked .card-art { filter: saturate(.75) brightness(.8); }
 .card-style[aria-pressed=true] { border-color: #4d9000; box-shadow: 0 0 0 2px #fff inset; }
 html[data-look] .card-style[aria-pressed=true] { border-color: #8be04a; }
 .badge-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
