@@ -115,6 +115,21 @@ test('what the league sees: sent again only when something has changed', functio
   assert.ok(text('2026-12-26').length < 6000);
 });
 
+test('27 Dec: light, weather, curtains, windowsill, table, creatures and sound', function () {
+  var S = require('../cozysound.js'), of = function (s) { return R.ITEMS.filter(function (i) { return i.slot === s; }).map(function (i) { return i.id; }); }, room = R.clean(null);
+  assert.deepStrictEqual(of('sound').filter(function (id) { return id !== 'none'; }), S.IDS, 'every sound can be played');
+  R.SLOTS.slice(6).forEach(function (s) {
+    of(s).forEach(function (id) { var o = {}; o[s] = id; assert.ok(!/undefined|NaN/.test(R.picture(R.clean(o), 12, []) + R.light(R.clean(o), 2000, 900, 600, 1000, 'x')), s + '.' + id); });
+    assert.ok(R.ITEMS.some(function (i) { return i.slot === s && i.need && i.need[0] === 'points'; }), s + ' has something for points');
+    assert.ok(!R.item(s, room[s]).need, 'a room starts with something free');
+  });
+  // A link from before is a room with the first ones, and a new link brings them all.
+  var old = R.unpack('#rm=neon.wood.bulbs.round.town.none&sp=....&gm=').room, now = R.clean({ mood: 'aurora', weather: 'snow', curtains: 'velvet', sill: 'cat', table: 'none', pets: 'nap', sound: 'fire', games: [] });
+  assert.deepStrictEqual([old.wall, old.mood, old.table, old.sound], ['neon', 'auto', 'tea', 'none']);
+  assert.deepStrictEqual(R.unpack(R.pack(now, [])).room, now);
+  assert.deepStrictEqual([R.hourOf(now, 12), R.hourOf(old, 12)], [23, 12], 'the northern lights are out at night');
+});
+
 test('the page is saved for playing without internet', function () {
   assert.ok(/'room\.html'/.test(fs.readFileSync(path.join(__dirname, '../tools/offline.js'), 'utf8')));
 });
