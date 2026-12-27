@@ -202,6 +202,13 @@
       ["clean3","🫧","3 loads without a bump",""],
       ["x15","🚀","Reach ×15",""],
       ["k50","👑","Score 50,000",""] ] },
+    "nopopintended": { title: "No Pop Intended", save: "nopopintended.v1", at: "badges", badges: [
+      ["slip10","🌼","Let 10 things slip through",""],
+      ["clean1","✨","A place without a single tear",""],
+      ["save3","😅","Save the bubble at the last moment 3 times",""],
+      ["place5","☔","Reach the rainy street",""],
+      ["place8","🌅","Float above the clouds",""],
+      ["k6","👑","Score 6,000",""] ] },
     "nothingbutnest": { title: "Nothing But Nest", save: "nothingbutnest.v1", at: "badges", badges: [
       ["first","🐣","The first tree",""],
       ["clean3","🪶","Three clean ones in a row",""],

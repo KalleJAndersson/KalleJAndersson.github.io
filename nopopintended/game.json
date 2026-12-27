@@ -1,0 +1,11 @@
+{
+  "id": "no-pop-intended",
+  "title": "No Pop Intended",
+  "description": "A survival game on the skin of a soap bubble. You are a tiny water bear, and the bubble is your home. Soap runs down, the film dries out, and dandelion seeds, cactus spines and one curious cat are on their way. The colours show how thick the film is: black is about to burst. Carry soap from the drop below, mend the thin spots, and wet the places where something will touch, because what lands on a wet film slips right through. How far can you float?",
+  "categories": ["Skill / action", "Strategy", "Endless"],
+  "mobile": "yes",
+  "status": "Playable",
+  "shelves": ["daily", "cup"],
+  "board": "points",
+  "good": 12000
+}
