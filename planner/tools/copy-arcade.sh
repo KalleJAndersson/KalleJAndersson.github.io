@@ -21,5 +21,6 @@ for f in "${SHARED[@]}"; do cp "$from/js/$f.js" "shared/$f.js"; done
 
 node planner/tests/store.test.js > /dev/null
 for t in settings trophies; do node "shared/tests/$t.test.js" > /dev/null; done
-# The games without internet are kept by a list with the version of every file.
-node shared/tools/offline.js
+# The games without internet are kept by a list with the version of every file. Only when something came along: after a new
+# game the planner-thumbnails workflow writes that list, at the same moment.
+[ -z "$(git status --porcelain -- planner shared)" ] || node shared/tools/offline.js

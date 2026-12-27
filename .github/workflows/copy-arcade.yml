@@ -4,19 +4,14 @@
 # That repo is public, so no key is needed.
 name: Copy the arcade
 
+# GitHub often starts a timed workflow hours late. So it also runs after every push to main here, and whoever merges a change to
+# the arcade in vp starts it by hand (Actions, Run workflow) or with
+#   gh api -X POST repos/KalleJAndersson/KalleJAndersson.github.io/actions/workflows/copy-arcade.yml/dispatches -f ref=main
 on:
   schedule:
     - cron: '11,41 * * * *'
   push:
     branches: [main]
-    paths:
-      - 'planner/**'
-      - '!planner/thumbs/**'
-      - 'shared/settings.js'
-      - 'shared/posters.js'
-      - 'shared/creatures.js'
-      - 'shared/titles.js'
-      - '.github/workflows/copy-arcade.yml'
   workflow_dispatch:
 
 permissions:
