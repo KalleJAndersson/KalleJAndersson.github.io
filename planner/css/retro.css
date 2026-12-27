@@ -268,8 +268,19 @@ table.fit tbody tr:hover td { background: #fff1f8; }
 .hall-list .hall-points, .hall-list .hall-plays { text-align: right; font-size: .85rem; white-space: nowrap; }
 .hall-list .hall-points b, .hall-list .hall-plays b { font-family: var(--pixel); font-weight: normal; color: #fff36b; }
 /* Players: wins and games on the same line, so each player takes one row */
-.hall-players li { grid-template-columns: 2.4em minmax(4em, 10.5em) minmax(30px, 1fr) auto auto; }
+.hall-players li { grid-template-columns: minmax(2.4em, auto) minmax(4em, 10.5em) minmax(30px, 1fr) auto auto; }
 .hall-players .hall-sub { font-size: .72rem; color: #d6c8ff; white-space: nowrap; }
+/* The lists scroll inside the widget (fitPlayers() and hallScroll() in js/app.js). The last row fades while there is more. */
+.hall-col .hall-list { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.45) transparent; }
+.hall-col .hall-list.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), rgba(0,0,0,.25)); mask-image: linear-gradient(#000 calc(100% - 22px), rgba(0,0,0,.25)); }
+.hall-list li { flex: none; }
+/* The player's own line: in the list, or under it when they are further down than the list goes */
+.hall-col-players .hall-list:has(+ .hall-mine) { margin-bottom: 6px; }
+.hall-players li.me, .hall-players li.me:is(:hover, :focus-within) { background: #ffe07a; border-color: #fff3b8; color: #2a2470; }
+.hall-players li.me :is(.hall-place, .hall-sub, .hall-points b) { color: #2a2470; }
+.hall-players li.me .hall-bar i { background: linear-gradient(90deg, #b0237e, #5a1f9e); }
+.hall-mine { scrollbar-gutter: stable; }
+.hall-players li.me button.hall-name:focus-visible { color: #9e0b52; }
 /* Most played games */
 .hall-col { display: flex; flex-direction: column; min-width: 0; flex: 1 1 260px; }
 .hall-col .hall-list { flex: 0 0 auto; }
@@ -325,10 +336,10 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
 .hall-tab.on { background: #fff36b; color: #2a2470; border-color: #fff36b; font-weight: bold; }
 .hall-one .hall-tabs { display: flex; margin-left: auto; }
 .hall-tab-players .hall-col-games { display: none; }
-.hall-tab-games .podium, .hall-tab-games .hall-players { display: none; }
+.hall-tab-games .podium, .hall-tab-games .hall-col-players { display: none; }
 .hall-tab-games .hall-body { align-items: stretch; }
 .hall-tab-games .hall-col-title { display: none; }
-.hall-one .hall-col { flex-basis: 100%; }
+.hall-one .hall-col-games { flex-basis: 100%; }
 @media (max-width: 900px) { .hall-players .hall-sub { display: none; } }
 /* Narrow screens (keep 1000px in step with hallTabs() in js/app.js) */
 @media (max-width: 1000px) {
@@ -339,7 +350,6 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
   .hall-head { gap: 8px; }
   .hall-head h2 { font-size: 1rem; white-space: nowrap; letter-spacing: 0; }
   .hall-tab { font-size: .75rem; padding: 2px 7px; }
-  .hall-players .hall-sub { display: inline; }
   .hall-day-sub { display: none; }
 }
 .hall-foot {
@@ -368,6 +378,22 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
   .podium { gap: 4px; }
   .podium .step { width: calc((100vw - 64px) / 3); max-width: 118px; }
   .hall-list li { grid-template-columns: 2.4em minmax(4em, 1fr) 4em auto; }
+  /* One line a player and a lower podium: room for more of them in the same height */
+  .hall-body { row-gap: 8px; }
+  .hall-col-players { container-type: inline-size; }
+  .hall-players li { grid-template-columns: minmax(2.4em, auto) minmax(4em, 1fr) auto minmax(4.6em, auto); min-height: 24px; }
+  .hall-players .hall-bar { display: none; }
+  .hall-players .hall-sub { display: inline; order: 1; }
+  .hall-players .hall-points { order: 2; }
+  /* Small phones and bigger text: the whole name instead of the counts, which are on the player's card */
+  @container (max-width: 25em) {
+    .hall-players .hall-sub { display: none; }
+    .hall-players li { grid-template-columns: minmax(2.4em, auto) minmax(4em, 1fr) minmax(4em, auto); }
+  }
+  .podium .step-1 .block { height: 54px; }
+  .podium .step-2 .block { height: 38px; }
+  .podium .step-3 .block { height: 28px; }
+  .podium .block { font-size: 1.3rem; padding-top: 2px; }
 }
 
 /* Game dialog close button: big, round and always in the top right corner,

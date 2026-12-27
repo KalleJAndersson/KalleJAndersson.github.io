@@ -752,8 +752,10 @@
     ] : [hallSpinner(), ' Loading the ranking…']));
   }
 
-  // Top 10 on a computer, top 5 on a phone so the games stay close.
-  function hallTop() { return window.matchMedia && window.matchMedia('(max-width: 560px)').matches ? 5 : 10; }
+  // The top 10 on every screen: the widget keeps its size, so the lists scroll inside it (Kalle, 27 Dec 2026).
+  var HALL_TOP = 10;
+  var hallAt = { players: 0, games: 0 }; // how far the two lists are scrolled: it is redrawn when a ranking or a new width comes in
+  function hallSmall() { return !!(window.matchMedia && window.matchMedia('(max-width: 560px)').matches); }
   var MEDALS = ['🥇', '🥈', '🥉'];
 
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
@@ -783,6 +785,8 @@
     var titles = {};
     d.games.forEach(function (g) { titles[g.id] = g.title; });
     var played = S.mostPlayedShown(state.played).filter(function (g) { return titles[g.id]; });
+    // Where the lists are now, also when the browser has not told about the last scroll yet.
+    ['players', 'games'].forEach(function (key) { var l = root.querySelector('.hall-' + key); if (l && l.offsetHeight) hallAt[key] = l.scrollTop; });
     root.textContent = '';
     var none = !list.length && !played.length;
     state.hallEmpty = none && (state.hallStatus === 'ready' || state.hallStatus === 'off');
@@ -801,8 +805,7 @@
         el('div', { class: 'block', text: String(p.place) })
       ]);
     });
-    var HALL_TOP = hallTop();
-    var rest = list.slice(3, HALL_TOP);
+    var rest = list.slice(3, HALL_TOP), me = myRow(list), below = me && list.slice(0, HALL_TOP).indexOf(me) < 0;
     var best = list.length ? list[0].points || 1 : 1;
     var phone = hallTabs(), one = phone || (firstTime() && played.length > 0 && list.length > 0);
     var tab = !one ? '' : played.length ? hallTab() : 'players';
@@ -820,9 +823,9 @@
       el('div', { class: 'hall-tabs', role: 'group', 'aria-label': 'Show' }, [tabBtn('players', 'Players'), tabBtn('games', 'Most played')]),
       phone ? null : dayStar
     ]));
-    // Most played: as many as fit beside the players (or, on a phone, in the players' space).
+    // Most played: as high as the players beside it (or, on a phone, as the players' tab), the rest a scroll away.
     var bestPlays = played.length ? played[0].plays : 1;
-    var gameRows = played.slice(0, 10).map(function (g) {
+    var gameRows = played.slice(0, HALL_TOP).map(function (g) {
       return el('li', {}, [
         el('span', { class: 'hall-place', text: '#' + g.place }),
         el('button', { type: 'button', class: 'hall-game', text: titles[g.id], title: titles[g.id], onclick: function () { openGame(g.id); } }),
@@ -835,17 +838,25 @@
       el('h3', { class: 'hall-col-title', text: '🎮 Most played', title: 'Times started. Every game starts at ' + S.PLAYS_START + '.' }),
       gamesList
     ]) : null;
+    var playerRow = function (p) {
+      var at = list.indexOf(p), sub = p.wins === undefined ? '' : plural(p.wins, 'win', 'wins') + ' · ';
+      var attrs = { class: [p.won ? 'has-wins' : '', p === me ? 'me' : ''].join(' ').trim() };
+      if (at >= 0) attrs['data-player'] = String(at);
+      return el('li', attrs, [
+        el('span', { class: 'hall-place', text: '#' + p.place }),
+        at >= 0 ? cupName(p) : el('b', { class: 'hall-name', text: p.name }),
+        el('span', { class: 'hall-bar' }, [el('i', { style: 'width:' + Math.max(4, Math.round(100 * p.points / best)) + '%' })]),
+        el('span', { class: 'hall-points' }, [el('b', { text: String(p.points) }), ' pts']),
+        el('span', { class: 'hall-sub', text: sub + plural(p.games, 'game', 'games') })
+      ]);
+    };
+    var playersList = el('ol', { class: 'hall-list hall-players', start: '4' }, rest.map(playerRow));
     var body = el('div', { class: 'hall-body' }, [
       list.length ? el('div', { class: 'podium' }, podium) : null,
-      rest.length ? el('ol', { class: 'hall-list hall-players', start: '4' }, rest.map(function (p) {
-        return el('li', { class: p.won ? 'has-wins' : '', 'data-player': String(list.indexOf(p)) }, [
-          el('span', { class: 'hall-place', text: '#' + p.place }),
-          cupName(p),
-          el('span', { class: 'hall-bar' }, [el('i', { style: 'width:' + Math.max(4, Math.round(100 * p.points / best)) + '%' })]),
-          el('span', { class: 'hall-points' }, [el('b', { text: String(p.points) }), ' pts']),
-          el('span', { class: 'hall-sub', text: plural(p.wins, 'win', 'wins') + ' · ' + plural(p.games, 'game', 'games') })
-        ]);
-      })) : null,
+      rest.length ? el('div', { class: 'hall-col hall-col-players' }, [
+        playersList,
+        below ? el('ol', { class: 'hall-list hall-players hall-mine', 'aria-label': 'Your place' }, [playerRow(me)]) : null
+      ]) : null,
       gamesCol
     ]);
     root.appendChild(body);
@@ -856,7 +867,25 @@
       foot.push(el('button', { type: 'button', class: 'btn', text: 'Sort games on most played', onclick: sortByPlays }));
     }
     root.appendChild(el('div', { class: 'hall-foot' }, foot));
+    // Measured with the players on screen, also when the other tab is open.
+    if (tab) root.className = 'hall hall-one hall-tab-players';
+    if (rest.length) fitPlayers(body, playersList);
     if (gamesCol) fitGames(root, body, gamesCol, gamesList, tab);
+    if (tab) root.className = 'hall hall-one hall-tab-' + tab;
+    hallScroll(playersList, 'players');
+    hallScroll(gamesList, 'games');
+  }
+
+  // The player's own line in the ranking, null while they are not in it. The list has no visitor ids, so it is
+  // found by place, points and games, and by name when others have the same. Someone far below the players that
+  // the mailbox sends gets a line made of what it tells about them.
+  function myRow(list) {
+    var name = S.playerName(lsGet(LS_PLAYER)), me = howFar() ? myStanding(name) : null;
+    if (!me || !me.place) return null;
+    var same = list.filter(function (p) { return p.place === me.place && p.points === me.points && p.games === me.games; });
+    if (same.length > 1) same = same.filter(function (p) { return S.playerName(p.name) === name; });
+    if (same.length) return same[0];
+    return name && me.place > HALL_TOP ? { place: me.place, name: name, points: me.points, games: me.games } : null;
   }
 
   // ---- Where a player is number one ----
@@ -1109,24 +1138,43 @@
     hallResize = setTimeout(function () { if (!$('hall').hidden) renderHall(); }, 200);
   });
 
-  // The Hall of Fame keeps its size: the most played list drops rows until it is no
-  // taller than the players beside it (one at a time: than the players' tab).
+  // The Hall of Fame keeps its size: the players take the height of the podium beside them, at least seven rows.
+  // Under the podium on a phone four. The player's own line is part of it.
+  function fitPlayers(body, list) {
+    var row = list.children[0].offsetHeight + 3, podium = body.children[0], col = list.parentNode;
+    if (!podium.offsetHeight) return; // not on screen
+    var beside = col.offsetTop < podium.offsetTop + podium.offsetHeight - 20;
+    var room = hallSmall() ? 4 * row : Math.max(7 * row - 3, beside ? podium.offsetHeight - 10 : 0);
+    list.style.maxHeight = Math.floor(room - (col.offsetHeight - list.offsetHeight)) + 'px';
+  }
+
+  // The most played list gets no taller than the players beside it (one at a time: than the players' tab).
   function fitGames(root, body, gamesCol, gamesList, tab) {
-    var room;
+    var room = 0;
     if (tab) {
-      root.classList.remove('hall-tab-games');
-      root.classList.add('hall-tab-players');
       room = body.offsetHeight;
-      root.className = 'hall hall-one hall-tab-' + tab;
       if (!room) return;
       body.style.minHeight = room + 'px';
+      root.className = 'hall hall-one hall-tab-' + tab;
+      room -= 8;
     } else {
-      room = 0;
       Array.prototype.forEach.call(body.children, function (c) { if (c !== gamesCol) room = Math.max(room, c.offsetHeight); });
-      if (!room || gamesCol.offsetTop > body.children[0].offsetTop + 20) return; // wrapped under: nothing to sit beside
+      if (!room || gamesCol.offsetTop > body.children[0].offsetTop + body.children[0].offsetHeight - 20) return; // wrapped under: nothing to sit beside
     }
-    var limit = tab ? room - 8 : room;
-    while (gamesList.children.length > 3 && gamesCol.offsetHeight > limit) gamesList.removeChild(gamesList.lastChild);
+    gamesList.style.maxHeight = Math.max(80, room - (gamesCol.offsetHeight - gamesList.offsetHeight)) + 'px';
+  }
+
+  // Puts a list back where it was and fades its last row while there is more below.
+  function hallScroll(list, key) {
+    var more = function () { list.classList.toggle('more', list.scrollTop + list.clientHeight < list.scrollHeight - 4); };
+    list.scrollTop = hallAt[key];
+    more();
+    list.addEventListener('scroll', function () {
+      if (!list.isConnected || !list.offsetHeight) return;
+      hallAt[key] = list.scrollTop;
+      closeWins();
+      more();
+    }, { passive: true });
   }
 
   // ---- Rendering -----------------------------------------------------------
