@@ -32,36 +32,36 @@
     var n = setup.names;
     var canStart = setup.mode === 'hands' || n.length >= UU.MIN_PLAYERS;
     return '' +
-      '<a class="back" href="./">← Meny</a>' +
+      '<a class="back" href="./">← Menu</a>' +
       '<div class="center"><h1 class="logo solo">' + window.PartyUI.LOGO + '</h1>' +
-      '<p class="sub">Fyra saker. En ska bort. Men vilken? Det bestämmer ni tillsammans.</p></div>' +
-      '<div class="panel"><h2>Spelare</h2>' +
-        '<form id="addForm" class="row"><input id="nameIn" type="text" maxlength="16" placeholder="Skriv ett namn" autocomplete="off">' +
-        '<button type="submit" ' + (n.length >= UU.MAX_PLAYERS ? 'disabled' : '') + '>Lägg till</button></form>' +
+      '<p class="sub">Four things. One has to go. But which one? You decide together.</p></div>' +
+      '<div class="panel"><h2>Players</h2>' +
+        '<form id="addForm" class="row"><input id="nameIn" type="text" maxlength="16" placeholder="Type a name" autocomplete="off">' +
+        '<button type="submit" ' + (n.length >= UU.MAX_PLAYERS ? 'disabled' : '') + '>Add</button></form>' +
         '<div class="chips">' + n.map(function (name, i) {
-          return '<span class="chip">' + esc(name) + '<button data-rm="' + i + '" aria-label="Ta bort ' + esc(name) + '">×</button></span>';
+          return '<span class="chip">' + esc(name) + '<button data-rm="' + i + '" aria-label="Remove ' + esc(name) + '">×</button></span>';
         }).join('') + '</div>' +
-        (n.length ? '' : '<p class="sub">Lägg till 2–12 spelare.</p>') +
+        (n.length ? '' : '<p class="sub">Add 2–12 players.</p>') +
       '</div>' +
-      '<div class="panel"><h2>Hur röstar ni?</h2>' +
-        '<div class="seg"><button data-mode="pass" class="' + (setup.mode === 'pass' ? 'on' : '') + '">Skicka runt</button>' +
-        '<button data-mode="hands" class="' + (setup.mode === 'hands' ? 'on' : '') + '">Peka samtidigt</button></div>' +
+      '<div class="panel"><h2>How do you vote?</h2>' +
+        '<div class="seg"><button data-mode="pass" class="' + (setup.mode === 'pass' ? 'on' : '') + '">Pass it around</button>' +
+        '<button data-mode="hands" class="' + (setup.mode === 'hands' ? 'on' : '') + '">Point together</button></div>' +
         '<p class="sub">' + (setup.mode === 'pass'
-          ? 'Alla röstar i hemlighet på samma mobil eller platta. Röstar du som flest får du en poäng.'
-          : 'Perfekt för en stor grupp vid tv:n. Alla pekar på tre, och spelledaren räknar in rösterna. Namn behövs bara för bonuspoäng.') + '</p>' +
+          ? 'Everyone votes in secret on the same phone or tablet. Vote like the majority and you get a point.'
+          : 'Perfect for a big group by the TV. Everyone points on three, and the game leader counts the votes. Names are only needed for bonus points.') + '</p>' +
       '</div>' +
-      '<div class="panel"><h2>Antal omgångar</h2><div class="seg">' + [5, 10, 15, 20].map(function (r) {
+      '<div class="panel"><h2>Number of rounds</h2><div class="seg">' + [5, 10, 15, 20].map(function (r) {
         return '<button data-rounds="' + r + '" class="' + (setup.rounds === r ? 'on' : '') + '">' + r + '</button>';
       }).join('') + '</div></div>' +
-      '<div class="center"><button class="big" id="start" ' + (canStart ? '' : 'disabled') + '>Starta spelet</button></div>' +
-      '<div class="panel"><h2>Så spelar man</h2><p>Varje omgång visas fyra saker. Alla väljer den som ska bort. ' +
-        'Det finns inget facit: det som flest väljer är rätt. Sedan berättar ni hur ni tänkte, och ' +
-        'gruppen kan ge en bonuspoäng till den bästa motiveringen.</p></div>';
+      '<div class="center"><button class="big" id="start" ' + (canStart ? '' : 'disabled') + '>Start the game</button></div>' +
+      '<div class="panel"><h2>How to play</h2><p>Every round shows four things. Everyone picks the one that has to go. ' +
+        'There is no answer key: what most people pick is right. Then you explain how you were thinking, and ' +
+        'the group can give a bonus point to the best reason.</p></div>';
   }
 
   function topbar() {
-    return '<div class="topbar"><span>Omgång ' + (g.round + 1) + ' av ' + g.deck.length + '</span>' +
-      '<button class="small ghost" id="quit">Avsluta</button></div>';
+    return '<div class="topbar"><span>Round ' + (g.round + 1) + ' of ' + g.deck.length + '</span>' +
+      '<button class="small ghost" id="quit">Quit</button></div>';
   }
 
   function card(it, i, extra, inner) {
@@ -73,31 +73,31 @@
 
   function vPass() {
     var p = g.players[voter];
-    return '<div class="pass"><p class="sub">Omgång ' + (g.round + 1) + ' av ' + g.deck.length + '</p>' +
-      '<p>Ge enheten till</p><div class="who">' + esc(p.name) + '</div>' +
-      '<p class="sub">Ingen annan får titta!</p>' +
-      '<button class="big" id="ready">Jag är ' + esc(p.name) + '</button></div>';
+    return '<div class="pass"><p class="sub">Round ' + (g.round + 1) + ' of ' + g.deck.length + '</p>' +
+      '<p>Pass the device to</p><div class="who">' + esc(p.name) + '</div>' +
+      '<p class="sub">Nobody else may look!</p>' +
+      '<button class="big" id="ready">I am ' + esc(p.name) + '</button></div>';
   }
 
   function vVote() {
     var s = set();
     return topbar() + '<p class="theme">' + esc(s.theme) + '</p>' +
-      '<h2>' + esc(g.players[voter].name) + ', vilken ska bort?</h2>' +
+      '<h2>' + esc(g.players[voter].name) + ', which one has to go?</h2>' +
       '<div class="grid">' + s.items.map(function (it, i) { return card(it, i, picked === i ? 'sel' : ''); }).join('') + '</div>' +
-      '<div class="center"><button class="big" id="confirm" ' + (picked == null ? 'disabled' : '') + '>Bekräfta</button></div>';
+      '<div class="center"><button class="big" id="confirm" ' + (picked == null ? 'disabled' : '') + '>Confirm</button></div>';
   }
 
   function vHands() {
     var s = set();
     return topbar() + '<p class="theme">' + esc(s.theme) + '</p>' +
-      '<h2>Vilken ska bort? Peka på tre... två... ett!</h2>' +
+      '<h2>Which one has to go? Point in three... two... one!</h2>' +
       '<div class="grid">' + s.items.map(function (it, i) {
         return '<div class="item"><span class="e ' + (isText(it.e) ? 'txt' : '') + '" aria-hidden="true">' + esc(it.e) + '</span>' +
           '<span>' + esc(it.n) + '</span><div class="counter">' +
-          '<button class="small" data-dec="' + i + '" aria-label="En röst mindre på ' + esc(it.n) + '">−</button><b>' + g.counts[i] + '</b>' +
-          '<button class="small" data-inc="' + i + '" aria-label="En röst mer på ' + esc(it.n) + '">+</button></div></div>';
+          '<button class="small" data-dec="' + i + '" aria-label="One vote less for ' + esc(it.n) + '">−</button><b>' + g.counts[i] + '</b>' +
+          '<button class="small" data-inc="' + i + '" aria-label="One vote more for ' + esc(it.n) + '">+</button></div></div>';
       }).join('') + '</div>' +
-      '<div class="center"><button class="big" id="showRes" ' + (g.counts.some(function (c) { return c > 0; }) ? '' : 'disabled') + '>Visa resultat</button></div>';
+      '<div class="center"><button class="big" id="showRes" ' + (g.counts.some(function (c) { return c > 0; }) ? '' : 'disabled') + '>Show result</button></div>';
   }
 
   function vReveal() {
@@ -108,36 +108,36 @@
       var lead = r.leaders.indexOf(i) >= 0;
       var names = r.voters[i].map(function (p) { return esc(g.players[p].name); }).join(', ');
       var inner = '<div class="bar"><i style="width:' + Math.round(100 * r.counts[i] / max) + '%"></i></div>' +
-        '<span>' + r.counts[i] + (r.counts[i] === 1 ? ' röst' : ' röster') + '</span>' +
+        '<span>' + r.counts[i] + (r.counts[i] === 1 ? ' vote' : ' votes') + '</span>' +
         (g.mode === 'pass' ? '<span class="voters">' + (names || '&nbsp;') + '</span>' : '') +
         (showWhy ? '<span class="why">' + esc(it.why) + '</span>' : '');
       return card(it, i, lead && !tie ? 'out' : (lead ? 'sel' : 'dim'), inner);
     }).join('');
 
     var gained = r.scored.length
-      ? '<p><span class="plus">+1</span> till ' + r.scored.map(function (p) { return esc(g.players[p].name); }).join(', ') + '</p>' : '';
+      ? '<p><span class="plus">+1</span> to ' + r.scored.map(function (p) { return esc(g.players[p].name); }).join(', ') + '</p>' : '';
     var bonus = g.players.length
-      ? '<div class="panel"><b>Bästa motiveringen?</b> <span class="sub">Ge en bonuspoäng (valfritt).</span><div class="chips">' +
+      ? '<div class="panel"><b>Best reason?</b> <span class="sub">Give a bonus point (optional).</span><div class="chips">' +
         g.players.map(function (p, i) {
           return '<button class="chip ' + (r.bonus === i ? 'on' : '') + '" data-bonus="' + i + '">' + esc(p.name) + (r.bonus === i ? ' ⭐' : '') + '</button>';
         }).join('') + '</div></div>' : '';
 
     return topbar() + '<p class="theme">' + esc(s.theme) + '</p>' +
-      '<h2>' + (tie ? 'Oavgjort!' : 'Den här ska bort: ' + esc(s.items[r.leaders[0]].n)) + '</h2>' +
+      '<h2>' + (tie ? 'It is a tie!' : 'This one has to go: ' + esc(s.items[r.leaders[0]].n)) + '</h2>' +
       '<div class="grid">' + cards + '</div>' + gained +
-      '<div class="panel"><p class="theme">Diskutera</p><p class="prompt">' + esc(talk.text) + '</p>' +
-        '<div class="row"><button class="small ghost" id="why">' + (showWhy ? 'Dölj ledtrådar' : 'Visa möjliga skäl') + '</button>' +
-        '<button class="small ghost" id="timer">' + (timer ? '<span class="timer">' + timeLeft + ' s</span>' : 'Starta 60 s') + '</button></div>' +
+      '<div class="panel"><p class="theme">Talk about it</p><p class="prompt">' + esc(talk.text) + '</p>' +
+        '<div class="row"><button class="small ghost" id="why">' + (showWhy ? 'Hide the reasons' : 'Show possible reasons') + '</button>' +
+        '<button class="small ghost" id="timer">' + (timer ? '<span class="timer">' + timeLeft + ' s</span>' : 'Start 60 s') + '</button></div>' +
       '</div>' + bonus +
       '<div class="row spread">' +
-        (tie ? '<button class="ghost" id="revote">Rösta om</button>' : '<span></span>') +
-        '<button class="big" id="next">' + (g.round + 1 >= g.deck.length ? 'Se resultatet' : 'Nästa omgång') + '</button>' +
+        (tie ? '<button class="ghost" id="revote">Vote again</button>' : '<span></span>') +
+        '<button class="big" id="next">' + (g.round + 1 >= g.deck.length ? 'See the result' : 'Next round') + '</button>' +
       '</div>' + scoreList();
   }
 
   function scoreList() {
     if (!g.players.length) return '';
-    return '<div class="panel"><b>Poäng</b><ul class="score">' + UU.standings(g).map(function (p) {
+    return '<div class="panel"><b>Points</b><ul class="score">' + UU.standings(g).map(function (p) {
       return '<li><span>' + esc(p.name) + (p.bonus ? ' <span class="sub">(' + p.bonus + ' ⭐)</span>' : '') + '</span><b>' + p.score + '</b></li>';
     }).join('') + '</ul></div>';
   }
@@ -145,15 +145,15 @@
   function vEnd() {
     var st = UU.standings(g);
     var head;
-    if (!st.length) head = '<h2>Bra spelat!</h2>';
+    if (!st.length) head = '<h2>Well played!</h2>';
     else {
       var best = st.filter(function (p) { return p.score === st[0].score; });
-      head = '<h2>' + (best.length > 1 ? 'Delad vinst: ' : 'Vinnare: ') +
-        best.map(function (p) { return esc(p.name); }).join(' och ') + '!</h2>' +
-        '<p class="sub">Den som tänkte mest som gruppen, plus bonus för de bästa motiveringarna.</p>';
+      head = '<h2>' + (best.length > 1 ? 'Shared win: ' : 'Winner: ') +
+        best.map(function (p) { return esc(p.name); }).join(' and ') + '!</h2>' +
+        '<p class="sub">The one who thought most like the group, plus a bonus for the best reasons.</p>';
     }
     return '<div class="center"><div class="confetti" aria-hidden="true">🎉</div>' + head + '</div>' + scoreList() +
-      '<div class="row spread"><button class="ghost" id="toSetup">Ändra spelare</button><button class="big" id="again">Spela igen</button></div>';
+      '<div class="row spread"><button class="ghost" id="toSetup">Change players</button><button class="big" id="again">Play again</button></div>';
   }
 
   function render() {
@@ -200,7 +200,7 @@
       if (timeLeft <= 0) { stopTimer(); }
       if (screen === 'reveal') {
         var b = document.getElementById('timer');
-        if (b) b.innerHTML = timer ? '<span class="timer">' + timeLeft + ' s</span>' : 'Tiden är ute!';
+        if (b) b.innerHTML = timer ? '<span class="timer">' + timeLeft + ' s</span>' : 'Time is up!';
       }
     }, 1000);
     render();

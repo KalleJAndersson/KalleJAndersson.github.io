@@ -52,7 +52,7 @@ test('clue: right item scores with speed, the reveal points at it', function () 
   assert.strictEqual(r.points.a, UP.BASE + UP.SPEED);
   assert.strictEqual(r.points.b, UP.BASE);
   assert.strictEqual(r.points.c, 0);
-  assert.ok(/Ledtråden/.test(UP.talkPrompt(r, {}, [{ n: 'A' }, { n: 'B' }, { n: 'C' }, { n: 'D' }], UP.makeRng(1))));
+  assert.ok(/The clue/.test(UP.talkPrompt(r, {}, [{ n: 'A' }, { n: 'B' }, { n: 'C' }, { n: 'D' }], UP.makeRng(1))));
 });
 
 test('egg: finders share the egg, a lone finder gets more', function () {
@@ -143,7 +143,7 @@ test('talk prompts mention names and items', function () {
   var j = UP.scoreRound({ mode: 'judge', judge: 'a', players: P, votes: { a: 2, b: 1 } });
   assert.ok(UP.talkPrompt(j, {}, items).indexOf(items[2].n) >= 0);
   var none = UP.scoreRound({ mode: 'flock', players: P, votes: {} });
-  assert.ok(/Ingen/.test(UP.talkPrompt(none, {}, items)));
+  assert.ok(/Nobody/.test(UP.talkPrompt(none, {}, items)));
 });
 
 test('standings sort by score and hand out awards', function () {

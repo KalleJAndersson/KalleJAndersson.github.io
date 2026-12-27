@@ -313,7 +313,7 @@
     step: function (s, dt, p) { if (p.down && s.last && !s.done) { s.rub += Math.min(130, dist(p, s.last)); if (Math.floor(s.rub / 160) !== s.q) { s.q = Math.floor(s.rub / 160); say(s, 'sweep'); } } s.last = p.down ? { x: p.x, y: p.y } : null; var to = Math.min(1, s.rub / s.need); s.z += (to - s.z) * Math.min(1, dt * 7); if (to >= 1) win(s, s.t < 2.8); },
     bot: function (s) { return { x: Math.floor(s.t * 5) % 2 ? 80 : 280, y: 330, down: true }; } });
 
-  M('fossil', { game: 'Fossiljakt', verb: 'Dig it out!', how: 'rub', T: [5.5, 5.8, 6.2],
+  M('fossil', { game: 'Fossil Hunt', verb: 'Dig it out!', how: 'rub', T: [5.5, 5.8, 6.2],
     init: function (s) { s.n = 9; s.x0 = 45; s.y0 = 140; s.c = 30; s.dirt = range(81).map(function () { return 1; }); s.left = 81; s.brush = lv(s, 44, 38, 34); s.kind = whole(s, 0, 2); s.turn = between(s, -0.4, 0.4); s.marks = []; },
     step: function (s, dt, p) {
       if (s.done || !p.down) { s.last = null; return; } var a = s.last || p, i; s.last = { x: p.x, y: p.y };

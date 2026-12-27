@@ -3,70 +3,41 @@
   'use strict';
 
   var STR = {
-    en: {
-      tag: 'The city keeps changing the rules. Keep up.',
-      how: 'Trash rolls along the belt. Drag it into the right bin, or click a bin (keys 1–0) to sort the highlighted item. ' +
-        'Every shift brings a new, stricter city rule, and what was right yesterday can be wrong today. Too much contamination and the shift fails.',
-      lang: 'Svenska', newRule: 'New city rule', busyDay: 'All rules, busy day', start: 'Start shift', score: 'Score', sorted: 'Sorted', combo: 'Combo', coins: 'Deposit',
-      contamination: 'Contamination', rulebook: 'City rules', landfill: 'Landfill', rinse: 'Rinse', apart: 'Take apart',
-      paused: 'Paused', resume: 'Resume', menu: 'Menu', retry: 'Try again', next: 'Next shift', again: 'Play again',
-      shift: 'Shift', endless: 'Endless shift', endlessSub: 'All rules, faster and faster', locked: 'Locked',
-      passed: 'Shift complete!', failed: 'Shift failed', endlessOver: 'Shift over',
-      stCorrect: 'Sorted right', stWrong: 'Wrong bin', stMissed: 'Fell into landfill', stAcc: 'Accuracy', stCombo: 'Best combo', stCoins: 'Deposit coins', stScore: 'Score', stBest: 'Best',
-      tipFail: 'Most mistakes: ', tipWin3: 'Perfect sorting. The inspectors are impressed.', tipWin: 'Sort everything right for three stars.',
-      allRules: 'All city rules apply. How long can you keep up?',
-      then: 'then', was: 'was',
-      r_wrongBin: '{item} goes in {bin}.',
-      r_greasy: 'Greasy paper is Residual now: {item} goes in {bin}.',
-      r_rinse: 'Rinse the {item} first! (R)',
-      r_dismantle: 'Take the {item} apart first! (X)',
-      r_notPack: 'A drinking glass is not packaging: {bin}.',
-      r_deposit: 'It has a deposit mark: {bin}.',
-      r_hazardRest: 'Never put a {item} in Residual: {bin}.',
-      r_textile: 'Textiles are collected now: {bin}.',
-      r_food: 'Food scraps go in {bin}.',
-      r_glassColour: '{item}: {bin}.',
-      r_missed: 'The {item} fell into landfill! It belongs in {bin}.',
-      r_clean: 'Already clean.', r_single: 'Nothing to take apart.',
-      good: ['Nice!', 'Sorted!', 'Clean!', 'Spot on!']
-    },
-    sv: {
-      tag: 'Kommunen ändrar reglerna hela tiden. Häng med.',
-      how: 'Skräpet åker längs bandet. Dra det till rätt kärl, eller klicka på ett kärl (tangent 1–0) för att sortera det markerade. ' +
-        'Varje skift kommer en ny, strängare regel, och det som var rätt i går kan vara fel i dag. För mycket felsorterat så misslyckas skiftet.',
-      lang: 'English', newRule: 'Ny regel från kommunen', busyDay: 'Alla regler, full fart', start: 'Starta skiftet', score: 'Poäng', sorted: 'Sorterat', combo: 'Kombo', coins: 'Pant',
-      contamination: 'Felsorterat', rulebook: 'Kommunens regler', landfill: 'Deponi', rinse: 'Skölj', apart: 'Plocka isär',
-      paused: 'Paus', resume: 'Fortsätt', menu: 'Meny', retry: 'Försök igen', next: 'Nästa skift', again: 'Spela igen',
-      shift: 'Skift', endless: 'Oändligt skift', endlessSub: 'Alla regler, allt snabbare', locked: 'Låst',
-      passed: 'Skiftet klart!', failed: 'Skiftet misslyckades', endlessOver: 'Skiftet är slut',
-      stCorrect: 'Rätt sorterat', stWrong: 'Fel kärl', stMissed: 'Hamnade på deponi', stAcc: 'Träffsäkerhet', stCombo: 'Bästa kombo', stCoins: 'Pantmynt', stScore: 'Poäng', stBest: 'Bästa',
-      tipFail: 'Flest missar: ', tipWin3: 'Perfekt sortering. Inspektörerna är imponerade.', tipWin: 'Sortera allt rätt för tre stjärnor.',
-      allRules: 'Alla kommunens regler gäller. Hur länge hänger du med?',
-      then: 'sedan', was: 'förut',
-      r_wrongBin: '{item} ska i {bin}.',
-      r_greasy: 'Flottigt papper är Restavfall nu: {item} ska i {bin}.',
-      r_rinse: 'Skölj {item} först! (R)',
-      r_dismantle: 'Plocka isär {item} först! (X)',
-      r_notPack: 'Ett dricksglas är ingen förpackning: {bin}.',
-      r_deposit: 'Den har pantmärke: {bin}.',
-      r_hazardRest: 'Aldrig {item} i Restavfall: {bin}.',
-      r_textile: 'Textil samlas in nu: {bin}.',
-      r_food: 'Matrester ska i {bin}.',
-      r_glassColour: '{item}: {bin}.',
-      r_missed: '{item} hamnade på deponi! Den skulle i {bin}.',
-      r_clean: 'Redan ren.', r_single: 'Inget att plocka isär.',
-      good: ['Snyggt!', 'Sorterat!', 'Rent!', 'Klockrent!']
-    }
+    tag: 'The city keeps changing the rules. Keep up.',
+    how: 'Trash rolls along the belt. Drag it into the right bin, or click a bin (keys 1–0) to sort the highlighted item. ' +
+      'Every shift brings a new, stricter city rule, and what was right yesterday can be wrong today. Too much contamination and the shift fails.',
+    newRule: 'New city rule', busyDay: 'All rules, busy day', start: 'Start shift', score: 'Score', sorted: 'Sorted', combo: 'Combo', coins: 'Deposit',
+    contamination: 'Contamination', rulebook: 'City rules', landfill: 'Landfill', rinse: 'Rinse', apart: 'Take apart',
+    paused: 'Paused', resume: 'Resume', menu: 'Menu', retry: 'Try again', next: 'Next shift', again: 'Play again',
+    shift: 'Shift', endless: 'Endless shift', endlessSub: 'All rules, faster and faster', locked: 'Locked',
+    passed: 'Shift complete!', failed: 'Shift failed', endlessOver: 'Shift over',
+    stCorrect: 'Sorted right', stWrong: 'Wrong bin', stMissed: 'Fell into landfill', stAcc: 'Accuracy', stCombo: 'Best combo', stCoins: 'Deposit coins', stScore: 'Score', stBest: 'Best',
+    tipFail: 'Most mistakes: ', tipWin3: 'Perfect sorting. The inspectors are impressed.', tipWin: 'Sort everything right for three stars.',
+    allRules: 'All city rules apply. How long can you keep up?',
+    then: 'then', was: 'was',
+    r_wrongBin: '{item} goes in {bin}.',
+    r_greasy: 'Greasy paper is Residual now: {item} goes in {bin}.',
+    r_rinse: 'Rinse the {item} first! (R)',
+    r_dismantle: 'Take the {item} apart first! (X)',
+    r_notPack: 'A drinking glass is not packaging: {bin}.',
+    r_deposit: 'It has a deposit mark: {bin}.',
+    r_hazardRest: 'Never put a {item} in Residual: {bin}.',
+    r_textile: 'Textiles are collected now: {bin}.',
+    r_food: 'Food scraps go in {bin}.',
+    r_glassColour: '{item}: {bin}.',
+    r_missed: 'The {item} fell into landfill! It belongs in {bin}.',
+    r_clean: 'Already clean.', r_single: 'Nothing to take apart.',
+    good: ['Nice!', 'Sorted!', 'Clean!', 'Spot on!']
   };
 
   var SAVE_KEY = 'recyclingsorter.v1';
-  var save = { lang: 'en', muted: false, stars: {}, best: 0 };
+  var save = { muted: false, stars: {}, best: 0 };
   try { var raw = localStorage.getItem(SAVE_KEY); if (raw) save = Object.assign(save, JSON.parse(raw)); } catch (e) { /* storage blocked */ }
   function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
-  function t(k) { return STR[save.lang][k]; }
+  function t(k) { return STR[k]; }
   function $(id) { return document.getElementById(id); }
-  function itemName(type) { return RS.ITEMS[type].name[save.lang]; }
-  function binName(b) { return RS.BINS[b].name[save.lang]; }
+  function itemName(type) { return RS.ITEMS[type].name; }
+  function binName(b) { return RS.BINS[b].name; }
   function fill(tpl, item, bin) { return tpl.replace('{item}', item ? itemName(item) : '').replace('{bin}', bin ? binName(bin) : ''); }
 
   /* ---------- fit the stage to the window ----------
@@ -121,20 +92,17 @@
       var st = save.stars[n] || 0;
       var icon = endless ? '' : (examplesFor(n)[0] || null);
       b.innerHTML = '<span class="lvl-ic">' + (icon ? icon.querySelector('svg').outerHTML : '') + '</span><b>' + (endless ? '∞' : n) + '</b><small>' +
-        (endless ? t('endlessSub') : RS.newRule(n).title[save.lang]) + '</small><span class="st">' +
+        (endless ? t('endlessSub') : RS.newRule(n).title) + '</small><span class="st">' +
         (endless ? (save.best ? t('stBest') + ' ' + save.best : '') : '★★★'.slice(0, st) + '<span style="opacity:.25">' + '★★★'.slice(st) + '</span>') + '</span>';
       b.addEventListener('click', openLevel.bind(null, n));
       box.appendChild(b);
     }
   }
 
-  function applyLang() {
-    document.documentElement.lang = save.lang;
+  function fillText() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = t(el.getAttribute('data-t')); });
-    $('langBtn').textContent = t('lang');
     buildLevels();
   }
-  $('langBtn').addEventListener('click', function () { save.lang = save.lang === 'en' ? 'sv' : 'en'; persist(); applyLang(); });
 
   function applyMute() {
     SFX.setMuted(save.muted);
@@ -151,8 +119,8 @@
     var endless = n === RS.ENDLESS, rule = RS.newRule(n);
     $('rcLevel').textContent = endless ? t('endless') : t('shift') + ' ' + n;
     document.querySelector('#ruleCard [data-t]').textContent = t(rule && rule.more ? 'busyDay' : 'newRule');
-    $('rcTitle').textContent = endless ? t('endless') : rule.title[save.lang];
-    $('rcText').textContent = endless ? t('allRules') : rule.text[save.lang];
+    $('rcTitle').textContent = endless ? t('endless') : rule.title;
+    $('rcText').textContent = endless ? t('allRules') : rule.text;
     var ex = $('rcExamples'); ex.innerHTML = '';
     if (!endless) examplesFor(n).forEach(function (e) { ex.appendChild(e); });
     show('ruleCard');
@@ -198,7 +166,7 @@
     sel = null; els = {}; paused = false; finishing = false; mistakes = {};
     $('items').innerHTML = '';
     $('pause').classList.add('hidden');
-    $('hLevel').textContent = dailyKey ? '📅 ' + DailyRun.date(dailyKey, save.lang) : n === RS.ENDLESS ? t('endless') : t('shift') + ' ' + n;
+    $('hLevel').textContent = dailyKey ? '📅 ' + DailyRun.date(dailyKey, 'en') : n === RS.ENDLESS ? t('endless') : t('shift') + ' ' + n;
     $('coinStat').classList.toggle('hidden', !S.rules.deposit);
     $('rinseBtn').classList.toggle('hidden', !S.rules.rinse);
     $('cutBtn').classList.toggle('hidden', !S.rules.dismantle);
@@ -216,8 +184,8 @@
       var li = document.createElement('li');
       li.className = r.level === n ? 'new' : '';
       li.innerHTML = '<b></b><span></span>';
-      li.firstChild.textContent = r.title[save.lang];
-      li.lastChild.textContent = r.text[save.lang];
+      li.firstChild.textContent = r.title;
+      li.lastChild.textContent = r.text;
       ol.appendChild(li);
     });
   }
@@ -462,7 +430,7 @@
   }
   $('pauseBtn').addEventListener('click', function () { setPaused(true); });
   $('resumeBtn').addEventListener('click', function () { setPaused(false); });
-  $('quitBtn').addEventListener('click', function () { paused = false; S = null; applyLang(); show('title'); });
+  $('quitBtn').addEventListener('click', function () { paused = false; S = null; fillText(); show('title'); });
   document.addEventListener('visibilitychange', function () { if (document.hidden && S && !S.over) setPaused(true); });
 
   /* ---------- loop ---------- */
@@ -524,15 +492,15 @@
     var map = { rinse: 'rinse', dismantle: 'apart', missed: 'landfill' };
     if (map[r]) return t(map[r]);
     var rule = { greasy: 'grease', notPack: 'glassMetal', deposit: 'deposit', hazardRest: 'hazard', textile: 'textile', food: 'food', glassColour: 'glassSplit' }[r];
-    for (var i = 0; i < RS.RULES.length; i++) if (RS.RULES[i].id === rule) return RS.RULES[i].title[save.lang];
+    for (var i = 0; i < RS.RULES.length; i++) if (RS.RULES[i].id === rule) return RS.RULES[i].title;
     return t('stWrong');
   }
   $('resRetry').addEventListener('click', function () { again(S.level); });
   DailyRun.mount({ game: 'recyclingsorter', title: 'Sorted!', url: 'kallejandersson.github.io/recyclingsorter/',
     after: $('levels'), btnClass: 'big', label: 'Daily conveyor', onPlay: function (seed, key) { SFX.unlock(); startShift(RS.ENDLESS, seed, key); } });
-  $('resMenu').addEventListener('click', function () { applyLang(); show('title'); });
+  $('resMenu').addEventListener('click', function () { fillText(); show('title'); });
 
   /* ---------- go ---------- */
-  applyLang(); applyMute(); show('title');
+  fillText(); applyMute(); show('title');
   window.__sorted = { state: function () { return S; }, start: startShift, open: openLevel }; // for tests and debugging
 })();

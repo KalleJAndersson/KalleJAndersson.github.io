@@ -28,15 +28,15 @@
   // ---------- gå med ----------
   function showJoin(code, err) {
     var avatar = saved('uddaut.avatar', UP.AVATARS[Math.floor(Math.random() * UP.AVATARS.length)]);
-    screen('<div class="pjoin"><a class="back" href="./">← Meny</a><h1 class="logo small">' + U.LOGO + '</h1>' +
-      '<label class="lbl" for="p-code">Rumskod</label>' +
+    screen('<div class="pjoin"><a class="back" href="./">← Menu</a><h1 class="logo small">' + U.LOGO + '</h1>' +
+      '<label class="lbl" for="p-code">Room code</label>' +
       '<input id="p-code" class="codein" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" value="' + esc(code || saved('uddaut.code', '')) + '">' +
-      '<label class="lbl" for="p-name">Ditt namn</label>' +
-      '<input id="p-name" class="namein" maxlength="12" autocomplete="nickname" placeholder="Namn" value="' + esc(saved('uddaut.name', '')) + '">' +
-      '<div class="lbl">Välj ett djur</div><div class="avs">' + UP.AVATARS.map(function (a) {
-        return '<button class="avpick' + (a === avatar ? ' on' : '') + '" data-av="' + a + '" aria-label="Djur ' + a + '">' + a + '</button>';
+      '<label class="lbl" for="p-name">Your name</label>' +
+      '<input id="p-name" class="namein" maxlength="12" autocomplete="nickname" placeholder="Name" value="' + esc(saved('uddaut.name', '')) + '">' +
+      '<div class="lbl">Pick an animal</div><div class="avs">' + UP.AVATARS.map(function (a) {
+        return '<button class="avpick' + (a === avatar ? ' on' : '') + '" data-av="' + a + '" aria-label="Animal ' + a + '">' + a + '</button>';
       }).join('') + '</div>' +
-      '<button class="pstart" id="p-go">Gå med ▶</button><p class="err">' + esc(err || '') + '</p></div>');
+      '<button class="pstart" id="p-go">Join ▶</button><p class="err">' + esc(err || '') + '</p></div>');
     box.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.av) {
@@ -45,8 +45,8 @@
       } else if (b.id === 'p-go') {
         U.sound.unlock();
         var c = UP.cleanCode($('p-code').value), n = UP.cleanName($('p-name').value);
-        if (c.length !== 4) { box.querySelector('.err').textContent = 'Rumskoden har 4 bokstäver.'; return; }
-        if (!n) { box.querySelector('.err').textContent = 'Skriv ditt namn.'; return; }
+        if (c.length !== 4) { box.querySelector('.err').textContent = 'The room code has 4 letters.'; return; }
+        if (!n) { box.querySelector('.err').textContent = 'Type your name.'; return; }
         store('uddaut.code', c); store('uddaut.name', n); store('uddaut.avatar', avatar);
         connect(c, n, avatar);
       }
@@ -55,26 +55,26 @@
   }
 
   function connect(code, name, avatar) {
-    msg('📡', 'Går med i ' + code + '…', 'Ett ögonblick.');
+    msg('📡', 'Joining ' + code + '…', 'One moment.');
     if (net) net.close();
     var opened = false;
     net = root.Net.join(code, {
       open: function () { opened = true; net.send({ t: 'hello', pid: pidOf(), name: name, avatar: avatar }); },
       message: onMessage,
       closed: function () {
-        msg('🔌', 'Tappade kontakten', 'Tryck för att gå med igen.', '<button class="pstart" id="p-rejoin">Gå med igen</button>');
+        msg('🔌', 'Lost the connection', 'Tap to join again.', '<button class="pstart" id="p-rejoin">Join again</button>');
         box.onclick = function (e) { if (e.target.id === 'p-rejoin') connect(code, name, avatar); };
       },
       error: function (type) {
-        if (type === 'peer-unavailable') showJoin(code, 'Hittar inget rum ' + code + '. Kolla storskärmen.');
-        else if (!opened) showJoin(code, 'Kunde inte ansluta (' + type + '). Kolla internet och försök igen.');
+        if (type === 'peer-unavailable') showJoin(code, 'Cannot find room ' + code + '. Check the big screen.');
+        else if (!opened) showJoin(code, 'Could not connect (' + type + '). Check the internet and try again.');
       }
     });
   }
 
   function onMessage(m) {
     if (m.t === 'welcome') { me = m.pid; U.sound.join(); return; }
-    if (m.t === 'full') { showJoin('', 'Rummet är fullt (' + UP.MAX_PLAYERS + ' spelare).'); return; }
+    if (m.t === 'full') { showJoin('', 'The room is full (' + UP.MAX_PLAYERS + ' players).'); return; }
     if (m.t === 'state') { st = m; endAt = Date.now() + (m.left || 0) * 1000; render(); }
   }
   function player(pid) { for (var i = 0; i < st.players.length; i++) if (st.players[i].pid === pid) return st.players[i]; return null; }
@@ -86,7 +86,7 @@
   function header() {
     var p = player(me);
     return '<div class="phead">' + (p ? U.avatar(p) + '<b>' + esc(p.name) + '</b>' : '') +
-      '<span class="pts">' + (p ? p.score : 0) + ' p</span><span id="p-clock" class="clock"></span></div>';
+      '<span class="pts">' + (p ? p.score : 0) + ' pts</span><span id="p-clock" class="clock"></span></div>';
   }
 
   // ---------- följ värden ----------
@@ -94,24 +94,24 @@
     var key = st.phase + ':' + st.round + ':' + st.voted.length;
     var mine = player(me);
     if (st.phase === 'lobby') {
-      msg('🎉', 'Du är med!', 'Titta på storskärmen. Spelet startar snart.',
+      msg('🎉', 'You are in!', 'Look at the big screen. The game starts soon.',
         '<div class="pchips">' + st.players.map(function (p) { return '<span class="pchip">' + U.avatar(p) + esc(p.name) + '</span>'; }).join('') + '</div>');
       return;
     }
     if (st.phase === 'intro') {
       var m = UP.MODES[st.mode];
       var j = st.judge && player(st.judge);
-      msg(m.icon, m.name, m.long, st.mode === 'judge' && j ? '<p class="judge">👑 ' + (st.judge === me ? 'DU är domare!' : 'Domare: ' + esc(j.name)) + '</p>' : '');
+      msg(m.icon, m.name, m.long, st.mode === 'judge' && j ? '<p class="judge">👑 ' + (st.judge === me ? 'YOU are the judge!' : 'Judge: ' + esc(j.name)) + '</p>' : '');
       box.classList.add('m-' + st.mode);
       return;
     }
     if (st.phase === 'talk') {
       var own = st.owners[me];
-      if (own == null) { msg('🗣️', 'Prata!', 'Lyssna på de andra och bestäm er tillsammans.'); return; }
+      if (own == null) { msg('🗣️', 'Talk!', 'Listen to the others and decide together.'); return; }
       screen(header() + '<div class="theme">' + esc(st.theme) + '</div>' +
-        '<h2 class="ask">Din sak – försvara den!</h2>' +
+        '<h2 class="ask">Your thing. Defend it!</h2>' +
         '<div class="ptiles one">' + U.tile(st.items[own], own) + '</div>' +
-        '<p class="hint">Säg varför <b>' + esc(st.items[own].n) + '</b> INTE ska bort. Sen måste alla rösta lika.</p>', 'm-agree');
+        '<p class="hint">Say why <b>' + esc(st.items[own].n) + '</b> should NOT go. Then everyone has to vote the same.</p>', 'm-agree');
       startClock();
       return;
     }
@@ -119,23 +119,23 @@
       if (st.voted.indexOf(me) >= 0) {
         if (lastKey.indexOf('vote:' + st.round + ':') === 0 && box.querySelector('.locked')) { lastKey = key; return; }
         var myPick = myVote;
-        screen(header() + '<div class="locked"><div class="big-ic">🔒</div><h2>Låst!</h2>' +
+        screen(header() + '<div class="locked"><div class="big-ic">🔒</div><h2>Locked!</h2>' +
           (myPick != null && st.items[myPick] ? '<div class="ptiles one">' + U.tile(st.items[myPick], myPick) + '</div>' : '') +
-          '<p>Väntar på de andra…</p></div>', 'm-' + st.mode);
+          '<p>Waiting for the others…</p></div>', 'm-' + st.mode);
         lastKey = key; startClock();
         return;
       }
       if (lastKey.indexOf('vote:' + st.round + ':') === 0 && box.querySelector('.ptiles.vote')) { lastKey = key; return; }
       var ask = {
-        flock: 'Vilken väljer FLEST?',
-        judge: st.judge === me ? '👑 Du är domare! Vilken ska bort?' : 'Vad väljer ' + esc((player(st.judge) || {}).name || 'domaren') + '?',
-        lone: 'Välj något som INGEN annan väljer!',
-        agree: 'Rösta! Alla måste välja samma.',
-        clue: 'Vilken sak gäller ledtråden?',
-        egg: '🦆 Var ligger guldägget?'
+        flock: 'Which one do MOST people pick?',
+        judge: st.judge === me ? '👑 You are the judge! Which one has to go?' : 'What does ' + esc((player(st.judge) || {}).name || 'the judge') + ' pick?',
+        lone: 'Pick something NOBODY else picks!',
+        agree: 'Vote! Everyone has to pick the same.',
+        clue: 'Which thing is the clue about?',
+        egg: '🦆 Where is the golden egg?'
       }[st.mode];
       screen(header() + '<div class="theme">' + esc(st.theme) + '</div><h2 class="ask">' + ask + '</h2>' +
-        (st.mode === 'clue' && st.clue ? '<div class="clue">🔍 ”' + esc(st.clue) + '”</div>' : '') +
+        (st.mode === 'clue' && st.clue ? '<div class="clue">🔍 “' + esc(st.clue) + '”</div>' : '') +
         '<div class="ptiles vote">' + st.items.map(function (it, i) { return U.tile(it, i, { button: true }); }).join('') + '</div>', 'm-' + st.mode);
       box.onclick = function (e) {
         var b = e.target.closest('button[data-slot]'); if (!b) return;
@@ -151,18 +151,18 @@
     stopClock();
     if (st.phase === 'reveal') {
       var r = st.result, pts = r.points[me] || 0, icon, title, text = '';
-      if (st.mode === 'agree') { icon = r.team ? '🤝' : '😬'; title = r.team ? 'Ni blev överens!' : 'Inte överens…'; }
-      else if (st.mode === 'judge' && st.judge === me) { icon = '👑'; title = pts ? r.match.length + ' läste dig rätt!' : 'Ingen läste dig'; }
-      else if (pts && st.mode === 'egg') { icon = '🥚'; title = 'Du hittade guldägget!'; }
-      else if (pts) { icon = '✅'; title = 'Snyggt!'; }
-      else if (myVote == null) { icon = '⏰'; title = 'Hann inte svara'; }
-      else { icon = '❌'; title = { flock: 'Inte som flest', judge: 'Domaren valde annat', lone: 'Någon valde samma', clue: 'Fel sak', egg: 'Inget ägg där' }[st.mode] || 'Ingen poäng'; }
-      if (st.mode === 'judge' && r.judgePick != null && st.judge !== me) text = 'Domaren valde ' + st.items[r.judgePick].n + '.';
-      if ((st.mode === 'clue' || st.mode === 'egg') && r.spot != null) text = (st.mode === 'clue' ? 'Ledtråden gällde ' : 'Ägget låg under ') + st.items[r.spot].n + '.';
-      if (st.mode === 'flock' && r.out != null) text = 'Flest valde ' + st.items[r.out].n + '.';
+      if (st.mode === 'agree') { icon = r.team ? '🤝' : '😬'; title = r.team ? 'You agreed!' : 'No agreement…'; }
+      else if (st.mode === 'judge' && st.judge === me) { icon = '👑'; title = pts ? r.match.length + ' read you right!' : 'Nobody read you'; }
+      else if (pts && st.mode === 'egg') { icon = '🥚'; title = 'You found the golden egg!'; }
+      else if (pts) { icon = '✅'; title = 'Nice!'; }
+      else if (myVote == null) { icon = '⏰'; title = 'Too slow this time'; }
+      else { icon = '❌'; title = { flock: 'Not like most people', judge: 'The judge picked another', lone: 'Someone picked the same', clue: 'Wrong thing', egg: 'No egg there' }[st.mode] || 'No points'; }
+      if (st.mode === 'judge' && r.judgePick != null && st.judge !== me) text = 'The judge picked ' + st.items[r.judgePick].n + '.';
+      if ((st.mode === 'clue' || st.mode === 'egg') && r.spot != null) text = (st.mode === 'clue' ? 'The clue was about ' : 'The egg was under ') + st.items[r.spot].n + '.';
+      if (st.mode === 'flock' && r.out != null) text = 'Most people picked ' + st.items[r.out].n + '.';
       if (pts) U.sound.good(); else U.sound.bad();
-      msg(icon, title, text, '<div class="gain big">+' + pts + '</div><p class="small">' + (mine ? mine.score : 0) + ' poäng · plats ' + rank() + ' av ' + st.players.length + '</p>' +
-        '<p class="small">Titta på storskärmen och prata om det! 💬</p>');
+      msg(icon, title, text, '<div class="gain big">+' + pts + '</div><p class="small">' + (mine ? mine.score : 0) + ' points · place ' + rank() + ' of ' + st.players.length + '</p>' +
+        '<p class="small">Look at the big screen and talk about it! 💬</p>');
       myVote = null;
       return;
     }
@@ -170,15 +170,15 @@
       var idx = -1;
       st.final.list.forEach(function (p, i) { if (p.pid === me) idx = i; });
       var A = st.final.awards, aw = '';
-      if (A.flock === me) aw += '<div class="award">🐑 Flockdjuret</div>';
-      if (A.lone === me) aw += '<div class="award">🦄 Enstöringen</div>';
-      if (A.mind === me) aw += '<div class="award">🔮 Tankeläsaren</div>';
-      if (A.sleuth === me) aw += '<div class="award">🔍 Detektiven</div>';
-      if (A.egg === me) aw += '<div class="award">🥚 Äggjägaren</div>';
-      if (A.talk === me) aw += '<div class="award">🗣️ Bästa snacket</div>';
-      if (A.fast === me) aw += '<div class="award">⚡ Snabbast</div>';
+      if (A.flock === me) aw += '<div class="award">🐑 Flock favourite</div>';
+      if (A.lone === me) aw += '<div class="award">🦄 Lone unicorn</div>';
+      if (A.mind === me) aw += '<div class="award">🔮 Mind reader</div>';
+      if (A.sleuth === me) aw += '<div class="award">🔍 Detective</div>';
+      if (A.egg === me) aw += '<div class="award">🥚 Egg hunter</div>';
+      if (A.talk === me) aw += '<div class="award">🗣️ Best talker</div>';
+      if (A.fast === me) aw += '<div class="award">⚡ Fastest</div>';
       var row = st.final.list[idx];
-      msg(['🥇', '🥈', '🥉'][idx] || '🎈', idx >= 0 ? 'Plats ' + (idx + 1) + '!' : 'Slut!', row ? row.score + ' poäng' : '', aw);
+      msg(['🥇', '🥈', '🥉'][idx] || '🎈', idx >= 0 ? 'Place ' + (idx + 1) + '!' : 'The end!', row ? row.score + ' points' : '', aw);
     }
   }
   var myVote = null;

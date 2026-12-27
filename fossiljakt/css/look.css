@@ -1,4 +1,4 @@
-/* Fossiljakt: the title picture (js/art.js), the cartoon logo, cream cards and chunky buttons. */
+/* Fossil Hunt: the title picture (js/art.js), the cartoon logo, cream cards and chunky buttons. */
 :root { --edge: #a8432c; --edge2: #6a2418; --drop: rgba(110,60,30,.45); --ink: #4a2f2a; }
 .titlePic { position: absolute; left: 50%; top: 0; width: 1400px; height: 600px; margin-left: -700px; max-width: none; } #stage { overflow: hidden; }
 #title { background: none; justify-content: flex-start; padding-top: 26px; gap: 10px; } #title > * { position: relative; } #title .titlePic { position: absolute; } #title h1 { font-family: var(--round); font-weight: 900; color: #fff; font-size: 100px; letter-spacing: -.02em; line-height: .9; transform: rotate(-3deg); text-shadow: 0 -2px 0 var(--edge), 3px 0 0 var(--edge), -3px 0 0 var(--edge), 2px 4px 0 var(--edge), -2px 4px 0 var(--edge), 0 7px 0 var(--edge), 0 10px 0 var(--edge2); } #title h1 em { color: var(--hot); } #title .tag { margin: 8px 0 4px; background: #fffaf0; color: var(--ink); border-radius: 99px; padding: 4px 18px; font-weight: 800; }

@@ -1,4 +1,4 @@
-/* Fossiljakt: the title picture, a dinosaur skeleton in the ground under a sunny canyon, painted once with shared/scenery.js. */
+/* Fossil Hunt: the title picture, a dinosaur skeleton in the ground under a sunny canyon, painted once with shared/scenery.js. */
 (function () {
   'use strict';
   var S = Scenery, box = S.box, disc = S.disc, oval = S.oval, path = S.path, lin = S.lin, W = 1400, H = 600, Y = 330;

@@ -1,4 +1,4 @@
-/* Fossiljakt sound: everything is synthesized with Web Audio, so there are no
+/* Fossil Hunt sound: everything is synthesized with Web Audio, so there are no
    sound files to license or load. Scraping and digging are built from short
    "grains" of filtered noise plus tiny pebble ticks, so each stroke sounds a
    little different and the sound follows the material you are working in. */

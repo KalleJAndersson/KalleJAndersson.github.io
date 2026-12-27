@@ -248,6 +248,6 @@ kbd { font-family: inherit; font-size: 10px; background: #dfe9e3; border: 1px so
 
 /* Easy to hit with a thumb, also where a tablet or an open foldable shows the stage at a smaller size. */
 @media (pointer: coarse) {
-  button.icon, #langBtn { min-height: 40px; min-width: 44px; }
-  @media (min-width: 600px) { button.icon, #langBtn, button.qs-toggle { min-height: 50px; min-width: 54px; font-size: 18px; } }
+  button.icon { min-height: 40px; min-width: 44px; }
+  @media (min-width: 600px) { button.icon, button.qs-toggle { min-height: 50px; min-width: 54px; font-size: 18px; } }
 }

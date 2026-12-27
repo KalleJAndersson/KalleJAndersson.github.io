@@ -1,7 +1,7 @@
 {
   "id": "udda-ut",
   "title": "Odd Duck Out",
-  "shelves": ["battle", "party", "swedish"],
+  "shelves": ["battle", "party"],
   "solo": true,
   "board": "own",
   "hill": {"secs": 60, "typical": [5000, 9000, 12500], "start": "#go-alone"},

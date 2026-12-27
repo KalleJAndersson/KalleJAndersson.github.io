@@ -56,12 +56,12 @@ input[type=text] {
 }
 button.item { font-size: 18px; }
 .item .e { font-size: clamp(54px, 12vw, 76px); line-height: 1.1; }
-.item .e.txt { font-size: clamp(36px, 8vw, 48px); font-weight: 900; letter-spacing: 1px; }
+.item .e.txt { font-size: clamp(26px, 8vw, 48px); font-weight: 900; letter-spacing: 1px; }
 .item .key { position: absolute; top: 6px; left: 10px; font-size: 13px; color: var(--muted); }
 .item.sel { border-color: var(--accent); background: #fff1e0; transform: translateY(-3px); box-shadow: 0 6px 0 var(--accent); }
 .item.out { border-color: var(--accent); background: #ffe6de; }
 .item.out::after {
-  content: "SKA BORT"; position: absolute; top: -10px; right: -6px; transform: rotate(8deg);
+  content: "HAS TO GO"; position: absolute; top: -10px; right: -6px; transform: rotate(8deg);
   background: var(--accent); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 14px; letter-spacing: 1px;
 }
 .item.dim { opacity: .55; }

@@ -98,10 +98,10 @@ body.party-on, body:has(#home:not(.hidden)) {
 .tiles.small .tile .e { font-size: clamp(40px, 5vw, 70px); }
 .tile.dim { opacity: .4; filter: saturate(.4); }
 .tile.out { transform: scale(1.04) rotate(-2deg); background: #fffbe6; }
-.tile.out::after { content: "🦆 UT!"; position: absolute; bottom: -14px; right: -8px; transform: rotate(9deg); background: var(--sunny); color: var(--ink2); padding: 5px 12px; border-radius: 12px; font-size: 16px; letter-spacing: 1px; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
-.m-judge .tile.out::after { content: "👑 DOMARENS VAL"; }
-.m-clue .tile.out::after { content: "🔍 RÄTT"; background: #7dffb0; }
-.m-egg .tile.out::after { content: "🥚 ÄGGET!"; }
+.tile.out::after { content: "🦆 OUT!"; position: absolute; bottom: -14px; right: -8px; transform: rotate(9deg); background: var(--sunny); color: var(--ink2); padding: 5px 12px; border-radius: 12px; font-size: 16px; letter-spacing: 1px; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+.m-judge .tile.out::after { content: "👑 JUDGE'S PICK"; }
+.m-clue .tile.out::after { content: "🔍 RIGHT"; background: #7dffb0; }
+.m-egg .tile.out::after { content: "🥚 THE EGG!"; }
 .m-egg .tile.out { box-shadow: 0 7px 0 var(--c), 0 0 0 10px rgba(255,216,77,.55), 0 0 40px rgba(255,216,77,.9); }
 .tile .cnt { position: absolute; top: 6px; right: 12px; font-size: 26px; }
 .tile .bar { width: 90%; height: 10px; background: #e6eef3; border-radius: 99px; overflow: hidden; }
@@ -181,9 +181,10 @@ body.party-on, body:has(#home:not(.hidden)) {
 .phead .clock { font-size: 26px; min-width: 2.8em; }
 .phone .ask { font-size: 24px; }
 .phone .clue { font-size: 19px; margin-bottom: 12px; }
-.ptiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ptiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ptiles .e.txt { font-size: clamp(22px, 7vw, 44px); padding: 8px 10px; letter-spacing: 1px; }
 .ptiles.vote .tile { min-height: calc((100dvh - 210px) / 2); min-height: max(140px, calc((100vh - 210px) / 2)); cursor: pointer; }
 .ptiles.vote .tile:active { transform: scale(.96); }
-.ptiles.one { grid-template-columns: 1fr; max-width: 260px; margin: 0 auto; }
+.ptiles.one { grid-template-columns: minmax(0, 1fr); max-width: 260px; margin: 0 auto; }
 .locked { text-align: center; }
 .hint { text-align: center; font-size: 19px; }
