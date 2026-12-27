@@ -2,7 +2,7 @@
    game tiles. On top of retro.css, which is shared with the members' pages. */
 :root { --soft: 0 2px 0 rgba(42,36,112,.10), 0 6px 18px rgba(42,36,112,.13); --navy: #2a2470; }
 #planner { max-width: 1440px; margin: 0 auto; padding: 0 20px 40px; }
-#planner > *, #games > *, #planner .hall, #planner .cup, #planner .titles { margin-left: 0; margin-right: 0; }
+#planner > *, #games > *, #planner .hall, #planner .cup, #planner .titles, #planner .records { margin-left: 0; margin-right: 0; }
 .now, .rivals, .board, #planner > :is(.start, .surprise, .creature), .all-title { margin-top: 18px; }
 /* Not on this player's page (js/arrange.js) */
 .put-away, .now[hidden] { display: none !important; }
@@ -199,11 +199,28 @@ button.pick { cursor: pointer; }
 #tab-cup[aria-selected=true] { color: var(--pink-dark); background: #fff8d6; border-color: #e0a81a; }
 #tab-titles[aria-selected=true] { color: var(--navy); background: #f4eeff; border-color: #b592f0; }
 .board-tab.fresh::after { content: ""; position: absolute; top: 5px; right: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--pink); border: 2px solid #fff; }
-#planner .hall, #planner .cup, #planner .titles { margin-top: 0; border-radius: 14px; box-shadow: var(--soft); }
+#planner .hall, #planner .cup, #planner .titles, #planner .records { margin-top: 0; border-radius: 14px; box-shadow: var(--soft); }
 .titles { padding: 12px; background: #f4eeff; border: 2px solid #b592f0; }
 #planner .titles-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; padding: 0; }
 .titles-row li { min-width: 0; }
 .titles-row button { width: 100%; background: #fff; }
+#tab-records[aria-selected=true] { color: #14532d; background: #e6f8e4; border-color: #6cbf6a; }
+.records { padding: 12px; background: #e6f8e4; border: 2px solid #6cbf6a; color: #2a2470; }
+.records[hidden] { display: none; }
+.rec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.rec-head h2 { margin: 0; font-size: 1.15rem; }
+.rec-how { margin: 2px 0 9px; }
+.rec-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px 18px; align-items: start; }
+.rec-mine { min-width: 0; }
+.rec-mine h3 { margin: 0 0 5px; font-size: 1rem; }
+.rec-mine ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.rec-mine li { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 4px; border-radius: 6px; background: #fff; }
+.rec-mine img { flex: none; width: 58px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 4px; }
+.rec-mine a { flex: 1; min-width: 0; min-height: 36px; display: flex; flex-direction: column; justify-content: center; color: inherit; text-decoration: none; line-height: 1.25; }
+.rec-mine b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-mine span { font-size: .9rem; font-variant-numeric: tabular-nums; }
+.rec-mine strong { color: #14702f; }
+.rec-more { margin: 5px 0 0; font-size: .9rem; }
 /* The tab says it already */
 .tabbed .hall-head h2, .tabbed .cup-head { display: none; }
 
@@ -290,7 +307,8 @@ body.guest .cat-chips { order: 3; flex: 1 1 100%; min-width: 0; display: flex; f
   .own-tab { flex-direction: column; gap: 4px; padding: 8px 4px; font-size: .88rem; }
   .board-tabs { gap: 4px; padding: 0 6px; }
   .board-tab.fresh::after { top: -4px; right: -3px; }
-  .board-tab { padding: 9px 9px 10px; font-size: .88rem; white-space: nowrap; }
+  /* Four tabs fit beside each other with the picture above the name */
+  .board-tab { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 4px 8px; font-size: .84rem; white-space: nowrap; }
   #planner .titles-row { grid-template-columns: none; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: 142px; overflow-x: auto; margin: 0 -12px; padding: 0 12px 4px; }
   .toolbar input[type=search] { flex-basis: 100%; }
   body.guest .toolbar select { flex: 1 1 40%; min-width: 0; text-overflow: ellipsis; }
@@ -368,4 +386,4 @@ body.guest #game-body :is(.small, .by) { font-size: .95rem; }
 @media (max-width: 640px) { .together { padding: 11px; gap: 12px; } .tog-pic { flex: 1 0 100%; } .tog-side { flex: 1 0 100%; } }
 @media (prefers-reduced-motion: reduce) { .tog-cover .gone { animation: none; } }
 /* Bigger text on a narrow phone: the three tabs still fit */
-@media (max-width: 380px) { html.vb-big .board-tab { padding: 9px 5px 10px; font-size: .92rem; } }
+@media (max-width: 380px) { html.vb-big .board-tab { padding: 7px 2px 8px; font-size: .8rem; letter-spacing: -.02em; } }
