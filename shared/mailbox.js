@@ -364,13 +364,16 @@
     pointFree = now + wait + ms + 700;
     if (wait) setTimeout(function () { popNow(text, ms); }, wait); else popNow(text, ms);
   }
+  // text: words for the usual sign, or an element that brings its own look (shared/record.js).
   function popNow(text, ms) {
-    var t = doc.createElement('div');
-    t.setAttribute('role', 'status');
-    t.textContent = text;
-    t.style.cssText = 'position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9250;background:#fff36b;color:#2a2470;' +
-      'border:3px solid #ff53a6;border-radius:999px;padding:10px 18px;font:700 17px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;white-space:nowrap;' +
-      'box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;transition:opacity .5s';
+    var t = text.nodeType ? text : doc.createElement('div');
+    if (t !== text) {
+      t.setAttribute('role', 'status');
+      t.textContent = text;
+      t.style.cssText = 'position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9250;background:#fff36b;color:#2a2470;' +
+        'border:3px solid #ff53a6;border-radius:999px;padding:10px 18px;font:700 17px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;white-space:nowrap;' +
+        'box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;transition:opacity .5s';
+    }
     doc.body.appendChild(t);
     setTimeout(function () { t.style.opacity = '0'; }, ms);
     setTimeout(function () { t.remove(); }, ms + 600);
@@ -470,13 +473,14 @@
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', cupToo); else cupToo();
   }
 
-  var api = { url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  var api = { url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 
   welcome();
   showDaily();
   if (GAME) sendDaily(); // one from before that didn't get through
   root.Mailbox = api;
   if (GAME && add) add('awards.js'); // points for new badges
+  if (GAME && add && !HILL) add('record.js'); // cheers when the player beats their own best
   if (GAME && add) add('roomsend.js'); // the player's room, for friends who visit
   if (GAME && add && !HILL) add('battle.js'); // rounds for the player's squad while a battle is on
   if (GAME && add) add('arcadestats.js'); // time played and more, for the badges on the trophy shelf
