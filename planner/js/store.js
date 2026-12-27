@@ -889,14 +889,12 @@
     var games = (planner && planner.games) || [], boards = (scores && scores.games) || {};
     return ((planner && planner.categories) || []).filter(function (c) { return NO_TITLE.indexOf(c) < 0; }).map(function (category) {
       var ids = games.filter(function (g) { return (g.categories || []).indexOf(category) >= 0; }).map(function (g) { return g.id; });
-      var last = function (c) {
-        return ids.reduce(function (at, id) {
-          ((boards[id] && boards[id].best) || []).forEach(function (e) { if (e && e.c === c && String(e.at || '') > at) at = String(e.at); });
-          return at;
-        }, '');
-      };
+      var last = Object.create(null); // when each player last got better at one of them
+      ids.forEach(function (id) {
+        ((boards[id] && boards[id].best) || []).forEach(function (e) { if (e && String(e.at || '') > (last[e.c] || '')) last[e.c] = String(e.at); });
+      });
       var list = rankPlayers({ games: boards, hiddenPlayers: scores && scores.hiddenPlayers }, ids).filter(function (p) { return !/^seed/.test(p.c); }).sort(function (a, b) {
-        var x = last(a.c), y = last(b.c);
+        var x = last[a.c] || '', y = last[b.c] || '';
         return b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || (x < y ? -1 : x > y ? 1 : 0);
       });
       return { category: category, list: list };
