@@ -210,6 +210,7 @@ html[data-look] #tab-hall[aria-selected=true] { color: #fff36b; background: var(
 html[data-look] #tab-cup[aria-selected=true] { color: #ffd75e; background: #3a2f14; border-color: #a87c14; }
 html[data-look] #tab-titles[aria-selected=true] { color: var(--ink); background: var(--panel2); border-color: var(--edge); }
 html[data-look] #tab-records[aria-selected=true] { color: #dff7dd; background: #16321f; border-color: #3f8f4c; }
+html[data-look] #tab-month[aria-selected=true] { color: #d8f0ff; background: #12304a; border-color: #3b86b8; }
 html[data-look] .cup { background: #3a2f14; border-color: #a87c14; color: #fff3cf; }
 html[data-look] .cup h2 { color: #ffd75e; }
 html[data-look] :is(.cup-list li, .cup-empty) { background: rgba(0,0,0,.28); }
@@ -217,6 +218,8 @@ html[data-look] .cup-list li.me { background: #7a5a0c; color: #fff; }
 html[data-look] .records { background: #16321f; border-color: #3f8f4c; color: #dff7dd; }
 html[data-look] :is(.records .cup-list li, .rec-mine li) { background: rgba(0,0,0,.28); }
 html[data-look] .records .cup-list li.me { background: #2c6b3a; color: #fff; }
+html[data-look] .month { background: #12304a; border-color: #3b86b8; color: #d8f0ff; }
+html[data-look] .month .cup-list li.me { background: #1f628f; color: #fff; }
 html[data-look] .rec-mine strong { color: #8ff0a0; }
 html[data-look] .cup-ends { background: rgba(0,0,0,.45); }
 html[data-look] .titles { background: var(--panel2); border-color: var(--edge); }

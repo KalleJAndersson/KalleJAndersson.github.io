@@ -49,6 +49,7 @@
     others: null,        // what other players played last [{ id, ago: minutes }], null until the mailbox has answered
     played: null,        // most played games [{ id, plays, place }], every game starts at 3
     hallTab: '',         // which half of the Hall of Fame shows when it is one at a time: 'players' or 'games', '' until one is picked: see hallTab()
+    monthly: null,       // the list that starts over every month (GET /ranking), null: an older mailbox
     records: null,       // own bests beaten this week as the mailbox tells them (GET /ranking), null: an older mailbox
     boardTab: 'hall',    // which part of the board shows: 'hall', 'cup', 'titles' or 'records'
     filter: { text: '', category: '', status: '', priority: '', played: '', sort: 'rank', unrated: false, open: false }
@@ -467,7 +468,7 @@
       var answer = !guestApi() ? null : fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j || {}; }, function () { return {}; });
       // The player's own arcades come only from the mailbox, so they are taken however late it answers.
-      if (answer) answer.then(function (j) { if (j.together !== undefined) { state.together = j.together; renderTogether(view()); } if (j.records) { state.records = j.records; renderRecords(view()); renderBoard(); } takeHalls(j); takeSquads(j); takePrefs(j); renderHalls(view()); layout(); });
+      if (answer) answer.then(function (j) { if (j.together !== undefined) { state.together = j.together; renderTogether(view()); } if (j.records || j.monthly) { state.records = j.records || null; state.monthly = j.monthly || null; renderRecords(view()); renderMonth(); renderBoard(); } takeHalls(j); takeSquads(j); takePrefs(j); renderHalls(view()); layout(); });
       var asked = !answer ? {} : Promise.race([
         answer,
         new Promise(function (done) { setTimeout(done, 4000, {}); })
@@ -484,7 +485,7 @@
           if (!j || !Array.isArray(j.players)) return null;
           takePrefs(j);
           // An older mailbox sends no games: count every game from 3 so the list still shows.
-          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), others: Array.isArray(j.others) ? j.others : [], challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, squads: j.squads, squadsOpen: j.squadsOpen, squadFrom: j.squadFrom, hallFrom: j.hallFrom, hallBadges: j.hallBadges, records: j.records, together: j.together || null };
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), others: Array.isArray(j.others) ? j.others : [], challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, squads: j.squads, squadsOpen: j.squadsOpen, squadFrom: j.squadFrom, hallFrom: j.hallFrom, hallBadges: j.hallBadges, records: j.records, monthly: j.monthly, together: j.together || null };
         });
     } else {
       p = Promise.resolve(null);
@@ -514,6 +515,7 @@
       state.cup = r.cup; state.titles = r.titles; state.saves = r.saves;
       if (r.together !== undefined) state.together = r.together;
       if (r.records) state.records = r.records;
+      if (r.monthly) state.monthly = r.monthly;
       takeHalls(r);
       takeSquads(r);
       notePassed(r.me);
@@ -1409,14 +1411,16 @@
     return hero;
   }
 
-  // ---- The board: Hall of Fame, weekly cup, titles and personal records in one place, one at a time ----
+  // ---- The board: Hall of Fame, weekly cup, monthly list, titles and personal records in one place, one at a time ----
+  // [part, picture, name, the rest of the name, which narrow phones leave out]
   // A dot marks a tab that is new to the player. Kept in LS_TABS until it is opened.
   var LS_TABS = 'planner.tabs';
-  var BOARDS = [['hall', '🏆', 'Hall of Fame'], ['cup', '🥇', 'Weekly cup'], ['titles', '👑', 'Titles'], ['records', '📈', 'Records']];
+  var BOARDS = [['hall', '🏆', 'Hall of Fame'], ['cup', '🥇', 'Weekly', 'cup'], ['month', '🌟', 'Monthly', 'list'], ['titles', '👑', 'Titles'], ['records', '📈', 'Records']];
   function renderBoard() {
     var far = howFar(), has = {
       hall: !state.hallEmpty,
       cup: far >= STEP.cup && !!$('cup').firstChild,
+      month: far >= STEP.cup && !!$('month').firstChild,
       titles: far >= STEP.titles && !!$('titles').firstChild,
       records: far >= STEP.cup && !!$('records').firstChild
     };
@@ -1438,7 +1442,7 @@
           closeWins();
           renderBoard();
           if (b[0] === 'hall') renderHall(); // its sizes need it on screen
-        } }, [el('span', { 'aria-hidden': 'true', text: b[1] }), ' ' + b[2]]);
+        } }, [el('span', { 'aria-hidden': 'true', text: b[1] }), ' ' + b[2], b[3] ? el('span', { class: 'tab-more', text: ' ' + b[3] }) : null]);
       bar.appendChild(t);
       if (focus && b[0] === on) t.focus();
     });
@@ -1483,6 +1487,43 @@
       rows.length ? el('ol', { class: 'cup-list' }, rows) : el('p', { class: 'cup-empty', text: 'Nobody has played yet. Take the lead!' })
     ]));
     if (c.last) root.appendChild(el('p', { class: 'cup-last' }, ['Last winner: ', el('b', { text: S.playerName(c.last.name) }), ' 🏆', c.last.title ? ' in ' + c.last.title : '']));
+  }
+
+  // The monthly list (Kalle, 27 Dec 2026): like the Hall of Fame, but everyone starts from zero on the 1st, and the first three get
+  // a trophy. The mailbox counts it. Empty (so without a tab) without a mailbox that has it, or when the answer is from last month.
+  function monthName(m, how) { return new Date(m + '-15T12:00:00Z').toLocaleDateString('en-GB', { month: how || 'long', timeZone: 'UTC' }); }
+  // A star on a foot with the month on it, in gold, silver or bronze. The trophy shelf has the same (trophies.html on the games' site).
+  function monthTrophy(place, month) {
+    var c = [['#ffd54a', '#fff3b0', '#c98d14'], ['#cfd4e2', '#ffffff', '#8389a0'], ['#d9935c', '#ffd9b8', '#93562a']][place - 1], box = el('span', { class: 'month-trophy', 'aria-hidden': 'true' });
+    box.innerHTML = '<svg viewBox="0 0 92 106"><path d="M46 5 57 30 84 33 64 51 70 78 46 64 22 78 28 51 8 33 35 30z" fill="' + c[0] + '" stroke="' + c[2] + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M46 14 54 35 46 58 28 68 33 49 19 37 38 35z" fill="' + c[1] + '" opacity=".6"/><path d="M41 66h10v14H41z" fill="' + c[2] + '"/>' +
+      '<rect x="18" y="79" width="56" height="24" rx="5" fill="#4a2a63"/><text x="46" y="96" text-anchor="middle" font-family="Verdana, sans-serif" font-weight="bold" font-size="14" fill="' + c[1] + '">' + monthName(month, 'short').slice(0, 3).toUpperCase() + '</text></svg>';
+    return box;
+  }
+  function renderMonth() {
+    var m = state.monthly, root = $('month'), today = S.swedishDay();
+    if (!m || m.month !== today.slice(0, 7) || !Array.isArray(m.top)) { root.textContent = ''; root.removeAttribute('data-month'); return; }
+    var key = JSON.stringify([m, today, lsGet(LS_PLAYER)]);
+    if (root.getAttribute('data-month') === key) return;
+    root.setAttribute('data-month', key);
+    var left = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), 0)).getUTCDate() - +today.slice(8);
+    var row = function (p, name, me) {
+      return el('li', { class: me ? 'me' : '' }, [el('span', { class: 'cup-place', text: MEDALS[p.place - 1] || '#' + p.place }), el('span', { class: 'cup-name' }, [petEl(p.pic), S.playerName(name)]), el('span', { class: 'cup-score', text: plural(p.points, 'point', 'points') })]);
+    };
+    var list = m.top.length ? el('ol', { class: 'cup-list month-list', tabindex: '0', 'aria-label': 'Best players in ' + monthName(m.month) }, m.top.map(function (p) { return row(p, p.name, p.me); })) : el('p', { class: 'cup-empty', text: 'Nobody has played yet this month. Take the lead!' });
+    // Someone outside the list has their own line under it.
+    var mine = m.you && !m.top.some(function (p) { return p.me; }) ? el('ol', { class: 'cup-list month-mine' }, [row({ place: m.you.place, points: m.you.points, pic: state.prefs && state.prefs.pic }, lsGet(LS_PLAYER), true)]) : null;
+    // The trophies: who won them last month, or what there is to win. Players with equal points share a place.
+    var from = m.last ? m.last.month : m.warmup ? S.addDays(m.month + '-28', 7).slice(0, 7) : m.month;
+    root.textContent = '';
+    root.appendChild(el('div', { class: 'rec-head' }, [el('h2', { text: monthName(m.month) }), el('span', { class: 'cup-ends', text: left > 1 ? left + ' days left' : left === 1 ? 'Ends tomorrow' : 'Last day!' })]));
+    root.appendChild(el('p', { class: 'rec-how', text: m.warmup ? 'A warm-up. ' + monthName(from) + ' starts from zero.' : 'Everyone started from zero on the 1st.' }));
+    root.appendChild(el('div', { class: 'month-body' }, [
+      el('div', { class: 'month-col' }, [list, mine]),
+      el('div', { class: 'month-prizes' }, [el('h3', { text: m.last ? 'Winners in ' + monthName(from) : 'Trophies in ' + monthName(from) }), el('ul', {}, (m.last ? m.last.top : [1, 2, 3].map(function (n) { return { place: n }; })).map(function (p) {
+        return el('li', {}, [monthTrophy(p.place, from), el('b', { text: m.last ? S.playerName(p.name) : ['1st', '2nd', '3rd'][p.place - 1] })]);
+      }))])
+    ]));
   }
 
   // Personal records (Kalle, 27 Dec 2026): who beat their own best in the most games this week, and the player's own. A game
@@ -2078,6 +2119,7 @@
     renderChase(d);
     renderHalls(d);
     renderCup(d);
+    renderMonth();
     renderRecords(d);
     renderTogether(d);
     renderTitles(d);

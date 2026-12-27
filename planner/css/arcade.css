@@ -221,6 +221,20 @@ button.pick { cursor: pointer; }
 .rec-mine span { font-size: .9rem; font-variant-numeric: tabular-nums; }
 .rec-mine strong { color: #14702f; }
 .rec-more { margin: 5px 0 0; font-size: .9rem; }
+/* The monthly list: a list of five players and a half, so it shows that there are more, and the trophies beside it */
+#tab-month[aria-selected=true] { color: #0b4a6f; background: #e2f4ff; border-color: #58aede; }
+.month { background: #e2f4ff; border-color: #58aede; }
+.month-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 24px; align-items: center; }
+.month-col { min-width: 0; }
+.month-list { max-height: 144px; overflow-y: auto; scrollbar-width: thin; }
+.month-list li { min-height: 23px; }
+.month-mine { margin-top: 6px; }
+.month-prizes h3 { margin: 0 0 6px; font-size: 1rem; text-align: center; }
+.month-prizes ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.month-prizes { max-width: 330px; margin: 0 auto; }
+.month-prizes li { width: min(92px, calc(33.3% - 7px)); min-width: 0; text-align: center; }
+.month-prizes b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
+.month-trophy svg { display: block; width: 76px; height: 88px; margin: 0 auto 2px; }
 /* The tab says it already */
 .tabbed .hall-head h2, .tabbed .cup-head { display: none; }
 
@@ -307,7 +321,10 @@ body.guest .cat-chips { order: 3; flex: 1 1 100%; min-width: 0; display: flex; f
   .own-tab { flex-direction: column; gap: 4px; padding: 8px 4px; font-size: .88rem; }
   .board-tabs { gap: 4px; padding: 0 6px; }
   .board-tab.fresh::after { top: -4px; right: -3px; }
-  /* Four tabs fit beside each other with the picture above the name */
+  .month-body { grid-template-columns: minmax(0, 1fr); }
+  .month-trophy svg { width: 52px; height: 60px; }
+  .tab-more { display: none; }
+  /* Five tabs fit beside each other with the picture above the name */
   .board-tab { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 4px 8px; font-size: .84rem; white-space: nowrap; }
   #planner .titles-row { grid-template-columns: none; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: 142px; overflow-x: auto; margin: 0 -12px; padding: 0 12px 4px; }
   .toolbar input[type=search] { flex-basis: 100%; }
@@ -386,4 +403,5 @@ body.guest #game-body :is(.small, .by) { font-size: .95rem; }
 @media (max-width: 640px) { .together { padding: 11px; gap: 12px; } .tog-pic { flex: 1 0 100%; } .tog-side { flex: 1 0 100%; } }
 @media (prefers-reduced-motion: reduce) { .tog-cover .gone { animation: none; } }
 /* Bigger text on a narrow phone: the three tabs still fit */
+@media (max-width: 340px) { .board-tab { padding: 7px 1px 8px; font-size: .76rem; letter-spacing: -.02em; } }
 @media (max-width: 380px) { html.vb-big .board-tab { padding: 7px 2px 8px; font-size: .8rem; letter-spacing: -.02em; } }
