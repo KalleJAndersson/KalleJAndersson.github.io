@@ -146,6 +146,30 @@ test('the secret door: a look at 1000 points, open at 5000, and it never locks a
   assert.ok(!D.GAME || fs.existsSync(path.join(__dirname, '../..', D.GAME, 'index.html')), 'the game is there');
 });
 
+test('the garden: opens at ten creatures, travels in the link, and an old link has none', function () {
+  var G = require('../garden.js'), first = R.clean(null);
+  assert.strictEqual(G.OPEN, 10);
+  G.SLOTS.concat('g_thing').forEach(function (s) {
+    assert.ok(R.ITEMS.filter(function (i) { return i.slot === s && !i.need; }).length >= 2, s + ' has something free to choose between');
+    if (s !== 'g_thing') assert.ok(R.item(s, first[s]) && !R.item(s, first[s]).need, s + ' starts with something free');
+  });
+  G.ITEMS.filter(function (i) { return i[0] === 'g_sound' && i[1] !== 'none'; }).forEach(function (i) { assert.ok(require('../cozysound.js').IDS.indexOf(i[1]) >= 0, i[1]); });
+  var mine = R.clean({ gate: 1, g_sky: 'wishes', g_tree: 'castle', g_pets: 'swim', g_spots: ['dragon', 'dragon', 'nope', '', 'tent'], games: [] });
+  assert.deepStrictEqual(mine.g_spots, ['dragon', '', '', '', 'tent']);
+  assert.deepStrictEqual(R.unpack(R.pack(mine, [])).room, mine);
+  assert.ok(/^[A-Za-z0-9&=.~%_-]+$/.test(R.pack(mine, [])), 'the Worker accepts the link');
+  var shut = R.clean({ g_tree: 'castle', games: [] });
+  assert.ok(!/gd=/.test(R.pack(shut, [])) && R.unpack(R.pack(shut, [])).room.gate === 0, 'a closed garden is not sent');
+  G.ITEMS.forEach(function (i) {
+    if (/pets|sound/.test(i[0])) return;
+    var room = R.clean(null); if (i[0] === 'g_thing') room.g_spots[3] = i[1]; else room[i[0]] = i[1];
+    assert.ok(!/undefined|NaN/.test(G.still(room, 1500, 900, 600, 640)), i[1]);
+  });
+  for (var n = 0; n <= 12; n++) assert.ok(!/undefined|NaN/.test(G.gate(n)));
+  assert.ok(!/undefined|NaN/.test(G.house() + G.hedge() + G.ring(3)));
+  assert.deepStrictEqual([G.wet(0, 130), G.wet(400, 130), G.wet(0, 30)], [true, false, false]);
+});
+
 test('the page is saved for playing without internet', function () {
   assert.ok(/'room\.html'/.test(fs.readFileSync(path.join(__dirname, '../tools/offline.js'), 'utf8')));
 });

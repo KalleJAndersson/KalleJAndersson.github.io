@@ -9,13 +9,16 @@
  * Save: "mb.room" = { wall, floor, lights, rug, view, poster, mood, weather, curtains, sill, table, pets, sound: ids below, spots: [id or '', ...] what stands in the five places,
  *   games: [folder, ...] or null (the room picks them itself: auto, the ones it
  *   picked last time), have: [id, ...] what was won, which stays, seen: [id, ...]
- *   what the player has looked at, door: how far the secret door is (shared/secretdoor.js) }. It starts with "mb.", so it moves along with a progress code.
+ *   what the player has looked at, door: how far the secret door is (shared/secretdoor.js), and the garden's (shared/garden.js) }. It starts with "mb.", so it moves along with a progress code.
  *
  * Posters are the pictures everyone uncovered together (shared/posters.js); the mailbox tells which ones this player helped with.
  * A NEW POSTER: its id in the list of posters below. A NEW THING: one line in ITEMS, with its drawing. need: [what, how many], what is a key of NEED; without it it is free.
  * No DOM here, so Node can test it. Sizes are in the room's own units: a machine is 124 wide and 236 high. */
 (function (root) {
   'use strict';
+  // The garden outside has its own file, which must be loaded first. Its slots begin with g_.
+  var GARDEN = root.Garden || (typeof require === 'function' ? require('./garden.js') : null);
+  if (!GARDEN) return;
   var SPOTS = 5, MACHINES = 10, FOLDER = /^[A-Za-z0-9_-]{1,60}$/;
 
   // ---------- small helpers for the drawings ----------
@@ -255,7 +258,7 @@
     ['table', 'none', 'No table'], ['table', 'tea', 'Tea and cookies'], ['table', 'cocoa', 'Hot chocolate'], ['table', 'puzzle', 'Jigsaw puzzle', 'games', 6], ['table', 'cake', 'Birthday cake', 'badges', 3], ['table', 'pizza', 'Pizza night', 'points', 45], ['table', 'game', 'Board game', 'games', 12], ['table', 'feast', 'Royal feast', 'points', 350],
     ['pets', 'walk', 'Explore'], ['pets', 'nap', 'Take a nap'], ['pets', 'tea', 'Sit on cushions', 'points', 25], ['pets', 'dance', 'Dance party', 'points', 75],
     ['sound', 'none', 'Quiet'], ['sound', 'fire', 'Crackling fire'], ['sound', 'rain', 'Rain on the window'], ['sound', 'purr', 'Purring', 'pets', 1], ['sound', 'waves', 'Waves', 'points', 50], ['sound', 'box', 'Music box', 'points', 100], ['sound', 'night', 'Summer night', 'points', 200]
-  ].concat(['fireworks', 'lighthouse', 'balloons', 'treehouse', 'skywhale', 'train', 'robotgarden', 'moonarcade'].map(function (id) { return ['poster', id, 'Poster', 'p_' + id, 1]; })).map(function (a) { return { slot: a[0], id: a[1], key: a[0] + '.' + a[1], name: a[2], need: a[3] ? [a[3], a[4]] : null }; });
+  ].concat(['fireworks', 'lighthouse', 'balloons', 'treehouse', 'skywhale', 'train', 'robotgarden', 'moonarcade'].map(function (id) { return ['poster', id, 'Poster', 'p_' + id, 1]; }), GARDEN.ITEMS).map(function (a) { return { slot: a[0], id: a[1], key: a[0] + '.' + a[1], name: a[2], need: a[3] ? [a[3], a[4]] : null }; });
   var NEED = {
     points: function (n) { return 'Get ' + n + ' Hall of Fame points'; }, games: function (n) { return 'Play ' + n + ' different games'; },
     badges: function (n) { return 'Win ' + n + ' badges'; }, days: function (n) { return 'Play on ' + n + ' different days'; },
@@ -267,6 +270,7 @@
   // New ones go last, a link has them in this order: from before 26 Dec 2026 without a poster, before 27 Dec without mood and on.
   // What a room has until the player chooses (FIRST) is also what older rooms got.
   var SLOTS = ['wall', 'floor', 'lights', 'rug', 'view', 'poster', 'mood', 'weather', 'curtains', 'sill', 'table', 'pets', 'sound'], FIRST = { mood: 'auto', weather: 'clear', curtains: 'linen', sill: 'candles', table: 'tea', pets: 'walk', sound: 'none', poster: 'none', wall: 'stripes', floor: 'wood', lights: 'bulbs', rug: 'round', view: 'town', spots: ['', 'plant', 'sofa', '', ''] };
+  Object.assign(FIRST, GARDEN.FIRST);
   function item(slot, id) { return ITEMS.filter(function (i) { return i.slot === slot && i.id === id; })[0] || null; }
 
   function folders(list) { return (Array.isArray(list) ? list : []).filter(function (f, i, a) { return FOLDER.test(f) && a.indexOf(f) === i; }).slice(0, MACHINES); }
@@ -276,9 +280,13 @@
     s = s && typeof s === 'object' ? s : {};
     var out = {}, used = {};
     var keys = function (list) { return (Array.isArray(list) ? list : []).filter(function (k, i, a) { return ITEMS.some(function (x) { return x.key === k; }) && a.indexOf(k) === i; }); };
-    SLOTS.forEach(function (k) { out[k] = item(k, s[k]) ? s[k] : FIRST[k]; });
-    out.spots = (Array.isArray(s.spots) ? s.spots : FIRST.spots).slice(0, SPOTS).map(function (id) { var ok = item('thing', id) && !used[id]; used[id] = 1; return ok ? id : ''; });
-    while (out.spots.length < SPOTS) out.spots.push('');
+    SLOTS.concat(GARDEN.SLOTS).forEach(function (k) { out[k] = item(k, s[k]) ? s[k] : FIRST[k]; });
+    [['spots', 'thing'], ['g_spots', 'g_thing']].forEach(function (k) {
+      used = {};
+      out[k[0]] = (Array.isArray(s[k[0]]) ? s[k[0]] : FIRST[k[0]]).slice(0, SPOTS).map(function (id) { var ok = item(k[1], id) && !used[id]; used[id] = 1; return ok ? id : ''; });
+      while (out[k[0]].length < SPOTS) out[k[0]].push('');
+    });
+    out.gate = s.gate === 1 ? 1 : 0;
     out.games = Array.isArray(s.games) ? folders(s.games) : null;
     out.door = [1, 2, 3].indexOf(s.door) >= 0 ? s.door : 0;
     out.auto = folders(s.auto); out.have = keys(s.have); out.seen = keys(s.seen);
@@ -310,7 +318,8 @@
 
   // The room's part of a link to a friend; the trophies come from shared/shelflink.js. list: [{ folder, place }]
   function pack(room, list) {
-    return 'rm=' + SLOTS.map(function (k) { return room[k]; }).join('.') + '&sp=' + room.spots.join('.') + '&gm=' + list.map(function (m) { return m.folder + '.' + (m.place || 0); }).join('~');
+    return 'rm=' + SLOTS.map(function (k) { return room[k]; }).join('.') + '&sp=' + room.spots.join('.') + '&gm=' + list.map(function (m) { return m.folder + '.' + (m.place || 0); }).join('~') +
+      (room.gate ? '&gd=' + GARDEN.SLOTS.map(function (k) { return room[k]; }).join('.') + '&gt=' + room.g_spots.join('.') : ''); // only a garden that has opened
   }
   // null when it is not a link to a room.
   function unpack(text) {
@@ -319,6 +328,7 @@
     if (!q.rm) return null;
     q.rm.split('.').forEach(function (id, i) { if (SLOTS[i]) s[SLOTS[i]] = id; });
     s.spots = (q.sp || '').split('.');
+    if (q.gd) { s.gate = 1; q.gd.split('.').forEach(function (id, i) { if (GARDEN.SLOTS[i]) s[GARDEN.SLOTS[i]] = id; }); s.g_spots = (q.gt || '').split('.'); }
     var places = {};
     s.games = (q.gm || '').split('~').map(function (x) { var a = x.split('.'); places[a[0]] = /^\d{1,6}$/.test(a[1] || '') ? Number(a[1]) : 0; return a[0]; });
     var room = clean(s);
@@ -355,6 +365,7 @@
   var blob = function (x, y, c, shut) { return p('M' + (x - 22) + ' ' + y + 'Q' + (x - 22) + ' ' + (y - 40) + ' ' + x + ' ' + (y - 40) + 'T' + (x + 22) + ' ' + y + 'z', c) + (shut ? p('M' + (x - 11) + ' ' + (y - 20) + 'q4 4 8 0M' + (x + 3) + ' ' + (y - 20) + 'q4 4 8 0', null, '#2b2038', 2.500) : o(x - 7, y - 21, 3, 4, '#2b2038') + o(x + 7, y - 21, 3, 4, '#2b2038')) + p('M' + (x - 4) + ' ' + (y - 12) + 'q4 4 8 0', null, '#2b2038', 2); };
   var note = function (x, y, c) { return p('M' + (x + 4) + ' ' + y + 'v-18l12-4v18', null, c, 3) + o(x, y, 5, 4, c) + o(x + 12, y - 4, 5, 4, c); };
   var SIGNS = {
+    swim: function () { return p('M8 74q13-10 26 0t26 0 26 0 26 0V90H8z', '#5cb8e8') + blob(60, 72, '#8be06a') + p('M28 66a32 10 0 0 0 64 0v7a32 11 0 0 1-64 0z', '#ff7fa8') + p('M42 72l3 9M76 72l-3 9', null, '#fff', 5) + p('M8 82q13-10 26 0t26 0 26 0 26 0', null, '#d5f0ff', 4); },
     walk: function () { return blob(44, 66, '#8be06a') + p('M74 58h26M90 48l12 10-12 10', null, '#8d63d3', 5); },
     nap: function () { return blob(56, 70, '#5cc8e8', 1) + r(28, 54, 56, 20, '#f08aa4', 8) + p('M82 34h10L82 46h10M98 16h14L98 32h14', null, '#8d63d3', 4); },
     tea: function () { return o(60, 72, 42, 11, '#e2576b') + o(60, 68, 38, 8, '#ff8fa3') + blob(60, 68, '#ffb52e'); },
@@ -382,7 +393,9 @@
     if (i.slot === 'curtains') return svg(420, 315, g('translate(44 28)', windowArt(on({ curtains: i.id }), 12)));
     if (i.slot === 'sill') return svg(200, 120, r(0, 0, 200, 120, '#bfe4f7') + r(0, 104, 200, 16, '#fff') + g('translate(0 104)', SILLS[i.id]()));
     if (i.slot === 'table') return i.id === 'none' ? NONE : g_('0 -34 230 172', TABLES[i.id]());
-    if (i.slot === 'pets' || i.slot === 'sound') return svg(120, 90, r(0, 0, 120, 90, i.slot === 'pets' ? '#ffe3ec' : '#dfe9ff') + SIGNS[i.id === 'none' ? 'quiet' : i.id]());
+    var what = i.slot.replace('g_', '');
+    if (what === 'pets' || what === 'sound') return svg(120, 90, r(0, 0, 120, 90, what === 'pets' ? '#ffe3ec' : '#dfe9ff') + SIGNS[i.id === 'none' ? 'quiet' : i.id]());
+    if (what !== i.slot) return GARDEN.sample(i.slot, i.id);
     var t = THINGS[i.id], h = t[1] + 16, w = Math.max(h * 4 / 3, t[0] + 16);
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (t[0] - w) / 2 + ' -8 ' + w + ' ' + h + '" aria-hidden="true">' + t[2] + '</svg>';
   }
