@@ -319,7 +319,7 @@
     };
     return r;
   }
-  function leastWaiting(r) { r.unit = ['most stars, then the least waiting', 'flest stjärnor, sedan minst väntan']; return r; }
+  function leastWaiting(r) { r.waiting = true; r.unit = ['most stars, then the least waiting', 'flest stjärnor, sedan minst väntan']; return r; }
   function withToday(r, today) { r.today = today; return r; }
   function starsIn(key, field) { return function () { var s = J(key); return s && s[field || 'stars']; }; }
 
@@ -576,8 +576,9 @@
     // The name was changed in another game or in the planner: move this game's scores along.
     if (st.me && st.me !== name) rename(st, st.me, name);
     st.me = name;
+    var before = st.entries.filter(function (e) { return same(e.name, name); })[0], from = before ? before.best : 0;
     var beat = record(st, name, best, today, day);
-    if (beat) doc.dispatchEvent(new Event('vb-beat')); // for shared/arcadestats.js
+    if (beat) doc.dispatchEvent(new CustomEvent('vb-beat', { detail: { from: from, to: best } })); // for shared/arcadestats.js and shared/record.js
     store(GAME, st);
     refreshDot(false);
     // A score that went up means a round just ended: count it, and tell the world board.
@@ -587,12 +588,13 @@
     sendWorld(name, best, today, day, seasonScore(J('lb.month.' + GAME), day.slice(0, 7)));
     // The comparison after a round says it already, and the toast would cover its buttons.
     // With starTime nearly every round is a new best, and the next one is already on the clock.
+    // shared/record.js cheers when the round is over, so this is only for scores that grow all the time.
     var shown = doc.querySelector('.lb-cmp');
-    if (beat && !R.starTime && !(shown && shown.offsetParent)) toast(T('🏆 New best! Tap 🏆 to share it.', '🏆 Nytt rekord! Tryck på 🏆 och dela.'));
+    if (beat && !R.starTime && (R.grow || !root.PersonalRecord) && !(shown && shown.offsetParent)) toast(T('🏆 New best! Tap 🏆 to share it.', '🏆 Nytt rekord! Tryck på 🏆 och dela.'));
   }
 
   // How a round went, for this month's score (see the top).
-  // The event is for shared/battle.js: a round is over.
+  // The event is for shared/battle.js and shared/record.js: a round is over.
   function season(r) {
     if (GAME) doc.dispatchEvent(new CustomEvent('vb-round', { detail: r }));
     if (GAME) keepSeason(GAME, function (st) { return seasonRound(st, month(), r); });
