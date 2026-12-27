@@ -47,6 +47,33 @@ test('renaming moves the player\'s scores', function () {
   assert.deepStrictEqual(st.entries.map(function (e) { return [e.name, e.best]; }), [['Kalle', 10]]);
 });
 
+test('the board shows whole numbers, so close scores can be told apart', function () {
+  assert.strictEqual(L.whole(13980), '13,980');
+  assert.strictEqual(L.whole(13970), '13,970');
+  assert.strictEqual(L.whole(13980, true).replace(/\s/g, ' '), '13 980');
+  assert.strictEqual(L.whole(4.2e9), '4.2B');
+});
+
+test('the board shows the top 10, and your own line when you are further down', function () {
+  var list = [];
+  for (var i = 1; i <= 50; i++) list.push({ name: 'P' + i, score: 1000 - i });
+  var s = L.shown(list, 3, null);
+  assert.strictEqual(s.top.length, 10);
+  assert.strictEqual(s.me, 2);
+  assert.strictEqual(s.below, null);
+  assert.strictEqual(L.shown(list, 10, null).me, 9);
+  s = L.shown(list, 11, null);
+  assert.strictEqual(s.me, -1);
+  assert.deepStrictEqual([s.below.place, s.below.name, s.below.score], [11, 'P11', 989]);
+  // Further down than the mailbox sends names for.
+  s = L.shown(list, 212, { name: 'Me', score: 40, place: 0 });
+  assert.deepStrictEqual([s.below.place, s.below.name, s.below.score], [212, 'Me', 40]);
+  // Not on the board (yet): with a score, a line; without one, none.
+  assert.strictEqual(L.shown(list, 0, { name: 'Me', score: 40, place: 51 }).below.place, 51);
+  assert.strictEqual(L.shown(list, 0, null).below, null);
+  assert.deepStrictEqual(L.shown([], 0, null), { top: [], me: -1, below: null });
+});
+
 test('big numbers are short', function () {
   assert.strictEqual(L.short(950), '950');
   assert.strictEqual(L.short(12345), '12.3k');
