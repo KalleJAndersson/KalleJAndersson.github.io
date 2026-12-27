@@ -54,7 +54,7 @@
   function newGame(opts) {
     var names = cleanNames(opts.names || []);
     var mode = opts.mode === 'hands' ? 'hands' : 'pass';
-    if (mode === 'pass' && names.length < MIN_PLAYERS) throw new Error('Minst ' + MIN_PLAYERS + ' spelare');
+    if (mode === 'pass' && names.length < MIN_PLAYERS) throw new Error('At least ' + MIN_PLAYERS + ' players');
     var rand = rng(opts.seed == null ? Date.now() : opts.seed);
     var deck = shuffle(opts.sets.map(function (_, i) { return i; }), rand);
     var rounds = Math.max(1, Math.min(opts.rounds || 10, deck.length));
@@ -81,7 +81,7 @@
   function isOver(g) { return g.round >= g.deck.length; }
 
   function castVote(g, player, slot) {
-    if (slot < 0 || slot > 3) throw new Error('Ogiltigt val');
+    if (slot < 0 || slot > 3) throw new Error('Invalid choice');
     g.votes[player] = slot;
   }
 
@@ -160,20 +160,20 @@
     var name = function (i) { return set.items[i].n; };
     var who = function (list) {
       var n = list.map(function (p) { return g.players[p].name; });
-      return n.length <= 1 ? (n[0] || '') : n.slice(0, -1).join(', ') + ' och ' + n[n.length - 1];
+      return n.length <= 1 ? (n[0] || '') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1];
     };
-    if (!r || r.total === 0) return { kind: 'none', text: 'Ingen röstade. Prata om vilken ni tycker ska bort!' };
+    if (!r || r.total === 0) return { kind: 'none', text: 'Nobody voted. Talk about which one you think has to go!' };
 
     if (r.leaders.length > 1) {
-      return { kind: 'tie', text: 'Oavgjort mellan ' + r.leaders.map(name).join(' och ') +
-        '! Försök övertyga varandra, och rösta om om ni vill.' };
+      return { kind: 'tie', text: 'A tie between ' + r.leaders.map(name).join(' and ') +
+        '! Try to convince each other, and vote again if you like.' };
     }
     var top = r.leaders[0];
     if (r.counts[top] === r.total && r.total > 1) {
       return { kind: 'unanimous', text: pick([
-        'Alla valde ' + name(top) + '! Kan någon hitta ett bra skäl för att en ANNAN ska bort?',
-        'Helt enigt: ' + name(top) + '. Men varför? Säg skälet samtidigt på tre, två, ett!',
-        'Alla tänkte lika. Vem kan komma på det knasigaste skälet för någon av de andra?'
+        'Everyone picked ' + name(top) + '! Can anyone find a good reason why ANOTHER one has to go?',
+        'All agreed: ' + name(top) + '. But why? Say your reason together in three, two, one!',
+        'Everyone thought the same. Who can find the silliest reason for one of the others?'
       ]) };
     }
     if (g.mode === 'pass') {
@@ -182,19 +182,19 @@
       r.voters.forEach(function (list, slot) { if (list.length === 1 && slot !== top) lonely.push(list[0]); });
       if (lonely.length) {
         var p = pick(lonely);
-        return { kind: 'lonely', player: p, text: g.players[p].name + ' var ensam om att välja ' +
-          name(g.votes[p]) + '. Berätta varför! Kan du få någon att ändra sig?' };
+        return { kind: 'lonely', player: p, text: g.players[p].name + ' was the only one to pick ' +
+          name(g.votes[p]) + '. Tell us why! Can you change anyone\'s mind?' };
       }
       var minority = [];
       r.voters.forEach(function (list, slot) { if (slot !== top) minority = minority.concat(list); });
       if (minority.length) {
-        return { kind: 'minority', text: who(minority) + ' valde inte ' + name(top) +
-          '. Vad såg ni som de andra missade?' };
+        return { kind: 'minority', text: who(minority) + ' did not pick ' + name(top) +
+          '. What did you see that the others missed?' };
       }
     }
     return { kind: 'majority', text: pick([
-      'Flest valde ' + name(top) + '. Hur tänkte ni som valde något annat?',
-      name(top) + ' ska bort enligt de flesta. Finns det ett ännu bättre skäl än det första som sägs?'
+      'Most people picked ' + name(top) + '. If you picked something else, what were you thinking?',
+      name(top) + ' has to go, most people say. Is there an even better reason than the first one you hear?'
     ]) };
   }
 

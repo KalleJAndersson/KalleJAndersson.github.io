@@ -1,4 +1,4 @@
-/* Fossiljakt: drawing, input and screens. Rules live in rules.js, sound in audio.js. */
+/* Fossil Hunt (called Fossiljakt until 27 Dec 2026): drawing, input and screens. Rules live in rules.js, sound in audio.js. */
 (function () {
   'use strict';
   var FJ = window.FJ, SND = window.FJAudio;
@@ -7,48 +7,29 @@
 
   /* ---------- text ---------- */
   var STR = {
-    sv: {
-      tagline: 'En mysig jakt på dinosauriefossil', start: 'Börja leta', book: 'Samlarbok', map: 'Karta', home: 'Startsidan',
-      how: 'Svep metalldetektorn över marken. Ju varmare signal, desto närmare är fossilet. Gräv där det piper som mest, och skrapa och pensla sedan försiktigt fram fyndet.',
-      whereTo: 'Vart vill du resa?', found: 'fossil hittade', left: 'Fossil kvar här: ', allFound: 'Alla fynd här är hittade!',
-      exploreHint: 'Rör detektorn över marken. Klicka för att gräva där signalen är som starkast.',
-      digHere: 'Gräv här', silent: 'Tyst...', cold: 'Kallt', cool: 'Svalt', warm: 'Ljummet', hot: 'Varmt!', burning: 'Hett! Gräv!',
-      miss: ['Bara sand och småsten här.', 'Inget här. Signalen kommer från ett annat håll.', 'Hmm, bara en gammal kotte... nej, en sten.'],
-      spade: 'Spade', spadeInfo: 'Snabb, men kan skada benet', scraper: 'Skrapa', scraperInfo: 'För jord och lera', brush: 'Pensel', brushInfo: 'Varsam, för sista lagret',
-      uncovered: 'Frilagt', condition: 'Skick', leave: 'Lämna', digTitle: 'Utgrävning',
-      tips: ['Börja med spaden för att ta bort det översta lagret.', 'Byt till skrapan när du ser att jorden blir mörkare.', 'Penseln skadar aldrig fossilet. Använd den nära benet.'],
-      careful: 'Försiktigt! Spaden skadade fossilet.', carefulScrape: 'Akta, skrapan repar benet.',
-      newFind: 'Nytt fynd i samlarboken!', better: 'Bättre skick än förra gången!', dupe: 'Du har hittat denna förut ({n} st)',
-      keepLooking: 'Fortsätt leta', backToMap: 'Tillbaka till kartan', tripDone: 'Alla fossil på platsen är hittade!',
-      bookTitle: 'Samlarboken', bookCount: '{a} av {b} fossil', close: 'Stäng', unknown: '???', unknownFact: 'Ett okänt fossil. Leta i {p} för att hitta det.',
-      rarity: { common: 'Vanlig', uncommon: 'Ovanlig', special: 'Sällsynt', rare: 'Mycket sällsynt' },
-      lang: 'English', allDone: 'Du har hittat alla 16 fossil. Grattis, mästerpaleontolog!'
-    },
-    en: {
-      tagline: 'A cozy hunt for dinosaur fossils', start: 'Start exploring', book: 'Collection', map: 'Map', home: 'Title',
-      how: 'Sweep the metal detector over the ground. The warmer the signal, the closer the fossil. Dig where it beeps the most, then scrape and brush the find free with care.',
-      whereTo: 'Where do you want to go?', found: 'fossils found', left: 'Fossils left here: ', allFound: 'Everything here is found!',
-      exploreHint: 'Move the detector over the ground. Click to dig where the signal is strongest.',
-      digHere: 'Dig here', silent: 'Silent...', cold: 'Cold', cool: 'Cool', warm: 'Warm', hot: 'Hot!', burning: 'Burning! Dig!',
-      miss: ['Just sand and pebbles here.', 'Nothing here. The signal comes from somewhere else.', 'Hmm, an old pine cone... no, a rock.'],
-      spade: 'Spade', spadeInfo: 'Fast, but can harm the bone', scraper: 'Scraper', scraperInfo: 'For soil and clay', brush: 'Brush', brushInfo: 'Gentle, for the last layer',
-      uncovered: 'Uncovered', condition: 'Condition', leave: 'Leave', digTitle: 'Excavation',
-      tips: ['Start with the spade to clear the top layer.', 'Switch to the scraper when the soil turns darker.', 'The brush never harms the fossil. Use it near the bone.'],
-      careful: 'Careful! The spade damaged the fossil.', carefulScrape: 'Watch out, the scraper scratches the bone.',
-      newFind: 'New find for the collection!', better: 'Better condition than last time!', dupe: 'You have found this before ({n} total)',
-      keepLooking: 'Keep looking', backToMap: 'Back to the map', tripDone: 'Every fossil here is found!',
-      bookTitle: 'Collection book', bookCount: '{a} of {b} fossils', close: 'Close', unknown: '???', unknownFact: 'An unknown fossil. Search {p} to find it.',
-      rarity: { common: 'Common', uncommon: 'Uncommon', special: 'Scarce', rare: 'Very rare' },
-      lang: 'Svenska', allDone: 'You found all 16 fossils. Congratulations, master palaeontologist!'
-    }
+    tagline: 'A cozy hunt for dinosaur fossils', start: 'Start exploring', book: 'Collection', map: 'Map', home: 'Title',
+    how: 'Sweep the metal detector over the ground. The warmer the signal, the closer the fossil. Dig where it beeps the most, then scrape and brush the find free with care.',
+    whereTo: 'Where do you want to go?', found: 'fossils found', left: 'Fossils left here: ', allFound: 'Everything here is found!',
+    exploreHint: 'Move the detector over the ground. Click to dig where the signal is strongest.',
+    digHere: 'Dig here', silent: 'Silent...', cold: 'Cold', cool: 'Cool', warm: 'Warm', hot: 'Hot!', burning: 'Burning! Dig!',
+    miss: ['Just sand and pebbles here.', 'Nothing here. The signal comes from somewhere else.', 'Hmm, an old pine cone... no, a rock.'],
+    spade: 'Spade', spadeInfo: 'Fast, but can harm the bone', scraper: 'Scraper', scraperInfo: 'For soil and clay', brush: 'Brush', brushInfo: 'Gentle, for the last layer',
+    uncovered: 'Uncovered', condition: 'Condition', leave: 'Leave', digTitle: 'Excavation',
+    tips: ['Start with the spade to clear the top layer.', 'Switch to the scraper when the soil turns darker.', 'The brush never harms the fossil. Use it near the bone.'],
+    careful: 'Careful! The spade damaged the fossil.', carefulScrape: 'Watch out, the scraper scratches the bone.',
+    newFind: 'New find for the collection!', better: 'Better condition than last time!', dupe: 'You have found this before ({n} total)',
+    keepLooking: 'Keep looking', backToMap: 'Back to the map', tripDone: 'Every fossil here is found!',
+    bookTitle: 'Collection book', bookCount: '{a} of {b} fossils', close: 'Close', unknown: '???', unknownFact: 'An unknown fossil. Search {p} to find it.',
+    rarity: { common: 'Common', uncommon: 'Uncommon', special: 'Scarce', rare: 'Very rare' },
+    allDone: 'You found all 16 fossils. Congratulations, master palaeontologist!'
   };
 
   /* ---------- save ---------- */
   var SAVE_KEY = 'fossiljakt.save.v1';
-  var save = { lang: 'sv', muted: false, col: {} };
+  var save = { muted: false, col: {} };
   try { var raw = localStorage.getItem(SAVE_KEY); if (raw) save = Object.assign(save, JSON.parse(raw)); } catch (e) { /* storage blocked */ }
   function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
-  function t(k) { return STR[save.lang][k]; }
+  function t(k) { return STR[k]; }
   function fmt(s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k]; }); }
   SND.setMuted(save.muted);
 
@@ -338,11 +319,9 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { show('toast', false); }, ms || 2200);
   }
 
-  /* ---------- language ---------- */
-  function applyLang() {
-    document.documentElement.lang = save.lang;
+  /* ---------- words ---------- */
+  function fillText() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = t(el.getAttribute('data-t')); });
-    $('langBtn').textContent = t('lang');
     if (mode === 'explore') updateExploreHud();
     if (mode === 'dig') updateDigHud();
     buildMap();
@@ -361,8 +340,8 @@
       var cv = document.createElement('canvas'); cv.width = 370; cv.height = 232;
       cv.getContext('2d').drawImage(background(b.id), 0, 0, W * 2, H * 2, 0, 0, 370, 232);
       card.appendChild(cv);
-      var nm = document.createElement('b'); nm.textContent = b.name[save.lang]; card.appendChild(nm);
-      var bl = document.createElement('p'); bl.textContent = b.blurb[save.lang]; card.appendChild(bl);
+      var nm = document.createElement('b'); nm.textContent = b.name; card.appendChild(nm);
+      var bl = document.createElement('p'); bl.textContent = b.blurb; card.appendChild(bl);
       var pr = document.createElement('span'); pr.className = 'prog'; pr.textContent = p.found + ' / ' + p.total + ' ' + t('found'); card.appendChild(pr);
       card.addEventListener('click', function () { SND.click(); startTrip(b.id); });
       wrap.appendChild(card);
@@ -373,14 +352,14 @@
   function startTrip(id) {
     biome = biomeById(id);
     trip = FJ.planTrip(id, (Date.now() & 0x7fffffff) ^ (Math.random() * 1e9), save.col, ASPECT, 3);
-    $('placeName').textContent = biome.name[save.lang];
+    $('placeName').textContent = biome.name;
     setMode('explore');
     updateExploreHud();
   }
 
   function updateExploreHud() {
     if (!trip) return;
-    $('placeName').textContent = biome.name[save.lang];
+    $('placeName').textContent = biome.name;
     var left = FJ.remaining(trip);
     $('leftText').textContent = left ? t('left') + left : t('allFound');
   }
@@ -458,7 +437,7 @@
     siteCols = boneColors(f, biome);
     siteEdge = edgeDistance(site.mask, site.W, site.H);
     gridDirty = true; particles = []; tipIndex = 0;
-    $('digTitle').textContent = t('digTitle') + ' · ' + biome.name[save.lang];
+    $('digTitle').textContent = t('digTitle') + ' · ' + biome.name;
     setTool('spade');
     setMode('dig');
     updateDigHud();
@@ -546,9 +525,9 @@
     var g = $('foundArt').getContext('2d');
     var vg = g.createRadialGradient(240, 165, 80, 240, 165, 300); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(120,80,40,.35)');
     g.fillStyle = vg; g.fillRect(0, 0, 480, 330);
-    $('foundName').textContent = f.name[save.lang];
+    $('foundName').textContent = f.name;
     $('foundStars').innerHTML = '★'.repeat(stars) + '<span class="dim">' + '★'.repeat(3 - stars) + '</span>';
-    $('foundFact').textContent = f.fact[save.lang];
+    $('foundFact').textContent = f.fact;
     $('foundBadge').textContent = res.isNew ? t('newFind') : res.better ? t('better') : fmt(t('dupe'), { n: save.col[id].count });
     var done = FJ.remaining(trip) === 0;
     $('foundBtn').textContent = done ? t('backToMap') : t('keepLooking');
@@ -683,7 +662,7 @@
     var grid = $('bookGrid'); grid.innerHTML = '';
     var total = 0;
     FJ.BIOMES.forEach(function (b) {
-      var head = document.createElement('div'); head.className = 'bk-head'; head.textContent = b.name[save.lang]; grid.appendChild(head);
+      var head = document.createElement('div'); head.className = 'bk-head'; head.textContent = b.name; grid.appendChild(head);
       FJ.FOSSILS.filter(function (f) { return f.biome === b.id; }).forEach(function (f) {
         var e = save.col[f.id], have = e && e.count > 0;
         if (have) total++;
@@ -691,14 +670,14 @@
         var cv = document.createElement('canvas'); cv.width = 160; cv.height = 110; drawArt(cv, f.id, !have);
         card.appendChild(cv);
         var info = document.createElement('div');
-        var nm = document.createElement('b'); nm.textContent = have ? f.name[save.lang] : t('unknown');
+        var nm = document.createElement('b'); nm.textContent = have ? f.name : t('unknown');
         var st = document.createElement('span'); st.textContent = have ? starText(e.best) : t('rarity')[f.rarity];
         info.appendChild(nm); info.appendChild(st); card.appendChild(info);
         card.addEventListener('click', function () {
           SND.click();
           var det = $('bookDetail'); show('bookDetail', true);
-          det.textContent = have ? f.name[save.lang] + ' (' + t('rarity')[f.rarity].toLowerCase() + ', ×' + e.count + '): ' + f.fact[save.lang]
-            : fmt(t('unknownFact'), { p: b.name[save.lang] });
+          det.textContent = have ? f.name + ' (' + t('rarity')[f.rarity].toLowerCase() + ', ×' + e.count + '): ' + f.fact
+            : fmt(t('unknownFact'), { p: b.name });
         });
         grid.appendChild(card);
       });
@@ -758,7 +737,6 @@
   $('mapBtn').addEventListener('click', function () { SND.click(); buildMap(); setMode('map'); });
   $('digBtn').addEventListener('click', function () { SND.unlock(); digAt(pointer.x, pointer.y); });
   $('leaveBtn').addEventListener('click', function () { SND.click(); site = null; setMode('explore'); updateExploreHud(); });
-  $('langBtn').addEventListener('click', function () { save.lang = save.lang === 'sv' ? 'en' : 'sv'; persist(); applyLang(); });
   $('foundBtn').addEventListener('click', function () {
     SND.click(); show('found', false); site = null;
     if ($('foundBtn').dataset.next === 'map') { toast(t('tripDone')); buildMap(); setMode('map'); }
@@ -802,7 +780,7 @@
     requestAnimationFrame(frame);
   }
 
-  applyLang(); updateMute(); setMode('title');
+  fillText(); updateMute(); setMode('title');
   requestAnimationFrame(frame);
   window.Fossiljakt = { state: function () { return { mode: mode, trip: trip, site: site, tool: tool }; }, startTrip: startTrip, startDig: startDig, applyAt: function (x, y) { applyAt(x, y); }, setTool: setTool };
 })();

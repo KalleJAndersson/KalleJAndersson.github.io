@@ -8,7 +8,7 @@ A phone party game built on Squeaky Peek. 2 to 8 players, each on their own phon
 3. Turns go round: everyone except the photo's owner wipes a dirty window on their phone (6 swipes, 60 s) and types or taps an answer. Right = 500 + up to 500 for glass still dirty, close = half. The owner marks typed answers right / close / wrong (the game pre-fills obvious matches) and gets 200 per right and 100 per close friend.
 4. Podium with Mind reader, Eagle eyes, Best photographer and So close. Share the result as text. Play again with new photos.
 
-Each phone picks English or Swedish (🇸🇪 button on the start and join screens, `js/i18n.js`, saved as `pp.lang`). Quick questions travel as a key, so each phone shows them in its own language.
+All words are in `js/i18n.js`, English only since 27 Dec 2026 (Kalle). Quick questions travel as a key.
 
 ## Privacy
 - Photos are shrunk and re-saved as JPEG on the phone (that also drops GPS and other camera data), and sent phone to host phone to phones over an encrypted WebRTC data channel.
@@ -19,7 +19,7 @@ Each phone picks English or Swedish (🇸🇪 button on the start and join scree
 Reuses Squeaky Peek's window, grime, squeegee and sounds from `../squeakypeek/js/` (glass.js takes a `backdrop` option to draw a photo instead of a resident) and its vendored PeerJS/QR code.
 - `js/rules.js` pure rules (scoring, auto judging, round order, input cleaning). Tests: `node peekparty/tests/rules.test.js`
 - `js/net.js` PeerJS wrapper, cuts big messages (photos) into pieces
-- `js/i18n.js` English + Swedish words
+- `js/i18n.js` all words on the screens
 - `js/store.js` the host's prepared photos (IndexedDB)
 - `js/photo.js` photo loading/shrinking and the title picture
 - `js/party.js` host state machine + phone screens. The host phone talks to itself through a local loopback.

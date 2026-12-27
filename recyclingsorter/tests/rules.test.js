@@ -28,10 +28,10 @@ function run(n, seed, player, maxT) {
   return s;
 }
 
-test('every item has a name in both languages and a known material', function () {
+test('every item has a name and a known material', function () {
   Object.keys(RS.ITEMS).forEach(function (k) {
     var it = RS.ITEMS[k];
-    assert.ok(it.name.en && it.name.sv, k);
+    assert.ok(it.name, k);
     assert.ok(['paper', 'plastic', 'glass', 'metal', 'food', 'textile', 'hazard', 'rest'].indexOf(it.mat) >= 0, k);
     (it.parts || []).forEach(function (p) { assert.ok(RS.ITEMS[p], k + ' part ' + p); });
   });
@@ -42,7 +42,7 @@ test('one new rule per level, and each level has a config', function () {
   assert.strictEqual(RS.RULES.length + RS.DAYS.length, RS.LEVELS.length);
   RS.DAYS.forEach(function (d, i) {
     assert.strictEqual(d.level, RS.RULES.length + 1 + i);
-    assert.ok(d.title.sv && d.text.sv, d.id);
+    assert.ok(d.title && d.text, d.id);
     assert.ok(RS.poolFor(d.level).some(function (k) { return RS.touchedBy(k, d.more); }), d.id);
   });
 });

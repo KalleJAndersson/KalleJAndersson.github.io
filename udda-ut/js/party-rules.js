@@ -29,13 +29,13 @@
   var BONUS = 200;                   // bästa motiveringen (värden delar ut)
 
   var MODES = {
-    flock: { id: 'flock', icon: '🐑', name: 'Flocken', short: 'Rösta som de flesta', long: 'Välj den du tror att FLEST väljer. Snabba svar ger extra poäng.' },
-    judge: { id: 'judge', icon: '👑', name: 'Domaren', short: 'Gissa domarens val', long: 'En i taget är domare och bestämmer i hemlighet. Alla andra gissar vad domaren väljer.' },
-    agree: { id: 'agree', icon: '🤝', name: 'Enas!', short: 'Försvara din sak, enas sen', long: 'Alla får varsin sak att försvara. Prata, övertyga, och rösta sedan. Bara om ALLA väljer samma blir det poäng.' },
-    lone: { id: 'lone', icon: '🦄', name: 'Enstöring', short: 'Var ensam om ditt val', long: 'Poäng om ingen annan väljer samma som du. Tänk annorlunda!' },
-    clue: { id: 'clue', icon: '🔍', name: 'Ledtråden', short: 'Vilken sak gäller ledtråden?', long: 'En ledtråd visas. Hitta saken den handlar om, så fort du kan!' },
-    egg: { id: 'egg', icon: '🥚', name: 'Guldägget', short: 'Hitta det gömda ägget', long: 'Ankan har gömt ett guldägg under en av sakerna. Gissa var! Ren tur.' },
-    mix: { id: 'mix', icon: '🎲', name: 'Mix', short: 'Slumpat läge varje gång', long: 'Varje omgång lottas ett nytt läge. Ingen vet vad som kommer!' }
+    flock: { id: 'flock', icon: '🐑', name: 'The Flock', short: 'Vote like the majority', long: 'Pick the one you think MOST people pick. Fast answers give extra points.' },
+    judge: { id: 'judge', icon: '👑', name: 'The Judge', short: 'Guess the judge\'s pick', long: 'One player at a time is the judge and decides in secret. Everyone else guesses what the judge picks.' },
+    agree: { id: 'agree', icon: '🤝', name: 'Agree!', short: 'Defend your thing, then agree', long: 'Everyone gets a thing to defend. Talk, convince, then vote. You only score if EVERYONE picks the same.' },
+    lone: { id: 'lone', icon: '🦄', name: 'Lone Unicorn', short: 'Be alone with your pick', long: 'You score if nobody else picks the same as you. Think differently!' },
+    clue: { id: 'clue', icon: '🔍', name: 'The Clue', short: 'Which thing is the clue about?', long: 'A clue is shown. Find the thing it is about, as fast as you can!' },
+    egg: { id: 'egg', icon: '🥚', name: 'The Golden Egg', short: 'Find the hidden egg', long: 'The duck has hidden a golden egg under one of the things. Guess where! Pure luck.' },
+    mix: { id: 'mix', icon: '🎲', name: 'Mix', short: 'A random mode every time', long: 'Every round draws a new mode. Nobody knows what comes next!' }
   };
   // Lägen som Mix lottar mellan (aldrig samma två gånger i rad).
   var MIX_ORDER = ['flock', 'judge', 'lone', 'clue', 'egg'];   // 🤝 Enas! togs bort ur spelet (Kalles kommentar 20 dec); reglerna finns kvar
@@ -120,8 +120,8 @@
    * Ledtrådar som passar på mer än en av de fyra sakerna är inte med (i ett party avgör gruppen).
    */
   var SOLO_ROUNDS = 15;
-  var SOLO_SKIP = ['Mat:Pizza', 'Rymden:Månen', 'Småkryp:Fjäril', 'Kroppen:Öra', 'Röra på sig:Cykla', 'Vatten:Våg', 'Gult och lila:Majs',
-    'Sommar:Segelbåt', 'Dinosaurier och sånt:T-rex', 'Djurungar:Kyckling', 'På lekplatsen:Sandlåda', 'Bokstäver:L', 'Ord som rimmar:Ljus', 'Saker med hjul:Sparkcykel'];
+  var SOLO_SKIP = ['Food:Pizza', 'Space:Moon', 'Creepy-crawlies:Butterfly', 'The body:Ear', 'Get moving:Cycling', 'Water:Wave', 'Yellow and purple:Corn',
+    'Summer:Sailing boat', 'Dinosaurs and such:T. rex', 'Baby animals:Chick', 'At the playground:Sandpit', 'Letters:L', 'Things with wheels:Scooter'];
   function soloPlan(sets, seed) {
     var rand = makeRng(seed);
     return plan({ sets: sets, rounds: SOLO_ROUNDS, mode: 'clue', pids: ['me'], seed: seed }).map(function (r, i) {
@@ -254,38 +254,38 @@
     var it = function (slot) { return items[slot] ? items[slot].n : '?'; };
     var votedAll = res.counts.reduce(function (s, c) { return s + c; }, 0);
     if (res.mode === 'judge') {
-      if (res.judgePick == null) return 'Domaren hann inte välja! Vad hade du valt?';
-      return 'Domaren valde ' + it(res.judgePick) + '. Berätta varför, domare!' +
-        (res.match.length ? '' : ' Ingen gissade rätt den här gången.');
+      if (res.judgePick == null) return 'The judge ran out of time! What would you have picked?';
+      return 'The judge picked ' + it(res.judgePick) + '. Tell us why, judge!' +
+        (res.match.length ? '' : ' Nobody guessed right this time.');
     }
     if (res.mode === 'clue') {
-      if (res.spot == null) return 'Vilken sak tror du ledtråden gällde?';
-      return 'Ledtråden gällde ' + it(res.spot) + '. Kan ni hitta en ledtråd för någon av de andra?';
+      if (res.spot == null) return 'Which thing do you think the clue was about?';
+      return 'The clue was about ' + it(res.spot) + '. Can you make up a clue for one of the others?';
     }
     if (res.mode === 'egg') {
-      if (res.spot == null) return 'Var tror ni ägget låg?';
-      return res.match.length ? 'Ägget låg under ' + it(res.spot) + '! Hur visste ' + res.match.map(nm).join(' och ') + '?'
-        : 'Ägget låg under ' + it(res.spot) + ' och ingen hittade det! Vilken sak ska bort, tycker ni?';
+      if (res.spot == null) return 'Where do you think the egg was?';
+      return res.match.length ? 'The egg was under ' + it(res.spot) + '! How did ' + res.match.map(nm).join(' and ') + ' know?'
+        : 'The egg was under ' + it(res.spot) + ' and nobody found it! Which thing do you think has to go?';
     }
     if (res.mode === 'agree') {
-      return res.team ? 'Ni blev överens: ' + it(res.out) + ' ska bort! Vem övertygade er?'
-        : 'Ni blev inte överens. Vem höll fast vid sin sak längst?';
+      return res.team ? 'You agreed: ' + it(res.out) + ' has to go! Who convinced you?'
+        : 'You did not agree. Who held on to their thing the longest?';
     }
-    if (!votedAll) return 'Ingen hann rösta! Vilken tycker ni ska bort?';
+    if (!votedAll) return 'Nobody voted in time! Which one do you think has to go?';
     if (res.mode === 'lone' && res.alone.length) {
       var p = pick(res.alone);
-      return nm(p) + ' var ensam om sitt val. Förklara hur du tänkte!';
+      return nm(p) + ' was alone with that pick. Explain what you were thinking!';
     }
-    if (res.leaders.length > 1) return 'Oavgjort mellan ' + res.leaders.map(it).join(' och ') + '! Vilken borde vinna?';
+    if (res.leaders.length > 1) return 'A tie between ' + res.leaders.map(it).join(' and ') + '! Which one should win?';
     var top = res.leaders[0];
     if (res.counts[top] === votedAll && votedAll > 1) return pick([
-      'Alla valde ' + it(top) + '! Kan någon hitta ett skäl för att en ANNAN ska bort?',
-      'Helt enigt: ' + it(top) + '. Säg skälet samtidigt på tre, två, ett!'
+      'Everyone picked ' + it(top) + '! Can anyone find a reason why ANOTHER one has to go?',
+      'All agreed: ' + it(top) + '. Say your reason together in three, two, one!'
     ]);
     var lonely = [];
     res.voters.forEach(function (list, slot) { if (list.length === 1 && slot !== top) lonely.push(list[0]); });
-    if (lonely.length) { var q = pick(lonely); return nm(q) + ' valde något helt annat. Hur tänkte du?'; }
-    return 'Flest valde ' + it(top) + '. Hur tänkte ni som valde något annat?';
+    if (lonely.length) { var q = pick(lonely); return nm(q) + ' picked something completely different. What were you thinking?'; }
+    return 'Most people picked ' + it(top) + '. If you picked something else, what were you thinking?';
   }
 
   /*

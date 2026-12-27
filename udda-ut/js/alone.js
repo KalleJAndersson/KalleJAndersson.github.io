@@ -17,12 +17,12 @@
     ask();
   }
   function head(extra) {
-    return '<div class="phead"><b>' + (at + 1) + ' / ' + plan.length + '</b><span class="pts">' + score + ' p</span>' + extra + '</div>';
+    return '<div class="phead"><b>' + (at + 1) + ' / ' + plan.length + '</b><span class="pts">' + score + ' pts</span>' + extra + '</div>';
   }
   function draw(tiles, foot, extra) {
     box.className = 'party phone alone m-clue';
     box.innerHTML = head(extra) + '<div class="theme">' + esc(SETS[plan[at].set].theme) + '</div>' +
-      '<div class="clue">🔍 ”' + esc(items()[plan[at].clue].why) + '”</div>' +
+      '<div class="clue">🔍 “' + esc(items()[plan[at].clue].why) + '”</div>' +
       '<div class="ptiles vote">' + tiles + '</div><div class="alone-foot">' + foot + '</div>';
   }
   function ask() {
@@ -44,7 +44,7 @@
     U.sound[hit ? 'good' : 'bad']();
     if (navigator.vibrate) navigator.vibrate(hit ? 30 : [40, 40, 40]);
     draw(items().map(function (it, i) { return U.tile(it, i, { cls: i === r.clue ? 'out' : i === slot ? 'miss' : 'dim' }); }).join(''),
-      '<button class="pstart" id="a-next">' + (at + 1 < plan.length ? 'Nästa ▶' : '🏆 Se resultatet') + '</button>',
+      '<button class="pstart" id="a-next">' + (at + 1 < plan.length ? 'Next ▶' : '🏆 See the result') + '</button>',
       '<span class="' + (hit ? 'gain' : 'lost') + '">' + (hit ? '+' + pts : slot == null ? '⏰ +0' : '✗ +0') + '</span>');
   }
   function end() {
@@ -53,9 +53,9 @@
     s.best = Math.max(old, score); s.runs = (s.runs || 0) + 1;
     store(s);
     box.className = 'party phone alone alone-end';
-    box.innerHTML = '<div class="pmsg"><div class="big-ic">🦆</div><h2>' + right + ' av ' + plan.length + ' rätt</h2>' +
-      '<div class="gain big">' + score + '</div><p>' + (score > old ? '⭐ Nytt rekord!' : 'Ditt rekord: ' + s.best) + '</p>' +
-      '<div id="a-compare"></div><button class="pstart" id="a-again">Spela igen</button><a class="back" href="./">← Meny</a></div>';
+    box.innerHTML = '<div class="pmsg"><div class="big-ic">🦆</div><h2>' + right + ' of ' + plan.length + ' right</h2>' +
+      '<div class="gain big">' + score + '</div><p>' + (score > old ? '⭐ New record!' : 'Your record: ' + s.best) + '</p>' +
+      '<div id="a-compare"></div><button class="pstart" id="a-again">Play again</button><a class="back" href="./">← Menu</a></div>';
     U.sound.fanfare();
     if (root.Leaderboard) { root.Leaderboard.poll(); root.Leaderboard.compare($('a-compare'), 'best'); }
     if (root.Mailbox) root.Mailbox.finished();

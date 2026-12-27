@@ -48,12 +48,12 @@ test('every fossil has a visible shape that fits inside the pit', function () {
   });
 });
 
-test('four places with four fossils each, all with Swedish and English text', function () {
+test('four places with four fossils each, all with a name and a fact', function () {
   assert.strictEqual(FJ.BIOMES.length, 4);
   FJ.BIOMES.forEach(function (b) {
     var fs = FJ.FOSSILS.filter(function (f) { return f.biome === b.id; });
     assert.strictEqual(fs.length, 4, b.id);
-    fs.forEach(function (f) { assert(f.name.sv && f.name.en && f.fact.sv && f.fact.en, f.id); });
+    fs.forEach(function (f) { assert(f.name && f.fact, f.id); });
   });
 });
 

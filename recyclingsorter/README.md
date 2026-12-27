@@ -7,7 +7,7 @@ to Deposit, the jam jar has to be taken apart into glass and lid.
 
 Open `index.html` in a browser (it works from `file://` too). No build step, no CDN and no external files: the art is
 inline SVG and the sounds are made with Web Audio, so the folder can be wrapped with Electron or NW.js for Steam later.
-English by default, Swedish via the button on the title screen.
+English only since 27 Dec 2026 (Kalle).
 
 ## How to play
 

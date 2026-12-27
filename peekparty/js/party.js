@@ -13,7 +13,7 @@
  * The host phone keeps the game state. Photos travel phone -> host -> phones over
  * WebRTC (see net.js). Guests' photos are only kept in memory; the host's own
  * prepared photos also sit in the host phone's IndexedDB until played.
- * Every phone draws its own screens in its own language (i18n.js).
+ * Every phone draws its own screens (words: i18n.js).
  */
 (function (root) {
   'use strict';
@@ -757,13 +757,6 @@
       if (STORE) { STORE.load().then(showIt); setTimeout(function () { showIt([]); }, 1500); } else showIt([]);
     };
     $('btnPreGo').onclick = function () { P.prepOnly = false; begin(true); };
-    [].forEach.call(document.querySelectorAll('.lang'), function (b) {
-      b.onclick = function () {
-        I18N.set(I18N.get() === 'sv' ? 'en' : 'sv');
-        makeChips();
-        if (P.screen === 'join') $('joinTitle').textContent = P.isHost ? T('join.titleHost') : T('join.titleJoin');
-      };
-    });
     I18N.apply();
     makeChips();
     $('btnSend').onclick = function () { answer({ text: $('inGuess').value }); };

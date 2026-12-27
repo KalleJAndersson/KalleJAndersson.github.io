@@ -50,7 +50,7 @@
 
   function onMessage(conn, m) {
     if (m.t === 'hello') {
-      var pid = String(m.pid || '').slice(0, 24), name = UP.cleanName(m.name) || 'Spelare';
+      var pid = String(m.pid || '').slice(0, 24), name = UP.cleanName(m.name) || 'Player';
       if (!pid) return;
       var p = S.players[pid];
       if (!p) {
@@ -161,16 +161,16 @@
   // ---------- storskärmen ----------
   function topbar() {
     var r = cur();
-    return '<div class="hbar"><span class="rnd">Omgång ' + (S.round + 1) + ' / ' + S.plan.length + '</span>' +
+    return '<div class="hbar"><span class="rnd">Round ' + (S.round + 1) + ' / ' + S.plan.length + '</span>' +
       U.modeBadge(r.mode) + '<span id="h-clock" class="clock"></span></div>';
   }
   function judgeLine() {
     var r = cur(), j = S.players[r.judge];
-    return j ? '<div class="judge">👑 Domare: ' + U.avatar(j) + ' <b>' + esc(j.name) + '</b></div>' : '';
+    return j ? '<div class="judge">👑 Judge: ' + U.avatar(j) + ' <b>' + esc(j.name) + '</b></div>' : '';
   }
   function votedRow() {
     var vs = voters();
-    return '<div class="voted"><span>Har svarat ' + Object.keys(S.votes).length + ' / ' + vs.length + '</span> ' +
+    return '<div class="voted"><span>Answered ' + Object.keys(S.votes).length + ' / ' + vs.length + '</span> ' +
       list().filter(function (p) { return p.online; }).map(function (p) { return U.avatar(p, S.votes[p.pid] != null ? 'on' : 'off'); }).join('') + '</div>';
   }
   function ownersOf(slot) {
@@ -188,25 +188,25 @@
       return '<span class="pchip' + (p.online ? '' : ' off') + '">' + U.avatar(p) + esc(p.name) + '</span>';
     }).join('');
     return '<div class="lobby">' +
-      '<div class="joinbox"><a class="back" href="./">← Meny</a><h1 class="logo small">' + U.LOGO + '</h1>' +
-        '<div class="lbl">Gå in på</div><div class="url">' + esc(url.replace(/^https?:\/\//, '').replace(/\?.*$/, '')) + '</div>' +
-        '<div class="lbl">Rumskod</div><div class="code" id="h-code">' + esc(S.code) + '</div>' +
-        '<div class="qr" id="h-qr"></div><div class="lbl">eller skanna med kameran</div></div>' +
+      '<div class="joinbox"><a class="back" href="./">← Menu</a><h1 class="logo small">' + U.LOGO + '</h1>' +
+        '<div class="lbl">Go to</div><div class="url">' + esc(url.replace(/^https?:\/\//, '').replace(/\?.*$/, '')) + '</div>' +
+        '<div class="lbl">Room code</div><div class="code" id="h-code">' + esc(S.code) + '</div>' +
+        '<div class="qr" id="h-qr"></div><div class="lbl">or scan with your camera</div></div>' +
       '<div class="setupbox">' +
-        '<div class="lbl">Spelare ' + S.joinOrder.length + ' / ' + UP.MAX_PLAYERS + '</div>' +
-        '<div class="pchips">' + (ps || '<span class="wait">Väntar på mobiler… 📱</span>') + '</div>' +
-        '<div class="lbl">Spelläge</div><div class="modes">' + modes + '</div>' +
+        '<div class="lbl">Players ' + S.joinOrder.length + ' / ' + UP.MAX_PLAYERS + '</div>' +
+        '<div class="pchips">' + (ps || '<span class="wait">Waiting for phones… 📱</span>') + '</div>' +
+        '<div class="lbl">Game mode</div><div class="modes">' + modes + '</div>' +
         '<p class="modelong" data-qs-keep>' + esc(UP.MODES[S.mode].long) + '</p>' +
-        '<div class="lbl">Omgångar</div><div class="seg">' + [5, 10, 15, 20].map(function (n) {
+        '<div class="lbl">Rounds</div><div class="seg">' + [5, 10, 15, 20].map(function (n) {
           return '<button data-rounds="' + n + '" class="' + (S.roundsN === n ? 'on' : '') + '">' + n + '</button>';
         }).join('') + '</div>' +
-        '<button class="pstart" id="h-start" ' + (online().length < UP.MIN_PLAYERS ? 'disabled' : '') + '>▶ Starta</button>' +
-        '<p class="status" id="h-status">' + (online().length < UP.MIN_PLAYERS ? 'Minst 2 mobiler behövs.' : 'Redo när ni är!') + '</p>' +
+        '<button class="pstart" id="h-start" ' + (online().length < UP.MIN_PLAYERS ? 'disabled' : '') + '>▶ Start</button>' +
+        '<p class="status" id="h-status">' + (online().length < UP.MIN_PLAYERS ? 'You need at least 2 phones.' : 'Ready when you are!') + '</p>' +
       '</div></div>';
   }
   function vIntro() {
     var r = cur(), m = UP.MODES[r.mode];
-    return '<div class="intro m-' + r.mode + '"><div class="rnd">Omgång ' + (S.round + 1) + ' / ' + S.plan.length + '</div>' +
+    return '<div class="intro m-' + r.mode + '"><div class="rnd">Round ' + (S.round + 1) + ' / ' + S.plan.length + '</div>' +
       '<div class="big-ic">' + m.icon + '</div><h2>' + esc(m.name) + '</h2><p data-qs-keep>' + esc(m.long) + '</p>' +
       (r.mode === 'judge' ? judgeLine() : '') +
       '<div class="theme">' + esc(theme()) + '</div><div id="h-clock" class="clock big"></div></div>';
@@ -214,36 +214,36 @@
   function vTalk() {
     var its = items();
     return topbar() + '<div class="theme">' + esc(theme()) + '</div>' +
-      '<h2 class="ask">🗣️ Försvara din sak! Ni måste bli överens.</h2>' +
+      '<h2 class="ask">🗣️ Defend your thing! You have to agree.</h2>' +
       '<div class="tiles">' + its.map(function (it, i) {
         return U.tile(it, i, { inner: '<span class="owners">' + ownersOf(i) + '</span>' });
       }).join('') + '</div>' +
-      '<div class="hfoot"><span>Varje mobil visar vilken sak just du ska försvara.</span>' +
-      '<button class="pbtn" id="h-tovote">Rösta nu ▶</button></div>';
+      '<div class="hfoot"><span>Each phone shows which thing you should defend.</span>' +
+      '<button class="pbtn" id="h-tovote">Vote now ▶</button></div>';
   }
   function vVote() {
     var r = cur(), its = items();
-    var ask = { flock: 'Vilken väljer FLEST?', judge: 'Vad väljer domaren?', lone: 'Välj något som INGEN annan väljer!', agree: 'Rösta! Alla måste välja samma.',
-      clue: 'Vilken sak gäller ledtråden?', egg: '🦆 Var har ankan gömt guldägget?' }[r.mode];
+    var ask = { flock: 'Which one do MOST people pick?', judge: 'What does the judge pick?', lone: 'Pick something NOBODY else picks!', agree: 'Vote! Everyone has to pick the same.',
+      clue: 'Which thing is the clue about?', egg: '🦆 Where did the duck hide the golden egg?' }[r.mode];
     return topbar() + '<div class="theme">' + esc(theme()) + '</div>' +
       (r.mode === 'judge' ? judgeLine() : '') + '<h2 class="ask">' + esc(ask) + '</h2>' +
-      (r.mode === 'clue' ? '<div class="clue">🔍 ”' + esc(clueText()) + '”</div>' : '') +
+      (r.mode === 'clue' ? '<div class="clue">🔍 “' + esc(clueText()) + '”</div>' : '') +
       '<div class="tiles">' + its.map(function (it, i) {
         return U.tile(it, i, { inner: r.mode === 'agree' ? '<span class="owners">' + ownersOf(i) + '</span>' : '' });
       }).join('') + '</div>' +
-      '<div class="hfoot">' + votedRow() + '<button class="pbtn ghost" id="h-skip">Visa svaren</button></div>';
+      '<div class="hfoot">' + votedRow() + '<button class="pbtn ghost" id="h-skip">Show the answers</button></div>';
   }
   function vReveal() {
     var r = cur(), res = S.result, its = items();
     var max = Math.max(1, Math.max.apply(null, res.counts));
     var head;
-    if (r.mode === 'judge') head = res.judgePick == null ? 'Domaren hann inte välja!' : '👑 Domaren valde: ' + esc(its[res.judgePick].n);
-    else if (r.mode === 'agree') head = res.team ? '🤝 Ni blev överens!' : '😬 Inte överens…';
-    else if (res.out == null) head = res.leaders.length ? 'Oavgjort!' : 'Ingen röstade';
-    else head = 'Ska bort: ' + esc(its[res.out].n);
-    if (r.mode === 'clue') head = res.spot == null ? 'Ledtråden' : '🔍 Ledtråden gällde: ' + esc(its[res.spot].n);
-    if (r.mode === 'egg') head = res.spot == null ? 'Guldägget' : '🥚 Ägget låg under: ' + esc(its[res.spot].n);
-    if (r.mode === 'lone') head = res.alone.length ? '🦄 Ensamma: ' + res.alone.map(function (pid) { return esc(S.players[pid].name); }).join(', ') : '🦄 Ingen var ensam!';
+    if (r.mode === 'judge') head = res.judgePick == null ? 'The judge ran out of time!' : '👑 The judge picked: ' + esc(its[res.judgePick].n);
+    else if (r.mode === 'agree') head = res.team ? '🤝 You agreed!' : '😬 No agreement…';
+    else if (res.out == null) head = res.leaders.length ? 'It is a tie!' : 'Nobody voted';
+    else head = 'Has to go: ' + esc(its[res.out].n);
+    if (r.mode === 'clue') head = res.spot == null ? 'The clue' : '🔍 The clue was about: ' + esc(its[res.spot].n);
+    if (r.mode === 'egg') head = res.spot == null ? 'The golden egg' : '🥚 The egg was under: ' + esc(its[res.spot].n);
+    if (r.mode === 'lone') head = res.alone.length ? '🦄 All alone: ' + res.alone.map(function (pid) { return esc(S.players[pid].name); }).join(', ') : '🦄 Nobody was alone!';
     var tiles = its.map(function (it, i) {
       var cls = (r.mode === 'judge' ? res.judgePick === i : res.out === i) ? 'out' : (res.counts[i] ? '' : 'dim');
       var who = res.voters[i].map(function (pid) { return S.players[pid] ? U.avatar(S.players[pid]) : ''; }).join('');
@@ -258,17 +258,17 @@
         (S.bonusPid === p.pid ? ' ⭐' : '') + '</span>' + (pts ? '<span class="gain">+' + pts + '</span>' : '<span></span>') +
         '<b>' + p.score + '</b></li>';
     }).join('');
-    var bonus = '<div class="bonus"><span>⭐ Bästa motiveringen? (+' + UP.BONUS + ')</span>' + list().filter(function (p) { return p.online; }).map(function (p) {
+    var bonus = '<div class="bonus"><span>⭐ Best reason? (+' + UP.BONUS + ')</span>' + list().filter(function (p) { return p.online; }).map(function (p) {
       return '<button class="bchip' + (S.bonusPid === p.pid ? ' on' : '') + '" data-bonus="' + esc(p.pid) + '">' + U.avatar(p) + esc(p.name) + '</button>';
     }).join('') + '</div>';
     var last = S.round + 1 >= S.plan.length;
     return topbar() + '<h2 class="ask">' + head + '</h2>' +
-      (r.mode === 'clue' && res.clue ? '<div class="clue">🔍 ”' + esc(res.clue) + '”</div>' : '') +
+      (r.mode === 'clue' && res.clue ? '<div class="clue">🔍 “' + esc(res.clue) + '”</div>' : '') +
       '<div class="reveal m-' + r.mode + '"><div><div class="tiles small">' + tiles + '</div>' +
         '<div class="talk">💬 ' + esc(S.prompt) + '</div>' + bonus + '</div>' +
         '<ol class="board">' + board + '</ol></div>' +
-      '<div class="hfoot">' + (r.mode === 'agree' && !res.team && !S.retried ? '<button class="pbtn ghost" id="h-retry">🔁 Försök igen</button>' : '<span></span>') +
-      '<button class="pbtn" id="h-next">' + (last ? '🏆 Resultat' : 'Nästa ▶') + '</button></div>';
+      '<div class="hfoot">' + (r.mode === 'agree' && !res.team && !S.retried ? '<button class="pbtn ghost" id="h-retry">🔁 Try again</button>' : '<span></span>') +
+      '<button class="pbtn" id="h-next">' + (last ? '🏆 Results' : 'Next ▶') + '</button></div>';
   }
   function vEnd() {
     var st = S.final, medals = ['🥇', '🥈', '🥉'];
@@ -277,13 +277,13 @@
     }).join('');
     var A = st.awards, aw = '';
     function award(pid, ic, label) { if (pid && S.players[pid]) aw += '<div class="award">' + ic + ' ' + label + ': <b>' + esc(S.players[pid].name) + '</b></div>'; }
-    award(A.flock, '🐑', 'Flockdjuret'); award(A.lone, '🦄', 'Enstöringen'); award(A.mind, '🔮', 'Tankeläsaren');
-    award(A.sleuth, '🔍', 'Detektiven'); award(A.egg, '🥚', 'Äggjägaren');
-    award(A.talk, '🗣️', 'Bästa snacket'); award(A.fast, '⚡', 'Snabbast');
+    award(A.flock, '🐑', 'Flock favourite'); award(A.lone, '🦄', 'Lone unicorn'); award(A.mind, '🔮', 'Mind reader');
+    award(A.sleuth, '🔍', 'Detective'); award(A.egg, '🥚', 'Egg hunter');
+    award(A.talk, '🗣️', 'Best talker'); award(A.fast, '⚡', 'Fastest');
     var rest = st.list.slice(3).map(function (p, i) { return '<li>' + (i + 4) + '. ' + esc(p.avatar) + ' ' + esc(p.name) + ' <b>' + p.score + '</b></li>'; }).join('');
-    return '<div class="end"><h1 class="logo small">🏆 Resultat</h1><div class="podium">' + pod + '</div>' +
+    return '<div class="end"><h1 class="logo small">🏆 Results</h1><div class="podium">' + pod + '</div>' +
       '<div class="awards">' + aw + '</div>' + (rest ? '<ol class="rest">' + rest + '</ol>' : '') +
-      '<div class="hfoot center"><button class="pbtn ghost" id="h-share">📤 Dela</button><button class="pbtn ghost" id="h-lobby">⚙️ Byt läge</button><button class="pbtn" id="h-again">🔁 Spela igen</button></div></div>';
+      '<div class="hfoot center"><button class="pbtn ghost" id="h-share">📤 Share</button><button class="pbtn ghost" id="h-lobby">⚙️ Change mode</button><button class="pbtn" id="h-again">🔁 Play again</button></div></div>';
   }
 
   function render() {
@@ -334,18 +334,18 @@
         if (type === 'unavailable-id' && tries < 5) { open(UP.roomCode(), tries + 1); return; }
         if (/network|server-error|socket/.test(type)) {
           var st = $('h-status');
-          if (st) st.textContent = '⚠️ Når inte kopplingstjänsten. Kolla internet och ladda om.';
+          if (st) st.textContent = '⚠️ Can\'t reach the matchmaking service. Check the internet and reload.';
         }
       }
     });
   }
 
   function share() {
-    var st = S.final, text = '🦆 Odd Duck Out – partyresultat\n';
+    var st = S.final, text = '🦆 Odd Duck Out – party results\n';
     st.list.forEach(function (p, i) { text += (['🥇', '🥈', '🥉'][i] || (i + 1) + '.') + ' ' + p.avatar + ' ' + p.name + ' ' + p.score + '\n'; });
     text += 'https://kallejandersson.github.io/udda-ut/';
     if (navigator.share) navigator.share({ text: text }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { U.toast('Kopierat!'); });
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { U.toast('Copied!'); });
   }
 
   function start() {

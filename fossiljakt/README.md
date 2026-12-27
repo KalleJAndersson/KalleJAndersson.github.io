@@ -1,6 +1,6 @@
-# Fossiljakt
+# Fossil Hunt (hette Fossiljakt till 27 dec 2026)
 
-En mysig jakt på dinosauriefossil, för alla åldrar. Svenska som standard, engelska via knappen på startsidan.
+En mysig jakt på dinosauriefossil, för alla åldrar. Bara engelska sedan 27 dec 2026 (Kalle). Mappen heter kvar, så länkar och topplista fungerar.
 
 Öppna `index.html` i en webbläsare (det fungerar från `file://` också). Inget byggsteg, inget CDN och inga externa filer:
 miljöerna ritas på en canvas och alla ljud syntetiseras med Web Audio, så mappen kan paketeras som den är med
