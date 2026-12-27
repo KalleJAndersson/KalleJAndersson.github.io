@@ -196,6 +196,10 @@
       </div>
       <h2>Weekly cups</h2>
       <ul class="shelf" id="cups"></ul>
+      <div id="monthsBox">
+        <h2>Monthly trophies</h2>
+        <ul class="shelf" id="months"></ul>
+      </div>
       <div id="titlesBox" hidden>
         <h2>Titles</h2>
         <ul class="shelf" id="titles"></ul>
@@ -385,6 +389,26 @@
       more.querySelector('summary').textContent = rest.length - 4 + ' more titles';
     }
 
+    // The trophies from the monthly list in the arcade ("mb.monthly", as the mailbox told last): a star on a foot with the month on it,
+    // in gold, silver or bronze. Each gives 1 point. The arcade has the same drawing (monthTrophy in vp js/app.js).
+    function monthName(m, how) { return new Date(m + '-15T12:00:00Z').toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC' }, how || { month: 'long', year: 'numeric' })); }
+    function monthTrophy(n, month) {
+      var c = [['#ffd54a', '#fff3b0', '#c98d14'], ['#cfd4e2', '#ffffff', '#8389a0'], ['#d9935c', '#ffd9b8', '#93562a']][n - 1];
+      return '<svg viewBox="0 0 92 106" aria-hidden="true"><path d="M46 5 57 30 84 33 64 51 70 78 46 64 22 78 28 51 8 33 35 30z" fill="' + c[0] + '" stroke="' + c[2] + '" stroke-width="3" stroke-linejoin="round"/>' +
+        '<path d="M46 14 54 35 46 58 28 68 33 49 19 37 38 35z" fill="' + c[1] + '" opacity=".6"/><path d="M41 66h10v14H41z" fill="' + c[2] + '"/>' +
+        '<rect x="18" y="79" width="56" height="24" rx="5" fill="#4a2a63"/><text x="46" y="96" text-anchor="middle" font-family="Verdana, sans-serif" font-weight="bold" font-size="14" fill="' + c[1] + '">' + (month ? monthName(month, { month: 'short' }).slice(0, 3).toUpperCase() : '1ST') + '</text></svg>';
+    }
+    function monthsWon() { var l = read('mb.monthly'); return (Array.isArray(l) ? l : []).filter(function (t) { return t && /^\d{4}-\d\d$/.test(t.season) && t.place > 0 && t.place < 4; }).reverse(); }
+    function drawMonths() {
+      var list = monthsWon(), stand = function (n, m) { var s = el('div', 'stand'); s.innerHTML = monthTrophy(n, m); return s; };
+      $('monthsBox').hidden = !!friend;
+      fill('months', list.length ? list.map(function (t) {
+        var month = monthName(t.season);
+        return item('', stand(t.place, t.season), '', [month, place(t.place) + ' of ' + t.of],
+          { art: ['🥇', '🥈', '🥉'][t.place - 1], big: place(t.place) + ' place', sub: 'Monthly list, ' + month, text: 'I came ' + place(t.place) + ' of all players at VB Arcade in ' + month + '. Can you beat me?' });
+      }) : [item('ghost', stand(1), '', ['Be in the top 3 of a month'])]);
+    }
+
     // The leagues with friends: a trophy for every finished month ("mb.leagues") and a keepsake from every arcade that was
     // closed ("mb.halls"), as the mailbox told last. No points for any of them.
     function place(n) { return n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
@@ -456,6 +480,7 @@
         return item('', cup(c.game), c.game, [c.title || 'Weekly cup', c.week && T.weekText(c.week), c.score ? C.show(c.score) : ''],
           { game: c.game, art: c.game ? '' : '🏆', big: '🏆 Weekly cup', sub: 'Winner' + (c.title ? ' in ' + c.title : ''), link: c.game && playable(c.game) ? gameLink(c.game) : '', text: 'I won the weekly cup' + (c.title ? ' in ' + c.title : '') + ' at VB Arcade. Can you beat me?' });
       }) : [item('ghost', cup(''), '', ['Win a weekly cup'])]);
+      drawMonths();
       drawTitles();
       drawHalls();
       drawSquads();
@@ -492,7 +517,7 @@
       // The most points they ever had: the total can go down (Kalle, 27 Dec 2026). An older mailbox doesn't tell.
       $('pMostBox').hidden = !me.most;
       $('pMost').textContent = me.most || '';
-      fill('pFrom', [['🎮', 'Games', e.games, gamesSheet], ['📅', 'Challenges', e.challenges, dailySheet], ['🏅', 'Badges', e.badges, badgeSheet], ['🏆', 'Cups', e.cups, cupSheet]].concat(e.hill ? [['👑', 'King of the Hill', e.hill, hillSheet]] : []).concat(e.squads ? [['⚔️', 'Squads', e.squads, squadSheet]] : []).map(function (x) {
+      fill('pFrom', [['🎮', 'Games', e.games, gamesSheet], ['📅', 'Challenges', e.challenges, dailySheet], ['🏅', 'Badges', e.badges, badgeSheet], ['🏆', 'Cups', e.cups, cupSheet]].concat(e.hill ? [['👑', 'King of the Hill', e.hill, hillSheet]] : []).concat(e.monthly ? [['🌟', 'Monthly', e.monthly, monthSheet]] : []).concat(e.squads ? [['⚔️', 'Squads', e.squads, squadSheet]] : []).map(function (x) {
         var li = el('li'), b = el(friend ? 'div' : 'button', 'from'), text = el('span');
         if (!friend) { b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); }
         b.appendChild(el('i', '', x[0])); text.appendChild(el('b', '', x[1])); text.appendChild(document.createTextNode(points(x[2]))); b.appendChild(text);
@@ -620,6 +645,12 @@
         parts: [['', list, 'No cups won yet.']] };
     }
 
+    // The trophies from the monthly list.
+    function monthSheet(n) {
+      return { say: 'The first three in the monthly list get a trophy, and each trophy gives 1 point. You have got ' + points(n) + '.',
+        parts: [['', monthsWon().map(function (t) { return row({ art: svg(monthTrophy(t.place, t.season)), title: monthName(t.season), text: place(t.place) + ' of ' + t.of, n: 1 }); }), '']] };
+    }
+
     // The podiums in King of the Hill (hill.html).
     function hillSheet(n) {
       var st = read('mb.hill') || {};
@@ -652,6 +683,7 @@
           if (ranking.me && ranking.me.hall) write('mb.hall', 1); // the badge for opening an own arcade
           if (Array.isArray(ranking.hallBadges)) write('mb.halls', ranking.hallBadges);
           if (Array.isArray(ranking.leagues)) write('mb.leagues', ranking.leagues);
+          if (Array.isArray(ranking.monthlyWon)) write('mb.monthly', ranking.monthlyWon);
           if (Array.isArray(ranking.squadWins) && (ranking.squadWins.length || read('mb.battlewins'))) write('mb.battlewins', ranking.squadWins);
           C.keepWin(ranking.cup);
           thisCup = ranking.cup;
