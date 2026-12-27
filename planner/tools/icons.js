@@ -34,11 +34,18 @@ const C = {
   edge: '#b4105e', light: '#ffd7ec'
 };
 
+// The VB Arcade's own icon and link preview are dark, like the arcade itself (dark look in the arcade's css/looks.css).
+const D = {
+  sky: 'radial-gradient(75% 60% at 50% 42%, rgba(255,83,166,.22), transparent), linear-gradient(#35204a, #221733 50%, #100f18)',
+  shadow: '#0b0a12', neon: '#ff53a6', edge: '#0f0e16', line: '#6d4a86',
+  glow: n => `0 0 ${n}px rgba(255,83,166,.95), 0 0 ${n * 3}px rgba(255,83,166,.6)`
+};
+
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const unesc = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
 // A five-point star as an SVG, so it is sharp at every size.
-function star(size, shadow) {
+function star(size, shadow, shade = C.shadow) {
   const pts = [];
   for (let i = 0; i < 10; i++) {
     const r = i % 2 ? 0.4 : 1, a = Math.PI / 5 * i - Math.PI / 2;
@@ -46,7 +53,7 @@ function star(size, shadow) {
   }
   const o = shadow ? 7 : 0;
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${100 + o} ${106 + o}" style="display:block;overflow:visible">` +
-    (shadow ? `<polygon points="${pts.join(' ')}" fill="${C.shadow}" transform="translate(${o},${o})"/>` : '') +
+    (shadow ? `<polygon points="${pts.join(' ')}" fill="${shade}" transform="translate(${o},${o})"/>` : '') +
     `<polygon points="${pts.join(' ')}" fill="${C.star}"/></svg>`;
 }
 
@@ -62,39 +69,39 @@ ${css}</style></head><body>${body}</body></html>`;
 // VB Arcade app icon, drawn on a 512 box and scaled for the smaller sizes.
 function brandIcon() {
   return page(512, 512, `
-<div class="sky" style="position:absolute;inset:0">
-  <div style="position:absolute;left:0;right:0;top:22px;height:8px;background:${C.light};opacity:.75"></div>
-  <div style="position:absolute;left:50%;top:62px;transform:translateX(-50%)">${star(200, true)}</div>
-  <div class="pix" style="position:absolute;left:0;right:0;top:248px;text-align:center;font-size:178px;line-height:1;letter-spacing:6px;text-shadow:11px 11px 0 ${C.shadow}">VB</div>
-  <div class="stripe" style="--s:32px;position:absolute;left:0;right:0;bottom:30px;height:44px"></div>
-  <div style="position:absolute;left:0;right:0;bottom:0;height:30px;background:${C.edge}"></div>
+<div style="background:${D.sky};position:absolute;inset:0">
+  <div style="position:absolute;left:0;right:0;top:22px;height:8px;background:${D.line};opacity:.75"></div>
+  <div style="position:absolute;left:50%;top:62px;transform:translateX(-50%)">${star(200, true, D.shadow)}</div>
+  <div class="pix" style="position:absolute;left:0;right:0;top:248px;text-align:center;font-size:178px;line-height:1;letter-spacing:6px;text-shadow:11px 11px 0 ${D.shadow}, ${D.glow(16)}">VB</div>
+  <div class="stripe" style="filter:brightness(.72);--s:32px;position:absolute;left:0;right:0;bottom:30px;height:44px"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:30px;background:${D.edge}"></div>
 </div>`);
 }
 
 // Small tab icon: just the star and VB, chunky so it reads at 32px.
 function brandFavicon() {
   return page(64, 64, `
-<div class="sky" style="position:absolute;inset:0;border-radius:12px;overflow:hidden">
+<div style="background:${D.sky};position:absolute;inset:0;border-radius:12px;overflow:hidden">
   <div style="position:absolute;left:4px;top:4px">${star(24, false)}</div>
-  <div class="pix" style="position:absolute;right:3px;bottom:5px;font-size:30px;line-height:1;text-shadow:3px 3px 0 ${C.shadow}">VB</div>
-  <div class="stripe" style="--s:6px;position:absolute;left:0;right:0;bottom:0;height:5px"></div>
+  <div class="pix" style="position:absolute;right:3px;bottom:5px;font-size:30px;line-height:1;text-shadow:0 0 5px ${D.neon}, 3px 3px 0 ${D.shadow}">VB</div>
+  <div class="stripe" style="filter:brightness(.72);--s:6px;position:absolute;left:0;right:0;bottom:0;height:5px"></div>
 </div>`);
 }
 
 // VB Arcade link preview: the logo above a row of game pictures.
 function brandCard(thumbs) {
-  const pics = thumbs.map((t, i) => `<img src="${t}" style="width:262px;height:164px;object-fit:cover;border:6px solid #fff;
-    box-shadow:8px 8px 0 ${C.shadow};transform:rotate(${[-4, 3, -2, 4][i % 4]}deg)">`).join('');
+  const pics = thumbs.map((t, i) => `<img src="${t}" style="width:262px;height:164px;object-fit:cover;border:5px solid #ffd6ec;
+    box-shadow:${D.glow(9)};transform:rotate(${[-4, 3, -2, 4][i % 4]}deg)">`).join('');
   return page(1200, 630, `
-<div class="sky" style="position:absolute;inset:0">
-  <div style="position:absolute;left:0;right:0;top:26px;height:8px;background:${C.light};opacity:.75"></div>
+<div style="background:${D.sky};position:absolute;inset:0">
+  <div style="position:absolute;left:0;right:0;top:26px;height:8px;background:${D.line};opacity:.75"></div>
   <div style="position:absolute;left:0;right:0;top:84px;display:flex;justify-content:center;align-items:center;gap:34px">
-    ${star(150, true)}
-    <div class="pix" style="font-size:128px;line-height:1;letter-spacing:4px;text-shadow:9px 9px 0 ${C.shadow}">VB Arcade</div>
+    ${star(150, true, D.shadow)}
+    <div class="pix" style="font-size:128px;line-height:1;letter-spacing:4px;text-shadow:9px 9px 0 ${D.shadow}, ${D.glow(12)}">VB Arcade</div>
   </div>
   <div style="position:absolute;left:0;right:0;top:300px;display:flex;justify-content:center;gap:30px">${pics}</div>
-  <div class="stripe" style="--s:40px;position:absolute;left:0;right:0;bottom:30px;height:46px"></div>
-  <div style="position:absolute;left:0;right:0;bottom:0;height:30px;background:${C.edge}"></div>
+  <div class="stripe" style="filter:brightness(.72);--s:40px;position:absolute;left:0;right:0;bottom:30px;height:46px"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:30px;background:${D.edge}"></div>
 </div>`);
 }
 
