@@ -744,7 +744,7 @@
     try { localStorage.setItem(vsKey(), JSON.stringify(v)); } catch (e) { return; }
     doc.dispatchEvent(new Event('vb-vs'));
   }
-  function shareText() {
+  function shareText(link) {
     var st = load(GAME), name = getName(), day = dayKey();
     var list = board(st, mode, day), me = -1;
     list.forEach(function (e, i) { if (name && e.name.toLowerCase() === name.toLowerCase()) me = i; });
@@ -752,13 +752,17 @@
     var line = me >= 0
       ? T('I am #', 'Jag är #') + (me + 1) + T(' of ', ' av ') + list.length + ' · ' + fmt(list[me].score) + ((R.fmtToday && mode === 'today') || R.starTime ? '' : ' ' + unit())
       : '';
-    return head + (line ? '\n' + line : '') + '\n' + T('Beat me and add your score:', 'Slå mig och lägg till din poäng:') + '\n' + shareLink();
+    return head + (line ? '\n' + line : '') + '\n' + T('Beat me and add your score:', 'Slå mig och lägg till din poäng:') + '\n' + link;
   }
   function share(b) {
     if (mode === 'best' && root.WinShare) { var link = shareLink() + vs(getName()); if (mine()) { close(); root.WinShare.score(link); return; } }
-    var text = shareText();
+    var long = shareLink(), M = root.Mailbox;
+    if (M && M.shorten) M.shorten(long, function (short) { send(b, shareText(short)); }); else send(b, shareText(long));
+  }
+  function send(b, text) {
     var copied = function () { b.textContent = T('✓ Copied! Paste it in a chat', '✓ Kopierat! Klistra in i en chatt'); };
-    if (navigator.share) navigator.share({ text: text }).catch(function () {});
+    // Some phones only open their share sheet right on a tap. The link is known the next time.
+    if (navigator.share) navigator.share({ text: text }).catch(function (e) { if (e && e.name === 'NotAllowedError') b.textContent = T('Tap again', 'Tryck igen'); });
     else if (navigator.clipboard) navigator.clipboard.writeText(text).then(copied, function () { root.prompt('Copy:', text); });
     else root.prompt('Copy:', text);
   }
@@ -1092,8 +1096,9 @@
       var ta = el('textarea', 'lb-paste'); ta.placeholder = T('Paste the message or link', 'Klistra in meddelandet eller länken');
       var go = el('button', 'lb-go wide', T('Add to my board', 'Lägg till i min lista'));
       go.addEventListener('click', function () {
-        var n = importText(ta.value);
-        if (n) open(); else go.textContent = T('That link is for another game', 'Länken hör till ett annat spel');
+        var add = function (text) { if (importText(text)) open(); else go.textContent = T('That link is for another game', 'Länken hör till ett annat spel'); };
+        var long = root.Mailbox && root.Mailbox.longLink && root.Mailbox.longLink(ta.value);
+        if (long) long.then(add, function (e) { go.textContent = e.status === 404 ? T('That link doesn\u2019t work', 'Länken fungerar inte') : T('Check the internet and try again', 'Kolla internet och försök igen'); }); else add(ta.value);
       });
       links.removeChild(pl); c.insertBefore(ta, links); c.insertBefore(go, links); ta.focus(); fade(body);
     });
@@ -1107,8 +1112,8 @@
     body.appendChild(el('p', 'lb-note', scope === 'world'
       ? T('Your best score joins the world board by itself. Only your name, picture and score are shown.',
         'Ditt bästa resultat kommer med på världslistan av sig själv. Bara namn, bild och poäng visas.')
-      : T('Friends scores stay on your phone. Share the link in a group chat: everyone who opens it is added.',
-        'Vännernas poäng sparas på din telefon. Dela länken i en gruppchatt: alla som öppnar den läggs till.')));
+      : T('Friends scores stay on your phone until you share the link. Everyone who opens it is added.',
+        'Vännernas poäng stannar på din telefon tills du delar länken. Alla som öppnar den läggs till.')));
     fade(body);
   }
 

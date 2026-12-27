@@ -142,6 +142,12 @@
     canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', [o.name, o.ribbon, o.big, o.sub].filter(Boolean).join(', '));
     o.where = o.link.replace(/^https?:\/\//, '').replace(/[#?].*$/, '').replace(/\/$/, '');
     var message = o.text + '\n' + o.link;
+    // The short link is asked for right away, so it is there when the button is pressed. fn: what to do once it is.
+    function linked(fn) {
+      var M = root.Mailbox, use = function (link) { message = o.text + '\n' + link; fn(); };
+      if (M && M.shorten) M.shorten(o.link, use); else use(o.link);
+    }
+    linked(function () {});
 
     // The picture is made before the button is pressed: phones only open their share sheet right on a tap.
     function paint() {
@@ -162,7 +168,7 @@
       var ok = function () { b.textContent = T('✓ Copied!', '✓ Kopierat!'); }, no = function () { root.prompt(T('Copy:', 'Kopiera:'), message); };
       if (root.navigator.clipboard) root.navigator.clipboard.writeText(message).then(ok, no); else no();
     }
-    copy.addEventListener('click', function () { copied(copy); });
+    copy.addEventListener('click', function () { linked(function () { copied(copy); }); });
     save.addEventListener('click', function () {
       if (!blob) return;
       var a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'vb-arcade.jpg';
@@ -173,12 +179,12 @@
     if (root.navigator.share) {
       var go = el('button', 'ws-go', T('📣 Share', '📣 Dela'));
       go.type = 'button';
-      go.addEventListener('click', function () {
+      go.addEventListener('click', function () { linked(function () {
         // The link goes in the text: some apps drop a separate link when there is a picture.
         var full = file ? { files: [file], text: message } : null;
         var can = full && root.navigator.canShare && root.navigator.canShare(full);
         root.navigator.share(can ? full : { text: message }).catch(function () { /* changed their mind */ });
-      });
+      }); });
       card.appendChild(go);
     }
     two.appendChild(copy); two.appendChild(save); card.appendChild(two);

@@ -442,7 +442,10 @@
   }
 
   function shareBoard(key) {
-    var url = BOARD.online ? location.origin + location.pathname : BOARD.shareLink(key);
+    var link = BOARD.online ? location.origin + location.pathname : BOARD.shareLink(key), M = window.Mailbox;
+    if (M && M.shorten) M.shorten(link, function (short) { sendBoard(key, short); }); else sendBoard(key, link);
+  }
+  function sendBoard(key, url) {
     var run = state.race && state.race[key];
     var text = 'The River Turtle race ' + key + (run && run.done ? ': I did it in ' + R.formatTime(R.raceTotal(run)) + '. Beat me!' : '');
     if (navigator.share) { navigator.share({ title: 'The River Turtle', text: text, url: url }).catch(function () {}); return; }

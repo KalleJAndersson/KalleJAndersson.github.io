@@ -26,6 +26,11 @@
  * Each finished daily challenge also counts towards the creature of the week (shared/creatures.js,
  * loaded when it is needed): dailyDone() keeps "mb.week" and "mb.pets", and shows how far the player is.
  *
+ * - Short links: whatever a page shares after the # of its own address can be sent as "quilt/#s=K7MPQ2WX".
+ *   Mailbox.shorten(link, then) calls then() with the short one, or with the long one when there is no internet,
+ *   and right away when it is known already. PlayKit.share and the share picture (winshare.js) do it by themselves, so a new
+ *   game needs nothing. Opening one is done here too: the page starts again with the long link, so a game only knows those.
+ *
  * A game reports the end of a round with Mailbox.finished(). DailyRun.finish,
  * Leaderboard.submit and a new score in the leaderboard already do it.
  *
@@ -444,6 +449,55 @@
     return s;
   }
 
+  // ---- Short links (Kalle, 27 Dec 2026). The mailbox keeps the long one as it was, and never one that says who is playing (#vp.). ----
+  var SHORT = /#s=([0-9A-Za-z]{8})(?![0-9A-Za-z])/, PRIVATE = /^(vp\.|s=|code=)/, SHORT_ENOUGH = 24, shorts = {}, asking = {};
+  function shorten(link, then) {
+    var base = loc.origin + '/', long = String(link).replace(/\/index\.html#/, '/#'), at = long.indexOf('#'), hash = at < 0 ? '' : long.slice(at + 1);
+    if (shorts[link]) { then(shorts[link]); return; }
+    if (hash.length <= SHORT_ENOUGH || PRIVATE.test(hash) || long.indexOf(base) !== 0 || !live()) { then(link); return; }
+    if (asking[link]) { asking[link].push(then); return; }
+    asking[link] = [then];
+    function done(answer) { var all = asking[link] || []; delete asking[link]; all.forEach(function (f) { f(answer); }); }
+    var late = setTimeout(function () { done(link); }, 3000);
+    post('/link', { cid: cid(), link: long.slice(base.length) }).then(function (r) {
+      if (/^[0-9A-Z]{8}$/.test(r.code || '')) shorts[link] = long.slice(0, at) + '#s=' + r.code;
+    }, function () { /* no internet, or an older mailbox */ }).then(function () { clearTimeout(late); done(shorts[link] || link); });
+  }
+  // The long link behind a short one, or in a text with one: a promise of 'quilt/#...', or null when there is none in it.
+  function longLink(text) {
+    var m = SHORT.exec(String(text));
+    return m ? get('/link?code=' + m[1]).then(function (r) { return String(r.link); }) : null;
+  }
+  // This page was opened with a short link: it starts again with the long one. Until then nothing can be tapped.
+  function openShort() {
+    var sv = doc.documentElement.lang === 'sv', say = function (en, s) { return sv ? s : en; }, cover = doc.createElement('div'), words = doc.createElement('p');
+    cover.id = 'vb-opening'; cover.setAttribute('role', 'status');
+    cover.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;background:#2b1450;color:#fff;font:700 19px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;text-align:center';
+    words.style.margin = '0'; words.textContent = say('Opening\u2026', 'Öppnar\u2026'); cover.appendChild(words);
+    var old = doc.getElementById('vb-opening'); if (old) old.remove();
+    doc.body.appendChild(cover);
+    function button(text, act) {
+      var b = doc.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', act);
+      b.style.cssText = 'min-width:200px;min-height:50px;padding:8px 20px;border:0;border-radius:14px;background:#fff36b;color:#2a2470;font:inherit;cursor:pointer';
+      cover.appendChild(b);
+    }
+    function go(hash) { root.history.replaceState(null, '', loc.pathname + loc.search + hash); loc.reload(); }
+    var late = new Promise(function (ok, no) { setTimeout(function () { no(new Error('late')); }, 12000); });
+    Promise.race([longLink(loc.hash), late]).then(function (link) {
+      var at = link.indexOf('#'), hash = link.slice(at + 1);
+      if (at < 0 || !hash || PRIVATE.test(hash) || '/' + link.slice(0, at) !== loc.pathname.replace(/index\.html$/, '')) throw Object.assign(new Error(), { status: 404 });
+      go('#' + hash);
+    }).catch(function (e) {
+      var gone = e.status === 404;
+      words.textContent = gone ? say('That link doesn\u2019t work. Ask your friend to send it again.', 'Länken fungerar inte. Be din vän att skicka den igen.') : say('The link could not be opened. Check the internet and try again.', 'Länken gick inte att öppna. Kolla internet och försök igen.');
+      if (!gone) button(say('Try again', 'Försök igen'), function () { loc.reload(); });
+      button(say('Go on without it', 'Fortsätt utan den'), function () { go(''); });
+    });
+  }
+  var opening = !HILL && /^#s=[0-9A-Za-z]{8}$/.test(loc.hash) && live();
+  if (opening) { if (doc.body) openShort(); else doc.addEventListener('DOMContentLoaded', openShort); }
+  root.addEventListener('hashchange', function () { if (!HILL && /^#s=[0-9A-Za-z]{8}$/.test(loc.hash) && live()) openShort(); });
+
   // How many players tried and solved a level. Sends the player's first try and
   // first solve, answers { tried, solved } for everyone (the player included).
   function solve(game, level, tried, solved) {
@@ -475,7 +529,7 @@
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', cupToo); else cupToo();
   }
 
-  var api = { url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  var api = { shorten: shorten, longLink: longLink, opening: opening, url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 
   welcome();
   showDaily();
