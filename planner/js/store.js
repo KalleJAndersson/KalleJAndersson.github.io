@@ -581,6 +581,13 @@
     out.waiting.sort(newest); out.turnedDown.sort(newest);
     return out;
   }
+  // No to every waiting score that can not be real, in one go. keys: those on the page the member looked at.
+  function refuseHeld(scores, keys, by, now) {
+    var d = JSON.parse(JSON.stringify(scores || {}));
+    keys.forEach(function (k) { var h = (d.held || {})[k]; if (h && impossible(h)) h.no = { by: by || '', at: now }; });
+    return d;
+  }
+  function impossible(h) { return !h.no && h.parts.every(function (p) { return p.hard; }); }
   // A member's yes or no. seen: the time ("at") on the card they looked at: a newer score under the same key waits for its own answer.
   // Yes puts the score on its boards, as applyScores in the mailbox would, and notes how far is fine from now on (okays).
   function decideHeld(scores, key, yes, seen, by, now) {
@@ -588,13 +595,13 @@
     if (!h) throw new Error('Someone has already answered that one. Reload the page.');
     if (h.at !== seen) throw new Error('A newer score has come in from this player. Reload the page.');
     if (!yes) { h.no = { by: by || '', at: now }; return d; }
-    var put = function (list, s) {
+    var put = function (list, s, most) {
       var e = list.filter(function (x) { return x.c === h.c; })[0];
       if (!e) list.push(e = { c: h.c, n: h.n, s: 0, at: h.at });
       e.n = h.n;
       if (s > e.s) { e.s = s; e.at = h.at; }
       list.sort(function (a, b) { return b.s - a.s || (a.at < b.at ? -1 : a.at > b.at ? 1 : 0); });
-      return list.slice(0, 200);
+      return list.slice(0, most || 2000); // boardSize and bestSize in the mailbox
     };
     var at = function (o, k, fresh) { return o[k] = o[k] || fresh; };
     h.parts.forEach(function (p) {
@@ -619,7 +626,7 @@
         month[h.c] = Math.max(month[h.c] || 0, p.s);
       } else {
         var g = at(at(d, 'games', {}), h.game, { best: [], days: {} });
-        if (p.on === 'best') g.best = put(g.best || [], p.s);
+        if (p.on === 'best') g.best = put(g.best || [], p.s, 5000);
         else { g.days = g.days || {}; g.days[p.day] = put(g.days[p.day] || [], p.s); }
       }
       if (p.why === 'jump') return;
@@ -1149,7 +1156,7 @@
   var api = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     empty: empty, normalize: normalize, slug: slug, cleanDate: cleanDate, cleanMobile: cleanMobile, findGame: findGame,
-    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, playerTag: playerTag, playerKey: playerKey, othersPlaying: othersPlaying, latelyPlayed: latelyPlayed, othersRow: othersRow, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, hallGames: hallGames, playedGames: playedGames, PLAYED: PLAYED, playedAs: playedAs, playedWhy: playedWhy, scoreText: scoreText, heldScores: heldScores, decideHeld: decideHeld, heldWords: heldWords, surprise: surprise, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
+    average: average, ratingCount: ratingCount, rankOf: rankOf, query: query, shelfGames: shelfGames, playerTag: playerTag, playerKey: playerKey, othersPlaying: othersPlaying, latelyPlayed: latelyPlayed, othersRow: othersRow, folderOf: folderOf, firstGame: firstGame, onlySaved: onlySaved, recentGames: recentGames, hallGames: hallGames, playedGames: playedGames, PLAYED: PLAYED, playedAs: playedAs, playedWhy: playedWhy, scoreText: scoreText, refuseHeld: refuseHeld, impossible: impossible, heldScores: heldScores, decideHeld: decideHeld, heldWords: heldWords, surprise: surprise, dailySix: dailySix, challenges: challenges, addDays: addDays, swedishDay: swedishDay,
     addGame: addGame, editGame: editGame, removeGame: removeGame, rate: rate,
     moveGame: moveGame, moveTo: moveTo,
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,

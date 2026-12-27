@@ -629,9 +629,29 @@
     tab.textContent = '✋ Score check' + (held.waiting.length ? ' (' + held.waiting.length + ')' : '');
     if (!ctx.scores) { root.appendChild(el('p', { class: 'muted', text: 'Could not load the scores. Reload the page to try again.' })); return; }
     if (!held.waiting.length) root.appendChild(el('p', { class: 'muted', text: 'Nothing is waiting.' }));
-    held.waiting.forEach(function (h) { root.appendChild(heldCard(h, ctx, titles, false)); });
+    var not = held.waiting.filter(S.impossible);
+    held.waiting.forEach(function (h) { if (not.indexOf(h) < 0) root.appendChild(heldCard(h, ctx, titles, false)); });
+    if (not.length) {
+      var all = el('button', { class: 'btn', type: 'button', text: 'No to all of these' });
+      all.addEventListener('click', function () {
+        all.disabled = true;
+        saveCheck(ctx, 'Score check: no to ' + not.length + ' that can not be real', function (d) {
+          return S.refuseHeld(d, not.map(function (h) { return h.key; }), '', new Date().toISOString());
+        }, function () { all.disabled = false; });
+      });
+      root.appendChild(el('details', null, [el('summary', { text: 'Not possible in the game (' + not.length + ')' }), el('div', { class: 'held-buttons' }, [all]),
+        el('div', { class: 'wishes' }, not.map(function (h) { return heldCard(h, ctx, titles, false); }))]));
+    }
     if (held.turnedDown.length) root.appendChild(el('details', null, [el('summary', { text: 'Said no to (' + held.turnedDown.length + ')' }),
       el('div', { class: 'wishes' }, held.turnedDown.map(function (h) { return heldCard(h, ctx, titles, true); }))]));
+  }
+  function saveCheck(ctx, message, apply, failed) {
+    $('check-error').hidden = true;
+    ctx.file.commitOp({ message: message, apply: apply }, function (d) { return d; }).then(function (res) { ctx.scores = res.data; renderCheck(ctx); }, function (err) {
+      failed();
+      $('check-error').textContent = 'Not saved: ' + (err.message || 'GitHub did not answer.');
+      $('check-error').hidden = false;
+    });
   }
   function heldCard(h, ctx, titles, down) {
     var limit = (ctx.limits || {})[h.game], board = ((ctx.scores.games || {})[h.game] || {}).best || [];
@@ -639,15 +659,9 @@
     var p = ((ctx.plays && ctx.plays.players) || {})[S.playerKey(h.c)], yes = el('button', { class: 'btn primary', type: 'button', text: h.parts.every(function (x) { return x.on === 'hill'; }) ? 'Yes, give the points' : 'Yes, put it on the board' }), no = down ? null : el('button', { class: 'btn', type: 'button', text: h.parts.every(function (x) { return x.on === 'hill'; }) ? 'No points' : 'No, keep it off' });
     var answer = function (ok) {
       yes.disabled = true; if (no) no.disabled = true;
-      $('check-error').hidden = true;
-      ctx.file.commitOp({
-        message: 'Score check: ' + (ok ? 'yes' : 'no') + ' to ' + h.n + (h.game ? ' in ' + h.game : ''),
-        apply: function (d) { return S.decideHeld(d, h.key, ok, h.at, '', new Date().toISOString()); }
-      }, function (d) { return d; }).then(function (res) { ctx.scores = res.data; renderCheck(ctx); }, function (err) {
-        yes.disabled = false; if (no) no.disabled = false;
-        $('check-error').textContent = 'Not saved: ' + (err.message || 'GitHub did not answer.');
-        $('check-error').hidden = false;
-      });
+      saveCheck(ctx, 'Score check: ' + (ok ? 'yes' : 'no') + ' to ' + h.n + (h.game ? ' in ' + h.game : ''),
+        function (d) { return S.decideHeld(d, h.key, ok, h.at, '', new Date().toISOString()); },
+        function () { yes.disabled = false; if (no) no.disabled = false; });
     };
     yes.addEventListener('click', function () { answer(true); });
     if (no) no.addEventListener('click', function () { answer(false); });
