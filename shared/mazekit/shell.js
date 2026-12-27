@@ -155,8 +155,8 @@
     function awake() { if (root.navigator.wakeLock) root.navigator.wakeLock.request('screen').then(function (w) { wake = w; }, function () { /* not allowed */ }); }
     function hang() { if (net) { var n = net; net = null; if (room) room.people.forEach(function (p) { n.send(p.pid, { t: 'bye' }); }); else n.send({ t: 'bye' }); setTimeout(n.close, 250); } room = null; seen = null; if (wake) { try { wake.release(); } catch (e) { /* gone */ } wake = null; } if (/^#room=/.test(root.location.hash)) root.history.replaceState(null, '', root.location.pathname + root.location.search); }
     function lib(then) {
-      var list = ['peerjs.min.js', 'qrcode.js']; if (root.Peer && root.qrcode) { then(); return; }
-      (function more() { var f = list.shift(); if (!f) { then(); return; } var s = el('script'); s.src = '../nightbus/vendor/' + f; s.onload = more; s.onerror = function () { oops('No connection'); }; doc.body.appendChild(s); })();
+      var list = ['nightbus/vendor/peerjs.min.js', 'shared/meet.js', 'nightbus/vendor/qrcode.js']; if (root.Peer && root.qrcode) { then(); return; }
+      (function more() { var f = list.shift(); if (!f) { then(); return; } var s = el('script'); s.src = '../' + f; s.onload = more; s.onerror = function () { oops('No connection'); }; doc.body.appendChild(s); })();
     }
     function oops(text) { hang(); if (mode !== 'title') demo(); doors(); $('err').textContent = text; }
     function doors() { screen('lobby'); $('lobbyTitle').textContent = 'Play with friends'; $('enter').hidden = $('choose').hidden = false; $('room').hidden = true; $('err').textContent = ''; }

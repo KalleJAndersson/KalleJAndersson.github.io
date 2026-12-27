@@ -85,9 +85,9 @@
   function here() { return room.people.filter(function (p) { return p.on; }); }
   function seat(id) { return room && room.match && room.match.seats.filter(function (s) { return s.id === id; })[0]; }
   function lib(then, fail) {
-    var list = ['peerjs.min.js', 'qrcode.js'];
+    var list = ['nightbus/vendor/peerjs.min.js', 'shared/meet.js', 'nightbus/vendor/qrcode.js'];
     if (root.Peer && root.qrcode) { then(); return; }
-    (function more() { var f = list.shift(); if (!f) { then(); return; } var s = el('script', '', null, { src: 'nightbus/vendor/' + f }); s.onload = more; s.onerror = fail; doc.body.appendChild(s); })();
+    (function more() { var f = list.shift(); if (!f) { then(); return; } var s = el('script', '', null, { src: f }); s.onload = more; s.onerror = fail; doc.body.appendChild(s); })();
   }
   root.Net.name('hill');
   function wake() { if (root.navigator.wakeLock && !awake) root.navigator.wakeLock.request('screen').then(function (w) { awake = w; w.addEventListener('release', function () { awake = null; }); }, function () { /* not allowed */ }); }
