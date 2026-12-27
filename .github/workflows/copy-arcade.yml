@@ -1,0 +1,59 @@
+# Keeps planner/ (the internal copy of the arcade) and the four files the arcade shares with the games
+# (shared/settings.js, posters.js, creatures.js, titles.js) in step with the arcade. They are changed in
+# Peasant-s-Bargain/vp only: its workflow publishes them in Peasant-s-Bargain/arcade, and this one fetches them there.
+# That repo is public, so no key is needed.
+name: Copy the arcade
+
+on:
+  schedule:
+    - cron: '11,41 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'planner/**'
+      - '!planner/thumbs/**'
+      - 'shared/settings.js'
+      - 'shared/posters.js'
+      - 'shared/creatures.js'
+      - 'shared/titles.js'
+      - '.github/workflows/copy-arcade.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: copy-arcade
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Peasant-s-Bargain/arcade
+          path: .arcade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Copy, test and push
+        run: |
+          mv .arcade "$RUNNER_TEMP/arcade"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Somebody else may push at the same moment: then start again from the newest main.
+          for try in 1 2 3; do
+            planner/tools/copy-arcade.sh "$RUNNER_TEMP/arcade"
+            git add planner shared
+            if git diff --cached --quiet; then echo "Already the same."; exit 0; fi
+            git commit -q -m "Copy the arcade from Peasant-s-Bargain/arcade@$(git -C "$RUNNER_TEMP/arcade" rev-parse --short HEAD)"
+            if git push; then exit 0; fi
+            git fetch -q origin main
+            git reset -q --hard origin/main
+          done
+          echo "::error::Could not push after three tries."
+          exit 1
