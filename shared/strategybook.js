@@ -1,0 +1,91 @@
+/* 📜 The Book of Points, the strategy book that is hidden in the player's own room (room.html): what every page says, and how it
+ * is drawn. A mouse keeps it in its hole in the wall.
+ *
+ * Kalle, 27 Dec 2026: it tells how the points work and every way to get more of them, a little mysteriously, and
+ * EVERY NEW WAY TO GET POINTS GETS A PAGE HERE. A new page is one entry in PAGES (and a drawing in ART); the list of contents,
+ * the page numbers and the red dot at the mouse hole follow by themselves. Changed points are changed here too. The rules are
+ * in the mailbox (vp worker/guest-mailbox.js) and js/store.js; a test fails when one of its kinds of points has no page.
+ *
+ * The verse may be a riddle, but the lines under it say plainly what to do. Never tell what is behind the secret door.
+ * A page: { id, title, verse, lines, earns: the part of me.earned from GET /ranking, prizes: [[what, points]] }
+ * No DOM here. */
+(function (root) {
+  'use strict';
+  var T = typeof module !== 'undefined' && module.exports ? require('./trophies.js') : root.Trophies;
+  var PAGES = [
+    { id: 'boards', earns: 'games', title: 'The long ladders', verse: 'Every game hides a ladder. Even its lowest step is made of gold.',
+      lines: ['Your best score in a game puts you on its world leaderboard. Even last place gives 1 point.', 'So the easiest points of all wait in a game you have never tried.', 'First place gives the most, and the places between share the rest evenly.'],
+      table: [5, 20, 100, 1000] },
+    { id: 'middle', title: 'The secret of the middle', verse: 'One crown shines. Many small lamps light up a whole street.',
+      lines: ['You don\u2019t have to win. Place 10 of 20 gives ' + T.boardPoints(10, 20) + ' points, and first place gives ' + T.boardPoints(1, 20) + '.', 'Being fairly good at many games beats being the best at one.', 'Go back to games where you are far down. A few places up is often one good round away.'] },
+    { id: 'tide', title: 'The tide', verse: 'What the sea gives, the sea may borrow.',
+      lines: ['When others climb past you in a game, you lose some of its points. Beat your best score to take them back.', 'Points from challenges, badges, medals, cups and battles never sink.', 'What you have unlocked stays yours, even when your points go down.'] },
+    { id: 'daily', earns: 'challenges', title: 'Six lanterns', verse: 'Each morning six lanterns are lit. By midnight they are gone.',
+      lines: ['Finish one of today\u2019s challenges in the arcade and get a point. Each of the six counts once a day.', 'Is a game you like not among the six? Finish its daily challenge two days in a row, and it gives a point from the second day on, for as long as you keep going.'],
+      prizes: [['Each challenge', 1], ['All six', 6]] },
+    { id: 'creature', title: 'The fifth footprint', verse: 'It follows those who come back. Count the footprints: at the fifth it moves in.',
+      lines: ['Finish 5 daily challenges between Monday and Sunday, and the creature of the week is yours.', 'The challenges give their own points as well.', 'A new creature comes every Monday. The old one never returns.'],
+      prizes: [['The creature', 1]] },
+    { id: 'badges', earns: 'badges', title: 'The hidden suns', verse: 'They hide in every game, and some hide between the games.',
+      lines: ['Every new badge gives a point, and there are {badges} of them.', 'Many games give their first badges in the very first rounds.', 'The arcade has badges of its own, such as for playing 10 different games in a day. You see them all on the trophy shelf.'],
+      prizes: [['Each badge', 1]] },
+    { id: 'medals', title: 'Bronze, silver, gold', verse: 'Three metals sleep in every kind of game. Wake them in order.',
+      lines: ['Each category has three medals, such as Puzzle or Racing.', 'Bronze: play a quarter of its games.', 'Silver: do well in a quarter of them. Gold: do well in half.', 'To do well is to win a badge, or to reach the upper half of the leaderboard.'],
+      prizes: [['Bronze', 1], ['Silver', 2], ['Gold', 3]] },
+    { id: 'cup', earns: 'cups', title: 'The cup of seven days', verse: 'One game. One week. The same round for all. Sunday night the cup is lifted.',
+      lines: ['Play the weekly cup before Sunday is over. The three best get points when the week ends.', 'You can try as many times as you like, and your best round counts.'],
+      prizes: [['First', 10], ['Second', 5], ['Third', 3]] },
+    { id: 'hill', earns: 'hill', title: 'The hill', verse: 'Many climb. Three stand. One is king.',
+      lines: ['Reach the podium in King of the Hill, in a match with at least 4 real players.', 'Three of them must have played in the arcade before, so bring your friends.', 'You can get points for 3 podiums a day.'],
+      prizes: [['First', 3], ['Second', 2], ['Third', 1]] },
+    { id: 'squads', earns: 'squads', title: 'Two banners', verse: 'Alone you count seconds. Together you count victories.',
+      lines: ['Win a squad battle, and everyone in your team gets points: one for each player and hour.', 'So 8 players in a 2 hour battle give 16 points each. A draw gives half.', 'The same two squads get points once a day, so look for new opponents.', 'It takes 50 points to create a squad. Joining one is free.'] },
+    { id: 'glitter', title: 'All that glitters', verse: 'Fine to look at. Light as air.',
+      lines: ['Titles, world records, personal records and league places give no points of their own.', 'But a new personal record can lift you on the leaderboard, and there the points are waiting.'] },
+    { id: 'evening', title: 'The perfect evening', verse: 'Written in the margin, in someone else\u2019s hand:',
+      lines: ['First the six lanterns.', 'Then a game I have never tried.', 'Then an old game where I was far down.', 'Then one round in the cup.', 'And last of all a badge that was nearly mine.'], list: true },
+    { id: 'door', title: 'The door', torn: true, verse: 'One door in this room can count. It counts your points, night after night, and when it has counted enough it will', lines: ['The rest of the page is torn out.'] }
+  ];
+
+  function o(x, y, a, b, f) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + a + '" ry="' + (b || a) + '" ' + (f || '') + '/>'; }
+  function p(d, f) { return '<path d="' + d + '" ' + (f || '') + '/>'; }
+  function svg(w, h, art) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + art + '</svg>'; }
+  function star(x, y, r) { return p('M' + x + ' ' + (y - r) + 'q' + r * .15 + ' ' + r * .85 + ' ' + r + ' ' + r + 'q-' + r * .85 + ' ' + r * .15 + '-' + r + ' ' + r + 'q-' + r * .15 + '-' + r * .85 + '-' + r + '-' + r + 'q' + r * .85 + '-' + r * .15 + ' ' + r + '-' + r + 'z', INK); }
+  var INK = 'fill="currentColor" stroke="none"', GOLD = 'fill="#d99a1e"', RED = 'fill="#b8324f"', PALE = 'fill="#f6dfa4"';
+  // The drawing at the top of a page: ink lines, 160 x 100.
+  var ART = {
+    boards: p('M62 94 70 6M98 94 90 6M64 78H96M66 60H94M67 42H93M69 24H91') + p('M80-2l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z', GOLD) + star(34, 30, 9) + star(126, 54, 11) + star(38, 74, 6),
+    middle: p('M10 88H150') + [24, 52, 80, 108, 136].map(function (x, i) { return p('M' + x + ' 88V52') + o(x, 42, 9, 11, GOLD) + (i % 2 ? star(x, 18, 6) : star(x, 22, 4)); }).join(''),
+    tide: o(112, 26, 16, 16, PALE) + p('M8 60q12-14 24 0t24 0 24 0 24 0 24 0 24 0M8 76q12-14 24 0t24 0 24 0 24 0 24 0 24 0M20 92q12-12 24 0t24 0 24 0 24 0 24 0') + o(50, 40, 11, 11, GOLD) + p('M50 34v12'),
+    daily: p('M6 14Q80 34 154 14') + [20, 44, 68, 92, 116, 140].map(function (x, i) { var y = 32 + [0, 5, 8, 8, 5, 0][i]; return p('M' + x + ' ' + (y - 12) + 'v8M' + (x - 5) + ' ' + (y - 4) + 'h10') + o(x, y + 10, 9, 13, GOLD) + p('M' + x + ' ' + (y + 24) + 'v8'); }).join('') + star(80, 86, 7),
+    creature: [[18, 82, 20], [48, 62, 32], [80, 76, 20], [110, 52, 32], [142, 34, 24]].map(function (a, i) { return '<g transform="translate(' + a[0] + ' ' + a[1] + ') rotate(' + a[2] + ')">' + o(0, 4, 8, 7, i === 4 ? GOLD : INK) + o(-9, -6, 3, 4, i === 4 ? GOLD : INK) + o(-3, -11, 3, 4, i === 4 ? GOLD : INK) + o(4, -11, 3, 4, i === 4 ? GOLD : INK) + o(10, -6, 3, 4, i === 4 ? GOLD : INK) + '</g>'; }).join(''),
+    badges: [[30, 34, 13], [80, 26, 17], [130, 34, 13], [52, 74, 12], [106, 74, 12]].map(function (a) { var s = ''; for (var i = 0; i < 8; i++) s += '<path d="M0-' + (a[2] + 4) + 'V-' + (a[2] + 9) + '" transform="rotate(' + i * 45 + ')"/>'; return '<g transform="translate(' + a[0] + ' ' + a[1] + ')">' + s + o(0, 0, a[2], a[2], GOLD) + '</g>'; }).join(''),
+    medals: [[36, '#c98a5a', 0], [80, '#c9ccd6', 8], [124, '#e8b42e', 0]].map(function (a, i) { return p('M' + (a[0] - 14) + ' 6 ' + a[0] + ' ' + (40 + a[2]) + ' ' + (a[0] + 14) + ' 6') + o(a[0], 60 + a[2], 19, 19, 'fill="' + a[1] + '"') + p([0, 1, 2].slice(0, i + 1).map(function (n) { return 'M' + (a[0] + (n - i / 2) * 7) + ' ' + (52 + a[2]) + 'v16'; }).join('')); }).join(''),
+    cup: p('M56 12H104Q104 58 80 58 56 58 56 12z', GOLD) + p('M56 20Q36 18 42 34 46 44 60 44M104 20Q124 18 118 34 114 44 100 44M80 58V78M62 90Q62 78 80 78T98 90z') + star(26, 26, 8) + star(136, 62, 9) + star(24, 72, 5),
+    hill: p('M4 94Q50 90 80 40 110 90 156 94') + p('M66 34 62 12 73 21 80 8 87 21 98 12 94 34z', GOLD) + o(38, 78, 5) + p('M38 83v9') + o(122, 78, 5) + p('M122 83v9') + star(26, 32, 7) + star(136, 34, 6),
+    squads: p('M44 94V8M116 94V8') + p('M44 10H78L68 26 78 42H44z', GOLD) + p('M116 10H82L92 26 82 42H116z', RED) + p('M62 92 98 58M98 92 62 58'),
+    glitter: p('M50 40 62 24H98L110 40 80 82z', PALE) + p('M50 40H110M62 24 70 40 80 82 90 40 98 24') + star(28, 26, 9) + star(134, 24, 7) + star(130, 74, 9) + star(34, 74, 6),
+    evening: p('M92 10A38 38 0 1 0 118 72 32 32 0 0 1 92 10z', GOLD) + star(118, 26, 8) + star(138, 50, 6) + star(26, 28, 7) + star(106, 48, 4),
+    door: p('M52 96V34Q52 6 80 6T108 34V96z', 'fill="#c9a26b"') + p('M66 96V14M94 96V14M40 96H120') + o(80, 52, 6, 6, INK) + p('M80 54 75 70H85z', INK)
+  };
+  function art(id) { return svg(160, 100, '<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 3) scale(1 .97)">' + ART[id] + '</g>'); }
+  // The big eye in a star on the front, 200 x 200.
+  function seal() {
+    var s = ''; for (var i = 0; i < 12; i++) s += '<path d="M100 ' + (i % 2 ? 26 : 8) + 'L108 46H92z" transform="rotate(' + i * 30 + ' 100 100)" fill="#f0c04a"/>';
+    return svg(200, 200, s + '<g fill="none" stroke="#f0c04a" stroke-width="4">' + o(100, 100, 50) + p('M60 100Q100 62 140 100 100 138 60 100z', 'fill="#1b1140"') + '</g>' + o(100, 100, 17, 17, 'fill="#f0c04a"') + o(100, 100, 7, 13, 'fill="#1b1140"') + o(105, 93, 3, 3, 'fill="#fff"'));
+  }
+  // The hole at the foot of the wall, 84 x 78. found: the mouse has let go of the book, and it leans beside the hole.
+  function hole(found) {
+    var eye = function (x) { return '<g class="eye">' + o(x, 52, 4, 5, 'fill="#ffe27a"') + o(x, 53, 1.6, 3, 'fill="#160a24"') + '</g>'; };
+    return svg(84, 78, p('M20 78V48Q20 24 42 24T64 48V78z', 'fill="#8a5a34"') + p('M25 78V49Q25 29 42 29T59 49V78z', 'fill="#160a24"') + eye(36) + eye(48) +
+      (found ? '<g transform="rotate(12 66 78)">' + '<path d="M50 34h28v44H50z" fill="#3a1f86"/><path d="M50 34h6v44h-6z" fill="#241058"/><path d="M58 38h16v36H58z" fill="none" stroke="#f0c04a" stroke-width="2"/>' + o(66, 56, 5, 5, 'fill="#f0c04a"') + '</g>'
+        : '<g class="corner" transform="rotate(-9 42 78)"><path d="M33 64h20v14H33z" fill="#3a1f86"/><path d="M36 67h14v11H36z" fill="none" stroke="#f0c04a" stroke-width="2"/></g>'));
+  }
+  function roman(n) { var s = ''; [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].forEach(function (r) { while (n >= r[0]) { s += r[1]; n -= r[0]; } }); return s; }
+  // [[players, points for the first]] of a page with a table of them
+  function table(page) { return (page.table || []).map(function (n) { return [n, T.boardPoints(1, n)]; }); }
+
+  var api = { PAGES: PAGES, ART: ART, art: art, seal: seal, hole: hole, roman: roman, table: table };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.StrategyBook = api;
+})(typeof self !== 'undefined' ? self : this);

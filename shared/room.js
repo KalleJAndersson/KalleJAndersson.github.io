@@ -288,6 +288,7 @@
     });
     out.gate = s.gate === 1 ? 1 : 0;
     out.games = Array.isArray(s.games) ? folders(s.games) : null;
+    out.tome = s.tome > 0 && s.tome < 100 ? Math.floor(s.tome) : 0; // pages in the strategy book when it was last read, 0: not found yet
     out.door = [1, 2, 3].indexOf(s.door) >= 0 ? s.door : 0;
     out.auto = folders(s.auto); out.have = keys(s.have); out.seen = keys(s.seen);
     return out;
