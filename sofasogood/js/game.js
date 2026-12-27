@@ -104,7 +104,7 @@
   function myName() { var n = ''; try { n = localStorage.getItem('lb.name') || ''; } catch (e) { /* private mode */ } return n; }
   function clean(n) { return String(n || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 18) || 'Friend'; }
   function tally() { return wins[0] || wins[1] ? names[0] + ' ' + wins[0] + ' – ' + wins[1] + ' ' + names[1] : ''; }
-  function load(then) { if (window.Peer) { then(); return; } var e = document.createElement('script'); e.src = 'vendor/peerjs.min.js'; e.onload = then; e.onerror = function () { lost('No connection'); }; document.body.appendChild(e); }
+  function load(then) { if (window.Peer) { then(); return; } var list = ['vendor/peerjs.min.js', '../shared/meet.js']; (function more() { var f = list.shift(); if (!f) { then(); return; } var e = document.createElement('script'); e.src = f; e.onload = more; e.onerror = function () { lost('No connection'); }; document.body.appendChild(e); })(); }
   function lost(words) { if (!net && mode !== 'link') return; hangUp(); mode = 'link'; card(words, 0, '', '', null, '☰ Menu', home); }
   function hangUp() { var n = net; net = null; pending = []; if (n) { n.say({ t: 'bye' }); setTimeout(n.close, 200); } if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
   function invite() {
