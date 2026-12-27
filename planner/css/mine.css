@@ -274,3 +274,6 @@ html[data-look] .chase-games a { background: var(--panel2); }
 html[data-look] .chase-games a:hover { filter: brightness(1.15); }
 html[data-look] .chase-pick { background: var(--panel2); border-color: var(--edge); color: var(--ink); }
 html[data-look] .chase-pick[aria-pressed=true] { border-color: #8be04a; background: #1d4a31; color: #fff; }
+/* New greetings in the guest book of the player's room */
+.my-pages.greeted .btn:first-child { position: relative; }
+.my-pages.greeted .btn:first-child::after { content: ""; position: absolute; top: -5px; right: -5px; box-sizing: border-box; width: 15px; height: 15px; border-radius: 50%; background: #e0245e; border: 2px solid #fff; }

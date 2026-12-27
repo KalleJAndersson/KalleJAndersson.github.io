@@ -568,7 +568,7 @@
     var to = function (page, icon, long, short) {
       return el('a', { class: 'btn shelf-link', href: P.GAMES + page, target: '_blank', rel: 'noopener', 'aria-label': long }, [icon + ' ', el('span', { class: 'shelf-long', text: long }), el('span', { class: 'shelf-short', text: short })]);
     };
-    root.appendChild(el('span', { class: 'my-pages' }, [to('/room.html', '🛋️', 'Your room', 'Room'), to('/trophies.html', '🏆', 'Trophy shelf', 'Shelf')]));
+    root.appendChild(el('span', { class: 'my-pages' + (state.greets ? ' greeted' : '') }, [to('/room.html', '🛋️', 'Your room', 'Room'), to('/trophies.html', '🏆', 'Trophy shelf', 'Shelf')]));
   }
 
   // In the settings window: the name, and a field in its place while it is changed (edit).
@@ -612,6 +612,11 @@
     lsSet(LS_PREFS, JSON.stringify(Object.assign({ cid: lsGet('mb.cid'), at: at }, state.prefs)));
   }
   function takePrefs(j) {
+    // New greetings in the guest book of the player's room: a red dot on the way there.
+    if (j.greets !== undefined && j.greets !== state.greets) {
+      state.greets = j.greets;
+      document.querySelectorAll('.my-pages').forEach(function (e) { e.classList.toggle('greeted', !!j.greets); });
+    }
     if (!j.prefs) return;
     var cid = lsGet('mb.cid'), had = null;
     try { had = JSON.parse(lsGet(LS_PREFS)); } catch (e) { /* none yet */ }
