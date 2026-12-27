@@ -452,7 +452,8 @@
     'bankholiday': daily('bankholiday', points('bankholiday')),
     'allinonebasket': daily('allinonebasket', points('allinonebasket')),
     'milkywash': daily('milkywash', points('milkywash')),
-    'sneezerocket': points('sneezerocket')
+    'sneezerocket': points('sneezerocket'),
+    'axequestions': points('axequestions')
   };
 
   // The most stars there are in the other star games (a new level there: change it here too, tests/leaderboard.test.js checks).

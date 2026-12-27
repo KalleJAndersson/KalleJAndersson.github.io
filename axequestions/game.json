@@ -1,0 +1,11 @@
+{
+  "id": "axe-questions-later",
+  "title": "Axe Questions Later",
+  "description": "A small survival game on an island. Chop, mine and pick by day to build better tools, but everything you take remembers it: at night it comes back as a ghost, right where it stood. The more you take, the stronger you get and the harder the night becomes. How many nights can the beaver last?",
+  "categories": ["Skill / action", "Strategy", "Endless"],
+  "mobile": "yes",
+  "status": "Prototype",
+  "shelves": [],
+  "board": "points",
+  "good": 20000
+}
