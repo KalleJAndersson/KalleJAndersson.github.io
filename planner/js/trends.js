@@ -677,19 +677,25 @@
   }
 
   // ---- Wishes ---------------------------------------------------------------
-  // Ideas to build later, in the order of data/wishes.json.
+  // Ideas to build later, in the order of data/wishes.json. Wishes with a "group" lie folded together above the others.
 
+  function wishCard(w) {
+    return el('article', { class: 'card wish' }, [
+      el('h3', { text: (w.icon ? w.icon + ' ' : '') + w.title }),
+      el('p', { text: w.text }),
+      w.why ? el('p', null, [el('b', { text: 'Why: ' }), w.why]) : null,
+      w.added ? el('p', { class: 'muted small', text: 'Added ' + w.added }) : null
+    ]);
+  }
   function renderWishes(data) {
-    var root = $('wish-list'), wishes = (data && data.wishes) || [];
+    var root = $('wish-list'), wishes = (data && data.wishes) || [], groups = [];
     if (!wishes.length) { root.appendChild(el('p', { class: 'muted', text: 'No wishes yet.' })); return; }
-    wishes.forEach(function (w) {
-      root.appendChild(el('article', { class: 'card wish' }, [
-        el('h3', { text: (w.icon ? w.icon + ' ' : '') + w.title }),
-        el('p', { text: w.text }),
-        w.why ? el('p', null, [el('b', { text: 'Why: ' }), w.why]) : null,
-        w.added ? el('p', { class: 'muted small', text: 'Added ' + w.added }) : null
-      ]));
+    wishes.forEach(function (w) { if (w.group && groups.indexOf(w.group) < 0) groups.push(w.group); });
+    groups.forEach(function (name) {
+      var list = wishes.filter(function (w) { return w.group === name; });
+      root.appendChild(el('details', null, [el('summary', { text: name + ' (' + list.length + ')' }), el('div', { class: 'wishes' }, list.map(wishCard))]));
     });
+    wishes.forEach(function (w) { if (!w.group) root.appendChild(wishCard(w)); });
   }
 
   // ---- Start ----------------------------------------------------------------
