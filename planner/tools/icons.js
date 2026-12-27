@@ -28,13 +28,9 @@ const SKIP = fs.readFileSync(path.join(THUMBS, 'skip.txt'), 'utf8')
   .split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#'));
 const FONT = fs.readFileSync(path.join(__dirname, 'fonts', 'silkscreen-400.woff2')).toString('base64');
 
-const C = {
-  pinkTop: '#ff7cc1', pink: '#ff53a6', pinkMid: '#e93587', coral: '#f8705a',
-  shadow: '#9e0b52', star: '#fff36b', cyan: '#48b9d9', cream: '#ffece4', lime: '#a3c90f',
-  edge: '#b4105e', light: '#ffd7ec'
-};
+const C = { star: '#fff36b', cyan: '#48b9d9', cream: '#ffece4', lime: '#a3c90f' };
 
-// The VB Arcade's own icon and link preview are dark, like the arcade itself (dark look in the arcade's css/looks.css).
+// The icons and link previews are dark, like the arcade itself (dark look in the arcade's css/looks.css).
 const D = {
   sky: 'radial-gradient(75% 60% at 50% 42%, rgba(255,83,166,.22), transparent), linear-gradient(#35204a, #221733 50%, #100f18)',
   shadow: '#0b0a12', neon: '#ff53a6', edge: '#0f0e16', line: '#6d4a86',
@@ -45,7 +41,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const unesc = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
 // A five-point star as an SVG, so it is sharp at every size.
-function star(size, shadow, shade = C.shadow) {
+function star(size, shadow) {
   const pts = [];
   for (let i = 0; i < 10; i++) {
     const r = i % 2 ? 0.4 : 1, a = Math.PI / 5 * i - Math.PI / 2;
@@ -53,7 +49,7 @@ function star(size, shadow, shade = C.shadow) {
   }
   const o = shadow ? 7 : 0;
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${100 + o} ${106 + o}" style="display:block;overflow:visible">` +
-    (shadow ? `<polygon points="${pts.join(' ')}" fill="${shade}" transform="translate(${o},${o})"/>` : '') +
+    (shadow ? `<polygon points="${pts.join(' ')}" fill="${D.shadow}" transform="translate(${o},${o})"/>` : '') +
     `<polygon points="${pts.join(' ')}" fill="${C.star}"/></svg>`;
 }
 
@@ -62,7 +58,6 @@ const page = (w, h, body, css = '') => `<!DOCTYPE html><html><head><meta charset
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: ${w}px; height: ${h}px; overflow: hidden; background: transparent; }
 .pix { font-family: Pix, monospace; color: #fff; }
-.sky { background: linear-gradient(${C.pinkTop} 0%, ${C.pink} 49%, ${C.pinkMid} 51%, ${C.coral} 100%); }
 .stripe { background: repeating-linear-gradient(90deg, ${C.cyan} 0 var(--s), ${C.cream} var(--s) calc(var(--s)*2), ${C.lime} calc(var(--s)*2) calc(var(--s)*3), ${C.cream} calc(var(--s)*3) calc(var(--s)*4)); }
 ${css}</style></head><body>${body}</body></html>`;
 
@@ -71,7 +66,7 @@ function brandIcon() {
   return page(512, 512, `
 <div style="background:${D.sky};position:absolute;inset:0">
   <div style="position:absolute;left:0;right:0;top:22px;height:8px;background:${D.line};opacity:.75"></div>
-  <div style="position:absolute;left:50%;top:62px;transform:translateX(-50%)">${star(200, true, D.shadow)}</div>
+  <div style="position:absolute;left:50%;top:62px;transform:translateX(-50%)">${star(200, true)}</div>
   <div class="pix" style="position:absolute;left:0;right:0;top:248px;text-align:center;font-size:178px;line-height:1;letter-spacing:6px;text-shadow:11px 11px 0 ${D.shadow}, ${D.glow(16)}">VB</div>
   <div class="stripe" style="filter:brightness(.72);--s:32px;position:absolute;left:0;right:0;bottom:30px;height:44px"></div>
   <div style="position:absolute;left:0;right:0;bottom:0;height:30px;background:${D.edge}"></div>
@@ -96,7 +91,7 @@ function brandCard(thumbs) {
 <div style="background:${D.sky};position:absolute;inset:0">
   <div style="position:absolute;left:0;right:0;top:26px;height:8px;background:${D.line};opacity:.75"></div>
   <div style="position:absolute;left:0;right:0;top:84px;display:flex;justify-content:center;align-items:center;gap:34px">
-    ${star(150, true, D.shadow)}
+    ${star(150, true)}
     <div class="pix" style="font-size:128px;line-height:1;letter-spacing:4px;text-shadow:9px 9px 0 ${D.shadow}, ${D.glow(12)}">VB Arcade</div>
   </div>
   <div style="position:absolute;left:0;right:0;top:300px;display:flex;justify-content:center;gap:30px">${pics}</div>
@@ -108,14 +103,14 @@ function brandCard(thumbs) {
 // Game home screen icon: the game's picture with a VB band along the bottom.
 function gameIcon(thumb) {
   return page(180, 180, `
-<div style="position:absolute;inset:0;background:${C.pink}">
+<div style="position:absolute;inset:0;background:${D.edge}">
   <div style="position:absolute;left:0;top:0;width:180px;height:132px;overflow:hidden">
     <img src="${thumb}" style="width:180px;height:132px;object-fit:cover;transform:scale(1.3);transform-origin:50% 45%"></div>
-  <div class="sky" style="position:absolute;left:0;right:0;top:128px;height:40px;display:flex;align-items:center;justify-content:center;gap:9px;
-    border-top:3px solid ${C.light}">
-    ${star(26, true)}<span class="pix" style="font-size:26px;line-height:1;text-shadow:3px 3px 0 ${C.shadow}">VB</span>
+  <div style="background:${D.sky};position:absolute;left:0;right:0;top:128px;height:40px;display:flex;align-items:center;justify-content:center;gap:9px;
+    border-top:3px solid ${D.neon}">
+    ${star(26, true)}<span class="pix" style="font-size:26px;line-height:1;text-shadow:3px 3px 0 ${D.shadow}, ${D.glow(4)}">VB</span>
   </div>
-  <div class="stripe" style="--s:12px;position:absolute;left:0;right:0;bottom:0;height:12px"></div>
+  <div class="stripe" style="filter:brightness(.72);--s:12px;position:absolute;left:0;right:0;bottom:0;height:12px"></div>
 </div>`);
 }
 
@@ -125,17 +120,17 @@ function gameCard(thumb, name) {
   const longest = Math.max(...name.split(/\s+/).map(w => w.length));
   const size = Math.min(name.length > 22 ? 64 : name.length > 14 ? 76 : 92, Math.floor(420 / (longest * 0.82)));
   return page(1200, 630, `
-<div style="position:absolute;inset:0;background:#fff0f7">
-  <div class="sky" style="position:absolute;left:0;right:0;top:0;height:104px;display:flex;align-items:center;gap:20px;padding-left:40px">
-    ${star(62, true)}<span class="pix" style="font-size:54px;letter-spacing:2px;text-shadow:5px 5px 0 ${C.shadow}">VB Arcade</span>
+<div style="position:absolute;inset:0;background:linear-gradient(#221733, #100f18)">
+  <div style="background:${D.sky};position:absolute;left:0;right:0;top:0;height:104px;display:flex;align-items:center;gap:20px;padding-left:40px">
+    ${star(62, true)}<span class="pix" style="font-size:54px;letter-spacing:2px;text-shadow:5px 5px 0 ${D.shadow}, ${D.glow(7)}">VB Arcade</span>
   </div>
-  <div class="stripe" style="--s:24px;position:absolute;left:0;right:0;top:104px;height:22px"></div>
-  <img src="${thumb}" style="position:absolute;left:44px;top:168px;width:640px;height:400px;object-fit:cover;border:8px solid #fff;
-    box-shadow:12px 12px 0 ${C.shadow};transform:rotate(-2deg)">
+  <div class="stripe" style="filter:brightness(.72);--s:24px;position:absolute;left:0;right:0;top:104px;height:22px"></div>
+  <img src="${thumb}" style="position:absolute;left:44px;top:168px;width:640px;height:400px;object-fit:cover;border:7px solid #ffd6ec;
+    box-shadow:${D.glow(12)};transform:rotate(-2deg)">
   <div style="position:absolute;left:730px;right:40px;top:160px;bottom:40px;display:flex;flex-direction:column;justify-content:center;gap:40px">
-    <div class="pix" style="color:#c2136b;font-size:${size}px;line-height:1.05;text-shadow:5px 5px 0 #ffc6e2;overflow-wrap:break-word">${esc(name)}</div>
-    <div class="pix" style="align-self:flex-start;background:${C.star};color:${C.shadow};font-size:44px;padding:14px 30px 16px;border:5px solid ${C.shadow};
-      box-shadow:7px 7px 0 ${C.shadow}">&#9654; Play</div>
+    <div class="pix" style="font-size:${size}px;line-height:1.05;text-shadow:5px 5px 0 ${D.shadow}, ${D.glow(8)};overflow-wrap:break-word">${esc(name)}</div>
+    <div class="pix" style="align-self:flex-start;background:${C.star};color:#2b1a3f;font-size:44px;padding:14px 30px 16px;border:5px solid ${D.shadow};
+      box-shadow:7px 7px 0 ${D.shadow}">&#9654; Play</div>
   </div>
 </div>`);
 }
@@ -154,7 +149,9 @@ const END = '<!-- /VB icons -->';
 
 // Short fingerprint of the thumbnail: changes the icon URLs (so phones fetch the new
 // one) and tells this script to redraw when a screenshot is retaken.
-const version = thumb => require('crypto').createHash('sha1').update(fs.readFileSync(thumb)).digest('hex').slice(0, 8);
+// Change LOOK when the drawing itself changes: then every game is redrawn too.
+const LOOK = 'dark';
+const version = thumb => require('crypto').createHash('sha1').update(fs.readFileSync(thumb)).update(LOOK).digest('hex').slice(0, 8);
 
 function tags(folder, name, v) {
   return [START,
