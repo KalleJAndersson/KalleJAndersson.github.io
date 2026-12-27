@@ -189,10 +189,16 @@ test('the games behind the points: what each one gave, and the ones not played',
   assert.strictEqual(list.reduce(function (n, x) { return n + x.points; }, 0), S.earned(scores, ['a', 'b', 'c'], 'me').games);
 });
 
+test('what a place gives: as many as there are players up to 20, then slowly more, and always 1 for the last', function () {
+  // The same numbers as in the arcade's tests/store.test.js.
+  assert.deepStrictEqual([[1, 1], [1, 2], [2, 2], [3, 14], [1, 20], [20, 20], [1, 21], [21, 21], [1, 100], [50, 100], [100, 100], [1, 1000], [1000, 1000], [1, 1e5], [5e4, 1e5], [1e5, 1e5]]
+    .map(function (x) { return T.boardPoints(x[0], x[1]); }), [1, 2, 1, 12, 20, 1, 20, 1, 32, 16, 1, 48, 1, 81, 41, 1]);
+});
+
 test('a link to the shelf: everything comes back, and only what can be on a shelf', function () {
   var K = require('../shelflink.js'), B = require('../badgebook.js'), book = Object.assign({ vb: { badges: T.ARCADE.map(function (b) { return [b.id]; }) } }, B);
   var day = Date.parse('2026-12-20'), s = {
-    name: 'Åsa Ek', day: '2026-12-25', points: { total: 193, place: 2, games: 116, challenges: 0, badges: 77, cups: 0 },
+    name: 'Åsa Ek', day: '2026-12-25', points: { total: 193, place: 2, games: 116, challenges: 0, badges: 77, cups: 0, most: 210 },
     cups: [{ week: '2026-12-21', game: 'poppost', score: 12349999 }], titles: [{ category: 'Merge & match', points: 8 }],
     records: [{ folder: 'cattower', score: 640, at: day, now: true }, { folder: 'quilt', score: 108999999, at: 0, now: false }],
     pets: ['2026-12-21'], cats: { 'Idle / incremental': 2 }, badges: { vb: ['games5', T.ARCADE[T.ARCADE.length - 1].id], cattower: ['save1', 'k25'], burrow: ['first'] } };
