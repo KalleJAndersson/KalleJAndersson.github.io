@@ -414,6 +414,8 @@
   // A player's progress, kept under a code (progress.html).
   // The player's room, for the friends in their league (shared/roomsend.js). Answers { kept }.
   function room(link) { return post('/room', { cid: cid(), link: link }); }
+  // The guest book in a room (room.html). Without o: the player's own. o: { do: 'sign' | 'seen' | 'tear', ... }. Answers { book }.
+  function book(o) { return o ? post('/book', Object.assign({ cid: cid(), name: nameMe() }, o)) : get('/book?cid=' + encodeURIComponent(cid())); }
   // Squads and their battles (squads.html and shared/battle.js). The answers are described in the mailbox's own file.
   function squads(code) { return get('/squads?cid=' + encodeURIComponent(cid()) + (code ? '&code=' + encodeURIComponent(code) : '')); }
   function squad(o) { return post('/squad', Object.assign({ cid: cid(), name: nameMe() }, o)); }
@@ -470,7 +472,7 @@
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', cupToo); else cupToo();
   }
 
-  var api = { url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  var api = { url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 
   welcome();
   showDaily();

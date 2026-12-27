@@ -170,6 +170,18 @@ test('the garden: opens at five creatures, travels in the link, and an old link 
   assert.deepStrictEqual([G.wet(0, 130), G.wet(400, 130), G.wet(0, 30)], [true, false, false]);
 });
 
+test('the guest book: ready-made greetings and stamps, and nothing the page does not know', function () {
+  var B = require('../guestbook.js'), draw = function (w) { return w === '2026-12-21' ? '<svg viewBox="0 0 128 126"><path/></svg>' : ''; };
+  assert.strictEqual(new Set(B.SAYS.map(function (s) { return s[0]; })).size, B.SAYS.length);
+  B.SAYS.concat(B.STAMPS.map(function (id) { return [id, 'x']; })).forEach(function (s) { assert.ok(/^[a-z]{2,12}$/.test(s[0]) && s[1], s[0] + ': the mailbox keeps such an id'); });
+  B.STAMPS.concat('2026-12-21').forEach(function (id) { assert.ok(/^<svg /.test(B.stamp(id, draw)) && !/undefined|NaN/.test(B.stamp(id, draw)), id); });
+  assert.ok(B.says(1).length > B.says(0).length, 'the garden is only praised when it is open');
+  var good = { say: 'cozy', stamp: 'heart' }, bad = [null, { say: 'nope', stamp: 'heart' }, { say: 'cozy', stamp: 'constructor' }, { say: '<b>', stamp: 'heart' }, { say: 'cozy', stamp: '2020-01-01' }, {}];
+  assert.deepStrictEqual(B.clean([good].concat(bad), draw), [good]);
+  assert.deepStrictEqual(B.clean(undefined, draw), []);
+  [0, 1, 9].forEach(function (n) { assert.ok(!/undefined|NaN/.test(B.stand(n))); });
+});
+
 test('the page is saved for playing without internet', function () {
   assert.ok(/'room\.html'/.test(fs.readFileSync(path.join(__dirname, '../tools/offline.js'), 'utf8')));
 });

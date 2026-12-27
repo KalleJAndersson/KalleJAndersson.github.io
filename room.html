@@ -42,6 +42,8 @@
     .side { position: absolute; z-index: 5000; bottom: 10px; width: 48px; height: 48px; background: rgba(43,35,88,.72); }
     #left { left: 6px; } #right { right: 6px; }
     #hear { top: 10px; bottom: auto; right: 6px; }
+    #mybook { top: 10px; bottom: auto; left: 6px; }
+    .deco #mybook { display: none; }
 
     /* An arcade machine with the game's picture on its screen */
     #world .poster { width: 200px; height: 143px; }
@@ -177,7 +179,7 @@
     #nextName { min-width: 0; max-height: 2.3em; overflow: hidden; overflow-wrap: anywhere; white-space: normal; line-height: 1.15; }
     #next .chev { flex: none; }
     .btn.main { background: #fff36b; color: #2a2470; border-bottom-color: #c98a00; }
-    .btn .n { position: absolute; right: -3px; top: -6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #e0245e; color: #fff; font-size: 14px; line-height: 24px; }
+    :is(.btn, #mybook, .stand) .n { position: absolute; right: -3px; top: -6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #e0245e; color: #fff; font-size: 14px; line-height: 24px; }
 
     #deco { flex: none; display: flex; flex-direction: column; background: #fff8e6; padding-bottom: env(safe-area-inset-bottom); }
     .tabs { flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 8px 0; }
@@ -208,6 +210,45 @@
     .pick .fresh { position: absolute; left: -4px; top: -4px; padding: 1px 7px; border-radius: 9px; background: #e0245e; color: #fff; font-size: 12px; line-height: 18px; }
     @media (min-width: 700px) and (min-height: 600px) { #picks { flex-wrap: wrap; justify-content: center; max-height: 270px; } }
 
+    /* The guest book: the stand in the room and its pages */
+    .stand { width: 130px; height: 210px; }
+    #world .stand .n { right: -8px; top: 0; min-width: 40px; height: 40px; border-radius: 20px; font-size: 24px; line-height: 40px; font-weight: 800; }
+    #pages { width: min(460px, calc(100% - 20px)); max-height: 94dvh; padding: 0 14px 14px; border: 0; border-left: 14px solid #c42c5a; border-radius: 10px 20px 20px 10px; background: #fffaf0; color: #2a2470; overflow: auto; overscroll-behavior: contain; }
+    #pages::backdrop { background: rgba(20,10,45,.75); }
+    #pages h2 { margin: 0 50px 10px 0; padding-top: 16px; font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; }
+    #pagesX { position: absolute; right: 10px; top: 8px; }
+    #write { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 3px dashed #e6d3b0; }
+    #says { display: grid; grid-template-rows: repeat(4, auto); grid-auto-flow: column; justify-content: start; gap: 7px; margin: 0 -14px; padding: 3px 14px; overflow-x: auto; scrollbar-width: none; }
+    #says::-webkit-scrollbar { display: none; }
+    #says button { min-height: 44px; padding: 6px 12px; border: 2px solid #e6d3b0; border-radius: 15px; background: #fff; color: inherit; font-size: 15px; font-weight: 700; line-height: 1.15; text-align: left; white-space: nowrap; cursor: pointer; }
+    #says button[aria-pressed=true] { border-color: #ff53a6; background: #ffe6f2; color: #2a2470; }
+    #stamps { display: flex; gap: 6px; margin: 8px -14px; padding: 5px 14px; overflow-x: auto; scrollbar-width: none; }
+    #stamps::-webkit-scrollbar { display: none; }
+    #stamps button { flex: none; width: 66px; height: 66px; padding: 4px; border: 3px solid transparent; border-radius: 12px; background: none; cursor: pointer; }
+    #stamps button[aria-pressed=true] { border-color: #ff53a6; background: #ffe6f2; }
+    #pages svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 1px 2px rgba(40,20,60,.35)); }
+    #pages svg svg { filter: none; }
+    #leave { width: 100%; max-width: none; background: #3f8500; font-size: 18px; }
+    #leave:disabled { background: #6f6a86; cursor: default; }
+    #signSay { margin: 8px 0 0; font-weight: 700; text-align: center; }
+    #signSay:empty { display: none; }
+    .greet { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid #ecdcbc; }
+    .greet:last-child { border-bottom: 0; }
+    .greet .stamp { flex: none; width: 62px; height: 62px; transform: rotate(-5deg); }
+    .greet:nth-child(even) .stamp { transform: rotate(4deg); }
+    .greet > div { flex: 1; min-width: 0; }
+    .greet b { display: block; font-size: 17px; line-height: 1.2; }
+    .greet small { display: block; margin-top: 3px; font-size: 14px; color: #6a5530; overflow-wrap: anywhere; }
+    .greet.fresh b::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: #e0245e; }
+    .greet.new .stamp { animation: stamp .5s ease-in; }
+    @keyframes stamp { from { opacity: 0; transform: scale(2.2) rotate(12deg); } 70% { opacity: 1; transform: scale(.92) rotate(-5deg); } }
+    .greet .act { flex: none; display: flex; align-items: center; min-width: 44px; min-height: 44px; justify-content: center; padding: 0 10px; border: 0; border-radius: 12px; background: #ecdcf8; color: #2a2470; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .greet .tear { background: none; color: #6a5530; padding: 0 6px; }
+    .greet .act + .act { margin-left: -8px; }
+    #greets .none { margin: 14px 0; font-size: 17px; font-weight: 700; text-align: center; text-wrap: balance; }
+    @media (max-height: 420px) { #says { grid-template-rows: repeat(2, auto); } #pages { width: min(600px, calc(100% - 20px)); } }
+    @media (prefers-reduced-motion: reduce) { .greet.new .stamp { animation: none; } }
+
     #card { width: min(380px, calc(100% - 24px)); max-height: 94dvh; padding: 0; border: 0; border-radius: 20px; background: #fffdf7; color: #2a2470; text-align: center; overflow: auto; }
     #card::backdrop { background: rgba(20,10,45,.75); }
     #card img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; background: #3b2a7a; }
@@ -219,6 +260,10 @@
     @media (max-height: 420px) { .deco header { display: none; } body.deco { flex-direction: row; } #deco { width: 330px; } #picks { flex-wrap: wrap; } .pick { width: 98px; } header { padding-top: 2px; padding-bottom: 2px; } #bar { padding-top: 4px; padding-bottom: 4px; } .btn { min-height: 42px; } .pick svg, .pick img, .pick .big { height: 44px; } .pick .big { line-height: 44px; } .pick .lock { top: 8px; } }
     /* The dark looks (shared/looks.css has their colours) */
     html[data-look] :is(#deco, #card) { background: var(--panel); color: var(--ink); }
+    html[data-look] #pages { background: var(--panel); color: var(--ink); }
+    html[data-look] #says button:not([aria-pressed=true]) { background: var(--panel2); border-color: var(--edge); }
+    html[data-look] :is(.greet small, .greet .tear) { color: var(--muted); }
+    html[data-look] :is(.greet, #write) { border-color: var(--edge); }
     html[data-look] #bar { background: var(--bg); }
     html[data-look] :is(.pick, #tabs button, #find) { background: var(--panel2); border-color: var(--edge); color: var(--ink); }
     html[data-look] #tabs button[aria-pressed=true] { background: #fff36b; border-color: #fff36b; color: #2a2470; }
@@ -233,12 +278,14 @@
     <a class="round" id="home" href="https://peasant-s-bargain.github.io/arcade/" aria-label="To the arcade" title="To the arcade"><span class="chev back"></span></a>
     <h1 id="title">Your room</h1>
     <a class="round" id="shelf" href="trophies.html" aria-label="Trophy shelf" title="Trophy shelf">🏆</a>
+    <a class="round" id="ownTop" href="room.html" aria-label="Your own room" title="Your own room" hidden>🛋️</a>
   </header>
   <div id="stage">
     <div id="view"><div id="size"><div id="world"></div></div></div>
     <div id="knock" role="status" hidden><p>Knock knock…</p></div>
     <p id="say" role="status"></p>
     <button type="button" class="round side" id="hear" data-sound hidden></button>
+    <button type="button" class="round side" id="mybook" hidden>📖<span class="n" id="mybookN" hidden></span></button>
     <button type="button" class="round side" id="left" aria-label="Look left"><span class="chev back"></span></button>
     <button type="button" class="round side" id="right" aria-label="Look right"><span class="chev"></span></button>
   </div>
@@ -246,6 +293,7 @@
     <button type="button" class="btn main" id="decorate">🎨 Decorate<span class="n" id="news" hidden></span></button>
     <button type="button" class="btn" id="invite">📣 Invite a friend</button>
     <button type="button" class="btn" id="back" hidden>🛋️ To the room</button>
+    <button type="button" class="btn main" id="book" hidden>📖 Guest book</button>
     <a class="btn" id="next" hidden><span id="nextName"></span><span class="chev"></span></a>
     <a class="btn main" id="own" href="room.html" hidden>🛋️ Your own room</a>
   </div>
@@ -261,6 +309,17 @@
     <h2 id="cardTitle"></h2>
     <p id="cardSay"></p>
     <a class="btn" id="cardGo">Play</a>
+  </dialog>
+  <dialog id="pages" aria-labelledby="pagesTitle">
+    <button type="button" class="round" id="pagesX" aria-label="Close">✕</button>
+    <h2 id="pagesTitle"></h2>
+    <div id="write">
+      <div id="says" role="group" aria-label="Greeting"></div>
+      <div id="stamps" role="group" aria-label="Stamp"></div>
+      <button type="button" class="btn" id="leave"></button>
+      <p id="signSay" role="status"></p>
+    </div>
+    <div id="greets"></div>
   </dialog>
   <dialog id="peek" class="dark" aria-label="Through the keyhole">
     <div id="peekHall"></div><div id="peekEye"></div><div id="peekHole"></div>
@@ -293,6 +352,7 @@
   <script src="shared/posters.js"></script>
   <script src="shared/garden.js"></script>
   <script src="shared/room.js"></script>
+  <script src="shared/guestbook.js"></script>
   <script src="shared/cozysound.js"></script>
   <script src="shared/secretdoor.js"></script>
   <script src="shared/roomsend.js"></script>
@@ -301,7 +361,7 @@
   // mailbox says about it ({ name, places, titles, next }), else null.
   function openRoom(text, now) {
     'use strict';
-    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink, D = window.SecretDoor, G = window.Garden;
+    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink, D = window.SecretDoor, G = window.Garden, B = window.GuestBook;
     var BOOK = Object.assign({ vb: { badges: T.ARCADE.map(function (b) { return [b.id]; }) } }, window.BadgeBook);
     var arcade = null, live = null, boards = {}, titles = [], held = null, posters = [], count = 0, me = null, hallGames = [], facts = {};
     // A friend's room: everything comes from the link, and nothing is saved.
@@ -383,6 +443,7 @@
       return e;
     }
 
+    var BOOK = 150; // for the guest book
     var GATE = 260; // and the one furthest to the right, with the way to the garden
     var SECRET = 180; // the wall furthest to the left, with the secret door
     function gap() { return room.poster === 'none' ? 310 : 400; } // from the middle of the window to the first machine: a poster needs more
@@ -392,7 +453,7 @@
       var MID = gap(), h = Math.max(780, vh / s), more = h - 780, left = Math.ceil(n / 2), right = n - left;
       var b = { s: s, h: h, wall: Math.round(540 + more * .45), slots: [Math.max(3, left), Math.max(3, right)] };
       b.floor = h - b.wall;
-      var w = SECRET + 230 + b.slots[0] * 140 + 2 * MID + b.slots[1] * 140 + 230 + 190 + GATE;
+      var w = SECRET + 230 + b.slots[0] * 140 + 2 * MID + b.slots[1] * 140 + 230 + 190 + BOOK + GATE;
       b.pad = Math.max(0, (vw / s - w) / 2);
       b.w = w + 2 * b.pad;
       b.l0 = b.pad + SECRET + 230; b.l1 = b.l0 + b.slots[0] * 140; b.mid = b.l1 + MID; b.r0 = b.l1 + 2 * MID; b.r1 = b.r0 + b.slots[1] * 140;
@@ -439,6 +500,7 @@
       e = el('a'); e.href = window.MoreGames.ARCADE; e.setAttribute('aria-label', 'Door to the arcade'); e.innerHTML = DOOR; e.style.width = '150px'; e.style.height = '320px';
       var sign = el('span', '', 'ARCADE'); sign.style.cssText = 'position:absolute;left:0;right:0;top:-14px;font:22px/26px VBSilk,monospace;color:#fff36b;text-align:center'; e.appendChild(sign);
       put(e, box.w - box.pad - GATE - 100, base + 4, 150, 320, 3);
+      if (book) drawBook(base);
       drawGate(base);
       drawSecret(base);
       drawPets(base);
@@ -561,6 +623,101 @@
     });
     ['peek', 'hall'].forEach(function (id) { $(id + 'X').addEventListener('click', function () { $(id).close(); }); $(id).addEventListener('close', draw); });
 
+    // ---------- the guest book (shared/guestbook.js) ----------
+    // book: the greetings, newest first, or null when there is none to show. In a room from a sent link there is no book.
+    var book = friend ? now && known(now.book) : null, mark = { say: '', stamp: '' }, again = false;
+    function creature(week) { return Z.draw(week, false); }
+    function known(b) { return Array.isArray(b) ? B.clean(b, creature) : null; }
+    function unread() { return friend ? 0 : (book || []).filter(function (g) { return g.fresh; }).length; }
+    function drawBook(base) {
+      var b = el('button', 'stand'), n = unread(); b.type = 'button'; b.setAttribute('aria-label', 'Guest book');
+      b.innerHTML = B.svg(130, 210, B.stand(book.length));
+      if (n) b.appendChild(el('span', 'n', n));
+      b.addEventListener('click', openBook);
+      put(b, box.w - box.pad - GATE - 255, base + 26, 130, 210, base + 26);
+    }
+    function bookButtons() {
+      var n = unread();
+      $('book').hidden = !book || !friend || place === 'garden';
+      $('mybook').hidden = !book || !!friend || place === 'garden';
+      $('mybookN').hidden = !n; $('mybookN').textContent = n;
+      $('mybook').setAttribute('aria-label', 'Guest book' + (n ? ', ' + n + ' new' : ''));
+      // With a book to write in, the way home moves up to make place for it.
+      if (friend) { $('own').hidden = !!book || place === 'garden'; $('ownTop').hidden = !book; }
+    }
+    function askBook() {
+      if (friend || early || !M.live()) return;
+      M.book().then(function (r) { var had = !!book; book = known(r.book); bookButtons(); if (!had || unread()) draw(); if ($('pages').open) drawPages(); }, function () { /* no internet, or no books yet */ });
+    }
+    function openBook() {
+      if (!book) return;
+      again = false; mark = { say: '', stamp: '' };
+      drawPages();
+      $('pages').showModal(); $('pages').scrollTop = 0;
+      if (unread()) {
+        M.book({ do: 'seen' }).catch(function () { /* they are new next time too */ });
+        book.forEach(function (g) { g.fresh = false; });
+        bookButtons(); draw();
+      }
+    }
+    function dayText(day) { return day === today() ? 'Today' : new Date(day + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+    function wrote() { return (book || []).filter(function (g) { return g.you && g.day === today(); })[0]; }
+    function drawPages(newest) {
+      var may = friend && now && now.sign, mine = may && wrote(), root = $('greets');
+      $('pagesTitle').textContent = friend ? whose(name()) + ' guest book' : 'Guest book';
+      $('write').hidden = !may || !!mine && !again;
+      if (!$('write').hidden) drawWrite();
+      root.textContent = '';
+      if (!book.length) root.appendChild(el('p', 'none', friend ? may ? 'Be the first to write!' : 'Nobody has written yet.' : 'Friends in your arcade can write here when they visit.'));
+      book.forEach(function (g) {
+        var e = el('div', 'greet' + (g.fresh ? ' fresh' : '') + (g === newest ? ' new' : '')), s = el('span', 'stamp'), t = el('div'), who = el('small', '', g.name + ' · ' + dayText(g.day));
+        s.innerHTML = B.stamp(g.stamp, creature); e.appendChild(s);
+        t.appendChild(el('b', '', B.text(g.say))); t.appendChild(who); e.appendChild(t);
+        if (g.visit) { var a = el('a', 'act', '🛋️'); a.title = 'Visit'; a.href = '#visit=' + g.visit.code + '.' + g.visit.who; a.setAttribute('aria-label', 'Visit the room of ' + g.name); e.appendChild(a); }
+        if (mine === g) { var c = el('button', 'act', 'Change'); c.type = 'button'; c.addEventListener('click', function () { again = true; mark = { say: g.say, stamp: g.stamp }; drawPages(); $('pages').scrollTop = 0; }); e.appendChild(c); }
+        if (g.id) e.appendChild(tear(g));
+        root.appendChild(e);
+      });
+    }
+    // Taking one out takes two taps.
+    function tear(g) {
+      var b = el('button', 'act tear', '✕'); b.type = 'button'; b.setAttribute('aria-label', 'Take out the greeting from ' + g.name);
+      b.addEventListener('click', function () {
+        if (b.textContent === '✕') { b.textContent = 'Remove?'; setTimeout(function () { b.textContent = '✕'; }, 3500); return; }
+        b.disabled = true;
+        M.book({ do: 'tear', id: g.id }).then(function (r) { book = known(r.book); drawPages(); draw(); }, function () { b.disabled = false; b.textContent = '✕'; });
+      });
+      return b;
+    }
+    // The visitor's own creatures, newest first, not those of the friend.
+    function myPets() { try { var l = JSON.parse(localStorage.getItem('mb.pets')); return Array.isArray(l) ? l.slice().sort().reverse().slice(0, 12) : []; } catch (e) { return []; } }
+    function drawWrite() {
+      var says_ = $('says'), stamps = $('stamps'), at = stamps.scrollLeft, sayAt = says_.scrollLeft;
+      says_.textContent = stamps.textContent = '';
+      var choices = myPets().concat(B.STAMPS).filter(function (id) { return B.stamp(id, creature); });
+      if (choices.indexOf(mark.stamp) < 0) mark.stamp = choices[0];
+      B.says(room.gate).forEach(function (s) {
+        var b = el('button', '', s.text); b.type = 'button'; b.setAttribute('aria-pressed', mark.say === s.id);
+        b.addEventListener('click', function () { mark.say = s.id; drawWrite(); }); says_.appendChild(b);
+      });
+      choices.forEach(function (id) {
+        var b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', mark.stamp === id); b.setAttribute('aria-label', /^\d/.test(id) ? Z.name(id) : id);
+        b.innerHTML = B.stamp(id, creature); b.addEventListener('click', function () { mark.stamp = id; drawWrite(); }); stamps.appendChild(b);
+      });
+      stamps.scrollLeft = at; says_.scrollLeft = sayAt;
+      $('leave').disabled = !mark.say; $('leave').textContent = mark.say ? 'Leave greeting' : 'Pick a greeting';
+      $('signSay').textContent = '';
+    }
+    $('leave').addEventListener('click', function () {
+      $('leave').disabled = true; $('leave').textContent = 'Writing…';
+      M.book({ do: 'sign', code: now.code, who: now.who, say: mark.say, stamp: mark.stamp }).then(function (r) {
+        book = known(r.book); again = false; drawPages(wrote()); draw(); $('pages').scrollTop = 0;
+      }, function (e) { drawWrite(); $('signSay').textContent = e.status === 429 ? 'Slow down a little and try again.' : e.status === 404 ? 'That room is closed right now.' : 'That did not work. Check the internet and try again.'; });
+    });
+    $('book').addEventListener('click', openBook); $('mybook').addEventListener('click', openBook);
+    $('pagesX').addEventListener('click', function () { $('pages').close(); });
+    $('pages').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+
     // ---------- the garden (shared/garden.js) ----------
     function creatures() { return (read('mb.pets') || []).length; }
     function gateX() { return box.w - box.pad - 135; }
@@ -598,7 +755,7 @@
       $('title').firstChild.nodeValue = friend ? whose(name()) + (out ? ' garden' : ' room') : out ? 'Your garden' : 'Your room';
       $('home').setAttribute('aria-label', out ? 'Back to the room' : 'To the arcade'); $('home').title = out ? 'Back to the room' : 'To the arcade';
       $('back').hidden = !out; $('invite').hidden = out || !!friend; $('own').hidden = out || !friend; $('next').hidden = out || !(now && now.next);
-      count_(); draw(); hear(true);
+      count_(); bookButtons(); draw(); hear(true);
       if (!out) view.scrollLeft = gateX() * scale - view.clientWidth / 2;
       sides();
       world.classList.remove('arrive'); void world.offsetWidth; world.classList.add('arrive');
@@ -917,9 +1074,11 @@
       document.title = whose(name()) + ' room · VB Arcade';
     }
     count_();
+    bookButtons();
     draw();
     hear(false);
     ask();
+    askBook();
     if (early) go('garden');
     requestAnimationFrame(step);
     if (window.ResizeObserver) { var size = ''; new ResizeObserver(function () { var s = view.clientWidth + 'x' + view.clientHeight; if (s !== size) { size = s; draw(); if (tab === thingTab()) lookAt(box.spots[spot]); } }).observe(view); }
@@ -927,7 +1086,7 @@
     // Back from the game in the hall.
     if (!friend && location.hash === '#hall') { history.replaceState(null, '', location.pathname + location.search); if (room.door > 1) inHall(); }
     // Back from a game: there may be something new.
-    if (!friend) document.addEventListener('visibilitychange', function () { if (!document.hidden) { count_(); draw(); ask(); } });
+    if (!friend) document.addEventListener('visibilitychange', function () { if (!document.hidden) { count_(); draw(); ask(); askBook(); } });
   }
 
   // From the league list: room.html#visit=<arcade>.<tag>. The mailbox has the room as it is right now.
@@ -948,7 +1107,7 @@
     }).then(function (r) {
       if (!window.Room.unpack(r.link)) throw new Error();
       $('knock').hidden = true;
-      r.code = m[1];
+      r.code = m[1]; r.who = m[2];
       openRoom(r.link, r);
       // Back after a while: the friend may have changed something.
       document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - at > 60e3) location.reload(); });
