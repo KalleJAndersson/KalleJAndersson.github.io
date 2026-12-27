@@ -22,6 +22,8 @@
     d.games = Array.isArray(d.games) ? d.games : [];
     // Games taken off the site: kept for members with why, so we learn from them (20 Dec 2026).
     d.removedGames = Array.isArray(d.removedGames) ? d.removedGames : [];
+    // Games that players have to find themselves: only members see them here (27 Dec 2026).
+    d.secretGames = Array.isArray(d.secretGames) ? d.secretGames : [];
     // Lists of games, for the rows on the page and the games' More games sheet: [{ id, label, icon, games: [ids] or category }].
     d.shelves = (Array.isArray(d.shelves) ? d.shelves : []).filter(function (s) { return s && s.id && (Array.isArray(s.games) || s.category); });
     d.games.forEach(function (g) {

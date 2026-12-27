@@ -2161,7 +2161,30 @@
     });
     $('empty').hidden = games.length > 0;
     $('empty').textContent = f.played && !f.text && !f.category ? S.PLAYED.filter(function (p) { return p.key === f.played; })[0].none : 'No games match.';
+    renderSecret(d);
     renderRemoved(d);
+  }
+
+  // Secret games: under the list, members only. Players have to find them themselves (27 Dec 2026).
+  function renderSecret(d) {
+    var box = $('secret');
+    if (!box) return;
+    box.textContent = '';
+    var list = state.guest ? [] : d.secretGames || [];
+    box.hidden = !list.length;
+    if (!list.length) return;
+    box.appendChild(el('h2', { class: 'removed-head', text: 'Secret games (' + list.length + ')' }));
+    box.appendChild(el('p', { class: 'muted removed-intro', text: 'Players have to find these themselves. Only members see this.' }));
+    box.appendChild(el('div', { class: 'grid removed-grid' }, list.map(function (g) {
+      return el('details', { class: 'card game-card' }, [
+        el('summary', null, [
+          el('h3', { text: g.title }),
+          el('div', { class: 'chips' }, [g.releaseDate ? el('span', { class: 'released', text: 'Released ' + day(g.releaseDate) }) : null])
+        ]),
+        el('div', { class: 'desc', text: g.description || '' }),
+        g.lookIn ? el('a', { href: g.lookIn, target: '_blank', rel: 'noopener', text: 'Look inside without the points' }) : null
+      ]);
+    })));
   }
 
   // Removed games: greyed out under the list, members only, with why they went (20 Dec 2026).
