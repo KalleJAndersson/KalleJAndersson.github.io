@@ -118,6 +118,7 @@
   // (worker/guest-mailbox.js), which stores them apart from the team's own:
   //   game.guestRatings  { <visitor id>: { name, score, at, hidden? } }
   //   game.guestComments [ { id, cid, name, text, at, hidden? } ]
+  // They are in the mailbox's database (data/posts.json is a copy), and withPosts puts them in the games here.
   // Guest ratings never count in the team's average. Members can hide a post.
 
   function guestRatings(game, withHidden) {
@@ -143,17 +144,38 @@
     else { delete x.hidden; delete x.hiddenBy; delete x.hiddenAt; }
   }
 
+  // Puts the guest posts in their games. posts: { games: { <id>: { ratings, comments } } }, as the mailbox has them, or null when
+  // they have not arrived.
+  function withPosts(d, posts) {
+    var all = posts && posts.games;
+    if (!all) return d;
+    d.games.forEach(function (g) {
+      var p = Object.prototype.hasOwnProperty.call(all, g.id) ? all[g.id] : {};
+      g.guestRatings = p.ratings || {};
+      g.guestComments = p.comments || [];
+    });
+    return d;
+  }
+
   // kind: 'comment' (key = comment id) or 'rating' (key = visitor id).
+  // It is saved with the guest posts (applyPosts), not in the planner.
   function hideGuestPost(id, kind, key, hidden, who, now) {
-    return op((hidden ? 'Hide' : 'Show') + ' guest ' + kind + ' on ' + id + ' (' + who + ')', function (d) {
-      var g = findGame(d, id);
-      if (!g) throw new Error('That game was removed by someone else.');
-      var x = kind === 'rating'
-        ? (g.guestRatings || {})[key]
-        : guestComments(g, true).filter(function (c) { return c.id === key; })[0];
+    var pick = function (ratings, comments) {
+      var x = kind === 'rating' ? (ratings || {})[key] : (comments || []).filter(function (c) { return c.id === key; })[0];
       if (!x) throw new Error('That guest post is gone.');
       setHidden(x, hidden, who, now);
+    };
+    var change = op((hidden ? 'Hide' : 'Show') + ' guest ' + kind + ' on ' + id + ' (' + who + ')', function (d) {
+      var g = findGame(d, id);
+      if (!g) throw new Error('That game was removed by someone else.');
+      pick(g.guestRatings, g.guestComments);
     });
+    change.applyPosts = function (data) {
+      var posts = JSON.parse(JSON.stringify(data || { games: {} })), g = (posts.games || {})[id] || {};
+      pick(g.ratings, g.comments);
+      return posts;
+    };
+    return change;
   }
 
   // ---- Ops ---------------------------------------------------------------
@@ -714,6 +736,16 @@
     var cut = s.length === 14 && /^(The [A-Z][a-z]{1,7}) (?:P|Pl|Pla|Play|Playe)$/.exec(s);
     return cut ? cut[1] + ' Player' : s.trim();
   }
+  // Names with a rude word, or a long number (a way to reach a child), are not for the boards (Kalle, 27 Dec 2026).
+  // Same rule in worker/guest-mailbox.js (a test) and the site's shared/leaderboard.js.
+  var RUDE_WHOLE = 'ass arse cock cum dick fag gay homo kkk nazi piss pussy rape sex slut tit tits wank wanker fitta hora kuk kuken knulla neger porr skit slampa bög bog cp idiot'.split(' ');
+  var RUDE_PART = 'fuck shit bitch cunt nigg whore asshole bastard penis vagina porn hitler faggot retard jävl javl jävel knull fitta horunge kukhuvud neger'.split(' ');
+  function isRude(name) {
+    var plain = String(name || '').toLowerCase().replace(/0/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't');
+    var words = plain.split(/[^a-zà-öø-ÿ]+/), whole = words.join('');
+    return words.concat(whole).some(function (w) { return RUDE_WHOLE.indexOf(w) >= 0; }) || RUDE_PART.some(function (w) { return whole.indexOf(w) >= 0; }) ||
+      String(name || '').replace(/[^0-9]/g, '').length > 5 || /www\.|\.(com|se|net|org|gg|me)\b/i.test(String(name || ''));
+  }
   function isGivenName(s) { return /^The [A-Z][a-z]{1,7} Player$/.test(s || ''); }
 
   // Which boards still have an old name. saved: { 'lb.sent.<game folder>': '{ name, best, today, day }' },
@@ -1123,8 +1155,8 @@
     setCategory: setCategory, addComment: addComment, removeComment: removeComment,
     setCommentStatus: setCommentStatus, cleanCommentStatus: cleanCommentStatus,
     commentCounts: commentCounts, openComments: openComments,
-    guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost,
-    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, playerRanking: playerRanking, boardPoints: boardPoints, playerStats: playerStats, playerStanding: playerStanding, earned: earned, titles: titles, cardFacts: cardFacts, passed: passed, cupWeek: cupWeek, cupScore: cupScore, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
+    guestRatings: guestRatings, guestComments: guestComments, guestAverage: guestAverage, hideGuestPost: hideGuestPost, withPosts: withPosts,
+    playerName: playerName, scoresToRename: scoresToRename, isGivenName: isGivenName, isRude: isRude, playerRanking: playerRanking, boardPoints: boardPoints, playerStats: playerStats, playerStanding: playerStanding, earned: earned, titles: titles, cardFacts: cardFacts, passed: passed, cupWeek: cupWeek, cupScore: cupScore, standingByName: standingByName, playerOfDay: playerOfDay, mostPlayed: mostPlayed, mostPlayedShown: mostPlayedShown, PLAYS_START: PLAYS_START,
     rankScores: rankScores, autoRank: autoRank, RANK_WEIGHTS: RANK_WEIGHTS,
     addCategory: addCategory, renameCategory: renameCategory, removeCategory: removeCategory
   };

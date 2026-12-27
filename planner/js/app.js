@@ -34,6 +34,7 @@
     pending: [],         // ops shown locally but not yet committed
     saving: false,
     openGameId: null,
+    posts: null,         // members: the guest posts as the mailbox keeps them, { games: { id: { ratings, comments } } }
     guestPosts: null,    // { games: { id: { average, count, comments } } } from the guest mailbox
     ranking: null,       // players' world ranking [{ place, name, points, games, wins, podiums }]
     today: null,         // player of the day { day, name, points, games }; null: an older mailbox doesn't say
@@ -276,7 +277,7 @@
 
   // ---- Guest mailbox -------------------------------------------------------
   // Visitors without a token rate and comment through a small Cloudflare Worker
-  // (worker/guest-mailbox.js) that commits for them. Its address is "guestApi"
+  // (worker/guest-mailbox.js) that saves for them. Its address is "guestApi"
   // in planner.json (and so in the public seed). Without it, guests only browse.
 
   function guestApi() {
@@ -336,7 +337,7 @@
   function view() {
     var d = state.pending.reduce(function (d, op) {
       try { return op.apply(d); } catch (e) { return d; }
-    }, S.normalize(state.remote));
+    }, S.withPosts(S.normalize(state.remote), state.posts));
     return state.guest ? d : S.autoRank(d, state.played);
   }
 
@@ -368,8 +369,11 @@
     state.saving = true;
     setSavingIndicator();
     var op = state.pending[0];
-    state.file.commitOp(op, S.normalize).then(function (res) {
-      state.remote = res.data;
+    // Guest posts are kept by the mailbox, everything else in the planner's own file.
+    var saved = op.applyPosts
+      ? statsFile('posts').commitOp({ message: op.message, apply: op.applyPosts }, function (d) { return d; }).then(function (res) { state.posts = res.data; })
+      : state.file.commitOp(op, S.normalize).then(function (res) { state.remote = res.data; });
+    saved.then(function () {
       state.pending.shift();
       $('notice').hidden = true;
     }, function (err) {
@@ -402,6 +406,21 @@
       .then(function (seed) { state.seed = seed; return seed; });
   }
 
+  // Scores, plays and guest posts, for members: from the mailbox, or its copy in the repository.
+  function statsFile(name) {
+    var f = state.file, dir = f.path.indexOf('/') === -1 ? '' : f.path.replace(/\/[^/]*$/, '/');
+    return new GH.StatsFile(guestApi(), name, new GH.GitHubFile({ token: f.token, owner: f.owner, repo: f.repo, branch: f.branch, path: dir + name + '.json' }));
+  }
+  function loadMemberPosts() {
+    var file = state.file;
+    statsFile('posts').load().then(function (res) {
+      // Not when signed out meanwhile, or while something is on its way that this does not have yet.
+      if (state.file !== file || state.saving || state.pending.length || !res.data) return;
+      state.posts = res.data;
+      render(true);
+    }, function () { /* keep what we had */ });
+  }
+
   function refresh(quiet) {
     if (state.saving || state.pending.length) return Promise.resolve();
     return state.file.load().then(function (res) {
@@ -417,6 +436,7 @@
       render();
       if (!quiet) toast('Up to date');
       loadRanking(); // not returned: nothing waits for the Hall of Fame
+      loadMemberPosts();
     }, function (err) {
       if (!quiet) toast('Could not load: ' + err.message, true);
     });
@@ -457,11 +477,7 @@
     var mine = function (m) { return m && typeof m.points === 'number' ? { cid: cid, points: m.points, most: m.most, games: m.games, place: m.place, cups: m.cups, boards: m.boards, earned: m.earned } : null; };
     var ids = function () { return view().games.map(function (g) { return g.id; }); };
     if (state.file) {
-      var f = state.file;
-      var dir = f.path.indexOf('/') === -1 ? '' : f.path.replace(/\/[^/]*$/, '/');
-      var stats = function (name) {
-        return new GH.StatsFile(guestApi(), name, new GH.GitHubFile({ token: f.token, owner: f.owner, repo: f.repo, branch: f.branch, path: dir + name + '.json' })).load();
-      };
+      var stats = function (name) { return statsFile(name).load(); };
       // Whether challenges give points is up to the mailbox, so ask it. Once a point is saved the answer is known anyway.
       // It also tells about the weekly cup.
       // It never holds up the Hall of Fame for more than a few seconds.
@@ -596,6 +612,7 @@
       e.preventDefault();
       var next = S.playerName(box.value);
       if (!next) { box.focus(); return; }
+      if (S.isRude(box.value)) { toast('Pick a friendlier name.', true); box.focus(); return; }
       changePlayerName(name, next);
     } }, [
       box,
@@ -2818,6 +2835,7 @@
   function signOut() {
     localStorage.removeItem(LS_TOKEN);
     state.file = null;
+    state.posts = null;
     state.user = null;
     state.remote = S.empty();
     state.pending = [];

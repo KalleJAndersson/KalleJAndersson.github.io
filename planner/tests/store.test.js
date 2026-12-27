@@ -281,6 +281,15 @@ test('guest posts: separate average, members can hide and show them', () => {
   assert.strictEqual(S.guestComments(S.findGame(d, id)).length, 1);
   assert.ok(!('hiddenBy' in S.guestComments(S.findGame(d, id))[0]));
   assert.throws(() => S.hideGuestPost(id, 'comment', 'nope', true, 'k', 'n').apply(d), /gone/);
+  // The mailbox keeps them: withPosts puts them in the games, and a change is made in its file.
+  const posts = { games: { [id]: { ratings: d0.games[0].guestRatings, comments: d0.games[0].guestComments } } };
+  g = S.findGame(S.withPosts(S.normalize(seed), posts), id);
+  assert.strictEqual(S.guestAverage(g), 4);
+  const next = S.hideGuestPost(id, 'rating', 'v1abcdefgh', true, 'kalle', 'now').applyPosts(posts);
+  assert.strictEqual(next.games[id].ratings.v1abcdefgh.hiddenBy, 'kalle');
+  assert.ok(!posts.games[id].ratings.v1abcdefgh.hidden, 'not in what was given');
+  assert.throws(() => S.hideGuestPost(id, 'comment', 'nope', true, 'k', 'n').applyPosts(posts), /gone/);
+  assert.strictEqual(S.guestAverage(S.findGame(S.withPosts(d0, null), id)), 4, 'nothing arrived: what was there stays');
   assert.strictEqual(S.guestAverage(S.findGame(S.normalize(seed), id)), null);
 });
 
