@@ -35,12 +35,13 @@
     #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; -webkit-user-select: none; }
     #world > * { position: absolute; }
     #world button, #world a { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-decoration: none; }
-    #world svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    #world svg:not(svg svg) { display: block; width: 100%; height: 100%; overflow: visible; }
     #world :focus-visible { outline: 5px solid #2f7bff; outline-offset: 3px; border-radius: 12px; }
     #shell { left: 0; top: 0; pointer-events: none; }
     #sign { transform: translateX(-50%); padding: 0 20px 4px; border: 4px solid #ff8fc8; border-radius: 14px; background: #2b1450; box-shadow: 0 0 16px rgba(255,45,149,.6); font-family: VBSilk, monospace; line-height: 38px; white-space: nowrap; color: #fff; pointer-events: none; text-shadow: 0 0 5px #ff2d95, 0 0 12px #ff2d95, 0 0 24px #ff2d95, 0 2px 0 #c2136b; }
     .side { position: absolute; z-index: 5000; bottom: 10px; width: 48px; height: 48px; background: rgba(43,35,88,.72); }
     #left { left: 6px; } #right { right: 6px; }
+    #hear { top: 10px; bottom: auto; right: 6px; }
 
     /* An arcade machine with the game's picture on its screen */
     #world .poster { width: 200px; height: 143px; }
@@ -79,7 +80,33 @@
     .pet i { position: absolute; left: 0; right: 0; bottom: -20px; font: 800 19px/22px system-ui, sans-serif; text-align: center; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
     .glow { animation: glow 2.6s ease-in-out infinite alternate; }
     @keyframes glow { from { opacity: 1; } to { opacity: .72; } }
-    @media (prefers-reduced-motion: reduce) { .glow, #knock::before, .pet > span { animation: none !important; } .machine { transition: none; } }
+    /* What the creatures do: nap under a blanket, sit on a cushion, dance */
+    .pet.nap > span { animation: breath 3.4s ease-in-out infinite alternate; }
+    .pet.dance > span { animation: dance .5s ease-in-out infinite alternate; }
+    .pet.dance:nth-child(odd) > span { animation-delay: -.5s; }
+    .pet > span > svg + svg, .pet .under { position: absolute; left: 0; top: 0; }
+    .pet .zz { position: absolute; right: 2px; top: -26px; font: 800 26px/30px system-ui, sans-serif; color: #fff; text-shadow: 0 1px 4px #000; animation: zz 3.4s ease-in-out infinite; }
+    @keyframes breath { from { transform: none; } to { transform: scale(1.03, .96); } }
+    @keyframes dance { from { transform: rotate(-9deg); } 50% { transform: translateY(-16px); } to { transform: rotate(9deg); } }
+    @keyframes zz { from { opacity: 0; transform: translateY(12px); } 40%, 70% { opacity: 1; } to { opacity: 0; transform: translateY(-12px); } }
+    /* Small movements in the drawings (shared/room.js) */
+    #world .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flame .9s ease-in-out infinite alternate; }
+    #world .flame:nth-of-type(even) { animation-duration: .7s; }
+    #world .steam { animation: steam 3s ease-in-out infinite alternate; }
+    #world .breath { transform-box: fill-box; transform-origin: 50% 100%; animation: breath 2.4s ease-in-out infinite alternate; }
+    #world .fall { animation: fall 9s linear infinite; } #world .fall.slow { animation-duration: 15s; } #world .fall.quick { animation-duration: 1.1s; }
+    #world .fly { width: 26px; height: 26px; z-index: 3500; pointer-events: none; animation: fly 9s ease-in-out infinite alternate; }
+    #world .aurora { left: 0; top: 0; height: 440px; pointer-events: none; animation: aurora 11s ease-in-out infinite alternate; } #world .aurora.b { animation-duration: 15s; } #world .aurora.c { animation-duration: 8s; }
+    #world .shoot { animation: shoot 6s ease-in infinite; } #world .shoot.b { animation-delay: -2s; } #world .shoot.c { animation-delay: -4s; }
+    @keyframes flame { from { transform: scale(1) skewX(-3deg); } to { transform: scale(.94, 1.1) skewX(4deg); } }
+    @keyframes steam { from { opacity: .25; transform: translateY(4px); } to { opacity: .8; transform: translateY(-4px); } }
+    @keyframes fall { from { transform: none; } to { transform: translateY(210px); } }
+    @keyframes fly { 0% { transform: none; opacity: .1; } 30% { opacity: 1; } 60% { transform: translate(60px, -46px); opacity: .4; } 100% { transform: translate(-30px, -80px); opacity: 1; } }
+    @keyframes aurora { from { opacity: .45; transform: translateY(-14px); } to { opacity: 1; transform: translateY(14px); } }
+    @keyframes shoot { 0%, 60% { transform: translate(60px, -40px); opacity: 0; } 66% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translate(-150px, 70px); opacity: 0; } }
+    #light { left: 0; top: 0; z-index: 3400; pointer-events: none; }
+    .calm #world * { animation: none !important; }
+    @media (prefers-reduced-motion: reduce) { #world * { animation: none !important; } .glow, #knock::before, .pet > span { animation: none !important; } .machine { transition: none; } }
     #tip { z-index: 4000; width: max-content; max-width: 330px; padding: 8px 16px; border-radius: 16px; background: #fffdf7; color: #2a2470; font-weight: 700; text-align: center; box-shadow: 0 5px 16px rgba(20,8,40,.45); pointer-events: none; transform-origin: 50% 100%; }
 
     /* Places for things, while decorating */
@@ -108,10 +135,17 @@
     #tabs::-webkit-scrollbar { display: none; }
     #tabs button { position: relative; flex: none; min-height: 42px; padding: 4px 12px; border: 2px solid #c98345; border-radius: 11px; background: #fff; color: #2a2470; font-weight: 700; cursor: pointer; }
     #tabs button[aria-pressed=true] { background: #2b2358; border-color: #2b2358; color: #fff36b; }
-    #tabs .new::after { content: ''; position: absolute; right: -3px; top: -3px; width: 12px; height: 12px; border-radius: 50%; background: #e0245e; border: 2px solid #fff8e6; }
+    #tabs .new::after, #kinds .new::after { content: ''; position: absolute; right: -3px; top: -3px; width: 12px; height: 12px; border-radius: 50%; background: #e0245e; border: 2px solid #fff8e6; }
     #done { flex: none; min-height: 44px; padding: 4px 16px; border: 0; border-radius: 99px; background: #3f8500; color: #fff; font-weight: 700; cursor: pointer; }
     #find { flex: none; margin: 6px 10px 0; height: 42px; padding: 0 14px; border: 2px solid #c98345; border-radius: 11px; background: #fff; color: inherit; font: inherit; }
-    #say { flex: none; margin: 0; padding: 5px 12px 0; min-height: 26px; font-size: 14px; font-weight: 600; text-align: center; }
+    /* The kinds within a tab, such as the weather and the curtains of the window */
+    #kinds { flex: none; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px 10px 0; }
+    #kinds::-webkit-scrollbar { display: none; }
+    #kinds button { position: relative; flex: none; min-height: 40px; padding: 2px 11px; border: 0; border-bottom: 4px solid transparent; background: none; color: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+    #kinds button[aria-pressed=true] { border-bottom-color: #ff53a6; }
+    /* A word about what was tapped, over the room, so nothing moves */
+    #say { position: absolute; z-index: 5001; left: 50%; bottom: 8px; transform: translateX(-50%); margin: 0; width: max-content; max-width: calc(100% - 130px); padding: 6px 14px; border-radius: 14px; background: #fffdf7; color: #2a2470; font-size: 14px; font-weight: 700; text-align: center; box-shadow: 0 3px 10px rgba(20,8,40,.4); pointer-events: none; }
+    #say:empty { visibility: hidden; }
     #picks { display: flex; gap: 8px; overflow: auto; padding: 5px 10px 10px; overscroll-behavior: contain; }
     .pick { position: relative; flex: none; width: 112px; padding: 4px 4px 6px; border: 3px solid #ecd7a2; border-radius: 13px; background: #fff; color: #2a2470; font-size: 13px; line-height: 1.15; font-weight: 700; text-align: center; cursor: pointer; }
     .pick svg, .pick img, .pick .big { display: block; width: 100%; height: 74px; border-radius: 8px; margin-bottom: 4px; object-fit: cover; }
@@ -153,6 +187,8 @@
   <div id="stage">
     <div id="view"><div id="size"><div id="world"></div></div></div>
     <div id="knock" role="status" hidden><p>Knock knock…</p></div>
+    <p id="say" role="status"></p>
+    <button type="button" class="round side" id="hear" data-sound hidden></button>
     <button type="button" class="round side" id="left" aria-label="Look left"><span class="chev back"></span></button>
     <button type="button" class="round side" id="right" aria-label="Look right"><span class="chev"></span></button>
   </div>
@@ -165,7 +201,7 @@
   <section id="deco" aria-label="Decorate" hidden>
     <div class="tabs"><div id="tabs" role="group" aria-label="What to change"></div><button type="button" id="done">Done</button></div>
     <input type="search" id="find" placeholder="Search games" aria-label="Search games" hidden>
-    <p id="say" role="status"></p>
+    <div id="kinds" role="group" aria-label="What kind"></div>
     <div id="picks"></div>
   </section>
   <dialog id="card" aria-labelledby="cardTitle">
@@ -187,6 +223,7 @@
   <script src="shared/shelflink.js"></script>
   <script src="shared/posters.js"></script>
   <script src="shared/room.js"></script>
+  <script src="shared/cozysound.js"></script>
   <script src="shared/roomsend.js"></script>
   <script>
   // text: a link to a friend's room, or '' for the player's own. now: when it is visited from the league list, what the
@@ -296,15 +333,21 @@
       world.style.width = box.w + 'px'; world.style.height = box.h + 'px'; world.style.transform = 'scale(' + scale + ')';
       $('size').style.width = Math.floor(box.w * scale) + 'px'; $('size').style.height = Math.floor(box.h * scale) + 'px';
       e = el('div'); e.id = 'shell'; e.style.width = box.w + 'px'; e.style.height = box.h + 'px';
-      e.innerHTML = R.svg(box.w, box.h, R.shell(room, box.w, box.wall, box.floor, 'sh', R.evening(hour()))); // our own drawings only
+      e.innerHTML = R.svg(box.w, box.h, R.shell(room, box.w, box.wall, box.floor, 'sh', hour())); // our own drawings only
       world.appendChild(e);
-      e = el('div'); e.innerHTML = R.svg(332, 246, R.windowArt(room.view, hour())); e.style.width = '332px'; e.style.height = '246px'; e.style.pointerEvents = 'none';
+      e = el('div'); e.innerHTML = R.svg(332, 246, R.windowArt(room, hour())); e.style.width = '332px'; e.style.height = '246px'; e.style.pointerEvents = 'none';
       put(e, box.mid, base - 168, 332, 246, 1);
       e = el('div', '', whose(name()) + ' room'); e.id = 'sign'; e.style.fontSize = Math.min(32, 760 / e.textContent.length) + 'px';
       put(e, box.mid, base - 424, 0, 50, 2);
       e = el('div'); e.innerHTML = R.svg(460, 130, R.rug(room.rug)); e.style.width = '520px'; e.style.height = '147px'; e.style.pointerEvents = 'none';
       put(e, box.mid, base + 78 + 147, 520, 147, 1);
       drawWalls(base);
+      if (room.table !== 'none') { e = el('div'); e.innerHTML = R.svg(230, 116, R.table(room.table)); e.style.width = '230px'; e.style.height = '116px'; e.style.pointerEvents = 'none'; put(e, box.mid, base + 190, 230, 116, base + 190); }
+      e = el('div'); e.id = 'light'; e.style.width = box.w + 'px'; e.style.height = box.h + 'px';
+      e.innerHTML = R.svg(box.w, box.h, R.light(room, box.w, box.h, box.wall, box.mid, 'li')); world.appendChild(e);
+      R.bands(room, box.w, 'nl').forEach(function (a, i) { var d = el('div', 'aurora ' + 'abc'[i]); d.innerHTML = R.svg(box.w, 440, a); d.style.width = box.w + 'px'; world.insertBefore(d, $('shell').nextSibling); });
+      R.flies(room, box.w, box.h).forEach(function (at, i) { var d = el('div', 'fly'); d.innerHTML = R.svg(26, 26, R.fly()); d.style.left = at[0] + 'px'; d.style.top = at[1] + 'px'; d.style.animationDelay = -i * .7 + 's'; world.appendChild(d); });
+      document.body.classList.toggle('calm', still());
 
       // The machines, half of them on each side of the window.
       var spare = tab === 'games' && list.length < R.MACHINES, all = list.length + (spare ? 1 : 0), half = Math.ceil(all / 2);
@@ -389,16 +432,26 @@
     }
 
     // ---------- the creatures ----------
+    // Where they are when they don't walk around: round the table, or side by side on the rug.
+    var SEATS = [[-172, .42], [176, .36], [-104, .98], [112, 1], [262, .8], [-300, .95], [4, 1], [340, .3]];
+    var QUILTS = [['#f08aa4', '#ffd6e0'], ['#5cb8c8', '#d3f1f5'], ['#ffb52e', '#fff0c4'], ['#8f7be0', '#e2dcff']];
+    function quilt(i) { var c = QUILTS[i % 4]; return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -8 128 126" aria-hidden="true"><path d="M8 80Q60 66 112 80L122 112Q60 124-2 112z" fill="' + c[0] + '"/><path d="M8 80Q60 66 112 80L114 88Q60 75 6 88z" fill="' + c[1] + '"/><path d="M34 82l-6 34M60 80v39M86 82l6 34M4 100q56 12 112 0" fill="none" stroke="' + c[1] + '" stroke-width="3" opacity=".8"/></svg>'; }
+    function cushion(i) { var c = QUILTS[i % 4]; return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -8 128 126" aria-hidden="true"><ellipse cx="60" cy="113" rx="64" ry="13" fill="rgba(20,8,40,.25)"/><ellipse cx="60" cy="108" rx="62" ry="13" fill="' + c[0] + '"/><ellipse cx="60" cy="104" rx="56" ry="9" fill="' + c[1] + '"/></svg>'; }
     function drawPets(base) {
       var top = base + 122, deep = box.h - 14 - top, was = pets, z = friend ? null : Z.collect(read, write, M.dailyMarks(), today());
       var weeks = (read('mb.pets') || []).slice().sort().reverse().slice(0, 8);
       pets = weeks.map(function (w, i) {
         var b = el('button', 'pet'), in_ = el('span'), old = was.filter(function (q) { return q.week === w; })[0];
-        in_.innerHTML = Z.draw(w, false); b.appendChild(in_); b.type = 'button'; b.setAttribute('aria-label', Z.name(w));
+        in_.innerHTML = Z.draw(w, false, room.pets === 'nap') + (room.pets === 'nap' ? quilt(i) : '');
+        if (room.pets === 'tea') { var u = el('div', 'under'); u.style.width = u.style.height = '118px'; u.innerHTML = cushion(i); b.appendChild(u); }
+        b.appendChild(in_);
+        if (room.pets === 'nap') { var zz = el('div', 'zz', 'Zzz'); zz.style.animationDelay = -i * 1.1 + 's'; b.appendChild(zz); }
+        if (room.pets !== 'walk') b.classList.add(room.pets); b.type = 'button'; b.setAttribute('aria-label', Z.name(w));
         b.style.left = b.style.top = '0'; world.appendChild(b);
         var q = { week: w, e: b, wait: i * .6, dx: old ? old.dx : (i % 2 ? 1 : -1) * (95 + i * 62), dy: old ? old.dy : (i * .37 + .3) % 1, tx: 0, ty: 0, go: false };
+        if (room.pets !== 'walk') { q.dx = SEATS[i][0]; q.dy = SEATS[i][1] * Math.min(1, 118 / deep); }
         b.addEventListener('click', function () {
-          q.go = false; q.wait = 2.5; b.classList.remove('hop', 'walk'); void b.offsetWidth; b.classList.add('hop');
+          q.go = false; q.wait = 2.5; if (room.pets === 'walk' || room.pets === 'tea') { b.classList.remove('hop', 'walk'); void b.offsetWidth; b.classList.add('hop'); }
           tip('♥ ' + Z.name(w), box.mid + q.dx, top + q.dy * deep - 118);
         });
         stand(q, top, deep);
@@ -420,7 +473,7 @@
     function step(now) {
       requestAnimationFrame(step);
       var dt = Math.min(.1, (now - last) / 1000); last = now;
-      if (still() || !box) { pets.forEach(function (q) { q.e.classList.remove('walk'); }); return; }
+      if (still() || !box || room.pets !== 'walk') { pets.forEach(function (q) { q.e.classList.remove('walk'); }); return; }
       pets.forEach(function (q) {
         if (q.go) {
           var a = q.tx - q.dx, b = (q.ty - q.dy) * pets.deep, far = Math.hypot(a, b), d = 46 * dt;
@@ -467,8 +520,11 @@
     $('card').addEventListener('click', function (e) { if (e.target === this) this.close(); });
 
     // ---------- decorating ----------
-    var TABS = [['thing', '🪴 Things'], ['wall', '🧱 Wall'], ['floor', '🟫 Floor'], ['lights', '💡 Lights'], ['rug', '🧶 Rug'], ['view', '🪟 Window'], ['poster', '🖼️ Poster'], ['games', '🕹️ Games']];
-    function say(t) { $('say').textContent = t; }
+// Each tab: its name and what can be changed there.
+    var TABS = [['🪴 Things', ['thing']], ['🕯️ Mood', ['mood', 'lights', 'sound']], ['🪟 Window', ['view', 'weather', 'curtains', 'sill']], ['🫖 Table', ['table']], ['🐾 Creatures', ['pets']], ['🧱 Walls', ['wall', 'floor', 'rug', 'poster']], ['🕹️ Games', ['games']]];
+    var KINDS = { mood: 'Light', lights: 'Lamps', sound: 'Sound', view: 'View', weather: 'Weather', curtains: 'Curtains', sill: 'Windowsill', wall: 'Wall', floor: 'Floor', rug: 'Rug', poster: 'Poster' };
+    var sayTimer = 0;
+    function say(t) { $('say').textContent = t; clearTimeout(sayTimer); if (t) sayTimer = setTimeout(function () { $('say').textContent = ''; }, 5000); }
     function news() { return R.ITEMS.filter(function (i) { return i.need && room.have.indexOf(i.key) >= 0 && room.seen.indexOf(i.key) < 0; }); }
     function count_() {
       if (friend) return;
@@ -486,7 +542,7 @@
       tab = t;
       document.body.classList.toggle('deco', !!t);
       $('deco').hidden = !t; $('bar').hidden = !!t; $('find').hidden = t !== 'games'; $('find').value = '';
-      if (!t) { draw(); count_(); $('decorate').focus({ preventScroll: true }); return; }
+      if (!t) { say(''); draw(); count_(); $('decorate').focus({ preventScroll: true }); return; }
       say('');
       picks(true);
       draw();
@@ -495,7 +551,18 @@
     function change(slot, id) {
       if (slot === 'thing') room.spots = R.place(room.spots, spot, id); else room[slot] = id;
       save(); draw(); picks();
+      if (slot === 'sound') { hush = false; hear(true); }
+      if (slot === 'pets' && !pets.length) say('Your first creature moves in when you win the creature of the week.');
     }
+    // The room's sound. It starts with a tap: the first one in the player's own room, the one on the button at a friend's.
+    var hush = !!friend;
+    function hear(tapped) {
+      var b = $('hear'); b.hidden = room.sound === 'none';
+      if (room.sound === 'none' || hush) window.CozySound.stop(); else if (tapped) window.CozySound.play(room.sound);
+      b.textContent = hush ? '🔇' : '🔊'; b.setAttribute('aria-label', hush ? 'Turn on the sound of the room' : 'Turn off the sound of the room');
+    }
+    $('hear').addEventListener('click', function () { hush = !hush; hear(true); });
+    document.addEventListener('click', function (e) { if (!hush && !window.CozySound.playing() && !e.target.closest('#hear')) hear(true); });
     function pick(art, title, on, tap) {
       var b = el('button', 'pick'); b.type = 'button'; b.setAttribute('aria-pressed', String(!!on));
       if (typeof art === 'string') { b.innerHTML = art; } else b.appendChild(art);
@@ -506,10 +573,18 @@
       var root = $('picks'), at = [root.scrollLeft, root.scrollTop], unseen = news().map(function (i) { return i.key; });
       if (fresh) shown = unseen;
       $('tabs').textContent = '';
+      var dot = function (slots) { return slots.indexOf(tab) < 0 && unseen.some(function (k) { return slots.indexOf(k.split('.')[0]) >= 0; }) ? 'new' : ''; };
+      var row = function (box, text, slots, go) {
+        var on = slots.indexOf(tab) >= 0, b = el('button', dot(slots), text); b.type = 'button'; b.setAttribute('aria-pressed', String(on));
+        b.addEventListener('click', function () { openTab(go); }); box.appendChild(b);
+        if (on) setTimeout(function () { box.scrollLeft = b.offsetLeft - box.offsetLeft - 60; }, 0);
+      };
+      $('kinds').textContent = ''; $('kinds').hidden = true;
       TABS.forEach(function (t) {
-        var b = el('button', unseen.some(function (k) { return k.split('.')[0] === t[0]; }) && t[0] !== tab ? 'new' : '', t[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(t[0] === tab));
-        b.addEventListener('click', function () { openTab(t[0]); }); $('tabs').appendChild(b);
-        if (t[0] === tab) setTimeout(function () { $('tabs').scrollLeft = b.offsetLeft - $('tabs').offsetLeft - 60; }, 0);
+        // A tab opens where there is something new.
+        var fresh_ = t[1].filter(function (k) { return dot([k]); })[0];
+        row($('tabs'), t[0], t[1], fresh_ || t[1][0]);
+        if (t[1].indexOf(tab) >= 0 && t[1].length > 1) { $('kinds').hidden = false; t[1].forEach(function (k) { row($('kinds'), KINDS[k], [k], k); }); }
       });
       root.textContent = '';
       if (tab === 'games') gamePicks(root);
@@ -556,7 +631,7 @@
     $('invite').addEventListener('click', function () {
       if (!window.WinShare) return;
       var s = LINK.gather(T, read, keys(), { name: M.nameMe(), day: today(), book: window.BadgeBook, me: me, titles: titles, count: count, held: held });
-      window.WinShare.trophy({ art: R.picture(room, hour(), s.pets.slice().reverse().map(function (w) { return Z.draw(w, false); })), big: 'My room', sub: 'at VB Arcade', ask: 'Come and visit!',
+      window.WinShare.trophy({ art: R.picture(room, hour(), s.pets.slice().reverse().map(function (w) { return Z.draw(w, false, room.pets === 'nap'); })), big: 'My room', sub: 'at VB Arcade', ask: 'Come and visit!',
         link: location.origin + location.pathname + '#' + LINK.pack(s, BOOK) + '&' + R.pack(room, machines()), text: 'Come and see my room at VB Arcade!' });
     });
     // ---------- what the arcade and the mailbox know ----------
@@ -611,6 +686,7 @@
     }
     count_();
     draw();
+    hear(false);
     ask();
     requestAnimationFrame(step);
     if (window.ResizeObserver) { var size = ''; new ResizeObserver(function () { var s = view.clientWidth + 'x' + view.clientHeight; if (s !== size) { size = s; draw(); if (tab === 'thing') lookAt(box.spots[spot]); } }).observe(view); }
