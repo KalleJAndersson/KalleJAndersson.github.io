@@ -31,6 +31,7 @@ function build() {
     const page = path.join(SITE, d.name, 'index.html');
     if (!d.isDirectory() || /^[._]/.test(d.name) || !fs.existsSync(page)) return;
     const html = fs.readFileSync(page, 'utf8');
+    if (/<html[^>]* data-secret/.test(html)) return; // a page that must not show up
     if (!/shared\/mailbox\.js/.test(html)) return; // not a game in the arcade
     if (/peerjs/.test(html)) return; // needs other phones, so it needs internet
     const own = walk(d.name);

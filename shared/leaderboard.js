@@ -520,6 +520,9 @@
   // ---------- browser ----------
   var doc = root.document;
   var GAME = (/\/([^\/]+)\/(index\.html)?$/.exec(root.location.pathname) || [])[1] || '';
+  // A page can bring its own reader (root.LeaderboardReader), so that its name is in no list here. With secret: true
+  // its first places and scores stay on its own page: no trophy, no picture and no link to share.
+  if (GAME && root.LeaderboardReader && !READERS[GAME]) READERS[GAME] = root.LeaderboardReader;
   var R = READERS[GAME] || {};
   var pending = {}; // scores sent with submit() before the name is set
   var seen = null;  // scores at the last poll, to spot the end of a round
@@ -666,7 +669,7 @@
   // The player's best here, for the picture to share (shared/winshare.js): { score, text, title, link }, or null.
   // The link only carries the player and says who to beat.
   function mine() {
-    if (!GAME || !READERS[GAME]) return null;
+    if (!GAME || !READERS[GAME] || R.secret) return null;
     poll();
     var name = getName(), e = load(GAME).entries.filter(function (x) { return same(x.name, name); })[0];
     if (!e || !e.best) return null;
@@ -724,6 +727,7 @@
   // A new answer from the world board. A first place goes on the trophy shelf.
   function takeWorld(b, day) {
     world.data = b; world.at = Date.now(); world.day = day;
+    if (R.secret) return;
     var old = J('mb.first.' + GAME), first = firstPlace(b, old, Date.now());
     if (!first) return;
     first.title = title();
@@ -785,8 +789,8 @@
       if (box.isConnected) draw(b);
     }, function () {
       box.innerHTML = '';
-      box.appendChild(el('p', 'lb-empty', T('Could not reach the world board. Check your connection, or see 👥 Friends.',
-        'Kunde inte nå världslistan. Kolla uppkopplingen, eller titta på 👥 Vänner.')));
+      box.appendChild(el('p', 'lb-empty', T('Could not reach the world board. Check your connection', 'Kunde inte nå världslistan. Kolla uppkopplingen') +
+        (R.secret ? '.' : T(', or see 👥 Friends.', ', eller titta på 👥 Vänner.'))));
     });
   }
 
@@ -909,10 +913,10 @@
     x.addEventListener('click', close);
     c.appendChild(x);
     c.appendChild(el('h2', '', '🏆 ' + title()));
-    if (!hasWorld()) scope = 'friends';
+    if (!hasWorld()) scope = 'friends'; else if (R.secret) scope = 'world';
     c.appendChild(el('p', 'lb-sub', (scope === 'world' ? T('Everyone who plays · ', 'Alla som spelar · ') : T('Friends leaderboard · ', 'Topplista med vänner · ')) + unit()));
 
-    if (hasWorld()) {
+    if (hasWorld() && !R.secret) {
       var scopes = el('div', 'lb-tabs');
       [['world', T('🌍 Everyone', '🌍 Alla')], ['friends', T('👥 Friends', '👥 Vänner')]].forEach(function (m) {
         var b = el('button', scope === m[0] ? 'on' : '', m[1]);
@@ -961,7 +965,7 @@
     } else {
       var sh = el('button', 'lb-go wide', T('📤 Share with friends', '📤 Dela med vänner'));
       sh.addEventListener('click', function () { share(sh); });
-      c.appendChild(sh);
+      if (!R.secret) c.appendChild(sh);
       var rn = el('button', 'lb-link', T('Playing as ', 'Du spelar som ') + name + T(' · change', ' · byt'));
       rn.addEventListener('click', function () {
         var n = cleanName(root.prompt(T('Your name', 'Ditt namn'), name) || '');
@@ -980,8 +984,8 @@
       });
       pl.parentNode.replaceChild(ta, pl); ta.parentNode.insertBefore(go, ta.nextSibling); ta.focus();
     });
-    c.appendChild(pl);
-    if (root.MoreGames) {
+    if (!R.secret) c.appendChild(pl);
+    if (root.MoreGames && !R.secret) {
       var mg = el('button', 'lb-link', T('🎮 More games', '🎮 Fler spel'));
       mg.addEventListener('click', function () { close(); root.MoreGames.open(); });
       c.appendChild(mg);

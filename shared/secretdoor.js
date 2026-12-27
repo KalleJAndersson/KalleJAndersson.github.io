@@ -9,7 +9,7 @@
  * No DOM here, so Node can test it. The drawings are ours, and what moves in them is a layer of its own in room.html. */
 (function (root) {
   'use strict';
-  var PEEK = 1000, OPEN = 5000, GAME = '';
+  var PEEK = 1000, OPEN = 5000, GAME = 'afterhours';
 
   function stage(points, was) { return Math.max(was || 0, points >= OPEN ? 2 : points >= PEEK ? 1 : 0); }
   // May this player go in? Only in a browser.
