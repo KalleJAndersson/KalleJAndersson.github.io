@@ -459,7 +459,7 @@
       var f = state.file;
       var dir = f.path.indexOf('/') === -1 ? '' : f.path.replace(/\/[^/]*$/, '/');
       var stats = function (name) {
-        return new GH.GitHubFile({ token: f.token, owner: f.owner, repo: f.repo, branch: f.branch, path: dir + name }).load();
+        return new GH.StatsFile(guestApi(), name, new GH.GitHubFile({ token: f.token, owner: f.owner, repo: f.repo, branch: f.branch, path: dir + name + '.json' })).load();
       };
       // Whether challenges give points is up to the mailbox, so ask it. Once a point is saved the answer is known anyway.
       // It also tells about the weekly cup.
@@ -472,7 +472,7 @@
         answer,
         new Promise(function (done) { setTimeout(done, 4000, {}); })
       ]);
-      p = Promise.all([stats('scores.json'), stats('plays.json').catch(function () { return { data: null }; }), asked]).then(function (res) {
+      p = Promise.all([stats('scores'), stats('plays').catch(function () { return { data: null }; }), asked]).then(function (res) {
         state.plays = res[1].data || {};
         showHeld(S.heldScores(res[0].data).waiting.length);
         return { players: S.playerRanking(res[0].data, ids(), undefined, view()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), others: S.othersPlaying(res[1].data, ids(), cid, Date.now()), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves, halls: res[2].halls, squads: res[2].squads, squadsOpen: res[2].squadsOpen, squadFrom: res[2].squadFrom, hallFrom: res[2].hallFrom, hallBadges: res[2].hallBadges };

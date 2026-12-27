@@ -105,7 +105,37 @@
     });
   };
 
-  var api = { GitHubFile: GitHubFile, toBase64: toBase64, fromBase64: fromBase64 };
+  // Scores and plays: they are in the guest mailbox's database (worker/store.js in vp), which lets members in with the same
+  // token. Used like a GitHubFile. backup: the GitHubFile with the copy there, up to an hour old, for when the mailbox does
+  // not answer. What was read from it can't be saved, as the mailbox would refuse its version.
+  function StatsFile(mailbox, name, backup) {
+    this.url = String(mailbox || '').replace(/\/+$/, '') + '/stats?file=' + name;
+    this.mailbox = mailbox;
+    this.backup = backup;
+  }
+  StatsFile.prototype.request = function (method, body) {
+    var headers = { 'Authorization': 'Bearer ' + this.backup.token };
+    if (body) headers['Content-Type'] = 'application/json';
+    return fetch(this.url, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (json) {
+        if (res.ok) return json;
+        var err = new Error(json.error || ('The mailbox answered ' + res.status));
+        err.status = res.status;
+        throw err;
+      });
+    });
+  };
+  StatsFile.prototype.load = function () {
+    var backup = this.backup;
+    if (!this.mailbox) return backup.load();
+    return this.request('GET').catch(function () { return backup.load(); });
+  };
+  StatsFile.prototype.save = function (data, sha, message) {
+    return this.request('PUT', { data: data, sha: sha, message: message });
+  };
+  StatsFile.prototype.commitOp = GitHubFile.prototype.commitOp;
+
+  var api = { GitHubFile: GitHubFile, StatsFile: StatsFile, toBase64: toBase64, fromBase64: fromBase64 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PlannerGitHub = api;
 })(this);

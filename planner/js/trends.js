@@ -692,12 +692,17 @@
     var planner = new GH.GitHubFile(Object.assign({ path: cfg.path }, opts));
     var analytics = new GH.GitHubFile(Object.assign({ path: dir + 'analytics.json' }, opts));
     // Play counts are optional: the page still works before the first game has sent any.
-    var plays = new GH.GitHubFile(Object.assign({ path: dir + 'plays.json' }, opts));
-    var playsLoad = plays.load().catch(function () { return { data: null }; });
+    // They and the scores come from the mailbox, whose address is in the planner.
+    var plannerLoad = planner.load(), scoresFile = null;
+    var stats = function (name) {
+      return plannerLoad.then(function (p) { return new GH.StatsFile(p.data && p.data.guestApi, name, new GH.GitHubFile(Object.assign({ path: dir + name + '.json' }, opts))); });
+    };
+    var none = function () { return { data: null }; };
+    var playsLoad = stats('plays').then(function (f) { return f.load(); }).catch(none);
+    var scoresLoad = stats('scores').then(function (f) { scoresFile = f; return f.load(); }).catch(none);
     var limitsLoad = new GH.GitHubFile(Object.assign({ path: dir + 'limits.json' }, opts)).load().catch(function () { return { data: null }; });
-    var scoresFile = new GH.GitHubFile(Object.assign({ path: dir + 'scores.json' }, opts)), scoresLoad = scoresFile.load().catch(function () { return { data: null }; });
     var wishesLoad = new GH.GitHubFile(Object.assign({ path: dir + 'wishes.json' }, opts)).load().catch(function () { return { data: null }; });
-    Promise.all([analytics.load(), planner.load(), playsLoad, scoresLoad, wishesLoad, limitsLoad]).then(function (res) {
+    Promise.all([analytics.load(), plannerLoad, playsLoad, scoresLoad, wishesLoad, limitsLoad]).then(function (res) {
       var a = res[0].data;
       if (!a) { gate('No trends yet', 'There is no analytics.json next to the planner data in ' + cfg.owner + '/' + cfg.repo + '.', false); return; }
       var games = ((res[1].data && res[1].data.games) || []).filter(function (g) { return g && g.id && g.title; });
