@@ -281,6 +281,34 @@ table.fit tbody tr:hover td { background: #fff1f8; }
 .hall-players li.me .hall-bar i { background: linear-gradient(90deg, #b0237e, #5a1f9e); }
 .hall-mine { scrollbar-gutter: stable; }
 .hall-players li.me button.hall-name:focus-visible { color: #9e0b52; }
+/* On a computer (fitWide() in js/app.js): the lines are only as wide as what is in them, with the bar behind the text */
+.hall-wide .hall-rule { display: none; }
+.tabbed .hall-wide .hall-head:not(:has(.spinner)) { padding-top: 0; }
+.tabbed .hall-wide:not(.hall-one) .hall-head { display: none; }
+.hall-wide .hall-body { box-sizing: content-box; flex-wrap: nowrap; align-items: stretch; padding-top: 10px; gap: 20px; }
+.hall-wide .podium { align-self: flex-end; margin: 0; }
+.hall-wide .podium .step { width: 112px; }
+.hall-wide .podium .step-1 .block { height: calc(74px + var(--grow, 0px)); }
+.hall-wide .podium .step-2 .block { height: calc(52px + var(--grow, 0px)); }
+.hall-wide .podium .step-3 .block { height: calc(38px + var(--grow, 0px)); }
+.hall-wide .hall-col-players { flex: 1 1 0; }
+.hall-wide .hall-col-games { flex: 0 0 17.5em; }
+.hall-wide.hall-one .hall-col-games { flex: 1 1 100%; }
+.hall-wide .hall-list .hall-bar { display: none; }
+.hall-wide .hall-list li { background: linear-gradient(90deg, rgba(74,214,235,.26) var(--part), rgba(255,255,255,.1) var(--part)); }
+.hall-wide .hall-list li:not(.me) .hall-place { color: #a6ecff; }
+.hall-wide .hall-players:not(.two) li { flex: 1 0 auto; }
+.hall-wide .hall-games li { grid-template-columns: 2.4em minmax(0, 1fr) auto; background: linear-gradient(90deg, rgba(255,150,200,.3) var(--part), rgba(255,255,255,.1) var(--part)); }
+.hall-wide .hall-players li { grid-template-columns: minmax(2.4em, auto) minmax(0, 1fr) minmax(4.2em, auto); }
+.hall-wide .hall-players .hall-sub { display: none; }
+.hall-wide .hall-players.counts li { grid-template-columns: minmax(2.4em, auto) minmax(0, 1fr) auto minmax(4.2em, auto); }
+.hall-wide .hall-players.counts .hall-sub { display: inline; order: 1; }
+.hall-wide .hall-players.counts .hall-points { order: 2; }
+.hall-wide .hall-list li:is(:hover, :focus-within) { background: rgba(255,255,255,.26); }
+.hall-wide .hall-players li.me { background: #ffe07a; }
+.hall-wide .hall-players.two { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 8px; }
+.hall-wide.hall-one .hall-games { display: grid; grid-auto-flow: column; grid-template: repeat(5, auto) / repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+.hall-wide.hall-one .hall-games li { padding-block: 6px; }
 /* Most played games */
 .hall-col { display: flex; flex-direction: column; min-width: 0; flex: 1 1 260px; }
 .hall-col .hall-list { flex: 0 0 auto; }
@@ -429,6 +457,20 @@ button.hall-name { all: unset; cursor: pointer; font-weight: bold; }
 .cup-place { min-width: 1.9em; text-align: center; }
 .cup-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cup-score { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: .92rem; }
+/* Places side by side on a computer (podiumRow() in js/app.js) */
+.cup-row .free { display: none; }
+@media (min-width: 1001px) {
+  .cup-row { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .cup-row li { flex-direction: column; justify-content: center; gap: 3px; min-width: 0; padding: 9px 10px; border-radius: 9px; }
+  .cup-row .free { display: flex; background: none; border: 2px dashed rgba(42,36,112,.25); }
+  .cup-row .free .cup-place { opacity: .5; }
+  .cup-row .cup-place { font-size: 1.7rem; line-height: 1.15; font-weight: bold; }
+  .cup-row .cup-name { flex: none; max-width: 100%; font-weight: bold; }
+  .records .cup-row li { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 5px 14px; }
+  .records .cup-row .cup-place { font-size: 1.4rem; }
+  .records .cup-row .cup-name { flex: 0 1 auto; }
+  .records .cup-row .cup-score { margin-left: auto; }
+}
 .cup-empty, .cup-last { margin: 0; }
 .cup-empty { flex: 1; padding: 8px 10px; border-radius: 5px; background: #fff; text-align: center; }
 .cup-last { margin-top: 7px; font-size: .9rem; }

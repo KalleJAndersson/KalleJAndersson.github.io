@@ -454,3 +454,4 @@ html:not([data-look=dark])[data-look] .creature { padding: 6px 12px; border-radi
   .sea-fish.one { transform: translate(12vw, 34vh); } .sea-fish.two { transform: translate(78vw, 66vh); } .sea-fish.three { transform: translate(40vw, 80vh); }
   .sky-rocket { transform: translate(8vw, 62vh) rotate(-22deg); }
 }
+html[data-look] .cup-row li.free { background: none; border-color: rgba(255,255,255,.25); }

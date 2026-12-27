@@ -202,6 +202,7 @@ button.pick { cursor: pointer; }
 #planner .hall, #planner .cup, #planner .titles, #planner .records { margin-top: 0; border-radius: 14px; box-shadow: var(--soft); }
 .titles { padding: 12px; background: #f4eeff; border: 2px solid #b592f0; }
 #planner .titles-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; padding: 0; }
+@media (min-width: 1200px) { #planner .titles-row { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
 .titles-row li { min-width: 0; }
 .titles-row button { width: 100%; background: #fff; }
 #tab-records[aria-selected=true] { color: #14532d; background: #e6f8e4; border-color: #6cbf6a; }
@@ -229,6 +230,11 @@ button.pick { cursor: pointer; }
 .month-list { max-height: 144px; overflow-y: auto; scrollbar-width: thin; }
 .month-list li { min-height: 23px; }
 .month-mine { margin-top: 6px; }
+/* On a computer the ten stand in two columns, so all of them show */
+@media (min-width: 1001px) {
+  .month-list { grid-auto-flow: column; grid-template: repeat(5, auto) / repeat(2, minmax(0, 1fr)); gap: 3px 10px; }
+  .month-mine { width: calc(50% - 5px); }
+}
 .month-prizes h3 { margin: 0 0 6px; font-size: 1rem; text-align: center; }
 .month-prizes ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .month-prizes { max-width: 330px; margin: 0 auto; }

@@ -833,22 +833,24 @@
         onclick: function () { state.hallTab = key; renderHall(); } });
     };
     var dayStar = playerOfDayEl();
-    root.className = 'hall' + (tab ? ' hall-one hall-tab-' + tab : '');
+    var look = 'hall' + (phone ? '' : ' hall-wide') + (tab ? ' hall-one' : '');
+    root.className = look + (tab ? ' hall-tab-' + tab : '');
     root.appendChild(el('div', { class: 'hall-head' }, [
       el('h2', { text: '🏆 Hall of Fame' }),
       // The last ranking seen is shown while the fresh one loads.
       state.hallStatus === 'loading' ? hallSpinner() : null,
       el('p', { class: 'hall-rule', text: 'Every game counts.' }),
-      el('div', { class: 'hall-tabs', role: 'group', 'aria-label': 'Show' }, [tabBtn('players', 'Players'), tabBtn('games', 'Most played')]),
-      phone ? null : dayStar
+      el('div', { class: 'hall-tabs', role: 'group', 'aria-label': 'Show' }, [tabBtn('players', 'Players'), tabBtn('games', 'Most played')])
     ]));
+    // How long a bar is. On a computer it lies behind the whole line (--part).
+    var part = function (n, most) { return Math.max(4, Math.round(100 * n / most)) + '%'; };
     // Most played: as high as the players beside it (or, on a phone, as the players' tab), the rest a scroll away.
     var bestPlays = played.length ? played[0].plays : 1;
     var gameRows = played.slice(0, HALL_TOP).map(function (g) {
-      return el('li', {}, [
+      return el('li', { style: '--part:' + part(g.plays, bestPlays) }, [
         el('span', { class: 'hall-place', text: '#' + g.place }),
         el('button', { type: 'button', class: 'hall-game', text: titles[g.id], title: titles[g.id], onclick: function () { openGame(g.id); } }),
-        el('span', { class: 'hall-bar' }, [el('i', { style: 'width:' + Math.max(4, Math.round(100 * g.plays / bestPlays)) + '%' })]),
+        el('span', { class: 'hall-bar' }, [el('i', { style: 'width:' + part(g.plays, bestPlays) })]),
         el('span', { class: 'hall-plays' }, [el('b', { text: String(g.plays) }), playIc()])
       ]);
     });
@@ -859,12 +861,12 @@
     ]) : null;
     var playerRow = function (p) {
       var at = list.indexOf(p), sub = p.wins === undefined ? '' : plural(p.wins, 'win', 'wins') + ' · ';
-      var attrs = { class: [p.won ? 'has-wins' : '', p === me ? 'me' : ''].join(' ').trim() };
+      var attrs = { class: [p.won ? 'has-wins' : '', p === me ? 'me' : ''].join(' ').trim(), style: '--part:' + part(p.points, best) };
       if (at >= 0) attrs['data-player'] = String(at);
       return el('li', attrs, [
         el('span', { class: 'hall-place', text: '#' + p.place }),
         at >= 0 ? cupName(p) : el('b', { class: 'hall-name', text: p.name }),
-        el('span', { class: 'hall-bar' }, [el('i', { style: 'width:' + Math.max(4, Math.round(100 * p.points / best)) + '%' })]),
+        el('span', { class: 'hall-bar' }, [el('i', { style: 'width:' + part(p.points, best) })]),
         el('span', { class: 'hall-points' }, [el('b', { text: String(p.points) }), ' pts']),
         el('span', { class: 'hall-sub', text: sub + plural(p.games, 'game', 'games') })
       ]);
@@ -874,23 +876,24 @@
       list.length ? el('div', { class: 'podium' }, podium) : null,
       rest.length ? el('div', { class: 'hall-col hall-col-players' }, [
         playersList,
-        below ? el('ol', { class: 'hall-list hall-players hall-mine', 'aria-label': 'Your place' }, [playerRow(me)]) : null
+        below && phone ? el('ol', { class: 'hall-list hall-players hall-mine', 'aria-label': 'Your place' }, [playerRow(me)]) : null
       ]) : null,
       gamesCol
     ]);
     root.appendChild(body);
     // No room in the head of a narrow screen: there it takes the place of the counts.
     // Its tab for most played has the sort button there instead.
-    var foot = [phone && dayStar ? (tab === 'games' && gamesCol ? null : dayStar) : el('span', { class: 'muted small', text: plural(list.length, 'player', 'players') + ' · ' + plural(nGames, 'game', 'games') + ' in the arcade' })];
+    var foot = [phone && dayStar ? (tab === 'games' && gamesCol ? null : dayStar) : el('span', { class: 'muted small', text: plural(list.length, 'player', 'players') + ' · ' + plural(nGames, 'game', 'games') + ' in the arcade' }), phone ? null : dayStar];
     if (gamesCol && tab !== 'players') {
       foot.push(el('button', { type: 'button', class: 'btn', text: 'Sort games on most played', onclick: sortByPlays }));
     }
     root.appendChild(el('div', { class: 'hall-foot' }, foot));
     // Measured with the players on screen, also when the other tab is open.
-    if (tab) root.className = 'hall hall-one hall-tab-players';
-    if (rest.length) fitPlayers(body, playersList);
-    if (gamesCol) fitGames(root, body, gamesCol, gamesList, tab);
-    if (tab) root.className = 'hall hall-one hall-tab-' + tab;
+    if (tab) root.className = look + ' hall-tab-players';
+    if (!phone) fitWide(root, body, list, me, rest.length ? playersList : null, playerRow);
+    else if (rest.length) fitPlayers(body, playersList);
+    if (gamesCol) fitGames(root, body, gamesCol, gamesList, tab, look);
+    if (tab) root.className = look + ' hall-tab-' + tab;
     hallScroll(playersList, 'players');
     hallScroll(gamesList, 'games');
   }
@@ -1167,14 +1170,42 @@
     list.style.maxHeight = Math.floor(room - (col.offsetHeight - list.offsetHeight)) + 'px';
   }
 
+  // On a computer (Kalle, 27 Dec 2026: no wide empty areas) the box is as high as when the bars had their own column and the head a
+  // row: that height goes to the podium and to as many players as there is room for, in two columns when they fit.
+  // The last place is the player's own, unless they are among the others. Never fewer than the top 10.
+  function fitWide(root, body, list, me, players, playerRow) {
+    var podium = body.children[0], em = parseFloat(getComputedStyle(root).fontSize);
+    if (!list.length || !podium.offsetHeight) return; // not on screen
+    var row = players ? players.children[0].offsetHeight + 3 : 0, high = Math.max(podium.offsetHeight, 7 * row + 7);
+    var room = high + (root.querySelector('.hall-head').offsetHeight ? 0 : Math.round(1.9 * em));
+    body.style.height = room + 'px';
+    podium.style.setProperty('--grow', room - podium.offsetHeight + 'px');
+    if (!players) return;
+    var wide = players.offsetWidth / em, rows = Math.floor((room - 7) / row), cols = wide >= 32 && list.length - 3 > rows ? 2 : 1;
+    var n = Math.max(cols * rows, HALL_TOP - 2), shown = list.slice(3, 3 + n);
+    if (me && list.slice(0, 3).concat(shown).indexOf(me) < 0) shown = shown.slice(0, n - 1).concat(me);
+    players.textContent = '';
+    shown.forEach(function (p) { players.appendChild(playerRow(p)); });
+    players.classList.toggle('two', cols === 2);
+    players.classList.toggle('counts', wide / cols >= 23);
+    if (cols === 2) players.style.gridTemplateRows = 'repeat(' + rows + ', minmax(' + (row - 3) + 'px, 1fr))';
+    players.style[shown.length < rows ? 'maxHeight' : 'height'] = room - 10 + 'px'; // a full list fills it to the pixel
+  }
+
   // The most played list gets no taller than the players beside it (one at a time: than the players' tab).
-  function fitGames(root, body, gamesCol, gamesList, tab) {
+  function fitGames(root, body, gamesCol, gamesList, tab, look) {
     var room = 0;
+    if (body.style.height) { // on a computer: fitWide() has decided
+      root.className = look + (tab ? ' hall-tab-games' : '');
+      gamesList.style.maxHeight = parseFloat(body.style.height) - 10 - (gamesList.offsetTop - gamesCol.offsetTop) + 'px';
+      return;
+    }
     if (tab) {
+      root.className = look + ' hall-tab-players';
       room = body.offsetHeight;
+      root.className = look + ' hall-tab-' + tab;
       if (!room) return;
       body.style.minHeight = room + 'px';
-      root.className = 'hall hall-one hall-tab-' + tab;
       room -= 8;
     } else {
       Array.prototype.forEach.call(body.children, function (c) { if (c !== gamesCol) room = Math.max(room, c.offsetHeight); });
@@ -1465,6 +1496,14 @@
     });
   }
 
+  // On a computer the first three stand side by side in the cup and the records. A place nobody has yet keeps its spot, with only
+  // its medal (css/retro.css, .cup-row).
+  function podiumRow(rows) {
+    var out = rows.slice();
+    for (var i = rows.length; i < 3; i++) out.push(el('li', { class: 'free', 'aria-hidden': 'true' }, [el('span', { class: 'cup-place', text: MEDALS[i] })]));
+    return el('ol', { class: 'cup-list cup-row' }, out);
+  }
+
   // Before the games are in: as many empty places as there will be cards, so nothing jumps.
   function holdContinue() {
     var n = Math.min(CONTINUE, Object.keys(played().last).length);
@@ -1501,7 +1540,7 @@
         ]),
         el('a', { class: 'btn primary play', href: safeUrl(g.url) + '?cup', target: '_blank', rel: 'noopener' }, [playIc(), 'Play the cup'])
       ]),
-      rows.length ? el('ol', { class: 'cup-list' }, rows) : el('p', { class: 'cup-empty', text: 'Nobody has played yet. Take the lead!' })
+      rows.length ? podiumRow(rows) : el('p', { class: 'cup-empty', text: 'Nobody has played yet. Take the lead!' })
     ]));
     if (c.last) root.appendChild(el('p', { class: 'cup-last' }, ['Last winner: ', el('b', { text: S.playerName(c.last.name) }), ' 🏆', c.last.title ? ' in ' + c.last.title : '']));
   }
@@ -1562,7 +1601,7 @@
     root.appendChild(el('div', { class: 'rec-head' }, [el('h2', { text: 'Most improved this week' }), el('span', { class: 'cup-ends', text: left > 1 ? left + ' days left' : left === 1 ? 'Ends tomorrow' : 'Last day!' })]));
     root.appendChild(el('p', { class: 'rec-how', text: 'Beat your own best in as many games as you can.' }));
     root.appendChild(el('div', { class: 'rec-body' }, [
-      rows.length ? el('ol', { class: 'cup-list' }, rows) : el('p', { class: 'cup-empty', text: 'No records yet this week. Set the first one!' }),
+      rows.length ? podiumRow(rows) : el('p', { class: 'cup-empty', text: 'No records yet this week. Set the first one!' }),
       mine.length ? el('div', { class: 'rec-mine' }, [el('h3', { text: 'Your records' }), el('ul', {}, mine.slice(0, OWN).map(function (m) {
         // How the game counts is known once it has been opened from here on this phone (js/player.js).
         var kind = kinds[S.folderOf(m.g)], short = function (n) { return S.scoreText(kind, n).replace(kind === 'race' || kind === 'star' ? '' : ' ' + kind, ''); };
