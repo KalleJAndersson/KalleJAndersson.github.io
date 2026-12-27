@@ -50,7 +50,7 @@
     ['udda-ut', 'Odd Duck Out', 60, [5000, 9000, 12500], '#go-alone', 14500],
     ['cottoncandy', 'Cotton Candy Toss', 75, [500, 1500, 3000]],
     ['mazerunner', 'Mind the Maze', 90, [900, 2200, 4000]],
-    ['find-dermot-2', 'Find Dermot: Hide & Seek Party', 90, [1200, 3200, 5500], '#btn-solo', 7800],
+    ['find-dermot-2', 'Find Dermo: Hide & Seek Party', 90, [1200, 3200, 5500], '#btn-solo', 7800],
     ['poppost', 'Pop Post', 75, [350, 900, 1700]],
     ['flapjacks', 'Flapjack Weather', 75, [150, 450, 1100]],
     ['jamjar', 'Jam Jar Jumble', 75, [70, 160, 280]],

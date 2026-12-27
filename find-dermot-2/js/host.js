@@ -1,4 +1,4 @@
-/* Find Dermot: Hide & Seek Party: the host screen (TV or laptop). It runs the game and
+/* Find Dermo: Hide & Seek Party: the host screen (TV or laptop). It runs the game and
  * every phone follows the state it broadcasts. */
 (function (root) {
   'use strict';
@@ -166,14 +166,14 @@
     $('h-next').textContent = S.round + 1 >= S.order.length ? '🏆 See results' : 'Next round ▶';
     var lst = $('h-list'); lst.innerHTML = '';
     if (ph === 'dress') {
-      $('h-phase-title').innerHTML = '🙈 <b>' + U.esc(hider.name) + '</b> is dressing up Dermot and hiding him…';
+      $('h-phase-title').innerHTML = '🙈 <b>' + U.esc(hider.name) + '</b> is dressing up Dermo and hiding him…';
       $('h-wanted').classList.add('shuffle');
       $('h-timer').textContent = ''; $('h-bar').classList.add('hidden');
     } else {
       $('h-wanted').classList.remove('shuffle');
       root.portrait($('h-wanted'), S.look);
       $('h-bar').classList.toggle('hidden', ph !== 'seek');
-      $('h-phase-title').innerHTML = ph === 'seek' ? '🔍 Find this Dermot!<br><small>Hidden by ' + U.esc(hider.name) + '</small>' : '📸 Here he was!';
+      $('h-phase-title').innerHTML = ph === 'seek' ? '🔍 Find this Dermo!<br><small>Hidden by ' + U.esc(hider.name) + '</small>' : '📸 Here he was!';
     }
     playerList().forEach(function (p) {
       var row = U.el('div', 'prow' + (p.online ? '' : ' off'));
@@ -295,7 +295,7 @@
     };
     $('h-again').onclick = startGame;
     $('h-share').onclick = function () {
-      var st = S.final, text = '🙈🔍 Find Dermot: Hide & Seek Party\n';
+      var st = S.final, text = '🙈🔍 Find Dermo: Hide & Seek Party\n';
       st.list.forEach(function (p, i) { text += (['🥇', '🥈', '🥉'][i] || (i + 1) + '.') + ' ' + p.name + ' ' + p.total + '\n'; });
       text += 'https://kallejandersson.github.io/find-dermot-2/';
       if (navigator.share) navigator.share({ text: text }).catch(function () {});

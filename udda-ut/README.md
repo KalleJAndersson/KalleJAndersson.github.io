@@ -31,7 +31,7 @@ till bästa motiveringen. Slutet har pall, utmärkelser (🐑 Flockdjuret, 🦄 
 🔮 Tankeläsaren, 🔍 Detektiven, 🥚 Äggjägaren, 🗣️ Bästa snacket, ⚡ Snabbast) och Dela.
 
 Anslutning: WebRTC direkt mellan enheterna. PeerJS gratis publika broker (0.peerjs.com) används
-bara för att hitta varandra (samma upplägg som Find Dermot: Hide & Seek Party). Ingen databas, inga konton.
+bara för att hitta varandra (samma upplägg som Find Dermo: Hide & Seek Party). Ingen databas, inga konton.
 Lokalt test: kör en PeerJS-server på port 9000 och öppna `?peer=127.0.0.1:9000`.
 
 ## 🔁 One device

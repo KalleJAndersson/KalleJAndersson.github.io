@@ -430,7 +430,7 @@
     init: function (s) { var n = lv(s, 9, 12, 20), cols = lv(s, 3, 3, 4), rows = n / cols, o = whole(s, 0, n - 1); s.how = lv(s, 'kind', pick(s, ['kind', 'turn']), 'turn'); s.size = lv(s, 92, 84, 66); s.list = range(n).map(function (i) { return { x: 20 + 320 * (i % cols + 0.5) / cols, y: 92 + 410 * (Math.floor(i / cols) + 0.5) / rows, ok: i === o, d: between(s, 0, 6) }; }); },
     step: function (s, dt, p) { choose(s, s.list, p, s.size * 0.62); }, bot: tapOk('list') });
 
-  M('dermot', { game: 'Find Dermot', verb: 'Find Dermot!', how: 'tap', T: [6, 6.6, 7],
+  M('dermot', { game: 'Find Dermo', verb: 'Find Dermo!', how: 'tap', T: [6, 6.6, 7],
     init: function (s) {
       var n = lv(s, 12, 20, 25), cols = lv(s, 4, 5, 5), rows = n / cols, o = whole(s, 0, n - 1), S = ['#f7d7c0', '#f2c9a6', '#e0ac85', '#a06a42', '#7a4b2c'], C = ['#3b6fd6', '#2e9e57', '#8a4fc6', '#e2702b', '#d94f8a', '#5b5b66', '#b0413e'], hair = ['#2b1d14', '#7b5434', '#e6cf8f', '#8a8a8a', '#a33b2a'];
       s.k = lv(s, 1.9, 1.7, 1.6); s.list = range(n).map(function (i) {

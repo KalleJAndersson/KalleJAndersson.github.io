@@ -31,25 +31,25 @@ test('same seed gives the same scene', function () {
 for (var li = 0; li < R.LEVELS.length; li++) {
   (function (li) {
     var lv = R.LEVELS[li];
-    test(lv.name + ': exactly one Dermot over 200 seeds, nobody else matches him', function () {
+    test(lv.name + ': exactly one Dermo over 200 seeds, nobody else matches him', function () {
       for (var seed = 1; seed <= 200; seed++) {
         var sc = R.generateScene(li, seed * 7919);
         var full = sc.people.filter(function (p) { return R.featureCount(p) === 4 && !(p.copy && p.item === 'none'); });      // a robot has no tea
         assert.strictEqual(full.length, 1, 'seed ' + seed);
         assert.ok(full[0].isDermot);
         sc.people.forEach(function (p) {
-          if (!p.isDermot && !p.copy) assert.ok(R.featureCount(p) <= lv.decoyFeatures, 'too Dermot-like');
+          if (!p.isDermot && !p.copy) assert.ok(R.featureCount(p) <= lv.decoyFeatures, 'too Dermo-like');
         });
       }
     });
-    test(lv.name + ': Dermot is inside the world and not behind a prop', function () {
+    test(lv.name + ': Dermo is inside the world and not behind a prop', function () {
       for (var seed = 1; seed <= 200; seed++) {
         var sc = R.generateScene(li, seed * 104729);
         var d = sc.dermot, box = R.dermotHitBox(d);
         assert.ok(box.x0 >= 0 && box.x1 <= R.WORLD.w && box.y0 >= 0 && box.y1 <= R.WORLD.h, 'seed ' + seed);
         sc.props.forEach(function (pr) {
           if (R.PROP_SIZES[pr.type].flat) return;
-          assert.ok(!R.rectsOverlap(R.personRect(d), R.propRect(pr)), 'prop overlaps Dermot, seed ' + seed);
+          assert.ok(!R.rectsOverlap(R.personRect(d), R.propRect(pr)), 'prop overlaps Dermo, seed ' + seed);
         });
       }
     });
@@ -72,14 +72,14 @@ for (var li = 0; li < R.LEVELS.length; li++) {
   })(li);
 }
 
-test('hit test: clicking Dermot works, clicking away does not', function () {
+test('hit test: clicking Dermo works, clicking away does not', function () {
   var sc = R.generateScene(2, 99), d = sc.dermot;
   assert.ok(R.hitTest(sc, d.x, d.y - 36));   // face
   assert.ok(R.hitTest(sc, d.x, d.y - 45));   // hat
   assert.ok(!R.hitTest(sc, d.x + 40, d.y));
   assert.ok(!R.hitTest(sc, d.x, d.y - 80));
 });
-test('hint circle always contains Dermot', function () {
+test('hint circle always contains Dermo', function () {
   for (var seed = 1; seed < 300; seed++) {
     var sc = R.generateScene(seed % R.LEVELS.length, seed), h = R.hintCircle(sc, R.makeRng(seed));
     assert.ok(Math.hypot(h.x - sc.dermot.x, h.y - (sc.dermot.y - 24)) <= h.r, 'seed ' + seed);
@@ -104,7 +104,7 @@ test('in the stadium everybody has a seat of their own', function () {
   var sc = R.generateScene(11, 5), seen = {};
   sc.people.forEach(function (p) { var k = p.x + ',' + p.y; assert.ok(!seen[k]); seen[k] = 1; });
 });
-test('swimmers are in the pool, and now and then Dermot is one of them', function () {
+test('swimmers are in the pool, and now and then Dermo is one of them', function () {
   var wet = 0; for (var s = 1; s < 80; s++) { var sc = R.generateScene(10, s * 31); if (sc.dermot.swim) wet++; assert.ok(sc.people.filter(function (p) { return p.swim; }).length > 10); }
   assert.ok(wet > 2 && wet < 60, wet);
 });
@@ -112,7 +112,7 @@ function at(id) { for (var i = 0; i < R.LEVELS.length; i++) if (R.LEVELS[i].id =
 test('in the old photograph nobody else has his four shapes, whatever the colour', function () {
   for (var s = 1; s < 150; s++) R.generateScene(at('photo'), s * 77).people.forEach(function (p) { assert.ok(p.isDermot || R.shapeCount(p) < 4); });
 });
-test('in the marathon and at the crossing everybody walks, stays on the map, and no prop can hide Dermot', function () {
+test('in the marathon and at the crossing everybody walks, stays on the map, and no prop can hide Dermo', function () {
   ['marathon', 'crossing'].forEach(function (id) {
     for (var s = 1; s < 60; s++) {
       var sc = R.generateScene(at(id), s * 13), x = sc.dermot.x;
@@ -126,7 +126,7 @@ test('in the marathon and at the crossing everybody walks, stays on the map, and
     }
   });
 });
-test('a floating Dermot is hit on his hat, whichever way up he is', function () {
+test('a floating Dermo is hit on his hat, whichever way up he is', function () {
   for (var s = 1; s < 80; s++) {
     var sc = R.generateScene(at('orbit'), s * 19), d = sc.dermot;
     assert.ok(R.hitTest(sc, d.x + 20 * Math.sin(d.turn), d.y - 24 - 20 * Math.cos(d.turn)));

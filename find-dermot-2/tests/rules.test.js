@@ -11,7 +11,7 @@ test('8 places to hide in', function () {
   R.PLACES.forEach(function (p) { assert.ok(p.name && p.icon && p.count > 100); });
 });
 
-test('a look from a phone is cleaned: unknown values fall back to classic Dermot', function () {
+test('a look from a phone is cleaned: unknown values fall back to classic Dermo', function () {
   var l = R.cleanLook({ hat: 'crown<script>', hair: 'red', topStyle: 'tux', top: '#1a1a1a' });
   assert.strictEqual(l.hat, R.CLASSIC.hat);
   assert.strictEqual(l.hair, R.CLASSIC.hair);
@@ -28,7 +28,7 @@ test('same place + seed + look gives the same scene on every device', function (
   assert.deepStrictEqual(a.props, b.props);
 });
 
-test('nobody in the crowd looks like the hidden Dermot, however plain he is', function () {
+test('nobody in the crowd looks like the hidden Dermo, however plain he is', function () {
   var plain = R.cleanLook({ hat: 'none', hairStyle: 'short', hair: '#2b1d14', facial: 'none', glasses: 'none', topStyle: 'plain',
     top: '#3b6fd6', extra: 'none', pants: '#2c3e66', item: 'none', skin: '#e0ac85' });
   var looks = [plain, R.cleanLook(R.CLASSIC)];
@@ -43,7 +43,7 @@ test('nobody in the crowd looks like the hidden Dermot, however plain he is', fu
   });
 });
 
-test('nobody stands in front of Dermot\'s head', function () {
+test('nobody stands in front of Dermo\'s head', function () {
   var look = R.cleanLook(R.CLASSIC);
   R.PLACES.forEach(function (pl, i) {
     var base = R.generateScene(pl.id, 7 + i, look, null);
@@ -67,7 +67,7 @@ test('hiding spots: never inside a stall or off the scene', function () {
   assert.ok(!R.spotOk(s, 500, 20), 'not up in the sky');
 });
 
-test('tapping Dermot hits, tapping next to him misses', function () {
+test('tapping Dermo hits, tapping next to him misses', function () {
   var base = R.generateScene('zoo', 11, R.CLASSIC, null);
   var spot = R.nearestSpot(base, 400, 600);
   var s = R.generateScene('zoo', 11, R.CLASSIC, spot);
@@ -115,7 +115,7 @@ test('room codes are 4 easy letters', function () {
   assert.ok(R.cleanName('A very long name indeed').length <= 12);
 });
 
-test('alone: all 8 places once, one Dermot each, and lookalikes that still differ', function () {
+test('alone: all 8 places once, one Dermo each, and lookalikes that still differ', function () {
   for (var seed = 1; seed < 30; seed++) {
     var rounds = R.soloRounds(seed);
     assert.strictEqual(Object.keys(rounds.reduce(function (o, r) { o[r.place] = 1; return o; }, {})).length, 8);

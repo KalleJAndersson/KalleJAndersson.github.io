@@ -1,4 +1,4 @@
-/* Find Dermot: Hide & Seek Party: a pannable, zoomable scene on a canvas (used by host and phones). */
+/* Find Dermo: Hide & Seek Party: a pannable, zoomable scene on a canvas (used by host and phones). */
 (function (root) {
   'use strict';
   var R = root.PartyRules, D = root.PartyDraw;
