@@ -10,7 +10,7 @@ token limited to that repo, so only people with write access to `vp` can read or
 change it. The public game list for guest mode is generated in vp and served by the arcade.
 
 The source is kept in `Peasant-s-Bargain/vp` (see `PLANNER.md` there); this is a copy. Don't change the page here:
-the **Copy the arcade** workflow fetches it every half hour, with `settings.js`, `posters.js`, `creatures.js` and
+the **Copy the arcade** workflow fetches it after every push here and a few times a day, with `settings.js`, `posters.js`, `creatures.js` and
 `titles.js` for `shared/` (`planner/tools/copy-arcade.sh`), and overwrites changes made here.
 Tests: `node tests/store.test.js`
 

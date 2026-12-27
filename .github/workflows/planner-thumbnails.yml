@@ -75,4 +75,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Planner: add game thumbnails and icons"
-          git push
+          if ! git push; then
+            # Another workflow or merge was first: put this on top of it.
+            git pull --rebase -X theirs origin main
+            node shared/tools/offline.js
+            git diff --quiet shared/offline.json || git commit -m "Update the offline file list" shared/offline.json
+            git push
+          fi
