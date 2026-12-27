@@ -928,6 +928,14 @@
       el('ul', {}, games.map(function (g) { return el('li', {}, [safeUrl(g.url) ? el('a', { class: 'win-game', href: g.url, target: '_blank', rel: 'noopener' }, [playIc(), g.title]) : g.title]); }))
     ]));
   }
+  // Anything with a card's background on it.
+  function backed(tag, attrs, style, kids) {
+    var art = window.CardArt.svg(style), box = el(tag, attrs, kids);
+    box.classList.add('c-' + style);
+    if (art) { box.classList.add('drawn'); box.insertAdjacentHTML('afterbegin', art); }
+    return box;
+  }
+
   function cardEl(p) {
     var name = S.playerName(p.name), card = p.card || { style: 'night', badges: [] }, best = p.best && S.findGame(view(), p.best.id);
     // The title that goes with the line under it comes first.
@@ -940,7 +948,7 @@
     };
     fill();
     if (card.badges.some(function (id) { return !badgeOf(id); })) badgeBook().then(fill);
-    return el('div', { class: 'pcard c-' + card.style }, [
+    return backed('div', { class: 'pcard' }, card.style, [
       el('div', { class: 'card-face' }, [petEl(p.pic) || el('span', { class: 'card-letter', 'aria-hidden': 'true', text: name.replace(/^The /, '').charAt(0).toUpperCase() })]),
       el('h2', { class: 'card-name' }, [name, cupsEl(p.cups)]),
       titles.length ? el('p', { class: 'card-title', title: titles.map(N.name).join('\n') }, [N.icon(titles[0]) + ' ' + N.name(titles[0]),
@@ -966,6 +974,10 @@
         b.setAttribute('aria-pressed', String(x === 's-' + now.style || x === 'p-' + now.pic || now.badges.indexOf(x.slice(2)) >= 0 && x[0] === 'b'));
       });
       count.textContent = now.badges.length + ' / ' + K.BADGES;
+      // One that is not earned yet can be tried on, not saved.
+      var ok = K.open(now.style, p.points || 0, had.style), it = K.STYLES.filter(function (x) { return x.id === now.style; })[0];
+      save.disabled = !ok;
+      save.textContent = ok ? 'Save' : '🔒 ' + (p.points || 0) + ' / ' + it.points + ' points';
     };
     var count = el('span', { class: 'pick-count', role: 'status' });
     var button = function (key, cls, kids, on, label) { return el('button', { type: 'button', class: cls, 'data-pick': key, title: label, 'aria-label': label, onclick: function () { on(); paint(); } }, kids); };
@@ -995,7 +1007,11 @@
     root.textContent = '';
     [show,
       el('h3', { text: 'Background' }),
-      el('div', { class: 'card-styles', role: 'group', 'aria-label': 'Background' }, K.STYLES.map(function (x) { return button('s-' + x.id, 'card-style pcard c-' + x.id, [], function () { now.style = x.id; }, x.name); })),
+      el('div', { class: 'card-styles', role: 'group', 'aria-label': 'Background' }, K.STYLES.map(function (x) {
+        var ok = K.open(x.id, p.points || 0, had.style), label = x.name + (ok ? '' : ', ' + x.points + ' points');
+        return backed('button', { type: 'button', class: 'card-style pcard' + (ok ? '' : ' locked'), 'data-pick': 's-' + x.id, title: label, 'aria-label': label, onclick: function () { now.style = x.id; paint(); } }, x.id,
+          ok ? [] : [el('span', { class: 'card-cost', text: '🔒 ' + x.points })]);
+      })),
       el('h3', { text: 'Your picture' }),
       pets.length ? el('div', { class: 'pet-grid' }, [''].concat(pets).map(function (w) { return button('p-' + w, '', [petEl(w), w ? C.name(w) : 'None'], function () { now.pic = w; }, w ? C.name(w) : 'None'); }))
         : el('p', { text: 'Finish ' + C.NEED + ' challenges in a week to win a creature' }),
