@@ -1,4 +1,4 @@
-/* Find Dermot: Hide & Seek Party, played alone. The game dresses Dermot up and hides him in all
+/* Find Dermo: Hide & Seek Party, played alone. The game dresses Dermo up and hides him in all
  * 8 places, one after the other; the points of the rounds add up to the leaderboard score. */
 (function (root) {
   'use strict';

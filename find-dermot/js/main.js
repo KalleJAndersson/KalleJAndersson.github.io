@@ -1,4 +1,4 @@
-/* Find Dermot: screens, camera, input and the game loop. */
+/* Find Dermo: screens, camera, input and the game loop. */
 (function () {
   'use strict';
   var R = window.DermotRules, D = window.DermotDraw;
@@ -83,7 +83,7 @@
   // ---------- screens ----------
   function show(id) {
     ['title', 'places', 'intro', 'found', 'end'].forEach(function (p) { $(p).classList.toggle('hidden', p !== id); });
-    // Blur the map whenever a dialog covers it, except after a find (so you see Dermot).
+    // Blur the map whenever a dialog covers it, except after a find (so you see Dermo).
     canvas.classList.toggle('veiled', id === 'intro' || id === 'end' || id === 'places');
     canvas.classList.toggle('still', id === 'title');
   }
@@ -364,7 +364,7 @@
       }
     }
 
-    // found: pulsing ring around Dermot
+    // found: pulsing ring around Dermo
     if (state.screen === 'found') {
       var d = state.scene.dermot, pulse = (now - state.foundAt) / 1000;
       ctx.strokeStyle = '#ffd45a'; ctx.lineWidth = 3;

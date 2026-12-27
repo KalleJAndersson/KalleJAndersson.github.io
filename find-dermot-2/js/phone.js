@@ -1,5 +1,5 @@
-/* Find Dermot: Hide & Seek Party: a player's phone. Joins the host, dresses up and hides
- * Dermot on its turn, and hunts for him on everyone else's turn. */
+/* Find Dermo: Hide & Seek Party: a player's phone. Joins the host, dresses up and hides
+ * Dermo on its turn, and hunts for him on everyone else's turn. */
 (function (root) {
   'use strict';
   var R = root.PartyRules, U = root.UI, $ = U.$;
@@ -100,7 +100,7 @@
     }
     if (st.phase === 'dress') {
       if (st.hider === me) { if (fresh) startDress(); }
-      else msg('🙈', st.hiderName + ' is hiding Dermot…', 'No peeking at their phone!', R.randomLook(Math.random));
+      else msg('🙈', st.hiderName + ' is hiding Dermo…', 'No peeking at their phone!', R.randomLook(Math.random));
       return;
     }
     if (st.phase === 'seek') {
@@ -203,7 +203,7 @@
     $('p-hud-sub').textContent = 'Zoom in and tap a spot';
     hudInsets(true);
     $('p-hide-done').disabled = true;
-    $('p-bottom-text').textContent = 'Tap where Dermot hides';
+    $('p-bottom-text').textContent = 'Tap where Dermo hides';
     view.onTap = function (x, y) {
       var s = R.nearestSpot(hidScene, x, y);
       if (!s) { U.toast('Not there. Try another spot'); return; }
@@ -232,7 +232,7 @@
     view.ring = { x: st.pos.x, y: st.pos.y, color: '#5be08a' };
     U.show('p-hud');
     root.portrait($('p-hud-face'), st.look);
-    $('p-hud-title').textContent = '🤫 Your Dermot';
+    $('p-hud-title').textContent = '🤫 Your Dermo';
     hudInsets(false);
   }
   function updateWatch() {
@@ -241,7 +241,7 @@
   }
 
   // ---------- seekers ----------
-  var FAN_LINES = ['Who, me?', 'Nope!', 'Not Dermot!', 'Close, but no.', 'I\'m Kevin.', 'Wrong person!', 'Hey!', 'Do I look like him?'];
+  var FAN_LINES = ['Who, me?', 'Nope!', 'Not Dermo!', 'Close, but no.', 'I\'m Kevin.', 'Wrong person!', 'Hey!', 'Do I look like him?'];
   function startSeek() {
     hunt(st, function (secs) { net.send({ t: 'found', secs: secs }); },
       function () { msg('⌛', 'Time\'s up!', 'Let\'s see where he was…', st.look); });

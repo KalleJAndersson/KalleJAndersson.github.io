@@ -1,4 +1,4 @@
-/* Find Dermot 2: the crowd fills the screen, a cartoon logo on top, rounded cards and chunky buttons. */
+/* Find Dermo 2: the crowd fills the screen, a cartoon logo on top, rounded cards and chunky buttons. */
 :root { --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", system-ui, sans-serif; }
 html, body { font-family: var(--round); color: #2b2350; }
 h1 { font-weight: 900; letter-spacing: -.02em; line-height: .86; color: #fff; text-shadow: 0 -2px 0 #5a2a9a, 3px 0 0 #5a2a9a, -3px 0 0 #5a2a9a, 2px 4px 0 #5a2a9a, -2px 4px 0 #5a2a9a, 0 7px 0 #5a2a9a, 0 10px 0 #35156a; } h1 span { border-radius: 18px; box-shadow: 0 5px 0 #a82a68; line-height: 1; padding: 2px 13px 6px; } h2 { font-weight: 900; color: #5a2a9a; }

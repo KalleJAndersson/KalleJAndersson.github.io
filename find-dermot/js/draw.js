@@ -1,4 +1,4 @@
-/* Find Dermot: everything is drawn in code, no image files. */
+/* Find Dermo: everything is drawn in code, no image files. */
 (function (root) {
   'use strict';
   var R = root.DermotRules, P = root.DermotPlaces;

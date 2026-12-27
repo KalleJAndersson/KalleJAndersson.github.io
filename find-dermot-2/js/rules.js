@@ -1,6 +1,6 @@
 /*
- * Find Dermot: Hide & Seek Party. Rules, looks, scenes and scoring.
- * One player dresses Dermot up and hides him; everyone else hunts for him
+ * Find Dermo: Hide & Seek Party. Rules, looks, scenes and scoring.
+ * One player dresses Dermo up and hides him; everyone else hunts for him
  * on their own phone. No DOM here, so Node can test it.
  */
 (function (root, factory) {
@@ -62,7 +62,7 @@
   };
   var CROWD_ITEMS = ['none', 'none', 'none', 'none', 'none', 'balloon', 'bag', 'icecream', 'phone', 'mug'];
 
-  // Classic Dermot from the first game: the hider starts from this.
+  // Classic Dermo from the first game: the hider starts from this.
   var CLASSIC = {
     skin: '#f2c9a6', hairStyle: 'short', hair: '#d0662a', hat: 'bucket', hatColor: '#17a3a0', facial: 'beard', facialColor: '#d0662a',
     glasses: 'round', topStyle: 'cardigan', top: '#e3b22b', top2: '#fbfbf5', pants: '#6b4a2f', extra: 'none', extraColor: '#3b6fd6', item: 'mug', itemColor: '#b23a2e'
@@ -90,7 +90,7 @@
   }
 
   // The things you can tell people apart by. A crowd member must differ
-  // from the hidden Dermot in at least two of these, so there is always
+  // from the hidden Dermo in at least two of these, so there is always
   // exactly one right answer, even if the hider picks a very plain look.
   var ATTRS = {
     hat: function (p) { return p.hat === 'none' ? 'none' : p.hat + p.hatColor; },
@@ -201,7 +201,7 @@
     };
   }
 
-  // Is this a spot where Dermot can stand (inside the scene, not inside a stall)?
+  // Is this a spot where Dermo can stand (inside the scene, not inside a stall)?
   function spotOk(scene, x, y) {
     if (x < 16 || x > DIMS.w - 16 || y < scene.place.top + 50 || y > DIMS.h - 10) return false;
     var r = personRect({ x: x, y: y });
@@ -226,7 +226,7 @@
     }
     return null;
   }
-  // Someone in Dermot's clothes with only two or three things changed.
+  // Someone in Dermo's clothes with only two or three things changed.
   function lookalike(rng, look) {
     var p = Object.assign({}, look), left = ATTR_KEYS.slice(), n = 2 + Math.floor(rng() * 2);
     while (n-- > 0) reroll(rng, p, left.splice(Math.floor(rng() * left.length), 1)[0]);
@@ -249,7 +249,7 @@
   }
 
   // The crowd for a place. Same place + seed + look gives the same crowd on
-  // every device. With pos given, Dermot stands there and nobody covers his head.
+  // every device. With pos given, Dermo stands there and nobody covers his head.
   // doubles (playing alone): that many people who wear almost the same as he does.
   function generateScene(placeId, seed, look, pos, doubles) {
     var place = placeById(placeId);

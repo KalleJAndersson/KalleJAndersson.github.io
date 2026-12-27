@@ -1,4 +1,4 @@
-/* Find Dermot: Hide & Seek Party: shared screen helpers, sounds and the start screen. */
+/* Find Dermo: Hide & Seek Party: shared screen helpers, sounds and the start screen. */
 (function (root) {
   'use strict';
   var R = root.PartyRules;

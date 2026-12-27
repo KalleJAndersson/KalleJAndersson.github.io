@@ -135,8 +135,8 @@ function gameCard(thumb, name) {
 </div>`);
 }
 
-// Two games called Find Dermot would look the same on a home screen.
-const FULL_NAMES = { 'find-dermot-2': 'Find Dermot: Hide & Seek Party' };
+// Two games called Find Dermo would look the same on a home screen.
+const FULL_NAMES = { 'find-dermot-2': 'Find Dermo: Hide & Seek Party' };
 function gameName(html, folder) {
   if (FULL_NAMES[folder]) return FULL_NAMES[folder];
   const m = html.match(/<title>([^<]*)<\/title>/i);

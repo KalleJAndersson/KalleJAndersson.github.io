@@ -6685,7 +6685,7 @@ return window.Art;
 },
 dermot: function (window) {
 /*
- * Find Dermot: game rules, scoring and scene generation.
+ * Find Dermo: game rules, scoring and scene generation.
  * No DOM access here, so Node can load this file for tests.
  */
 (function (root, factory) {
@@ -6744,7 +6744,7 @@ dermot: function (window) {
     mustard: '#e3b22b'
   };
 
-  // Dermot Clemenger's look: teal bucket hat, bushy ginger beard,
+  // Dermo's look: teal bucket hat, bushy ginger beard,
   // round specs, mustard cardigan over a white tee, and a mug of tea.
   var DERMOT_LOOK = {
     skin: '#f2c9a6',
@@ -6769,7 +6769,7 @@ dermot: function (window) {
   var HAT_COLORS = ['#c0392b', '#2c3e66', '#27ae60', '#8e44ad', '#f39c12', '#ecf0f1', '#1f1f24', '#e67e22', '#d35dab', '#6d4c33', COLORS.teal];
   var ITEMS = ['none', 'none', 'none', 'none', 'balloon', 'bag', 'mug', 'icecream', 'phone'];
 
-  // The four tell-tale features. Dermot has all four.
+  // The four tell-tale features. Dermo has all four.
   function dermotFeatures(p) {
     return {
       hat: p.hat === 'bucket' && p.hatColor === COLORS.teal,
@@ -6832,7 +6832,7 @@ dermot: function (window) {
     if (rng() < (dress.glasses || 0)) p.glasses = 'round';
   }
 
-  // Lookalikes share exactly `n` of Dermot's four features.
+  // Lookalikes share exactly `n` of Dermo's four features.
   function makeDecoy(rng, level, n) {
     var p = randomPerson(rng, level);
     var keys = ['hat', 'beard', 'top', 'glasses'].sort(function () { return rng() - 0.5; });
@@ -6990,7 +6990,7 @@ dermot: function (window) {
     {
       id: 'beach', icon: '🏖️',
       name: 'Sunny Beach',
-      blurb: 'Dermot is on holiday. Somewhere between the umbrellas he is sipping tea in the sun.',
+      blurb: 'Dermo is on holiday. Somewhere between the umbrellas he is sipping tea in the sun.',
       count: 150,
       decoys: 5,
       decoyFeatures: 2,
@@ -7002,7 +7002,7 @@ dermot: function (window) {
     {
       id: 'market', icon: '🧺',
       name: 'Market Day',
-      blurb: 'Saturday market in the old square. Dermot is hunting for the perfect teabag.',
+      blurb: 'Saturday market in the old square. Dermo is hunting for the perfect teabag.',
       count: 230,
       decoys: 9,
       decoyFeatures: 2,
@@ -7014,7 +7014,7 @@ dermot: function (window) {
     {
       id: 'snow', icon: '⛄',
       name: 'Winter Fair',
-      blurb: 'Hats everywhere. Dermot refuses to swap his bucket hat for a beanie.',
+      blurb: 'Hats everywhere. Dermo refuses to swap his bucket hat for a beanie.',
       count: 300,
       decoys: 14,
       decoyFeatures: 3,
@@ -7026,7 +7026,7 @@ dermot: function (window) {
     {
       id: 'festival', icon: '🎸',
       name: 'Festival Night',
-      blurb: 'The headline act is on. Dermot is somewhere in the crowd with a very full mug.',
+      blurb: 'The headline act is on. Dermo is somewhere in the crowd with a very full mug.',
       count: 400,
       decoys: 20,
       decoyFeatures: 3,
@@ -7038,7 +7038,7 @@ dermot: function (window) {
     {
       id: 'park', icon: '🌳',
       name: 'Picnic in the Park',
-      blurb: 'Sunday in the park. Dermot brought a flask, a blanket and absolutely no sandwiches.',
+      blurb: 'Sunday in the park. Dermo brought a flask, a blanket and absolutely no sandwiches.',
       count: 430,
       decoys: 22,
       decoyFeatures: 3,
@@ -7050,7 +7050,7 @@ dermot: function (window) {
     {
       id: 'station', icon: '🚉',
       name: 'Rush Hour Station',
-      blurb: 'The 8:15 is late again. Dermot is calmly waiting with a cup of tea while everyone rushes past.',
+      blurb: 'The 8:15 is late again. Dermo is calmly waiting with a cup of tea while everyone rushes past.',
       count: 460,
       decoys: 24,
       decoyFeatures: 3,
@@ -7062,7 +7062,7 @@ dermot: function (window) {
     {
       id: 'zoo', icon: '🐧',
       name: 'Day at the Zoo',
-      blurb: 'Dermot wants to see the penguins. Everyone else wants to see the penguins too.',
+      blurb: 'Dermo wants to see the penguins. Everyone else wants to see the penguins too.',
       count: 480,
       decoys: 26,
       decoyFeatures: 3,
@@ -7074,7 +7074,7 @@ dermot: function (window) {
     {
       id: 'harbour', icon: '⚓',
       name: 'Harbour Walk',
-      blurb: 'Fish and chips by the water. Dermot only came for the tea stand at the end of the pier.',
+      blurb: 'Fish and chips by the water. Dermo only came for the tea stand at the end of the pier.',
       count: 500,
       decoys: 28,
       decoyFeatures: 3,
@@ -7086,7 +7086,7 @@ dermot: function (window) {
     {
       id: 'rain', icon: '☔',
       name: 'Rainy High Street',
-      blurb: 'Bucket hats are suddenly very popular. Dermot was wearing his long before it rained.',
+      blurb: 'Bucket hats are suddenly very popular. Dermo was wearing his long before it rained.',
       count: 540,
       decoys: 32,
       decoyFeatures: 3,
@@ -7098,7 +7098,7 @@ dermot: function (window) {
     {
       id: 'carnival', icon: '🎠',
       name: 'Grand Carnival',
-      blurb: 'The biggest crowd of the year. Find Dermot one last time, somewhere near the carousel.',
+      blurb: 'The biggest crowd of the year. Find Dermo one last time, somewhere near the carousel.',
       count: 600,
       decoys: 38,
       decoyFeatures: 3,
@@ -7112,7 +7112,7 @@ dermot: function (window) {
     {
       id: 'pool', icon: '🏊',
       name: 'Splash Pool',
-      blurb: 'Everybody in! Dermot does not take his hat off to swim. Or put down his tea.',
+      blurb: 'Everybody in! Dermo does not take his hat off to swim. Or put down his tea.',
       count: 440,
       decoys: 30,
       decoyFeatures: 3,
@@ -7124,7 +7124,7 @@ dermot: function (window) {
     {
       id: 'stadium', icon: '🏟️',
       name: 'Cup Final',
-      blurb: 'Ninety minutes, extra time and penalties. Dermot is only here for the half-time tea.',
+      blurb: 'Ninety minutes, extra time and penalties. Dermo is only here for the half-time tea.',
       count: 560,
       decoys: 34,
       decoyFeatures: 3,
@@ -7150,7 +7150,7 @@ dermot: function (window) {
     {
       id: 'airport', icon: '✈️',
       name: 'Gate 22',
-      blurb: 'The flight is delayed. Dermot has made himself comfortable, but where?',
+      blurb: 'The flight is delayed. Dermo has made himself comfortable, but where?',
       count: 500,
       decoys: 36,
       decoyFeatures: 3,
@@ -7174,7 +7174,7 @@ dermot: function (window) {
     {
       id: 'museum', icon: '🦕',
       name: 'Museum Monday',
-      blurb: 'Free entry today! Dermot says the dinosaur reminds him of an old friend.',
+      blurb: 'Free entry today! Dermo says the dinosaur reminds him of an old friend.',
       count: 500,
       decoys: 40,
       decoyFeatures: 3,
@@ -7186,7 +7186,7 @@ dermot: function (window) {
     {
       id: 'farm', icon: '🎃',
       name: 'Harvest Festival',
-      blurb: 'Pumpkins, hay and a very big tractor. Dermot is comparing scarecrows.',
+      blurb: 'Pumpkins, hay and a very big tractor. Dermo is comparing scarecrows.',
       count: 520,
       decoys: 42,
       decoyFeatures: 3,
@@ -7198,7 +7198,7 @@ dermot: function (window) {
     {
       id: 'castle', icon: '🏰',
       name: 'Castle Fair',
-      blurb: 'A thousand years ago, everybody drank ale. Dermot asked if they had any tea.',
+      blurb: 'A thousand years ago, everybody drank ale. Dermo asked if they had any tea.',
       count: 540,
       decoys: 46,
       decoyFeatures: 3,
@@ -7247,7 +7247,7 @@ dermot: function (window) {
     },
     {
       id: 'fanclub', icon: '🫖',
-      name: 'The Dermot Fan Club',
+      name: 'The Dermo Fan Club',
       blurb: 'They love him so much that they all came dressed as him. Only one is the real one.',
       count: 520,
       decoys: 95,
@@ -7265,7 +7265,7 @@ dermot: function (window) {
     // torch; copies: robots with all four of his things but no tea.
     {
       id: 'aquarium', icon: '🐠', name: 'The Aquarium',
-      blurb: 'Sharks, jellyfish and a very slow turtle. Dermot is waving at a fish that looks like his uncle.',
+      blurb: 'Sharks, jellyfish and a very slow turtle. Dermo is waving at a fish that looks like his uncle.',
       decoyFeatures: 3, count: 500, decoys: 60, walk: { y0: 230, y1: 985 },
       tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 5, cap: 4, beanie: 2, bucket: 4, sunhat: 1 },
       props: { tank: 5, jelly: 5, coral: 12, bench: 5 }
@@ -7279,7 +7279,7 @@ dermot: function (window) {
     },
     {
       id: 'marathon', icon: '🏃', name: 'City Marathon',
-      blurb: 'The whole crowd is moving, and so is Dermot. He says he is not running, only late for tea.',
+      blurb: 'The whole crowd is moving, and so is Dermo. He says he is not running, only late for tea.',
       decoyFeatures: 3, count: 420, decoys: 56, walk: { y0: 190, y1: 985 },
       tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 5, cap: 5, headband: 5, bucket: 4 },
       props: { arch: 2, drinks: 4, banner: 4 }, back: 330, move: 30
@@ -7300,21 +7300,21 @@ dermot: function (window) {
     },
     {
       id: 'disco', icon: '🪩', name: 'Disco Night',
-      blurb: 'Only the spotlights show who is on the floor. Dermot is doing the teapot.',
+      blurb: 'Only the spotlights show who is on the floor. Dermo is doing the teapot.',
       decoyFeatures: 3, count: 460, decoys: 60, walk: { y0: 210, y1: 985 },
       tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 5, cap: 3, headband: 4, bucket: 4 },
       props: { booth: 1, bar: 3, speaker: 6 }, lights: 8, night: 0.9, lit: [[660, 100, 150], [800, 100, 150], [940, 100, 150]]
     },
     {
       id: 'beards', icon: '🧔', name: 'Beard of the Year',
-      blurb: 'Every ginger beard in the country is here today. Dermot came third in 2009.',
+      blurb: 'Every ginger beard in the country is here today. Dermo came third in 2009.',
       decoyFeatures: 3, count: 540, decoys: 74, walk: { y0: 200, y1: 985 },
       tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 6, cap: 3, beanie: 2, bucket: 4 },
       props: { chair: 10, pole: 9, podium: 2, shields: 3 }, dress: { beard: 0.6 }
     },
     {
       id: 'desert', icon: '🐫', name: 'Desert Caravan',
-      blurb: 'Forty degrees in the shade, and there is no shade. Dermot ordered his tea extra hot.',
+      blurb: 'Forty degrees in the shade, and there is no shade. Dermo ordered his tea extra hot.',
       decoyFeatures: 3, count: 580, decoys: 78, walk: { y0: 220, y1: 985 },
       tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { sunhat: 5, bucket: 6, none: 2, cap: 3, headband: 3 },
       props: { camel: 9, cactus: 12, tent: 4 }
@@ -7335,7 +7335,7 @@ dermot: function (window) {
     },
     {
       id: 'orbit', icon: '🛰️', name: 'Zero Gravity',
-      blurb: 'No up, no down. The tea floats too, but Dermot has a firm grip on the mug.',
+      blurb: 'No up, no down. The tea floats too, but Dermo has a firm grip on the mug.',
       decoyFeatures: 3, count: 420, decoys: 70, walk: { y0: 170, y1: 985 },
       tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 4, cap: 4, beanie: 3, bucket: 5, headband: 2 },
       props: { pod: 5, panel: 5, planter: 7 }, float: true
@@ -7370,14 +7370,14 @@ dermot: function (window) {
     },
     {
       id: 'pole', icon: '❄️', name: 'Storm at the Pole',
-      blurb: 'The snow blows sideways. Dermot has asked the penguins for directions.',
+      blurb: 'The snow blows sideways. Dermo has asked the penguins for directions.',
       decoyFeatures: 3, count: 540, decoys: 84, walk: { y0: 190, y1: 985 },
       tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { beanie: 6, bucket: 6, none: 1, headband: 2 },
       props: { igloo: 5, sled: 7, penguins: 14, flag: 9 }, snow: true, fog: 9, topColors: ['#ffffff', '#e8f1f8', '#cfe0ee', '#f2f2f2', '#e3b22b', '#d8cfa8', '#9fb8cc']
     },
     {
       id: 'hats', icon: '🎩', name: 'Teal Hat Day',
-      blurb: 'A free teal bucket hat for every visitor. Dermot already had one.',
+      blurb: 'A free teal bucket hat for every visitor. Dermo already had one.',
       decoyFeatures: 3, count: 600, decoys: 100, walk: { y0: 200, y1: 985 },
       tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { bucket: 6, none: 3, cap: 1 },
       props: { hatstand: 12, bighat: 3, hatboxes: 12 }, dress: { hat: 0.75, top: 0.2 }, crowdFeatures: 2
@@ -7390,14 +7390,14 @@ dermot: function (window) {
       props: {}, rows: { x: 27, y: 46, aisles: [420, 1180] }, lights: 5, night: 0.9, lit: [[640, 140, 190], [800, 140, 200], [960, 140, 190]]
     },
     {
-      id: 'family', icon: '🎂', name: 'The Clemengers',
-      blurb: 'Cousins, uncles and a grandpa, all with the family looks. Only one of them is Dermot.',
+      id: 'family', icon: '🎂', name: 'Family Reunion',
+      blurb: 'Cousins, uncles and a grandpa, all with the family looks. Only one of them is Dermo.',
       decoyFeatures: 3, count: 600, decoys: 125, walk: { y0: 200, y1: 985 },
       tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { bucket: 6, none: 3, cap: 2, beanie: 1 },
       props: { longtable: 5, cake: 5, familytree: 3, balloons: 6 }, dress: { hat: 0.45, beard: 0.55, top: 0.4, glasses: 0.45 }, crowdFeatures: 2
     },
     {
-      id: 'factory', icon: '🤖', name: 'The Dermot Factory',
+      id: 'factory', icon: '🤖', name: 'The Dermo Factory',
       blurb: "Forty robots, exactly like him: hat, beard, specs, cardigan. But robots don't drink tea!",
       decoyFeatures: 3, count: 460, decoys: 90, walk: { y0: 200, y1: 985 },
       tops: { plain: 5, twotone: 3, cardigan: 3 }, hats: { none: 4, cap: 4, beanie: 2, bucket: 5 },
@@ -7501,7 +7501,7 @@ dermot: function (window) {
       if (ms) people.push(Object.assign({}, DERMOT_LOOK, { x: ms.x, y: ms.y, flip: rng() < 0.5, item: 'none', copy: true }));
     }
 
-    // Place Dermot away from the very edges so he is always reachable.
+    // Place Dermo away from the very edges so he is always reachable.
     var dermot = null;
     if (level.rows) {
       var free = seats.filter(function (s) { return s.x > 60 && s.x < WORLD.w - 60 && s.y > level.walk.y0 + 80; }), seat = free[Math.floor(rng() * free.length)];
@@ -7514,7 +7514,7 @@ dermot: function (window) {
       if (!blocked(dx, dy)) dermot = Object.assign({}, DERMOT_LOOK, { x: dx, y: dy, flip: rng() < 0.5, isDermot: true });
     }
 
-    // Nobody stands directly in front of Dermot's head; his body can be partly hidden.
+    // Nobody stands directly in front of Dermo's head; his body can be partly hidden.
     people = people.filter(function (p) {
       if (level.float) return !(p.y > dermot.y && Math.hypot(p.x - dermot.x, p.y - dermot.y) < 34);
       var ahead = p.y > dermot.y && p.y - dermot.y < 32 * size;
@@ -7549,7 +7549,7 @@ dermot: function (window) {
     });
   }
 
-  // Click target around Dermot (hat to feet), a little generous.
+  // Click target around Dermo (hat to feet), a little generous.
   function dermotHitBox(d) {
     var k = d.size || 1, extra = d.speed ? 4 : d.size ? 5 : 0;
     return { x0: d.x - 13 * k - extra, x1: d.x + 13 * k + extra, y0: d.y - 52 * k - extra, y1: d.y + 4 * k + extra };
@@ -7563,7 +7563,7 @@ dermot: function (window) {
     return wx >= b.x0 && wx <= b.x1 && wy >= b.y0 && wy <= b.y1;
   }
 
-  // A hint circle that contains Dermot but is not centred on him.
+  // A hint circle that contains Dermo but is not centred on him.
   function hintCircle(scene, rng) {
     rng = rng || Math.random;
     var r = 230;
@@ -7598,7 +7598,7 @@ dermot: function (window) {
     rectsOverlap: rectsOverlap
   };
 });
-/* Find Dermot: everything is drawn in code, no image files. */
+/* Find Dermo: everything is drawn in code, no image files. */
 (function (root) {
   'use strict';
   var R = root.DermotRules, P = root.DermotPlaces;
