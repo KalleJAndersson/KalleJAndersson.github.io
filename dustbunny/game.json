@@ -1,0 +1,7 @@
+{
+  "id": "dust-bunny",
+  "title": "Dust Bunny",
+  "shelves": ["battle", "sudden", "quick"],
+  "board": "points",
+  "hill": {"secs": 60, "typical": [450, 1100, 2200]}
+}

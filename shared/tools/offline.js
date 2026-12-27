@@ -9,7 +9,7 @@ function walk(dir, skip) {
   return fs.readdirSync(path.join(SITE, dir), { withFileTypes: true }).reduce((out, f) => {
     const p = dir + '/' + f.name;
     if (f.isDirectory()) return /^(tests|tools|docs|node_modules)$/.test(f.name) ? out : out.concat(walk(p, skip));
-    return /\.(md|txt)$/.test(f.name) || f.name[0] === '.' || (skip || []).includes(p) ? out : out.concat(p);
+    return /\.(md|txt)$/.test(f.name) || f.name[0] === '.' || f.name === 'game.json' || (skip || []).includes(p) ? out : out.concat(p);
   }, []);
 }
 function entry(files) {

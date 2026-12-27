@@ -5,7 +5,7 @@
  * address save here too, the planner's and toastmaster's GitHub tokens among them, and those must
  * never leave the phone.
  *
- * NEW GAME: nothing to do when its keys start with the folder name ("mygame.v1"). Otherwise add the
+ * NEW GAME: nothing to do when its keys start with the folder name ("mygame.v1") and it has a game.json. Otherwise add the
  * start of the key to OTHER; shared/tests/progress.test.js says so when one is missing. */
 (function (root) {
   'use strict';
@@ -15,15 +15,18 @@
     'alembicWorks alembicWorks2 biostack cc thimblecroft dayforknight doorsandsnores drawbridgeRush pleat ferryTales findDermot fj gridkeeper goldenDiscs jj ' +
     'daedalus lamplight-point riverTurtle lamplighter mj mh picnicpack queensGarden rewild peasantsBargain beforeTheTide sandReckoner ' +
     'livingBridge fleeceToFortune meridian sp uddaut manytomorrows').split(' ');
-  // Every game folder.
-  var GAMES = ('afterhours airmoose alchemist alembictwo allinonebasket antbridge backseatgrandma bankholiday bearminimum beatthegrumps bellycurling body-sim bokstavsmasken boobreakfast ' +
-    'bridges bubblesqueak burrow caferegulars catchjack cattower chillhill congatulations cottoncandy croft crumbsafterdark dayforknight doorsandsnores drawbridge drawtheline dumplings dustbunny ' +
-    'fauxpaws ferrytales find-dermot find-dermot-2 fishinafish flapjacks fossiljakt gnomeadvantage goingup gravytrain greaseglory gridbalancer ' +
-    'halfway handsfull hanoi hedgehogpinball hedgelight iceroad icetomeetyou jamjar kernelpanic knockitoff labyrinth lighthouse littlebigbang livingbridge ' +
-    'lootbehold loppis loshu marketscales mazerunner memoryheist milkywash moomeetsquack nightbus nothingbutnest oddmachine oneplank outtolaunch ' +
-    'paradice passwordvault pebblelane peekparty picnic poppost puttitthere queensgarden quilt recyclingsorter rewilding rice-chessboard ' +
-    'royalflush sandcastle sandreckoner scoops sheepfarmer shorething sinkingship slothinahurry sneezerocket sockline sofasogood ' +
-    'soupdelivery spiceshelf squeakypeek steppingstones theseus tiokompisarna todyefor tomorrows trickle udda-ut whoflops yeetteeth').split(' ');
+  // Every game folder (written by shared/tools/games.js).
+  var GAMES = ('afterhours airmoose alchemist alembictwo allinonebasket antbridge backseatgrandma bankholiday bearminimum beatthegrumps ' +
+    'bellycurling body-sim bokstavsmasken boobreakfast bridges bubblesqueak burrow caferegulars catchjack cattower ' +
+    'chillhill congatulations cottoncandy croft crumbsafterdark dayforknight doorsandsnores drawbridge drawtheline dumplings ' +
+    'dustbunny fauxpaws ferrytales find-dermot find-dermot-2 fishinafish flapjacks fossiljakt gnomeadvantage goingup ' +
+    'gravytrain greaseglory gridbalancer halfway handsfull hanoi hedgehogpinball hedgelight iceroad icetomeetyou ' +
+    'jamjar kernelpanic knockitoff labyrinth lighthouse littlebigbang livingbridge lootbehold loppis loshu ' +
+    'marketscales mazerunner memoryheist milkywash moomeetsquack nightbus nothingbutnest oddmachine oneplank outtolaunch ' +
+    'paradice passwordvault pebblelane peekparty picnic poppost puttitthere queensgarden quilt recyclingsorter ' +
+    'rewilding rice-chessboard royalflush sandcastle sandreckoner scoops sheepfarmer shorething sinkingship slothinahurry ' +
+    'sneezerocket sockline sofasogood soupdelivery spiceshelf squeakypeek steppingstones theseus tiokompisarna todyefor ' +
+    'tomorrows trickle udda-ut whoflops yeetteeth').split(' ');
   var KNOWN = {};
   OTHER.concat(GAMES).forEach(function (n) { KNOWN[n] = true; });
 

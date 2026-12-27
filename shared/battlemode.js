@@ -10,7 +10,8 @@
  *        open for everyone. Stars first, then speed; each player's best on every level counts, added up. The ordinary save is not touched.
  *        A game's own frame calls BattleMode.mount({ play(n), word }), open() instead of its title, and won(n, stars, secs).
  *
- * NEW GAME: a line in FRESH or LEVELS below if it needs one, this file in its index.html, and its id on the shelf "battle" in the planner.
+ * NEW GAME: "battle" among the shelves in its game.json, with "battleLevels" if it has levels (shared/tools/games.js writes LEVELS). A line
+ * in FRESH below if its save has to be empty for a battle. FRESH and LEVELS games have this file in their index.html.
  * Not possible: idle games that grow for days, party games without a round alone, and Burrow (its score only means something at the end:
  * a shelter that was just begun already has 775 points).
  * Save: <key>@<battle code>, thrown away when the battle is no longer known.

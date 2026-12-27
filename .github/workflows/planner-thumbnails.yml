@@ -58,6 +58,11 @@ jobs:
           NODE_PATH: /tmp/pw/node_modules
         run: node planner/tools/icons.js
 
+      - name: Fill the lists of games from every game.json
+        # Usually done already by whoever made the game. Two games merged at the same time meet here.
+        if: success() || failure()
+        run: node shared/tools/games.js
+
       - name: List the files of every game, for playing without internet
         # After the icons, as they change the games' index.html.
         if: success() || failure()
@@ -67,7 +72,7 @@ jobs:
         # Keep the screenshots that worked even if one game failed.
         if: success() || failure()
         run: |
-          git add planner/thumbs '*/index.html' shared/offline.json
+          git add planner/thumbs '*/index.html' shared
           if git diff --cached --quiet; then
             echo "Nothing new."
             exit 0
@@ -78,7 +83,8 @@ jobs:
           if ! git push; then
             # Another workflow or merge was first: put this on top of it.
             git pull --rebase -X theirs origin main
+            node shared/tools/games.js
             node shared/tools/offline.js
-            git diff --quiet shared/offline.json || git commit -m "Update the offline file list" shared/offline.json
+            git diff --quiet shared || git commit -m "Update the lists of games" shared
             git push
           fi

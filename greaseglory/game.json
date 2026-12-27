@@ -1,0 +1,9 @@
+{
+  "id": "grease-and-glory",
+  "title": "Grease & Glory",
+  "shelves": ["daily", "battle", "cup", "quick"],
+  "board": "stars",
+  "levels": 30,
+  "extra": 6,
+  "battleLevels": [18, 30]
+}

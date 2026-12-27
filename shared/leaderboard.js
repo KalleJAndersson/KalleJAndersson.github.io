@@ -323,7 +323,12 @@
   function withToday(r, today) { r.today = today; return r; }
   function starsIn(key, field) { return function () { var s = J(key); return s && s[field || 'stars']; }; }
 
+  // A game that keeps its best score as `best` in <folder>.v1, as the template and shared/endless.js do.
+  function points(game) { return { unit: ['points', 'poäng'], best: function () { var s = J(game + '.v1'); return s ? s.best : 0; } }; }
+
   // unit: [english, swedish]. best(): the score now (the board keeps the highest seen).
+  // points() and brain() lines are written by shared/tools/games.js from <folder>/game.json. Write a line by hand
+  // only for a game that is read in another way, with "board": "own" in its game.json.
   var READERS = {
     'antbridge':       starTimes('antbridge', 48, starsIn('antbridge.v1')),
     'rice-chessboard':  race('rice-chessboard', { key: 'peasantsBargain.save.v1', fresh: 1, progress: function (s) { return s.claimed; }, done: function (s) { return s.finished || s.claimed >= 64; } }, FINISH),
@@ -331,7 +336,7 @@
     'mazerunner':      { brain: true, unit: ['points', 'poäng'], best: function () { var s = J('mj.save'); return s ? s.best : 0; } },
     'find-dermot':     { unit: ['points', 'poäng'], best: function () { return N('findDermot.best'); } },
     // The two phone party games, played alone (25 Dec): the best run of 8 hunts, and of 15 clues
-    'find-dermot-2':   { unit: ['points', 'poäng'], best: function () { var s = J('find-dermot-2.v1'); return s ? s.best : 0; } },
+    'find-dermot-2': points('find-dermot-2'),
     'udda-ut':         { brain: true, unit: ['points', 'poäng'], best: function () { var s = J('udda-ut.v1'); return s ? s.best : 0; } },
     'sheepfarmer':      race('sheepfarmer', { key: 'fleeceToFortune.save.v1', fresh: 100, progress: function (s) { return s.earned; }, done: function (s) { return s.earned >= 1e11; } }, FINISH),
     'fossiljakt':      { unit: ['stars', 'stjärnor'], best: function () { var s = J('fossiljakt.save.v1'); return s ? sum(s.col, function (e) { return e.best; }) : 0; } },
@@ -345,12 +350,12 @@
     'loshu':           timed({ brain: true, unit: ['stars', 'stjärnor'], best: function () { var s = J('riverTurtle.save.v1'); return s ? sum(s.stars) + 3 * (s.expert || 0) : 0; } },
                          function (day) { var s = J('riverTurtle.save.v1'), e = s && s.race && s.race[day]; return e && e.done ? ((e.ms || 0) + (e.hints || 0) * 30000) / 1000 : 0; }),
     // Brain games (22 Dec)
-    'oddmachine':      brain('oddmachine', 30, 6),
-    'marketscales':    brain('marketscales', 30, 6),
-    'steppingstones':  brain('steppingstones', 30, 6),
-    'nightbus':        brain('nightbus', 24, 6),
-    'caferegulars':    brain('caferegulars', 24, 6),
-    'quilt':           brain('quilt', 80, 6),
+    'oddmachine': brain('oddmachine', 30, 6),
+    'marketscales': brain('marketscales', 30, 6),
+    'steppingstones': brain('steppingstones', 30, 6),
+    'nightbus': brain('nightbus', 24, 6),
+    'caferegulars': brain('caferegulars', 24, 6),
+    'quilt': brain('quilt', 80, 6),
     'bridges':         timed(starTimes('bridges', 108, starsIn('lamplighter.save.v1')), clockOf('bridges')),
     'labyrinth':       timed(starTimes('labyrinth', 126, function () {
                          var s = J('daedalus.save.v1'), b = s && s.best || {}, o = {};
@@ -374,16 +379,16 @@
     'trickle':         { unit: ['stars', 'stjärnor'], best: function () { var s = J('trickle.v1'); return s ? sum(s.best) + (s.dew || 0) : 0; } },
     'loppis':          timed(brain('loppis', 30, 6), clockOf('loppis')),
     // Merge, tile match and kitchen (24 Dec): shared/levelkit.js saves the stars and times
-    'boobreakfast':    daily('boobreakfast', brain('boobreakfast', 30, 6)),
-    'handsfull':       daily('handsfull', brain('handsfull', 30, 6)),
-    'gravytrain':      daily('gravytrain', brain('gravytrain', 30, 6)),
-    'greaseglory':     daily('greaseglory', brain('greaseglory', 30, 6)),
-    'lootbehold':      daily('lootbehold', brain('lootbehold', 30, 6)),
-    'outtolaunch':     daily('outtolaunch', brain('outtolaunch', 30, 6)),
+    'boobreakfast': daily('boobreakfast', brain('boobreakfast', 30, 6)),
+    'handsfull': daily('handsfull', brain('handsfull', 30, 6)),
+    'gravytrain': daily('gravytrain', brain('gravytrain', 30, 6)),
+    'greaseglory': daily('greaseglory', brain('greaseglory', 30, 6)),
+    'lootbehold': daily('lootbehold', brain('lootbehold', 30, 6)),
+    'outtolaunch': daily('outtolaunch', brain('outtolaunch', 30, 6)),
     // Sports (25 Dec), same frame
-    'nothingbutnest':  daily('nothingbutnest', brain('nothingbutnest', 30, 6)),
-    'gnomeadvantage':  daily('gnomeadvantage', brain('gnomeadvantage', 30, 6)),
-    'airmoose':        daily('airmoose', brain('airmoose', 30, 6)),
+    'nothingbutnest': daily('nothingbutnest', brain('nothingbutnest', 30, 6)),
+    'gnomeadvantage': daily('gnomeadvantage', brain('gnomeadvantage', 30, 6)),
+    'airmoose': daily('airmoose', brain('airmoose', 30, 6)),
     'croft':           { grow: true, unit: ['coins earned', 'mynt intjänat'], best: function () { var s = J('thimblecroft-v1'); return s && s.stats ? s.stats.coinsEarned : 0; } },
     'pebblelane':      timed({ grow: true, unit: ['cases solved', 'fall lösta'], best: function () { var s = J('pebblelane.v1'); return s && s.stats ? s.stats.won : 0; } }, clockOf('pebblelane')),
     'hedgelight':      { unit: ['points', 'poäng'], best: function () { var s = J('hedgelight-v1'); return s ? s.best : 0; }, today: own('hedgelight-v1', 'daily') },
@@ -393,9 +398,9 @@
     // Ice Road: stars on the lakes; the daily lake has its own points board (1000 per season + coins left x10)
     'iceroad':         daily('iceroad', starTimes('iceroad', 48, starsIn('iceroad.v1'))),
     // Eat and grow, and tower defence (23 Dec)
-    'dustbunny':       { unit: ['points', 'poäng'], best: function () { var s = J('dustbunny.v1'); return s ? s.best : 0; } },
-    'fishinafish':     { unit: ['points', 'poäng'], best: function () { var s = J('fishinafish.v1'); return s ? s.best : 0; } },
-    'chillhill':       { unit: ['points', 'poäng'], best: function () { var s = J('chillhill.v1'); return s ? s.best : 0; } },
+    'dustbunny': points('dustbunny'),
+    'fishinafish': points('fishinafish'),
+    'chillhill': points('chillhill'),
     'beatthegrumps':   { unit: ['points', 'poäng'], best: function () { var s = J('beatthegrumps.v1'); return s ? s.points : 0; } },
     // Stupid prototypes (19 Dec)
     'whoflops':        starTimes('whoflops', 180, starsIn('whoflops.v1')),
@@ -407,37 +412,37 @@
     // Sports and merge games (23 Dec): points added up over the levels (playkit.js saves them), or the best round
     'puttitthere':     { unit: ['points', 'poäng'], best: function () { var s = J('puttitthere.v1'); return s ? s.points : 0; } },
     'bellycurling':    { unit: ['points', 'poäng'], best: function () { var s = J('bellycurling.v1'); return s ? s.points : 0; } },
-    'littlebigbang':   { unit: ['points', 'poäng'], best: function () { var s = J('littlebigbang.v1'); return s ? s.best : 0; } },
-    'moomeetsquack':   { unit: ['points', 'poäng'], best: function () { var s = J('moomeetsquack.v1'); return s ? s.best : 0; } },
+    'littlebigbang': points('littlebigbang'),
+    'moomeetsquack': points('moomeetsquack'),
     // Two-player duels and card games (23 Dec): points against the computer added up over the levels, or the best round
     'knockitoff':      { unit: ['points', 'poäng'], best: function () { var s = J('knockitoff.v1'); return s ? s.points : 0; } },
     'sofasogood':      { unit: ['points', 'poäng'], best: function () { var s = J('sofasogood.v1'); return s ? s.points : 0; } },
     'goingup':         { unit: ['points', 'poäng'], best: function () { var s = J('goingup.v1'); return s ? s.points : 0; } },
-    'royalflush':      { unit: ['points', 'poäng'], best: function () { var s = J('royalflush.v1'); return s ? s.best : 0; } },
+    'royalflush': points('royalflush'),
     // Bomb maze party games (26 Dec, shared/mazekit): the best run alone against the computer players, no highest score
-    'kernelpanic':     { unit: ['points', 'poäng'], best: function () { var s = J('kernelpanic.v1'); return s ? s.best : 0; } },
-    'todyefor':        { unit: ['points', 'poäng'], best: function () { var s = J('todyefor.v1'); return s ? s.best : 0; } },
+    'kernelpanic': points('kernelpanic'),
+    'todyefor': points('todyefor'),
     // Endless highscore games (25 Dec, shared/endless.js): the best round, no highest score
-    'hedgehogpinball': daily('hedgehogpinball', { unit: ['points', 'poäng'], best: function () { var s = J('hedgehogpinball.v1'); return s ? s.best : 0; } }),
-    'slothinahurry':   daily('slothinahurry', { unit: ['points', 'poäng'], best: function () { var s = J('slothinahurry.v1'); return s ? s.best : 0; } }),
-    'cattower':        daily('cattower', { unit: ['points', 'poäng'], best: function () { var s = J('cattower.v1'); return s ? s.best : 0; } }),
+    'hedgehogpinball': daily('hedgehogpinball', points('hedgehogpinball')),
+    'slothinahurry': daily('slothinahurry', points('slothinahurry')),
+    'cattower': daily('cattower', points('cattower')),
     // Word, bubble and dice games (25 Dec, shared/endless.js)
-    'shorething':       daily('shorething', { unit: ['points', 'poäng'], best: function () { var s = J('shorething.v1'); return s ? s.best : 0; } }),
-    'bubblesqueak':     daily('bubblesqueak', { unit: ['points', 'poäng'], best: function () { var s = J('bubblesqueak.v1'); return s ? s.best : 0; } }),
-    'paradice':         daily('paradice', { unit: ['points', 'poäng'], best: function () { var s = J('paradice.v1'); return s ? s.best : 0; } }),
-    'dayforknight':      daily('dayforknight', { unit: ['points', 'poäng'], best: function () { var s = J('dayforknight.v1'); return s ? s.best : 0; } }),
-    'icetomeetyou':      daily('icetomeetyou', { unit: ['points', 'poäng'], best: function () { var s = J('icetomeetyou.v1'); return s ? s.best : 0; } }),
-    'fauxpaws':          daily('fauxpaws', { unit: ['points', 'poäng'], best: function () { var s = J('fauxpaws.v1'); return s ? s.best : 0; } }),
-    'doorsandsnores':    daily('doorsandsnores', { unit: ['points', 'poäng'], best: function () { var s = J('doorsandsnores.v1'); return s ? s.best : 0; } }),
+    'shorething': daily('shorething', points('shorething')),
+    'bubblesqueak': daily('bubblesqueak', points('bubblesqueak')),
+    'paradice': daily('paradice', points('paradice')),
+    'dayforknight': daily('dayforknight', points('dayforknight')),
+    'icetomeetyou': daily('icetomeetyou', points('icetomeetyou')),
+    'fauxpaws': daily('fauxpaws', points('fauxpaws')),
+    'doorsandsnores': daily('doorsandsnores', points('doorsandsnores')),
     // Snake, Minesweeper and maze chase with a twist (26 Dec, shared/endless.js)
-    'congatulations': daily('congatulations', { unit: ['points', 'poäng'], best: function () { var s = J('congatulations.v1'); return s ? s.best : 0; } }),
-    'bearminimum': daily('bearminimum', { unit: ['points', 'poäng'], best: function () { var s = J('bearminimum.v1'); return s ? s.best : 0; } }),
-    'crumbsafterdark': daily('crumbsafterdark', { unit: ['points', 'poäng'], best: function () { var s = J('crumbsafterdark.v1'); return s ? s.best : 0; } }),
+    'congatulations': daily('congatulations', points('congatulations')),
+    'bearminimum': daily('bearminimum', points('bearminimum')),
+    'crumbsafterdark': daily('crumbsafterdark', points('crumbsafterdark')),
     // Falling bags, crossing the road and space rocks with a twist (26 Dec, shared/endless.js)
-    'bankholiday': daily('bankholiday', { unit: ['points', 'poäng'], best: function () { var s = J('bankholiday.v1'); return s ? s.best : 0; } }),
-    'allinonebasket': daily('allinonebasket', { unit: ['points', 'poäng'], best: function () { var s = J('allinonebasket.v1'); return s ? s.best : 0; } }),
-    'milkywash': daily('milkywash', { unit: ['points', 'poäng'], best: function () { var s = J('milkywash.v1'); return s ? s.best : 0; } }),
-    'sneezerocket':    { unit: ['points', 'poäng'], best: function () { var s = J('sneezerocket.v1'); return s ? s.best : 0; } }
+    'bankholiday': daily('bankholiday', points('bankholiday')),
+    'allinonebasket': daily('allinonebasket', points('allinonebasket')),
+    'milkywash': daily('milkywash', points('milkywash')),
+    'sneezerocket': points('sneezerocket')
   };
 
   // The most stars there are in the other star games (a new level there: change it here too, tests/leaderboard.test.js checks).

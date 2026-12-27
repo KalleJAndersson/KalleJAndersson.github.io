@@ -1,0 +1,9 @@
+{
+  "id": "hands-full",
+  "title": "Hands Full",
+  "shelves": ["daily", "battle", "cup", "quick", "brain"],
+  "board": "stars",
+  "levels": 30,
+  "extra": 6,
+  "battleLevels": [18, 30]
+}

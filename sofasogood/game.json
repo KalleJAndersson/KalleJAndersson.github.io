@@ -1,0 +1,7 @@
+{
+  "id": "sofa-so-good",
+  "title": "Sofa So Good",
+  "shelves": ["quick", "party", "brain"],
+  "solo": true,
+  "board": "own"
+}

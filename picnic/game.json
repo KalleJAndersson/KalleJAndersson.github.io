@@ -1,0 +1,7 @@
+{
+  "id": "picnic-pack",
+  "title": "Picnic Pack",
+  "shelves": ["daily", "battle", "quick"],
+  "board": "own",
+  "hill": {"secs": 75, "typical": [70, 200, 450], "start": "#classicBtn"}
+}

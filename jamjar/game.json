@@ -1,0 +1,7 @@
+{
+  "id": "jam-jar-jumble",
+  "title": "Jam Jar Jumble",
+  "shelves": ["battle", "quick"],
+  "board": "own",
+  "hill": {"secs": 75, "typical": [70, 160, 280]}
+}

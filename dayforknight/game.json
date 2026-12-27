@@ -1,0 +1,7 @@
+{
+  "id": "day-for-knight",
+  "title": "Day for Knight",
+  "shelves": ["daily", "battle", "cup", "quick"],
+  "board": "points",
+  "hill": {"secs": 60, "typical": [120, 600, 2200]}
+}

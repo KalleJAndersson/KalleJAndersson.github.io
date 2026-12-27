@@ -1,0 +1,9 @@
+{
+  "id": "grandmas-quilt",
+  "title": "Grandma's Quilt",
+  "shelves": ["battle", "brain"],
+  "board": "stars",
+  "levels": 80,
+  "extra": 6,
+  "battleLevels": [30, 60]
+}

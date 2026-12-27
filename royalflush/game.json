@@ -1,0 +1,7 @@
+{
+  "id": "royal-flush",
+  "title": "Royal Flush",
+  "shelves": ["battle", "quick"],
+  "board": "points",
+  "hill": {"secs": 75, "typical": [350, 900, 2200]}
+}
