@@ -240,7 +240,7 @@ test('query filters and sorts', () => {
   assert.deepStrictEqual(S.query(d, { category: 'Party' }).map(g => g.id).sort(),
     seed.games.filter(g => g.categories.includes('Party')).map(g => g.id).sort());
   assert.strictEqual(S.query(d, { onlyUnratedBy: 'anna' }).length, N - 2);
-  assert.deepStrictEqual(S.query(d, { text: 'dermot' }).map(g => g.id).slice(0, 1), ['find-dermot']);
+  assert.deepStrictEqual(S.query(d, { text: 'dermo' }).map(g => g.id).slice(0, 1), ['find-dermot']);
   const titles = S.query(d, {}, 'title').map(g => g.title);
   assert.deepStrictEqual(titles, titles.slice().sort((a, b) => a.localeCompare(b)));
   assert.ok(titles.indexOf('BIOSTACK') < titles.indexOf('Odd Duck Out'));
