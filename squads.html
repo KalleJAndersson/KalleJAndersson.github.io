@@ -239,7 +239,7 @@
     function nameField() {
       var n = nameOf(M.nameMe()), i = el('input', '', null, { maxlength: 14, placeholder: n, autocomplete: 'nickname' });
       i.value = M.isGiven(n) ? '' : n;
-      return { el: el('label', '', ['Your name', i]), save: function () { var v = L.rules.cleanName(i.value); if (v) write('lb.name', v); } };
+      return { el: el('label', '', ['Your name', i]), save: function () { var v = L.rules.cleanName(i.value); if (v && L.rules.isRude(i.value)) toast('Pick a friendlier name.'); else if (v) write('lb.name', v); } };
     }
     function createSquad(then) {
       var name = nameField(), title = el('input', '', null, { maxlength: 24, placeholder: 'My squad', autocomplete: 'off' }), badges = (got && got.badges) || [], badge = badges[Math.floor(Math.random() * badges.length)];

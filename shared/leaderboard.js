@@ -52,6 +52,16 @@
     var cut = s.length === 14 && /^(The [A-Z][a-z]{1,7}) (?:P|Pl|Pla|Play|Playe)$/.exec(s);
     return cut ? cut[1] + ' Player' : s.trim();
   }
+  // Names with a rude word, or a long number (a way to reach a child), are not for the boards (Kalle, 27 Dec 2026).
+  // Same rule as isRude in the planner's js/store.js (a test).
+  var RUDE_WHOLE = 'ass arse cock cum dick fag gay homo kkk nazi piss pussy rape sex slut tit tits wank wanker fitta hora kuk kuken knulla neger porr skit slampa bög bog cp idiot'.split(' ');
+  var RUDE_PART = 'fuck shit bitch cunt nigg whore asshole bastard penis vagina porn hitler faggot retard jävl javl jävel knull fitta horunge kukhuvud neger'.split(' ');
+  function isRude(name) {
+    var plain = String(name || '').toLowerCase().replace(/0/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't');
+    var words = plain.split(/[^a-zà-öø-ÿ]+/), whole = words.join('');
+    return words.concat(whole).some(function (w) { return RUDE_WHOLE.indexOf(w) >= 0; }) || RUDE_PART.some(function (w) { return whole.indexOf(w) >= 0; }) ||
+      String(name || '').replace(/[^0-9]/g, '').length > 5 || /www\.|\.(com|se|net|org|gg|me)\b/i.test(String(name || ''));
+  }
   function num(v) { v = Math.floor(Number(v)); return v > 0 && v < 1e300 ? v : 0; }
 
   // An entry: { name, best, day, today }. "today" is the daily score on "day".
@@ -515,7 +525,7 @@
     others: others, standing: standing, topTenth: topTenth, verdict: verdict, PERCENT_FROM: PERCENT_FROM,
     withTime: withTime, splitTime: splitTime, minSec: minSec, timed: timed,
     starScore: starScore, splitStars: splitStars, levelScore: levelScore,
-    dayKey: dayKey, cleanName: cleanName, firstPlace: firstPlace, fresh: fresh, merge: merge, record: record, rename: rename,
+    dayKey: dayKey, cleanName: cleanName, isRude: isRude, firstPlace: firstPlace, fresh: fresh, merge: merge, record: record, rename: rename,
     board: board, encode: encode, decode: decode, short: short, READERS: READERS, MAX_STARS: MAX_STARS, starsOf: starsOf, kindOf: kindOf,
     seasonRound: seasonRound, seasonGrow: seasonGrow, seasonScore: seasonScore, raceStep: raceStep, raceSeconds: raceSeconds, clock: clock, RACE_BASE: RACE_BASE
   };
@@ -962,6 +972,7 @@
       var join = function () {
         var n = cleanName(inp.value);
         if (!n) { inp.focus(); return; }
+        if (isRude(inp.value)) { inp.value = ''; inp.placeholder = T('A friendlier name', 'Ett snällare namn'); inp.focus(); return; }
         setName(n); pending = pending || {}; poll(); open();
       };
       ok.addEventListener('click', join);
@@ -975,8 +986,10 @@
       if (!R.secret) c.appendChild(sh);
       var rn = el('button', 'lb-link', T('Playing as ', 'Du spelar som ') + name + T(' · change', ' · byt'));
       rn.addEventListener('click', function () {
-        var n = cleanName(root.prompt(T('Your name', 'Ditt namn'), name) || '');
-        if (!n) return;
+        var typed = root.prompt(T('Your name', 'Ditt namn'), name) || '';
+        if (isRude(typed)) typed = root.prompt(T('Pick a friendlier name', 'Välj ett snällare namn'), name) || '';
+        var n = cleanName(typed);
+        if (!n || isRude(typed)) return;
         var s2 = load(GAME); rename(s2, name, n); s2.me = n; store(GAME, s2); setName(n); open();
       });
       c.appendChild(rn);
