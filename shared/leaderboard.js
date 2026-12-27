@@ -468,7 +468,8 @@
     'allinonebasket': daily('allinonebasket', points('allinonebasket')),
     'milkywash': daily('milkywash', points('milkywash')),
     'sneezerocket': points('sneezerocket'),
-    'axequestions': points('axequestions')
+    'axequestions': points('axequestions'),
+    'nopopintended': daily('nopopintended', points('nopopintended'))
   };
 
   // The most stars there are in the other star games (a new level there: change it here too, tests/leaderboard.test.js checks).
