@@ -191,10 +191,12 @@ test('the strategy book has a page for every way to get points', function () {
   kinds.forEach(function (k) { assert.ok(S.PAGES.some(function (p) { return p.earns === k; }), 'write a page about points from "' + k + '" in shared/strategybook.js'); });
   var cup = /CUP_POINTS = \[([^\]]+)\]/.exec(store)[1].split(', ').map(Number);
   assert.deepStrictEqual(S.PAGES[ids.indexOf('cup')].prizes.map(function (p) { return p[1]; }), cup);
+  // Kalle, 27 Dec 2026: the book says clearly what gives nothing.
+  ['own', 'party'].forEach(function (id) { assert.strictEqual(S.PAGES[ids.indexOf(id)].prizes[0][1], 0); });
   assert.strictEqual(new Set(ids).size, ids.length);
   S.PAGES.forEach(function (p) { assert.ok(p.title && p.verse && p.lines.length && S.ART[p.id] && !/undefined|NaN/.test(S.art(p.id)), p.id); });
   assert.deepStrictEqual(S.table(S.PAGES[0]), [[5, 5], [20, 20], [100, 32], [1000, 48]]);
-  assert.deepStrictEqual([1, 4, 9, 13].map(S.roman), ['I', 'IV', 'IX', 'XIII']);
+  assert.deepStrictEqual([1, 4, 9, 14].map(S.roman), ['I', 'IV', 'IX', 'XIV']);
   assert.ok(!/golden machine|after ?hours|secret arcade/i.test(JSON.stringify(S.PAGES)), 'never tells what is behind the door');
   assert.deepStrictEqual([3, 0, 'x', 1e9].map(function (n) { return R.clean({ tome: n }).tome; }), [3, 0, 0, 0]);
 });
