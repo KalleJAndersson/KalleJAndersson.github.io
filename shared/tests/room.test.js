@@ -194,7 +194,7 @@ test('the strategy book has a page for every way to get points', function () {
   assert.strictEqual(new Set(ids).size, ids.length);
   S.PAGES.forEach(function (p) { assert.ok(p.title && p.verse && p.lines.length && S.ART[p.id] && !/undefined|NaN/.test(S.art(p.id)), p.id); });
   assert.deepStrictEqual(S.table(S.PAGES[0]), [[5, 5], [20, 20], [100, 32], [1000, 48]]);
-  assert.deepStrictEqual([1, 4, 9, 13].map(S.roman), ['I', 'IV', 'IX', 'XIII']);
+  assert.deepStrictEqual([1, 4, 9, 14].map(S.roman), ['I', 'IV', 'IX', 'XIV']);
   assert.ok(!/golden machine|after ?hours|secret arcade/i.test(JSON.stringify(S.PAGES)), 'never tells what is behind the door');
   assert.deepStrictEqual([3, 0, 'x', 1e9].map(function (n) { return R.clean({ tome: n }).tome; }), [3, 0, 0, 0]);
 });
