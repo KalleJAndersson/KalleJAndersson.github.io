@@ -311,10 +311,51 @@
     #card p { margin: 0 16px; font-size: 17px; }
     #card .btn { max-width: none; margin: 14px 16px 16px; min-height: 54px; font-size: 19px; background: #3f8500; }
     #cardX { position: absolute; right: 10px; top: 10px; }
+    /* Looking after a creature: its size is --size, also in the room */
+    .pet > span { scale: var(--size, 1); }
+    .pet .want { display: block; position: absolute; left: 50%; top: calc(100% - 118% * var(--size, 1) - 34px); width: 50px; height: 44px; margin-left: 14px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(20,8,40,.4); font-size: 26px; line-height: 44px; text-align: center; animation: want 2.4s ease-in-out infinite alternate; }
+    .pet .want::after { content: ''; position: absolute; left: 0; bottom: -7px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+    @keyframes want { from { transform: none; } to { transform: translateY(-7px); } }
+    #care { width: min(420px, calc(100% - 16px)); max-height: 96dvh; padding: 12px 14px 14px; border: 0; border-radius: 22px; background: #fffdf7; color: #2a2470; text-align: center; overflow: hidden auto; }
+    #care::backdrop { background: rgba(20,10,45,.75); }
+    #care h2 { outline: none; margin: 0 48px; font-size: 23px; line-height: 44px; }
+    #careX { position: absolute; right: 10px; top: 10px; }
+    #careStage { position: relative; display: flex; align-items: center; justify-content: space-between; height: 190px; margin: 4px 0 10px; border-radius: 18px; background: radial-gradient(ellipse 34% 11% at 50% 92%, rgba(42,36,112,.28), transparent), linear-gradient(#cdeeff 0 74%, #a9dd8c 74%); overflow: hidden; }
+    #careStage .round { position: relative; z-index: 2; margin: 0 6px; }
+    #carePet { position: absolute; left: 50%; bottom: 10px; width: 150px; height: 150px; margin-left: -75px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    #carePet > span { display: block; width: 100%; height: 100%; scale: var(--size); transform-origin: 50% 100%; transition: scale .6s cubic-bezier(.3, 1.7, .5, 1); }
+    #carePet svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    #careStage .up { position: absolute; z-index: 3; pointer-events: none; font-size: 28px; line-height: 1; animation: up 1.1s ease-out forwards; }
+    #careStage .meal { position: absolute; z-index: 3; left: 50%; bottom: 58px; margin-left: -20px; font-size: 40px; line-height: 1; pointer-events: none; animation: meal .75s ease-in forwards; }
+    @keyframes up { from { transform: scale(.4); } 25% { opacity: 1; } to { transform: translateY(-90px) scale(1.15); opacity: 0; } }
+    @keyframes meal { from { transform: translateY(70px) scale(1.2); } 55% { transform: none; } 70% { transform: rotate(-12deg) scale(.8); } to { transform: rotate(12deg) scale(0); } }
+    #careBar { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+    #careBar .line { flex: 1; height: 16px; border-radius: 8px; background: #ecdcf8; overflow: hidden; }
+    #careBar .line i { display: block; height: 100%; border-radius: 8px; background: #ff53a6; transition: width .5s; }
+    #careNext { margin: 3px 0 10px; font-size: 15px; font-weight: 600; }
+    #careSay { min-height: 1.3em; margin: 0 0 8px; font-size: 17px; font-weight: 700; text-wrap: balance; }
+    #careFood { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    #careFood button { position: relative; height: 58px; border: 3px solid #ecd7a2; border-radius: 14px; background: #fff; font-size: 30px; line-height: 1; cursor: pointer; }
+    #careFood button:disabled { opacity: .4; cursor: default; }
+    #careFood button i { position: absolute; right: -4px; top: -7px; font: normal 18px/1 system-ui, sans-serif; }
+    #careHats { display: flex; gap: 8px; margin: 12px -14px 0; padding: 4px 14px 6px; overflow-x: auto; }
+    #careHats button { flex: none; width: 66px; height: 66px; padding: 4px; border: 3px solid #ecd7a2; border-radius: 14px; background: #fff; color: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+    #careHats button svg { display: block; width: 100%; height: 34px; }
+    #careHats button.no svg { filter: brightness(0) opacity(.3); }
+    #careHats button[aria-pressed=true] { border-color: #ff53a6; background: #ffe6f2; }
+    .calm #care *, .calm #care { animation: none !important; transition: none !important; }
+    .calm #careStage :is(.up, .meal) { display: none; }
+    @media (prefers-reduced-motion: reduce) { #care * { animation: none !important; transition: none !important; } #careStage :is(.up, .meal), .pet .want { animation: none !important; } #careStage :is(.up, .meal) { display: none; } }
+    @media (max-height: 420px) { #care { width: min(640px, calc(100% - 16px)); } #care h2 { font-size: 19px; line-height: 34px; } #careStage { float: left; width: 46%; height: 210px; margin: 0 14px 0 0; } #careHats { margin: 8px -14px 0 0; padding-left: 2px; } }
     a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #2f7bff; outline-offset: 2px; }
     @media (max-height: 420px) { .deco header { display: none; } body.deco { flex-direction: row; } #deco { width: 330px; } #picks { flex-wrap: wrap; } .pick { width: 98px; } header { padding-top: 2px; padding-bottom: 2px; } #bar { padding-top: 4px; padding-bottom: 4px; } .btn { min-height: 42px; } .pick svg, .pick img, .pick .big { height: 44px; } .pick .big { line-height: 44px; } .pick .lock { top: 8px; } }
     /* The dark looks (shared/looks.css has their colours) */
     html[data-look] :is(#deco, #card) { background: var(--panel); color: var(--ink); }
+    html[data-look] #care { background: var(--panel); color: var(--ink); }
+    html[data-look] :is(#careFood, #careHats) button { background: var(--panel2); border-color: var(--edge); }
+    html[data-look] #careHats button[aria-pressed=true] { border-color: #ff53a6; }
+    html[data-look] #careHats button.no svg { filter: brightness(0) invert(1) opacity(.35); }
+    html[data-look] #careBar .line { background: var(--bg); }
     html[data-look] #pages { background: var(--panel); color: var(--ink); }
     html[data-look] #says button:not([aria-pressed=true]) { background: var(--panel2); border-color: var(--edge); }
     html[data-look] :is(.greet small, .greet .tear) { color: var(--muted); }
@@ -365,6 +406,20 @@
     <h2 id="cardTitle"></h2>
     <p id="cardSay"></p>
     <a class="btn" id="cardGo">Play</a>
+  </dialog>
+  <dialog id="care" aria-labelledby="careName">
+    <button type="button" class="round" id="careX" aria-label="Close">✕</button>
+    <h2 id="careName" tabindex="-1" autofocus></h2>
+    <div id="careStage">
+      <button type="button" class="round" id="careLeft" aria-label="The one before"><span class="chev back"></span></button>
+      <button type="button" id="carePet"><span></span></button>
+      <button type="button" class="round" id="careRight" aria-label="The next one"><span class="chev"></span></button>
+    </div>
+    <div id="careBar"><span id="careHearts"></span><span class="line"><i></i></span></div>
+    <p id="careNext"></p>
+    <p id="careSay" role="status"></p>
+    <div id="careFood" role="group" aria-label="Food"></div>
+    <div id="careHats" role="group" aria-label="Hats"></div>
   </dialog>
   <dialog id="pages" aria-labelledby="pagesTitle">
     <button type="button" class="round" id="pagesX" aria-label="Close">✕</button>
@@ -753,7 +808,7 @@
       var best = D.GAME && read(D.GAME + '.v1');
       $('hallBack').innerHTML = D.hall(); $('golden').innerHTML = D.machine(!!D.GAME, best ? Number(best.best) || 0 : 0);
       var pet = (read('mb.pets') || []).slice().sort().pop();
-      $('hallPet').innerHTML = pet ? Z.draw(pet, false) : '';
+      $('hallPet').innerHTML = pet ? Z.draw(pet, false, false, !friend && careNow(pet).hat) : '';
       $('hallSay').textContent = '';
       $('hall').showModal();
     }
@@ -1120,18 +1175,21 @@
       pets = weeks.map(function (w, i) {
         var seat = mode === 'walk' ? null : out ? OUT_SEATS[mode][i] : SEATS[i], does = seat ? mode : 'walk';
         var b = el('button', 'pet'), in_ = el('span'), old = was.filter(function (q) { return q.week === w; })[0];
-        in_.innerHTML = Z.draw(w, false, does === 'nap') + (does === 'nap' ? quilt(i) : '');
+        var c = friend ? null : careNow(w);
+        in_.innerHTML = Z.draw(w, false, does === 'nap', c && c.hat) + (does === 'nap' ? quilt(i) : '');
+        if (c) b.style.setProperty('--size', Z.sizeOf(c.n));
         if (does === 'tea') { var u = el('div', 'under'); u.style.width = u.style.height = '118px'; u.innerHTML = cushion(i); b.appendChild(u); }
         if (out) { var ring = el('div', 'ring'); ring.innerHTML = G.ring(i); in_.appendChild(ring); }
         b.appendChild(in_);
         if (does === 'nap') { var zz = el('div', 'zz', 'Zzz'); zz.style.animationDelay = -i * 1.1 + 's'; b.appendChild(zz); }
-        if (does !== 'walk') b.classList.add(does); b.type = 'button'; b.setAttribute('aria-label', Z.name(w));
+        else if (c && c.fed !== today()) { var want = el('div', 'want', '🍓'); want.style.animationDelay = -i * .7 + 's'; b.appendChild(want); }
+        if (does !== 'walk') b.classList.add(does); b.type = 'button'; b.setAttribute('aria-label', Z.name(w) + (c && c.fed !== today() ? ', hungry' : ''));
         b.style.left = b.style.top = '0'; world.appendChild(b);
         var q = { week: w, e: b, wait: i * .6, dx: old ? old.dx : (i % 2 ? 1 : -1) * (95 + i * 62), dy: old ? old.dy : (i * .37 + .3) % 1, tx: 0, ty: 0, go: false, sits: !!seat };
         if (does !== 'walk') { q.dx = seat[0]; q.dy = out ? Math.min(1, (seat[1] + box.wall - top) / deep) : seat[1] * Math.min(1, 118 / deep); }
         b.addEventListener('click', function () {
           q.go = false; q.wait = 2.5; if (does === 'walk' || does === 'tea') { b.classList.remove('hop', 'walk'); void b.offsetWidth; b.classList.add('hop'); }
-          tip('♥ ' + Z.name(w), box.mid + q.dx, top + q.dy * deep - 118);
+          if (friend) tip('♥ ' + Z.name(w), box.mid + q.dx, top + q.dy * deep - 118); else openCare(w);
         });
         stand(q, top, deep);
         return q;
@@ -1163,6 +1221,83 @@
           q.e.classList.remove('hop'); q.e.classList.add('walk');
         }
       });
+    }
+
+    // ---------- looking after them (the rules are in shared/creatures.js) ----------
+    var caring = '', busy = false;
+    function careNow(w) { return Z.careOf(read('mb.care'), w); }
+    function mine() { return (read('mb.pets') || []).slice().sort().reverse(); }
+    function openCare(w) {
+      caring = w; busy = false; careSay(''); drawCare(true);
+      if (!$('care').open) $('care').showModal();
+    }
+    function careSay(t) { var c = careNow(caring); $('careSay').textContent = t || (c.fed === today() ? 'Full and happy until tomorrow' : Z.name(caring) + ' is hungry!'); }
+    function drawCare(fresh) {
+      var c = careNow(caring), next = Z.nextOf(c.n), day = today(), art = $('carePet').firstChild, hats = $('careHats'), at = hats.scrollLeft;
+      $('careName').textContent = Z.name(caring);
+      $('carePet').setAttribute('aria-label', 'Pet ' + Z.name(caring));
+      art.innerHTML = Z.draw(caring, false, false, c.hat); art.style.setProperty('--size', Z.sizeOf(c.n));
+      $('careLeft').style.visibility = $('careRight').style.visibility = mine().length > 1 ? '' : 'hidden';
+      $('careHearts').textContent = '♥ ' + c.n + (next ? ' / ' + next.at : '');
+      $('careBar').querySelector('i').style.width = (next ? (c.n - next.from) / (next.at - next.from) * 100 : 100) + '%';
+      $('careNext').textContent = next ? next.at - c.n + ' more ♥ and ' + Z.name(caring) + (next.hat ? ' gets a new hat' : ' grows') : 'Fully grown, with every hat there is';
+      $('careFood').textContent = '';
+      Z.FOODS.forEach(function (f) {
+        var b = el('button', '', f.icon), best = c.fav && f.id === Z.favourite(caring); b.type = 'button'; b.disabled = c.fed === day;
+        b.setAttribute('aria-label', f.name + (best ? ', the favourite' : '')); if (best) b.appendChild(el('i', '', '💖'));
+        b.addEventListener('click', function () { feed(f); }); $('careFood').appendChild(b);
+      });
+      hats.textContent = '';
+      [{ id: '', name: 'No hat', at: 0 }].concat(Z.HATS).forEach(function (h) {
+        var has = c.n >= h.at, b = el('button', has ? '' : 'no'); b.type = 'button';
+        b.innerHTML = h.id ? Z.hatArt(h.id) : ''; b.appendChild(document.createTextNode(!h.id ? 'No hat' : has ? '' : '♥ ' + h.at));
+        b.setAttribute('aria-label', h.name + (has ? '' : ', at ' + h.at + ' hearts')); b.setAttribute('aria-pressed', String(c.hat === h.id));
+        b.addEventListener('click', function () {
+          if (!has) { careSay(h.name + ' at ' + h.at + ' ♥'); return; }
+          var all = Object.assign({}, read('mb.care')), was = careNow(caring); was.hat = h.id; all[caring] = was; write('mb.care', all); drawCare();
+        });
+        hats.appendChild(b);
+      });
+      hats.scrollLeft = fresh ? 0 : at;
+    }
+    function hearts(n) {
+      for (var i = 0; i < n; i++) {
+        var h = el('span', 'up', '💗'); h.style.left = 'calc(50% + ' + Math.round(Math.random() * 110 - 70) + 'px)'; h.style.bottom = 60 + Math.random() * 50 + 'px'; h.style.animationDelay = i * .09 + 's';
+        $('careStage').appendChild(h); setTimeout(function (x) { x.remove(); }, 1200 + i * 90, h);
+      }
+      if (!still() && $('carePet').animate) $('carePet').animate([{ transform: 'none' }, { transform: 'translateY(-16px) scale(.96,1.05) rotate(-4deg)' }, { transform: 'scale(1.07,.93)' }, { transform: 'none' }], { duration: 480, easing: 'ease-out' });
+      if (navigator.vibrate) navigator.vibrate(12);
+    }
+    // What came of it, in words. won: from Creatures.tend()
+    function news_(won) {
+      var name = Z.name(caring), hat = won.hat && Z.HATS.filter(function (h) { return h.id === won.hat; })[0];
+      return hat ? 'New hat: ' + hat.name + '!' : won.grew ? name + ' has grown!' : won.loved ? 'The favourite! ' + name + ' loves it' : '';
+    }
+    function feed(f) {
+      var who = caring, done = Z.tend(read('mb.care'), who, f.id, today());
+      if (!done || busy) return;
+      write('mb.care', done.all); busy = true;
+      $('careFood').querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+      if (!still()) { var m = el('span', 'meal', f.icon); $('careStage').appendChild(m); setTimeout(function () { m.remove(); }, 760); }
+      setTimeout(function () { busy = false; if (caring !== who || !$('care').open) return; hearts(done.loved ? 10 : 5); drawCare(); careSay(news_(done) || 'Yum! +' + done.hearts + ' ♥'); }, still() ? 0 : 700);
+    }
+    $('carePet').addEventListener('click', function () {
+      if (busy) return;
+      var done = Z.tend(read('mb.care'), caring, 'pet', today());
+      hearts(3);
+      if (!done.hearts) return;
+      write('mb.care', done.all); drawCare(); careSay(news_(done) || '+1 ♥');
+    });
+    [['careLeft', -1], ['careRight', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var l = mine(); openCare(l[(l.indexOf(caring) + x[1] + l.length) % l.length]); }); });
+    $('careX').addEventListener('click', function () { $('care').close(); });
+    $('care').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+    $('care').addEventListener('close', draw);
+    // From the greeting in the arcade (js/greet.js there): straight to the hungry one.
+    function comeToFeed() {
+      if (friend || !/[?&]feed\b/.test(location.search)) return;
+      history.replaceState(null, '', location.pathname + location.hash);
+      var l = mine(), day = today();
+      if (l.length) openCare(l.filter(function (w) { return careNow(w).fed !== day; })[0] || l[0]);
     }
 
     // ---------- moving around ----------
@@ -1323,7 +1458,7 @@
     $('invite').addEventListener('click', function () {
       if (!window.WinShare) return;
       var s = LINK.gather(T, read, keys(), { name: M.nameMe(), day: today(), book: window.BadgeBook, me: me, titles: titles, count: count, held: held });
-      window.WinShare.trophy({ art: R.picture(room, hour(), s.pets.slice().reverse().map(function (w) { return Z.draw(w, false, room.pets === 'nap'); })), big: 'My cabin', sub: 'at VB Arcade', ask: 'Come and visit!',
+      window.WinShare.trophy({ art: R.picture(room, hour(), s.pets.slice().reverse().map(function (w) { return Z.draw(w, false, room.pets === 'nap', careNow(w).hat); })), big: 'My cabin', sub: 'at VB Arcade', ask: 'Come and visit!',
         link: location.origin + location.pathname + '#' + LINK.pack(s, BOOK) + '&' + R.pack(room, machines(), s.badges), text: 'Come and see my cabin at VB Arcade!' });
     });
     // ---------- what the arcade and the mailbox know ----------
@@ -1386,6 +1521,7 @@
     ask();
     askBook();
     if (early) go('garden');
+    comeToFeed();
     requestAnimationFrame(step);
     if (window.ResizeObserver) { var size = ''; new ResizeObserver(function () { var s = view.clientWidth + 'x' + view.clientHeight; if (s !== size) { size = s; draw(); if (ROOM[tab]) lookAt(box[ROOM[tab].at][spot]); else if (/^t_/.test(tab)) lookAt(trophyX[trophyAt] || box.mid, true); } }).observe(view); }
     else window.addEventListener('resize', draw);

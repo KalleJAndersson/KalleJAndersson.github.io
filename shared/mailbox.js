@@ -185,7 +185,7 @@
       }
     } catch (e) { return; }
     var more = extras();
-    var msg = { type: 'vb-player', first: more.first, stars: more.stars, kinds: more.kinds, cid: cid(), name: ls('lb.name'), sent: sent, last: last, daily: daily, week: json('mb.week'), settings: json('mb.settings') || undefined, favs: json('mb.favs') || undefined, saved: root.Offline ? root.Offline.folders() : undefined };
+    var msg = { type: 'vb-player', first: more.first, stars: more.stars, kinds: more.kinds, cid: cid(), name: ls('lb.name'), sent: sent, last: last, daily: daily, week: json('mb.week'), care: json('mb.care') || undefined, settings: json('mb.settings') || undefined, favs: json('mb.favs') || undefined, saved: root.Offline ? root.Offline.folders() : undefined };
     text = JSON.stringify(msg);
     if (text === told) return;
     told = text;
