@@ -156,7 +156,6 @@
     if (mode === 'title') return; var s = Math.max(g.sea, lo - 1.5), y = Y(s); if (y > st.h + u) return;
     for (var k = 0; k < 3; k++) { var p = D.waves(k, W, u), off = Math.sin(time * (1.3 - k * 0.2) + k * 2) * u * 0.4 - u, yy = y - u * 0.45 + k * u * 0.42 + Math.sin(time * 2 + k * 1.7) * 3; if (k === 1) { var fx1 = X(((time * 0.9) % 13) - 2); A.put(c, D.fish(u * 0.8), fx1, yy + u * 0.25 + Math.sin(time * 3) * u * 0.18, 1, Math.sin(time * 3) * 0.12); } c.drawImage(p, L + off, yy, W + u * 2, u * 1.9); }
     c.fillStyle = '#4fc8cc'; if (y + u * 1.8 < st.h) c.fillRect(L, y + u * 1.8, W, st.h);
-    var near = g.y - g.sea; if (mode === 'play' && near < 3.5) { c.globalAlpha = (3.5 - Math.max(0, near)) / 3.5 * (0.25 + 0.15 * Math.sin(time * 9)); c.fillStyle = '#ff3c50'; c.fillRect(L, st.h - 14, W, 14); c.globalAlpha = 1; }
   }
   function crowd(c) { if (!wide || bx < 150) return; var n = Math.floor((bx - 20) / 74), i, r, x, y; for (r = 0; r < 2; r++) both(function (s) { for (i = 0; i < n; i++) { x = s < 0 ? 40 + i * 74 + r * 30 : st.w - 40 - i * 74 - r * 30; y = st.h - 66 + r * 40; A.put(c, D.viewer(i * 2 + r * 3 + (s > 0 ? 1 : 0), clap > 0 && Math.floor(time * 9 + i) % 2 ? 1 : 0), x, y - (clap > 0 ? Math.abs(Math.sin(time * 9 + i)) * 9 : 0), 1); } }); }
   // The first rounds: a hand shows what to do next, until the first thing has been put down
