@@ -2156,7 +2156,7 @@
   // The way to a new phone: progress.html on the games' address, where the saves are.
   function renderKeep(any) {
     $('keep-link').hidden = !state.saves;
-    $('keep-text').textContent = any ? 'New phone? Take your progress along' : 'Played on another phone? Bring your progress';
+    $('keep-text').textContent = any ? 'New unit? Take your progress along' : 'Played on another unit? Bring it back to this unit';
   }
 
   // ---- Without internet ----
