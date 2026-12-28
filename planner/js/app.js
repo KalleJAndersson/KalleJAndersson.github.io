@@ -642,6 +642,7 @@
     try { had = JSON.parse(lsGet(LS_PREFS)); } catch (e) { /* none yet */ }
     state.pets = (j.me && j.me.pets) || [];
     state.won = (j.me && j.me.won) || [];
+    window.Greet.hello(state.pets);
     // Another server of the mailbox may not know the newest change yet.
     if (had && had.cid === cid && Date.now() - had.at < 90e3) j = { prefs: had };
     // The player turned out to be known in the games under another id: a no stays a no.

@@ -11,7 +11,7 @@
 // The games' half is in shared/mailbox.js on the site. Saved under the same names as there:
 // "lb.name", "mb.cid", "lb.sent.<game>", "mb.last.<game>" (when it was last played, ms) and
 // "mb.daily.<game>" (days its daily was finished, newest first), "mb.week" (the week's finished dailies, for the
-// creature of the week, js/creatures.js); "lb.renamed" = a name changed here that the games
+// creature of the week, js/creatures.js), "mb.care" (how the creatures are doing); "lb.renamed" = a name changed here that the games
 // have not confirmed yet. On the games' own address (the internal copy) the storage is shared
 // and nothing needs handing over.
 (function (root, factory) {
@@ -76,6 +76,14 @@
     var w = msg.week, text = w && /^\d{4}-\d\d-\d\d$/.test(w.week) && Array.isArray(w.done) &&
       JSON.stringify({ week: w.week, done: w.done.filter(function (x) { return /^\d{4}-\d\d-\d\d [A-Za-z0-9_-]{1,60}$/.test(x); }).slice(0, 300) });
     if (text && text !== have['mb.week']) out['mb.week'] = text;
+    // How the creatures are doing (js/creatures.js), for the greeting (js/greet.js).
+    var DAY = /^\d{4}-\d\d-\d\d$/, care = {};
+    if (msg.care && typeof msg.care === 'object') {
+      each(msg.care, function (k, c) {
+        if (DAY.test(k) && c && typeof c === 'object') care[k] = { n: Math.max(0, Math.floor(Number(c.n)) || 0), fed: DAY.test(c.fed) ? c.fed : '', hat: /^[a-z]{1,12}$/.test(c.hat) ? c.hat : '' };
+      });
+      if (JSON.stringify(care) !== have['mb.care']) out['mb.care'] = JSON.stringify(care);
+    }
     // For the filters on the games: where the player has been number one, the stars won, and how each game counts its scores.
     var keep = function (key, v) { v = JSON.stringify(v); if (v !== have[key]) out[key] = v; };
     if (Array.isArray(msg.first)) {
@@ -175,7 +183,7 @@
       var r = merge({ cid: api.cid(), name: api.name(), renamed: !!get('lb.renamed'), sent: sent }, m);
       set('mb.cid', r.cid); set('lb.name', r.name); set('lb.renamed', r.renamed ? '1' : '');
       Object.keys(r.sent).forEach(function (k) { set(k, r.sent[k]); });
-      var have = { 'mb.week': get('mb.week'), 'planner.first': get('planner.first'), 'planner.stars': get('planner.stars'), 'planner.kinds': get('planner.kinds') };
+      var have = { 'mb.week': get('mb.week'), 'mb.care': get('mb.care'), 'planner.first': get('planner.first'), 'planner.stars': get('planner.stars'), 'planner.kinds': get('planner.kinds') };
       Object.keys(m.last || {}).forEach(function (k) { have['mb.last.' + k] = get('mb.last.' + k); });
       Object.keys(m.daily || {}).forEach(function (k) { have['mb.daily.' + k] = get('mb.daily.' + k); });
       var news = marks(have, m);
