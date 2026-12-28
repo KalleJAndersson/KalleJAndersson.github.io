@@ -232,6 +232,8 @@ html[data-look] .win-game:is(:hover, :focus-visible) { background: #fff36b; colo
 html[data-look] .hall-wins-hint { color: var(--muted); }
 html[data-look] .rivals { background: #3d1a2d; border-color: #b0316f; color: var(--ink); }
 html[data-look] .rivals li { background: rgba(0,0,0,.28); }
+html[data-look] .five { background: #3a2f14; border-color: #a87c14; color: #fff3cf; }
+html[data-look] .five.got { background: #3d1a2d; border-color: #b0316f; color: var(--ink); }
 html[data-look] .rival-x { color: var(--muted); }
 html[data-look] .rival-x:hover { background: rgba(255,255,255,.14); }
 

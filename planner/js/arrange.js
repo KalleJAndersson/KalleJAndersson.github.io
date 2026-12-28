@@ -24,6 +24,7 @@
     { id: 'daily', icon: '📅', name: 'Today’s challenges' },
     { id: 'creature', icon: '🐾', name: 'Creature of the week', off: true },
     { id: 'rivals', icon: '⚔️', name: 'Someone beat your score' },
+    { id: 'fives', icon: '🖐️', name: 'High fives' },
     { id: 'chase', icon: '🎯', name: 'Pick a rival', off: true },
     { id: 'peak', icon: '⛰️', name: 'Hold the hill' },
     { id: 'own', icon: '🤝', name: 'Play with friends' },

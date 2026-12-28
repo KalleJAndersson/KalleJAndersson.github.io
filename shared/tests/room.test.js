@@ -13,7 +13,7 @@ test('every thing can be drawn, has its own name and says how it is won', functi
     assert.ok(/^<svg /.test(s) && !/undefined|NaN/.test(s), i.key);
     if (!i.need) { assert.strictEqual(R.how(i, {}), ''); return; }
     assert.ok(R.NEED[i.need[0]] && i.need[1] > 0, i.key);
-    assert.ok(R.isPicture(i) || /^gift_/.test(i.need[0]) || ['points', 'badges', 'titles'].indexOf(i.need[0]) >= 0 || i.need[0] in facts, i.key + ' is counted by Trophies.facts');
+    assert.ok(R.isPicture(i) || /^gift_/.test(i.need[0]) || ['points', 'badges', 'titles', 'invited', 'welcomed'].indexOf(i.need[0]) >= 0 || i.need[0] in facts, i.key + ' is counted by Trophies.facts');
   });
   R.SLOTS.forEach(function (s) { assert.ok(R.ITEMS.filter(function (i) { return i.slot === s && !i.need; }).length >= (s === 'poster' ? 1 : 2), s + ' has something to choose from the start'); });
   for (var h = 0; h < 24; h++) assert.ok(!/undefined|NaN/.test(R.picture(R.clean(null), h, [])));
@@ -269,6 +269,20 @@ test('presents: twelve things only a friend can give, and nothing the page does 
   var have = R.unlock(R.clean(null), Q.facts(c.got));
   assert.ok(have.indexOf('thing.teddy') >= 0 && have.indexOf('thing.duck') < 0);
   assert.strictEqual(R.unpack(R.pack(R.clean({ spots: ['teddy'] }), [])).room.spots[0], 'teddy', 'friends see it in the cabin');
+});
+
+test('inviting friends: what it gives, and nothing the page does not know', function () {
+  var I = require('../invites.js'), none = R.clean(null);
+  I.ITEMS.forEach(function (i) { assert.ok(!/undefined|NaN/.test(I.draw(i[1]) + R.thing(i[1]).svg) && I.THINGS[i[1]], i[1]); });
+  assert.ok(I.THINGS[I.GIFT.id] && I.PRIZES.length === 3);
+  var j = { code: 'K7MPQ2WX', need: 3, most: 5, friends: [{ name: 'Bea', days: 3 }, { name: 'Cia', days: 1 }, { name: 'Dan', days: 9 }, null, {}] }, c = I.clean(j);
+  assert.deepStrictEqual([c.done, c.friends.length, c.from, I.facts(c)], [2, 3, null, { invited: 2, welcomed: 0 }]);
+  assert.strictEqual(I.link(c), 'https://peasant-s-bargain.github.io/arcade/#friend=K7MPQ2WX');
+  var won = function (n, from) { return R.unlock(none, I.facts(I.clean({ code: 'K7MPQ2WX', friends: Array(n).fill({ name: 'X', days: 3 }), from: from }))).filter(function (k) { return I.ITEMS.some(function (i) { return k === 'thing.' + i[1]; }); }); };
+  assert.deepStrictEqual([0, 1, 2, 3, 5, 9].map(function (n) { return won(n).length; }), [0, 1, 1, 2, 3, 3]);
+  assert.deepStrictEqual([won(0, { name: 'Ann', days: 2 }), won(0, { name: 'Ann', days: 3 })], [[], ['thing.welcomebasket']]);
+  assert.strictEqual(I.clean({ error: 'no' }), null, 'an older mailbox');
+  assert.strictEqual(R.unpack(R.pack(R.clean({ spots: ['friendtree'] }), [])).room.spots[0], 'friendtree', 'friends see it in the cabin');
 });
 
 test('the strategy book has a page for every way to get points', function () {
