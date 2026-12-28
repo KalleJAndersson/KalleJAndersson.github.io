@@ -109,17 +109,18 @@
   // ---------- played from the public planner, which is on another address ----------
   var PLANNER = 'https://peasant-s-bargain.github.io';
 
-  // Its ▶ Play links end in #vp.<id>.<renamed>.<name in hex>. Only trusted when the visitor
+  // Its ▶ Play links end in #vp.<id>.<renamed>.<name in hex>, and .f<time>-<ids> for the favourites. Only trusted when the visitor
   // really comes from there. A player already known here keeps their id, and their name
   // unless they just changed it in the planner.
   function welcome() {
-    var m = /^#vp\.([A-Za-z0-9_-]{8,40})\.([01])\.((?:[0-9a-f]{2}){1,20})$/.exec(loc.hash || '');
+    var m = /^#vp\.([A-Za-z0-9_-]{8,40})\.([01])\.((?:[0-9a-f]{2}){1,20})(?:\.f([0-9a-z]{1,10})-([a-z0-9~-]*))?$/.exec(loc.hash || '');
     if (!m) return;
     root.history.replaceState(root.history.state, '', loc.pathname + loc.search);
     if (String(doc.referrer).indexOf(PLANNER + '/') !== 0) return;
     var name = m[3].replace(/../g, function (h) { return String.fromCharCode(parseInt(h, 16)); }).replace(/[^0-9A-Za-zÀ-ÖØ-öø-ÿ ]/g, '').trim();
     if (!ls('mb.cid') && !ls('planner.guest')) ls('mb.cid', m[1]);
     if (name && (m[2] === '1' || !ls('lb.name'))) ls('lb.name', name);
+    if (m[4] && root.VBSettings) root.VBSettings.takeFavs({ at: parseInt(m[4], 36), ids: m[5] ? m[5].split('~') : [] });
   }
 
   // Opened from "Today's challenges": show the player where the daily starts, as soon as that
@@ -157,8 +158,10 @@
     }
   }
 
-  // Tells the planner tab that opened this game who is playing, which scores are sent and what
-  // was played when, whenever that changes. It answers with the new name if the player changed it there.
+  // What the arcade wants to know: who is playing, which scores are sent and what was played when. Games open in the
+  // same tab as the arcade, so it goes along at the end of every link back there (wayBack), whichever page the link is on.
+  // An arcade in a tab of its own that opened this one is told whenever something changes (tell). It answers with the
+  // new name if the player changed it there.
   var told = '', extra = null, extraAt = 0;
   // For the arcade's filters: games the player has been number one in, stars won, and how each game counts its scores.
   // It reads every game's save, so not each time.
@@ -173,9 +176,9 @@
     }
     return extra;
   }
-  function tell() {
-    if (!root.opener || !ls('lb.name')) return;
-    var sent = {}, last = {}, daily = {}, text;
+  function news() {
+    if (!ls('lb.name')) return null;
+    var sent = {}, last = {}, daily = {};
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
@@ -183,14 +186,34 @@
         else if (k.indexOf('mb.last.') === 0) last[k.slice(8)] = Number(localStorage.getItem(k)) || 0;
         else if (k.indexOf('mb.daily.') === 0) daily[k.slice(9)] = localStorage.getItem(k);
       }
-    } catch (e) { return; }
+    } catch (e) { return null; }
     var more = extras();
-    var msg = { type: 'vb-player', first: more.first, stars: more.stars, kinds: more.kinds, cid: cid(), name: ls('lb.name'), sent: sent, last: last, daily: daily, week: json('mb.week'), care: json('mb.care') || undefined, settings: json('mb.settings') || undefined, favs: json('mb.favs') || undefined, saved: root.Offline ? root.Offline.folders() : undefined };
+    return { type: 'vb-player', first: more.first, stars: more.stars, kinds: more.kinds, cid: cid(), name: ls('lb.name'), sent: sent, last: last, daily: daily, week: json('mb.week'), care: json('mb.care') || undefined, settings: json('mb.settings') || undefined, favs: json('mb.favs') || undefined, saved: root.Offline ? root.Offline.folders() : undefined };
+  }
+  function tell() {
+    var msg = root.opener && news(), text;
+    if (!msg) return;
     text = JSON.stringify(msg);
     if (text === told) return;
     told = text;
     try { root.opener.postMessage(msg, PLANNER); } catch (e) { /* that tab is gone */ }
   }
+
+  // The arcade's address with the news at the end.
+  function wayBack(href) {
+    var msg = news();
+    if (!msg) return href;
+    var bytes = encodeURIComponent(JSON.stringify(msg)).replace(/%([0-9A-F]{2})/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); });
+    return href + '#vb=' + btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  // Only while it is tapped, so that a copied link never carries it. A link that says something itself is left alone.
+  doc.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.origin !== PLANNER || a.pathname !== '/arcade/' || a.hash) return;
+    var href = a.getAttribute('href');
+    a.href = wayBack(href);
+    setTimeout(function () { a.setAttribute('href', href); }, 0);
+  }, true);
 
   function json(k) { try { return JSON.parse(ls(k)); } catch (e) { return null; } }
 
@@ -538,7 +561,7 @@
   INPUTS.forEach(function (ev) { doc.addEventListener(ev, firstInput, true); });
 
   var self = doc.currentScript, add = null;
-  if (self && self.src) {
+  if (self && self.src && !root.MAILBOX_ONLY) { // back.html needs nothing more
     add = function (file, then) {
       var s = doc.createElement('script');
       s.src = self.src.replace(/mailbox\.js.*$/, file);
@@ -557,7 +580,7 @@
   function presents(o) { return o ? post('/presents', Object.assign({ cid: cid(), name: nameMe() }, o)) : get('/presents?cid=' + encodeURIComponent(cid())); }
   // The player's invitations and who came with them (cabin.html). seen: the player knows now. Answers what shared/invites.js reads.
   function invites() { return post('/invites', { cid: cid(), name: nameMe(), do: 'seen' }); }
-  var api = { presents: presents, invites: invites, shorten: shorten, longLink: longLink, opening: opening, url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, duels: duels, duel: duel, peak: peak, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  var api = { wayBack: wayBack, presents: presents, invites: invites, shorten: shorten, longLink: longLink, opening: opening, url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, duels: duels, duel: duel, peak: peak, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 
   welcome();
   showDaily();
