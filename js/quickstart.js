@@ -103,7 +103,7 @@
 
     // Make the main play button stand out: the first real button after the text.
     var go = [].slice.call(card.querySelectorAll('button,a.btn,[role=button]')).filter(function (b) {
-      return b !== btn && visible(b) && !/how to|så spelar|regler|rules|handbook|legend|first|menu|svenska|english|♪|🔊/i.test(b.innerText);
+      return b !== btn && visible(b) && !b.closest('.gy-pick') && !/how to|så spelar|regler|rules|handbook|legend|first|menu|svenska|english|♪|🔊/i.test(b.innerText);
     })[0];
     if (go) {
       go.classList.add('qs-go');

@@ -123,7 +123,7 @@
     toast('Pour this one over there');
   }
 
-  DayClock.watch(function () { return g && g.mode === 'daily' && !g.done; }, 'moves', ['help']);
+  DayClock.watch(function () { return g && g.mode === 'daily' && !g.done; }, 'moves', ['help', 'gran']);
   function win() {
     if (window.Mailbox) Mailbox.finished(); // the round is over
     g.done = true;
@@ -230,6 +230,21 @@
     var k = SS.dateKey(new Date());
     if (!document.hidden && k !== today) { today = k; if (g.mode === 'daily') startDaily(); else render(); }
   });
+
+  // Grandma from Grandma's Quilt: it is her shelf. The player sets her temper on the first card, or later with the button
+  // at the top (Kalle, 28 Dec 2026: "just like in her quilt game").
+  function grandma() {
+    var mood = Grandma.looks[Grandma.temper() - 1].pick;
+    ['granBtn', 'helpGran'].forEach(function (id) { $(id).textContent = ''; $(id).appendChild(Granny.face(mood)); });
+  }
+  $('helpPick').appendChild(Granny.chooser(null, grandma));
+  $('granBtn').onclick = function () {
+    $('granBox').textContent = ''; $('granBox').appendChild(Granny.chooser(Granny.say('spice', 'hello'), grandma));
+    $('gran').classList.remove('hidden');
+  };
+  $('granOk').onclick = function () { $('gran').classList.add('hidden'); };
+  $('gran').onclick = function (e) { if (e.target === this) this.classList.add('hidden'); };
+  grandma();
 
   if (!save.seenHelp) $('help').classList.remove('hidden');
   if (save.mode === 'levels') startLevel(); else startDaily();

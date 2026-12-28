@@ -31,6 +31,7 @@
     <header id="top">
       <h1>Spice <em>Shelf</em></h1>
       <div id="streak" title="Daily streak">🔥 <b id="streakN">0</b></div>
+      <button id="granBtn" class="icon" aria-label="Grandma"></button>
       <button id="muteBtn" class="icon" aria-label="Sound">♪</button>
     </header>
 
@@ -66,6 +67,13 @@
       </div>
     </div>
 
+    <div id="gran" class="screen hidden">
+      <div class="card">
+        <div id="granBox"></div>
+        <button id="granOk" class="big">Back to the shelf</button>
+      </div>
+    </div>
+
     <div id="help" class="screen hidden">
       <div class="card">
         <div class="granny" id="helpGran"></div>
@@ -73,6 +81,7 @@
         <p>Tap a jar, then another jar to pour. The matching spice on top pours over, as much as fits.</p>
         <p>You can only pour onto the same spice or into an empty jar. Fill every jar with one spice to put the lids on.</p>
         <p><b>Daily jar</b> is the same shelf for everyone today. Solve it each day to keep your 🔥 streak. <b>Pantry</b> has endless shelves that get busier.</p>
+        <div id="helpPick" data-qs-keep></div>
         <button id="helpOk" class="big">Let's tidy</button>
       </div>
     </div>
