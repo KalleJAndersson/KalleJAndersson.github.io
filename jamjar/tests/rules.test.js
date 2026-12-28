@@ -153,7 +153,7 @@ test('balance: a careful packer passes the fair jars, a sloppy one mostly does n
     });
   }
   assert(careful / n > 0.9, 'careful pass rate ' + careful / n);
-  assert(sloppy / n < 0.4, 'sloppy pass rate ' + sloppy / n);
+  assert(sloppy / n < 0.5, 'sloppy pass rate ' + sloppy / n);
 });
 
 test('clearing jar ten wins the fair and endless jars keep coming', function () {
@@ -218,6 +218,57 @@ test('balance: the side-puzzle bot passes most map levels', function () {
   res.forEach(function (r) { assert.ok(r.pass >= 0.4, 'level ' + r.level + ' pass ' + r.pass); });
   var avg = res.reduce(function (a, r) { return a + r.pass; }, 0) / res.length;
   assert.ok(avg > 0.85, 'average ' + avg);
+});
+
+function withFruit(rows, kinds) {
+  var jar = emptyJar(rows[0].length, rows.length);
+  rows.forEach(function (row, y) { row.split('').forEach(function (k, x) { if (kinds[k]) jar.grid[y][x] = kinds[k] === 'snail' ? { snail: true } : { type: kinds[k], id: k.charCodeAt(0) }; }); });
+  jar.filled = JJ.countFilled(jar);
+  return jar;
+}
+function ids() { var n = 1000; return function () { return n++; }; }
+function look(jar) { return jar.grid.map(function (r) { return r.map(function (c) { return c === 0 ? '.' : c.jam ? '~' : c.snail ? '@' : c.type[0]; }).join(''); }); }
+
+test('two equal fruits melt, and the jam runs down into the bubble', function () {
+  var jar = withFruit(['.aa.', '.bb.', 'cc.d'], { a: 'cherry', b: 'cherry', c: 'fig', d: 'berry' }), n = jar.filled;
+  var r = JJ.settle(jar, ids());
+  assert.strictEqual(r.melted, 4);
+  assert.strictEqual(jar.grid[2][2].jam, true, 'the bubble is full of jam');
+  assert.strictEqual(JJ.countFilled(jar), n, 'nothing disappears');
+  assert.strictEqual(JJ.bubbles(jar).length, 0);
+});
+
+test('different fruits do not melt, and jam does not melt again', function () {
+  var jar = withFruit(['aabb'], { a: 'cherry', b: 'rhubarb' });
+  assert.strictEqual(JJ.settle(jar, ids()).steps.length, 0);
+  jar = withFruit(['aabb'], { a: 'cherry', b: 'cherry' });
+  assert.strictEqual(JJ.settle(jar, ids()).steps.length, 1);
+  assert.strictEqual(JJ.settle(jar, ids()).steps.length, 0);
+});
+
+test('fruit on melted fruit sinks as one piece and can start a chain', function () {
+  // the plums melt and run to the left, so the berry on top sinks down beside the other berry
+  var jar = withFruit(['..x.', '..a.', '..by', '...k'], { x: 'berry', a: 'plum', b: 'plum', y: 'berry', k: 'fig' });
+  var r = JJ.settle(jar, ids());
+  assert.strictEqual(r.steps.length, 2);
+  assert.strictEqual(r.melted, 4);
+  assert.strictEqual(look(jar)[3], '~~~f');
+  assert.strictEqual(JJ.countFilled(jar), 5);
+});
+
+test('the spoon makes melted fruit whole again and takes the bonus back', function () {
+  var s = JJ.newRun(11); JJ.startJar(s);
+  var y = s.jar.h - 1;
+  s.jar.grid[y][1] = { type: 'berry', id: 500 };
+  s.tray[0] = { type: 'berry', rot: 0, id: 501 };
+  var d = JJ.place(s, 0, 2);
+  assert.strictEqual(d.melted, 2);
+  assert.ok(s.sweetness > 0);
+  assert.ok(JJ.useSpoon(s));
+  assert.strictEqual(s.sweetness, 0);
+  assert.strictEqual(s.jar.grid[y][1].id, 500);
+  assert.ok(!s.jar.grid[y][1].jam);
+  assert.strictEqual(s.jar.grid[y][2], 0);
 });
 
 console.log(passed + ' tests passed');

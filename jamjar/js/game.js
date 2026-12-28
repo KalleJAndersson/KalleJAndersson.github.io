@@ -12,6 +12,7 @@
   var mode = 'title';        // title | play | sealing | shop | over
   var drag = null;           // { slot, x, y, sx, sy, moved }
   var falling = [];          // fruit dropping into place
+  var melting = null;        // fruit turning into jam: { steps, i, t, landed, wait }
   var wobble = {};           // piece id -> time of landing
   var turning = {};          // tray slot -> spin animation start
   var particles = [];
@@ -248,8 +249,69 @@
     ctx.closePath();
   }
 
+  // ------------------------------------------------------------ jam
+
+  var STEP = 0.42;           // seconds for one link of the chain
+
+  /** The jar as it looks right now, while jam is still running, and where each thing slides from. */
+  function shownJar() {
+    if (!melting) return { jar: S.jar, slide: {} };
+    var g = melting.landed, slide = {};
+    if (melting.i >= 0) {
+      var st = melting.steps[melting.i], k = Math.min(1, melting.t / STEP), was = {};
+      g = st.to; k = k * k * (3 - 2 * k);
+      st.from.forEach(function (row, y) { row.forEach(function (c, x) { if (c && c !== -1 && c.id && !was[c.id]) was[c.id] = [x, y]; }); });
+      st.to.forEach(function (row, y) { row.forEach(function (c, x) {
+        if (c && c !== -1 && c.id && was[c.id] && !slide[c.id]) slide[c.id] = [(was[c.id][0] - x) * (1 - k), (was[c.id][1] - y) * (1 - k)];
+      }); });
+    }
+    return { jar: { w: S.jar.w, h: S.jar.h, grid: g, capacity: S.jar.capacity, goal: S.jar.goal }, slide: slide };
+  }
+
+  function tickMelting(dt) {
+    if (!melting) return;
+    if (falling.length) return;             // wait for the fruit to land
+    melting.t += dt;
+    if (melting.i >= 0 && melting.t < STEP) return;
+    melting.i++; melting.t = 0;
+    if (melting.i >= melting.steps.length) { melting = null; return; }
+    var st = melting.steps[melting.i], c = L.cell;
+    if (!st.melt.length) return;
+    SFX.squish(); SFX.star(Math.min(2, melting.i));
+    st.melt.forEach(function (q) {
+      for (var i = 0; i < 5; i++) {
+        var a = Math.random() * 6.3, v = 60 + Math.random() * 150;
+        particles.push({ x: L.jx + (q[0] + 0.5) * c, y: L.jy + (q[1] + 0.5) * c, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.6, col: JJ.FRUITS[q[2]].color, r: 2 + Math.random() * 4 });
+      }
+    });
+    if (melting.i > 0) toast('Chain ×' + (melting.i + 1) + '!', 1400);
+  }
+
+  function drawJam(jar, slide) {
+    var c = L.cell;
+    function jamAt(x, y) { var q = jar.grid[y] && jar.grid[y][x]; return !!(q && q.jam); }
+    for (var y = 0; y < jar.h; y++) for (var x = 0; x < jar.w; x++) {
+      if (!jamAt(x, y)) continue;
+      var cell = jar.grid[y][x], off = slide[cell.id] || [0, 0], still = !off[0] && !off[1];
+      var px = L.jx + (x + off[0]) * c, py = L.jy + (y + off[1]) * c, col = JJ.FRUITS[cell.type].color, r = c * 0.36;
+      // joined to the jam beside it, round where it is alone
+      var up = still && jamAt(x, y - 1), dn = still && jamAt(x, y + 1), lf = still && jamAt(x - 1, y), rt = still && jamAt(x + 1, y);
+      ctx.fillStyle = shade(col, -0.12);
+      rrOn(ctx, px, py + (up ? 0 : c * 0.05), c, c * (up ? 1 : 0.95), r); ctx.fill();
+      if (up || lf) ctx.fillRect(px, py, c / 2, c / 2);
+      if (up || rt) ctx.fillRect(px + c / 2, py, c / 2, c / 2);
+      if (dn || lf) ctx.fillRect(px, py + c / 2, c / 2, c / 2);
+      if (dn || rt) ctx.fillRect(px + c / 2, py + c / 2, c / 2, c / 2);
+      ctx.fillStyle = shade(col, 0.3);
+      if (!up) { rrOn(ctx, px + c * 0.12, py + c * 0.1, c * 0.76, c * 0.13, c * 0.06); ctx.fill(); }
+      ctx.fillStyle = 'rgba(255,255,255,0.3)';
+      ctx.beginPath(); ctx.arc(px + c * (0.3 + ((x * 7 + y * 3) % 5) * 0.1), py + c * 0.55, c * 0.07, 0, 6.3);
+      ctx.arc(px + c * 0.68, py + c * (0.65 + ((x + y * 5) % 3) * 0.06), c * 0.045, 0, 6.3); ctx.fill();
+    }
+  }
+
   function drawJar(now) {
-    var jar = S.jar, c = L.cell;
+    var shown = shownJar(), jar = shown.jar, c = L.cell;
     var pts = jarOutline(jar), gw = Math.max(4, c * 0.14);
 
     // glass back
@@ -289,10 +351,15 @@
       } else if (cell.syrup) {
         ctx.fillStyle = sealedT > 0 ? sealAnim.colour : 'rgba(240,170,40,0.85)';
         rrOn(ctx, L.jx + x * c + 2, L.jy + y * c + 2, c - 4, c - 4, c * 0.3); ctx.fill();
-      } else if (cell.type) {
+      } else if (cell.type && !cell.jam) {
         (groups[cell.id] = groups[cell.id] || { type: cell.type, cells: [] }).cells.push([x, y]);
       }
     }
+    drawJam(jar, shown.slide);
+    if (sealedT > 0) for (y = 0; y < jar.h; y++) for (x = 0; x < jar.w; x++) if (jar.grid[y][x] && jar.grid[y][x].jam) {
+      ctx.globalAlpha = sealedT * 0.8; ctx.fillStyle = sealAnim.colour; ctx.fillRect(L.jx + x * c, L.jy + y * c, c, c); ctx.globalAlpha = 1;
+    }
+    var pals = matches();
     Object.keys(groups).forEach(function (id) {
       if (falling.some(function (f) { return f.id === +id; })) return;
       var g = groups[id];
@@ -302,7 +369,10 @@
         var by = L.jy + (Math.max.apply(null, g.cells.map(function (q) { return q[1]; })) + 1) * c;
         ctx.translate(0, by); ctx.scale(1 + w * 0.06, 1 - w * 0.1); ctx.translate(0, -by);
       }
-      drawFruit(g.type, g.cells, L.jx, L.jy, c, sealedT > 0 ? { tint: sealAnim.colour, tintAlpha: sealedT * 0.8 } : null);
+      var so = shown.slide[id];
+      if (so) ctx.translate(so[0] * c, so[1] * c);
+      drawFruit(g.type, g.cells, L.jx, L.jy, c, sealedT > 0 ? { tint: sealAnim.colour, tintAlpha: sealedT * 0.8 }
+        : pals[id] ? { tint: '#fff', tintAlpha: 0.35 + Math.sin(now / 110) * 0.2 } : null);
       ctx.restore();
     });
 
@@ -437,6 +507,15 @@
     return { p: p, cells: cells, sz: sz, left: left, top: top, col: col, over: over, drop: over ? JJ.dropAt(S.jar, p, col) : null };
   }
 
+  /** The fruits that would melt if the held fruit were let go now. */
+  function matches() {
+    var out = {};
+    if (!drag || !drag.moved || mode !== 'play' || melting) return out;
+    var t = dragTarget();
+    if (t.drop && t.drop.ok) JJ.touching(S.jar, t.p.type, t.drop.cells).forEach(function (id) { out[id] = true; });
+    return out;
+  }
+
   function drawDrag() {
     if (!drag || !drag.moved) return;
     var t = dragTarget(), c = L.cell;
@@ -548,6 +627,7 @@
         if (sealAnim.t > 2.6 && mode === 'sealing' && !ShowMe.on) showShop();
       }
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      tickMelting(dt);
       drawBackground();
       drawShelf();
       drawJar(now);
@@ -663,13 +743,18 @@
     if (!res.ok) return;
     falling.push({ id: res.piece.id, type: res.piece.type, cells: res.cells.map(function (q) { return [q[0] - t.col, q[1] - res.row]; }),
       x: L.jx + t.col * L.cell, y: Math.min(t.top, L.jy + res.row * L.cell), ty: L.jy + res.row * L.cell, v: 0 });
-    if (res.beeFed) { toast('🐝 Yum! The bee buzzes off · +' + JJ.BEE_BONUS + 's', 2200); SFX.coin(); }
+    melting = res.steps.length ? { steps: res.steps, i: -1, t: 0, landed: res.landed } : null;
+    if (res.melted && !ShowMe.on && !mapSave.melted) {
+      mapSave.melted = true; saveMap();
+      toast('Two of the same fruit melt into jam. Jam runs down into the gaps!', 3600);
+    } else if (res.beeFed) { toast('🐝 Yum! The bee buzzes off · +' + JJ.BEE_BONUS + 's', 2200); SFX.coin(); }
     else if (res.snailsFreed && res.snailsFreed.length) { toast('🐌 The snail wakes up and crawls away', 2200); SFX.spoon(); }
     else if (res.order && S.order.got === S.order.n) { toast('👵 Grandma\'s order is in the jar!', 2000); SFX.coin(); }
     hudCache = '';
     var now = S;
-    if (res.full) { setTimeout(function () { if (S === now) startSeal('full'); }, 350); }
-    else if (res.stuck) { setTimeout(function () { if (S === now && mode === 'play' && !JJ.canPlaceAny(S)) startSeal('stuck'); }, 450); }
+    var wait = res.steps.length * STEP * 1000 + (res.steps.length ? 250 : 0);
+    if (res.full) { setTimeout(function () { if (S === now) startSeal('full'); }, 350 + wait); }
+    else if (res.stuck) { setTimeout(function () { if (S === now && mode === 'play' && !JJ.canPlaceAny(S)) startSeal('stuck'); }, 450 + wait); }
   }
   canvas.addEventListener('pointerup', function (e) { endDrag(e, false); });
   canvas.addEventListener('pointercancel', function (e) { endDrag(e, true); });
@@ -688,7 +773,7 @@
         armed = armed === 'masher' ? null : 'masher';
         if (armed) toast('Tap a fruit in the basket to squash it');
       } else if (k === 'spoon') {
-        if (JJ.useSpoon(S)) { SFX.spoon(); falling = []; }
+        if (JJ.useSpoon(S)) { SFX.spoon(); falling = []; melting = null; }
       } else if (k === 'fresh') {
         if (JJ.useFresh(S)) { SFX.basket(); toast('Fresh fruit!'); }
       }
@@ -707,7 +792,7 @@
 
   function startSeal(why) {
     if (mode !== 'play') return;
-    drag = null; armed = null; falling = [];
+    drag = null; armed = null; falling = []; melting = null;
     var from = S.timeMax ? S.timeLeft / S.timeMax : 0;
     var colour = jamColour(S.jar);
     var res = JJ.seal(S);
@@ -805,7 +890,7 @@
 
   function beginJar() {
     mode = 'play';
-    sealAnim = null; falling = []; wobble = {}; drag = null; armed = null;
+    sealAnim = null; falling = []; melting = null; wobble = {}; drag = null; armed = null;
     lastTick = 0;
     layout(); bg = null; hudCache = '';
     if (ShowMe.on) $('toast').classList.add('hidden');
@@ -930,14 +1015,15 @@
 
   // ------------------------------------------------------------ moving pictures before the first jar
 
-  // Three fruits are missing: one just goes in, one has to be turned first, and the last one fills the jar.
+  // Three fruits are missing: one just goes in, one has to be turned first, and the last one lands on
+  // its twin: both melt, and the jam runs down into the air bubble.
   function film(then) {
-    ShowMe.first({ key: 'jj.intro', secs: 11, skipAt: { right: 12, top: 118 }, then: then, script: function* (h) {
+    ShowMe.first({ key: 'jj.intro2', secs: 12, skipAt: { right: 12, top: 118 }, then: then, script: function* (h) {
       beginLevel(1);
-      var rows = ['', '..aa.', 'bbaa.', 'ccejd', 'cceed', 'ffggd', '.hhh.'], kind = { a: 'plum', b: 'cherry', c: 'plum', d: 'rhubarb', e: 'apricot', f: 'cherry', g: 'cherry', h: 'rhubarb', j: 'berry' }, n = 0;
+      var rows = ['', 's....', 'sbpp.', 'ssppc', 'hhh.c', 'tttff', '.tff.'], kind = { s: 'strawberry', b: 'berry', p: 'plum', c: 'cherry', h: 'rhubarb', t: 'pear', f: 'fig' }, n = 0;
       rows.forEach(function (row, y) { row.split('').forEach(function (k, x) { if (kind[k]) { S.jar.grid[y][x] = { type: kind[k], id: 900 + k.charCodeAt(0) }; n++; } }); });
       S.jar.filled = n;
-      S.tray = [{ type: 'plum', rot: 0, id: 801 }, { type: 'rhubarb', rot: 0, id: 802 }, { type: 'cherry', rot: 0, id: 803 }];
+      S.tray = [{ type: 'apricot', rot: 2, id: 801 }, { type: 'rhubarb', rot: 0, id: 802 }, { type: 'plum', rot: 0, id: 803 }];
       hudCache = '';
       function at(x, y) { var r = canvas.getBoundingClientRect(); return { x: r.left + x, y: r.top + y }; }
       function fruit(i) { return function () { var c = trayCenter(i); return at(c.x, c.y); }; }
@@ -953,6 +1039,7 @@
       yield h.tap(function () { JJ.rotate(S, 1, 1); turning[1] = { t: performance.now(), dir: 1 }; SFX.turn(); });
       yield 0.4; yield carry(1, 4); let_go(); yield 0.45;
       yield h.go(fruit(2), 0.5); yield 0.1; yield carry(2, 2); let_go(); h.hide();
+      yield 1.7; startSeal('button');
       yield 2.4; h.mark(true, at(L.jx + L.jw / 2, L.jy + L.jh * 0.22)); yield 1.1;
     } });
   }

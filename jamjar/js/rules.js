@@ -10,6 +10,10 @@
  * down until it rests on the glass or on other fruit, like a gentle Tetris.
  * Empty cells left under fruit are air bubbles; the fuller the jar, the
  * sweeter the jam.
+ *
+ * Two fruits of the same kind that touch melt into jam. Jam is a liquid: it
+ * runs down into the air bubbles it can reach, whatever stood on it sinks
+ * after it, and that can bring the next pair together (see settle()).
  */
 (function (root) {
   'use strict';
@@ -90,18 +94,19 @@
     vase:    { name: 'Fancy vase',     w: 7, rows: rows(7, 10, [3, 2, 1]) }
   };
 
-  // The ten jars of the County Fair, then endless.
+  // The ten jars of the County Fair, then endless. The goals went up when equal
+  // fruit began to melt (Dec 2026), because jam fills many bubbles by itself.
   var LEVELS = [
-    { jar: 'tumbler', goal: 0.70, pods: 0 },
-    { jar: 'mason',   goal: 0.70, pods: 0 },
-    { jar: 'squat',   goal: 0.72, pods: 1 },
-    { jar: 'tall',    goal: 0.72, pods: 0 },
-    { jar: 'tulip',   goal: 0.74, pods: 2 },
-    { jar: 'mason',   goal: 0.76, pods: 2 },
-    { jar: 'crock',   goal: 0.76, pods: 2 },
-    { jar: 'vase',    goal: 0.78, pods: 2 },
-    { jar: 'tulip',   goal: 0.82, pods: 3 },
-    { jar: 'crock',   goal: 0.84, pods: 3 }
+    { jar: 'tumbler', goal: 0.75, pods: 0 },
+    { jar: 'mason',   goal: 0.77, pods: 0 },
+    { jar: 'squat',   goal: 0.79, pods: 1 },
+    { jar: 'tall',    goal: 0.79, pods: 0 },
+    { jar: 'tulip',   goal: 0.82, pods: 2 },
+    { jar: 'mason',   goal: 0.84, pods: 2 },
+    { jar: 'crock',   goal: 0.85, pods: 2 },
+    { jar: 'vase',    goal: 0.86, pods: 2 },
+    { jar: 'tulip',   goal: 0.88, pods: 3 },
+    { jar: 'crock',   goal: 0.90, pods: 3 }
   ];
   var FAIR_JARS = LEVELS.length;
   var ENDLESS_JARS = ['mason', 'tulip', 'crock', 'vase', 'tall', 'squat'];
@@ -152,7 +157,7 @@
 
   function levelFor(n, r) {
     if (n <= FAIR_JARS) return LEVELS[n - 1];
-    return { jar: ENDLESS_JARS[r.int(ENDLESS_JARS.length)], goal: Math.min(0.86, 0.8 + (n - FAIR_JARS) * 0.01), pods: 3 };
+    return { jar: ENDLESS_JARS[r.int(ENDLESS_JARS.length)], goal: Math.min(0.92, 0.88 + (n - FAIR_JARS) * 0.005), pods: 3 };
   }
 
   // ---------------------------------------------------------------- shop
@@ -332,8 +337,10 @@
     if (s.phase !== 'jar' || !p) return { ok: false };
     var d = dropAt(s.jar, p, col);
     if (!d.ok) return d;
+    var before = copyGrid(s.jar.grid);
     d.cells.forEach(function (c) { s.jar.grid[c[1]][c[0]] = { type: p.type, id: p.id }; });
-    s.history.push({ piece: p, slot: slot, cells: d.cells });
+    d.landed = copyGrid(s.jar.grid);
+    s.history.push({ piece: p, slot: slot, cells: d.cells, grid: before, sweetness: s.sweetness, order: s.order && s.order.got });
     s.tray[slot] = drawFruit(s);
     d.piece = p;
     if (s.order && p.type === s.order.type && !p.mashed) { s.order.got++; d.order = true; }
@@ -342,11 +349,114 @@
       s.bee = null; s.jar.blocked = null; s.beesFed++;
       s.timeLeft += BEE_BONUS; s.timeMax = Math.max(s.timeMax, s.timeLeft);
     }
-    d.snailsFreed = freeSnails(s.jar);
+    var made = settle(s.jar, function () { return s.nextId++; });
+    d.steps = made.steps; d.snailsFreed = made.snails; d.melted = made.melted;
+    d.bonus = 0;
+    made.steps.forEach(function (st, i) { d.bonus += st.melt.length * MELT_POINTS * (i + 1); });
+    s.sweetness += d.bonus;
     s.jar.filled = countFilled(s.jar);
     d.full = s.jar.filled >= s.jar.capacity;
     d.stuck = !d.full && !canPlaceAny(s);
     return d;
+  }
+
+  // ---------------------------------------------------------------- melting
+
+  var MELT_POINTS = 2;   // sweetness per melted cell, times the link of the chain
+  var SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+  function copyGrid(g) { return g.map(function (row) { return row.slice(); }); }
+  function whole(c) { return !!(c && c !== -1 && c.type && !c.jam); }
+
+  /** Ids of the whole fruits of `type` that touch any of these cells. */
+  function touching(jar, type, cells, ownId) {
+    var ids = {};
+    cells.forEach(function (q) {
+      SIDES.forEach(function (d) {
+        var c = jar.grid[q[1] + d[1]] && jar.grid[q[1] + d[1]][q[0] + d[0]];
+        if (whole(c) && c.type === type && c.id !== ownId) ids[c.id] = true;
+      });
+    });
+    return Object.keys(ids).map(Number);
+  }
+
+  /** Turns every pair of touching equal fruits into jam. Returns the melted cells. */
+  function melt(jar, newId) {
+    var gone = {}, out = [], x, y;
+    for (y = 0; y < jar.h; y++) for (x = 0; x < jar.w; x++) {
+      var c = jar.grid[y][x];
+      if (whole(c)) touching(jar, c.type, [[x, y]], c.id).forEach(function (id) { gone[id] = true; });
+    }
+    for (y = 0; y < jar.h; y++) for (x = 0; x < jar.w; x++) {
+      var k = jar.grid[y][x];
+      if (whole(k) && gone[k.id]) { jar.grid[y][x] = { type: k.type, jam: true, id: newId() }; out.push([x, y, k.type]); }
+    }
+    return out;
+  }
+
+  /** Jam runs down and sideways, through other jam too, never up. */
+  function flow(jar) {
+    var moved = false;
+    for (var y = jar.h - 2; y >= 0; y--) for (var x = 0; x < jar.w; x++) {
+      var c = jar.grid[y][x];
+      if (!c || !c.jam) continue;
+      var seen = {}, queue = [[x, y]], best = null;
+      seen[x + ',' + y] = true;
+      while (queue.length) {
+        var q = queue.shift();
+        if (jar.grid[q[1]][q[0]] === 0 && q[1] > y && (!best || q[1] > best[1])) best = q;
+        [[0, 1], [1, 0], [-1, 0]].forEach(function (d) {
+          var nx = q[0] + d[0], ny = q[1] + d[1], key = nx + ',' + ny;
+          if (seen[key] || ny >= jar.h || nx < 0 || nx >= jar.w) return;
+          var n = jar.grid[ny][nx];
+          if (n !== 0 && !(n && n.jam)) return;
+          seen[key] = true; queue.push([nx, ny]);
+        });
+      }
+      if (best) { jar.grid[y][x] = 0; jar.grid[best[1]][best[0]] = c; moved = true; }
+    }
+    return moved;
+  }
+
+  /** Whole fruits with nothing under them sink as one piece, one row at a time. */
+  function sink(jar) {
+    var groups = {}, moved = false, x, y;
+    for (y = 0; y < jar.h; y++) for (x = 0; x < jar.w; x++) {
+      var c = jar.grid[y][x];
+      if (whole(c)) (groups[c.id] = groups[c.id] || []).push([x, y]);
+    }
+    Object.keys(groups).sort(function (a, b) { return low(groups[b]) - low(groups[a]); }).forEach(function (id) {
+      var cells = groups[id], piece = jar.grid[cells[0][1]][cells[0][0]];
+      var free = cells.every(function (q) {
+        var n = jar.grid[q[1] + 1] && jar.grid[q[1] + 1][q[0]];
+        return n === 0 || (n && n !== -1 && n.id === piece.id);
+      });
+      if (!free) return;
+      cells.forEach(function (q) { jar.grid[q[1]][q[0]] = 0; });
+      cells.forEach(function (q) { jar.grid[q[1] + 1][q[0]] = piece; });
+      moved = true;
+    });
+    return moved;
+  }
+  function low(cells) { return Math.max.apply(null, cells.map(function (q) { return q[1]; })); }
+
+  /**
+   * Melts, runs and sinks until the jar is still. Each step holds the melted
+   * cells and the jar afterwards, so the game can show them one by one.
+   */
+  function settle(jar, newId) {
+    var steps = [], snails = [], melted = 0;
+    for (;;) {
+      var hot = melt(jar, newId);
+      var from = copyGrid(jar.grid), moved = false;
+      while (flow(jar) || sink(jar)) moved = true;
+      var freed = freeSnails(jar);
+      snails = snails.concat(freed);
+      if (!hot.length && !moved && !freed.length) break;
+      melted += hot.length;
+      if (hot.length || moved) steps.push({ melt: hot, from: from, to: copyGrid(jar.grid) });
+    }
+    return { steps: steps, snails: snails, melted: melted };
   }
 
   function countFilled(jar) {
@@ -405,10 +515,11 @@
   function useSpoon(s) {
     if (!s.tools.spoon || !s.history.length || s.phase !== 'jar') return false;
     var h = s.history.pop();
-    h.cells.forEach(function (c) { s.jar.grid[c[1]][c[0]] = 0; });
+    s.jar.grid = copyGrid(h.grid);      // melted fruit is whole again
+    s.sweetness = h.sweetness;
     s.tray[h.slot] = h.piece;
     s.tools.spoon--;
-    if (s.order && h.piece.type === s.order.type && !h.piece.mashed) s.order.got = Math.max(0, s.order.got - 1);
+    if (s.order) s.order.got = h.order;
     s.jar.filled = countFilled(s.jar);
     return true;
   }
@@ -554,7 +665,7 @@
     ITEMS: ITEMS, MAX_TOOLS: MAX_TOOLS,
     cellsOf: cellsOf, sizeOf: sizeOf, levelFor: levelFor, makeJar: makeJar,
     newRun: newRun, startJar: startJar, drawFruit: drawFruit, traySize: traySize, lidTime: lidTime,
-    dropAt: dropAt, clampCol: clampCol, canPlaceAny: canPlaceAny, place: place, rotate: rotate,
+    dropAt: dropAt, clampCol: clampCol, canPlaceAny: canPlaceAny, place: place, settle: settle, touching: touching, rotate: rotate,
     useMasher: useMasher, useSpoon: useSpoon, useFresh: useFresh,
     bubbles: bubbles, starsFor: starsFor, tick: tick, seal: seal,
     rollOffers: rollOffers, rerollCost: rerollCost, reroll: reroll, buy: buy, available: available, nextJar: nextJar
