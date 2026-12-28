@@ -224,6 +224,25 @@ test('trophies: each hangs in one place, the one the player chose', function () 
   assert.ok(ids.length < 1290 && t.length < 2700, ids.length + ' badges take ' + t.length); assert.deepStrictEqual(W.unpack(t, won), full);
 });
 
+test('titles and portraits: the player places them too', function () {
+  var W = require('../trophywall.js'), N = require('../titles.js'), h = W.clean(null), pets = ['2027-01-04', '2026-12-28', '2026-12-21'].map(W.petId), all = Object.keys(N.NAMES).map(W.titleId);
+  assert.strictEqual(new Set(all).size, all.length); all.concat(pets).forEach(function (id) { assert.deepStrictEqual(W.clean({ off: [id] }).off, [id]); });
+  assert.strictEqual(W.titleId('Cards & dice'), 't.cards-dice');
+  var now = function (open) { return W.arrange('pets', pets, h, 0, open); };
+  assert.deepStrictEqual([now(true), now(false)], [{ down: [], up: pets }, { down: [], up: [] }], 'upstairs, and nowhere while the stairs are closed');
+  h = W.put(h, 'pets', now(false), 'down', 1, pets[2], false);
+  assert.deepStrictEqual([now(false).down, now(true)], [['', pets[2]], { down: ['', pets[2]], up: [pets[0], pets[1]] }]);
+  h = W.put(h, 'pets', now(true), 'up', 0, '', true); assert.deepStrictEqual([now(true).up, h.off], [['', pets[1]], [pets[0]]]);
+  var five = all.slice(0, 5), t = W.arrange('titles', five, h, 4, true); assert.deepStrictEqual(t, { down: five.slice(0, 4), up: [five[4]] });
+  h = W.put(h, 'titles', t, 'down', 0, '', true); h = W.put(h, 'cups', { down: ['2026-12-21'], up: [] }, 'down', 0, '', true);
+  var link = W.pack(h, {}); assert.ok(/^[A-Za-z0-9&=.~_-]+$/.test(link), link);
+  var back = W.unpack(link, {}); assert.deepStrictEqual([back.titles, back.pets, back.off.slice().sort()], [h.titles, h.pets, h.off.slice().sort()], 'a cup and a portrait of the same week are two things');
+  assert.deepStrictEqual(W.arrange('titles', five.slice(1), h, 4, true), { down: ['', five[1], five[2], five[3]], up: [five[4]] }, 'a lost title leaves its place');
+  assert.deepStrictEqual(W.reset(h, 'pets', pets).off.sort(), ['2026-12-21', five[0]].sort());
+  var U = require('../loft.js'), n = { cups: 0, records: 0, pets: 3, badges: 0 }, without = U.plan(n, 700), b = U.plan(Object.assign({ titles: 5 }, n), 700);
+  assert.ok(!without.titles && b.titles === without.r1 && b.w > without.w && b.mid === without.mid, 'the wall for titles moves nothing');
+});
+
 test('the guest book: ready-made greetings and stamps, and nothing the page does not know', function () {
   var B = require('../guestbook.js'), draw = function (w) { return w === '2026-12-21' ? '<svg viewBox="0 0 128 126"><path/></svg>' : ''; };
   assert.strictEqual(new Set(B.SAYS.map(function (s) { return s[0]; })).size, B.SAYS.length);

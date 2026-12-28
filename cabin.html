@@ -84,9 +84,12 @@
     /* While the player arranges the trophies */
     #world .tslot { border: 3px dashed #fff; border-radius: 50%; background: rgba(43,35,88,.5); color: #fff; font: 800 24px/1 system-ui, sans-serif; }
     #world .chosen { outline: 5px solid #ff2d95; outline-offset: 3px; border-radius: 14px; }
-    #world .pin.chosen, #world .frame.chosen, #world .tslot.chosen { border-radius: 50%; }
+    #world .pin.chosen, #world .frame.chosen, #world .rosette.chosen, #world .tslot.chosen { border-radius: 50%; }
+    #world .tslot.square, #world .tslot.square.chosen { border-radius: 12px; }
     .tpic { position: relative; display: flex; align-items: center; justify-content: center; }
     .tpic > span { position: relative; display: block; }
+    .tpic .rosette { width: 58px; height: 58px; margin-bottom: 8px; border-radius: 50%; background: #ff53a6; font-size: 26px; } .tpic .rosette::before { top: 36px; height: 32px; }
+    .tpic .cat { width: 70px; height: 70px; padding: 4px; border-radius: 8px; border: 5px solid #c98d14; background: #fff3dc; } .tpic .cat svg { display: block; width: 100%; height: 100%; }
     .tpic .pin { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #b87a08; background: radial-gradient(circle at 35% 25%, #fffbe0, #ffd65a 60%, #eeb021); font-size: 29px; line-height: 51px; }
     .tpic .frame { width: 70px; height: 70px; padding: 6px; border-radius: 50%; background: #e0a92a; } .tpic .frame :is(img, span) { width: 58px; height: 58px; line-height: 58px; } .tpic .frame i { font-size: 20px; top: -14px; }
 
@@ -522,10 +525,14 @@
       var MID = gap(), h = Math.max(780, vh / s), more = h - 780, left = Math.ceil(n / 2), right = n - left;
       var b = { s: s, h: h, wall: Math.round(540 + more * .45), slots: [Math.max(3, left), Math.max(3, right)] };
       b.floor = h - b.wall;
-      var w = SECRET + STAIRS + 230 + b.slots[0] * 140 + 2 * MID + b.slots[1] * 140 + 230 + 190 + STAND + GATE;
+      // The wall for portraits downstairs: as wide as they need, and nothing without them.
+      var pics = H.arrange('pets', ids('pets'), room.hung, 0, true).down.length; if (tab === 't_pets') pics = Math.max(pics, trophyAt + 1, 3) + 1;
+      b.picCols = Math.ceil(pics / 2);
+      var w = SECRET + STAIRS + 230 + b.slots[0] * 140 + 2 * MID + b.slots[1] * 140 + 230 + 190 + STAND + GATE + (b.picCols ? b.picCols * 118 + 30 : 0);
       b.pad = Math.max(0, (vw / s - w) / 2);
       b.w = w + 2 * b.pad;
       b.l0 = b.pad + SECRET + STAIRS + 230; b.l1 = b.l0 + b.slots[0] * 140; b.mid = b.l1 + MID; b.r0 = b.l1 + 2 * MID; b.r1 = b.r0 + b.slots[1] * 140;
+      b.pics = b.r1 + 240;
       b.spots = [b.pad + SECRET + STAIRS + 125, b.mid - 212, b.mid, b.mid + 212, b.r1 + 115];
       return b;
     }
@@ -593,7 +600,7 @@
       return b;
     }
 
-    // What was won, for the walls on both floors: { cups, records, badges }, each { id, text, ... }. Read once per drawing.
+    // What was won, for the walls on both floors: { cups, records, badges, titles, pets }, each { id, text, ... }. Read once per drawing.
     var stock_ = null;
     function stock() {
       if (stock_) return stock_;
@@ -605,7 +612,9 @@
           .concat(list('mb.monthly').map(function (t) { return { id: 'm.' + t.season, month: t.place, text: '#' + t.place + ' of the month, ' + month(t) }; }))
           .concat(list('mb.leagues').map(function (l) { var n = seen[l.season] = (seen[l.season] || 0) + 1; return { id: 'l.' + l.season + '.' + n, metal: l.place, no: l.place, text: '#' + l.place + ' in ' + l.title }; })),
         records: T.records(read, keys(), held).map(function (r) { return { id: r.folder, folder: r.folder, now: r.now, text: 'World record in ' + (friend ? gameTitle(r.folder) : r.title) + (r.score ? ': ' + L.showBest(r.folder, r.score) : '') }; }),
-        badges: won
+        badges: won,
+        titles: titles.filter(function (t) { return t.mine; }).map(function (t) { return { id: H.titleId(t.category), icon: N.icon(t.category), text: N.name(t.category) }; }),
+        pets: (read('mb.pets') || []).slice().sort().reverse().map(function (w) { return { id: H.petId(w), week: w, text: Z.name(w) }; })
       };
       return stock_;
     }
@@ -613,7 +622,7 @@
     function shelfWide(b) { return b.l1 - b.pad - SECRET - STAIRS - 60; }
     function boardWide(b) { return b.r1 + 200 - b.r0 - 20; }
     function wallNow(kind) {
-      var b = measure(machines().length), fits = { cups: Math.floor(shelfWide(b) / 72), records: Math.floor(shelfWide(b) / 92), badges: 3 * Math.floor((boardWide(b) - 31) / 51) };
+      var b = measure(machines().length), fits = { cups: Math.floor(shelfWide(b) / 72), records: Math.floor(shelfWide(b) / 92), badges: 3 * Math.floor((boardWide(b) - 31) / 51), titles: 4 };
       return H.arrange(kind, ids(kind), room.hung, fits[kind], loftOpen());
     }
     function ids(kind) { return stock()[kind].map(function (t) { return t.id; }); }
@@ -631,7 +640,7 @@
     function hangOne(kind, t, i, q, size, busy) {
       if (busy) trophyX[i] = q[0];
       if (!t && !busy) return;
-      var b = t ? trophyEl(kind, t) : el('button', 'tslot', '+'); b.type = 'button';
+      var b = t ? trophyEl(kind, t) : el('button', 'tslot' + (kind === 'pets' ? ' square' : ''), '+'); b.type = 'button';
       b.setAttribute('aria-label', t ? t.text : 'Empty place ' + (i + 1));
       if (!t) { b.style.width = size[0] + 'px'; b.style.height = size[1] + 'px'; }
       if (busy && i === trophyAt) b.classList.add('chosen');
@@ -642,6 +651,8 @@
       var b, img;
       if (kind === 'cups') { b = el('button', 'cup' + (t.metal ? ' metal' + t.metal : '')); b.innerHTML = t.month ? U.month(t.month) : CUP; if (t.no) b.appendChild(el('span', 'no', t.no)); }
       else if (kind === 'badges') b = el('button', 'pin', t.icon || '🏅');
+      else if (kind === 'titles') { b = el('button', 'rosette'); b.appendChild(el('span', '', t.icon)); }
+      else if (kind === 'pets') { b = el('button', 'cat'); if (t.week) b.innerHTML = Z.draw(t.week, false); else b.appendChild(el('span', 'none', '?')); }
       else {
         b = el('button', 'frame');
         if (t.folder) { img = el('img'); img.alt = ''; img.src = 'planner/thumbs/icons/' + t.folder + '.png'; img.addEventListener('error', function () { img.replaceWith(el('span', '', '👑')); }); b.appendChild(img); if (t.now) b.appendChild(el('i', '', '👑')); }
@@ -650,7 +661,8 @@
       if (t.ghost) b.classList.add('ghost');
       return b;
     }
-    var SIZE = { cups: [58, 67], records: [78, 78], badges: [46, 46] };
+    var SIZE = { cups: [58, 67], records: [78, 78], badges: [46, 46], titles: [74, 74], pets: [98, 104] };
+    var WIN = { cups: 'Win a weekly cup and it stands here.', records: 'Be number one in the world and it hangs here.', badges: 'Win a badge in a game and it hangs here.', titles: 'Hold a title, such as Puzzler of the Arcade, and it hangs here.', pets: 'Win a creature of the week and its picture hangs here.' };
     function pickTrophy(kind, i) { trophyAt = i; if (tab !== 't_' + kind) openTab('t_' + kind, true); else { draw(); picks(); } if (trophyX[i] != null) lookAt(trophyX[i]); }
     function setHung(h) { room.hung = h; save(); draw(); picks(); if (trophyX[trophyAt] != null) lookAt(trophyX[trophyAt]); }
     // What can hang in the chosen place: what was taken down, and what hangs on this floor. What is on the other floor must be taken down there first.
@@ -666,13 +678,13 @@
         if (!rank(t)) b.appendChild(el('span', 'fresh', 'Free'));
         root.appendChild(b);
       });
-      if (!all.length) say(kind === 'cups' ? 'Win a weekly cup and it stands here.' : kind === 'records' ? 'Be number one in the world and it hangs here.' : 'Win a badge in a game and it hangs here.');
+      if (!all.length) say(WIN[kind]);
       else if (!free.length) say('They all hang ' + (up ? 'downstairs' : 'upstairs') + '. Take one down there, and it can hang here.');
     }
     // The board behind the badges: x its left side, y where its bottom is.
     function board(x, y, w, h) { var e = el('div', 'cork'); e.style.width = w + 'px'; e.style.height = h + 'px'; e.style.pointerEvents = 'none'; put(e, x + w / 2, y, w, h, 2); }
 
-    // Cups on a shelf and world records over the machines to the left, the badges to the right, titles beside the window.
+    // Cups on a shelf and world records over the machines to the left, the badges to the right, titles beside the window, portraits furthest to the right.
     function drawWalls(base) {
       var w = shelfWide(box), x0 = box.pad + SECRET + STAIRS + 30, shelf = base - 292, bw = boardWide(box), e, x;
       e = el('div', 'plank'); e.style.width = w + 'px'; put(e, x0 + w / 2, shelf + 14, w, 14, 2);
@@ -687,11 +699,9 @@
         ps.innerHTML = R.svg(210, 150, R.poster(room.poster));
         put(says(ps, what + ': we uncovered it together', box.mid + 289, base - 414), box.mid + 289, base - 268, 200, 143, 2);
       }
-      titles.filter(function (t) { return t.mine; }).slice(0, 4).forEach(function (t, i) {
-        var b = el('button', 'rosette'); b.appendChild(el('span', '', N.icon(t.category)));
-        x = box.mid + (room.poster === 'none' ? (i % 2 ? 1 : -1) * 222 : i % 2 ? -318 : -226); var y = base - 306 + Math.floor(i / 2) * 104;
-        put(says(b, N.name(t.category), x, y - 76), x, y, 74, 74, 2);
-      });
+      hangAll('titles', wallNow('titles').down, SIZE.titles, function (i) { return [box.mid + (room.poster === 'none' ? (i % 2 ? 1 : -1) * 222 : i % 2 ? -318 : -226), base - 306 + Math.floor(i / 2) * 104]; });
+      // Portraits, on a wall of their own that is there when the player hangs one downstairs
+      if (box.picCols) hangAll('pets', pad(wallNow('pets').down, tab === 't_pets' ? box.picCols * 2 : 0), SIZE.pets, function (i) { return [box.pics + 64 + Math.floor(i / 2) * 118, base - 362 + i % 2 * 124]; });
     }
 
     // ---------- the secret door ----------
@@ -948,10 +958,10 @@
     function pad(l, n) { l = l.slice(); while (l.length < n) l.push(''); return l; }
     function drawLoft() {
       var old = box, at = old ? (view.scrollLeft + wide / 2) / scale - old.mid : 0, vw = view.clientWidth, vh = view.clientHeight, up = R.above(room), e, i;
-      var cups = wallNow('cups').up, recs = wallNow('records').up, won = wallNow('badges').up, spare = function (kind, l) { return Math.max(l.length, tab === 't_' + kind ? Math.max(trophyAt, l.length) + 1 : 0); }, mine = (read('mb.pets') || []).slice().sort().reverse();
+      var cups = wallNow('cups').up, recs = wallNow('records').up, won = wallNow('badges').up, pics = wallNow('pets').up, held_ = wallNow('titles').up, spare = function (kind, l) { return Math.max(l.length, tab === 't_' + kind ? Math.max(trophyAt, l.length) + 1 : 0); };
       wide = vw;
       var s = size_(vw, vh), h = Math.max(780, vh / s), base = Math.round(540 + (h - 780) * .45);
-      box = U.plan({ cups: spare('cups', cups), records: spare('records', recs), pets: mine.length, badges: spare('badges', won) }, vw / s);
+      box = U.plan({ cups: spare('cups', cups), records: spare('records', recs), pets: spare('pets', pics), titles: spare('titles', held_), badges: spare('badges', won) }, vw / s);
       box.s = s; box.h = h; box.wall = base; box.floor = h - base; scale = s;
       tip(''); world.textContent = '';
       world.style.width = box.w + 'px'; world.style.height = h + 'px'; world.style.transform = 'scale(' + s + ')';
@@ -963,17 +973,14 @@
       piece(R.light(up, box.w, h, base, box.mid, 'll'), 0, 0, box.w, h).id = 'light'; $('light').style.left = $('light').style.top = '0';
       document.body.classList.toggle('calm', still());
       drawStairs(box.stairs, base, false);
-      // Everything that was won: the cups in their cupboard, world records, the creatures' portraits and the badges
+      // Everything that was won: the cups in their cupboard, world records, the creatures' portraits, the badges and the titles that have no place downstairs
       var cw = box.cupCols * 72 + 20;
       piece(U.cupboard(cw), box.cups + 20 + cw / 2, base - 222, cw, 262, 2);
       // In columns, so nothing moves when there is more to hang up
       hangAll('cups', pad(cups, box.cupCols * U.ROWS), SIZE.cups, function (i) { return [box.cups + 66 + Math.floor(i / U.ROWS) * 72, base - 399 + i % U.ROWS * 84]; }, 'Win a weekly cup and it stands here');
       hangAll('records', pad(recs, box.recCols * 2), SIZE.records, function (i) { return [box.records + 73 + Math.floor(i / 2) * 96, base - 362 + i % 2 * 124]; }, 'Be number one in the world and it hangs here');
-      (mine.length ? mine : [null]).forEach(function (w, i) {
-        var b = el('button', 'cat' + (w ? '' : ' ghost')), x = box.pets + 84 + i % box.petCols * 118, y = base - 362 + Math.floor(i / box.petCols) * 124;
-        if (w) b.innerHTML = Z.draw(w, false); else b.appendChild(el('span', 'none', '?'));
-        put(says(b, w ? Z.name(w) : 'Win a creature of the week and its picture hangs here', x, y - 108), x, y, 98, 104, 3);
-      });
+      hangAll('pets', pad(pics, box.petCols * 2), SIZE.pets, function (i) { return [box.pets + 84 + Math.floor(i / 2) * 118, base - 362 + i % 2 * 124]; }, 'Win a creature of the week and its picture hangs here');
+      if (box.titles) hangAll('titles', pad(held_, tab === 't_titles' ? box.titleCols * 2 : 0), SIZE.titles, function (i) { return [box.titles + 90 + Math.floor(i / 2) * 104, base - 372 + i % 2 * 124]; });
       for (i = 0; i < box.boards; i++) board(box.badges + 30 + i * (U.BOARD + 30), base - 236, U.BOARD, 235);
       hangAll('badges', pad(won, box.boards * U.PINS), SIZE.badges, function (i) { var n = i % U.PINS; return [box.badges + 71 + Math.floor(i / U.PINS) * (U.BOARD + 30) + n % 12 * 51, base - 236 - 235 + 64 + Math.floor(n / 12) * 51]; }, 'Win a badge in a game and it hangs here');
       drawSpots(ROOM.hang, function () { return base - 246; });
@@ -1163,7 +1170,8 @@
       $('left').hidden = view.scrollLeft < 8; $('right').hidden = view.scrollLeft + view.clientWidth > view.scrollWidth - 8;
     }
     function look(dir) { view.scrollBy({ left: dir * view.clientWidth * .75, behavior: still() ? 'auto' : 'smooth' }); }
-    function lookAt(x) { view.scrollTo({ left: x * scale - view.clientWidth / 2, behavior: still() ? 'auto' : 'smooth' }); }
+    // at once: a second smooth scroll that starts before the first has ended can stay where the first was going
+    function lookAt(x, atOnce) { view.scrollTo({ left: x * scale - view.clientWidth / 2, behavior: atOnce || still() ? 'instant' : 'smooth' }); }
     $('left').addEventListener('click', function () { look(-1); });
     $('right').addEventListener('click', function () { look(1); });
     view.addEventListener('scroll', sides, { passive: true });
@@ -1190,10 +1198,10 @@
 
     // ---------- decorating ----------
 // Each tab: its name and what can be changed there.
-    var TABS = [['🪴 Things', ['thing']], ['🕯️ Mood', ['mood', 'lights', 'sound']], ['🪟 Window', ['view', 'weather', 'curtains', 'sill']], ['🫖 Table', ['table']], ['🐾 Creatures', ['pets']], ['🧱 Walls', ['wall', 'floor', 'rug', 'poster']], ['🏆 Trophies', ['t_cups', 't_records', 't_badges']], ['🕹️ Games', ['games']]];
+    var TABS = [['🪴 Things', ['thing']], ['🕯️ Mood', ['mood', 'lights', 'sound']], ['🪟 Window', ['view', 'weather', 'curtains', 'sill']], ['🫖 Table', ['table']], ['🐾 Creatures', ['pets']], ['🧱 Walls', ['wall', 'floor', 'rug', 'poster']], ['🏆 Trophies', ['t_cups', 't_records', 't_badges', 't_titles', 't_pets']], ['🕹️ Games', ['games']]];
     var OUTSIDE = [['🌷 Things', ['g_thing']], ['🌙 Night', ['g_sky', 'g_lights', 'g_sound']], ['🌳 Garden', ['g_tree', 'g_pond', 'g_ground']], ['🐾 Creatures', ['g_pets']]];
-    var ABOVE = [['🪴 Things', ['l_thing']], ['🏆 Trophies', ['t_cups', 't_records', 't_badges']], ['🖼️ Pictures', ['hang']], ['🧱 Walls', ['l_wall', 'l_floor', 'l_rug', 'l_lights', 'l_view']]];
-    var KINDS = { t_cups: 'Cups', t_records: 'Records', t_badges: 'Badges', l_wall: 'Wall', l_floor: 'Floor', l_rug: 'Rug', l_lights: 'Lamps', l_view: 'Window', g_sky: 'Sky', g_lights: 'Lanterns', g_sound: 'Sound', g_tree: 'Treehouse', g_pond: 'Pond', g_ground: 'Ground', mood: 'Light', lights: 'Lamps', sound: 'Sound', view: 'View', weather: 'Weather', curtains: 'Curtains', sill: 'Windowsill', wall: 'Wall', floor: 'Floor', rug: 'Rug', poster: 'Poster' };
+    var ABOVE = [['🪴 Things', ['l_thing']], ['🏆 Trophies', ['t_cups', 't_records', 't_badges', 't_titles', 't_pets']], ['🖼️ Pictures', ['hang']], ['🧱 Walls', ['l_wall', 'l_floor', 'l_rug', 'l_lights', 'l_view']]];
+    var KINDS = { t_cups: 'Cups', t_records: 'Records', t_badges: 'Badges', t_titles: 'Titles', t_pets: 'Portraits', l_wall: 'Wall', l_floor: 'Floor', l_rug: 'Rug', l_lights: 'Lamps', l_view: 'Window', g_sky: 'Sky', g_lights: 'Lanterns', g_sound: 'Sound', g_tree: 'Treehouse', g_pond: 'Pond', g_ground: 'Ground', mood: 'Light', lights: 'Lamps', sound: 'Sound', view: 'View', weather: 'Weather', curtains: 'Curtains', sill: 'Windowsill', wall: 'Wall', floor: 'Floor', rug: 'Rug', poster: 'Poster' };
     var sayTimer = 0;
     function say(t) { $('say').textContent = t; clearTimeout(sayTimer); if (t) sayTimer = setTimeout(function () { $('say').textContent = ''; }, 5000); }
     // A picture hangs on one floor too: the one over the machines is not upstairs.
@@ -1227,7 +1235,7 @@
       say('');
       picks(true);
       draw();
-      if (ROOM[t]) lookAt(box[ROOM[t].at][spot]); else if (/^t_/.test(t)) lookAt(trophyX[trophyAt] || box.mid); else if (t === 'g_tree') lookAt(box.mid + G.TREE); else if (t === 'poster') lookAt(box.mid + (room.poster === 'none' ? 0 : 200)); else if (t !== 'games') lookAt(box.mid);
+      if (ROOM[t]) lookAt(box[ROOM[t].at][spot]); else if (/^t_/.test(t)) lookAt(trophyX[trophyAt] || box.mid, true); else if (t === 'g_tree') lookAt(box.mid + G.TREE); else if (t === 'poster') lookAt(box.mid + (room.poster === 'none' ? 0 : 200)); else if (t !== 'games') lookAt(box.mid);
     }
     function change(slot, id) {
       if (ROOM[slot]) room[ROOM[slot].save] = R.place(room[ROOM[slot].save], spot, id); else room[slot] = id;
@@ -1379,7 +1387,7 @@
     askBook();
     if (early) go('garden');
     requestAnimationFrame(step);
-    if (window.ResizeObserver) { var size = ''; new ResizeObserver(function () { var s = view.clientWidth + 'x' + view.clientHeight; if (s !== size) { size = s; draw(); if (ROOM[tab]) lookAt(box[ROOM[tab].at][spot]); else if (/^t_/.test(tab)) lookAt(trophyX[trophyAt] || box.mid); } }).observe(view); }
+    if (window.ResizeObserver) { var size = ''; new ResizeObserver(function () { var s = view.clientWidth + 'x' + view.clientHeight; if (s !== size) { size = s; draw(); if (ROOM[tab]) lookAt(box[ROOM[tab].at][spot]); else if (/^t_/.test(tab)) lookAt(trophyX[trophyAt] || box.mid, true); } }).observe(view); }
     else window.addEventListener('resize', draw);
     // Back from the game in the hall.
     if (!friend && location.hash === '#hall') { history.replaceState(null, '', location.pathname + location.search); if (room.door > 1) inHall(); }
