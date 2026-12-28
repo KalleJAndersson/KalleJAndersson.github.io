@@ -146,6 +146,18 @@ test('the secret door: a look at 1000 points, open at 5000, and it never locks a
   assert.ok(!D.GAME || fs.existsSync(path.join(__dirname, '../..', D.GAME, 'index.html')), 'the game is there');
 });
 
+test('the hours played: one scratch for each whole hour, always inside its piece of wall', function () {
+  var Y = require('../tally.js'), marks = function (n) { return (Y.draw(n).split('<path')[1].match(/M/g) || []).length; };
+  assert.deepStrictEqual([undefined, 0, 3599, 3600, 7199, 36000].map(Y.hours), [0, 0, 0, 1, 1, 10]);
+  [1, 4, 5, 6, 70, 71, 333, 5000].forEach(function (n) {
+    var q = Y.plan(n);
+    assert.strictEqual(marks(n), n);
+    assert.ok(q.w <= Y.W && q.h <= Y.H && !/undefined|NaN/.test(Y.draw(n)), n + ' hours');
+  });
+  assert.strictEqual(Y.says(3600), 'You have played for 1 hour. One scratch for every whole hour.');
+  assert.strictEqual(Y.says(6 * 3600 + 61, true), 'You have played for 6 hours and 1 minute since 25 December. One scratch for every whole hour.');
+});
+
 test('the garden: opens at five creatures, travels in the link, and an old link has none', function () {
   var G = require('../garden.js'), first = R.clean(null);
   assert.strictEqual(G.OPEN, 5);
