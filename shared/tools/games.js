@@ -21,7 +21,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const SITE = path.join(__dirname, '..', '..');
-const SHELVES = ['daily', 'battle', 'sudden', 'cup', 'peak', 'quick', 'party', 'brain', 'kids', 'swedish'];
+const SHELVES = ['daily', 'battle', 'sudden', 'cup', 'quick', 'party', 'brain', 'kids', 'swedish'];
 const FIELDS = ['id', 'title', 'description', 'categories', 'mobile', 'status', 'released', 'shelves', 'solo', 'board', 'levels', 'extra', 'most', 'hill', 'battleLevels', 'good', 'duel'];
 
 function check(folder, g, html) {
