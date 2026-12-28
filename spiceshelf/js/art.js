@@ -83,5 +83,5 @@
     }
   });
   T.fill(document);
-  [].forEach.call(document.querySelectorAll('canvas.granny'), function (cv) { cv.width = cv.height = 260; var c = cv.getContext('2d'); c.scale(2, 2); T.person(c, '👵', 65, 124, 86, { arms: 'up' }); });
+  document.getElementById('helpGran').appendChild(Granny.face()); // Grandma from Grandma's Quilt: it is her shelf
 })();
