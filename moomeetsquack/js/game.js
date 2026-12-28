@@ -7,7 +7,7 @@
   try { var old = JSON.parse(localStorage.getItem('moomeetsquack.v1')); if (old && Array.isArray(old.book)) save = old; } catch (e) { /* fresh */ }
   function store() { try { localStorage.setItem('moomeetsquack.v1', JSON.stringify(save)); } catch (e) { /* private mode */ } }
 
-  var mode = 'title', g = null, time = 0, lay = {}, dirty = true, puffs = [], words = [], bounce = {}, drag = null, comes = [0, 0, 0], leaving = [], glide = [], shown = 0, top3 = null;
+  var mode = 'title', g = null, time = 0, lay = {}, dirty = true, puffs = [], words = [], bounce = {}, drag = null, comes = [0, 0, 0], leaving = [], glide = [], shown = 0, top3 = null, rings = [], helpT = 0, idle = 0;
   K.sounds({
     pick: [['sine', 420, 560, 0.07, 0.18]], put: [['sine', 260, 180, 0.08, 0.2]], mix: [['triangle', 330, 660, 0.12, 0.2], ['triangle', 495, 990, 0.16, 0.18, 0.08]],
     fresh: [['triangle', 659, 659, 0.09, 0.18, 0.12], ['triangle', 880, 880, 0.09, 0.18, 0.2], ['triangle', 1175, 1175, 0.2, 0.18, 0.28]],
@@ -54,7 +54,7 @@
 
   // ---------- rounds ----------
   function start() {
-    g = R.newGame(Date.now() % 1e9, save.book); mode = 'play'; puffs = []; words = []; bounce = {}; drag = null; comes = [0, -0.15, -0.3]; leaving = []; glide = []; shown = 0; top3 = null;
+    g = R.newGame(Date.now() % 1e9, save.book); if (!save.helped) R.easyStart(g); rings = []; helpT = idle = 0; mode = 'play'; puffs = []; words = []; bounce = {}; drag = null; comes = [0, -0.15, -0.3]; leaving = []; glide = []; shown = 0; top3 = null;
     $('card').classList.remove('show'); K.show('play'); document.body.classList.remove('done'); dirty = true; hud();
   }
   function home() {
@@ -92,9 +92,29 @@
     }
     if (out.type === 'bye') { K.sfx('bye'); K.burst(puffs, p.x, p.y, 8, '#fff', u, u * 0.05, 0); }
     (out.left || []).forEach(function (l) { comes[l.order] = -0.45; leaving.push({ i: l.order, guest: l.guest, mood: 'cross', t: 0 }); K.sfx('left'); K.buzz(90); K.toast($('toast'), '💔'); });
+    if (out.type === 'served' && !save.helped) { save.helped = true; store(); }
+    helpT = idle = 0;
     hud(); if (g.over) over();
     return out;
   }
+  // A tap on a mixed animal: it says its noise, and the noise does something.
+  function speak(cell) {
+    var a = g.board[cell], p = spot(cell), rest = a.size > 1 ? R.hoarse(g, a.head) : 0, out = R.speak(g, cell);
+    if (!out) { K.sfx('no'); bounce[a.id] = 0.2; if (rest) say(p.x, p.y - lay.cell * 0.9, 'hoarse: ' + rest, '#fff', 15); return null; }
+    var noise = NOISE[out.kind], mid = { x: p.x, y: p.y - lay.cell * 0.5 };
+    if (!save.spoke) { save.spoke = true; store(); }
+    helpT = idle = 0; bounce[a.id] = 0; K.sfx(out.kind); setTimeout(function () { K.sfx(out.kind, 1.15); }, 330); K.buzz(20);
+    for (var i = 0; i < 3; i++) rings.push({ x: mid.x, y: mid.y, t: -i * 0.16 });
+    K.toast($('toast'), ''); $('toast').innerHTML = noise + '<small>' + (out.kind === 'frog' ? 'Now it is a ' + R.name(a) + '!' : out.says) + '</small>';
+    out.orders.forEach(function (o) { var q = orderAt(o); K.burst(puffs, q.x, lay.gy + lay.gh * 0.8, 10, ['#6bcf6a', '#fff'], lay.cell * 2, lay.cell * 0.05, 0); });
+    if (out.kind === 'duck') g.nests.forEach(function (n) { bounce[n.id] = -0.2; });
+    if (out.kind === 'pig') { bounce[g.board[out.to].id] = 0; glide.push({ id: g.board[out.to].id, x: p.x, y: p.y, t: 0 }); }
+    if (out.kind === 'elephant' || out.kind === 'frog') K.burst(puffs, mid.x, mid.y, 18, ['#fff', '#ffe27a', '#ffb1d0'], lay.cell * 2.6, lay.cell * 0.055, lay.cell);
+    if (out.fresh) { save.book = g.book.slice(); store(); K.sfx('fresh'); say(p.x, p.y - lay.cell * 1.18, '📖 +' + out.points, '#ffe27a', 15); }
+    hud();
+    return out;
+  }
+  var NOISE = { cow: 'Mooo!', duck: 'Quack!', pig: 'Oink!', cat: 'Meow!', sheep: 'Baaa!', frog: 'Ribbit!', elephant: 'Toooot!', bee: 'Buzzz!' };
   function say(x, y, s, color, size) { words.push({ x: Math.max(60, Math.min(st.w - 60, x)), y: y, s: s, color: color, size: size, t: 0 }); }
 
   // ---------- dragging ----------
@@ -113,7 +133,7 @@
     pid = null; var d = drag; if (!d) return;
     var t = target(), out = null; drag = null;
     if (e.type !== 'pointerup' || mode !== 'play') return;
-    if (!d.moved) { if (d.from.nest !== undefined) { var free = g.board.indexOf(null); if (free >= 0) out = act(d.from, { cell: free }); if (out) glide.push({ id: d.a.id, x: nestAt(d.from.nest).x, y: nestAt(d.from.nest).y, t: 0 }); else K.sfx('no'); } return; }
+    if (!d.moved) { if (d.from.nest !== undefined) { var free = g.board.indexOf(null); if (free >= 0) out = act(d.from, { cell: free }); if (out) glide.push({ id: d.a.id, x: nestAt(d.from.nest).x, y: nestAt(d.from.nest).y, t: 0 }); else K.sfx('no'); } else speak(d.from.cell); return; }
     if (t && t.nest === undefined) out = act(d.from, t);
     if (!out) { glide.push({ id: d.a.id, x: d.x, y: d.y + lay.cell * 0.2, t: 0 }); if (t && t.nest === undefined && t.cell !== d.from.cell) K.sfx('no'); }
   }
@@ -147,7 +167,9 @@
       if (can || (on && !a)) { c.fillStyle = on ? 'rgba(255,240,150,.85)' : 'rgba(255,255,255,' + (0.32 + 0.16 * Math.sin(time * 6)) + ')'; K.box(c, x + 3, y + 3, L.cell - 6, L.cell - 6, 14); c.fill(); }
       if (can && on) preview = R.mix(held, a);
     }
-    for (i = 0; i < 16; i++) { var b = g.board[i]; if (!b || b === held) continue; var p = spot(i); animal(c, b, p.x, p.y, L.cell * 1.02, dt); if (bounce[b.id] === undefined || bounce[b.id] >= 0) D.badge(c, L.x + (i % 4 + 1) * L.cell - 14, L.y + (i >> 2) * L.cell + 14, 10, b.size); }
+    for (i = 0; i < 16; i++) { var b = g.board[i]; if (!b || b === held) continue; var p = spot(i), can2 = R.canSpeak(g, i); animal(c, b, p.x, p.y, L.cell * 1.02, dt); if (bounce[b.id] === undefined || bounce[b.id] >= 0) D.badge(c, L.x + (i % 4 + 1) * L.cell - 14, L.y + (i >> 2) * L.cell + 14, 10, b.size); if (can2) D.note(c, L.x + (i % 4) * L.cell + 15, L.y + (i >> 2) * L.cell + 15 + Math.sin(time * 4 + i) * 1.5, 13); }
+    for (i = rings.length - 1; i >= 0; i--) { var ri = rings[i]; ri.t += dt * 1.4; if (ri.t >= 1) { rings.splice(i, 1); continue; } if (ri.t > 0) { c.globalAlpha = 1 - ri.t; c.strokeStyle = '#fff'; c.lineWidth = 6 * (1 - ri.t) + 1; c.beginPath(); c.arc(ri.x, ri.y, L.cell * (0.4 + ri.t * 2.6), 0, 7); c.stroke(); } }
+    c.globalAlpha = 1;
     // nests and gate
     for (i = 0; i < 3; i++) { var n = nestAt(i); D.nest(c, n.x, n.y, L.tw * 0.94); if (g.nests[i] && g.nests[i] !== held) animal(c, g.nests[i], n.x, n.y + 2, Math.min(L.cell, L.tw) * 1.12, dt); }
     D.gate(c, L.gx + 3.5 * L.tw, L.ty + L.th * 0.9, L.tw * 0.78, held && to && to.gate && drag.from.cell !== undefined);
@@ -158,9 +180,28 @@
       D.put(c, held, hx, hy, L.cell * 1.12, 1 + Math.sin(drag.t * 12) * 0.03, 'ok', false);
     }
     K.puffs(c, puffs, dt);
+    if (mode === 'play' && !drag) helper(c, dt);
     c.textAlign = 'center'; c.lineJoin = 'round';
     for (i = words.length - 1; i >= 0; i--) { var q = words[i]; q.t += dt * 0.95; if (q.t >= 1) { words.splice(i, 1); continue; } c.globalAlpha = Math.min(1, 2.4 - q.t * 2.4); c.font = '900 ' + q.size + 'px ui-rounded, system-ui, sans-serif'; c.strokeStyle = 'rgba(40,50,60,.75)'; c.lineWidth = 5; c.strokeText(q.s, q.x, q.y - ease(q.t) * 26); c.fillStyle = q.color; c.fillText(q.s, q.x, q.y - ease(q.t) * 26); }
     c.globalAlpha = 1;
+  }
+  // ---------- the helper: a hand plays the first order with a new player, and later shows the first voice ----------
+  function helpMove() {
+    var o = g.orders[0], i, at = function (f) { for (var n = 0; n < 16; n++) if (g.board[n] && f(g.board[n], n)) return n; return -1; };
+    if (save.helped) { i = save.spoke ? -1 : at(function (a, n) { return R.canSpeak(g, n); }); return i < 0 ? null : { a: spot(i), tap: true }; }
+    i = at(function (a) { return R.wants(o, a); }); if (i >= 0) return { a: spot(i), b: { x: orderAt(0).x, y: lay.gy + lay.gh * 0.55 } };
+    var b = at(function (a) { return a.size === 1 && a.body === o.body; });
+    var h = -1, n = -1; g.nests.forEach(function (a, k) { if (a.head === o.head) h = k; if (a.body === o.body) n = k; });
+    if (b >= 0 && h >= 0) return { a: nestAt(h), b: spot(b) };
+    if (b >= 0) { i = at(function (a, k) { return a.size === 1 && a.head === o.head && k !== b; }); return i < 0 ? null : { a: spot(i), b: spot(b) }; }
+    i = g.board[5] ? g.board.indexOf(null) : 5; return n >= 0 && i >= 0 ? { a: nestAt(n), b: spot(i) } : null;
+  }
+  function helper(c, dt) {
+    idle += dt; if (idle < 0.7) return;
+    var m = helpMove(); if (!m) return;
+    helpT += dt; var t = helpT % (m.tap ? 1.7 : 2.6), up3 = lay.cell * 0.35, k = m.tap ? 0 : K.ease(t, 0.6, 1.6), x = m.a.x + ((m.b || m.a).x - m.a.x) * k, y = m.a.y - up3 + ((m.b || m.a).y - m.a.y) * k, end = m.tap ? 1 : 1.7;
+    if (!m.tap && k > 0) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 5; c.setLineDash([1, 12]); c.lineCap = 'round'; c.beginPath(); c.moveTo(m.a.x, m.a.y - up3); c.lineTo(x, y); c.stroke(); c.setLineDash([]); }
+    K.hand(c, x, y, 84, t < end ? K.ease(t, 0.3, 0.5) : 1 - K.ease(t, end, end + 0.2), K.ease(t, 0, 0.25) * (1 - K.ease(t, end + 0.2, end + 0.6)));
   }
   function customer(c, i, dt, held) {
     var o = g.orders[i], L = lay, p = orderAt(i), k = comes[i] = Math.min(1, comes[i] + dt * 2.4); if (k <= 0) return;
@@ -173,7 +214,7 @@
     // turns left: a bar and a number
     var bx = p.x - w * 0.02, by = L.gy + L.gh - 25 + up2, bw = w * 0.5;
     c.fillStyle = 'rgba(30,60,40,.45)'; K.box(c, bx, by, bw, 22, 11); c.fill(); c.fillStyle = low ? '#ef5f5f' : part < 0.5 ? '#ffb52e' : '#6bcf6a'; K.box(c, bx + 3, by + 3, Math.max(16, (bw - 6) * part), 16, 8); c.fill();
-    c.fillStyle = '#fff'; c.font = '900 14px ui-rounded, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(o.left, bx + bw / 2, by + 16); c.globalAlpha = 1;
+    c.fillStyle = '#fff'; c.font = '900 14px ui-rounded, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(g.doze ? 'z' + 'zz'.slice(0, g.doze - 1) : o.left, bx + bw / 2, by + 16); if (g.honey) D.coin(c, x + 15, y + 15, 12); c.globalAlpha = 1;
   }
 
   // The title is the whole idea in one picture: this and that become something else.
@@ -199,6 +240,13 @@
       else { c.fillStyle = '#c9bca6'; c.font = '900 ' + s * 0.45 + 'px ui-rounded, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('?', (j + 0.5) * s, (i + 0.66) * s); }
     }); });
   }
+
+  // Under the book: what the voices do.
+  R.KINDS.forEach(function (k) {
+    var row = document.createElement('div'), cv3 = document.createElement('canvas'), p = document.createElement('p'), b = document.createElement('b');
+    cv3.width = 140; cv3.height = 124; D.draw(cv3.getContext('2d'), { head: k, body: k }, 'glee');
+    b.textContent = NOISE[k]; p.appendChild(b); p.appendChild(document.createTextNode(' ' + R.VOICE[k])); row.appendChild(cv3); row.appendChild(p); $('voices').appendChild(row);
+  });
 
   $('playBtn').addEventListener('click', start); $('againBtn').addEventListener('click', start);
   $('homeBtn').addEventListener('click', home); $('backBtn').addEventListener('click', home);

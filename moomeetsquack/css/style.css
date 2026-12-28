@@ -9,3 +9,9 @@
 .page { background: var(--card); color: var(--cardink); border-radius: 26px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 12px; max-height: 100%; width: 100%; }
 .page .scroll { overflow: auto; width: 100%; }
 #bookPic { display: block; margin: 0 auto; }
+.page h3 { margin: 14px 4px 6px; font-size: 1rem; }
+#voices { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 10px; text-align: left; }
+#voices div { display: flex; align-items: center; gap: 8px; }
+#voices canvas { width: 46px; flex: none; }
+#voices p { margin: 0; font-size: .92rem; line-height: 1.25; }
+#toast small { display: block; font-size: 1.05rem; margin-top: 4px; }

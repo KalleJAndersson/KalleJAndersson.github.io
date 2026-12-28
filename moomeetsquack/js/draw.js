@@ -93,6 +93,15 @@
     c.drawImage(p, x - r, y - r, r * 2, r * 2);
   }
 
+  // This one has something to say: tap it.
+  function note(c, x, y, r) {
+    c.drawImage(K.pic('note', 48, 48, function (g) { K.disc(g, 24, 24, 23, '#fff'); K.disc(g, 24, 24, 19.5, '#a878e0'); K.oval(g, 18, 32, 5.5, 4.2, '#fff', -0.3); K.oval(g, 31, 29, 5.5, 4.2, '#fff', -0.3); g.beginPath(); g.moveTo(22, 32); g.lineTo(22, 15); g.lineTo(35, 12); g.lineTo(35, 29); g.lineJoin = 'round'; stroke(g, '#fff', 3.2); }, DOTS * 0.6), x - r, y - r, r * 2, r * 2);
+  }
+  // The bee's honey: the next customer pays double.
+  function coin(c, x, y, r) {
+    c.drawImage(K.pic('double', 48, 48, function (g) { K.disc(g, 24, 24, 23, '#a86410'); K.disc(g, 24, 24, 20, '#ffc63d'); g.fillStyle = '#7a4408'; g.font = '900 22px ui-rounded, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('×2', 24, 25.5); }, DOTS * 0.6), x - r, y - r, r * 2, r * 2);
+  }
+
   // ---------- customers ----------
   var SKIN = ['#ffd9b8', '#d99a6c', '#f3bd90', '#a86e48', '#ffe3cd', '#8a5636'], HAIR = ['#6a3d2a', '#2d2330', '#e0a23c', '#c8553d', '#b9b3c4', '#4a2f22', '#ff7fae'], CLOTH = ['#5b8def', '#ef6f6c', '#49b48a', '#a878e0', '#f2a03d', '#3fb3c8'];
   function guest(no, mood) {
@@ -133,5 +142,5 @@
     c.fillStyle = open ? '#ffd98a' : '#d99a5a'; [-42, -28, -14].forEach(function (q) { K.box(c, -28, q, 57, 8, 3); c.fill(); }); c.beginPath(); c.moveTo(-24, -8); c.lineTo(25, -38); stroke(c, open ? '#ffd98a' : '#d99a5a', 6);
     c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-4, -30); c.lineTo(8, -21); c.lineTo(-4, -12); c.fill();
   }
-  root.Draw = { draw: draw, pic: pic, put: put, badge: badge, guest: guest, farm: farm, nest: nest, gate: gate, SCALE: SCALE };
+  root.Draw = { draw: draw, pic: pic, put: put, badge: badge, note: note, coin: coin, guest: guest, farm: farm, nest: nest, gate: gate, SCALE: SCALE };
 })(window);
