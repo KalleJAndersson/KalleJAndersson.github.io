@@ -254,6 +254,7 @@ html[data-look] .tog-game { background: var(--panel2, #2b2358); color: var(--ink
 html[data-look] .tog-bar { background: rgba(0,0,0,.45); }
 html[data-look] .squads { background: var(--panel); border-color: #7a5be0; color: var(--ink); }
 html[data-look] .kingpart { background: #3a2f14; border-color: #a87c14; color: #fff3cf; }
+html[data-look] .duelpart { background: #45163a; border-color: #d1468f; color: #ffe3f0; }
 html[data-look] .squads.on { background: #2b1450; border-color: #ffd23f; color: #fff; }
 html[data-look] .pick { background: var(--panel2); border-color: var(--edge); color: var(--ink); }
 html[data-look] .pick[aria-pressed=true] { background: #1d4a31; border-color: #4fc27f; color: #fff; }
