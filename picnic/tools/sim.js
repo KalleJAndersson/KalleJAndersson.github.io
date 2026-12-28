@@ -31,8 +31,9 @@ function roominess(board) {
   return n;
 }
 
-function play(seed, kind) {
-  var g = PP.newGame(seed);
+// calm: without ants, as it was before 28 Dec 2026
+function play(seed, kind, calm) {
+  var g = PP.newGame(seed, 'classic', calm);
   var guard = 0;
   while (!g.over && guard++ < 5000) {
     var ms = moves(g);
@@ -48,7 +49,7 @@ function play(seed, kind) {
         PP.PIECES[id].cells.forEach(function (c) { b[(m[1] + c[0]) * 8 + m[2] + c[1]] = 'x'; });
         l.rows.forEach(function (r) { for (var c = 0; c < 8; c++) b[r * 8 + c] = ''; });
         l.cols.forEach(function (c) { for (var r = 0; r < 8; r++) b[r * 8 + c] = ''; });
-        var v = (l.rows.length + l.cols.length) * 10 + roominess(b) + Math.random() * 0.1;
+        var v = (l.rows.length + l.cols.length) * 10 + roominess(b) + antWorth(g, l) + Math.random() * 0.1;
         if (v > best) { best = v; pick = m; }
       });
     }
@@ -57,9 +58,18 @@ function play(seed, kind) {
   return g;
 }
 
-function run(kind, n) {
+// Lines with an ant in them are worth more, the more so when it is about to dig; so are lines beside an anthill.
+function antWorth(g, l) {
+  var v = 0;
+  function hit(i) { return l.rows.indexOf(i >> 3) >= 0 || l.cols.indexOf(i & 7) >= 0; }
+  (g.ants || []).forEach(function (a) { if (hit(a.i)) v += 5 + 10 / a.t; });
+  g.board.forEach(function (x, i) { if (x === PP.HILL && (hit(i - 8) || hit(i + 8) || hit(i - 1) || hit(i + 1))) v += 4; });
+  return v;
+}
+
+function run(kind, n, calm) {
   var scores = [];
-  for (var i = 0; i < n; i++) scores.push(play(PP.dailySeed('2027-01-' + (i + 1)), kind).score);
+  for (var i = 0; i < n; i++) scores.push(play(PP.dailySeed('2027-01-' + (i + 1)), kind, calm).score);
   scores.sort(function (a, b) { return a - b; });
   var hit = scores.filter(function (s) { return s >= PP.DAILY_TARGET; }).length;
   return { kind: kind, median: scores[n >> 1], p10: scores[Math.floor(n * 0.1)], p90: scores[Math.floor(n * 0.9)], hitTarget: hit + '/' + n };
@@ -67,6 +77,7 @@ function run(kind, n) {
 
 if (require.main === module) {
   console.log(run('random', 40));
-  console.log(run('careful', 20));
+  console.log(run('careful', 60));
+  console.log('without ants', run('careful', 60, true));
 }
 module.exports = { play: play, run: run };

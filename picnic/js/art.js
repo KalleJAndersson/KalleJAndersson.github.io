@@ -5,8 +5,28 @@
   var S = Scenery, P = S.path, O = S.oval, D = S.disc, Q = S.box, T = Toons;
   function id(n) { return document.getElementById(n); }
 
+  function small(px, draw) {   // drawn on a 100 x 100 square
+    var c = document.createElement('canvas'), k = Math.min(3, window.devicePixelRatio || 1), x = c.getContext('2d');
+    c.width = c.height = Math.round(px * k); c.style.width = c.style.height = '100%'; x.scale(c.width / 100, c.height / 100); draw(x); return c;
+  }
+  function ant(c) {
+    c.lineCap = c.lineJoin = 'round';
+    P(c, 'M44 60L30 50L20 58M50 62L46 80L36 86M57 60L68 78L80 82M42 44L28 36L20 40M58 42L74 34L84 40', null, '#fff', 11);
+    [[36, 66, 20, 17], [52, 52, 13, 12], [66, 36, 19, 17]].forEach(function (b) { O(c, b[0], b[1], b[2] + 3.5, b[3] + 3.5, '#fff'); });
+    P(c, 'M44 60L30 50L20 58M50 62L46 80L36 86M57 60L68 78L80 82M42 44L28 36L20 40M58 42L74 34L84 40', null, '#4a2438', 5);
+    P(c, 'M60 22Q56 8 46 8M74 22Q78 8 90 10', null, '#4a2438', 4.5); D(c, 46, 8, 4, '#4a2438'); D(c, 90, 10, 4, '#4a2438');
+    O(c, 36, 66, 20, 17, '#7a3350'); O(c, 52, 52, 13, 12, '#8f3f5e'); O(c, 66, 36, 19, 17, '#a34b6d'); O(c, 31, 60, 8, 5, 'rgba(255,255,255,.35)', -0.5);
+    [59, 73].forEach(function (x) { D(c, x, 34, 5.5, '#fff'); D(c, x + 1, 35, 3, S.INK); }); P(c, 'M60 43Q66 48 72 43', null, S.INK, 2.6);
+  }
+  function hill(c) {
+    O(c, 50, 84, 44, 10, 'rgba(80,30,20,.25)'); P(c, 'M8 84C22 78 28 34 42 26Q50 21 58 26C72 34 78 78 92 84Q50 98 8 84Z', '#8f5a32'); P(c, 'M14 82C26 74 32 38 44 30Q50 27 54 30C62 40 62 74 70 88Q40 92 14 82Z', '#b87a48');
+    O(c, 50, 29, 11, 5.5, '#3d2018'); [[30, 70], [44, 58], [60, 72], [70, 62], [40, 80], [54, 44]].forEach(function (q) { D(c, q[0], q[1], 2.6, '#6e4124'); });
+  }
+
   // One tile of food: a soft sweet-looking square with the drawing on it.
   window.Art = {
+    ant: function (px) { return small(px, ant); },
+    hill: function (px) { return small(px, hill); },
     tile: function (el, F, px) {
       el.style.setProperty('--c', F.color);
       el.textContent = '';

@@ -73,7 +73,7 @@
     var k = today();
     if (mode === 'daily') {
       dayKey = k;
-      g = save.dailyRun && save.dailyRun.key === k && !save.dailyRun.game.over ? save.dailyRun.game : PP.newGame(PP.dailySeed(k), 'daily');
+      g = save.dailyRun && save.dailyRun.key === k && !save.dailyRun.game.over ? save.dailyRun.game : PP.dailyGame(k);
     } else {
       dayKey = '';
       if (!(save.current && !save.current.over)) { save.current = PP.newGame(window.BOARD_SEED || (Math.random() * 2e9) | 0, 'classic'); save.games++; }
@@ -99,6 +99,7 @@
   }
   function foodEl(food) {
     var f = document.createElement('div');
+    if (food === PP.HILL) { f.className = 'hill'; f.appendChild(Art.hill($('board').clientWidth / 8 || 44)); return f; }
     var F = PP.FOODS[food];
     f.className = 'food'; Art.tile(f, F, $('board').clientWidth / 8 || 44);
     return f;
@@ -110,6 +111,27 @@
       c.innerHTML = '';
       if (g.board[i]) c.appendChild(foodEl(g.board[i]));
     }
+    drawAnts();
+  }
+  function antEl(a) {
+    var e = document.createElement('div'), n = document.createElement('b');
+    e.className = 'ant' + (a.t <= 2 ? ' soon' : ''); e.appendChild(Art.ant($('board').clientWidth / 8 || 44));
+    n.textContent = a.t; e.appendChild(n); return e;
+  }
+  function drawAnts(came) {
+    cells.forEach(function (c) { var o = c.querySelector('.ant:not(.fly)'); if (o) o.remove(); });
+    (g.ants || []).forEach(function (a) { var e = antEl(a); if (a.i === came) e.classList.add('new'); cells[a.i].appendChild(e); });
+  }
+  // What the ants did after a drop.
+  function antNews(A) {
+    A.shooed.forEach(function (i, n) {
+      var old = cells[i].querySelector('.ant'); if (old) old.remove();
+      var e = antEl({ t: '' }); e.classList.add('fly'); e.style.setProperty('--dx', (n % 2 ? -1 : 1) * (60 + n * 25) + 'px'); cells[i].appendChild(e);
+      setTimeout(function () { e.remove(); }, 800);
+      tone(700, 0.1, 'triangle', 0.12, 0.1 + n * 0.08); tone(1100, 0.18, 'triangle', 0.1, 0.18 + n * 0.08);
+    });
+    if (A.dug.length) { tone(130, 0.2, 'triangle', 0.18); buzz(40); }
+    if (A.came >= 0) { tone(880, 0.05, 'square', 0.03); tone(990, 0.05, 'square', 0.03, 0.07); }
   }
   function renderHud() {
     $('scoreTxt').textContent = g.score;
@@ -228,11 +250,15 @@
         c.classList.add('pop');
       });
       sndClear(res.lines, res.combo); buzz(25);
-      var msg = res.spotless ? 'Spotless! +' + res.points : (res.lines > 1 ? res.lines + ' lines! ' : 'Packed! ') + '+' + res.points;
+      var msg = res.spotless ? 'Spotless! +' + res.points : (res.ants.shooed.length ? 'Shoo! ' : res.lines > 1 ? res.lines + ' lines! ' : 'Packed! ') + '+' + res.points;
       if (res.combo > 1) msg += ' · combo ×' + res.combo;
       toast(msg);
-      setTimeout(function () { if (g) { renderBoard(); } }, 360);
-    }
+      setTimeout(function () { if (g) { renderBoard(); drawAnts(res.ants.came); } }, res.ants.shooed.length ? 700 : 360);
+    } else if (res.ants.dug.length) renderBoard();
+    else drawAnts(res.ants.came);
+    antNews(res.ants);
+    if (res.ants.came >= 0 && !save.antSeen) { save.antSeen = true; setTimeout(function () { toast('An ant! Pack that treat away before 0', 2600); }, res.lines ? 1100 : 300); }
+    else if (res.ants.dug.length && !save.hillSeen) { save.hillSeen = true; toast('Anthill! Pack a line beside it', 2600); }
     if (g.mode === 'classic' && window.Leaderboard && Leaderboard.season) Leaderboard.season({ score: g.score });
     if (g.mode === 'classic' && g.score > save.best) save.best = g.score;
     if (g.mode === 'daily' && g.score >= PP.DAILY_TARGET && g.score - res.points < PP.DAILY_TARGET) {
@@ -244,10 +270,10 @@
   }
 
   var toastT = 0;
-  function toast(text) {
+  function toast(text, ms) {
     var t = $('toast');
-    t.textContent = text; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
-    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 1000);
+    t.textContent = text; t.style.animationDuration = (ms || 1000) + 'ms'; t.classList.toggle('long', !!ms); t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, ms || 1000);
   }
 
   // ---------- end of picnic ----------
@@ -280,7 +306,7 @@
       var best = g.score >= save.best;
       $('endTitle').textContent = best && g.score ? 'New best picnic!' : 'Blanket full';
       $('endStars').textContent = best && g.score ? '🏆' : '🧺';
-      $('endText').textContent = 'Best ' + save.best + ' pts. ' + g.lines + ' lines packed away.';
+      $('endText').textContent = 'Best ' + save.best + ' pts. ' + g.lines + ' lines packed away' + (g.shooed ? ', ' + g.shooed + (g.shooed === 1 ? ' ant' : ' ants') + ' shooed' : '') + '.';
     }
     store();
     if (g.mode === 'daily' && window.Leaderboard) Leaderboard.compare($('endCompare'), 'today');

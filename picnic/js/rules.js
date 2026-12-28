@@ -5,6 +5,11 @@
   var SIZE = 8;
   var DAILY_TARGET = 1000;
 
+  // Ants smell the food. One climbs onto a treat every few drops and counts down. Pack that treat away in a full
+  // line and the ant tumbles off for points. If it is still there at zero, the treat becomes an anthill, which
+  // blocks its row and column until a line right beside it is packed away.
+  var HILL = '#', ANT_WAIT = 7, ANT_POINTS = 40, ANTS_MAX = 3, ANTS_DAILY_FROM = '2026-12-30';
+
   // Each treat is a shape plus the food drawn on it. Shapes are rotated here,
   // so every orientation is its own piece in the deal.
   var FOODS = {
@@ -86,9 +91,10 @@
     return b;
   }
 
-  function newGame(seed, mode) {
+  function newGame(seed, mode, calm) {
     var g = { board: emptyBoard(), tray: [], score: 0, combo: 0, lines: 0, placed: 0,
       rng: seed | 0, mode: mode || 'classic', over: false, clears: [] };
+    if (!calm) { g.ants = []; g.antRng = (seed ^ 0x5bd1e995) | 0; g.antNext = 5; g.shooed = 0; }
     deal(g);
     return g;
   }
@@ -129,7 +135,7 @@
     var rows = [], cols = [];
     for (var i = 0; i < SIZE; i++) {
       var rf = true, cf = true;
-      for (var j = 0; j < SIZE; j++) { if (!b[i * SIZE + j]) rf = false; if (!b[j * SIZE + i]) cf = false; }
+      for (var j = 0; j < SIZE; j++) { var a = b[i * SIZE + j], d = b[j * SIZE + i]; if (!a || a === HILL) rf = false; if (!d || d === HILL) cf = false; }
       if (rf) rows.push(i);
       if (cf) cols.push(i);
     }
@@ -139,6 +145,35 @@
   function clearPoints(lines, combo) {
     if (!lines) return 0;
     return 40 * lines * (lines + 1) * Math.max(1, combo);
+  }
+
+  // The ants' turn, after a drop. cleared: the cells packed away just now.
+  function antsMove(g, cleared) {
+    var out = { shooed: [], dug: [], flat: [], came: -1, points: 0 }, was = {};
+    if (!g.ants) return out;
+    cleared.forEach(function (i) { was[i] = 1; });
+    g.ants = g.ants.filter(function (a) {
+      if (was[a.i]) { out.shooed.push(a.i); return false; }
+      if (--a.t > 0) return true;
+      g.board[a.i] = HILL; out.dug.push(a.i); return false;
+    });
+    g.shooed += out.shooed.length;
+    out.points = ANT_POINTS * out.shooed.length * (out.shooed.length + 1) / 2 * Math.max(1, g.combo);
+    if (cleared.length) g.board.forEach(function (v, i) {
+      if (v !== HILL || out.dug.indexOf(i) >= 0) return;
+      var c = i % SIZE;
+      if (was[i - SIZE] || was[i + SIZE] || (c && was[i - 1]) || (c < SIZE - 1 && was[i + 1])) { g.board[i] = ''; out.flat.push(i); }
+    });
+    if (g.placed >= g.antNext && g.ants.length < ANTS_MAX) {
+      var food = [];
+      g.board.forEach(function (v, i) { if (v && v !== HILL && !g.ants.some(function (a) { return a.i === i; })) food.push(i); });
+      if (food.length) {
+        var o = { rng: g.antRng }; out.came = food[Math.floor(rand(o) * food.length)]; g.antRng = o.rng;
+        g.ants.push({ i: out.came, t: ANT_WAIT });
+        g.antNext = g.placed + (g.placed > 90 ? 4 : g.placed > 40 ? 5 : 6);
+      }
+    }
+    return out;
   }
 
   // Put tray slot down at row/col. Returns what happened, or null if it can't go there.
@@ -158,14 +193,16 @@
     var pts = p.cells.length + clearPoints(n, g.combo);
     var empty = g.board.every(function (v) { return !v; });
     if (empty && n) pts += 300;
-    g.score += pts;
     g.lines += n;
     g.placed++;
+    var ants = antsMove(g, cells);
+    pts += ants.points;
+    g.score += pts;
     g.clears.push(n);
     g.tray[slot] = null;
     if (g.tray.every(function (t) { return t === null; })) deal(g);
     else g.over = !hasMove(g);
-    return { points: pts, lines: n, rows: lines.rows, cols: lines.cols, cleared: cells, combo: g.combo, spotless: empty && n > 0 };
+    return { points: pts, lines: n, rows: lines.rows, cols: lines.cols, cleared: cells, combo: g.combo, spotless: empty && n > 0, ants: ants };
   }
 
   // ---- dates, daily picnic and streaks ----
@@ -177,6 +214,7 @@
     var pa = a.split('-').map(Number), pb = b.split('-').map(Number);
     return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
   }
+  function dailyGame(key) { return newGame(dailySeed(key), 'daily', key < ANTS_DAILY_FROM); }
   function dailySeed(key) { return seedOf('picnic-' + key); }
   // '2026-12-25' -> '25 Dec'
   function dateLabel(key) { var p = key.split('-'); return +p[2] + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[p[1] - 1]; }
@@ -232,6 +270,7 @@
 
   var api = {
     SIZE: SIZE, DAILY_TARGET: DAILY_TARGET, FOODS: FOODS, PIECES: PIECES,
+    HILL: HILL, ANT_WAIT: ANT_WAIT, ANT_POINTS: ANT_POINTS, dailyGame: dailyGame,
     newGame: newGame, canPlace: canPlace, fitsAnywhere: fitsAnywhere, hasMove: hasMove,
     linesAfter: linesAfter, place: place, clearPoints: clearPoints, seedOf: seedOf,
     dateKey: dateKey, daysBetween: daysBetween, graceOk: graceOk, dailySeed: dailySeed, dateLabel: dateLabel,
