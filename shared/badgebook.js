@@ -166,6 +166,14 @@
       ["woke40","⏰","Wake 40 animals in one round",""],
       ["k100","💯","Score 100,000",""],
       ["m1","👑","Score 1,000,000",""] ] },
+    "highdrama": { title: "High Drama", save: "highdrama.v1", at: "badges", badges: [
+      ["tea1","🫖","Serve the first cup of tea",""],
+      ["catch25","🧳","Catch 25 things in a show",""],
+      ["bravo","👏","Applause times five",""],
+      ["rose8","🌹","8 roses in a show",""],
+      ["tea4","🎭","Serve four cups in one show",""],
+      ["calm","🐸","Tea served twice without a scratch",""],
+      ["k15","👑","Score 15,000",""] ] },
     "iceroad": { title: "Ice Road", save: "iceroad.v1", at: "badges", badges: [
       ["first","🛣️","First Road","Get a road through all three seasons."],
       ["props","🧊","Ice Whisperer","Pass a lake while using ice pins."],
@@ -286,6 +294,15 @@
       ["dusk","🌇","Spell 24 words in a round",""],
       ["nine","🐋","Spell a word with 9 letters",""],
       ["k50","👑","Score 50,000",""] ] },
+    "sleepwalkinn": { title: "Sleepwalk Inn", save: "sleepwalkinn.v1", at: "badges", badges: [
+      ["first","🛏️","The first guest in bed",""],
+      ["calm","😴","Three guests home and nobody stirred",""],
+      ["once","🎯","Three guests home at the first try",""],
+      ["live","🏃","Move a prop while they walk, and still all calm",""],
+      ["float","☂️","Float across a hole",""],
+      ["wings","🔑","Keys to all five wings",""],
+      ["all","🛎️","Night porter of the year",""],
+      ["daily","📅","Five hotels of the day",""] ] },
     "slothinahurry": { title: "Sloth in a Hurry", save: "slothinahurry.v1", at: "badges", badges: [
       ["m150","🌅","Swing into the evening",""],
       ["x10","🔥","Reach ×10",""],

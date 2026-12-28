@@ -62,7 +62,8 @@
     ['sneezerocket', 'Germ Rocket', 60, [90, 170, 290]],
     ['chillhill', 'Chill Hill', 75, [250, 600, 1100]],
     ['kernelpanic', 'Kernel Panic', 90, [120, 400, 850]],
-    ['saycheese', 'Say Cheese, Eric!', 75, [2500, 5800, 9100]]
+    ['saycheese', 'Say Cheese, Eric!', 75, [2500, 5800, 9100]],
+    ['highdrama', 'High Drama', 75, [1500, 3200, 4200]]
   ];
 
   function hash(text) { var h = 2166136261; for (var i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); h = Math.imul(h ^ (h >>> 15), 2246822507); return (h ^ (h >>> 13)) >>> 0; }
