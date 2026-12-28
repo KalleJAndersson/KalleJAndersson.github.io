@@ -143,4 +143,66 @@ test('grace day forgives one missed day, at most once a week', function () {
   assert.ok(TC.graceOk('2026-12-31', '2026-12-26', '2027-01-02'), 'a week later it is back');
 });
 
+function crop(c, age) { return { t: 'crop', c: c, age: age, wet: false }; }
+
+test('no visitors the first days, then more and more, and never two in one lane', function () {
+  var s = TC.newSave(3), seen = [];
+  for (var d = 0; d < 30; d++) {
+    TC.sleep(s); seen.push(s.guests.length);
+    var lanes = s.guests.map(function (g) { return g.side + g.lane; });
+    assert.strictEqual(new Set(lanes).size, lanes.length);
+  }
+  assert.deepStrictEqual(seen.slice(0, 3), [0, 0, 1], 'the first one comes on day 4');
+  assert.strictEqual(Math.max.apply(null, seen), 2, 'a small garden never gets more than two');
+});
+
+test('a visitor eats the first crop it likes in its lane, so a cheap one can be bait', function () {
+  var s = TC.newSave(1);
+  s.tiles[4] = crop('sunflower', 1); s.tiles[5] = crop('carrot', 0); s.tiles[6] = crop('lettuce', 3);
+  s.guests = [{ who: 'rabbit', side: 'row', lane: 1 }];
+  assert.strictEqual(TC.target(s, s.guests[0]), 5);
+  var r = TC.sleep(s);
+  assert.strictEqual(r.visits[0].crop, 'carrot');
+  assert.strictEqual(s.tiles[5].t, 'soil');
+  assert.strictEqual(s.tiles[6].c, 'lettuce');
+});
+
+test('the scarecrow saves the lane, earns coins, and moves when it is needed elsewhere', function () {
+  var s = TC.newSave(1);
+  s.tiles[5] = crop('carrot', 1);
+  s.guests = [{ who: 'crow', side: 'col', lane: 0 }, { who: 'rabbit', side: 'col', lane: 1 }];
+  assert(TC.guard(s, 0)); assert(TC.guard(s, 1));
+  assert.deepStrictEqual(s.guard, [1]);
+  s.upg.scare2 = true;
+  assert(TC.guard(s, 0));
+  assert.deepStrictEqual(s.guard, [1, 0]);
+  assert(!TC.guard(s, 0), 'a second tap takes it away');
+  var coins = s.coins; TC.sleep(s);
+  assert.strictEqual(s.coins, coins + TC.FRIGHT);
+  assert.strictEqual(s.tiles[5].c, 'carrot');
+});
+
+test('four ripe crops in a square become a giant after a night, one tap picks it', function () {
+  var s = TC.newSave(1);
+  [5, 6, 9, 10].forEach(function (i) { s.tiles[i] = crop('carrot', 2); });
+  assert.deepStrictEqual(TC.sleep(s).giants, ['carrot']);
+  s.guests = [{ who: 'rabbit', side: 'row', lane: 1 }];
+  assert.strictEqual(TC.target(s, s.guests[0]), -1, 'too big to eat');
+  s.coins = 500; assert(TC.buy(s, 'plot5').ok);        // the garden grows around it
+  var at = s.tiles.findIndex(function (t) { return t.big === 3; }), r = TC.tap(s, at);
+  assert(r.giant); assert.strictEqual(s.basket.carrot, 8);
+  assert.strictEqual(s.tiles.filter(function (t) { return t.big !== undefined || t.t === 'crop'; }).length, 0);
+});
+
+test('requests run out of time, a croft from before the visitors goes on as it was', function () {
+  var s = TC.newSave(1);
+  s.orders[0].left = 1; delete s.orders[1].left;
+  delete s.nights; delete s.guests; delete s.guard;
+  var keep = s.orders[1], r = TC.sleep(s);
+  assert(s.orders.indexOf(keep) >= 0);
+  assert.strictEqual(s.orders.length, 3);
+  assert(r.news.some(function (n) { return /ran out of time/.test(n); }));
+  assert.deepStrictEqual(s.guests, []);
+});
+
 console.log(passed + ' tests passed');

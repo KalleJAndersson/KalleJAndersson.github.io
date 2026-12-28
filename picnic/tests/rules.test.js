@@ -87,6 +87,29 @@ test('share text has stars, score and streak', function () {
   assert(t.indexOf('18 Dec') > 0 && t.indexOf('⭐⭐☆') >= 0 && t.indexOf('🔥3') >= 0 && t.indexOf('2600') >= 0);
 });
 
+test('an ant comes, and packing its treat away shoos it for points', function () {
+  var g = PP.newGame(1); g.antNext = 99;
+  for (var c = 0; c < 7; c++) g.board[c] = 'cheese';
+  g.board[40] = 'pie'; g.ants = [{ i: 3, t: 2 }, { i: 40, t: 2 }]; g.tray = [0, 0, 0];
+  var r = PP.place(g, 0, 0, 7);
+  assert.deepStrictEqual(r.ants.shooed, [3]); assert.strictEqual(r.points, 1 + PP.clearPoints(1, 1) + PP.ANT_POINTS);
+  assert.deepStrictEqual(g.ants, [{ i: 40, t: 1 }]);
+});
+test('an ant left alone digs an anthill, which blocks its row until a line beside it is packed', function () {
+  var g = PP.newGame(1); g.antNext = 99;
+  for (var c = 0; c < 7; c++) g.board[c] = 'cheese';
+  g.ants = [{ i: 3, t: 1 }]; g.tray = [0, 0, 0];
+  g.board[0] = ''; PP.place(g, 0, 0, 0); assert.strictEqual(g.board[3], PP.HILL);
+  g.tray = [0, 0, 0]; assert.strictEqual(PP.place(g, 0, 0, 7).lines, 0);
+  for (c = 0; c < 7; c++) g.board[8 + c] = 'cheese';
+  var r = PP.place(g, 1, 1, 7); assert.deepStrictEqual(r.ants.flat, [3]); assert.strictEqual(g.board[3], '');
+});
+test('ants start with the picnic of 30 Dec, and a game saved before them goes on without', function () {
+  assert.ok(!PP.dailyGame('2026-12-29').ants); assert.ok(PP.dailyGame('2026-12-30').ants);
+  assert.deepStrictEqual(PP.dailyGame('2026-12-30').tray, PP.newGame(PP.dailySeed('2026-12-30'), 'daily', true).tray);
+  var g = PP.newGame(3, 'classic', true); g.tray = [0, 0, 0]; assert.strictEqual(PP.place(g, 0, 0, 0).ants.came, -1);
+});
+
 test('balance: careful play clears the daily target most days, random play does not', function () {
   var careful = sim.run('careful', 10), rnd = sim.run('random', 20);
   assert(parseInt(careful.hitTarget, 10) >= 6, JSON.stringify(careful));

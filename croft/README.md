@@ -8,6 +8,12 @@ dig, plant, water and pick with single taps, then sleep and watch it grow.
   Only watered crops grow overnight; rain waters everything. Strawberries keep fruiting (the plant stays, ♻ on the seed packet).
   The copper can waters every thirsty plant with one tap.
 - **Requests**: four neighbours post requests that pay far more than the stall and give hearts.
+- **Night visitors** (from day 4): in the morning you see who comes tonight and along which row or column. Each one eats
+  the first crop it likes (rabbit: carrot, lettuce; crow: sunflower, corn; hedgehog: strawberry, pumpkin). Tap a visitor to
+  put the scarecrow in its way (it drops 6 coins), or plant something cheap first in the lane as bait. More come over time.
+- **Giant crops**: four equal ripe crops in a square, left for one more night, join into a giant one that counts as 8.
+  Visitors leave giants alone, but not the four ripe crops waiting to become one.
+- **Requests have a deadline** (⏳), so think about what to plant.
 - **Decorate**: coins buy decorations that appear around the cottage. Cozy points give more energy each morning.
   Tools and land: boots, copper can, 5×5 and 6×6 garden.
 - **Daily letter**: the same letter for everyone each day. Send the basket it asks for to keep your 🔥 streak

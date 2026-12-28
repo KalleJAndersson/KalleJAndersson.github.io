@@ -21,3 +21,18 @@ body { background: #4a2a22; }
 .options button.right { background: linear-gradient(#ecffe9, #bff0c4); } .options button.wrong { background: linear-gradient(#fff0ee, #ffc9c2); }
 #play .sm-bet { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .gear, .belt, .smoke, .bulb, .spark { animation: none; } }
+
+/* feeding time, and questions that go backwards */
+.options.menu { grid-template-columns: repeat(3, minmax(0, 1fr)); } .options.menu button { height: 92px; } .options.menu .item { width: 100%; max-width: 104px; }
+.options.menu button.gone { opacity: .35; } .options.menu button.eaten { transform: translateY(-46px) scale(.5); opacity: 0; transition: transform .35s ease-in, opacity .3s .1s; }
+.machine .in.empty { opacity: .45; } .machine .in.empty::after { content: ''; width: 34px; height: 34px; border: 4px dashed #cf7043; border-radius: 50%; }
+.machine .says { position: absolute; left: 50%; top: -4px; transform: translateX(-50%) rotate(-4deg); background: #fff; color: #33254d; font-weight: 900; font-size: 1.15rem; padding: 4px 14px; border-radius: 99px; box-shadow: 0 4px 0 rgba(30,16,52,.45); animation: says .3s ease-out; }
+@keyframes says { from { transform: translateX(-50%) scale(.2); } }
+.machine.back.run .in { transform: none; opacity: 1; } .machine.back .out { transition: transform .5s ease-in, opacity .15s .4s; } .machine.back.run .out { transform: translateX(-110px) scale(.4); opacity: 0; }
+.machine.back .in { color: #cf7043; font-weight: 800; font-size: 2rem; } .machine.back .in.pop { animation: popin .35s ease-out; } @keyframes popin { from { transform: translateX(90px) scale(.3); } }
+.machine.back .gear { animation-direction: reverse; }
+#play .options.menu ~ .result { z-index: 5; }
+@media (max-height: 620px) { .options.menu button { height: 80px; } }
+@media (max-height: 760px) { #play { gap: 7px; } #play .entry { height: 48px; } #play .entry .item { height: 42px; } .machine { min-height: 84px; } .options button { height: 70px; } }
+@media (max-height: 620px) { .options button { height: 60px; } .machine { min-height: 74px; } }
+@media (max-width: 480px) { .machine .out { right: 34px; } .machine .in { left: 6px; } } /* clear of the 🏆 tab */

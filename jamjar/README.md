@@ -15,13 +15,21 @@ synthesized.
 - **Tap** a fruit in the basket to turn it (right click or R while dragging on desktop).
 - A gingham lid hovers over the jar and slowly comes down. Seal early with **Seal lid**,
   or it seals itself when time runs out, the jar is full, or nothing fits any more.
-- Fill each jar to its goal line (70% at first, 84% by jar 10). ★★ halfway to 95%,
+- Fill each jar to its goal line (75% at first, 90% by jar 10). ★★ halfway to 95%,
   ★★★ at 95%. A jar that falls short costs a heart; lose all three and the fair is over.
 - Ten jars win the County Fair, then endless jars with a slowly rising goal.
 - Some jars have vanilla pods at the bottom, making a bumpy floor.
 - Between jars, spend coins at the farm stall: perks that keep (Sugar Syrup fills bubbles,
   Lazy Lid, Blueberry Bush, Grandma's Recipe, Bigger Basket) and tools (Masher squashes a
   fruit into a single lump, Spoon lifts the last fruit out, Fresh Basket swaps the fruit).
+
+## Melting (the twist)
+
+Two fruits of the same kind that touch melt into jam. Jam is a liquid: it runs down and
+sideways into every bubble it can reach. Whatever stood on the melted fruit sinks after it,
+which can bring the next pair together for a chain. Fruit that would melt blinks while you
+hold a fruit above it. Each melted cell gives 2 sweetness times the link of the chain, and
+the Spoon makes melted fruit whole again. The rules are in `settle()` in `js/rules.js`.
 
 ## Fruit path (level map)
 

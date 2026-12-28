@@ -30,6 +30,8 @@
     dig: function () { tone(110, 0.12, 'triangle', 0.2); tone(90, 0.1, 'triangle', 0.15, 0.06); },
     plant: function () { tone(440, 0.08, 'sine', 0.12); },
     water: function () { for (var i = 0; i < 4; i++) tone(900 + i * 140, 0.06, 'sine', 0.05, i * 0.04); },
+    boo: function () { tone(520, 0.1, 'square', 0.05); tone(300, 0.2, 'square', 0.05, 0.1); },
+    munch: function () { for (var i = 0; i < 3; i++) tone(190 - i * 15, 0.06, 'triangle', 0.16, i * 0.11); },
     pick: function () { tone(660, 0.1, 'triangle', 0.14); tone(990, 0.14, 'triangle', 0.1, 0.07); },
     coin: function () { tone(988, 0.08, 'square', 0.05); tone(1319, 0.18, 'square', 0.05, 0.08); },
     no: function () { tone(150, 0.12, 'square', 0.04); },
@@ -59,7 +61,7 @@
   }
   function drawGarden() {
     var g = $('garden');
-    g.style.gridTemplateColumns = 'repeat(' + s.size + ', 1fr)';
+    g.style.gridTemplateColumns = 'repeat(' + s.size + ', minmax(0, 1fr))';
     if (g.children.length !== s.tiles.length) {
       g.innerHTML = '';
       s.tiles.forEach(function (_, i) {
@@ -68,13 +70,67 @@
         g.appendChild(d);
       });
     }
+    var risk = {};
+    (s.guests || []).forEach(function (v, k) { var at = TC.target(s, v); if (at >= 0 && s.guard.indexOf(k) < 0) risk[at] = 1; });
     s.tiles.forEach(function (t, i) {
       var d = g.children[i], ripe = t.t === 'crop' && TC.ripe(t);
       d.className = 'tile ' + t.t + (t.wet && !ripe ? ' wet' : '') + (ripe ? ' ripe' : '') + (t.t === 'crop' && !ripe && t.age === 0 ? ' small' : '') +
         (t.t === 'crop' && !ripe && !t.wet ? ' dry' : '') + (t.grown && !ripe ? ' bush' : '');
-      var ic = tileIcon(t); if (d.dataset.ic !== ic) { d.dataset.ic = ic; d.innerHTML = CroftArt.pic(ic); }
+      if (t.big !== undefined) d.className += ' big b' + t.big;
+      if (risk[i]) d.className += ' risk';
+      var ic = t.big ? '' : tileIcon(t); if (d.dataset.ic !== ic) { d.dataset.ic = ic; d.innerHTML = CroftArt.pic(ic); }
     });
   }
+  // Tonight's visitors wait at the edge of their lane. Tap one to put the scarecrow there.
+  function spotOf(v, k) { // middle of tile k of a visitor's lane; k = -0.62 is the edge of the garden
+    var g = $('garden'), a = g.children[0], n = g.children[1], step = n.offsetLeft - a.offsetLeft, half = a.offsetWidth / 2;
+    var along = a.offsetLeft + half + step * k, across = a.offsetLeft + half + step * v.lane;
+    var x = v.side === 'row' ? along : across, y = (v.side === 'row' ? across : along) - a.offsetLeft + a.offsetTop;
+    return { x: x, y: y, half: half };
+  }
+  function drawGuests() {
+    var box = $('guests'); box.innerHTML = '';
+    (s.guests || []).forEach(function (v, i) {
+      var p = spotOf(v, -0.5), on = s.guard.indexOf(i) >= 0, b = document.createElement('button');
+      b.className = 'guest ' + v.side + (on ? ' on' : '');
+      b.setAttribute('aria-label', 'Tonight: a ' + TC.GUESTS[v.who].name + '. ' + (on ? 'The scarecrow is here.' : 'Tap to put the scarecrow here.'));
+      b.style.left = p.x + 'px'; b.style.top = p.y + 'px';
+      b.innerHTML = CroftArt.pic(on ? '🧑‍🌾' : v.who) + (on ? '<i>' + CroftArt.pic(v.who) + '</i>' : '');
+      b.onclick = function () {
+        if (TC.guard(s, i)) { SND.plant(); buzz(15); } else SND.no();
+        s.seenGuard = true; store(); draw();
+      };
+      box.appendChild(b);
+    });
+  }
+  window.addEventListener('resize', function () { drawGuests(); });
+
+  // The night as a little picture: everyone walks in, eats or runs away.
+  function nightShow(visits, then) {
+    if (!visits.length) { then(); return; }
+    var wrap = $('gardenWrap'), night = document.createElement('div'); night.className = 'night'; wrap.appendChild(night);
+    $('guests').innerHTML = '';
+    visits.forEach(function (v, i) {
+      var way = TC.lane(s, v), end = v.scared ? 0 : v.at >= 0 ? way.indexOf(v.at) : s.size, a = spotOf(v, -1), z = spotOf(v, end), e = document.createElement('div');
+      e.className = 'walker'; e.innerHTML = CroftArt.pic(v.who); night.appendChild(e);
+      e.style.left = a.x + 'px'; e.style.top = a.y + 'px';
+      if (v.scared) { var w = document.createElement('div'), q = spotOf(v, 0); w.className = 'walker still'; w.innerHTML = CroftArt.pic('🧑‍🌾'); w.style.left = q.x + 'px'; w.style.top = q.y + 'px'; night.appendChild(w); }
+      setTimeout(function () { e.style.left = (v.scared ? (a.x + z.x) / 2 : z.x) + 'px'; e.style.top = (v.scared ? (a.y + z.y) / 2 : z.y) + 'px'; }, 350);
+      setTimeout(function () {
+        if (v.scared) { SND.boo(); e.classList.add('flee'); e.style.left = a.x + 'px'; e.style.top = a.y + 'px'; }
+        else if (v.at >= 0) { SND.munch(); e.classList.add('eat'); $('garden').children[v.at].innerHTML = ''; $('garden').children[v.at].dataset.ic = ''; }
+        else e.classList.add('gone');
+      }, 1500 + i * 120);
+    });
+    setTimeout(function () { night.remove(); then(); }, 2500 + visits.length * 120);
+  }
+  function visitNews(v) {
+    var who = CroftArt.pic(v.who) + ' The ' + TC.GUESTS[v.who].name;
+    if (v.scared) return who + ' met the scarecrow, ran off and dropped ' + TC.FRIGHT + ' coins.';
+    if (v.at < 0) return who + ' found nothing it liked.';
+    return who + ' ate ' + (v.crop === 'corn' ? 'some ' : 'a ') + TC.CROPS[v.crop].name.toLowerCase() + '.';
+  }
+
   function drawYard(fresh) {
     var box = $('spots'); box.innerHTML = '';
     Object.keys(TC.DECOR).forEach(function (id) {
@@ -115,12 +171,13 @@
   }
   function hint() {
     var ripe = s.tiles.filter(TC.ripe).length, dry = s.tiles.filter(function (t) { return t.t === 'crop' && !t.wet && !TC.ripe(t); }).length;
-    var msg = ripe ? 'Tap the bobbing crops to pick them.' : dry ? dry + ' thirsty plant' + (dry > 1 ? 's' : '') + (s.upg.can ? '. Tap one: the copper can waters them all.' : '. Tap to water.') :
+    var open = (s.guests || []).filter(function (v, k) { return s.guard.indexOf(k) < 0; }), worry = open.filter(function (v) { return TC.target(s, v) >= 0; });
+    var msg = open.length && !s.guard.length && (!s.seenGuard || !(ripe || dry) && worry.length) ? 'A ' + TC.GUESTS[(worry[0] || open[0]).who].name + ' comes tonight. Tap it to put the scarecrow there.' : ripe ? 'Tap the bobbing crops to pick them.' : dry ? dry + ' thirsty plant' + (dry > 1 ? 's' : '') + (s.upg.can ? '. Tap one: the copper can waters them all.' : '. Tap to water.') :
       s.energy < 1 ? 'You\'re worn out. Sleep to grow your garden.' :
       'Tap grass to dig, soil to plant ' + TC.CROPS[s.seedSel].name.toLowerCase() + '.';
     $('hint').textContent = msg;
   }
-  function draw() { drawHud(); drawGarden(); drawSeeds(); hint(); }
+  function draw() { drawHud(); drawGarden(); drawGuests(); drawSeeds(); hint(); }
 
   // ---------- garden taps ----------
   function onTap(i, el) {
@@ -131,7 +188,8 @@
     if (r.act === 'plant') { SND.plant(); floatAt(el, '-' + TC.CROPS[s.seedSel].seed + '🪙'); }
     if (r.act === 'water') { SND.water(); if (!r.all) floatAt(el, '💧'); }
     if (r.act === 'pick') {
-      SND.pick(); buzz(20); floatAt(el, '+1 ' + TC.CROPS[crop].icon);
+      SND.pick(); buzz(20); floatAt(el, '+' + (r.n || 1) + ' ' + TC.CROPS[crop].icon);
+      if (r.giant) { SND.coin(); toast('A giant ' + TC.CROPS[crop].name.toLowerCase() + '! It counts as ' + r.n + '.'); }
       if (r.regrow && !s.seenRegrow) { s.seenRegrow = true; toast('The ' + TC.CROPS[crop].name.toLowerCase() + ' plant stays and fruits again in ' + r.regrow + ' days.'); }
     }
     store(); draw();
@@ -207,7 +265,7 @@
     var html = s.orders.map(function (o, i) {
       var f = TC.FOLK[o.who], ok = TC.canFill(s, o.want);
       return '<div class="row"><span class="who">' + f.icon + '</span><span class="txt"><b>' + f.name + '</b> ' + f.job + ' ' + '❤️'.repeat(Math.min(s.hearts[o.who] || 0, 5)) +
-        '<small>' + wantText(o.want) + '</small></span><button class="btn" data-i="' + i + '"' + (ok ? '' : ' disabled') + '>' + o.pay + '🪙</button></div>';
+        '<small>' + wantText(o.want) + (o.left ? ' · ⏳ ' + o.left + ' day' + (o.left > 1 ? 's' : '') : '') + '</small></span><button class="btn" data-i="' + i + '"' + (ok ? '' : ' disabled') + '>' + o.pay + '🪙</button></div>';
     }).join('') || '<p>No requests right now. New ones arrive overnight.</p>';
     html += '<p><small>Requests pay much more than the stall. Every 3 hearts with a neighbour adds 1 coziness.</small></p>';
     sheet('📮 Requests', html);
@@ -257,10 +315,18 @@
     if (window.Mailbox) Mailbox.finished(); // the round is over
     closeSheet();
     var r = TC.sleep(s);
-    SND.night(); store(); draw(); drawYard();
+    SND.night(); store();
+    asleep = true;
+    nightShow(r.visits, function () { asleep = false; draw(); drawYard(); goodMorning(r); });
+  }
+  var asleep = false;
+  function goodMorning(r) {
     var ripe = s.tiles.filter(TC.ripe).length;
     $('mornTitle').textContent = (s.weather === 'rain' ? '🌧️' : '🌅') + ' Day ' + s.day;
     $('mornText').innerHTML = '<p>' + r.grew + ' plant' + (r.grew === 1 ? '' : 's') + ' grew overnight' + (ripe ? ', ' + ripe + ' ready to pick.' : '.') + '</p>' +
+      r.giants.map(function (id) { return '<p>' + CroftArt.pic(TC.CROPS[id].icon) + ' Four ripe crops grew together into a giant ' + TC.CROPS[id].name.toLowerCase() + '!</p>'; }).join('') +
+      r.visits.map(function (v) { return '<p>' + visitNews(v) + '</p>'; }).join('') +
+      (s.guests.length ? '<p class="tonight">Tonight: ' + s.guests.map(function (v) { return CroftArt.pic(v.who); }).join(' ') + '</p>' : '') +
       r.news.map(function (n) { return '<p>' + n + '</p>'; }).join('') +
       (!s.daily.done[today()] ? '<p>✉️ Today\'s letter is still waiting.</p>' : '');
     $('morning').classList.remove('hidden');
@@ -273,6 +339,7 @@
   $('basketBtn').onclick = showBasket;
   $('shopBtn').onclick = showShop;
   $('sleepBtn').onclick = function () {
+    if (asleep) return;
     var dry = s.tiles.filter(function (t) { return t.t === 'crop' && !t.wet && !TC.ripe(t); }).length;
     if (dry && s.energy > 0 && !confirmDry) { confirmDry = true; toast(dry + ' plants are thirsty. Tap Sleep again to sleep anyway.'); setTimeout(function () { confirmDry = false; }, 2500); return; }
     confirmDry = false; goSleep();
@@ -289,6 +356,7 @@
   };
 
   draw(); drawYard(); showTitle();
+  window.addEventListener('load', function () { drawGuests(); });
 
   // What js/guide.js needs to know about the game.
   window.__game = {

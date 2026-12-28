@@ -70,4 +70,26 @@ test('a good player gets far, a clumsy one still serves a few, and every game en
   function mid(l) { return l.map(function (g) { return g.served; }).sort(function (a, b) { return a - b; })[6]; }
   assert.ok(mid(good) >= 12, 'good ' + mid(good)); assert.ok(mid(bad) >= 3, 'clumsy ' + mid(bad)); assert.ok(good.concat(bad).every(function (g) { return g.over; }));
 });
+test('a mixed animal can be heard once, then that kind of head is hoarse for a while', function () {
+  var g = R.newGame(3); g.board[0] = pet('cow', 'duck', 2); g.board[1] = pet('cow', 'pig', 3); g.board[2] = pet('cow', 'cow', 1);
+  assert.strictEqual(R.speak(g, 0), null, 'nobody is waiting less than full yet');
+  g.orders.forEach(function (o) { o.left = 3; });
+  assert.strictEqual(R.speak(g, 2), null, 'babies have no voice'); assert.strictEqual(R.speak(g, 0).kind, 'cow');
+  assert.ok(g.orders.every(function (o) { return o.left === 5; })); assert.strictEqual(R.speak(g, 1), null); assert.strictEqual(R.hoarse(g, 'cow'), R.REST);
+  g.turn += R.REST; assert.ok(R.speak(g, 1));
+});
+test('every voice does what the book says', function () {
+  function with1(h, b, s) { var g = R.newGame(5); g.board[0] = pet(h, b, s || 2); return g; }
+  var g = with1('frog', 'cow'); assert.ok(R.speak(g, 0).fresh); assert.strictEqual(R.name(g.board[0]), 'Moofrog');
+  g = with1('elephant', 'cow'); R.speak(g, 0); assert.strictEqual(g.board[0].size, 3); assert.strictEqual(R.speak(with1('elephant', 'cow', 4), 0), null);
+  g = with1('pig', 'cow'); R.speak(g, 0); assert.strictEqual(g.board.filter(Boolean).length, 2); assert.strictEqual(g.turn, 0);
+  g = with1('sheep', 'cow'); R.speak(g, 0); var left = g.orders.map(function (o) { return o.left; });
+  for (var i = 1; i < 4; i++) R.move(g, { nest: 0 }, { cell: i }); assert.deepStrictEqual(g.orders.map(function (o) { return o.left; }), left); R.move(g, { nest: 0 }, { cell: 4 }); assert.strictEqual(g.orders[0].left, left[0] - 1);
+  g = with1('cat', 'cow'); g.orders[1].left = 1; R.speak(g, 0); assert.strictEqual(g.orders[1].left, g.orders[1].time);
+  g = with1('bee', 'cow'); R.speak(g, 0); var o = g.orders[0]; g.board[1] = pet(o.head, o.body, 2); assert.strictEqual(R.move(g, { cell: 1 }, { order: 0 }).points, 2 * (20 + o.left * 2)); assert.strictEqual(g.honey, false);
+  g = with1('duck', 'cow'); R.speak(g, 0); assert.strictEqual(g.nests.length, 3);
+});
+test('a first round has what the first customer wants in the nests', function () {
+  for (var s = 1; s < 9; s++) { var g = R.newGame(s); R.easyStart(g); R.move(g, { nest: 0 }, { cell: 0 }); R.move(g, { nest: 1 }, { cell: 0 }); assert.strictEqual(R.move(g, { cell: 0 }, { order: 0 }).type, 'served'); }
+});
 console.log(passed + ' passed');

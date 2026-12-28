@@ -12,3 +12,5 @@ body { background: #4c9f47; }
 #end .quip, #end h2, #end .endScore { color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.5); }
 .levels { grid-template-columns: repeat(6, 44px); } .levels button { height: 44px; } .levels button:disabled { font-size: .85rem; }
 .best { opacity: 1; }
+.rig { display: flex; align-items: center; justify-content: center; gap: 10px; line-height: 1.1; padding: 6px 24px; } .rig small { display: block; font-size: .8rem; font-weight: 700; opacity: .8; } .rig .toon { width: 38px; height: 38px; } .rig:disabled { opacity: .7; }
+#title h3 { margin: 6px 0 0; text-shadow: 0 2px 0 rgba(0,0,0,.35); } #ask .toon { width: 30px; height: 30px; vertical-align: middle; margin-right: 6px; }

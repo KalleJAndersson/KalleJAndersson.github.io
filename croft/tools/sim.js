@@ -27,6 +27,9 @@ function playDay(s, letterKey) {
     .filter(function (id) { return !s.decor[id] && !s.upg[id]; })
     .sort(function (a, b) { return (TC.DECOR[a] || TC.UPGRADES[a]).cost - (TC.DECOR[b] || TC.UPGRADES[b]).cost; });
   if (shop.length && s.coins > (TC.DECOR[shop[0]] || TC.UPGRADES[shop[0]]).cost + 15) { TC.buy(s, shop[0]); acts++; }
+  // Scarecrows go where the dearest crop is in danger.
+  s.guests.map(function (g, k) { var at = TC.target(s, g); return { k: k, worth: at < 0 ? 0 : TC.CROPS[s.tiles[at].c].sell }; })
+    .sort(function (a, b) { return b.worth - a.worth; }).slice(0, TC.guards(s)).forEach(function (x) { TC.guard(s, x.k); acts++; });
   TC.sleep(s);
   return acts;
 }

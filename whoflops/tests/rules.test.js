@@ -81,4 +81,27 @@ test('the clock goes on after the last flop, so the result can show', function (
   assert.strictEqual(race.flops.length, R.LANES);
 });
 
+test('rig the race: every level can be won, needs every thing, and is not won by doing nothing', function () {
+  for (var n = R.LEVELS + 1; n <= R.TOTAL; n++) {
+    var lv = R.makeLevel(n), ways = R.placings(lv.things.length);
+    assert.deepStrictEqual(lv.base, R.makeLevel(n).base);
+    var good = ways.filter(function (p) { return R.verdict(R.rigged(lv.base, lv.things, p), lv.mode).who === lv.target; });
+    assert.ok(good.length >= 1 && good.length <= 3, 'level ' + n + ' has ' + good.length + ' ways');
+    assert.ok(good.every(function (p) { return p.indexOf(-1) < 0; }), 'level ' + n + ' can be won with something left over');
+    lv.lanes = R.rigged(lv.base, lv.things, lv.solution);
+    assert.strictEqual(R.outcome(runOut(R.newRace(lv))), lv.target, 'level ' + n + ' as raced');
+  }
+});
+
+test('rig the race opens after level 3, and has its own way forward', function () {
+  var s = R.freshSave();
+  assert.ok(!R.rigOpen(s));
+  [1, 2, 3].forEach(function (n) { R.finishLevel(s, R.makeLevel(n), true, 0); });
+  assert.ok(R.rigOpen(s));
+  R.finishLevel(s, R.makeLevel(61), true, 1);
+  assert.strictEqual(s.rig, 62); assert.strictEqual(s.unlocked, 4); assert.strictEqual(R.starCount(s), 11);
+  var old = R.grow({ unlocked: 60, stars: { 60: 3 }, plays: 70 });
+  assert.strictEqual(old.unlocked, 60); assert.strictEqual(old.rig, 61); assert.ok(old.done);
+});
+
 console.log(passed + ' passed');

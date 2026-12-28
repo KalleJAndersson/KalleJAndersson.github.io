@@ -62,4 +62,28 @@ test('extra machines: fair questions, five right in a row, and one miss ends it'
   R.answer(bad, (rightOne(bad) + 1) % 4);
   assert.ok(bad.over);
 });
+test('feeding: whatever the player tries, a fair question comes after a few bites', function () {
+  R.LEVELS.concat(R.EXTRA).forEach(function (l, i) {
+    for (var seed = 1; seed <= 60; seed++) {
+      var run = R.newFeed(i, seed), n = 0, name = 'level ' + (i + 1) + ' seed ' + seed;
+      assert.strictEqual(run.all.length, 1);
+      while (run.feeding) { assert.strictEqual(run.menu.length, 3, name); assert.ok(run.left > 0, name); assert.ok(R.feed(run, seed % 3)); n++; }
+      assert.ok(n >= l.ex - 1 && n <= l.ex + 1, name + ' took ' + n); assert.ok(run.q && run.options.length === 4 && rightOne(run) >= 0, name);
+    }
+  });
+});
+test('backwards: exactly one of the four things gives the result', function () {
+  var asked = 0;
+  R.LEVELS.forEach(function (l, i) {
+    for (var seed = 1; seed <= 30; seed++) {
+      var run = R.newRun(i, seed);
+      if (!R.askBack(run)) continue;
+      asked++; assert.ok(!l.order); assert.strictEqual(run.options.length, 4);
+      var fit = run.options.filter(function (o) { return R.same(l.run(o, null, 0), run.q.y); });
+      assert.deepStrictEqual(fit, [run.q.x], 'level ' + (i + 1));
+      assert.ok(R.answer(run, run.options.indexOf(run.q.x)));
+    }
+  });
+  assert.ok(asked > 400, 'asked ' + asked);
+});
 console.log(passed + ' passed');
