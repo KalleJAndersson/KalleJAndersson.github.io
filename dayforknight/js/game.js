@@ -41,7 +41,12 @@
   function self() { if (!g.on || g.ride) { if (auto && auto.second && g.t >= auto.second && g.jumps === 1) { R.jump(g); auto.second = 0; } return; } if (!auto || auto.on !== g.on || auto.time !== g.time) auto = { on: g.on, time: g.time, p: Plan.plan(g) }; if (auto.p && g.x >= auto.p.x) { auto.second = auto.p.after ? g.t + auto.p.after : 0; R.jump(g); } }
 
   var note = 0, noteT = 0;
-  function X(x) { return st.w * 0.2 + (x - g.x) * u; } function Y(y) { return st.h * 0.6 - (y - camY) * u; }
+  // How far ahead the road is seen is the same on every screen: what a phone shows. A wide screen has the knight further in,
+  // and islands and dragons fade in where a phone would have its edge.
+  function wide() { return Math.min(8.4 + (R.speed(g.x) - 5.3) * 0.95, 14.5); }
+  function left() { return Math.max(0.2, Math.min(0.5, 1 - 0.8 * wide() * u / st.w)); }
+  function clear(x) { return FairPlay.fade(x - g.x, 0.8 * wide() + 0.4, 1.6); }
+  function X(x) { return st.w * left() + (x - g.x) * u; } function Y(y) { return st.h * 0.6 - (y - camY) * u; }
   function events() {
     g.events.splice(0).forEach(function (e) {
       var quiet = mode === 'title', s = quiet ? function () { /* the title is silent */ } : K.sfx, x = X(e.x || 0), y = Y(e.y || 0);
@@ -66,7 +71,7 @@
   // ---------- every frame ----------
   function frame(dt) {
     time += dt; shake = Math.max(0, shake - dt * 2.4); squash = Math.max(0, squash - dt * 5); spin = Math.max(0, spin - dt * 2.6); wipe = Math.min(1, wipe + dt * 2.7);
-    var want = Math.min(st.w / Math.min(8.4 + (R.speed(g.x) - 5.3) * 0.95, 14.5), st.h / 13, 62), was = u; u = u ? u + (want - u) * Math.min(1, dt * 2) : want;
+    var want = Math.min(st.w / wide(), st.h / 13, 62), was = u; u = u ? u + (want - u) * Math.min(1, dt * 2) : want;
     var x0 = g.x, y0 = camY;
     if (mode !== 'over' && !froze) { acc += dt; while (acc >= R.STEP && !froze) { if (mode === 'title') self(); else lesson(); if (!froze) R.step(g, R.STEP); acc -= R.STEP; if (g.over) break; } }
     var ty = g.ride ? g.ride.ty : Math.max(g.y - 2.6, Math.min(g.y + 2.4, g.on ? g.on.y : camY)), next = g.land.filter(function (p) { return p.x + p.w > g.x + 1; })[0]; if (next && !g.on && !g.ride) ty = Math.max(ty, next.y - 1.5);
@@ -89,11 +94,12 @@
     for (i = 0; i < 5; i++) { x = ((A.rnd(i + 3) * w * 1.6 - g.x * (3 + i) - time * (4 + i * 2)) % (w + 280) + w + 280) % (w + 280) - 140; A.put(c, D.cloud(n, i % 2, 62 + i * 14), x, h * (i % 2 ? 0.1 + A.rnd(i + 8) * 0.04 : 0.38 + A.rnd(i + 8) * 0.1), 1); }
     for (l = 0; l < 2; l++) { s = l ? 260 : 300; pic = D.far(n, l, s); k = Math.max(1, h / 850); y = h * (l ? 0.62 : 0.47) + camY * (l ? 7 : 4); x = -((g.x * (l ? 13 : 6)) % (D.FAR * k)); for (; x < w; x += D.FAR * k) c.drawImage(pic, x, y, D.FAR * k + 1, s * k); if (y + s * k < h) { c.fillStyle = n ? (l ? '#42338c' : '#5a45a8') : (l ? '#c8ebb9' : '#ffe0c2'); c.fillRect(0, y + s * k - 1, w, h - y - s * k + 1); } }
     for (i = 0; i < g.land.length; i++) {
-      p = g.land[i]; x = X(p.x); if (x > w + 60 || X(p.x + p.w) < -80) continue; k = p.kind === R.WALL || p.kind === n; var len = Math.max(2, Math.round(p.w * 2) / 2);
+      p = g.land[i]; x = X(p.x); if (x > w + 60 || X(p.x + p.w) < -80) continue; c.globalAlpha = clear(p.x); if (!c.globalAlpha) continue; k = p.kind === R.WALL || p.kind === n; var len = Math.max(2, Math.round(p.w * 2) / 2);
       y = Y(p.y) + (k && g.on === p ? squash * 4 : 0) + (k ? 0 : Math.sin(time * 2 + p.no) * 2); c.drawImage(D.island(p.kind, len, k), x - 0.8 * u * p.w / len, y - D.OVER * u, (len + 1.6) * u * p.w / len, (D.DEEP + D.OVER) * u);
     }
+    c.globalAlpha = 1;
     for (i = 0; i < g.things.length; i++) {
-      p = g.things[i]; x = X(p.x); if (x < -60 || x > w + 60) continue; y = Y(p.y); s = u / 40;
+      p = g.things[i]; x = X(p.x); if (x < -60 || x > w + 60 || clear(p.x) < 0.5) continue; y = Y(p.y); s = u / 40;
       if (p.type === 'coin') { if (!p.got) { k = p.kind === n; A.put(c, D.coin(30, p.kind, !k), x, y + Math.sin(time * 4 + p.x) * 3, s * (k ? 0.85 + 0.15 * Math.sin(time * 5 + p.x) : 0.75)); } }
       else if (p.type === 'heart') { if (!p.got) { A.put(c, D.glow(110, '255,140,160', 0.6), x, y - 6, s * 2); A.put(c, D.heart(60, 1), x, y - 6 + Math.sin(time * 4) * 4, s); } }
       else if (p.type === 'bell') A.put(c, D.bell(80), x - 0.35 * u, y - 0.98 * u, s, p.got ? Math.sin(time * 16) * 0.08 : 0);

@@ -97,7 +97,7 @@
   function step(dt) {
     clock += dt;
     if (screen === 'title') { var m = R.bot(g, { greed: 9, dodge: 0.8 }); R.step(g, dt, m[0], m[1]); if (g.over || g.day > 4) begin(true); }
-    else if (screen === 'play' && !paused) R.step(g, dt, stick.x, stick.y);
+    else if (screen === 'play' && !paused) FairPlay.even(dt, function (p) { R.step(g, p, stick.x, stick.y); });
     else if (screen !== 'end') return;
     if (g.offer && screen === 'play' && !$('offer').classList.contains('show')) offer(g.offer.from);
     take();

@@ -23,7 +23,10 @@
     home: function () { mode = 'title'; g = R.newGame(4); clear(); }
   });
   function clear() { fx.clear(); trail = []; shake = glee = eek = lid = bite = 0; zoneNow = zoneOld = 0; fade = 1; cam = g.x - ahead(); acc = 0; }
-  function ahead() { return Math.min(st.w / u * 0.24, 7); }
+  // Vines come into view equally far ahead on every screen (SEEN, what a phone shows). A wide screen has the sloth further in.
+  var SEEN = 8.8;
+  function ahead() { return Math.max(Math.min(st.w / u * 0.24, 7), Math.min(st.w / u * 0.6, st.w / u - SEEN - 2)); }
+  function clear(x) { return FairPlay.fade(x - g.x, SEEN, 1.6); }
   st.onfit = function () { u = st.h / TALL; cam = g.x - ahead(); K.dropPics(); warm(); if (kit) lids(true); };
   function warm() {
     var list = ['swing', 'fly', 'eek', 'sleepy', 'nap'].map(function (m) { return function () { D.sloth(m, u * 2.7); }; });
@@ -121,7 +124,7 @@
   function vines(c) {
     var aim = !g.on && g.started && mode === 'play' ? R.next(g) : null;
     g.vines.forEach(function (v) {
-      var x = X(v.x), y = Y(v.y), dry = v.kind === 'dry', mine = g.on === v, k; if (x < -u * 4 || x > st.w + u * 4) return;
+      var x = X(v.x), y = Y(v.y), dry = v.kind === 'dry', mine = g.on === v, k; if (x < -u * 4 || x > st.w + u * 4 || !clear(v.x)) return; c.globalAlpha = clear(v.x);
       rope(c, x + Math.sin(v.id) * u * 0.6, -10, x, y, dry && v.kind !== 'monkey', Math.sin(time * 0.8 + v.id) * u * 0.1);
       if (v.gone) { A.put(c, D.knot('dry', zoneNow, u * 1.05), x, y, 1); return; }
       if (!mine) {
@@ -134,10 +137,11 @@
       }
       if (v.kind === 'monkey') A.put(c, D.monkey(u * 1.5), x, y + u * 0.35, 1, Math.sin(g.t * 1.1 + (v.phase || 0)) * 0.12); else A.put(c, D.knot(v.kind, zoneNow, u * 1.05), x, y, 1);
     });
+    c.globalAlpha = 1;
   }
   function things(c) {
     g.things.forEach(function (o, i) {
-      var x = X(o.x), y = Y(o.y + (o.y0 || 0)); if (x < -u * 3 || x > st.w + u * 3) return;
+      var x = X(o.x), y = Y(o.y + (o.y0 || 0)); if (x < -u * 3 || x > st.w + u * 3 || clear(o.x) < 0.5) return;
       if (o.kind === 'berry') A.put(c, D.berry(u * 1.5), x, y + Math.sin(time * 3 + o.x) * u * 0.07, 1);
       if (o.kind === 'hippo') { var dip = o.dip ? Math.max(0, 1 - (g.t - o.dip) * 2.4) : 0; A.put(c, D.hippo(u * 1.62, dip > 0.05 ? 1 : 0), x, y + u * (0.08 + dip * 0.5 + Math.sin(time * 1.5 + i) * 0.05), 1); }
       if (o.kind === 'bees') A.put(c, D.bees(u * 1.75, Math.floor(time * 16) % 2), x, y, 1, Math.sin(time * 2) * 0.08);

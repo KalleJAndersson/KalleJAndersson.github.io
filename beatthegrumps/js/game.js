@@ -123,7 +123,7 @@
   function step(dt) {
     clock += dt; chordT = Math.max(0, chordT - dt); shake = Math.max(0, shake - dt * 2.2);
     if (screen === 'title') { if ((botT -= dt) < 0) { botT = 0.8; run.lives = 5; if (run.over || (!run.foes.length && !run.queue.length && !R.start(run))) begin(level, true); } }
-    if (screen !== 'end' || run.won) { if (!run.over) R.step(run, dt); take(); }
+    if (screen !== 'end' || run.won) { FairPlay.even(dt, function (p) { if (!run.over) R.step(run, p); }); take(); }
     var i, n, k = 0; for (i = 0; i < run.band.length; i++) { n = run.band[i]; n.played = Math.max(0, n.played - dt * 4.5); n.hit = Math.max(0, n.hit - dt * 3); }
     for (i = 0; i < notes.length; i++) { n = notes[i]; n.t += dt / 0.2; if (n.f.hp > 0) { n.tx = n.f.x; n.ty = n.f.y; } if (n.t < 1) notes[k++] = n; } notes.length = k; k = 0;
     for (i = 0; i < glad.length; i++) { n = glad[i]; n.t += dt; if (n.t < 1.5) glad[k++] = n; } glad.length = k;

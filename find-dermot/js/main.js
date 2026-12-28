@@ -17,6 +17,7 @@
     list: null,
     bg: null,
     elapsed: 0,         // seconds spent searching this level
+    spent: 0,           // the same seconds for the points: slower where only a part of the map fits on the screen
     lastTick: 0,
     penalty: 0,
     marks: [],          // wrong-click crosses {x, y, t}
@@ -172,7 +173,7 @@
 
   function startPlay() {
     state.screen = 'play';
-    state.elapsed = 0; state.penalty = 0; state.marks = []; state.hint = null; state.torch = null;
+    state.elapsed = 0; state.spent = 0; state.penalty = 0; state.marks = []; state.hint = null; state.torch = null;
     state.lastTick = performance.now();
     show(null);
     setHud(true);
@@ -183,7 +184,7 @@
   function onFound() {
     state.screen = 'found';
     state.foundAt = performance.now();
-    var pts = R.levelScore(state.elapsed, state.penalty);
+    var pts = R.levelScore(state.spent, state.penalty);
     var id = R.LEVELS[state.levelIndex].id, was = save.pts[id] || 0;
     if (window.Leaderboard && Leaderboard.season) Leaderboard.season({ level: id, points: pts });
     save.pts[id] = Math.max(was, pts); keep();
@@ -485,9 +486,10 @@
     if (state.screen === 'play') {
       var dt = Math.min(0.25, (now - state.lastTick) / 1000);
       state.elapsed += dt;
+      state.spent += dt * FairPlay.pace(Math.min(1, viewW / (cam.min * W)) * Math.min(1, (viewH - topInset) / (cam.min * H)));
       if (alive(state.scene.level)) dirty = true;
       $('hud-time').textContent = state.elapsed.toFixed(1) + 's' + (state.penalty ? '  (+' + state.penalty + 's)' : '');
-      $('hud-points').textContent = R.levelScore(state.elapsed, state.penalty);
+      $('hud-points').textContent = R.levelScore(state.spent, state.penalty);
     }
     state.lastTick = now;
     var animating = state.marks.length || state.hint || state.screen === 'found';

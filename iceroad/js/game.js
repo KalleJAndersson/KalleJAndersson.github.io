@@ -690,7 +690,10 @@
   }
   function stepCollapse(dt) {
     var col = run.collapse; if (!col) return;
-    var h = Math.min(dt, 1 / 30), g = 700;
+    for (col.left = (col.left || 0) + dt; col.left >= 1 / 60; col.left -= 1 / 60) collapse(col, 1 / 60);      // equally fast on every screen
+  }
+  function collapse(col, h) {
+    var g = 700;
     col.nodes.forEach(function (n) {
       if (n.fixed) return;
       var vx = (n.x - n.px) * 0.995, vy = (n.y - n.py) * 0.995;
