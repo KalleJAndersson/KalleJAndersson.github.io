@@ -1,4 +1,4 @@
-/* Trickle & Bloom: Granny Wren's garden (run-down first, one repair at a time), the sky behind the page,
+/* Trickle & Bloom: Granny Wren's garden (run-down first, one repair at a time), the greenhouse behind the page,
  * and the copper pipes. */
 (function () {
   'use strict';
@@ -109,24 +109,52 @@
     }
   };
 
-  // ---------- behind the page ----------
+  // ---------- behind the page: an old greenhouse ----------
+  var IRON = '#f7fbf8', SHADE = '#a9c6bd';
+  function bar(c, d, w) { P(c, d, null, SHADE, w + 2.5); P(c, d, null, IRON, w); }
+  function pot(c, x, y, k, kind) {
+    S.at(c, x, y, k, function () {
+      O(c, 0, 1, 26, 5, 'rgba(90,35,15,.3)');
+      if (kind === 0) for (var i = 0; i < 9; i++) { var a = (i - 4) * 0.34; c.save(); c.translate(0, -34); c.rotate(a); P(c, 'M0 0Q-8 -30 0 -62Q8 -30 0 0Z', i % 2 ? '#3f9a5c' : '#2c7a49'); c.restore(); }
+      else if (kind === 1) { D(c, 0, -62, 27, '#2c7a49'); D(c, -3, -66, 23, '#45a463'); Q(c, -3, -42, 6, 14, 2, '#7a4a28'); [[-14, -72], [8, -78], [14, -58], [-6, -54], [-20, -56]].forEach(function (q) { D(c, q[0], q[1], 5.4, '#ff9a2e'); O(c, q[0] - 1.5, q[1] - 2, 1.7, 1.1, '#ffe0b0'); }); }
+      else { P(c, 'M-11 -32V-62Q-11 -74 0 -74Q11 -74 11 -62V-32Z', '#4fa865'); P(c, 'M-11 -48H-22V-60M11 -44H22V-58', null, '#4fa865', 8); P(c, 'M-4 -68V-36M4 -68V-36', null, '#2c7a49', 1.8); S.flower(c, 0, -76, 0.7, '#ff8fb0', '#ffd23f'); }
+      P(c, 'M-19 -30H19L14 0H-14Z', '#c8643a'); P(c, 'M6 -30H19L14 0H4Z', 'rgba(110,40,15,.25)'); Q(c, -22, -38, 44, 10, 2, '#e0804f');
+    });
+  }
+  function basket(c, x, drop, k) {
+    P(c, 'M' + x + ' 0V' + drop, null, '#8a9c94', 2); S.at(c, x, drop, k, function () {
+      P(c, 'M0 0L-20 26M0 0L20 26', null, '#8a9c94', 2); P(c, 'M-24 26H24Q20 48 0 48Q-20 48 -24 26Z', '#a86a38');
+      for (var i = 0; i < 9; i++) { var q = (i - 4) * 6.5; P(c, 'M' + q + ' 28q' + q * 0.5 + ' 12 ' + q * 0.7 + ' ' + (30 + i * 13 % 24), null, i % 2 ? '#3f9a5c' : '#58b56e', 5); }
+      for (i = 0; i < 7; i++) D(c, (i - 3) * 8, 25 - i % 2 * 5, 5.4, ['#ff7aa8', '#fff', '#b48cf0'][i % 3]);
+    });
+  }
   S.mount({
     scene: function () { return document.getElementById('home').classList.contains('hidden') ? 'play' : 'home'; },
     still: function (c, w, h) {
-      var r = S.rand(3), hz = h * 0.2, i;
-      c.fillStyle = S.lin(c, 0, hz + 40, ['#48b2ee', '#b5e6fb']); c.fillRect(0, 0, w, h);
-      S.glow(c, w * 0.85, 30, 190, '255,240,170', 0.9);
-      S.hills(c, w, h, hz, 34, 170, '#9fdcae', 6); 
-      c.fillStyle = S.lin(c, hz, h, ['#8fd965', '#5cb850', '#3f9a4a']); c.fillRect(0, hz + 26, w, h);
-      for (i = -1; i * 30 < w; i++) P(c, 'M' + (i * 30) + ' ' + (hz + 34) + 'v-40l10 -11l10 11v40Z', '#fff'); c.fillStyle = '#e4e6f2'; c.fillRect(0, hz + 4, w, 6); c.fillRect(0, hz + 22, w, 5);
-      for (i = 0; i < w / 46; i++) S.bush(c, i * 52 + r(0, 20), hz + 44, r(0.5, 0.8));
-      for (i = 0; i < w * h / 4200; i++) { var x = r(0, w), y = r(hz + 60, h); if (r() < 0.6) S.tuft(c, x, y, 0.7, r() < 0.5 ? '#3f9a3f' : '#9be36a'); else S.flower(c, x, y, 0.7, ['#fff', '#ff8fb0', '#ffd23f', '#a98cf0'][i % 4], '#ffb52e'); }
-      if (w > 800) [[0.09, 0.9, 1.7], [0.91, 0.84, 2], [0.2, 0.66, 1.1], [0.8, 0.6, 1]].forEach(function (q) { S.tree(c, w * q[0], h * q[1], q[2]); });
+      var r = S.rand(3), fl = Math.round(h * 0.7), i, x, y, step = w > 700 ? 118 : 74, m = w / 2;
+      // milky glass with green shapes behind it
+      c.fillStyle = S.lin(c, 0, fl, ['#eefaf3', '#d3efe4', '#b4dfcf']); c.fillRect(0, 0, w, h);
+      for (i = 0; i < w / 26; i++) O(c, r(0, w), fl - r(0, h * 0.26), r(24, 64), r(30, 84), i % 2 ? 'rgba(70,160,115,.16)' : 'rgba(120,195,130,.17)');
+      c.fillStyle = 'rgba(255,255,255,.3)'; for (i = 0; i < w / 150 + 1; i++) { x = i * 190 - 40; c.beginPath(); c.moveTo(x + 90, 0); c.lineTo(x + 128, 0); c.lineTo(x + 128 - fl * 0.3, fl); c.lineTo(x + 90 - fl * 0.3, fl); c.fill(); }
+      // white iron: posts, two rails, and arches that meet at the top
+      var top = h * 0.17; for (i = -Math.ceil(m / step); i <= m / step + 1; i++) bar(c, 'M' + (m + i * step) + ' ' + top + 'V' + fl, 4);
+      for (i = -Math.ceil(m / step); i <= m / step + 1; i++) { x = m + i * step; bar(c, 'M' + (x - step) + ' ' + top + 'Q' + (x - step) + ' ' + (top - step * 0.95) + ' ' + x + ' ' + (top - step * 1.12) + 'Q' + (x + step) + ' ' + (top - step * 0.95) + ' ' + (x + step) + ' ' + top, 3.2); }
+      bar(c, 'M0 ' + top + 'H' + w, 6); bar(c, 'M0 ' + (fl - h * 0.2) + 'H' + w, 4);
+      // a low brick wall with a copper pipe on it, and the tiled floor
+      Q(c, 0, fl - 46, w, 48, 0, '#b9603c'); for (y = fl - 42, i = 0; y < fl; y += 14, i++) for (x = i % 2 ? -20 : 0; x < w; x += 40) Q(c, x, y, 37, 11.5, 2, (x / 20 + i) % 3 ? '#d07a50' : '#c46c44'); Q(c, 0, fl - 53, w, 9, 2, IRON); Q(c, 0, fl - 46, w, 3, 0, SHADE);
+      Q(c, 0, fl - 30, w, 13, 0, S.lin(c, fl - 30, fl - 17, ['#8a4218', '#ffd0a0', '#d9803c', '#7a3612'])); for (x = 40; x < w; x += 150) Q(c, x, fl - 33, 13, 19, 3, S.lin(c, fl - 33, fl - 14, ['#9a4a1c', '#ffc890', '#7a3612']));
+      c.fillStyle = '#e3a57c'; c.fillRect(0, fl, w, h - fl);
+      var eye = fl - h * 0.3, k0, k1, y1, q = w > 700 ? 62 : 40; c.fillStyle = '#d18a60';      // tiles that run towards the wall
+      for (y = fl, i = 0; y < h; i++, y = y1) { y1 = y + 11 + i * 5; k0 = (y - eye) / (fl - eye); k1 = (y1 - eye) / (fl - eye); for (x = -Math.ceil(m / q) - 1; x <= m / q + 1; x++) if ((x + i) & 1) { c.beginPath(); c.moveTo(m + x * q * k0, y); c.lineTo(m + (x + 1) * q * k0, y); c.lineTo(m + (x + 1) * q * k1, y1); c.lineTo(m + x * q * k1, y1); c.fill(); } }
+      c.fillStyle = 'rgba(90,35,15,.2)'; c.fillRect(0, fl, w, 6);
+      if (w > 800) { [[0.05, 0.86, 1.9, 0], [0.15, 0.8, 1.3, 1], [0.1, 0.97, 1.5, 2], [0.95, 0.88, 2, 1], [0.86, 0.8, 1.3, 0], [0.89, 0.98, 1.5, 0]].forEach(function (q) { pot(c, w * q[0], h * q[1], q[2], q[3]); }); [0.08, 0.21, 0.79, 0.92].forEach(function (q, k) { basket(c, w * q, h * (k % 3 ? 0.13 : 0.2), 1.2); }); }
+      else [[0.09, 0.985, 1, 0], [0.91, 0.99, 1.05, 1], [0.72, 0.995, 0.8, 2]].forEach(function (q) { pot(c, w * q[0], h * q[1], q[2], q[3]); });
     },
     live: function (c, w, h, t) {
-      var b = S.pic('bee', 40, 40, function (d) { bee(d, 0, 4, 1); }), cl = S.pic('cloud', 130, 70, function (d) { S.cloud(d, 0, 6, 1); });
-      S.put(c, cl, (t * 5 + w * 0.3) % (w + 140) - 70, h * 0.07, 0.8); S.put(c, cl, (t * 3 + w * 0.8) % (w + 140) - 70, h * 0.13, 0.5);
+      var b = S.pic('bee', 40, 40, function (d) { bee(d, 0, 4, 1); });
       [0, 2.1].forEach(function (q, i) { S.put(c, b, w * 0.5 + Math.sin(t * 0.4 + q) * w * 0.52, h * (0.45 + i * 0.4) + Math.sin(t * 2.2 + q) * 16, 0.9, 0, Math.cos(t * 0.4 + q) > 0); });
+      // the old pipe drips
+      for (var x = 46, i = 0, fl = Math.round(h * 0.7); x < w; x += 300, i++) { var u = (t * 0.5 + i * 0.37) % 1; if (u < 0.4) O(c, x, fl - 14 + u, 2 + u * 4, 2.6 + u * 6, '#5cc4f0'); else if (u < 0.62) { var f = (u - 0.4) / 0.22; O(c, x, fl - 12 + f * f * 32, 3.4, 5, '#5cc4f0'); } else { c.globalAlpha = Math.max(0, 1 - (u - 0.62) * 4); O(c, x, fl + 20, 5 + (u - 0.62) * 50, 2 + (u - 0.62) * 14, '#8fdcff'); c.globalAlpha = 1; } }
     }
   });
 })();

@@ -65,6 +65,7 @@ function gameFolders() {
     const page = await ctx.newPage();
     try {
       await page.goto(base + f + '/', { waitUntil: 'load', timeout: 20000 });
+      await page.addStyleTag({ content: '.ta-tab { display: none !important; }' }); // the tab back to the arcade is not part of the game
       await page.waitForTimeout(2500); // let canvases and intros draw
       await page.screenshot({ path: path.join(OUT, f + '.jpg'), type: 'jpeg', quality: 72 });
       console.log('ok   ' + f);

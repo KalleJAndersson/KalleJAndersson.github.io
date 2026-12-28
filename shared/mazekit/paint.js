@@ -5,7 +5,8 @@
  *   bomb(c, color)              in 100 units around 0, 0; flame(c, x, y, s, k, f, i): k runs from 0 to 1
  *   over(c, g, geo, me, off)   last, on top of everything (darkness)
  *   back, pillar and crate also get the id of the place, for games with several boards (rules.place, rules.PLACES)
- *   item(c, kind)               a thing to pick up */
+ *   item(c, kind)               a thing to pick up
+ *   hat(c)                      optional: what everybody wears, in 100 units, 0, 0 is where it rests on the head */
 (function (root) {
   'use strict';
   var K = root.PlayKit, A = root.Art, M = root.Maze, N = root.Animals;
@@ -45,6 +46,7 @@
     var lift = o.joy ? -s * 0.3 : 0;
     limb(c, -s * 0.24, -s * 0.2 + step * s * 0.06 + lift, s * 0.075, s * 0.095, o.color); limb(c, s * 0.24, -s * 0.2 - step * s * 0.06 + lift, s * 0.075, s * 0.095, o.color);
     h = head(o.look, s * 0.86); if (h) A.put(c, h, side * s * 0.07, -s * 0.66 + (o.face === 2 ? -s * 0.03 : 0), 1, side * 0.05);
+    if (o.hat) A.put(c, A.unit('hat', 110, 70, s, o.hat), side * s * 0.09, -s * 0.98 + (o.face === 2 ? -s * 0.03 : 0), 1, side * 0.05 - 0.06);
     if (o.stun) for (var i = 0; i < 3; i++) star(c, Math.cos(time * 6 + i * 2.1) * s * 0.42, -s * 1.12 + Math.sin(time * 6 + i * 2.1) * s * 0.1, s * 0.1);
     c.restore(); c.globalAlpha = 1;
     if (o.me) { h = y - s * 1.18 + Math.sin(time * 5) * s * 0.05; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x - s * 0.15, h - s * 0.05); c.lineTo(x + s * 0.15, h - s * 0.05); c.lineTo(x, h + s * 0.13); c.fill(); c.fillStyle = o.color; c.beginPath(); c.moveTo(x - s * 0.09, h - s * 0.02); c.lineTo(x + s * 0.09, h - s * 0.02); c.lineTo(x, h + s * 0.08); c.fill(); }
@@ -71,7 +73,7 @@
     function guys(to) {
       for (; next < list.length && list[next].y < to; next++) {
         var o = list[next], p = o.p, seat = seats[o.n] || { look: LOOKS[o.n] };
-        guy(c, X(p.x + (off[o.n] ? off[o.n].x : 0)), Y(o.y - (p.out ? 20 : 0)), s, { look: seat.look, color: COLORS[o.n], walk: p.walk, face: p.face, stun: p.stun > 0, safe: p.safe, me: o.n === me, bird: p.out, joy: g.over && g.winners.indexOf(o.n) >= 0 }, time);
+        guy(c, X(p.x + (off[o.n] ? off[o.n].x : 0)), Y(o.y - (p.out ? 20 : 0)), s, { look: seat.look, color: COLORS[o.n], walk: p.walk, face: p.face, stun: p.stun > 0, safe: p.safe, me: o.n === me, bird: p.out, hat: T.hat, joy: g.over && g.winners.indexOf(o.n) >= 0 }, time);
       }
     }
     for (var row = 0; row < M.H; row++) {
