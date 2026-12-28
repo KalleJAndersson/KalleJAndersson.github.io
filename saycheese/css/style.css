@@ -8,6 +8,9 @@ h1 em { font-style: normal; color: #ffe27a; font-size: 1.35em; }
 #ask::after { content: ''; position: absolute; left: 58%; bottom: -10px; width: 16px; height: 16px; background: #fff; transform: rotate(45deg); box-shadow: 3px 3px 0 var(--ink2); }
 #ask.cut { font-size: 1rem; }
 #ask b { display: block; font-size: 1.55em; line-height: 1.1; font-weight: 900; white-space: nowrap; }
+#ask.gone b { color: transparent; } #ask.gone b::after { content: "?"; color: var(--ink2); position: absolute; left: 0; right: 0; }
+#ask.again { animation: again .35s; } @keyframes again { 30% { transform: rotate(-4deg) scale(1.08); } 70% { transform: rotate(4deg) scale(1.08); } }
+#serve { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); min-height: 62px; width: min(calc(var(--col) - 40px), 320px); margin: 0; }
 #ask i { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 5px; height: 6px; border-radius: 3px; background: #e9e2f0; overflow: hidden; }
 #ask i::after { content: ''; position: absolute; inset: 0; border-radius: 3px; background: var(--hot, #3fae5f); transform-origin: left; transform: scaleX(var(--left, 1)); }
 #picks { position: absolute; left: 50%; transform: translateX(-50%); width: calc(var(--col) - 18px); top: calc(var(--counter) + 34px); bottom: calc(10px + env(safe-area-inset-bottom)); max-height: 440px; display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 9px; }
@@ -48,4 +51,4 @@ h1 em { font-style: normal; color: #ffe27a; font-size: 1.35em; }
 
 @media (max-width: 380px) { .hud > * { padding: 0 7px; } #lives canvas { width: 21px; height: 17px; } #lives { gap: 1px; } }
 @media (max-height: 620px) { #picks small { font-size: .76rem; } #picks { gap: 8px; } #picks button { padding: 3px 4px 5px; gap: 1px; } #trip { padding: 10px 14px 14px; gap: 6px; } #fact { min-height: 56px; padding: 6px 12px; } }
-@media (prefers-reduced-motion: reduce) { #picks button, #fact, #trip { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #picks button, #fact, #trip, #ask.again { animation: none; } }
