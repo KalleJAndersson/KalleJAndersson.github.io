@@ -38,7 +38,8 @@
     ['picnic', 'Picnic Pack', '#classicBtn'],
     ['royalflush', 'Royal Flush'],
     ['shorething', 'Shore Thing'],
-    ['squeakypeek', 'Squeaky Peek']
+    ['squeakypeek', 'Squeaky Peek'],
+    ['saycheese', 'Say Cheese, Eric!']
   ];
   function game(folder) { return GAMES.filter(function (g) { return g[0] === folder; })[0] || null; }
   function button(folder) { return (game(folder) || [])[2] || '#playBtn,#startBtn'; }

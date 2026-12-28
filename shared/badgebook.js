@@ -270,6 +270,13 @@
       ["patron","🎭","Patron's Darling","Reach full standing with a patron."],
       ["dynasty","🏯","Founder","Found a new dynasty."],
       ["dynasty3","📜","Old Family","Reach the fourth dynasty."] ] },
+    "saycheese": { title: "Say Cheese, Eric!", save: "saycheese.v1", at: "badges", badges: [
+      ["stamp1","🛂","Get the first stamp in the passport",""],
+      ["perfect3","🔪","Three perfect cuts in a row",""],
+      ["smile5","😁","Give Eric his biggest smile",""],
+      ["gold4","🥇","Four golden stamps in one trip",""],
+      ["world","🌍","All twelve countries in one trip",""],
+      ["book48","📖","All 48 cheeses in the cheese book",""] ] },
     "shorething": { title: "Shore Thing", save: "shorething.v1", at: "badges", badges: [
       ["seven","🎋","Spell a word with 7 letters",""],
       ["wet3","💧","Save 3 blue letters in one word",""],

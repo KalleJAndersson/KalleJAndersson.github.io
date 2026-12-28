@@ -1,0 +1,51 @@
+:root { --bg: #f2a81d; --edge: #c2491d; --accent: #ffcf4a; --accent2: #d08a1a; --alt: #ff9d6b; --alt2: #cf5f35; --ink2: #33224a; }
+h1 em { font-style: normal; color: #ffe27a; font-size: 1.35em; }
+#bookBtn { min-height: 46px; padding: 6px 18px; border: 0; border-radius: 999px; background: #fff6da; color: var(--ink2); font-weight: 900; box-shadow: 0 4px 0 rgba(120,60,10,.45); }
+
+/* the round: --counter is where Eric's counter starts, --col how wide the game is (set in game.js) */
+#lives { gap: 3px; } #lives canvas { width: 25px; height: 20px; }
+#ask { position: absolute; top: calc(62px + env(safe-area-inset-top)); left: calc(50% - var(--col) * .04); width: calc(var(--col) * .54 - 10px); padding: 9px 11px 13px; border-radius: 18px; background: #fff; color: var(--ink2); font-size: clamp(.92rem, calc(var(--col) * .037), 1.2rem); line-height: 1.18; text-align: center; box-shadow: 0 0 0 3px var(--ink2); pointer-events: none !important; }
+#ask::after { content: ''; position: absolute; left: 58%; bottom: -10px; width: 16px; height: 16px; background: #fff; transform: rotate(45deg); box-shadow: 3px 3px 0 var(--ink2); }
+#ask.cut { font-size: 1rem; }
+#ask b { display: block; font-size: 1.55em; line-height: 1.1; font-weight: 900; white-space: nowrap; }
+#ask i { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 5px; height: 6px; border-radius: 3px; background: #e9e2f0; overflow: hidden; }
+#ask i::after { content: ''; position: absolute; inset: 0; border-radius: 3px; background: var(--hot, #3fae5f); transform-origin: left; transform: scaleX(var(--left, 1)); }
+#picks { position: absolute; left: 50%; transform: translateX(-50%); width: calc(var(--col) - 18px); top: calc(var(--counter) + 34px); bottom: calc(10px + env(safe-area-inset-bottom)); max-height: 440px; display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 9px; }
+#picks button { position: relative; min-width: 0; min-height: 0; padding: 6px 4px 7px; border: 0; border-radius: 18px; background: #fff8e6; color: var(--ink2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-shadow: 0 0 0 3px var(--ink2), 0 6px 0 3px rgba(60,30,10,.35); animation: put .28s cubic-bezier(.2,1.5,.4,1) both; }
+#picks button:nth-child(2) { animation-delay: .04s; } #picks button:nth-child(3) { animation-delay: .08s; } #picks button:nth-child(4) { animation-delay: .12s; }
+@keyframes put { from { transform: translateY(30px) scale(.8); opacity: 0; } }
+#picks button:active { transform: translateY(3px); }
+#picks button:focus-visible { outline: 4px solid #ffcf4a; outline-offset: 3px; }
+#picks .pic { flex: 1 1 0; min-height: 0; width: 100%; display: grid; place-items: center; }
+#picks canvas { max-width: 92%; max-height: 100%; min-height: 0; object-fit: contain; }
+#picks b { font-weight: 900; font-size: 1.02rem; line-height: 1.05; }
+#picks small { font-size: .8rem; line-height: 1.1; opacity: .82; }
+#picks button.no { background: #f3d9d3; opacity: .8; } #picks button.no .pic { opacity: .4; }
+#picks button.no::before { content: '✕'; position: absolute; top: 4px; right: 11px; font-size: 1.4rem; font-weight: 900; color: #d8413c; }
+#fact { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); width: calc(var(--col) - 18px); min-height: 62px; padding: 9px 14px; border-radius: 18px; background: #fff; color: var(--ink2); display: flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1.2; box-shadow: 0 0 0 3px var(--ink2); pointer-events: none !important; animation: say .22s ease-out; }
+@keyframes say { from { opacity: 0; translate: 0 16px; } }
+#trip { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); width: min(calc(100% - 20px), 400px); padding: 16px 16px 20px; border-radius: 26px; background: #fffaf0; color: var(--ink2); display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: 0 0 0 4px var(--ink2), 0 14px 30px rgba(80,40,0,.35); animation: say .3s ease-out; }
+#trip .stamped { font-size: .95rem; font-weight: 900; padding: 3px 12px; border: 3px solid currentColor; border-radius: 10px; color: #3f66b8; transform: rotate(-3deg); }
+#trip .stamped.gold { color: #b87800; background: #fff0bf; }
+#trip h2 { font-size: 1.7rem; } #trip h2 em { font-style: normal; color: #d8413c; }
+#trip .rule { font-weight: 900; padding: 5px 14px; border-radius: 12px; background: #ffe7a0; }
+#trip .big { margin-top: 4px; }
+
+#book { justify-content: flex-start; background: #fff3d2; color: var(--ink2); gap: 8px; z-index: 5; }
+#book header { position: sticky; top: calc(-16px - env(safe-area-inset-top)); z-index: 2; width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 8px 0; background: #fff3d2; }
+#book h2 { font-size: 1.45rem; }
+#bookClose { width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--ink2); color: #fff; font-size: 1.2rem; }
+#book.show ~ .lb-btn { display: none !important; }
+#book > * { flex: 0 0 auto; }
+#bookSay { position: sticky; top: 46px; z-index: 2; width: 100%; min-height: 62px; display: grid; place-items: center; padding: 8px 12px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 3px var(--ink2); line-height: 1.2; font-size: 1rem; }
+#bookList { width: 100%; }
+#bookList h3 { margin: 14px 0 6px; text-align: left; font-size: 1.1rem; font-weight: 900; }
+#bookList .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+#bookList button { min-width: 0; min-height: 92px; padding: 6px 3px; border: 0; border-radius: 14px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: .74rem; line-height: 1.05; font-weight: 800; overflow-wrap: anywhere; box-shadow: 0 3px 0 rgba(120,70,10,.25); }
+#bookList button.on { box-shadow: 0 0 0 3px #f2a81d; }
+#bookList canvas { width: 62px; height: 46px; object-fit: contain; }
+#bookList .hid { background: rgba(255,255,255,.45); box-shadow: none; } #bookList .hid canvas { filter: brightness(0); opacity: .22; }
+
+@media (max-width: 380px) { .hud > * { padding: 0 7px; } #lives canvas { width: 21px; height: 17px; } #lives { gap: 1px; } }
+@media (max-height: 620px) { #picks small { font-size: .76rem; } #picks { gap: 8px; } #picks button { padding: 3px 4px 5px; gap: 1px; } #trip { padding: 10px 14px 14px; gap: 6px; } #fact { min-height: 56px; padding: 6px 12px; } }
+@media (prefers-reduced-motion: reduce) { #picks button, #fact, #trip { animation: none; } }

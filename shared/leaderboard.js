@@ -481,7 +481,8 @@
     'milkywash': daily('milkywash', points('milkywash')),
     'sneezerocket': points('sneezerocket'),
     'axequestions': points('axequestions'),
-    'nopopintended': daily('nopopintended', points('nopopintended'))
+    'nopopintended': daily('nopopintended', points('nopopintended')),
+    'saycheese': daily('saycheese', points('saycheese'))
   };
 
   // The most stars there are in the other star games (a new level there: change it here too, tests/leaderboard.test.js checks).

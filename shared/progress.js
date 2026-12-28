@@ -24,9 +24,9 @@
     'icetomeetyou jamjar kernelpanic knockitoff labyrinth lighthouse littlebigbang livingbridge lootbehold loppis ' +
     'loshu marketscales mazerunner memoryheist milkywash moomeetsquack nightbus nopopintended nothingbutnest oddmachine ' +
     'oneplank outtolaunch paradice passwordvault pebblelane peekparty picnic poppost puttitthere queensgarden ' +
-    'quilt recyclingsorter rewilding rice-chessboard royalflush sandcastle sandreckoner scoops sheepfarmer shorething ' +
-    'sinkingship slothinahurry sneezerocket sockline sofasogood soupdelivery spiceshelf squeakypeek steppingstones theseus ' +
-    'tiokompisarna todyefor tomorrows trickle udda-ut whoflops yeetteeth').split(' ');
+    'quilt recyclingsorter rewilding rice-chessboard royalflush sandcastle sandreckoner saycheese scoops sheepfarmer ' +
+    'shorething sinkingship slothinahurry sneezerocket sockline sofasogood soupdelivery spiceshelf squeakypeek steppingstones ' +
+    'theseus tiokompisarna todyefor tomorrows trickle udda-ut whoflops yeetteeth').split(' ');
   var KNOWN = {};
   OTHER.concat(GAMES).forEach(function (n) { KNOWN[n] = true; });
 
