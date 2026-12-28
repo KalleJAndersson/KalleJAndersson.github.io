@@ -369,8 +369,17 @@
     @keyframes want { from { transform: none; } to { transform: translateY(-7px); } }
     #care { width: min(420px, calc(100% - 16px)); max-height: 96dvh; padding: 12px 14px 14px; border: 0; border-radius: 22px; background: #fffdf7; color: #2a2470; text-align: center; overflow: hidden auto; }
     #care::backdrop { background: rgba(20,10,45,.75); }
+    #gran { width: min(420px, calc(100% - 16px)); max-height: 96dvh; padding: 12px 14px 16px; border: 0; border-radius: 22px; background: #fffdf7; color: #2a2470; text-align: center; overflow: hidden auto; }
+    #gran::backdrop { background: rgba(20,10,45,.75); }
+    #gran h2 { outline: none; margin: 0 48px; font-size: 23px; line-height: 44px; }
+    #granSays .gy-card { max-width: none; min-height: 104px; } #granSays .gy-face { width: 96px; height: 96px; }
+    #granPick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; }
+    #granPick button { min-width: 0; padding: 5px 3px 4px; border: 3px solid transparent; border-radius: 14px; background: #e9defa; color: #2a2470; cursor: pointer; }
+    #granPick button.on { border-color: #ff2d95; background: #ffe1ef; }
+    #granPick svg { display: block; width: 100%; } #granPick b { display: block; font-size: 16px; line-height: 20px; }
+    #granName { margin: 10px 0 0; font-weight: 800; }
     #care h2 { outline: none; margin: 0 48px; font-size: 23px; line-height: 44px; }
-    #careX { position: absolute; right: 10px; top: 10px; }
+    :is(#careX, #granX) { position: absolute; right: 10px; top: 10px; }
     #careStage { position: relative; display: flex; align-items: center; justify-content: space-between; height: 190px; margin: 4px 0 10px; border-radius: 18px; background: radial-gradient(ellipse 34% 11% at 50% 92%, rgba(42,36,112,.28), transparent), linear-gradient(#cdeeff 0 74%, #a9dd8c 74%); overflow: hidden; }
     #careStage .round { position: relative; z-index: 2; margin: 0 6px; }
     #carePet { position: absolute; left: 50%; bottom: 10px; width: 150px; height: 150px; margin-left: -75px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
@@ -402,7 +411,7 @@
     @media (max-height: 420px) { .deco header { display: none; } body.deco { flex-direction: row; } #deco { width: 330px; } #picks { flex-wrap: wrap; } .pick { width: 98px; } header { padding-top: 2px; padding-bottom: 2px; } #bar { padding-top: 4px; padding-bottom: 4px; } .btn { min-height: 42px; } .pick svg, .pick img, .pick .big { height: 44px; } .pick .big { line-height: 44px; } .pick .lock { top: 8px; } }
     /* The dark looks (shared/looks.css has their colours) */
     html[data-look] :is(#deco, #card) { background: var(--panel); color: var(--ink); }
-    html[data-look] #care { background: var(--panel); color: var(--ink); }
+    html[data-look] :is(#care, #gran) { background: var(--panel); color: var(--ink); }
     html[data-look] :is(#careFood, #careHats) button { background: var(--panel2); border-color: var(--edge); }
     html[data-look] #careHats button[aria-pressed=true] { border-color: #ff53a6; }
     html[data-look] #careHats button.no svg { filter: brightness(0) invert(1) opacity(.35); }
@@ -473,6 +482,13 @@
     <p id="careSay" role="status"></p>
     <div id="careFood" role="group" aria-label="Food"></div>
     <div id="careHats" role="group" aria-label="Hats"></div>
+  </dialog>
+  <dialog id="gran" aria-labelledby="granTitle">
+    <button type="button" class="round" id="granX" aria-label="Close">✕</button>
+    <h2 id="granTitle" tabindex="-1" autofocus>Grandma</h2>
+    <div id="granSays" role="status"></div>
+    <div id="granPick" role="group" aria-label="How nice is Grandma?"></div>
+    <p id="granName"></p>
   </dialog>
   <dialog id="pages" aria-labelledby="pagesTitle">
     <button type="button" class="round" id="pagesX" aria-label="Close">✕</button>
@@ -1244,19 +1260,42 @@
       sides();
     }
     // Grandma from Grandma's Quilt (shared/granny.js), in her rocking chair by the rug. She asks for her cat when someone comes
-    // up, and a tap makes her explain it. Not there while the player decorates: she would sit in the way.
-    var told = 0;
+    // up. A tap opens a closer look: she explains the cat, and the player sets her temper from 1 to 5 as in the quilt game
+    // (Kalle, 28 Dec 2026). The first time upstairs it opens by itself, and from then on the player has met her (Granny.met).
+    // Not there while the player decorates: she would sit in the way. In a friend's cabin she only talks.
+    var told = 0, P = window.Grandma;
     function grannyX() { return box.mid - 195; }
     function grannySays(kind) { tip(W.say('cabin', kind), grannyX(), box.wall + 118 - W.CHAIR.h); }
     function drawGranny(base) {
       var b = el('button', 'granny'), in_ = el('span', 'gy-rock'), ball = el('div'), floor = base + 118;
-      in_.innerHTML = U.svg(W.CHAIR.w, W.CHAIR.h, W.chair()); ball.innerHTML = U.svg(60, 46, W.wool());
+      in_.innerHTML = U.svg(W.CHAIR.w, W.CHAIR.h, W.chair(P.looks[P.temper() - 1].pick)); ball.innerHTML = U.svg(60, 46, W.wool());
       ball.style.width = '60px'; ball.style.height = '46px'; ball.style.pointerEvents = 'none';
       b.type = 'button'; b.setAttribute('aria-label', 'Grandma'); b.appendChild(in_);
-      b.addEventListener('click', function () { grannySays(told++ % 4 ? 'chat' : 'cat'); });
+      b.addEventListener('click', function () { if (friend) grannySays(told++ % 4 ? 'chat' : 'cat'); else meetGranny(); });
       put(b, grannyX(), floor, W.CHAIR.w, W.CHAIR.h, floor);
       put(ball, grannyX() - 128, floor + 6, 60, 46, floor + 1);
     }
+    function meetGranny() {
+      var first = !early && !W.met();
+      if (!early) W.met(today());
+      tip(''); granTalk((first ? W.say('cabin', 'ask') + ' ' : '') + W.say('cabin', first || told++ % 2 === 0 ? 'cat' : 'chat'));
+      if (!$('gran').open) $('gran').showModal();
+    }
+    function granTalk(line) {
+      var n = P.temper();
+      $('granSays').textContent = ''; $('granSays').appendChild(W.card(line, P.looks[n - 1].pick));
+      $('granName').textContent = '👆 Your grandma: ' + P.her().name;
+      $('granPick').textContent = '';
+      P.tempers.forEach(function (t, i) {
+        var b = el('button', i === n - 1 ? 'on' : ''); b.type = 'button'; b.innerHTML = P.face(P.looks[i].pick) + '<b>' + (i + 1) + '</b>';
+        b.setAttribute('aria-label', 'Grandma: ' + t.name); b.setAttribute('aria-pressed', i === n - 1);
+        b.addEventListener('click', function () { var line = W.pick(i + 1); granTalk(line); $('granPick').children[i].focus(); });
+        $('granPick').appendChild(b);
+      });
+    }
+    $('granX').addEventListener('click', function () { $('gran').close(); });
+    $('gran').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+    $('gran').addEventListener('close', function () { if (place === 'loft') draw(); }); // the chair shows her new face
     // The button for the stairs, with a dot until the player has been there and when there is something new to hang up.
     function stairsButton() {
       var b = $('stairs'), up = place !== 'loft';
@@ -1312,7 +1351,7 @@
       if (!out) view.scrollLeft = (from === 'loft' ? stairsX() : gateX()) * scale - view.clientWidth / 2;
       sides();
       world.classList.remove('arrive'); void world.offsetWidth; world.classList.add('arrive');
-      if (to === 'loft') setTimeout(function () { if (place === 'loft' && !tab && !tipEl) grannySays('ask'); }, 700);
+      if (to === 'loft') setTimeout(function () { if (place !== 'loft' || tab || tipEl || document.querySelector('dialog[open]')) return; if (friend || early || W.met()) grannySays('ask'); else meetGranny(); }, 700);
     }
     $('back').addEventListener('click', function () { go('room'); });
     $('home').addEventListener('click', function (e) { if (place !== 'room') { e.preventDefault(); go('room'); } });

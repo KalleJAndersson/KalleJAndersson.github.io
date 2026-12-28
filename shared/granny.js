@@ -7,6 +7,8 @@
  *
  * Her face, temper and pet names come from quilt/js/grandma.js. Load quilt/js/lines.js and quilt/js/grandma.js first.
  *   Granny.say(place, kind)   a line of hers from LINES, never the same twice in a row
+ *   Granny.met()              true when the player has met her upstairs; Granny.met(day) notes it
+ *   Granny.pick(n)            sets her temper, 1 to 5, and gives what she says about it
  *   Granny.card(text, mood)   her face with a speech bubble, an element to put in a page
  *   Granny.face(mood)         only her face, an element; mood: see Grandma.face
  *   Granny.chair()            Grandma knitting in the rocking chair, SVG, CHAIR.w x CHAIR.h, standing on the lower edge
@@ -49,6 +51,8 @@
         ['Forty cats, {you}, and you still lost mine.', 'I said FIND my cat, {you}. Not stack them.']]
     }
   };
+  // What she says when the player picks her temper upstairs, from sugar-sweet to absolutely awful.
+  var PICK = ['Oh, {you}, come here and let me pinch those cheeks!', 'Hello, {you}. Sit down by the fire with me.', 'So this is what you want, {you}? The truth? Fine.', 'Hmpf. You wake me up for this, {you}?', 'YOU picked this, {you}. Remember that when you cry.'];
   function mean() { return G.temper() > 3 ? 1 : 0; }
   var last = {};
   function say(place, kind) {
@@ -56,6 +60,19 @@
     last[key] = left[Math.floor(Math.random() * left.length)];
     return G.fill(last[key]);
   }
+
+  // The player has met her once she has been talked to upstairs in the player's own cabin. It is kept as mb.granny =
+  // {"met":"2026-12-28"} (the day), so it moves along to a new phone. Any game may ask: Granny.met(). Her temper, 1 to 5,
+  // is Grandma.temper(), the same in the cabin and in every game.
+  var KEY = 'mb.granny';
+  function met(day) {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY)) || {};
+      if (day && !s.met) { s.met = day; localStorage.setItem(KEY, JSON.stringify(s)); }
+      return !!s.met;
+    } catch (e) { return false; }
+  }
+  function pick(n) { G.temper(n); return G.fill(PICK[n - 1]); }
 
   // ---------- drawings ----------
   function r(x, y, w, h, fill, rx) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx || 0) + '" fill="' + fill + '"/>'; }
@@ -110,7 +127,7 @@
   }
   if (root.document) { var st = root.document.createElement('style'); st.textContent = CSS; root.document.head.appendChild(st); }
 
-  var api = { LINES: LINES, CHAIR: CHAIR, say: say, look: G.look, chair: chair, wool: wool, face: face, card: card, picture: picture };
+  var api = { LINES: LINES, PICK: PICK, pick: pick, met: met, CHAIR: CHAIR, say: say, look: G.look, chair: chair, wool: wool, face: face, card: card, picture: picture };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Granny = api;
 })(typeof self !== 'undefined' ? self : this);

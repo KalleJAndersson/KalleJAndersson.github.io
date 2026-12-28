@@ -35,6 +35,15 @@ test('a page with Grandma loads her face and lines first', function () {
   });
 });
 
+test('a game can read that the player has met her, and which temper was picked', function () {
+  var kept = {}; global.localStorage = { getItem: function (k) { return k in kept ? kept[k] : null; }, setItem: function (k, v) { kept[k] = String(v); } };
+  assert.equal(W.met(), false); assert.equal(W.met('2026-12-28'), true); W.met('2027-01-01');
+  assert.equal(kept['mb.granny'], '{"met":"2026-12-28"}');
+  assert.equal(W.PICK.length, G.tempers.length);
+  W.PICK.forEach(function (l, i) { assert.ok(!/[{}]/.test(W.pick(i + 1))); assert.equal(G.temper(), i + 1); });
+  delete global.localStorage; G.temper(1);
+});
+
 test('she speaks as the player chose in the quilt game, and never the same twice in a row', function () {
   G.temper(5); assert.ok(W.LINES.cabin.cat[1].length && /only say|say it once/.test(W.say('cabin', 'cat')));
   G.temper(1); var was = '';
