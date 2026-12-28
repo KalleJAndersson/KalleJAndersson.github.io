@@ -93,7 +93,7 @@ a.start-card:hover, a.start-card:focus-visible { border-color: var(--pink); }
 .creature[hidden] { display: none; }
 .creature-pic { width: 60px; height: 60px; }
 
-/* Your arcade, squad battles and King of the Hill: three buttons, and the part that is open under them */
+/* Your arcade, squad battles, King of the Hill and duels: four buttons, and the part that is open under them */
 .own { margin-top: 18px; --own: #35b3a5; }
 .own[hidden], .no-net .own { display: none; }
 .own-tabs { display: flex; gap: 8px; }
@@ -101,6 +101,7 @@ a.start-card:hover, a.start-card:focus-visible { border-color: var(--pink); }
 .own-tab span { font-size: 1.35rem; line-height: 1; }
 .own-squads { --own: #7a5be0; background: #ece6ff; color: #2b1b5e; }
 .own-hill { --own: #d99a10; background: #fff3cf; color: #4a3300; }
+.own-duels { --own: #d1468f; background: #ffe3f0; color: #5a1238; }
 .own-tab:hover { background: #fff; }
 .own-tab[aria-expanded=true] { background: #3b1f8f; border-color: #3b1f8f; color: #fff36b; }
 .own-tab[aria-expanded=true]::before { content: ""; position: absolute; left: 50%; bottom: -10px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: #3b1f8f; }
@@ -141,6 +142,7 @@ a.myhall-name span { text-decoration: underline; text-underline-offset: 3px; }
 .squads p { flex: 1; min-width: 0; margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .squads p b { display: block; font-size: 1.15rem; }
 .kingpart { border-color: #d99a10; background: #fff3cf; color: #4a3300; }
+.duelpart { border-color: #d1468f; background: #ffe3f0; color: #5a1238; }
 /* How far it is to a squad or an arcade of one's own */
 .meter { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 7px; }
 .meter > i { flex: 1 1 90px; max-width: 200px; height: 12px; border-radius: 99px; overflow: hidden; background: rgba(120,100,190,.35); }

@@ -3,5 +3,6 @@
   "title": "Pleat & Steam",
   "shelves": ["daily", "battle", "cup"],
   "board": "own",
-  "hill": {"secs": 90, "typical": [12, 28, 50]}
+  "hill": {"secs": 90, "typical": [12, 28, 50]},
+  "duel": true
 }

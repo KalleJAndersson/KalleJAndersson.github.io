@@ -3,5 +3,6 @@
   "title": "Doors & Snores",
   "shelves": ["daily", "battle", "sudden", "cup", "quick", "brain"],
   "board": "points",
-  "hill": {"secs": 75, "typical": [500, 1700, 4500]}
+  "hill": {"secs": 75, "typical": [500, 1700, 4500]},
+  "duel": true
 }

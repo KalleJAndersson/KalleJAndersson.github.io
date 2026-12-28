@@ -3,5 +3,6 @@
   "title": "Faux Paws",
   "shelves": ["daily", "battle", "cup", "quick", "brain"],
   "board": "points",
-  "hill": {"secs": 75, "typical": [300, 900, 1800]}
+  "hill": {"secs": 75, "typical": [300, 900, 1800]},
+  "duel": true
 }

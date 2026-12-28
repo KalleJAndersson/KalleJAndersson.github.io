@@ -1,8 +1,8 @@
-// "Play with friends" on the arcade page: your own arcade and its league, squad battles and King of the Hill, one widget with
-// three buttons (#own in index.html), and the invitation to a friend's arcade (#hall=<code>).
+// "Play with friends" on the arcade page: your own arcade and its league, squad battles, King of the Hill and duels, one widget with
+// four buttons (#own in index.html), and the invitation to a friend's arcade (#hall=<code>).
 //
 // js/app.js starts it with what it needs from the page (what is in `app` below) and asks it to draw. It keeps what the mailbox
-// says about the player in the page's own `state`: halls, hallBadges, hallFrom, squads, squadsOpen and squadFrom.
+// says about the player in the page's own `state`: halls, hallBadges, hallFrom, squads, squadsOpen, squadFrom and duels.
 window.PlayWithFriends = function (app) {
   'use strict';
 
@@ -82,7 +82,7 @@ window.PlayWithFriends = function (app) {
 
   function seasonName(m) { return new Date(m + '-15T12:00:00').toLocaleDateString('en', { month: 'long' }); }
   // Your arcade, squad battles and King of the Hill in one place (Kalle, 26 Dec 2026: "one unified widget to not overload the startpage").
-  // It is a row of three buttons until one is tapped, and the one that was open last is open next time. A dot: something waits there.
+  // It is a row of buttons until one is tapped, and the one that was open last is open next time. A dot: something waits there.
   var LS_OWN = 'planner.own.open';
   function openOwn(id) { lsSet(LS_OWN, id); if (id) A.show('own'); renderOwn(); }
   // Can this part be shown? list: from the mailbox, an older mailbox sends none. New players see it once they have played a game.
@@ -92,10 +92,11 @@ window.PlayWithFriends = function (app) {
     var parts = [
       ['myhall', '🕹️', 'Your arcade', ownReady(state.halls), hallNews() ? 'something new' : ''],
       ['squads', '⚔️', 'Squad battles', ownReady(state.squads), q && q.phase !== 'sent' ? squadNews(q) : '', true],
-      ['hill', '👑', 'King of the Hill', ownReady([]), '', true] // true: gives leaderboard points (Kalle, 26 Dec 2026: make it clear)
+      ['hill', '👑', 'King of the Hill', ownReady([]), '', true], // true: gives leaderboard points (Kalle, 26 Dec 2026: make it clear)
+      ['duels', '🤺', 'Duels', ownReady(state.duels), duelNews()]
     ].filter(function (p) { return p[3]; });
     $('own').hidden = !parts.length;
-    ['myhall', 'squads', 'hill'].forEach(function (id) { $(id).hidden = id !== open || !parts.some(function (p) { return p[0] === id; }); });
+    ['myhall', 'squads', 'hill', 'duels'].forEach(function (id) { $(id).hidden = id !== open || !parts.some(function (p) { return p[0] === id; }); });
     $('hall-news').hidden = $('myhall').hidden || !hallNews();
     bar.textContent = '';
     parts.forEach(function (p) {
@@ -147,9 +148,30 @@ window.PlayWithFriends = function (app) {
     root.appendChild(el('a', { class: 'btn primary shelf-link', href: P.GAMES + '/squads.html', target: '_blank', rel: 'noopener', text: q ? 'Your squad' : short ? 'Have a look' : 'Start a squad' }));
   }
 
+  // Duels (Kalle, 28 Dec 2026): duel.html on the games' site does it all, this only tells when it is the player's turn.
+  // r.duels: a line per duel that goes on or has just ended (duelLines in worker/duels.js); an older mailbox sends none, and then nothing shows.
+  function takeDuels(r) { if (Array.isArray(r.duels)) state.duels = r.duels; }
+  function duelsWaiting() { return (state.duels || []).filter(function (x) { return x.turn === 'you' || x.over; }); }
+  function duelNews() {
+    var all = duelsWaiting(), x = all[0], foe = x && (x.foe ? S.playerName(x.foe) : 'your friend');
+    if (!x) return '';
+    if (all.length > 1) return all.length + ' duels are waiting for you!';
+    return x.turn ? 'Your turn against ' + foe + '!' : x.over === 'won' ? 'You won against ' + foe + '!' : 'Your duel against ' + foe + ' is over.';
+  }
+  function renderDuels() {
+    var root = $('duels'), all = state.duels || [], waiting = duelsWaiting(), news = duelNews();
+    if (!ownReady(state.duels)) return;
+    root.classList.toggle('on', !!news);
+    root.textContent = '';
+    root.appendChild(el('span', { class: 'myhall-pic', 'aria-hidden': 'true', text: '🤺' }));
+    root.appendChild(el('p', {}, [el('b', { text: 'Duels' }), el('span', { text: news || (all.length ? 'Waiting for ' + (all.length > 1 ? all.length + ' friends' : all[0].foe ? S.playerName(all[0].foe) : 'your friend') + ' to play.' : 'Play a round and send it to a friend, who gets exactly the same board.') })]));
+    root.appendChild(el('a', { class: 'btn primary shelf-link', href: P.GAMES + '/duel.html' + (waiting.length === 1 ? '?duel=' + waiting[0].code : ''), target: '_blank', rel: 'noopener', text: waiting.length === 1 && waiting[0].turn ? 'Play' : waiting.length ? 'See' : all.length ? 'Your duels' : 'Start a duel' }));
+  }
+
   function renderHalls(d) {
     renderHallNews();
     renderSquads();
+    renderDuels();
     renderOwn();
     var root = $('myhall'), list = state.halls;
     if (!ownReady(list)) return;
@@ -297,7 +319,7 @@ window.PlayWithFriends = function (app) {
   }
 
   return {
-    takeHalls: takeHalls, takeSquads: takeSquads, hallPost: hallPost, render: renderHalls,
+    takeHalls: takeHalls, takeSquads: takeSquads, takeDuels: takeDuels, duelsWaiting: duelsWaiting, hallPost: hallPost, render: renderHalls,
     topSquad: topSquad, squadNews: squadNews, inviteFromHash: inviteFromHash, openInvite: openInvite
   };
 };
