@@ -3,5 +3,6 @@
   "title": "Little Big Bang",
   "shelves": ["battle", "quick", "peak"],
   "board": "points",
-  "hill": {"secs": 75, "typical": [1500, 4500, 10000]}
+  "hill": {"secs": 75, "typical": [1500, 4500, 10000]},
+  "duel": true
 }

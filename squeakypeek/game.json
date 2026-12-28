@@ -3,5 +3,6 @@
   "title": "Squeaky Peek",
   "shelves": ["daily", "battle", "kids"],
   "board": "own",
-  "hill": {"secs": 75, "typical": [700, 1800, 3500]}
+  "hill": {"secs": 75, "typical": [700, 1800, 3500]},
+  "duel": true
 }

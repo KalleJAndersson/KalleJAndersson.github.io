@@ -3,5 +3,6 @@
   "title": "Ice to Meet You",
   "shelves": ["daily", "battle", "cup", "quick"],
   "board": "points",
-  "hill": {"secs": 60, "typical": [350, 1500, 5000]}
+  "hill": {"secs": 60, "typical": [350, 1500, 5000]},
+  "duel": true
 }

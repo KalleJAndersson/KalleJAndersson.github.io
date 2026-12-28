@@ -50,7 +50,7 @@
   function newRun(seed, key) {
     film(function () {
       dailyKey = typeof key === 'string' ? key : null;
-      s = FJ.newRun(dailyKey ? seed : (Math.random() * 1e9) >>> 0);
+      s = FJ.newRun(dailyKey ? seed : window.BOARD_SEED || (Math.random() * 1e9) >>> 0);
       startDay();
     });
   }

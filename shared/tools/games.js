@@ -6,6 +6,7 @@
  *
  *   shared/leaderboard.js   READERS: how the 🏆 board reads the score ("board")
  *   shared/hill.js          GAMES: King of the Hill ("hill", for games on the shelf "battle")
+ *   shared/duel.js          GAMES: duels between friends ("duel", for games with "hill" where a seed gives the same board)
  *   shared/battlemode.js    LEVELS: which levels a squad battle draws ("battleLevels")
  *   shared/progress.js      GAMES: whose saves move to a new phone
  *   shared/tests/battle-games.json   the shelf "battle"
@@ -21,7 +22,7 @@
 const fs = require('fs'), path = require('path');
 const SITE = path.join(__dirname, '..', '..');
 const SHELVES = ['daily', 'battle', 'sudden', 'cup', 'peak', 'quick', 'party', 'brain', 'kids', 'swedish'];
-const FIELDS = ['id', 'title', 'description', 'categories', 'mobile', 'status', 'released', 'shelves', 'solo', 'board', 'levels', 'extra', 'most', 'hill', 'battleLevels', 'good'];
+const FIELDS = ['id', 'title', 'description', 'categories', 'mobile', 'status', 'released', 'shelves', 'solo', 'board', 'levels', 'extra', 'most', 'hill', 'battleLevels', 'good', 'duel'];
 
 function check(folder, g, html) {
   const bad = [], say = t => bad.push(folder + '/game.json: ' + t), on = s => (g.shelves || []).includes(s);
@@ -38,6 +39,7 @@ function check(folder, g, html) {
   if (on('battle') && !g.hill === !g.battleLevels) say('a game on "battle" has either "hill" or "battleLevels"');
   if (!on('battle') && (g.hill || g.battleLevels)) say('"hill" and "battleLevels" are for games on the shelf "battle"');
   if (g.hill && !(g.hill.secs > 0 && Array.isArray(g.hill.typical) && g.hill.typical.length === 3)) say('"hill" is { "secs": 75, "typical": [easy, medium, hard] }');
+  if (g.duel && !g.hill) say('a game with "duel" has "hill" too');
   if (g.board !== 'none' && g.description && !g.levels && !g.hill && !g.most && !g.good) say('a game with a score says what a really good round gives: "hill", "good" or "most"');
   return bad;
 }
@@ -94,6 +96,12 @@ function hill(text, games) {
     }).join(',\n');
   });
 }
+function duel(text, games) {
+  return between(text, '  var GAMES = [\n', '\n  ];', body => {
+    const old = body.split('\n').map(l => (/^ *\['([^']+)'/.exec(l) || [])[1]);
+    return keep(old, Object.keys(games).filter(f => games[f].duel)).map(f => '    [' + [q(f), q(games[f].title)].concat(games[f].hill.start ? q(games[f].hill.start) : []).join(', ') + ']').join(',\n');
+  });
+}
 function rows(items, n, sep) {
   const out = [];
   for (let i = 0; i < items.length; i += n) out.push('    ' + items.slice(i, i + n).join(sep));
@@ -122,6 +130,7 @@ function build(site) {
   const change = (file, f) => { out[file] = f(fs.readFileSync(path.join(site, file), 'utf8'), games); };
   change('shared/leaderboard.js', readers);
   change('shared/hill.js', hill);
+  change('shared/duel.js', duel);
   change('shared/battlemode.js', levels);
   change('shared/progress.js', progress);
   change('shared/tests/battle-games.json', text => JSON.stringify(keep(JSON.parse(text), Object.keys(games).filter(f => (games[f].shelves || []).includes('battle')))) + '\n');
