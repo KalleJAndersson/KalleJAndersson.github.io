@@ -45,15 +45,15 @@
 
   // ---------- how wide it is: it grows with what the player has won ----------
   var ROWS = 3, PINS = 48, STAIRS = 250, MID = 1120, BOARD = 648;
-  // n: { cups, records, pets, badges }, least: how wide the screen is. All x are the middle, but for cups, records, pets and badges: where they begin.
+  // n: { cups, records, pets, badges, titles }, least: how wide the screen is. All x are the middle, but for cups, records, pets, badges and titles (0: none up here): where they begin.
   function plan(n, least) {
-    var b = { cupCols: Math.max(6, Math.ceil(n.cups / ROWS)), recCols: Math.max(4, Math.ceil(n.records / 2)), petCols: Math.max(3, Math.ceil(n.pets / 2)), boards: Math.max(1, Math.ceil(n.badges / PINS)) };
-    var cw = b.cupCols * 72 + 60, rw = b.recCols * 96 + 50, pw = b.petCols * 118 + 50, bw = b.boards * (BOARD + 30) + 30, w = STAIRS + cw + rw + MID + pw + bw;
+    var b = { cupCols: Math.max(6, Math.ceil(n.cups / ROWS)), recCols: Math.max(4, Math.ceil(n.records / 2)), petCols: Math.max(3, Math.ceil(n.pets / 2)), boards: Math.max(1, Math.ceil(n.badges / PINS)), titleCols: n.titles ? Math.max(2, Math.ceil(n.titles / 2)) : 0 };
+    var cw = b.cupCols * 72 + 60, rw = b.recCols * 96 + 50, pw = b.petCols * 118 + 50, bw = b.boards * (BOARD + 30) + 30, tw = b.titleCols ? b.titleCols * 104 + 76 : 0, w = STAIRS + cw + rw + MID + pw + bw + tw;
     b.pad = Math.max(0, (least - w) / 2); b.w = w + 2 * b.pad;
-    b.stairs = b.pad + STAIRS / 2; b.cups = b.pad + STAIRS; b.records = b.cups + cw; var m0 = b.records + rw; b.mid = m0 + MID / 2; b.pets = m0 + MID; b.badges = b.pets + pw; b.r1 = b.badges + bw;
+    b.stairs = b.pad + STAIRS / 2; b.cups = b.pad + STAIRS; b.records = b.cups + cw; var m0 = b.records + rw; b.mid = m0 + MID / 2; b.pets = m0 + MID; b.badges = b.pets + pw; b.titles = tw && b.badges + bw; b.r1 = b.badges + bw + tw;
     b.spots = [b.cups + cw / 2 - 120, b.cups + cw / 2 + 120, b.records + rw / 2, b.mid - 390, b.mid, b.mid + 390, b.pets + pw / 2, b.badges + 170, b.badges + 510];
     b.hooks = [b.mid - 440, b.mid - 245, b.mid + 245, b.mid + 440];
-    b.posts = [b.cups, b.records, m0, b.pets, b.badges];
+    b.posts = [b.cups, b.records, m0, b.pets, b.badges].concat(tw ? b.titles : []);
     return b;
   }
 
