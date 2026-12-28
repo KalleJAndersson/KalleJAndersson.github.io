@@ -25,8 +25,8 @@
       ask: [['Oh, hello {you}! Have you seen my cat?', 'There you are, {you}. Is my cat with you?', 'Psst, {you}. Which game is my cat on today?'],
         ['You again, {you}. Where is my cat?', 'Don’t just stand there, {you}. Find my cat!', 'I asked for my cat, {you}. I got you.']],
       // What she says when she is tapped: this one first, then the chat, and this one again now and then.
-      cat: [['She is orange, and she naps on a different game in the arcade every day. Play that game to the end and she gives you 5 points! Once a day, {you}.'],
-        ['Listen, {you}, I say it once. My orange cat naps on a new game in the arcade every day. Play that one to the end and you get 5 points. Once a day. Don’t be greedy.']],
+      cat: [['She is orange, and she naps on a different game in the arcade every day. Increase your score in that game and she gives you 5 points! Once a day, {you}.'],
+        ['Listen, {you}, I say it once. My orange cat naps on a new game in the arcade every day. Increase your score in that game and you get 5 points. Once a day. Don’t be greedy.']],
       chat: [['I’m knitting her a jumper. She has six already. She asked nicely.', 'She never tells me where she’s going. Just like Grandpa.', 'If you see her, {you}, tell her supper is ready.', 'This chair squeaks. Or it’s my knee. We take turns.', 'It’s lovely and quiet up here. Stay as long as you like, {you}.', 'Knit one, purl one… now you made me lose count, {you}. Never mind!'],
         ['This jumper is for the cat, {you}. Not for you. Don’t ask.', 'The cat visits a new game every day. You can’t even visit me.', 'You’re standing in my light, {you}.', 'It was quiet up here. Then I heard you on the stairs.', 'Knit one, purl one… and now I have to start over, {you}. Thank you SO much.']]
     },
