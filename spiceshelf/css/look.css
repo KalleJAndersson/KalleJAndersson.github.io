@@ -40,7 +40,7 @@ body { background: #3f9f96; }
 .card { border-radius: 28px; box-shadow: inset 0 0 0 6px #fff, 0 8px 0 #c98a4b, 0 20px 44px rgba(0,0,0,.45); }
 .card h2 { font-weight: 900; font-size: 1.6rem; line-height: 1.1; }
 .card p { font-weight: 600; } .card p b { font-weight: 900; }
-.card .granny { width: 130px; height: 130px; display: block; margin: -84px auto 0; }
+.card .granny { width: 116px; height: 116px; margin: -72px auto 4px; } .card .granny .gy-face { width: 100%; height: 100%; }
 .big { border-radius: 99px; font-weight: 900; box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 5px 0 #8a3617; }
 @media (min-width: 700px) { #shelf { margin-bottom: 20px; } }
 @media (max-height: 640px) { #shelf { gap: 26px; padding-top: 20px; } }

@@ -56,6 +56,7 @@
     /* Upstairs (shared/loft.js) */
     #world .cat { width: 98px; height: 104px; padding: 9px; border-radius: 10px; border: 7px solid #c98d14; background: #fff3dc; box-shadow: 0 5px 8px rgba(20,8,40,.35); }
     .cat .none { font: 800 40px/74px system-ui, sans-serif; color: #c98d14; }
+    .granny { width: 240px; height: 300px; } .granny > span { display: block; width: 100%; height: 100%; }
     .deco .spot.hook { width: 150px; height: 150px; border-radius: 22px; line-height: 136px !important; }
 
     /* An arcade machine with the game's picture on its screen */
@@ -535,6 +536,9 @@
   <script src="shared/posters.js"></script>
   <script src="shared/garden.js"></script>
   <script src="shared/loft.js"></script>
+  <script src="quilt/js/lines.js"></script>
+  <script src="quilt/js/grandma.js"></script>
+  <script src="shared/granny.js"></script>
   <script src="shared/trophywall.js"></script>
   <script src="shared/presents.js"></script>
   <script src="shared/invites.js"></script>
@@ -549,7 +553,7 @@
   // mailbox says about it ({ name, places, titles, next }), else null.
   function openRoom(text, now) {
     'use strict';
-    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink, D = window.SecretDoor, G = window.Garden, U = window.Loft, H = window.TrophyWall, Q = window.Presents, I = window.Invites, B = window.GuestBook, S = window.StrategyBook;
+    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink, D = window.SecretDoor, G = window.Garden, U = window.Loft, W = window.Granny, H = window.TrophyWall, Q = window.Presents, I = window.Invites, B = window.GuestBook, S = window.StrategyBook;
     var BOOK = Object.assign({ vb: { badges: T.ARCADE.map(function (b) { return [b.id]; }) } }, window.BadgeBook);
     var arcade = null, live = null, boards = {}, titles = [], held = null, posters = [], count = 0, me = null, hallGames = [], facts = {};
     // A friend's room: everything comes from the link, and nothing is saved.
@@ -1234,9 +1238,24 @@
       hangAll('badges', pad(won, box.boards * U.PINS), SIZE.badges, function (i) { var n = i % U.PINS; return [box.badges + 71 + Math.floor(i / U.PINS) * (U.BOARD + 30) + n % 12 * 51, base - 236 - 235 + 64 + Math.floor(n / 12) * 51]; }, 'Win a badge in a game and it hangs here');
       drawSpots(ROOM.hang, function () { return base - 246; });
       drawSpots(ROOM.l_thing, function () { return base + 44; });
+      if (!tab) drawGranny(base);
       herd(base + 122, 'walk', 4);
       view.scrollLeft = (box.mid + at) * s - vw / 2;
       sides();
+    }
+    // Grandma from Grandma's Quilt (shared/granny.js), in her rocking chair by the rug. She asks for her cat when someone comes
+    // up, and a tap makes her explain it. Not there while the player decorates: she would sit in the way.
+    var told = 0;
+    function grannyX() { return box.mid - 195; }
+    function grannySays(kind) { tip(W.say('cabin', kind), grannyX(), box.wall + 118 - W.CHAIR.h); }
+    function drawGranny(base) {
+      var b = el('button', 'granny'), in_ = el('span', 'gy-rock'), ball = el('div'), floor = base + 118;
+      in_.innerHTML = U.svg(W.CHAIR.w, W.CHAIR.h, W.chair()); ball.innerHTML = U.svg(60, 46, W.wool());
+      ball.style.width = '60px'; ball.style.height = '46px'; ball.style.pointerEvents = 'none';
+      b.type = 'button'; b.setAttribute('aria-label', 'Grandma'); b.appendChild(in_);
+      b.addEventListener('click', function () { grannySays(told++ % 4 ? 'chat' : 'cat'); });
+      put(b, grannyX(), floor, W.CHAIR.w, W.CHAIR.h, floor);
+      put(ball, grannyX() - 128, floor + 6, 60, 46, floor + 1);
     }
     // The button for the stairs, with a dot until the player has been there and when there is something new to hang up.
     function stairsButton() {
@@ -1293,6 +1312,7 @@
       if (!out) view.scrollLeft = (from === 'loft' ? stairsX() : gateX()) * scale - view.clientWidth / 2;
       sides();
       world.classList.remove('arrive'); void world.offsetWidth; world.classList.add('arrive');
+      if (to === 'loft') setTimeout(function () { if (place === 'loft' && !tab && !tipEl) grannySays('ask'); }, 700);
     }
     $('back').addEventListener('click', function () { go('room'); });
     $('home').addEventListener('click', function (e) { if (place !== 'room') { e.preventDefault(); go('room'); } });
