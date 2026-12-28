@@ -32,6 +32,17 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- /VB icons -->
   <!-- Here, not at the end: sets the chosen look before the page is drawn -->
+  <script>
+    // Back from a game with the browser's own back button: straight on to back.html for the news, before anything else is
+    // loaded here. The rules are explained at fetchNews in js/player.js.
+    (function (s) {
+      try {
+        if (s['vb.out'] === undefined || s['vb.asked'] || location.origin === 'https://kallejandersson.github.io' || /^#vb=/.test(location.hash) || navigator.onLine === false || navigator.standalone) return;
+        s['vb.asked'] = '1'; window.VB_LEAVING = true;
+        location.replace('https://kallejandersson.github.io/back.html');
+      } catch (e) { /* private mode */ }
+    })(window.sessionStorage);
+  </script>
   <script src="js/settings.js"></script>
   <script src="js/look.js"></script>
 </head>

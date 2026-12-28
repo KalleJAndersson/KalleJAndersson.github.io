@@ -14,6 +14,7 @@
 
   var DEFAULTS = { owner: 'Peasant-s-Bargain', repo: 'vp', path: 'data/planner.json', branch: '' };
   var LS_TOKEN = 'planner.token';
+  var SS_KEPT = 'vb.arcade'; // sessionStorage: the games as a member last saw them in this tab, for the way back from a game
   var LS_CFG = 'planner.config';
   var LS_FILTER = 'planner.filter';
   var LS_GUEST = 'planner.guest';
@@ -431,6 +432,7 @@
     }).then(function (res) {
       state.file.seed = res.seed || null;
       state.remote = S.normalize(res.data || res.seed);
+      if (res.data) keep(res.data);
       $('notice').hidden = !!res.data;
       $('notice').textContent = res.data ? '' :
         'The planner file ' + state.file.path + ' does not exist yet in ' + state.file.owner + '/' + state.file.repo +
@@ -2618,25 +2620,47 @@
       el('button', { type: 'button', class: 'btn', text: 'Try again', onclick: function () { location.reload(); } })]));
   }
 
+  // A member has to wait for three answers from GitHub, one after the other. Back from a game, the page shows at once what
+  // it had when the player left, and start() asks GitHub behind it.
+  function keep(data) {
+    try { sessionStorage.setItem(SS_KEPT, JSON.stringify({ token: state.file.token, path: state.file.contentsUrl(), user: state.user, data: data })); } catch (e) { /* full or private mode: then it waits */ }
+  }
+  function forget() { try { sessionStorage.removeItem(SS_KEPT); } catch (e) { /* private mode */ } }
+  function showKept(file) {
+    var k = null;
+    try { k = JSON.parse(sessionStorage.getItem(SS_KEPT)); } catch (e) { /* nothing kept */ }
+    if (!k || k.token !== file.token || k.path !== file.contentsUrl() || !k.data || !k.user) return;
+    enter(file, k.user);
+    state.remote = S.normalize(k.data);
+    render();
+    showPlanner();
+    loadRanking();
+  }
+
+  function enter(file, user) {
+    state.file = file;
+    state.guest = false;
+    document.body.classList.remove('guest');
+    state.user = { login: user.login, avatar_url: user.avatar_url };
+    $('topbar-actions').hidden = false;
+    var who = $('who');
+    who.textContent = '';
+    if (user.avatar_url) who.appendChild(el('img', { src: user.avatar_url + '&s=48', alt: '' }));
+    who.appendChild(document.createTextNode(user.login));
+  }
+
   function start(token, cfg) {
     var file = new GH.GitHubFile({ token: token, owner: cfg.owner, repo: cfg.repo, path: cfg.path, branch: cfg.branch });
+    showKept(file);
     return file.whoami().then(function (user) {
       return file.request('GET', '/repos/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo)).then(function (repo) {
         if (repo.permissions && !repo.permissions.push) {
           throw new Error('You can see ' + cfg.owner + '/' + cfg.repo + ' but not write to it. Ask Kalle for write access.');
         }
-        state.file = file;
-        state.guest = false;
-        document.body.classList.remove('guest');
-        state.user = { login: user.login, avatar_url: user.avatar_url };
+        enter(file, user);
         localStorage.setItem(LS_TOKEN, token);
         localStorage.setItem(LS_CFG, JSON.stringify(cfg));
         if ($('dlg-signin').open) $('dlg-signin').close();
-        $('topbar-actions').hidden = false;
-        var who = $('who');
-        who.textContent = '';
-        if (user.avatar_url) who.appendChild(el('img', { src: user.avatar_url + '&s=48', alt: '' }));
-        who.appendChild(document.createTextNode(user.login));
         return refresh(true).then(showPlanner).then(F.openInvite);
       }, function (err) {
         if (err.status === 404) throw new Error('Can\'t find ' + cfg.owner + '/' + cfg.repo + '. Check that you accepted the organization invite and that the token\'s resource owner is ' + cfg.owner + ' with access to the ' + cfg.repo + ' repository.');
@@ -2650,6 +2674,7 @@
 
   function signOut() {
     localStorage.removeItem(LS_TOKEN);
+    forget();
     state.file = null;
     state.posts = null;
     state.user = null;
@@ -2796,10 +2821,13 @@
   });
   var token = localStorage.getItem(LS_TOKEN);
   var cfg = loadConfig();
-  if (token) {
+  if (window.VB_LEAVING) { /* on the way to back.html (index.html): nothing to show */ } else if (token) {
     signinFromHash();
     // A refused token still gives the games, with the dialog on top saying what is wrong.
     start(token, cfg).catch(function (err) {
+      // GitHub could not be reached (or the page is being left): what was kept is still right.
+      if (state.file && err instanceof TypeError) return;
+      forget();
       return startGuest().then(function () { showSignin(cfg, err.message); });
     });
   } else {

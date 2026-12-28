@@ -167,19 +167,22 @@
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } return null; }
 
   function comeBack() {
-    if (!away) return;
+    if (!away || window.VB_LEAVING) return;
+    // "?back" is for sw.js: it answers from what is kept on the way back.
+    if (location.search === '?back') window.history.replaceState(window.history.state, '', location.pathname + location.hash);
     var out = ss(OUT), back = /^#vb=/.test(location.hash), m;
     if (back) {
       m = unpack(location.hash);
       window.history.replaceState(window.history.state, '', location.pathname + location.search);
       if (m && String(document.referrer).indexOf(GAMES + '/') === 0) take(m, null);
-    } else if (out !== null && fetchNews()) return;
+    }
     ss(OUT, null);
     if (out > 0) scrollBack(Number(out));
   }
   // The browser's back button: the news is on the games' address. back.html there comes straight back with it. Only once
   // for each time out. Not without internet, and not in the app on an iPhone, which would open a window for it.
   function fetchNews() {
+    // index.html does the same for a page that is loaded again; this is for one that the browser kept.
     if (window.navigator.onLine === false || window.navigator.standalone || ss('vb.asked')) { ss('vb.asked', null); return false; }
     ss('vb.asked', '1');
     location.replace(GAMES + '/back.html');
