@@ -90,7 +90,7 @@
     wind(c, dt); fx.draw(c, dt); c.restore(); if (mode === 'play' || mode === 'film') { heat(c); pointer(c); if (mode === 'play') help(c); }
   }
   function table(c, p, m) {
-    var x = X(p.x), y = Y(p.y), w = p.w * z; if (x < -220 * z || x > st.w + 220 * z) return;
+    var x = X(p.x), y = Y(p.y), w = p.w * z; if (p.kind !== 'lift' && (x < -220 * z || x > st.w + 220 * z)) return;
     if (p.kind === 'lift') { c.strokeStyle = D.INK; c.lineWidth = 3 * z; c.beginPath(); c.moveTo(X(p.x0 - 2600), Y(p.y0 - 520)); c.lineTo(X(p.x0 - 420), Y(p.y0 - 262)); c.quadraticCurveTo(x, Y(p.y0 - 225), X(p.x0 + 420), Y(p.y0 - 262)); c.lineTo(X(p.x0 + 2600), Y(p.y0 - 520)); c.moveTo(x - w * 0.34, y); c.lineTo(x - w * 0.34, Y(p.y0 - 236)); c.moveTo(x + w * 0.34, y); c.lineTo(x + w * 0.34, Y(p.y0 - 236)); c.globalAlpha = 0.45; c.stroke(); c.globalAlpha = 1; }
     if (p.kind !== 'home') A.put(c, D.guest(p.who, z, m === 'wait' ? '' : m), x + w * 0.5 - 8 * z, y - (22 + (m === 'happy' ? Math.abs(Math.sin(time * 9)) * 9 : Math.sin(time * 3 + p.i) * 1.5)) * z, 1);
     if (p.kind === 'boat') { var b = D.stand('boat', z); A.put(c, b, x, y + 24 * z, Math.max(0.8, p.w / 128), (p.vx || 0) * 0.002); } else if (p.kind === 'lift') A.put(c, D.stand('lift', z), x, y + 28 * z, Math.max(0.7, p.w / 104)); else if (p.kind === 'balcony') { A.put(c, D.stand('br', z), x + w * 0.24, y + 36 * z, 1); }
