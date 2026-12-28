@@ -275,8 +275,10 @@
       ["perfect3","🔪","Three perfect cuts in a row",""],
       ["smile5","😁","Give Eric his biggest smile",""],
       ["gold4","🥇","Four golden stamps in one trip",""],
-      ["world","🌍","All twelve countries in one trip",""],
-      ["book48","📖","All 48 cheeses in the cheese book",""] ] },
+      ["world","🌍","Twelve countries in one trip",""],
+      ["book48","📖","48 cheeses in the cheese book",""],
+      ["world20","🚀","All 20 countries in one trip",""],
+      ["book80","🧀","All 80 cheeses in the cheese book",""] ] },
     "shorething": { title: "Shore Thing", save: "shorething.v1", at: "badges", badges: [
       ["seven","🎋","Spell a word with 7 letters",""],
       ["wet3","💧","Save 3 blue letters in one word",""],

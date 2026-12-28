@@ -8,12 +8,13 @@ function round(seed, p, max) {
   const wait = s => { for (let t = 0; t < s && g.phase !== 'over' && g.phase !== 'result'; t += 0.05) { R.step(g, 0.05); all += 0.05; } };
   let all = 0;
   while (g.phase !== 'over' && all < max) {
-    const o = g.order, fast = 0.55 + 0.45 * o.limit / 17;
+    const o = g.order, fast = 0.55 + 0.45 * o.limit / 15;
     wait(p[2] * fast * (0.7 + r() * 0.6));
     if (g.phase === 'pick' && r() > p[0]) { R.pick(g, (o.pick + 1 + Math.floor(r() * 3)) % 4); wait(1.2); }
     if (g.phase === 'pick') R.pick(g, o.pick);
     wait((1 + p[2] * 0.35) * fast);
-    if (g.phase === 'cut') { const hard = 1 + 0.35 * o.twists.length; R.cut(g, R.where(o.cut, Math.max(0.01, Math.min(0.99, o.want / o.whole + norm() * p[1] * hard)))); }
+    if (g.phase === 'cut') { const hard = 1 + 0.35 * o.twists.length; R.cut(g, R.where(o.cut, Math.max(0.01, Math.min(0.99, (o.right ? 1 - o.want / o.whole : o.want / o.whole) + norm() * p[1] * hard)))); }
+    if (g.phase === 'hand') { wait(0.35 + p[2] * 0.05); R.deliver(g); }
     if (g.phase === 'result') { all += 1.5; R.next(g); }
     if (g.phase === 'travel') { all += 3; R.go(g); }
   }
