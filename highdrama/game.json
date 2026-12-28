@@ -1,0 +1,12 @@
+{
+  "id": "high-drama",
+  "title": "High Drama",
+  "description": "A small frog has one job: bring the opera star her tea. But she sits high above the stage on a cardboard moon, and she is throwing the furniture. Catch trunks, sofas, ladders and pianos and stack them into your own way up, dodge the cactuses, anvils and chandeliers, find the gap in her high notes, and stay ahead of the painted waves. Every catch makes the applause worth more. Six acts with their own scenery, and she is never happy with the tea.",
+  "categories": ["Skill / action", "Building", "Endless"],
+  "mobile": "yes",
+  "status": "Playable",
+  "shelves": ["daily", "battle", "cup", "quick"],
+  "board": "points",
+  "hill": {"secs": 75, "typical": [1500, 3200, 4200]},
+  "duel": true
+}

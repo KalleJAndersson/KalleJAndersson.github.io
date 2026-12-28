@@ -29,7 +29,7 @@
   var LEVELS = {
     quilt: [30, 60], nightbus: [13, 24], caferegulars: [13, 24], oddmachine: [17, 30], marketscales: [17, 30], steppingstones: [17, 30],
     boobreakfast: [18, 30], handsfull: [18, 30], gravytrain: [18, 30], greaseglory: [18, 30], lootbehold: [18, 30], outtolaunch: [18, 30],
-    nothingbutnest: [18, 30], gnomeadvantage: [18, 30], airmoose: [18, 30]
+    nothingbutnest: [18, 30], gnomeadvantage: [18, 30], airmoose: [18, 30], sleepwalkinn: [18, 30]
   };
   var DRAWN = 3, MARK = /^(.+)@([A-Za-z0-9]{6,20})$/;
 
