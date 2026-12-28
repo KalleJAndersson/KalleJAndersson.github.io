@@ -140,7 +140,7 @@ test('the creature of the week moves in after five finished dailies, each counte
   assert.strictEqual(C.collect(read, write, {}, '2026-12-27').fresh, false);
   r = C.collect(read, write, { scoops: '2026-12-28,2026-12-26' }, '2026-12-28');
   assert.deepStrictEqual([r.n, r.won, r.pets], [1, false, ['2026-12-21']]);
-  ['mb.week', 'mb.pets'].forEach(function (k) { assert.ok(P.ours(k), k); });
+  ['mb.week', 'mb.pets', 'mb.care'].forEach(function (k) { assert.ok(P.ours(k), k); });
 });
 
 test('every week of six years has a creature of its own', function () {

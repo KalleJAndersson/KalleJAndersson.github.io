@@ -20,6 +20,7 @@
   var GARDEN = root.Garden || (typeof require === 'function' ? require('./garden.js') : null);
   var LOFT = root.Loft || (typeof require === 'function' ? require('./loft.js') : null); // and so has the floor upstairs
   var WALL = root.TrophyWall || (typeof require === 'function' ? require('./trophywall.js') : null); // which trophy hangs where
+  var GIFTS = root.Presents || (typeof require === 'function' ? require('./presents.js') : null) || { ITEMS: [], THINGS: {} }; // what only a friend can give
   if (!GARDEN || !LOFT || !WALL) return;
   var SPOTS = 5, MACHINES = 10, FOLDER = /^[A-Za-z0-9_-]{1,60}$/;
 
@@ -261,7 +262,7 @@
     ['table', 'none', 'No table'], ['table', 'tea', 'Tea and cookies'], ['table', 'cocoa', 'Hot chocolate'], ['table', 'puzzle', 'Jigsaw puzzle', 'games', 6], ['table', 'cake', 'Birthday cake', 'badges', 3], ['table', 'pizza', 'Pizza night', 'points', 45], ['table', 'game', 'Board game', 'games', 12], ['table', 'feast', 'Royal feast', 'points', 350],
     ['pets', 'walk', 'Explore'], ['pets', 'nap', 'Take a nap'], ['pets', 'tea', 'Sit on cushions', 'points', 25], ['pets', 'dance', 'Dance party', 'points', 75],
     ['sound', 'none', 'Quiet'], ['sound', 'fire', 'Crackling fire'], ['sound', 'rain', 'Rain on the window'], ['sound', 'purr', 'Purring', 'pets', 1], ['sound', 'waves', 'Waves', 'points', 50], ['sound', 'box', 'Music box', 'points', 100], ['sound', 'night', 'Summer night', 'points', 200]
-  ].concat(POSTERS.map(function (id) { return ['poster', id, 'Poster', 'p_' + id, 1]; }), GARDEN.ITEMS, LOFT.ITEMS, POSTERS.map(function (id) { return ['hang', id, 'Poster', 'p_' + id, 1]; })).map(function (a) { return { slot: a[0], id: a[1], key: a[0] + '.' + a[1], name: a[2], need: a[3] ? [a[3], a[4]] : null }; });
+  ].concat(POSTERS.map(function (id) { return ['poster', id, 'Poster', 'p_' + id, 1]; }), GARDEN.ITEMS, LOFT.ITEMS, GIFTS.ITEMS, POSTERS.map(function (id) { return ['hang', id, 'Poster', 'p_' + id, 1]; })).map(function (a) { return { slot: a[0], id: a[1], key: a[0] + '.' + a[1], name: a[2], need: a[3] ? [a[3], a[4]] : null }; });
   var NEED = {
     points: function (n) { return 'Get ' + n + ' Hall of Fame points'; }, games: function (n) { return 'Play ' + n + ' different games'; },
     badges: function (n) { return 'Win ' + n + ' badges'; }, days: function (n) { return 'Play on ' + n + ' different days'; },
@@ -272,6 +273,8 @@
   // Is it one of the pictures everyone uncovers together?
   function picture_(i) { return !!i.need && /^p_/.test(i.need[0]); }
   ITEMS.forEach(function (i) { if (picture_(i)) NEED[i.need[0]] = function () { return 'Help uncover this picture in the arcade'; }; });
+  GIFTS.ITEMS.forEach(function (a) { NEED[a[3]] = function () { return 'A friend can give you this as a present'; }; });
+  Object.assign(THINGS, GIFTS.THINGS);
   // New ones go last, a link has them in this order: from before 26 Dec 2026 without a poster, before 27 Dec without mood and on.
   // What a room has until the player chooses (FIRST) is also what older rooms got.
   var SLOTS = ['wall', 'floor', 'lights', 'rug', 'view', 'poster', 'mood', 'weather', 'curtains', 'sill', 'table', 'pets', 'sound'], FIRST = { mood: 'auto', weather: 'clear', curtains: 'linen', sill: 'candles', table: 'tea', pets: 'walk', sound: 'none', poster: 'none', wall: 'stripes', floor: 'wood', lights: 'bulbs', rug: 'round', view: 'town', spots: ['', 'plant', 'sofa', '', ''] };

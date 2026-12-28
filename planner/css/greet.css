@@ -1,0 +1,16 @@
+/* The player's creatures say hello when the arcade opens: js/greet.js */
+#greet { position: fixed; z-index: 40; left: max(10px, env(safe-area-inset-left)); bottom: 0; display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; color: #2a2470; transition: transform .6s ease-in, opacity .6s; }
+#greet.gone { transform: translateY(110%); opacity: 0; }
+#greet .greet-say { position: relative; margin: 0 0 6px 6px; padding: 7px 14px; max-width: min(270px, calc(100vw - 40px)); border: 3px solid #7a53c4; border-radius: 16px; background: #fff; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; box-shadow: 0 4px 14px rgba(10, 6, 30, .35); animation: greet-say .3s ease-out .7s backwards; }
+#greet .greet-say b { display: block; font-size: 16px; }
+#greet .greet-say::after { content: ""; position: absolute; left: 34px; bottom: -9px; width: 13px; height: 13px; border: solid #7a53c4; border-width: 0 3px 3px 0; background: #fff; transform: rotate(45deg); }
+#greet .greet-row { display: flex; align-items: flex-end; height: 88px; }
+#greet .greet-row > span { width: 88px; height: 88px; scale: var(--size); transform-origin: 50% 100%; animation: greet-up .6s cubic-bezier(.2, 1.4, .5, 1) var(--wait) backwards, greet-hop 1.6s ease-in-out calc(.9s + var(--wait)) 4; }
+#greet .greet-row > span + span { margin-left: -12px; }
+#greet svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#greet:focus-visible { outline: 3px solid #2f7bff; outline-offset: 3px; border-radius: 16px; }
+@keyframes greet-up { from { transform: translateY(115%); } }
+@keyframes greet-hop { 0%, 60%, 100% { transform: none; } 15% { transform: translateY(-12px) rotate(-5deg); } 30% { transform: scale(1.06, .94); } 45% { transform: translateY(-8px) rotate(5deg); } }
+@keyframes greet-say { from { opacity: 0; transform: translateY(10px) scale(.8); } }
+#greet.calm, #greet.calm * { animation: none !important; transition: none; }
+@media (prefers-reduced-motion: reduce) { #greet, #greet * { animation: none !important; transition: none; } }
