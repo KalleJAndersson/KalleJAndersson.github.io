@@ -32,8 +32,19 @@
     boots: { name: 'Sturdy boots', icon: '🥾', cost: 50,  note: 'Digging a new bed costs 1 energy, not 2.' },
     can:   { name: 'Copper can',   icon: '🪣', cost: 90,  note: 'One tap waters every thirsty plant, for free.' },
     plot5: { name: 'Bigger garden', icon: '🧱', cost: 120, note: 'Garden grows to 5 × 5.' },
-    plot6: { name: 'Biggest garden', icon: '🏡', cost: 320, note: 'Garden grows to 6 × 6.', needs: 'plot5' }
+    plot6: { name: 'Biggest garden', icon: '🏡', cost: 320, note: 'Garden grows to 6 × 6.', needs: 'plot5' },
+    scare2: { name: 'Second scarecrow', icon: '🧑‍🌾', cost: 70, note: 'Guard two lanes every night.' }
   };
+
+  // Night visitors: announced in the morning, they walk one lane from its edge and eat the first crop they like.
+  var GUESTS = {
+    rabbit: { name: 'rabbit',   likes: ['carrot', 'lettuce'] },
+    crow:   { name: 'crow',     likes: ['sunflower', 'corn'] },
+    hog:    { name: 'hedgehog', likes: ['strawberry', 'pumpkin'] }
+  };
+  var GUEST_IDS = Object.keys(GUESTS);
+  var FRIGHT = 6;      // coins a frightened visitor drops
+  var GIANT = 8;       // crops in a giant one (four tiles, worth double)
 
   var FOLK = {
     mabel: { name: 'Mabel', icon: '👵', job: 'the baker' },
@@ -71,6 +82,7 @@
       v: 1, day: 1, coins: 30, energy: BASE_ENERGY, size: START_SIZE, tiles: [],
       basket: {}, seedSel: 'carrot', orders: [], decor: {}, upg: {}, hearts: {},
       weather: 'sun', tomorrow: 'sun', honey: 0,
+      nights: 0, guests: [], guard: [],
       daily: { done: {}, streak: 0, best: 0, last: '' },
       stats: { picked: 0, delivered: 0, coinsEarned: 0 },
       rng: (seed === undefined ? 12345 : seed) >>> 0, sound: true
@@ -95,6 +107,7 @@
   function plan(s, i) {
     var tile = s.tiles[i], c = tile.c && CROPS[tile.c];
     if (tile.t === 'grass') return { act: 'dig', cost: s.upg.boots ? 1 : 2 };
+    if (tile.big !== undefined) return { act: 'pick', cost: 0 };
     if (tile.t === 'soil') return { act: 'plant', cost: 1, price: CROPS[s.seedSel].seed };
     if (tile.age >= (tile.grown ? c.regrow : c.grow)) return { act: 'pick', cost: 0 };
     if (!tile.wet) return { act: 'water', cost: s.upg.can ? 0 : 1 };
@@ -120,6 +133,12 @@
     }
     else if (p.act === 'pick') {
       var crop = CROPS[tile.c];
+      if (tile.big !== undefined) {
+        giantTiles(s, i).forEach(function (k) { s.tiles[k] = { t: 'soil' }; });
+        s.basket[tile.c] = (s.basket[tile.c] || 0) + GIANT;
+        s.stats.picked += GIANT; s.stats.giants = (s.stats.giants || 0) + 1;
+        return { ok: true, act: 'pick', crop: tile.c, giant: true, n: GIANT };
+      }
       s.basket[tile.c] = (s.basket[tile.c] || 0) + 1;
       s.stats.picked++;
       if (crop.regrow) { tile.grown = true; tile.age = 0; tile.wet = s.weather === 'rain'; }
@@ -129,9 +148,90 @@
     return { ok: true, act: p.act };
   }
 
-  // Night: watered crops grow a day, the weather turns, energy refills.
+  // ---------- night visitors ----------
+  // The tiles a visitor walks over, from its edge inwards. Rows start at the left, columns at the top.
+  function lane(s, g) {
+    var out = [];
+    for (var k = 0; k < s.size; k++) out.push(g.side === 'row' ? g.lane * s.size + k : k * s.size + g.lane);
+    return out;
+  }
+  // The tile this visitor would eat from tonight, or -1.
+  function target(s, g) {
+    var way = lane(s, g);
+    for (var k = 0; k < way.length; k++) {
+      var t = s.tiles[way[k]];
+      if (t.t === 'crop' && t.big === undefined && !(t.grown && t.age === 0) && GUESTS[g.who].likes.indexOf(t.c) >= 0) return way[k];
+    }
+    return -1;
+  }
+  function guards(s) { return s.upg.scare2 ? 2 : 1; }
+  // Put a scarecrow in front of visitor i, or take it away. With none left over, the one placed first moves.
+  function guard(s, i) {
+    var at = s.guard.indexOf(i);
+    if (!s.guests[i]) return false;
+    if (at >= 0) { s.guard.splice(at, 1); return false; }
+    s.guard.push(i);
+    while (s.guard.length > guards(s)) s.guard.shift();
+    return true;
+  }
+  function guestCount(s) {
+    var n = s.nights;
+    return Math.min(s.size - 2, n < 3 ? 0 : n < 7 ? 1 : n < 20 ? 2 : n < 40 ? 3 : 4);
+  }
+  // Tonight's visitors: mostly lanes with something they like in them, never two in one lane.
+  function rollGuests(s) {
+    s.guests = []; s.guard = [];
+    var n = guestCount(s), used = {}, all = [], good;
+    GUEST_IDS.forEach(function (who) {
+      ['row', 'col'].forEach(function (side) { for (var l = 0; l < s.size; l++) all.push({ who: who, side: side, lane: l }); });
+    });
+    while (s.guests.length < n) {
+      var free = all.filter(function (g) { return !used[g.side + g.lane]; });
+      good = free.filter(function (g) { return target(s, g) >= 0; });
+      var g = pick(s, good.length && rand(s) < 0.8 ? good : free);
+      used[g.side + g.lane] = true;
+      s.guests.push(g);
+    }
+  }
+  function visit(s) {
+    var out = (s.guests || []).map(function (g, i) {
+      var scared = s.guard.indexOf(i) >= 0, at = scared ? -1 : target(s, g), v = { who: g.who, side: g.side, lane: g.lane, scared: scared, at: at };
+      if (scared) { s.coins += FRIGHT; s.stats.coinsEarned += FRIGHT; }
+      else if (at >= 0) {
+        var t = s.tiles[at];
+        v.crop = t.c;
+        if (CROPS[t.c].regrow) { t.grown = true; t.age = 0; } else s.tiles[at] = { t: 'soil' };
+      }
+      return v;
+    });
+    s.guests = []; s.guard = [];
+    return out;
+  }
+
+  // ---------- giant crops ----------
+  // The four tiles of the giant crop that tile i is part of. big: 0 top left, 1 top right, 2 bottom left, 3 bottom right.
+  function giantTiles(s, i) {
+    var b = s.tiles[i].big, c = i - (b & 1) - (b >> 1) * s.size;
+    return [c, c + 1, c + s.size, c + s.size + 1];
+  }
+  // Four equal crops in a square that were ripe at bedtime join into one.
+  function joinGiants(s, wasRipe) {
+    var made = [];
+    for (var r = 0; r < s.size - 1; r++) for (var c = 0; c < s.size - 1; c++) {
+      var i = r * s.size + c, four = [i, i + 1, i + s.size, i + s.size + 1], kind = s.tiles[i].c;
+      if (!kind || CROPS[kind].regrow) continue;
+      if (!four.every(function (k) { var t = s.tiles[k]; return wasRipe[k] && t.t === 'crop' && t.c === kind && t.big === undefined; })) continue;
+      four.forEach(function (k, n) { s.tiles[k].big = n; });
+      made.push(kind);
+    }
+    return made;
+  }
+
+  // Night: visitors come, watered crops grow a day, the weather turns, energy refills.
   function sleep(s) {
     var grew = 0, news = [];
+    if (s.nights === undefined) { s.nights = 0; s.guests = []; s.guard = []; } // a croft from before the visitors
+    var wasRipe = s.tiles.map(ripe), visits = visit(s), giants = joinGiants(s, wasRipe);
     s.tiles.forEach(function (t) {
       if (t.t !== 'crop') return;
       if (t.wet && !ripe(t)) { t.age++; grew++; }
@@ -143,9 +243,14 @@
     if (s.weather === 'rain') s.tiles.forEach(function (t) { if (t.t === 'crop') t.wet = true; });
     if (s.decor.beehive) { s.coins += 4; s.stats.coinsEarned += 4; news.push('🐝 The bees left 4 coins of honey.'); }
     s.energy = maxEnergy(s);
+    s.nights++;
+    rollGuests(s);
+    var late = 0;
+    s.orders = s.orders.filter(function (o) { if (o.left === undefined) return true; o.left--; if (o.left <= 0) late++; return o.left > 0; });
+    if (late) news.push('📮 ' + (late === 1 ? 'A request' : late + ' requests') + ' ran out of time.');
     if (s.orders.length < 3) { s.orders.push(makeOrder(s)); news.push('📮 A new request is on the board.'); }
     if (s.weather === 'rain') news.push('🌧️ It rained, so everything is watered.');
-    return { grew: grew, news: news };
+    return { grew: grew, news: news, visits: visits, giants: giants };
   }
 
   // ---------- orders ----------
@@ -161,7 +266,8 @@
       want[c] = (want[c] || 0) + n;
     }
     for (var id in want) value += CROPS[id].sell * want[id];
-    return { who: who, want: want, pay: Math.round(value * 1.6) + 2 };
+    var slow = Math.max.apply(null, Object.keys(want).map(function (id) { return CROPS[id].grow; }));
+    return { who: who, want: want, pay: Math.round(value * 1.6) + 2, left: slow + 5 };
   }
   function canFill(s, want) {
     for (var id in want) if ((s.basket[id] || 0) < want[id]) return false;
@@ -254,6 +360,7 @@
   }
 
   var api = {
+    GUESTS: GUESTS, FRIGHT: FRIGHT, GIANT: GIANT, lane: lane, target: target, guard: guard, guards: guards, guestCount: guestCount, giantTiles: giantTiles,
     BASE_ENERGY: BASE_ENERGY, CROPS: CROPS, CROP_IDS: CROP_IDS, DECOR: DECOR, UPGRADES: UPGRADES, FOLK: FOLK,
     dateKey: dateKey, dayIndex: dayIndex, newSave: newSave, cozy: cozy, maxEnergy: maxEnergy,
     plan: plan, ripe: ripe, tap: tap, sleep: sleep, deliver: deliver, sellAll: sellAll, canFill: canFill,
