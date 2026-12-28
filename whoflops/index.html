@@ -38,8 +38,11 @@
       <div class="pic"><span data-toon="💨"></span><b>Shove!</b></div>
     </div>
     <button id="playBtn" class="big">▶ Play</button>
+    <button id="rigBtn" class="big alt rig"><span data-toon="🍯"></span><span>Rig the race<small id="rigSub"></small></span></button>
     <p class="best" id="titleStars"></p>
     <div id="levels" class="levels" aria-label="Levels"></div>
+    <h3>Rig the race</h3>
+    <div id="rigs" class="levels" aria-label="Rig the race levels"></div>
   </section>
 
   <section id="play" class="screen">
@@ -58,7 +61,7 @@
   </section>
 
   <section id="end" class="screen">
-    <h2>🏆 All 60 flops called!</h2>
+    <h2 id="endTitle">🏆 All 60 flops called!</h2>
     <p class="endScore"><span id="endStars">0</span><small>⭐ stars</small></p>
     <p class="quip">You are now a certified Flopologist.</p>
     <button id="homeBtn" class="big">🏠 Levels</button>

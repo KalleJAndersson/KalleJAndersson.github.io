@@ -440,7 +440,7 @@
     'chillhill': points('chillhill'),
     'beatthegrumps':   { unit: ['points', 'poäng'], best: function () { var s = J('beatthegrumps.v1'); return s ? s.points : 0; } },
     // Stupid prototypes (19 Dec)
-    'whoflops':        starTimes('whoflops', 180, starsIn('whoflops.v1')),
+    'whoflops':        starTimes('whoflops', 240, starsIn('whoflops.v1')),
     'yeetteeth':       starTimes('yeetteeth', 96, starsIn('yeetteeth.v1')),
     // Racing games (23 Dec): laps survived, or points added up over the levels (racekit.js saves them)
     'backseatgrandma': { unit: ['laps', 'varv'], best: function () { var s = J('backseatgrandma.v1'); return s ? s.best : 0; } },

@@ -271,7 +271,7 @@ test('stars there are to win, and scores as the arcade writes them', function ()
   var levels = { antbridge: req('antbridge', 'rules').LEVELS.length, fossiljakt: req('fossiljakt', 'rules').FOSSILS.length, recyclingsorter: req('recyclingsorter', 'rules').LEVELS.length,
     queensgarden: req('queensgarden', 'levels').reduce(function (n, c) { return n + c.levels.length; }, 0), loshu: 2 * req('loshu', 'levels').length - 16, // its expert shells start at the 17th
     bridges: req('bridges', 'levels').LEVELS.length, labyrinth: req('labyrinth', 'levels').LEVELS.length, ferrytales: req('ferrytales', 'levels').LEVELS.length, trickle: req('trickle', 'rules').LEVEL_COUNT,
-    drawbridge: req('drawbridge', 'rules').LEVELS.length, oneplank: req('oneplank', 'levels').LEVELS.length, iceroad: req('iceroad', 'rules').LAKES.length, whoflops: req('whoflops', 'rules').LEVELS, yeetteeth: req('yeetteeth', 'rules').LEVELS.length };
+    drawbridge: req('drawbridge', 'rules').LEVELS.length, oneplank: req('oneplank', 'levels').LEVELS.length, iceroad: req('iceroad', 'rules').LAKES.length, whoflops: req('whoflops', 'rules').TOTAL, yeetteeth: req('yeetteeth', 'rules').LEVELS.length };
   Object.keys(levels).forEach(function (g) { assert.strictEqual(L.MAX_STARS[g] || L.READERS[g].max, 3 * levels[g], g + ' has another number of stars'); });
   Object.keys(L.READERS).forEach(function (g) {
     var r = L.READERS[g];

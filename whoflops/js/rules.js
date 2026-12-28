@@ -10,11 +10,17 @@
  * forward. A shove can rescue a wrong pick, but each one used costs a star.
  *
  * Levels come from a fixed seed, so level 7 is the same for everyone.
+ *
+ * "Rig the race" (61-80) turns it around: the game says who must flop first (or
+ * last), and you put honey, ice and chairs in the lanes to make it happen.
  */
 (function (root) {
   'use strict';
 
   var LEVELS = 60;               // 31-60 (25 Dec 2026): fuller lanes and closer finishes; 1-30 are unchanged
+  var RIGS = 20;                 // 61-80 (28 Dec 2026): rig the race yourself; they open after level 3
+  var TOTAL = LEVELS + RIGS;
+  var RIG_OPENS = 4;             // the level you must have reached
   var LANES = 4;
   var TRACK = 440;               // longest possible run, in stage pixels
   var BASE = 20, STEP = 14;      // px/s at speed 1, extra per speed mark
@@ -85,6 +91,7 @@
   }
 
   function makeLevel(n) {
+    if (n > LEVELS) return makeRig(n);
     var rand = rng(4242 + n * 7919), rc = recipe(n);
     var theme = THEMES[(n - 1) % THEMES.length];
     var lanes, times, order, tries = 0, ok;
@@ -136,6 +143,76 @@
     };
   }
 
+  // ---------- rig the race ----------
+  var SPOT = 70;                 // px of lane that a placed thing takes up
+  // The first free stretch of a lane where something can be put, or -1.
+  function spotIn(lane) {
+    var taken = lane.zones.concat(lane.naps.map(function (at) { return { from: at - 22, to: at + 22 }; }));
+    for (var from = 60; from + SPOT < lane.hazardAt - 30; from += 5) {
+      if (taken.every(function (z) { return from + SPOT + 6 <= z.from || from - 6 >= z.to; })) return from;
+    }
+    return -1;
+  }
+  // The lanes with things put in them. placed[k] is the lane of thing k, or -1.
+  function rigged(base, things, placed) {
+    return base.map(function (l, i) {
+      var c = { who: l.who, speed: l.speed, hazardAt: l.hazardAt, wait: l.wait, spot: l.spot, zones: l.zones.slice(), naps: l.naps.slice() };
+      things.forEach(function (kind, k) {
+        if (placed[k] !== i) return;
+        if (kind === 'nap') c.naps.push(l.spot + SPOT / 2); else c.zones.push({ from: l.spot, to: l.spot + SPOT, kind: kind });
+      });
+      return c;
+    });
+  }
+  // Every way to put the things in the lanes, one per lane at most, some left out.
+  function placings(n) {
+    var out = [];
+    (function next(p) {
+      if (p.length === n) { out.push(p); return; }
+      for (var l = -1; l < LANES; l++) if (l < 0 || p.indexOf(l) < 0) next(p.concat(l));
+    })([]);
+    return out;
+  }
+  // Who flops first (or last), and by how much, as a ratio to the runner-up.
+  function verdict(lanes, mode) {
+    var t = lanes.map(flopTime), o = t.map(function (x, k) { return k; }).sort(function (a, b) { return t[a] - t[b]; });
+    return mode === 'first' ? { who: o[0], gap: t[o[1]] / t[o[0]] } : { who: o[3], gap: t[o[3]] / t[o[2]] };
+  }
+  function rigRecipe(k) {
+    return {
+      things: k < 3 ? 1 : k < 9 ? 2 : 3, mode: k >= 6 && k % 3 === 0 ? 'last' : 'first',
+      kinds: k < 4 ? ['slow', 'fast'] : ['slow', 'fast', 'nap'],
+      zones: k < 5 ? 0 : k < 11 ? 0.35 : 0.6, nap: k < 13 ? 0 : 0.3, wait: k < 8 ? 0 : 0.35,
+      most: k < 9 ? 2 : k < 15 ? 3 : 2           // ways that work, at most
+    };
+  }
+  function makeRig(n) {
+    var k = n - LEVELS, rand = rng(90210 + k * 6101), rc = rigRecipe(k), ways = placings(rc.things);
+    for (var tries = 0; tries < 60000; tries++) {
+      var pool = FOLKS.slice(), base = [], things = [], i;
+      for (i = 0; i < LANES; i++) {
+        var hazardAt = Math.round(250 + rand() * 135);
+        var lane = { who: pool.splice(Math.floor(rand() * pool.length), 1)[0], speed: 1 + Math.floor(rand() * 4), hazardAt: hazardAt, zones: [], naps: [], wait: 0 };
+        if (rand() < rc.zones) { var len = Math.round(40 + rand() * 50), from = Math.round(24 + rand() * (hazardAt - len - 60)); lane.zones.push({ from: from, to: from + len, kind: rand() < 0.5 ? 'slow' : 'fast' }); }
+        if (rand() < rc.nap) { var at = Math.round(60 + rand() * (hazardAt - 120)); if (multAt(lane, at) === 1) lane.naps.push(at); }
+        if (rand() < rc.wait) lane.wait = 1 + Math.floor(rand() * 2);
+        lane.spot = spotIn(lane);
+        base.push(lane);
+      }
+      for (i = 0; i < rc.things; i++) things.push(rc.kinds[Math.floor(rand() * rc.kinds.length)]);
+      var target = Math.floor(rand() * LANES);
+      if (base.some(function (l) { return l.spot < 0; }) || Math.min.apply(null, base.map(flopTime)) < 3.5) continue;
+      var good = ways.filter(function (p) { return verdict(rigged(base, things, p), rc.mode).who === target; });
+      // Every thing is needed, only a few ways work, and at least one of them is a clear win.
+      if (!good.length || good.length > rc.most || good.some(function (p) { return p.indexOf(-1) >= 0; })) continue;
+      var clear = good.filter(function (p) { return verdict(rigged(base, things, p), rc.mode).gap >= 1.03; });
+      if (!clear.length) continue;
+      return { n: n, rig: true, theme: THEMES[(n - 1) % THEMES.length], mode: rc.mode, base: base, things: things, target: target, answer: target,
+        lanes: rigged(base, things, things.map(function () { return -1; })), solution: clear[0] };
+    }
+    throw new Error('no rig level ' + n);
+  }
+
   // ---------- the race, step by step (shoves change it) ----------
   function newRace(level) {
     return {
@@ -181,27 +258,31 @@
     return true;
   }
 
+  // In "rig the race" every race that went wrong costs a star, just like a shove.
   function starsFor(right, used) { return right ? Math.max(1, 3 - used) : 0; }
 
-  function freshSave() { return { unlocked: 1, stars: {}, plays: 0 }; }
+  function freshSave() { return { unlocked: 1, stars: {}, plays: 0, rig: LEVELS + 1 }; }
+  function rigOpen(save) { return save.unlocked >= RIG_OPENS; }
   // A save from when there were fewer levels: whoever had passed the last one can go on.
   function grow(save) {
     while (save.unlocked < LEVELS && save.stars[save.unlocked]) save.unlocked++;
     save.done = !!save.stars[LEVELS];
+    save.rig = save.rig || LEVELS + 1;
     return save;
   }
   function finishLevel(save, level, right, used) {
     save.plays++;
     if (right) {
       save.stars[level.n] = Math.max(save.stars[level.n] || 0, starsFor(true, used));
-      save.unlocked = Math.min(LEVELS, Math.max(save.unlocked, level.n + 1));
+      if (level.rig) save.rig = Math.min(TOTAL, Math.max(save.rig || 0, level.n + 1));
+      else save.unlocked = Math.min(LEVELS, Math.max(save.unlocked, level.n + 1));
       if (level.n === LEVELS) save.done = true;
     }
     return save;
   }
   function starCount(save) { return Object.keys(save.stars).reduce(function (a, k) { return a + save.stars[k]; }, 0); }
 
-  var api = { LEVELS: LEVELS, LANES: LANES, TRACK: TRACK, THEMES: THEMES, NAP: NAP, SHOVE: SHOVE, SHOVES: SHOVES, DT: DT,
+  var api = { LEVELS: LEVELS, RIGS: RIGS, TOTAL: TOTAL, RIG_OPENS: RIG_OPENS, SPOT: SPOT, rigged: rigged, placings: placings, verdict: verdict, rigOpen: rigOpen, LANES: LANES, TRACK: TRACK, THEMES: THEMES, NAP: NAP, SHOVE: SHOVE, SHOVES: SHOVES, DT: DT,
     rng: rng, makeLevel: makeLevel, flopTime: flopTime, pieces: pieces, recipe: recipe, multAt: multAt,
     newRace: newRace, tick: tick, over: over, outcome: outcome, shove: shove, starsFor: starsFor,
     freshSave: freshSave, grow: grow, finishLevel: finishLevel, starCount: starCount };
