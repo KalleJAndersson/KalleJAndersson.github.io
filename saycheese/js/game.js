@@ -36,11 +36,11 @@
     home: function () { mode = 'title'; hideAll(); fx.clear(); hearts = []; land = 'se'; since = 0; if ($('bookBtn')) $('bookBtn').textContent = '📖 Cheese book ' + known() + '/' + R.WORLD.length * 4; paint(); }
   });
   $('titleBest').insertAdjacentHTML('beforebegin', '<button id="bookBtn"></button>');
-  $('card').insertAdjacentHTML('beforebegin', '<div id="ask" hidden></div><div id="picks" hidden></div><button id="serve" class="big" hidden>▶ Serve!</button><div id="fact" hidden></div><div id="trip" hidden></div>');
+  $('card').insertAdjacentHTML('beforebegin', '<div id="ask" hidden></div><div id="picks" hidden></div><div id="fact" hidden></div><div id="trip" hidden></div>');
   if (!kit.own.book) kit.own.book = {}; kit.own.rules = 2;
   function known() { return Object.keys(kit.own.book || {}).length; }
   function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
-  function hideAll() { ['ask', 'picks', 'serve', 'fact', 'trip'].forEach(function (id) { $(id).hidden = true; }); }
+  function hideAll() { ['ask', 'picks', 'fact', 'trip'].forEach(function (id) { $(id).hidden = true; }); }
   function reset(seed) { g = R.newGame(seed); fx.clear(); hearts = []; chew = love = happy = shake = 0; point = null; lives(); }
   function lives() { var b = $('lives'); if (b.k === g.lives) return; b.k = g.lives; b.textContent = ''; for (var i = 0; i < R.LIVES; i++) { var p = D.slice(30, i < g.lives), c = document.createElement('canvas'); c.width = p.width; c.height = p.height; c.getContext('2d').drawImage(p, 0, 0); b.appendChild(c); } b.setAttribute('aria-label', g.lives + ' lives left'); }
 
@@ -62,7 +62,7 @@
   function arrive() {        // somebody new at the counter
     var o = g.order; since = 0; happy = 0; knife = blade = 0.5; speed = 0; down = false; point = null;
     if (land !== o.land.id || !o.i) { land = o.land.id; paint(); }
-    place(); $('fact').hidden = $('trip').hidden = $('serve').hidden = true; clue(); shelf();
+    place(); $('fact').hidden = $('trip').hidden = true; clue(); shelf();
   }
   function clue() { var a = $('ask'); a.className = ''; a.textContent = ''; a.appendChild(el('span', g.order.ask)); a.appendChild(el('i')); a.hidden = false; }
   function wish(again) { var a = $('ask'), o = g.order; a.className = again ? 'cut again' : 'cut'; a.textContent = ''; a.appendChild(el('b', o.text)); if (o.small) a.appendChild(el('span', o.small)); a.appendChild(el('i')); }
@@ -80,7 +80,6 @@
     if (g.phase !== 'cut') return; var at = cutAt(); if (at < 0.015 || at > 0.985) return;
     hint = 0; if (mode === 'play') kit.once('cut', true); R.cut(g, at); events();
   }
-  function serve() { if (g.phase !== 'hand') return; R.deliver(g); events(); }
   function slips() { return g.order.twists.indexOf('slip') >= 0; }
   function cutAt() { var v = (slips() ? blade : knife) + sway - moved; return g.order.cut.shape === 'wheel' ? ((v % 1) + 1) % 1 : v; }
   function any(list) { return list[Math.floor(Math.random() * list.length)]; }
@@ -92,23 +91,18 @@
       if (e.type === 'right') K.sfx('right');
       if (e.type === 'wrong') { K.sfx('wrong'); K.buzz(25); var b = $('picks').children[e.i], ch = g.order.shelf[e.i]; b.className = 'no'; b.setAttribute('aria-disabled', 'true'); if (!b.querySelector('small')) b.appendChild(el('small', ch.tag)); }
       if (e.type === 'haggle') { K.sfx('tick'); K.buzz(15); wish(true); }
-      if (e.type === 'cut') sliced(e.res);
       if (e.type === 'served') served(e.res);
       if (e.type === 'travel') travel(e.stamp);
       if (e.type === 'over') over();
     });
   }
-  function sliced(res) {        // the piece lies there: now the customer wants it
-    since = 0; K.sfx('cut'); K.sfx(res.kind); K.buzz(res.kind === 'perfect' ? 30 : 12); $('serve').hidden = false;
-    fx.word(any(SAY[res.kind]), st.w / 2, box.y + box.h * 0.42, true); if (res.kind === 'perfect') fx.burst(st.w / 2, box.y + box.h * 0.42, 34, ['#ffd447', '#fff', '#ff8f6b', '#ffe89a'], 330, 5, 260);
-  }
   function served(res) {
-    var o = g.order, x = st.w / 2, y = box.y + box.h * 0.42, ex = st.w / 2 - col * 0.27; since = 0; $('picks').hidden = $('serve').hidden = true; lives();
+    var o = g.order, x = st.w / 2, y = box.y + box.h * 0.42, ex = st.w / 2 - col * 0.27; since = 0; $('picks').hidden = true; lives();
     if (res.kind === 'late') { K.sfx('miss'); chew = 2.2; setTimeout(function () { K.sfx('munch'); }, 500); fx.word('Too slow!', x, y, true); say(any(LATE)); return; }
     if (res.kind === 'miss') { K.sfx('cut'); K.sfx('miss'); K.buzz(45); shake = 0.4; chew = 2.6; setTimeout(function () { K.sfx('munch'); }, 700); fx.word(res.grams > res.want ? 'Too much!' : 'Too little!', x, y, true); say(any(OOPS)); return; }
-    K.sfx('right', 1 + (g.smile - 1) * 0.04); K.buzz(12); happy = 1.6; fx.clear();
-    fx.word('🎯 ' + percent(res.off) + '  +' + res.precision, x, y - 14, true); fx.word('⏱ ' + res.secs.toFixed(1) + ' s  +' + res.speed, x, y + 18, true);
-    if (res.kind === 'perfect') { love = 1.7; for (var i = 0; i < 6; i++) hearts.push({ x: ex + (i - 2.5) * 20, y: counter - 90 - (i % 2) * 24, t: -i * 0.08 }); }
+    K.sfx('cut'); K.sfx(res.kind, 1 + (g.smile - 1) * 0.04); K.buzz(res.kind === 'perfect' ? 30 : 12); happy = 1.6;
+    fx.word(any(SAY[res.kind]), x, y - 28, true); fx.word('🎯 ' + percent(res.off) + '  +' + res.precision, x, y + 4, true); fx.word('⏱ ' + res.secs.toFixed(1) + ' s  +' + res.speed, x, y + 36, true);
+    if (res.kind === 'perfect') { love = 1.7; fx.burst(x, y, 34, ['#ffd447', '#fff', '#ff8f6b', '#ffe89a'], 330, 5, 260); for (var i = 0; i < 6; i++) hearts.push({ x: ex + (i - 2.5) * 20, y: counter - 90 - (i % 2) * 24, t: -i * 0.08 }); }
     say(o.cheese.fact); if (mode === 'play') { kit.own.book[o.cheese.id] = (kit.own.book[o.cheese.id] || 0) + 1; kit.put(); }
   }
   function percent(off) { return (100 - off * 100).toFixed(1).replace('.0', '') + '%'; }
@@ -138,7 +132,6 @@
   cv.addEventListener('pointerdown', function (e) {
     if (!live() || e.button > 0) return;
     if (g.phase === 'result') { if (since > 0.45) onward(); return; }
-    if (g.phase === 'hand') { if (since > 0.12) serve(); return; }
     if (g.phase !== 'cut' || since < 0.18 || e.clientY < counter) return;
     finger = e.pointerId; down = true; aim(e.clientX, e.clientY); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ }
   });
@@ -156,14 +149,11 @@
     else if (g.phase === 'travel' && (k === ' ' || k === 'Enter')) { e.preventDefault(); e.stopPropagation(); if (!e.repeat && since > 0.3) $('diveBtn').click(); }
     else if (g.phase === 'cut' && (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'a' || k === 'd')) { e.preventDefault(); if (!e.repeat) { held = k === 'ArrowLeft' || k === 'a' ? -1 : 1; heldT = 0; point = null; knife += held * 0.004; } }
     else if (g.phase === 'cut' && (k === ' ' || k === 'Enter')) { e.preventDefault(); e.stopPropagation(); if (!e.repeat && since > 0.18) slash(); }
-    else if (g.phase === 'hand' && (k === ' ' || k === 'Enter')) { e.preventDefault(); e.stopPropagation(); if (!e.repeat && since > 0.12) serve(); }
     else if (g.phase === 'result' && (k === ' ' || k === 'Enter')) { e.preventDefault(); e.stopPropagation(); if (!e.repeat && since > 0.45) onward(); }
   }, true);
   window.addEventListener('keyup', function (e) { if (/^(ArrowLeft|ArrowRight|a|d)$/.test(e.key)) held = 0; });
   function keys(dt) { if (!held || g.phase !== 'cut') return; heldT += dt; if (heldT < 0.12) return; knife += held * dt * Math.min(0.55, 0.08 + heldT * 0.5); if (g.order.cut.shape === 'wheel') knife = ((knife % 1) + 1) % 1; else knife = Math.max(0, Math.min(1, knife)); }
 
-  $('serve').addEventListener('pointerdown', function (e) { e.preventDefault(); if (live() && since > 0.12) serve(); });
-  $('serve').addEventListener('click', function () { if (live() && since > 0.12) serve(); });
   // On the ice the knife glides after the hand, a little too far.
   function glide(dt) {
     if (g.phase !== 'cut') return; if (point && R.tilt(g)) aim(point.x, point.y); if (!slips()) return;
@@ -185,7 +175,7 @@
     }
     if (g.phase === 'travel') swim(dt); else shop(dt);
   }
-  function busy() { return g.phase === 'pick' || g.phase === 'cut' || g.phase === 'hand'; }
+  function busy() { return g.phase === 'pick' || g.phase === 'cut'; }
   function bar() { var a = $('ask'), p = Math.max(0, g.left / g.order.limit); a.style.setProperty('--left', p.toFixed(3)); a.style.setProperty('--hot', p > 0.5 ? '#3fae5f' : p > 0.25 ? '#f0a02c' : '#e0413a'); }
   function face() { return { hat: land, smile: g.smile, blink: blink < 0 && !love, chew: chew ? (Math.floor(time * 7) % 2 ? 2 : 1) : 0, love: love > 0 }; }
   function shop(dt) {
@@ -207,8 +197,7 @@
   function bench(c) {
     var o = g.order, wheel = o.cut.shape === 'wheel', b = box, cx = b.x + b.w / 2, cy = b.y + b.h / 2, res = g.phase === 'cut' ? null : g.res, i, v, a;
     if (!res) { moved = R.moved(g); sway = R.sway(g); }
-    var at = res ? res.at : cutAt(), hand = g.phase === 'hand', gap = !res ? 0 : hand ? K.ease(since, 0, 0.2) : 1, mine = o.right ? 1 : 0, fly = g.phase === 'result' && res.points ? K.ease(since, 0, 0.4) : 0, turn = R.tilt(g);
-    if (g.phase === 'result' && !res.points) gap = K.ease(since, 0, 0.25);
+    var at = res ? res.at : cutAt(), gap = res ? K.ease(since, 0, 0.2) : 0, mine = o.right ? 1 : 0, fly = g.phase === 'result' && res.points ? K.ease(since, 0.35, 0.8) : 0, turn = R.tilt(g);
     if (o.twists.indexOf('fade') >= 0 && !res) $('ask').classList.toggle('gone', g.cutT > 1.8); else $('ask').classList.remove('gone');
     // the piece they get flies over to the customer
     function piece(k, x, y) { if (k !== mine) return true; if (fly >= 1) return false; if (fly) { c.globalAlpha = 1 - fly * fly; c.translate((st.w / 2 + col * 0.26 - x) * fly, (counter - 70 - y) * fly); var q = 1 - fly * 0.6; c.translate(x, y); c.scale(q, q); c.translate(-x, -y); } return true; }
@@ -312,11 +301,11 @@
       function spot(v) { return o.cut.shape === 'wheel' ? { x: box.x + box.w / 2 + Math.sin(v * TURN) * box.w * 0.42, y: box.y + box.h / 2 - Math.cos(v * TURN) * box.w * 0.42 } : { x: box.x + v * box.w, y: box.y + box.h + 4 }; }
       yield 0.5; h.ring($('ask'), 1.2); yield 1; yield h.go($('picks').children[o.pick], 0.6); yield h.tap(function () { choose(o.pick); }); h.ring($('ask'), 1.3); yield 0.7;
       yield h.go(spot(0.08), 0.4); h.press(true); var t = 0; yield function (dt) { t += dt; knife = 0.08 + (best - 0.08) * ShowMe.soft(t / 1.3); h.at(spot(knife)); return t > 1.6; };
-      knife = best; h.press(false); slash(); yield 0.5; yield h.go($('serve'), 0.4); yield h.tap(serve); h.hide(); yield 1.7;
+      knife = best; h.press(false); slash(); h.hide(); yield 1.7;
     } });
   }
 
   R.WORLD.forEach(function (_, i) { D.guestHead(i); }); for (var w = 0; w < 20; w++) D.guestHead(w);
   st.fit(); kit.home(); K.loop(frame, st).start();
-  window.__game = { game: function () { return g; }, kit: kit, stage: st, mode: function () { return mode; }, box: function () { return box; }, set: function (n, seed) { reset(seed || g.seed); g.n = n; g.order = R.order(g.seed, n); g.left = g.order.limit; g.events = []; mode = 'play'; arrive(); }, choose: choose, aim: function (v) { knife = v; }, slash: slash, serve: serve, onward: onward };
+  window.__game = { game: function () { return g; }, kit: kit, stage: st, mode: function () { return mode; }, box: function () { return box; }, set: function (n, seed) { reset(seed || g.seed); g.n = n; g.order = R.order(g.seed, n); g.left = g.order.limit; g.events = []; mode = 'play'; arrive(); }, choose: choose, aim: function (v) { knife = v; }, slash: slash, onward: onward };
 })();

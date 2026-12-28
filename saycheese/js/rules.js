@@ -1,8 +1,8 @@
 /* Say Cheese, Eric!: the rules, no DOM. A customer describes a cheese, the player finds it among the four of the
- * country, cuts a piece with the right weight and hands it over. Four customers in a country, then the trip goes on.
+ * country, then cuts a piece with the right weight, and Eric hands it over. Four customers in a country, then the trip goes on.
  *
  * The score is time and precision, half each: a customer is worth up to 500 for the cut and 500 for the time from
- * when they arrive until they have their cheese. One second costs as much as one per cent of the cheese: 50 points.
+ * when they arrive until the cut. One second costs as much as one per cent of the cheese: 50 points.
  *
  * Everything on the board comes from the seed and the customer's number, so the same seed gives every player the
  * same customers however they play (daily, duels). A cut is a number 0..1: how far across the cheese from the left,
@@ -103,7 +103,7 @@
 
   function best(o) { return where(o.cut, o.right ? 1 - o.want / o.whole : o.want / o.whole); }      // where the perfect cut is
 
-  // phase: pick, cut, hand (the piece is cut, not handed over), result (waiting for next), travel (waiting for go), over
+  // phase: pick, cut, result (waiting for next), travel (waiting for go), over
   function newGame(seed) {
     var g = { seed: seed >>> 0 || 1, n: 0, t: 0, score: 0, lives: LIVES, smile: 1, phase: 'pick', order: null, left: 0, used: 0, cutT: 0, wrong: [], res: null, events: [], stopOk: true, stopGreat: 0, served: 0, perfect: 0, row: 0, bestRow: 0, topSmile: 1, stamps: 0, gold: 0, got: [], wrongs: 0, secs: 0, offs: 0 };
     bring(g); return g;
@@ -124,11 +124,7 @@
     res.kind = off <= PERFECT ? 'perfect' : off <= o.slack * 0.4 ? 'great' : off <= o.slack ? 'good' : 'miss';
     if (res.kind === 'miss') { lose(g, res); return res; }
     res.precision = Math.round(HALF - COST * 100 * Math.max(0, off - PERFECT));
-    g.res = res; g.phase = 'hand'; g.events.push({ type: 'cut', res: res }); return res;
-  }
-  function deliver(g) {
-    if (g.phase !== 'hand') return null;
-    var o = g.order, res = g.res; res.secs = g.used;
+    res.secs = g.used;
     res.speed = Math.round(Math.max(0, Math.min(HALF, HALF - COST * (g.used - FREE))));
     res.points = res.precision + res.speed; g.score += res.points; g.served++; g.secs += g.used; g.offs += res.off;
     if (res.kind !== 'good') { g.smile = Math.min(SMILES, g.smile + 1); g.stopGreat++; }
@@ -152,13 +148,13 @@
   function go(g) { if (g.phase === 'travel') bring(g); }
   function step(g, dt) {
     g.t += dt;
-    if (g.phase !== 'pick' && g.phase !== 'cut' && g.phase !== 'hand') return;
+    if (g.phase !== 'pick' && g.phase !== 'cut') return;
     g.left -= dt; g.used += dt;
     if (g.phase === 'cut') { g.cutT += dt; var o = g.order; if (o.then && g.cutT > 0.6) { o.want = o.then.want; o.text = o.then.text; o.small = o.then.small; o.then = null; g.events.push({ type: 'haggle' }); } }
     if (g.left <= 0) { g.left = 0; lose(g, { kind: 'late', off: 1, points: 0, precision: 0, speed: 0, secs: 0, at: null, best: best(g.order), grams: 0, want: Math.round(g.order.want) }); }
   }
 
   var api = { WORLD: WORLD, PER: PER, LIVES: LIVES, SMILES: SMILES, TALL: TALL, PERFECT: PERFECT, rng: rng, edge: edge, top: top, solid: solid, weigh: weigh, share: share, where: where, route: route, shelf: shelf, order: order, limit: limit, slack: slack,
-    newGame: newGame, pick: pick, cut: cut, deliver: deliver, best: best, tilt: tilt, next: next, go: go, step: step, moved: moved, sway: sway };
+    newGame: newGame, pick: pick, cut: cut, best: best, tilt: tilt, next: next, go: go, step: step, moved: moved, sway: sway };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Rules = api;
 })(typeof window !== 'undefined' ? window : this);
