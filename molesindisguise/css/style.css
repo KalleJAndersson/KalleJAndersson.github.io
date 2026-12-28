@@ -1,0 +1,14 @@
+:root { --bg: #b5533c; --edge: #6d2a4a; --accent: #ffcf4a; --accent2: #cf8420; --alt: #ffb3a0; --alt2: #c4604f; --cardink: #3a1f3a; }
+h1 { font-size: clamp(2.3rem, 11.5vw, 3.8rem); }
+h1 em { font-style: normal; color: #ffd75e; }
+.big.alt { color: #4a1a2a; }
+#lens { padding: 0 6px; min-width: 46px; }
+#lens canvas { height: 34px; width: auto; }
+#mult { background: #ffcf4a; color: #4a1a2a; min-width: 52px; }
+#mult.one { background: rgba(20,24,40,.42); color: #fff; }
+#mult.pop { animation: pop .3s ease-out; }
+@keyframes pop { 40% { transform: scale(1.22); } }
+#play .toast { top: 19%; }
+@media (max-width: 380px) { .hud > * { padding: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { #mult.pop { animation: none; } }
+p.small { background: rgba(74, 26, 42, .72); border-radius: 12px; padding: 4px 12px; }

@@ -40,7 +40,10 @@
     ['shorething', 'Shore Thing'],
     ['squeakypeek', 'Squeaky Peek'],
     ['saycheese', 'Say Cheese, Eric!'],
-    ['highdrama', 'High Drama']
+    ['highdrama', 'High Drama'],
+    ['brassdismissed', 'Brass Dismissed'],
+    ['molesindisguise', 'Moles in Disguise'],
+    ['pizzalanded', 'The Pizza Has Landed']
   ];
   function game(folder) { return GAMES.filter(function (g) { return g[0] === folder; })[0] || null; }
   function button(folder) { return (game(folder) || [])[2] || '#playBtn,#startBtn'; }

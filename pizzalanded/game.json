@@ -1,0 +1,12 @@
+{
+  "id": "pizza-landed",
+  "title": "The Pizza Has Landed",
+  "description": "Fly a pizza drone over a town by the sea and land it softly on roofs, balconies and boats before the pizza gets cold. Tilt too much or land too hard and the toppings slide off, and then the tip gets smaller. Look out for gusts of wind and hungry seagulls.",
+  "categories": ["Skill / action", "Cooking", "Endless"],
+  "mobile": "yes",
+  "status": "Playable",
+  "shelves": ["daily", "battle", "cup", "quick"],
+  "board": "points",
+  "hill": {"secs": 75, "typical": [350, 700, 900]},
+  "duel": true
+}

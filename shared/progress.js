@@ -17,17 +17,17 @@
     'livingBridge fleeceToFortune meridian sp uddaut manytomorrows').split(' ');
   // Every game folder (written by shared/tools/games.js).
   var GAMES = ('afterhours airmoose alchemist alembictwo allinonebasket antbridge axequestions backseatgrandma bankholiday bearminimum ' +
-    'beatthegrumps bellycurling body-sim bokstavsmasken boobreakfast bridges bubblesqueak burrow caferegulars catchjack ' +
-    'cattower chillhill congatulations cottoncandy croft crumbsafterdark dayforknight doorsandsnores drawbridge drawtheline ' +
-    'dumplings dustbunny fauxpaws ferrytales find-dermot find-dermot-2 fishinafish flapjacks fossiljakt gnomeadvantage ' +
-    'goingup gravytrain greaseglory gridbalancer halfway handsfull hanoi hedgehogpinball hedgelight highdrama ' +
-    'iceroad icetomeetyou jamjar kernelpanic knockitoff labyrinth lighthouse littlebigbang livingbridge lootbehold ' +
-    'loppis loshu marketscales mazerunner memoryheist milkywash moomeetsquack nightbus nopopintended nothingbutnest ' +
-    'oddmachine oneplank outtolaunch paradice passwordvault pebblelane peekparty picnic poppost puttitthere ' +
-    'queensgarden quilt recyclingsorter rewilding rice-chessboard royalflush sandcastle sandreckoner saycheese scoops ' +
-    'sheepfarmer shorething sinkingship sleepwalkinn slothinahurry sneezerocket sockline sofasogood soupdelivery spiceshelf ' +
-    'squeakypeek steppingstones theseus tiokompisarna todyefor tomorrows trickle twistandpurl udda-ut whoflops ' +
-    'yeetteeth').split(' ');
+    'beatthegrumps bellycurling body-sim bokstavsmasken boobreakfast brassdismissed bridges bubblesqueak burrow caferegulars ' +
+    'catchjack cattower chillhill congatulations cottoncandy croft crumbsafterdark dayforknight doorsandsnores drawbridge ' +
+    'drawtheline dumplings dustbunny fauxpaws ferrytales find-dermot find-dermot-2 fishinafish flapjacks fossiljakt ' +
+    'gnomeadvantage goingup gravytrain greaseglory gridbalancer halfway handsfull hanoi hedgehogpinball hedgelight ' +
+    'highdrama iceroad icetomeetyou jamjar kernelpanic knockitoff labyrinth lighthouse littlebigbang livingbridge ' +
+    'lootbehold loppis loshu marketscales mazerunner memoryheist milkywash molesindisguise moomeetsquack nightbus ' +
+    'nopopintended nothingbutnest oddmachine oneplank outtolaunch paradice passwordvault pebblelane peekparty picnic ' +
+    'pizzalanded poppost puttitthere queensgarden quilt recyclingsorter rewilding rice-chessboard royalflush sandcastle ' +
+    'sandreckoner saycheese scoops sheepfarmer shorething sinkingship sleepwalkinn slothinahurry sneezerocket sockline ' +
+    'sofasogood soupdelivery spiceshelf squeakypeek steppingstones theseus tiokompisarna todyefor tomorrows trickle ' +
+    'twistandpurl udda-ut whoflops yeetteeth').split(' ');
   var KNOWN = {};
   OTHER.concat(GAMES).forEach(function (n) { KNOWN[n] = true; });
 
