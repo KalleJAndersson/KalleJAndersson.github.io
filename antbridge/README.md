@@ -45,6 +45,9 @@ everything is in the link (`TT.parseChallenge`, `TT.challengeVerdict`, `TT.share
 
 1. The Crack 2. Puddle Jump 3. The Gutter 4. Pebble Stop 5. Silk Road 6. Crumb Delivery (ants carrying crumbs weigh
 2.2x) 7. Uphill Picnic 8. The Beetle (weighs 5 ants) 9. Downspout Drop 10. The Patio Canyon.
+11. The Beetle Parade 12. One Hook 13. Up the Watering Can 14. No Silk Today 15. Two Pebbles 16. The Garden Gorge
+17. Down the Garden Path 18. Over the Stone 19. Mind Your Head 20. The Swing
+21. Lonely Pebble 22. Beetle Rush Hour 23. The Long Way Up 24. Royal Wedding
 
 ## Files
 
@@ -59,8 +62,13 @@ everything is in the link (`TT.parseChallenge`, `TT.challengeVerdict`, `TT.share
 
 ## On a phone
 
-Hold the phone sideways (a card asks you to turn it, with a fullscreen button on Android).
-`js/phone.js` marks touch phones, and the phone CSS makes the bars, buttons and cards
-bigger. With a finger the grab radius for pins and joints is twice as big, a tap on a beam
-in Erase mode has more slack, and while you drag a beam a round magnifier in the top
-corner (away from your finger) shows exactly where its end will land.
+Play upright or sideways; the phone can be turned in the middle of a job.
+
+- **Upright** (`html.upright`, any window taller than it is wide): the stage fills the screen and the picture zooms
+  in on the job's gap (`fitView` in `js/game.js`), with more sky above and more ground below. The nest and the sugar
+  move in to the edge of the picture (`ends`). The look is in `css/upright.css`.
+- **Sideways**: the whole 960x600 world, with bigger bars, buttons and cards (`.phone.landscape`).
+
+Two fingers zoom in and move the picture while building. With a finger the grab radius for pins and joints is
+bigger, a tap on a beam in Erase mode has more slack, and while you drag a beam a round magnifier in the top
+corner (away from your finger) shows exactly where its end will land. `js/phone.js` marks touch phones.
