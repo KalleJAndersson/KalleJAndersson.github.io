@@ -345,6 +345,7 @@
       ls('mb.point.' + GAME, day);
       dailyBusy = false;
       if (r.point > 0) showPoint(r.point, '🏆');
+      if (r.present) pop(swedish() ? '🎁 Du vann en present att ge bort!' : '🎁 You won a present to give away!', 5500);
     }, function (err) {
       // Refused (such as by an older mailbox): not again on this page. Otherwise soon, a few times.
       if (err && err.status >= 400 && err.status < 500 && err.status !== 429) return;
@@ -532,7 +533,9 @@
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', cupToo); else cupToo();
   }
 
-  var api = { shorten: shorten, longLink: longLink, opening: opening, url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  // Presents for friends (cabin.html). Without o: what there is. o: { do: 'send' | 'open', ... }.
+  function presents(o) { return o ? post('/presents', Object.assign({ cid: cid(), name: nameMe() }, o)) : get('/presents?cid=' + encodeURIComponent(cid())); }
+  var api = { presents: presents, shorten: shorten, longLink: longLink, opening: opening, url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 
   welcome();
   showDaily();
