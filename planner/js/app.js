@@ -586,7 +586,7 @@
     var to = function (page, icon, long, short) {
       return el('a', { class: 'btn shelf-link', href: P.GAMES + page, target: '_blank', rel: 'noopener', 'aria-label': long }, [icon + ' ', el('span', { class: 'shelf-long', text: long }), el('span', { class: 'shelf-short', text: short })]);
     };
-    root.appendChild(el('span', { class: 'my-pages' + (state.greets ? ' greeted' : '') }, [to('/room.html', '🛋️', 'Your room', 'Room'), to('/trophies.html', '🏆', 'Trophy shelf', 'Shelf')]));
+    root.appendChild(el('span', { class: 'my-pages' + (state.greets ? ' greeted' : '') }, [to('/cabin.html', '🏡', 'Your cabin', 'Cabin'), to('/trophies.html', '🏆', 'Trophy shelf', 'Shelf')]));
   }
 
   // In the settings window: the name, and a field in its place while it is changed (edit).
@@ -1646,17 +1646,17 @@
     root.appendChild(el('div', { class: 'tog-side' }, [
       el('div', { class: 'tog-head' }, [el('h2', { id: 'together-title', text: t.done ? '🎉 ' + Q.NAMES[t.pic] : '🖼️ Uncover it together' }),
         el('span', { class: 'tog-ends', text: left > 1 ? left + ' days left' : left === 1 ? 'Ends tomorrow' : 'Last day!' })]),
-      el('p', { class: 'tog-say', text: t.done ? 'We did it! ' + (t.mine ? (t.mine >= t.from ? 'You got ' + prize + ', and the poster is in your room.' : 'The poster is in your room.' + (prize ? ' Reach ' + t.from + ' pieces and you get ' + prize + ' too.' : ''))
+      el('p', { class: 'tog-say', text: t.done ? 'We did it! ' + (t.mine ? (t.mine >= t.from ? 'You got ' + prize + ', and the poster is in your cabin.' : 'The poster is in your cabin.' + (prize ? ' Reach ' + t.from + ' pieces and you get ' + prize + ' too.' : ''))
         : 'Finish a round and you get the poster too.' + (prize ? ' ' + t.from + ' pieces also give ' + prize + '.' : '')) : 'A secret picture hides under the tiles. Everyone in the arcade uncovers it together, before Sunday is over.' }),
       // What to do and why (Kalle, 28 Dec 2026: tell a little more about what is happening and why to take part).
       t.done ? null : el('ul', { class: 'tog-how' }, [
         ['🎮', 'Finish a round in any game to uncover a piece. The games below give 3.'],
-        ['🎁', 'If we uncover it all, everyone who helped gets the picture as a poster for their room.' + (prize ? ' Uncover at least ' + t.from + ' pieces yourself and you get ' + prize + ' too.' : '')],
+        ['🎁', 'If we uncover it all, everyone who helped gets the picture as a poster for their cabin.' + (prize ? ' Uncover at least ' + t.from + ' pieces yourself and you get ' + prize + ' too.' : '')],
         ['⏳', 'If any tiles are left when Sunday ends, nobody gets anything.']
       ].map(function (l) { return el('li', {}, [el('span', { 'aria-hidden': 'true', text: l[0] }), el('span', { text: l[1] })]); })),
       bar,
       el('p', { class: 'tog-count' }, [el('b', { text: t.n + ' / ' + t.goal }), el('span', { text: 'You: ' + t.mine })]),
-      t.done ? el('a', { class: 'btn primary shelf-link tog-room', href: P.GAMES + '/room.html', target: '_blank', rel: 'noopener', text: 'Your room' })
+      t.done ? el('a', { class: 'btn primary shelf-link tog-room', href: P.GAMES + '/cabin.html', target: '_blank', rel: 'noopener', text: 'Your cabin' })
         : el('div', { class: 'tog-games' }, games.map(function (g) {
           return el('a', { class: 'tog-game', href: safeUrl(g.url), target: '_blank', rel: 'noopener', 'aria-label': 'Play ' + g.title + ': three pieces for a round' }, [pic(g, {}), el('i', { text: '×3' }), el('span', { text: g.title })]);
         }))
@@ -1913,8 +1913,8 @@
     var name = S.playerName(p.you ? lsGet(LS_PLAYER) : p.name);
     if (!p.room) return el('span', { class: 'myhall-name' }, [petEl(p.pic), name]);
     // The own room is opened as from the banner; shelf-link takes the player along (js/player.js).
-    return el('a', { class: 'myhall-name' + (p.you ? ' shelf-link' : ''), href: P.GAMES + '/room.html' + (p.you ? '' : '#visit=' + h.code + '.' + p.room), target: '_blank', rel: 'noopener',
-      title: p.you ? 'Your room' : 'Visit the room of ' + name, 'aria-label': p.you ? name + ', your room' : 'Visit the room of ' + name }, [petEl(p.pic), '🛋️ ', el('span', { text: name })]);
+    return el('a', { class: 'myhall-name' + (p.you ? ' shelf-link' : ''), href: P.GAMES + '/cabin.html' + (p.you ? '' : '#visit=' + h.code + '.' + p.room), target: '_blank', rel: 'noopener',
+      title: p.you ? 'Your cabin' : 'Visit the cabin of ' + name, 'aria-label': p.you ? name + ', your cabin' : 'Visit the cabin of ' + name }, [petEl(p.pic), '🏡 ', el('span', { text: name })]);
   }
 
   function seasonName(m) { return new Date(m + '-15T12:00:00').toLocaleDateString('en', { month: 'long' }); }
