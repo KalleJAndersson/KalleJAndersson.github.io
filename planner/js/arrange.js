@@ -18,6 +18,7 @@
   var PARTS = [
     { id: 'favs', icon: '❤️', name: 'Favourites' },
     { id: 'hero', icon: '⭐', name: 'The big game' },
+    { id: 'cat', icon: '🐈', name: 'The arcade cat' },
     { id: 'surprise', icon: '🎲', name: 'Surprise me', off: true },
     { id: 'again', icon: '🕹️', name: 'Continue playing', off: true },
     { id: 'daily', icon: '📅', name: 'Today’s challenges' },

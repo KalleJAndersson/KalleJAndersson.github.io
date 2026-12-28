@@ -97,6 +97,9 @@
       </div>
     </section>
 
+    <!-- The arcade cat, asleep on the game it tips about today: renderCat() in js/app.js, js/cat.js -->
+    <section class="cat-spot" id="cat" aria-label="The arcade cat" hidden></section>
+
     <!-- Who passed the player since the last visit. Filled by renderRivals() in js/app.js -->
     <section class="rivals" id="rivals" aria-labelledby="rivals-title" hidden></section>
 
@@ -204,7 +207,7 @@
   <dialog id="dlg-settings" class="dlg" aria-labelledby="settings-title">
     <div class="set-head"><h2 id="settings-title">Settings</h2><button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button></div>
     <div class="sets">
-      <button type="button" class="set go" id="btn-arrange" data-new="2026-12-26-rival"><span class="set-ic" aria-hidden="true">🧩</span><span><b>Arrange my arcade</b><small>And make your own game rows</small></span></button>
+      <button type="button" class="set go" id="btn-arrange" data-new="2026-12-28-cat"><span class="set-ic" aria-hidden="true">🧩</span><span><b>Arrange my arcade</b><small>And make your own game rows</small></span></button>
       <button type="button" class="set go" id="btn-your-sign" data-new="2026-12-26-sign"><span class="set-ic" aria-hidden="true">🪧</span><span><b>Your sign</b></span></button>
       <!-- Shown by renderPlayingAs() in js/app.js, for a player who has played -->
       <button type="button" class="set go" id="btn-my-card" data-new="2026-12-27-cards" hidden><span class="set-ic" aria-hidden="true">🪪</span><span><b>Your player card</b></span></button>
@@ -342,6 +345,7 @@
   <script src="js/card.js"></script>
   <script src="js/cardart.js"></script>
   <script src="js/chase.js"></script>
+  <script src="js/cat.js"></script>
   <script src="js/friends.js"></script>
   <script src="js/app.js"></script>
   <script src="js/alive.js"></script>
