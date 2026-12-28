@@ -47,15 +47,36 @@
     for (var i = 0; i < storage.length; i++) { var k = storage.key(i); if (ours(k)) out[k] = storage.getItem(k); }
     return out;
   }
+  // Another player's progress is about to come in: { was, to } (visitor ids), or null. A player who still has the name they were
+  // given, or has the same name, is taken for the same person on a second device, who keeps what they played here.
+  function newPlayer(storage, data) {
+    var was = storage.getItem('mb.cid'), to = data['mb.cid'], name = storage.getItem('lb.name') || '', next = data['lb.name'] || '';
+    return was && to && was !== to && name && !/^The [A-Z][a-z]{1,7} Player$/.test(name) && name.toLowerCase() !== next.toLowerCase() ? { was: was, to: to } : null;
+  }
+  // With another player the games that are not in `data` must not go on under the new name (28 Dec 2026): they are put away in
+  // "vb.aside.<visitor id>", and come back with that player.
+  var ASIDE = 'vb.aside.';
   function restore(storage, data) {
-    var old = gather(storage), done = [];
+    var old = gather(storage), done = [], change = newPlayer(storage, data), kept = {}, away = change && ASIDE + change.was, back = ASIDE + data['mb.cid'], had = {};
+    [away, back].forEach(function (k) { if (k) had[k] = storage.getItem(k); });
     try {
+      if (change) {
+        Object.keys(old).forEach(function (k) { if (typeof data[k] !== 'string') { kept[k] = old[k]; storage.removeItem(k); } });
+        storage.setItem(away, JSON.stringify(kept));
+      }
+      if (had[back]) {
+        var theirs = JSON.parse(had[back]);
+        storage.removeItem(back);
+        Object.keys(theirs).forEach(function (k) { if (ours(k) && storage.getItem(k) === null) { done.push(k); storage.setItem(k, theirs[k]); } });
+      }
       Object.keys(data).forEach(function (k) {
         if (ours(k) && typeof data[k] === 'string') { done.push(k); storage.setItem(k, data[k]); }
       });
     } catch (e) { // no room: put everything back as it was
       done.forEach(function (k) { storage.removeItem(k); });
+      Object.keys(had).forEach(function (k) { storage.removeItem(k); });
       Object.keys(old).forEach(function (k) { storage.setItem(k, old[k]); });
+      Object.keys(had).forEach(function (k) { if (had[k] !== null) storage.setItem(k, had[k]); });
       throw e;
     }
   }
@@ -90,7 +111,7 @@
     });
   }
 
-  var api = { ours: ours, gather: gather, restore: restore, games: games, pack: pack, unpack: unpack, GAMES: GAMES };
+  var api = { ours: ours, gather: gather, restore: restore, newPlayer: newPlayer, games: games, pack: pack, unpack: unpack, GAMES: GAMES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Progress = api;
 })(this);

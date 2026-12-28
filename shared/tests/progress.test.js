@@ -56,6 +56,24 @@ function files(dir) {
     assert.strictEqual(P.games(data), 2);
   });
 
+  await test('another player does not get the games of the one before, who gets them back', function () {
+    var a = { 'mb.cid': 'player000a', 'lb.name': 'Ann', 'cc.best': '5', 'burrow-v1': 'annas', 'lb.sent.burrow': 'x', 'planner.token': 't' };
+    var s = store(a), b = { 'mb.cid': 'player000b', 'lb.name': 'Bo', 'cc.best': '9' };
+    P.restore(s, b);
+    assert.deepStrictEqual(P.gather(s), b, 'nothing of Ann is left in the games');
+    assert.strictEqual(s.getItem('planner.token'), 't');
+    s.setItem('jj.best', '3');
+    P.restore(s, { 'mb.cid': 'player000a', 'lb.name': 'Ann', 'cc.best': '6' });
+    assert.deepStrictEqual(P.gather(s), { 'mb.cid': 'player000a', 'lb.name': 'Ann', 'cc.best': '6', 'burrow-v1': 'annas', 'lb.sent.burrow': 'x' });
+    assert.strictEqual(s.getItem('vb.aside.player000a'), null);
+    assert.deepStrictEqual(JSON.parse(s.getItem('vb.aside.player000b')), { 'jj.best': '3' });
+    ['The Sleepy Player', 'Bo'].forEach(function (name) {
+      var same = store(Object.assign({}, a, { 'lb.name': name }));
+      P.restore(same, b);
+      assert.strictEqual(same.getItem('burrow-v1'), 'annas', 'the same person on a second device keeps what was played there');
+    });
+  });
+
   await test('a phone without room is left as it was', function () {
     var s = store({ 'cc.best': '1', 'planner.token': 't' }), set = s.setItem, n = 0;
     s.setItem = function (k, v) { if (++n === 3) throw new Error('full'); set(k, v); };
