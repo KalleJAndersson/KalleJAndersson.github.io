@@ -26,7 +26,7 @@
     'oneplank outtolaunch paradice passwordvault pebblelane peekparty picnic poppost puttitthere queensgarden ' +
     'quilt recyclingsorter rewilding rice-chessboard royalflush sandcastle sandreckoner scoops sheepfarmer shorething ' +
     'sinkingship slothinahurry sneezerocket sockline sofasogood soupdelivery spiceshelf squeakypeek steppingstones theseus ' +
-    'tiokompisarna todyefor tomorrows trickle udda-ut whoflops yeetteeth').split(' ');
+    'tiokompisarna todyefor tomorrows trickle twistandpurl udda-ut whoflops yeetteeth').split(' ');
   var KNOWN = {};
   OTHER.concat(GAMES).forEach(function (n) { KNOWN[n] = true; });
 

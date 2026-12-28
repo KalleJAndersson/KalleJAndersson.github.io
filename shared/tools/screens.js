@@ -182,8 +182,8 @@ async function run(browser, base, game, size, screen, isLand) {
     viewport: { width: screen.w, height: screen.h }, screen: { width: screen.sw || screen.w, height: screen.sh || screen.h },
     isMobile: !DESK, hasTouch: !DESK, deviceScaleFactor: 1, serviceWorkers: 'block'
   });
-  // A secret page only opens for a player whose door is open (shared/secretdoor.js).
-  if (/<html[^>]* data-secret/.test(fs.readFileSync(path.join(SITE, /\.html$/.test(game) ? game : game + '/index.html'), 'utf8'))) await ctx.addInitScript(() => localStorage.setItem('mb.room', '{"door":3}'));
+  // A secret page only opens for a player whose door is open (shared/secretdoor.js), or who has met Grandma (shared/granny.js).
+  if (/<html[^>]* data-secret/.test(fs.readFileSync(path.join(SITE, /\.html$/.test(game) ? game : game + '/index.html'), 'utf8'))) await ctx.addInitScript(() => { localStorage.setItem('mb.room', '{"door":3}'); localStorage.setItem('mb.granny', '{"met":"2026-12-28"}'); });
   if (args.includes('--text')) await ctx.addInitScript(() => localStorage.setItem('mb.settings', '{"text":true,"at":1}'));
   const page = await ctx.newPage();
   const rows = [], done = [], errors = [];
