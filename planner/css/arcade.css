@@ -142,6 +142,11 @@ a.myhall-name span { text-decoration: underline; text-underline-offset: 3px; }
 .squads p { flex: 1; min-width: 0; margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .squads p b { display: block; font-size: 1.15rem; }
 .kingpart { border-color: #d99a10; background: #fff3cf; color: #4a3300; }
+.duelpart { flex-wrap: wrap; }
+.duelpart p { flex-basis: 55%; }
+.duel-tell { flex: 1 1 100%; }
+.squads .btn.duel-tell { justify-content: center; }
+small.duel-tell { font-size: .9rem; line-height: 1.35; }
 .duelpart { border-color: #d1468f; background: #ffe3f0; color: #5a1238; }
 /* How far it is to a squad or an arcade of one's own */
 .meter { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 7px; }

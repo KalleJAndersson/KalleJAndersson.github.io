@@ -2812,6 +2812,8 @@
   // A game played in another tab.
   ['online', 'offline'].forEach(function (ev) { window.addEventListener(ev, function () { if (state.user) render(); }); });
   window.addEventListener('online', retryPics);
+  // A tap on a notification while the page is open (sw.js): the duel that waits, on top.
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'vb-duel' && state.user) { F.noticed(); loadRanking(); } });
   // Keeps the arcade itself on the phone (sw.js), on the players' address only.
   if ('serviceWorker' in navigator && location.origin !== P.GAMES && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { /* works without it */ });
   window.addEventListener('storage', function (e) { 
