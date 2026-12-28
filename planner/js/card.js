@@ -2,7 +2,8 @@
 // line that says what kind of player it is, and what a badge is called. The window itself: openCard() in js/app.js.
 //
 // What is on a card: name, picture, points, titles, best game and first places (all of it is in the ranking already), and up
-// to three badges that the player has picked to show. Badges nobody picked are never sent to others.
+// to three badges that the player has picked to show. Badges nobody picked are never sent to others,
+// except the latest ones to friends in the same arcade, who can give a high five for them (js/fives.js).
 // The mailbox keeps { style, badges } (POST /me) and says what a player is good at: cardFacts in js/store.js.
 (function (root, factory) {
   var api = factory();
