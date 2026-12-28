@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>VB Arcade</title>
+  <!-- Nobody stays here. Games and the arcade share one tab (Kalle, 28 Dec 2026), but a browser keeps their storage apart.
+       A player who goes back with the browser's own back button passes through here: the arcade's js/player.js sends them,
+       and this page returns them at once with what they have played at the end of the link (Mailbox.wayBack). -->
+  <style>html { background: #2b1a3f; }</style>
+  <script>window.MAILBOX_ONLY = true;</script>
+  <script src="shared/settings.js"></script>
+  <script src="shared/offline.js"></script>
+  <script src="shared/leaderboard.js"></script>
+  <script src="shared/mailbox.js"></script>
+</head>
+<body>
+  <script>
+    var arcade = 'https://peasant-s-bargain.github.io/arcade/';
+    try { arcade = Mailbox.wayBack(arcade); } catch (e) { /* then without the news */ }
+    location.replace(arcade);
+  </script>
+</body>
+</html>

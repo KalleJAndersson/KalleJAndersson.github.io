@@ -46,7 +46,7 @@ function build() {
     games[d.name] = Object.assign({ name }, UNLISTED.includes(d.name) ? { unlisted: true } : {}, entry(own.concat(lent, ['planner/thumbs/' + d.name + '.jpg', 'planner/thumbs/icons/' + d.name + '.png'])));
   });
   const shared = entry(walk('shared', ['shared/offline.json']).concat(walk('js').filter(f => /quickstart/.test(f)),
-    ['quilt/js/lines.js', 'quilt/js/grandma.js', 'offline.html', 'trophies.html', 'cabin.html', 'room.html', 'squads.html', 'hill.html', 'duel.html', 'planner/icons/vb-32.png', 'planner/icons/vb-180.png', 'planner/icons/vb-192.png']));
+    ['quilt/js/lines.js', 'quilt/js/grandma.js', 'back.html', 'offline.html', 'trophies.html', 'cabin.html', 'room.html', 'squads.html', 'hill.html', 'duel.html', 'planner/icons/vb-32.png', 'planner/icons/vb-180.png', 'planner/icons/vb-192.png']));
   return { shared, games };
 }
 
