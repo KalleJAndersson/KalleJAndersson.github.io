@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: #2b3a44; overflow: hidden; touch-action: none; }
+html, body { margin: 0; height: 100%; background: #2b3a44 linear-gradient(#58bdf0, #bfe9fb 37.6%, #27a8cf 37.8%, #58cbe0 56%, #f7dc9f 60%, #eec47c); overflow: hidden; touch-action: none; }
 body { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: #4a3826; user-select: none; -webkit-user-select: none; }
 
 #stage { position: fixed; left: 50%; top: 50%; width: 960px; height: 600px; transform-origin: 50% 50%; overflow: hidden; border-radius: 8px; }
