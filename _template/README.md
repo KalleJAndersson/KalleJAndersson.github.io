@@ -46,6 +46,7 @@ Then:
 | `solo` | `true` for a game on `party` that can be played alone |
 | `board` | `points`: the best round, `best` in `<folder>.v1`. `stars`: a level game on levelkit, with `levels` (ordinary) and `extra` (expert): most stars, then fastest. `own`: read in another way, with a line of its own in `READERS` in `shared/leaderboard.js`. `none`: no 🏆 |
 | `hill` | For a `battle` game with a score: `secs` in a round, `typical` = what an easy, a medium and a hard computer player usually has by then, `start` = the start button if it is not `#playBtn` or `#startBtn`. The game needs `RoundNow()` (endless.js has it) |
+| `duel` | `true` for a game with `hill` that can be a duel between friends (`duel.html`): both must get the same board, on every screen. Its start button uses `window.BOARD_SEED` as the seed when there is one (endless.js does), everything that matters in the round comes from that seed, and `RoundNow()` is `null` as soon as the round is over |
 | `battleLevels` | For a `battle` game with levels: `[first, last]` of the harder levels to draw from, `[18, 30]` for 30 levels |
 | `most`, `good` | The most points the game can give at all, if there is such a number. Without `hill` and `most`: `good`, what a really good round gives |
 

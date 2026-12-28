@@ -4,7 +4,7 @@ const assert = require('assert'), fs = require('fs'), os = require('os'), path =
 const T = require('../tools/games.js'), SITE = path.join(__dirname, '..', '..');
 let passed = 0;
 function test(name, f) { f(); passed++; console.log('ok - ' + name); }
-const LISTS = ['shared/leaderboard.js', 'shared/hill.js', 'shared/battlemode.js', 'shared/progress.js', 'shared/tests/battle-games.json'];
+const LISTS = ['shared/leaderboard.js', 'shared/hill.js', 'shared/duel.js', 'shared/battlemode.js', 'shared/progress.js', 'shared/tests/battle-games.json'];
 const NEW = { id: 'new-one', title: "Bob's New One", description: 'Tap.', categories: ['Endless'], mobile: 'yes', status: 'Playable', shelves: ['daily', 'battle'], board: 'points', hill: { secs: 60, typical: [1, 2, 3] } };
 
 // A small copy of the site: the lists, every game.json and the first page of each game.

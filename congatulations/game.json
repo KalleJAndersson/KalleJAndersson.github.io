@@ -3,5 +3,6 @@
   "title": "Conga-tulations",
   "shelves": ["daily", "battle", "cup", "quick"],
   "board": "points",
-  "hill": {"secs": 75, "typical": [700, 2800, 7500]}
+  "hill": {"secs": 75, "typical": [700, 2800, 7500]},
+  "duel": true
 }

@@ -3,5 +3,6 @@
   "title": "Crumbs After Dark",
   "shelves": ["daily", "battle", "cup", "quick"],
   "board": "points",
-  "hill": {"secs": 75, "typical": [1200, 2800, 5200]}
+  "hill": {"secs": 75, "typical": [1200, 2800, 5200]},
+  "duel": true
 }

@@ -16,7 +16,8 @@
  * a shelter that was just begun already has 775 points).
  * Save: <key>@<battle code>, thrown away when the battle is no longer known.
  *
- * King of the Hill (hill.html) opens the FRESH games in the same way, with ?hill=<the round> in place of a battle: an empty save for every round. */
+ * King of the Hill (hill.html) opens the FRESH games in the same way, with ?hill=<the round> in place of a battle: an empty save for every round.
+ * So do duels (duel.html). */
 (function (root) {
   'use strict';
   var FRESH = {

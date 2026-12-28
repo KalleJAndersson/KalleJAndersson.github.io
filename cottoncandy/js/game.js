@@ -578,7 +578,7 @@
   function startRun(seed, key) { SFX.unlock(); film(function () { beginRun(seed, key); }); }
   function beginRun(seed, key) {
     dailyKey = typeof key === 'string' ? key : null;
-    S = CC.newRun(dailyKey ? seed : (Math.random() * 4294967295) >>> 0);
+    S = CC.newRun(dailyKey ? seed : window.BOARD_SEED || (Math.random() * 4294967295) >>> 0);
     CC.startRound(S);
     mode = 'aim';
     spawnT = 0; ev = null; particles = []; floaters = [];

@@ -33,7 +33,7 @@
   function backdrop() { st.still(function (c) { D.sky(c, st.w, st.h, g.sky, cx, cy, u); }); dirty = false; }
 
   function start() {
-    g = R.newGame(Date.now() % 1e9); mode = 'play'; show = idle = 0; goal = null;
+    g = R.newGame(window.BOARD_SEED || Date.now() % 1e9); mode = 'play'; show = idle = 0; goal = null;
     if (!help) g.next = g.held;      // two alike to begin with, so the first merge is there to be made
     puffs = []; rings = []; words = []; fx = []; armed = false; swipe = null; shown = 0; flash = 0; joy = {}; dirty = true;
     $('card').classList.remove('show'); K.show('play'); document.body.classList.remove('done'); hud();

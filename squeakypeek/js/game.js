@@ -559,7 +559,7 @@
   $('startBtn').addEventListener('click', function () {
     SPAudio.unlock();
     try { localStorage.removeItem('sp.run'); } catch (e) { /* ignore */ }
-    film(function () { S = SP.newRun((Math.random() * 1e9) >>> 0); beginStreet(); });
+    film(function () { S = SP.newRun(window.BOARD_SEED || (Math.random() * 1e9) >>> 0); beginStreet(); });
   });
   $('contBtn').addEventListener('click', function () { SPAudio.unlock(); film(carryOn); });
   function carryOn() {
