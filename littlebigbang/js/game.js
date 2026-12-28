@@ -54,7 +54,7 @@
     var c = $('cardPic').getContext('2d'); c.clearRect(0, 0, 240, 240); c.save(); c.translate(120, 120); D.body(c, kind, 78, 'glee'); c.restore();
     setTimeout(function () { if (mode === 'over') { $('card').classList.add('show'); document.body.classList.add('done'); } }, 900);
     if (window.Leaderboard) Leaderboard.poll();
-    if (window.Mailbox) Mailbox.finished();
+    if (window.Mailbox) { Mailbox.finished(); if (Mailbox.peak) Mailbox.peak(g.score); }
   }
 
   // ---------- aim by pointing, let go to drop ----------

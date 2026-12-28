@@ -432,6 +432,15 @@
   // King of the Hill (hill.html). A match begins: { match, of, real, seat, start: 1 }. How it went: { match, place, of, real, seat, got: { folder: score },
   // told: { 1-3: the seat seen in that place } }. Answers { points, done, held }: points for the podium, and if a member has to look at it first.
   function hill(o) { return post('/hill', Object.assign({ cid: cid(), name: nameMe() }, o)); }
+  // Hold the hill (Kalle, 28 Dec 2026): one player holds it until someone beats their score, and every day on it gives points. For games on
+  // the shelf "peak" in their game.json, which call this with the score of every finished round. The arcade page shows who holds it.
+  function peak(score) {
+    if (HILL || !(score > 0) || !live()) return;
+    post('/peak', { game: GAME, cid: cid(), name: nameMe(), score: score }).then(function (r) {
+      if (r.took) pop('⛰️ You took the hill!', 4500);
+      else if (r.raised) pop('⛰️ Your hill is harder to take now!', 3000);
+    }).catch(function () { /* no internet, or an older mailbox */ });
+  }
   function save(body) { return post('/save', body, true); }
   function load(code) { return post('/load', { code: code }); }
 
@@ -530,7 +539,7 @@
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', cupToo); else cupToo();
   }
 
-  var api = { shorten: shorten, longLink: longLink, opening: opening, url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  var api = { shorten: shorten, longLink: longLink, opening: opening, url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, peak: peak, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 
   welcome();
   showDaily();
