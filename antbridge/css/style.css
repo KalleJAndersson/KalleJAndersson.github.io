@@ -87,26 +87,26 @@ button.nudge::after { content: '👇'; position: absolute; left: 50%; top: -34px
    On a phone held sideways the 960x600 stage shows at about 65%, so text and
    buttons are made bigger to stay easy to hit with a thumb. */
 .touchOnly { display: none; }
-.phone #stage { border-radius: 0; }
-.phone #title h1 { font-size: 92px; }
-.phone #challengeTag { font-size: 14px; }
-.phone .screen .row button { zoom: 1.4; }
-.phone #levelGrid { grid-template-columns: repeat(5, 172px); gap: 10px; }
-.phone .job canvas { width: 156px; height: 84px; }
-.phone .job b { font-size: 17px; }
-.phone .job small { font-size: 14px; }
-.phone .job .st { font-size: 20px; }
-.phone #hud .top { zoom: 1.35; }
-.phone #hud .bottom { zoom: 1.35; left: 4px; right: 4px; bottom: 4px; padding: 4px 6px; gap: 6px; }
-.phone .mat kbd, .phone #par { display: none; }
-.phone .lvl small { display: none; }
-.phone .hint { zoom: 1.35; bottom: 64px; }
-.phone .card { zoom: 1.3; }
-.phone #intro { width: 520px; }
-.phone .touchOnly.hint-touch { display: block; position: absolute; left: 50%; top: 62px; transform: translateX(-50%); zoom: 1.2;
+.phone.landscape #stage { border-radius: 0; }
+.phone.landscape #title h1 { font-size: 92px; }
+.phone.landscape #challengeTag { font-size: 14px; }
+.phone.landscape .screen .row button { zoom: 1.4; }
+.phone.landscape #levelGrid { grid-template-columns: repeat(5, 172px); gap: 10px; }
+.phone.landscape .job canvas { width: 156px; height: 84px; }
+.phone.landscape .job b { font-size: 17px; }
+.phone.landscape .job small { font-size: 14px; }
+.phone.landscape .job .st { font-size: 20px; }
+.phone.landscape #hud .top { zoom: 1.35; }
+.phone.landscape #hud .bottom { zoom: 1.35; left: 4px; right: 4px; bottom: 4px; padding: 4px 6px; gap: 6px; }
+.phone.landscape .mat kbd, .phone.landscape #par { display: none; }
+.phone.landscape .lvl small { display: none; }
+.phone.landscape .hint { zoom: 1.35; bottom: 64px; }
+.phone.landscape .card { zoom: 1.3; }
+.phone.landscape #intro { width: 520px; }
+.phone.landscape .touchOnly.hint-touch { display: block; position: absolute; left: 50%; top: 62px; transform: translateX(-50%); zoom: 1.2;
   background: rgba(255, 246, 223, .85); border-radius: 14px; padding: 3px 12px; font-size: 12.5px; white-space: nowrap; pointer-events: none; }
 
 /* A phone shows the stage at about half size, so buttons need twice the height to be easy to tap. */
-.phone #hud .bar button { min-height: 50px; min-width: 50px; }
-.phone .muteBtn.icon { min-height: 50px; min-width: 50px; }
+.phone.landscape #hud .bar button { min-height: 50px; min-width: 50px; }
+.phone.landscape .muteBtn.icon { min-height: 50px; min-width: 50px; }
 html:not(.phone) #hud .bar button { min-height: 44px; }

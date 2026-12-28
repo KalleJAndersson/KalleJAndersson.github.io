@@ -10,17 +10,46 @@
   function $(id) { return document.getElementById(id); }
   // touch: bigger grab radius and a magnifier, since a finger covers the beam end
   var touchMode = false;
-  function grabRadius() { return touchMode ? 30 : 14; }
+  function grabRadius() { return (touchMode ? (upright ? 24 : 30) : 14) / V.s; }
+  function beamRadius() { return (touchMode ? (upright ? 16 : 22) : 10) / V.s; }
   function show(el, on) { el.classList.toggle('hidden', !on); }
 
+  /* The stage is SW x SH. Held sideways (or on a computer) it is the 960x600 world, scaled to fit. Held upright it
+     is the whole screen, and the picture zooms in on the job's gap. V turns the world into stage pixels
+     (x * V.s + V.x); base is V before the player zooms with two fingers. */
+  var SW = W, SH = H, upright = false;
+  var V = { x: 0, y: 0, s: 1 }, base = V;
+  var BAR_TOP = 66, BAR_BOTTOM = 132, SIDE = 80;   // upright: room for the bars, and ground shown beside the gap
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function edges(v) { return { x0: -v.x / v.s, y0: -v.y / v.s, x1: (SW - v.x) / v.s, y1: (SH - v.y) / v.s }; }
+
   function resize() {
-    scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+    var ww = window.innerWidth, wh = window.innerHeight;
+    upright = wh > ww;
+    document.documentElement.classList.toggle('upright', upright);
+    scale = upright ? 1 : Math.min(ww / W, wh / H);
+    OX = upright ? 0 : Math.max(0, Math.min(320, (ww / scale - W) / 2));
+    SW = upright ? ww : W + OX * 2; SH = upright ? wh : H;
     stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
-    OX = Math.max(0, Math.min(320, (window.innerWidth / scale - W) / 2));
-    stage.style.width = canvas.style.width = W + OX * 2 + 'px'; canvas.style.height = H + 'px';
+    stage.style.width = canvas.style.width = SW + 'px'; stage.style.height = canvas.style.height = SH + 'px';
     pxr = Math.min(2.5, Math.max(1, (window.devicePixelRatio || 1) * scale));
-    canvas.width = Math.round((W + OX * 2) * pxr); canvas.height = Math.round(H * pxr);
-    bgCache = {};
+    canvas.width = Math.round(SW * pxr); canvas.height = Math.round(SH * pxr);
+    bgCache = {}; S.drag = null; pinch = null;
+    fitView();
+  }
+  function fitView() {
+    if (!upright) { V = base = { x: OX, y: 0, s: 1 }; return; }
+    var lv = S.level || TITLE_JOB, ys = lv.anchors.map(function (a) { return a.y; });
+    var top = Math.min.apply(null, ys.concat(lv.left.y - 100, lv.right.y - 100)) - 40;
+    var bottom = Math.max.apply(null, ys.concat(lv.left.y + 80, lv.right.y + 80)) + 60;
+    var room = SH - BAR_TOP - BAR_BOTTOM;
+    var s = Math.min(1.7, SW / Math.max(440, lv.right.x - lv.left.x + SIDE * 2), room / (bottom - top));
+    V = base = { s: s, x: SW / 2 - (lv.left.x + lv.right.x) / 2 * s, y: BAR_TOP + room / 2 - (top + bottom) / 2 * s };
+  }
+  // Upright, the nest and the sugar move in to where they can be seen.
+  function ends(lv) {
+    var e = edges(base), n = TT.nestX(lv), g = TT.goalX(lv);
+    return upright ? { nest: Math.max(n, e.x0 + 34), goal: Math.min(g, e.x1 - 42) } : { nest: n, goal: g };
   }
   window.addEventListener('resize', resize);
 
@@ -33,6 +62,7 @@
   function newPlayer() { return !Object.keys(save.stars).some(function (k) { return save.stars[k] > 0; }); }
 
   /* ---------- state ---------- */
+  var TITLE_JOB = TT.LEVELS[4], pinch = null;
   var S = {
     mode: 'title', li: 0, level: null, build: null, undo: [], mat: 'twig', erase: false,
     sim: null, fast: false, drag: null, ghost: false, challenge: TT.parseChallenge(location.hash), hover: null, debris: [], bubbles: [], shake: 0, doneAt: -1, homeCount: 0, t: 0
@@ -43,14 +73,21 @@
   /* ---------- scenery ---------- */
   var bgCache = {};
 
-  function background(level) {
-    var key = level.id + '@' + pxr;
-    if (!bgCache[key]) {
-      var off = document.createElement('canvas'); off.width = canvas.width; off.height = Math.round(H * pxr);
-      var c = off.getContext('2d'); c.setTransform(pxr, 0, 0, pxr, OX * pxr, 0); TrussArt.scene(c, level, -OX, W + OX, H);
-      bgCache[key] = off;
+  // The job's picture, painted for one view. A zoomed-in one is painted again when the fingers let go.
+  function background(level, view) {
+    var key = level.id + (view === base ? '' : '+');
+    var had = bgCache[key];
+    if (!had || had.view !== view) {
+      var off = document.createElement('canvas'); off.width = canvas.width; off.height = canvas.height;
+      var c = off.getContext('2d'), e = edges(base); c.setTransform(pxr * view.s, 0, 0, pxr * view.s, view.x * pxr, view.y * pxr);
+      TrussArt.scene(c, level, e.x0, e.x1, e.y1, e.y0, ends(level));
+      had = bgCache[key] = { pic: off, view: view };
     }
-    return bgCache[key];
+    return had;
+  }
+  function drawBackground(level) {
+    var b = background(level, pinch ? base : V), e = edges(b.view);
+    ctx.drawImage(b.pic, e.x0, e.y0, e.x1 - e.x0, e.y1 - e.y0);
   }
 
   /* ---------- ants ---------- */
@@ -133,7 +170,7 @@
     }
     b.beams.forEach(function (bm) { var p = b.nodes[bm.a], q = b.nodes[bm.b]; drawBeam(c, p.x, p.y, q.x, q.y, bm.mat); });
     if (S.erase && S.hover) {
-      var hi = TT.beamAt(b, S.hover.rx, S.hover.ry, 10);
+      var hi = TT.beamAt(b, S.hover.rx, S.hover.ry, 10 / V.s);
       if (hi >= 0) { var bm2 = b.beams[hi], p2 = b.nodes[bm2.a], q2 = b.nodes[bm2.b]; c.strokeStyle = 'rgba(220,40,30,.8)'; c.lineWidth = 10; c.lineCap = 'round'; c.beginPath(); c.moveTo(p2.x, p2.y); c.lineTo(q2.x, q2.y); c.stroke(); }
     }
     if (S.ghost) drawGhost(c);
@@ -144,8 +181,6 @@
       var d = S.drag, chk = d.check;
       drawBeam(c, d.ax, d.ay, chk.b.x, chk.b.y, S.mat, undefined, 0.75);
       if (!chk.ok) { c.strokeStyle = 'rgba(220,40,30,.9)'; c.lineWidth = 2; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(d.ax, d.ay); c.lineTo(chk.b.x, chk.b.y); c.stroke(); c.setLineDash([]); }
-      var lbl = Math.round(chk.len) + ' px  ' + Math.max(0, Math.round(chk.cost)) + ' crumbs';
-      label(c, (d.ax + chk.b.x) / 2, (d.ay + chk.b.y) / 2 - 14, lbl, chk.ok ? '#2f2a22' : '#b3261e');
       c.strokeStyle = chk.ok ? '#2f2a22' : '#b3261e'; c.lineWidth = 1.5; c.beginPath(); c.arc(chk.b.x, chk.b.y, 6, 0, Math.PI * 2); c.stroke();
     } else if (S.hover && !S.erase) {
       var hx = S.hover.x, hy = S.hover.y, on = TT.findNode(b, hx, hy) >= 0;
@@ -184,31 +219,38 @@
   }
   function label(c, x, y, text, col) {
     c.font = '900 13px ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif'; var w = c.measureText(text).width + 12;
-    c.fillStyle = 'rgba(255,246,223,.92)'; roundRect(c, x - w / 2, y - 10, w, 19, 8); c.fill();
-    c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y);
+    var k = upright ? 1 / V.s : 1, e = edges(V);   // upright: always the same size on the screen, and never outside it
+    if (upright) x = clamp(x, e.x0 + (w / 2 + 4) * k, e.x1 - (w / 2 + 4) * k);
+    c.save(); c.translate(x, y); c.scale(k, k);
+    c.fillStyle = 'rgba(255,246,223,.92)'; roundRect(c, -w / 2, -10, w, 19, 8); c.fill();
+    c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 0, 0);
+    c.restore();
   }
   function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
+  // Upright there is more to see below the bridge: what falls fades away down there.
+  function sink(y) { return upright ? clamp(1 - (y - 540) / 70, 0, 1) : 1; }
   function drawSim(c) {
-    var sim = S.sim, alive = sim.nodes.map(function () { return false; });
+    var sim = S.sim, end = ends(S.level), alive = sim.nodes.map(function () { return false; });
     sim.beams.forEach(function (bm) {
       if (bm.broken) return;
       alive[bm.a] = alive[bm.b] = true;
       var p = sim.nodes[bm.a], q = sim.nodes[bm.b];
-      drawBeam(c, p.x, p.y, q.x, q.y, bm.mat, bm.stress);
+      drawBeam(c, p.x, p.y, q.x, q.y, bm.mat, bm.stress, sink(Math.min(p.y, q.y)));
     });
     S.debris.forEach(function (d) {
       c.save(); c.translate(d.x, d.y); c.rotate(d.rot);
-      drawBeam(c, -d.len / 2, 0, d.len / 2, 0, d.mat, undefined, Math.max(0, 1 - d.age / 3));
+      drawBeam(c, -d.len / 2, 0, d.len / 2, 0, d.mat, undefined, Math.max(0, 1 - d.age / 3) * sink(d.y));
       c.restore();
     });
-    sim.nodes.forEach(function (n, i) { if (n.fixed && !n.gone) drawPin(c, n.x, n.y, n.role); else if (alive[i]) drawJoint(c, n.x, n.y); });
+    sim.nodes.forEach(function (n, i) { if (n.fixed && !n.gone) drawPin(c, n.x, n.y, n.role); else if (alive[i] && sink(n.y) > 0.5) drawJoint(c, n.x, n.y); });
     sim.ants.forEach(function (a) {
       if (a.state === 'home' || a.state === 'lost') return;
       var p = TT.antPos(sim, a), phase = S.t * 18 + a.id * 1.7;
+      if (upright && (p.x < end.nest || p.x > end.goal)) return; // still in the nest, or already at the sugar
       if (a.state === 'fall') {
         var sway = Math.sin(S.t * 3 + a.id) * 0.35;
-        c.save(); c.translate(p.x, p.y); c.rotate(sway);
+        c.save(); c.globalAlpha = sink(p.y); c.translate(p.x, p.y); c.rotate(sway);
         c.strokeStyle = 'rgba(60,40,20,.6)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-9, -24); c.lineTo(0, -6); c.lineTo(9, -24); c.stroke();
         c.fillStyle = '#6fa03a'; c.beginPath(); c.ellipse(0, -27, 13, 5, 0, Math.PI, 0); c.fill();
         c.strokeStyle = '#3f6a1e'; c.beginPath(); c.moveTo(-12, -27); c.lineTo(12, -27); c.stroke();
@@ -222,6 +264,7 @@
     });
     S.bubbles.forEach(function (bb) {
       var a = sim.ants[bb.ant], p = a ? TT.antPos(sim, a) : bb;
+      if (upright && (p.x > end.goal || sink(p.y) < 0.5)) return;
       var x = p.x, y = p.y - (a && a.state === 'fall' ? 44 : 22);
       c.globalAlpha = Math.min(1, (bb.life) * 2);
       label(c, x, y, bb.text, '#2f2a22');
@@ -314,7 +357,7 @@
     setScreen('levels');
   }
   function openLevel(i) {
-    S.li = i; S.level = TT.LEVELS[i];
+    S.li = i; S.level = TT.LEVELS[i]; pinch = null; fitView();
     S.build = save.builds[S.level.id] ? TT.deserialize(S.level, save.builds[S.level.id]) : TT.newBuild(S.level);
     LevelTime.start(S.level.id, S.build.beams.length > 0); S.cleared = 0;
     S.undo = []; S.mat = S.level.materials[0]; S.erase = false; S.sim = null; S.fast = false;
@@ -325,6 +368,7 @@
     $('introPics').innerHTML = introPics(S.level);
     if (S.ghost && i === 0) { tip('Drag from the red pin to the other red pin', 6); return; } // the hand shows it, no card
     show($('intro'), true); drawForeman();
+    if (upright && V.s < 0.75 && window.PHONE && PHONE.is) tip('Zoom in with two fingers', 6);
   }
   function introPics(lv) {
     var kinds = { a: 0, c: 0, b: 0 }, out = [];
@@ -351,7 +395,7 @@
     show($('intro'), false);
     S.sim = TT.createSim(S.level, S.build); S.debris = []; S.bubbles = []; S.doneAt = -1; S.homeCount = 0;
     LevelTime.pause(); // the ants take the time they take
-    S.mode = 'run'; S.drag = null; SND.go(); refreshHud(); tip('');
+    S.mode = 'run'; S.drag = null; pinch = null; V = base; SND.go(); refreshHud(); tip('');
   }
   function backToBuild() {
     LevelTime.go();
@@ -453,8 +497,8 @@
 
   // The title: the ants' own bridge, with a parade that never ends.
   function drawTitle() {
-    var lv = TT.LEVELS[4], L = lv.left.x, R = lv.right.x, y = lv.left.y, n = 4, step = (R - L) / n, i, x;
-    ctx.drawImage(background(lv), -OX, 0, W + OX * 2, H);
+    var lv = TITLE_JOB, end = ends(lv), L = lv.left.x, R = lv.right.x, y = lv.left.y, n = 4, step = (R - L) / n, i, x;
+    drawBackground(lv);
     for (i = 0; i < n; i++) {
       x = L + i * step;
       drawBeam(ctx, x, y, x + step, y, 'twig');
@@ -463,35 +507,42 @@
     }
     for (i = 0; i < n; i++) { x = L + i * step; if (i) drawJoint(ctx, x, y); drawJoint(ctx, x + step / 2, y + 62); }
     drawPin(ctx, L, y, 'start'); drawPin(ctx, R, y, 'end');
-    var from = TT.nestX(lv), road = TT.goalX(lv) - 24 - from, ants = 8;
+    var from = end.nest, road = end.goal - 24 - from, ants = 8;
     for (i = 0; i < ants; i++) drawAnt(ctx, from + (S.t * 42 + i * road / ants) % road, y - 2, 0, i === 5 ? 'b' : i % 3 === 2 ? 'c' : i === 0 ? 'hat' : 'a', S.t * 18 + i, 2.1);
   }
 
   function draw() {
-    ctx.setTransform(pxr, 0, 0, pxr, OX * pxr, 0);
+    ctx.setTransform(pxr * V.s, 0, 0, pxr * V.s, V.x * pxr, V.y * pxr);
     if (!S.level) { drawTitle(); return; }
     ctx.save();
     if (S.shake > 0 && !VBSettings.calm()) ctx.translate((Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake);
-    ctx.drawImage(background(S.level), -OX, 0, W + OX * 2, H);
+    drawBackground(S.level);
     if (S.mode === 'build') drawBuild(ctx); else if (S.sim) drawSim(ctx);
     ctx.restore();
     if (S.mode === 'build' && S.drag && S.drag.touch && S.drag.check) drawLoupe();
+    if (S.mode === 'build' && S.drag && S.drag.check) drawDragLabel(); // after the magnifier, so it does not cover the beam in there
+  }
+
+  function drawDragLabel() {
+    var d = S.drag, chk = d.check, text = Math.round(chk.len) + ' px  ' + Math.max(0, Math.round(chk.cost)) + ' crumbs';
+    label(ctx, (d.ax + chk.b.x) / 2, (d.ay + chk.b.y) / 2 - 14 / V.s, text, chk.ok ? '#2f2a22' : '#b3261e');
   }
 
   /* A round magnifier in the top corner away from the finger, showing the beam's end. */
   var loupe = document.createElement('canvas');
   function drawLoupe() {
-    var d = S.drag, ex = d.check.b.x, ey = d.check.b.y;
-    var R = 78, zoom = 2.2, half = R / zoom;
-    var left = (d.fx != null ? d.fx : ex) > W / 2;
-    var cx = left ? R + 14 : W - R - 14, cy = R + 64;
+    var d = S.drag, ex = d.check.b.x * V.s + V.x, ey = d.check.b.y * V.s + V.y;   // in stage pixels
+    var R = upright ? 62 : 78, zoom = 2.2, half = R / zoom;
+    var left = d.fx > SW / 2;
+    var cx = left ? R + 14 : SW - R - 14, cy = R + (upright ? BAR_TOP + 6 : 64);
     var sz = Math.round(R * 2 * pxr);
     if (loupe.width !== sz) { loupe.width = sz; loupe.height = sz; }
     var lc = loupe.getContext('2d');
     lc.setTransform(1, 0, 0, 1, 0, 0);
     lc.clearRect(0, 0, sz, sz);
-    lc.drawImage(canvas, (ex - half + OX) * pxr, (ey - half) * pxr, half * 2 * pxr, half * 2 * pxr, 0, 0, sz, sz);
-    ctx.save();
+    lc.fillStyle = '#e9dcc0'; lc.fillRect(0, 0, sz, sz);
+    lc.drawImage(canvas, (ex - half) * pxr, (ey - half) * pxr, half * 2 * pxr, half * 2 * pxr, 0, 0, sz, sz);
+    ctx.save(); ctx.setTransform(pxr, 0, 0, pxr, 0, 0);
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.closePath();
     ctx.fillStyle = '#e9dcc0'; ctx.fill();
     ctx.save(); ctx.clip();
@@ -504,10 +555,35 @@
   }
 
   /* ---------- input ---------- */
-  function worldPos(e) {
+  function stagePos(e) {
     var r = canvas.getBoundingClientRect();
-    var x = (e.clientX - r.left) / r.width * (W + OX * 2) - OX, y = (e.clientY - r.top) / r.height * H;
-    return { rx: x, ry: y, x: TT.snap(x), y: TT.snap(y) };
+    return { x: (e.clientX - r.left) / r.width * SW, y: (e.clientY - r.top) / r.height * SH };
+  }
+  function worldPos(e) {
+    var q = stagePos(e), x = (q.x - V.x) / V.s, y = (q.y - V.y) / V.s;
+    return { rx: x, ry: y, sx: q.x, x: TT.snap(x), y: TT.snap(y) };
+  }
+  /* Two fingers zoom in and move the picture while building. */
+  var fingers = {}, erasedAt = 0;
+  function twoFingers() {
+    var k = Object.keys(fingers); if (k.length !== 2) return null;
+    var a = fingers[k[0]], b = fingers[k[1]];
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) };
+  }
+  function startPinch() {
+    var t = twoFingers(); if (!t) return;
+    S.drag = null;
+    if (performance.now() - erasedAt < 300) undo(); // the first finger was not meant to erase
+    pinch = { d: t.d, s: V.s, wx: (t.x - V.x) / V.s, wy: (t.y - V.y) / V.s };
+  }
+  function movePinch() {
+    var t = twoFingers(); if (!t) return;
+    var s = clamp(pinch.s * t.d / pinch.d, base.s, base.s * 3), e = edges(base);
+    V = { s: s, x: clamp(t.x - pinch.wx * s, SW - e.x1 * s, -e.x0 * s), y: clamp(t.y - pinch.wy * s, SH - e.y1 * s, -e.y0 * s) };
+  }
+  function liftFinger(e) {
+    delete fingers[e.pointerId];
+    if (pinch) { pinch = null; if (V.s < base.s * 1.02) V = base; }
   }
   // the grid point the drag should end on: snapped, and pulled back inside the material's reach
   function dragTarget(ax, ay, px, py) {
@@ -525,23 +601,27 @@
     return best;
   }
   function eraseAt(p) {
-    var hi = TT.beamAt(S.build, p.rx, p.ry, touchMode ? 22 : 10);
+    var hi = TT.beamAt(S.build, p.rx, p.ry, beamRadius());
     if (hi < 0) return false;
     pushUndo(); TT.removeBeam(S.build, hi); storeBuild(); SND.erase(); refreshHud();
     return true;
   }
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  // A quick drag is not a flick or a scroll. Without this Chrome swallows the next tap on a button.
+  canvas.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
   canvas.addEventListener('pointerdown', function (e) {
     SND.unlock();
     touchMode = e.pointerType === 'touch' || e.pointerType === 'pen';
     if (S.mode !== 'build') return;
     show($('intro'), false);
+    if (e.isPrimary) fingers = {};
+    if (e.pointerType === 'touch') { fingers[e.pointerId] = stagePos(e); if (!e.isPrimary) { startPinch(); return; } }
     var p = worldPos(e);
-    if (e.button === 2 || S.erase) { eraseAt(p); return; }
+    if (e.button === 2 || S.erase) { if (eraseAt(p)) erasedAt = performance.now(); return; }
     var ni = nearestNode(p.rx, p.ry);
     if (ni < 0) {
       // a tap on a beam (finger, no erase mode) offers to remove it
-      if (touchMode && TT.beamAt(S.build, p.rx, p.ry, 22) >= 0) { tip('To remove a beam, tap ✖ Erase, then the beam.'); return; }
+      if (touchMode && TT.beamAt(S.build, p.rx, p.ry, beamRadius()) >= 0) { tip('To remove a beam, tap ✖ Erase, then the beam.'); return; }
       tip('Start a beam on a red pin or a joint.'); SND.bad(); return;
     }
     var n = S.build.nodes[ni];
@@ -550,7 +630,7 @@
       if (nb && nb.ax === n.x && nb.ay === n.y && nb.mat !== S.mat) { S.mat = nb.mat; refreshHud(); tip(M[nb.mat].name + ' picked for you', 2); }
     }
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
-    S.drag = { ax: n.x, ay: n.y, touch: touchMode };
+    S.drag = { ax: n.x, ay: n.y, touch: touchMode, fx: p.sx };
     updateDrag(p);
   });
   function updateDrag(p) {
@@ -558,13 +638,17 @@
     d.check = TT.checkBeam(S.build, S.level, d.ax, d.ay, t.x, t.y, S.mat);
   }
   canvas.addEventListener('pointermove', function (e) {
+    if (fingers[e.pointerId]) fingers[e.pointerId] = stagePos(e);
+    if (pinch) { movePinch(); return; }
     var p = worldPos(e); S.hover = e.pointerType === 'touch' ? null : p;
-    if (S.drag) S.drag.fx = p.rx;
+    if (S.drag) S.drag.fx = p.sx;
     if (S.drag) updateDrag(p);
     if (S.mode === 'build' && e.buttons === 2) eraseAt(p);
   });
   canvas.addEventListener('pointerleave', function () { S.hover = null; });
-  canvas.addEventListener('pointerup', function () {
+  canvas.addEventListener('pointercancel', function (e) { liftFinger(e); S.drag = null; });
+  canvas.addEventListener('pointerup', function (e) {
+    liftFinger(e);
     if (!S.drag) return;
     var d = S.drag, chk = d.check; S.drag = null;
     if (!chk) return;
@@ -602,7 +686,7 @@
     else if (newPlayer()) openLevel(0);
     else openLevels();
   });
-  $('backTitle').addEventListener('click', function () { S.level = null; setScreen('title'); });
+  $('backTitle').addEventListener('click', function () { S.level = null; fitView(); setScreen('title'); });
   $('menuBtn').addEventListener('click', function () { S.sim = null; openLevels(); });
   $('eraseBtn').addEventListener('click', function () { S.erase = !S.erase; refreshHud(); if (S.erase) tip(window.PHONE && PHONE.is ? 'Tap a beam to remove it.' : 'Click a beam to remove it. Right-click works too.'); });
   $('undoBtn').addEventListener('click', undo);
@@ -630,5 +714,5 @@
 
   resize(); refreshMute(); titleChallenge();
   requestAnimationFrame(frame);
-  window.__tinyTruss = { S: S, openLevel: openLevel, startRun: startRun, save: save }; // for automated checks
+  window.__tinyTruss = { S: S, view: function () { return V; }, openLevel: openLevel, startRun: startRun, save: save }; // for automated checks
 })();
