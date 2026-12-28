@@ -399,7 +399,7 @@
     played(); // a round can't end without a start (also covers games that never got a tap)
     var done = !!ls('mb.open.' + GAME);
     ls('mb.open.' + GAME, '');
-    post('/play', { game: GAME, cid: cid(), kind: 'finished', done: done }).then(function (r) { pieces(r.together); }).catch(function () {});
+    post('/play', { game: GAME, cid: cid(), name: nameMe(), kind: 'finished', done: done }).then(function (r) { pieces(r.together); if (r.points > 0) showPoint(r.points, '🐾'); }).catch(function () {});
   }
 
   // World leaderboard: send a score, read a board.
