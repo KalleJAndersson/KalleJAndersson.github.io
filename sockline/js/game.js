@@ -319,7 +319,8 @@
     var info = day.info;
     $('introWeek').textContent = info.seasonIcon + ' Week ' + run.week + ' · ' + info.season;
     $('introDay').textContent = info.name;
-    $('introNote').textContent = info.note + (info.mischief.length ? ' ' + info.seasonNote : '');
+    // Grandma from Grandma's Quilt has knitted the socks, and tells about the day.
+    $('introNote').textContent = ''; $('introNote').appendChild(Granny.card(info.note + (info.mischief.length ? ' ' + info.seasonNote : ''), Granny.look('start')));
     $('introSocks').textContent = info.pairs + ' pairs + ' + (info.odd === 1 ? 'one odd sock' : info.odd + ' odd socks') + ' · rain in ' + day.rainTime + 's';
     $('introGoals').innerHTML = ['Every pair on the line', 'At most 1 slip', 'Done with a third of the time left']
       .map(function (g) { return '<li>' + g + '</li>'; }).join('');
@@ -349,6 +350,7 @@
     $('stars').innerHTML = [0, 1, 2].map(function (i) { return '<span class="' + (i < res.stars ? '' : 'off') + '">★</span>'; }).join('');
     for (var i = 0; i < res.stars; i++) setTimeout(SFX.star.bind(null, i), 250 + i * 250);
     $('resGoals').innerHTML = res.goals.map(function (g) { return '<li class="' + (g.ok ? 'ok' : 'no') + '">' + g.text + '</li>'; }).join('');
+    $('resGran').textContent = ''; $('resGran').appendChild(Granny.card(Granny.say('socks', day.cleared ? 'win' : 'lose'), Granny.look(day.cleared ? 'win' : 'lose')));
     $('resScore').innerHTML =
       ln(day.pegged.length + ' pairs pegged', res.matchPoints) +
       (res.timeBonus ? ln(Math.round(res.timeLeft) + 's of sunshine left', res.timeBonus) : '') +

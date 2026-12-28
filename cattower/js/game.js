@@ -65,6 +65,7 @@
     var c = document.createElement('canvas'), q = c.getContext('2d'), i; c.width = 520; c.height = 240; c.style.width = '260px'; q.scale(2, 2); D.sky(q, 260, 120, Math.min(26, g.high)); if (g.high > 14) for (i = 0; i < 40; i++) K.disc(q, A.rnd(i) * 260, A.rnd(i + 60) * 90, 0.7 + A.rnd(i + 3), '#fff'); A.put(q, D.cloud(70, 0), 44, 104, 1); A.put(q, D.cloud(80, 1), 222, 108, 1); K.oval(q, 130, 126, 120, 20, '#7cc674');
     D.put(q, 'sleepy', 0, 'zz', 72, 114, 34, 1, 1, 0, 1); D.put(q, 'big', 1, 'zz', 134, 116, 34, 1, 1, 0, 1); D.put(q, 'kitten', 2, 'joy', 134, 72, 34, 1, 1, 0, -1); D.put(q, 'cuddle', 4, 'zz', 200, 114, 34, 1, 1, 0, -1);
     kit.finish({ score: g.score, title: 'Cats on the loose!', quip: (g.saved === 1 ? '1 tower' : g.saved + ' towers') + ' saved · highest ' + g.high + ' cats' + (half ? ' · half of the last tower: +' + half.toLocaleString('en') : ''), pic: c, wait: 1300 });
+    var g0 = document.querySelector('#card .gy-card'); if (g0) g0.remove(); $('resQuip').after(Granny.card(Granny.say('cats', 'over'), Granny.look('start')));
   }
   function bowls(force) {
     var box = $('left'); if (box.n === g.left && !force) return; box.n = g.left; box.textContent = ''; box.setAttribute('aria-label', g.left + ' bowls of milk left');
@@ -103,6 +104,7 @@
     if (shake > 0 && !K.calm) c.setTransform(st.dpr, 0, 0, st.dpr, Math.sin(time * 71) * shake * 6 * st.dpr, Math.cos(time * 63) * shake * 5 * st.dpr);
     y = gy + cam * u - 128; if (y < st.h) { c.drawImage(D.garden(st.w + 20, 230), -10, y, st.w + 20, 230); if (y + 226 < st.h) { c.fillStyle = '#5fb06a'; c.fillRect(-10, y + 226, st.w + 20, st.h); } }
     var no = g.pause > 0.9 ? old : g.tower, half = Math.max(0.95, 1.6 - 0.13 * (no - 1)), p = D.stand(no, half, u); if (Y(0) < st.h + u) c.drawImage(p, X(0) - u * 2.5, Y(0) - u * 0.2, u * 5, u * 2.4);
+    if (mode !== 'title') knitter(c); // on the title she would sit behind the buttons
     // the tower
     for (i = 0; i < g.cats.length; i++) {
       o = g.cats[i]; x = X(at(o)); y = Y(o.y); if (y < -u * 2 || y > st.h + u * 2.5) continue;
@@ -134,6 +136,12 @@
       A.put(c, D.claw(k), x, top - k * 0.26, 1, lean); D.put(c, g.held.kind, g.held.look, 'ok', x, top + h * u, u, pop, pop, lean, g.held.kind === 'stretch' || g.held.kind === 'push' ? g.held.dir : g.held.look % 2 ? -1 : 1);
       if (mode === 'play') { c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; c.lineCap = 'round'; c.setLineDash([2, 11]); c.beginPath(); c.moveTo(x, top + (h + 0.3) * u); c.lineTo(x, Y(R.height(g)) - 4); c.stroke(); c.setLineDash([]); }
     }
+  }
+  // Grandma from Grandma's Quilt knits in the garden and looks for her own cat (shared/granny.js).
+  var gran = Granny.picture(Granny.chair(), Granny.CHAIR.w, Granny.CHAIR.h);
+  function knitter(c) {
+    var h = u * 2.5, w = h * Granny.CHAIR.w / Granny.CHAIR.h, x = Math.max(w * 0.52 + 4, X(0) - u * 2.9), y = Y(0) + u * 1.75; if (!gran.complete || y - h > st.h) return;
+    c.save(); c.translate(x, y); if (!K.calm) c.rotate(Math.sin(time * 1.9) * 0.05); c.drawImage(gran, -w / 2, -h, w, h); c.restore();
   }
   function basket(size) { return A.unit('basket', 80, 50, size, function (c) { A.P(c, 'M-22 -6 H22 L17 18 Q0 24 -17 18Z', '#c98d52'); A.P(c, 'M-20 2 H20 M-18 10 H18 M-10 -5 V20 M0 -5 V21 M10 -5 V20', null, '#9a6534', 2.2); A.R(c, -25, -10, 50, 8, 4, '#e6b06e'); }); }
   // A hand taps when the cat is over the middle, and later at the button that saves the points.

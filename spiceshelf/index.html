@@ -53,7 +53,7 @@
 
     <div id="win" class="screen hidden">
       <div class="card">
-        <canvas class="granny" aria-hidden="true"></canvas>
+        <div id="winGran"></div>
         <h2 id="winTitle">Shelf tidied!</h2>
         <p id="winText"></p>
         <div id="winTime"></div>
@@ -68,7 +68,7 @@
 
     <div id="help" class="screen hidden">
       <div class="card">
-        <canvas class="granny" aria-hidden="true"></canvas>
+        <div class="granny" id="helpGran"></div>
         <h2>Tidy grandma's spice shelf</h2>
         <p>Tap a jar, then another jar to pour. The matching spice on top pours over, as much as fits.</p>
         <p>You can only pour onto the same spice or into an empty jar. Fill every jar with one spice to put the lids on.</p>
@@ -81,6 +81,9 @@
   <script src="../shared/dayclock.js"></script>
   <script src="../shared/scenery.js"></script>
   <script src="../shared/toons.js"></script>
+  <script src="../quilt/js/lines.js"></script>
+  <script src="../quilt/js/grandma.js"></script>
+  <script src="../shared/granny.js"></script>
   <script src="js/art.js"></script>
   <script src="js/game.js"></script>
 <script src="../shared/leaderboard.js" defer></script>

@@ -7,7 +7,7 @@
  * in the mailbox (vp worker/guest-mailbox.js) and js/store.js; a test fails when one of its kinds of points has no page.
  *
  * The verse may be a riddle, but the lines under it say plainly what to do. Only the page "nap" is a riddle all through:
- * Kalle, 28 Dec 2026: the points from the arcade cat are told nowhere else, and "not too obvious". Don't explain it.
+ * Kalle, 28 Dec 2026: the points from the arcade cat, "not too obvious". Don't explain it here: only Grandma does, upstairs in the cabin (shared/granny.js).
  * Never tell what is behind the secret door.
  * A page: { id, title, verse, lines, earns: the part of me.earned from GET /ranking, prizes: [[what, points]] }
  * No DOM here. */

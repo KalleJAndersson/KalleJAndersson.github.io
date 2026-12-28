@@ -9,3 +9,6 @@
 #save.shaky { animation: shaky .3s linear infinite; }
 @keyframes shaky { 25% { margin-left: -5px; } 75% { margin-left: 5px; } }
 .done #save { display: none; }
+#card .gy-card { margin: 6px auto; }
+@media (max-width: 480px) { #card .gy-card { padding-right: 34px; } }      /* clear of the 🎮 tab */
+@media (max-height: 620px) { #card .gy-face { width: 58px; height: 58px; } #card #resPic canvas { max-height: 92px; width: auto !important; } }

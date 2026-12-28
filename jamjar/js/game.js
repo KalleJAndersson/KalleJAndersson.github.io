@@ -28,6 +28,7 @@
 
   var FRUIT_ICON = { berry: '🫐', cherry: '🍒', apricot: '🍑', rhubarb: '🌱', plum: '🟣', pear: '🍐', fig: '🟤', strawberry: '🍓' };
   function toon(ch, size, cls) { return '<span' + (cls ? ' class="' + cls + '"' : '') + ' data-toon="' + ch + '" data-size="' + size + '"></span>'; }
+  var GRAN = '<span class="gran">' + Granny.face('calm').innerHTML + '</span>'; // Grandma from Grandma's Quilt (shared/granny.js) orders the jam
   function fruitLabel(t) { return FRUIT_ICON[t] + ' ' + JJ.FRUITS[t].name; }
   var SIDE_TEXT = {
     order: { ic: '👵', name: 'Grandma\'s order', text: 'Grandma wants some of one fruit in this jar. Fill the order and the goal line, or the jam does not count.' },
@@ -581,7 +582,7 @@
     $('hHearts').classList.toggle('hidden', !!S.mapLevel);
     $('hCoins').classList.toggle('hidden', !!S.mapLevel);
     var tasks = [];
-    if (S.order) tasks.push('<span class="task' + (S.order.got >= S.order.n ? ' done' : '') + '">👵 ' + FRUIT_ICON[S.order.type] + ' ' + Math.min(S.order.got, S.order.n) + '/' + S.order.n + '</span>');
+    if (S.order) tasks.push('<span class="task' + (S.order.got >= S.order.n ? ' done' : '') + '">' + GRAN + ' ' + FRUIT_ICON[S.order.type] + ' ' + Math.min(S.order.got, S.order.n) + '/' + S.order.n + '</span>');
     if (S.bee) tasks.push('<span class="task bee">🐝 wants ' + fruitLabel(S.bee.wants) + '</span>');
     var sn = JJ.snailsLeft(S.jar);
     if (sn) tasks.push('<span class="task">🐌 ' + sn + ' napping</span>');
@@ -868,7 +869,7 @@
       if (sd === 'order') extra = ' This time: <b>' + lv.order.n + ' × ' + fruitLabel(lv.order.type) + '</b>.';
       if (sd === 'bee') extra = ' ' + lv.bees.length + ' bee' + (lv.bees.length > 1 ? 's' : '') + ' today.';
       if (sd === 'snail') extra = ' ' + lv.snails + ' snail' + (lv.snails > 1 ? 's' : '') + ' today.';
-      html += '<div class="side' + (lv.intro === sd ? ' new' : '') + '">' + toon(t.ic, 48, 'ic') + '<div><b>' + (lv.intro === sd ? 'New! ' : '') + t.name + '</b><br>' + t.text + extra + '</div></div>';
+      html += '<div class="side' + (lv.intro === sd ? ' new' : '') + '">' + (sd === 'order' ? GRAN : toon(t.ic, 48, 'ic')) + '<div><b>' + (lv.intro === sd ? 'New! ' : '') + t.name + '</b><br>' + t.text + extra + '</div></div>';
     });
     var st = mapSave.stars[k] || 0;
     if (st) html += '<p class="small">Your best: ' + '★★★'.slice(0, st) + '</p>';
@@ -916,6 +917,7 @@
     if (r.bubbles) extra.push(r.bubbles + ' air bubble' + (r.bubbles > 1 ? 's' : ''));
     $('lvlBody').innerHTML = '<div class="lvl-stars">' + stars + '</div><p>' + why + '</p>' + (extra.length ? '<p class="small">' + extra.join(' · ') + '</p>' : '') +
       (r.passed && k === JJ.MAP.length ? '<p><b>That was the last jar on the path. Blue ribbon!</b></p>' : '');
+    if (r.order) $('lvlBody').appendChild(Granny.card(Granny.say('jam', r.passed ? 'win' : 'lose'), Granny.look(r.passed ? 'win' : 'lose')));
     var btns = [['Map', showMap], ['Again', function () { startLevel(k); }, !r.passed]];
     if (r.passed && k < JJ.MAP.length) btns.push(['Next', function () { showLevelIntro(k + 1); }, true]);
     lvlButtons(btns);

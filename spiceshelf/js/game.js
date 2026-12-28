@@ -148,6 +148,7 @@
       shareBtn.classList.add('hidden'); nextBtn.textContent = 'Next shelf';
     }
     store(); render();
+    $('winGran').textContent = ''; $('winGran').appendChild(Granny.card(Granny.say('spice', 'win'), Granny.look('win')));
     $('win').classList.remove('hidden');
   }
 
