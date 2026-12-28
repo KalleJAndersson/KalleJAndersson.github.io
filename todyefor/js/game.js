@@ -11,7 +11,7 @@
       ['Set off a balloon to steal it', function (c) { A.at(c, -26, 4, 0.55, T.splat, C[1]); A.at(c, 26, 2, 0.55, T.bomb, C[0]); A.P(c, 'M-6 0 H4 M0 -5 L6 0 L0 5', null, '#fff', 4); }],
       ['Most colour wins', function (c) { [1, 1, 0, 1, 1, 2, 3, 1, 2].forEach(function (k, i) { A.R(c, -27 + i % 3 * 18, -27 + ((i / 3) | 0) * 18, 17, 17, 4, C[k]); }); }]
     ],
-    bits: function (by) { return [C[by] || '#fff', C[by] || '#fff', '#fff']; }, chips: ['#eebb7c', '#ff9ed8', '#b27a3e'],
+    bits: function (by) { return [C[by] || '#fff', C[by] || '#fff', '#fff']; }, chips: ['#fff3da', '#e8b866', '#c98f45'], fade: '255,240,208',
     rank: count, chip: count,
     line: function (g, p) { return '<span>🎈 ' + (p.max - p.live) + '</span><span>💦 ' + p.power + '</span><span>👟 ' + Math.round((p.speed - 3.5) / 0.35 + 1) + '</span>'; },
     say: { power: '💦 Bigger splash', bomb: '🎈 One more balloon', speed: '👟 Faster', steal: 'Stolen!', hit: 'Splat!', hurry: '10 seconds!', lost: 'Not enough colour!', invite: 'To Dye For! The most colour wins. Join my party:' },

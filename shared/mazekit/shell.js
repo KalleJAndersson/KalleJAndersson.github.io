@@ -1,6 +1,7 @@
 /* mazekit/shell.js: the frame around a bomb maze game: title, controls, playing alone, playing with friends.
  *   MazeKit.start({ rules, theme, sounds, pics: [[text, draw(c)], ...], line(view, p) -> html for the player's own row,
  *                   chip(view, p) -> text by a player's head, say: { perk: {...}, hurry, ... }, tint: { boom colours } })
+ * Optional: fade 'r,g,b', the colour the board melts into on the title.
  * Playing alone: rounds against more and better computer players, three lives, the points go to <folder>.v1 {best}.
  * With friends: one device is the host and runs the round (core.js). It sends everything there is to draw 20 times a
  * second; the others send only where they steer, and walk their own player at once so that it never feels late. */
@@ -325,7 +326,7 @@
       for (i = fly.length - 1; i >= 0; i--) { w = fly[i]; w.t += dt; if (w.t > 1.1) { fly.splice(i, 1); continue; } var h = D.head(w.look, geo.s * 0.9); if (h) A.put(c, h, w.x + w.dir * w.t * geo.s * 1.6, w.y - Math.sin(Math.min(1, w.t) * 3.14) * geo.s * 2.6, 1 + w.t * 0.3, w.dir * w.t * 7); }
       K.puffs(c, puffs, dt);
       for (i = words.length - 1; i >= 0; i--) { w = words[i]; w.n += dt; if (w.n > 1) { words.splice(i, 1); continue; } c.globalAlpha = Math.min(1, (1 - w.n) * 3); A.put(c, A.word(w.t, 22, w.c, '#22182e'), w.x, w.y - w.n * 34, 1); c.globalAlpha = 1; }
-      if (mode === 'title') { var q = c.createLinearGradient(0, st.h - 330, 0, st.h - 150); q.addColorStop(0, 'rgba(20,12,34,0)'); q.addColorStop(1, 'rgba(20,12,34,.82)'); c.fillStyle = q; c.fillRect(-9, st.h - 330, st.w + 18, 340); }
+      if (mode === 'title') { var q = c.createLinearGradient(0, st.h - 330, 0, st.h - 150); var fade = o.fade || '20,12,34'; q.addColorStop(0, 'rgba(' + fade + ',0)'); q.addColorStop(1, 'rgba(' + fade + ',.82)'); c.fillStyle = q; c.fillRect(-9, st.h - 330, st.w + 18, 340); }
     }
     function local(dt) {
       if (!g.over && mode !== 'done') { acc += dt; while (acc >= M.STEP && !g.over) { M.step(g, M.STEP); acc -= M.STEP; } }
