@@ -199,12 +199,12 @@
     try { root.opener.postMessage(msg, PLANNER); } catch (e) { /* that tab is gone */ }
   }
 
-  // The arcade's address with the news at the end.
+  // The arcade's address with the news at the end. "?back" lets it show what it had at once (sw.js in vp).
   function wayBack(href) {
     var msg = news();
     if (!msg) return href;
     var bytes = encodeURIComponent(JSON.stringify(msg)).replace(/%([0-9A-F]{2})/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); });
-    return href + '#vb=' + btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return href + '?back#vb=' + btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
   // Only while it is tapped, so that a copied link never carries it. A link that says something itself is left alone.
   doc.addEventListener('click', function (e) {
