@@ -61,7 +61,7 @@
   }
   function drawGarden() {
     var g = $('garden');
-    g.style.gridTemplateColumns = 'repeat(' + s.size + ', 1fr)';
+    g.style.gridTemplateColumns = 'repeat(' + s.size + ', minmax(0, 1fr))';
     if (g.children.length !== s.tiles.length) {
       g.innerHTML = '';
       s.tiles.forEach(function (_, i) {
