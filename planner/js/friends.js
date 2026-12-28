@@ -1,5 +1,6 @@
 // "Play with friends" on the arcade page: your own arcade and its league, squad battles, King of the Hill and duels, one widget with
 // four buttons (#own in index.html), and the invitation to a friend's arcade (#hall=<code>).
+// Also the welcome for somebody new who came with a friend's link to the arcade (#friend=<code>, made in the cabin on the games' site).
 //
 // js/app.js starts it with what it needs from the page (what is in `app` below) and asks it to draw. It keeps what the mailbox
 // says about the player in the page's own `state`: halls, hallBadges, hallFrom, squads, squadsOpen, squadFrom and duels.
@@ -284,14 +285,34 @@ window.PlayWithFriends = function (app) {
   }
 
   // Opened from a friend's link (#hall=<code>). Used up when it is read, so a reloaded page doesn't ask again.
-  var invited = '';
+  var invited = '', guest = '';
   function inviteFromHash() {
-    var m = /^#hall=([0-9A-Za-z]{8})$/.exec(location.hash);
+    var m = /^#(hall|friend)=([0-9A-Za-z]{8})$/.exec(location.hash);
     if (!m) return;
-    invited = m[1].toUpperCase();
+    if (m[1] === 'hall') invited = m[2].toUpperCase(); else guest = m[2].toUpperCase();
     history.replaceState(null, '', location.pathname + location.search);
   }
+  // Inviting friends (Kalle, 28 Dec 2026): the mailbox knows if this player is new (worker/invites.js). Nobody else is told anything.
+  function welcomeFriend() {
+    var code = guest;
+    if (!code || !guestApi()) return;
+    guest = '';
+    guestPost('/invites', { do: 'accept', code: code, cid: lsGet('mb.cid'), name: S.playerName(lsGet(LS_PLAYER)) }).then(function (r) {
+      if (!r.welcome || $('dlg-hall').open) return;
+      var root = $('hall-dlg-body'), who = S.playerName(r.welcome.name), go = el('button', { type: 'button', class: 'btn primary', text: 'Let’s play!', onclick: function () { $('dlg-hall').close(); } });
+      $('hall-dlg-title').textContent = 'Welcome to VB Arcade!';
+      root.textContent = '';
+      root.appendChild(el('div', { class: 'stack' }, [
+        el('div', { class: 'welcome-gift' }, [el('img', { src: 'icons/welcome-basket.svg', alt: '', width: 150, height: 148 })]),
+        el('p', { class: 'invite-say' }, [who ? el('b', { text: who }) : 'A friend', ' invited you. Finish a round on ' + r.welcome.need + ' different days, and you both get something for your cabins. This basket is yours!']),
+        el('div', { class: 'pick-foot' }, [go])
+      ]));
+      $('dlg-hall').showModal();
+      go.focus();
+    }).catch(function () { /* the arcade is open to everyone anyway */ });
+  }
   function openInvite() {
+    welcomeFriend();
     var code = invited, api = guestApi();
     if (!code || !api) return;
     invited = '';

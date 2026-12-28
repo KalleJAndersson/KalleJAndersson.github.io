@@ -191,6 +191,7 @@ button.pick { cursor: pointer; }
 .pick-foot .error { flex: 1 1 100%; order: -1; }
 .pick-foot .btn { min-height: 44px; }
 .invite-say { margin: 4px 0 0; font-size: 1.1rem; }
+.welcome-gift { text-align: center; }
 
 /* The board: Hall of Fame, weekly cup and titles, one at a time */
 .board[hidden] { display: none; }
