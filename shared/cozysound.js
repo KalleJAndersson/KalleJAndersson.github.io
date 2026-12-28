@@ -1,4 +1,4 @@
-/* 🔥 Quiet sounds for a cozy room (room.html): a fire, rain, purring, waves, a music box and a summer night.
+/* 🔥 Quiet sounds for a cozy room (cabin.html): a fire, rain, purring, waves, a music box and a summer night.
  * Made by the browser itself, so there are no sound files. CozySound.play('fire'), CozySound.play('none') or .stop().
  * A phone only lets a page make sound after a tap, so play() belongs in a tap. shared/settings.js turns it all off when
  * the player has the sound off, and it is quiet while the page is hidden. */

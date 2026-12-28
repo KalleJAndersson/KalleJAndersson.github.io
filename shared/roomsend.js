@@ -1,6 +1,6 @@
 /* 🛋️ Keeps the player's room up to date for the friends in their league, who visit it from the arcade's league list.
  *
- * shared/mailbox.js loads this in every game and room.html loads it too, so a new game needs nothing. When something in
+ * shared/mailbox.js loads this in every game and cabin.html loads it too, so a new game needs nothing. When something in
  * the room has changed (a badge, a creature, a new sofa) the room goes to the mailbox (POST /room) as the same text as in
  * a link to a friend. The mailbox keeps it only for players who are in a league, and adds places and titles itself, so
  * those are left out here. Nothing is sent before the player has opened their room once ("mb.room").
@@ -15,7 +15,7 @@
   function text(o) {
     var room = o.R.clean(o.read('mb.room')), s = o.K.gather(o.T, o.read, o.keys, { name: o.name, day: o.day, book: o.book, me: null, titles: [], count: 0, held: null });
     var book = Object.assign({ vb: { badges: o.T.ARCADE.map(function (b) { return [b.id]; }) } }, o.book);
-    return o.K.pack(s, book) + '&' + o.R.pack(room, (room.games || room.auto).map(function (f) { return { folder: f, place: 0 }; }));
+    return o.K.pack(s, book) + '&' + o.R.pack(room, (room.games || room.auto).map(function (f) { return { folder: f, place: 0 }; }), s.badges);
   }
   // Is there anything new to send? sent: "mb.roomsent"
   function news(t, sent, cid) { return !sent || sent.cid !== cid || same(String(sent.text)) !== same(t); }
@@ -50,9 +50,9 @@
   function need() {
     if (asked || !src) return;
     asked = true;
-    ['shelflink.js', 'garden.js', 'loft.js', 'room.js'].forEach(function (f) { var s = doc.createElement('script'); s.src = src.replace(/roomsend\.js.*$/, f); s.async = false; s.onload = check; doc.head.appendChild(s); });
+    ['shelflink.js', 'garden.js', 'loft.js', 'trophywall.js', 'room.js'].forEach(function (f) { var s = doc.createElement('script'); s.src = src.replace(/roomsend\.js.*$/, f); s.async = false; s.onload = check; doc.head.appendChild(s); });
   }
-  if (!M || !M.game) return; // room.html calls check itself
+  if (!M || !M.game) return; // cabin.html calls check itself
   setTimeout(check, FIRST);
   setInterval(function () { if (!doc.hidden) check(); }, EVERY);
 })(typeof self !== 'undefined' ? self : this);

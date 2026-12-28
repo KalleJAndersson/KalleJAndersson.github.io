@@ -422,7 +422,7 @@
   // A player's progress, kept under a code (progress.html).
   // The player's room, for the friends in their league (shared/roomsend.js). Answers { kept }.
   function room(link) { return post('/room', { cid: cid(), link: link }); }
-  // The guest book in a room (room.html). Without o: the player's own. o: { do: 'sign' | 'seen' | 'tear', ... }. Answers { book }.
+  // The guest book in a room (cabin.html). Without o: the player's own. o: { do: 'sign' | 'seen' | 'tear', ... }. Answers { book }.
   function book(o) { return o ? post('/book', Object.assign({ cid: cid(), name: nameMe() }, o)) : get('/book?cid=' + encodeURIComponent(cid())); }
   // Squads and their battles (squads.html and shared/battle.js). The answers are described in the mailbox's own file.
   function squads(code) { return get('/squads?cid=' + encodeURIComponent(cid()) + (code ? '&code=' + encodeURIComponent(code) : '')); }
@@ -484,6 +484,7 @@
     function go(hash) { root.history.replaceState(null, '', loc.pathname + loc.search + hash); loc.reload(); }
     var late = new Promise(function (ok, no) { setTimeout(function () { no(new Error('late')); }, 12000); });
     Promise.race([longLink(loc.hash), late]).then(function (link) {
+      link = link.replace(/^room\.html#/, 'cabin.html#'); // its name until 28 Dec 2026
       var at = link.indexOf('#'), hash = link.slice(at + 1);
       if (at < 0 || !hash || PRIVATE.test(hash) || '/' + link.slice(0, at) !== loc.pathname.replace(/index\.html$/, '')) throw Object.assign(new Error(), { status: 404 });
       go('#' + hash);

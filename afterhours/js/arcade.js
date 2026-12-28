@@ -234,7 +234,7 @@
     start: function (round) { if (PEEK) round.casual = true; Music.wake(); booked = asleep = false; night = N.create(round.seed, { fresh: !kit.own.nights }); fx.clear(); deal(); },
     home: function () { night = null; asleep = false; phase = 'title'; demo = null; Music.stop(); }
   });
-  $('title').insertAdjacentHTML('afterbegin', '<a id="roomBtn" href="../room.html#hall" aria-label="Back to my room">🚪</a>');
+  $('title').insertAdjacentHTML('afterbegin', '<a id="roomBtn" href="../cabin.html#hall" aria-label="Back to my cabin">🚪</a>');
   kit.home();
   window.AfterHours.test = function (n) { return { night: night, now: now, s: s, phase: phase, box: box, card: card, skip: n && night ? (function () { while (night.n < n - 1) { night.next(); night.done(true, false); } deal(); })() : 0 }; };
 })();

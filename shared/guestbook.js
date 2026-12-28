@@ -1,4 +1,4 @@
-/* 📖 The guest book in a player's room (room.html): the ready-made greetings, the stamps and how they are drawn.
+/* 📖 The guest book in a player's room (cabin.html): the ready-made greetings, the stamps and how they are drawn.
  *
  * Kalle, 27 Dec 2026: friends who visit leave a greeting. Never free text, because children play here too.
  * The mailbox (GET and POST /book) only keeps the ids below, one greeting a day per guest and room. An id that is not
@@ -8,10 +8,10 @@
   'use strict';
   // [id, text, only when the garden is open]
   var SAYS = [
-    ['cozy', 'What a cozy room!'], ['creatures', 'Your creatures are so cute!'], ['trophies', 'Wow, so many trophies!'], ['garden', 'I love your garden!', 1],
+    ['cozy', 'What a cozy cabin!'], ['creatures', 'Your creatures are so cute!'], ['trophies', 'Wow, so many trophies!'], ['garden', 'I love your garden!', 1],
     ['taste', 'You have great taste!'], ['visitme', 'Come and visit me too!'], ['movein', 'Can I move in?'], ['hello', 'Hello! I was here'],
     ['thanks', 'Thanks for having me!'], ['chase', "I'm coming for your high score!"], ['luck', 'Good luck this week!'], ['well', 'Well played!'],
-    ['stay', 'I could stay here all day'], ['dreams', 'Sweet dreams!'], ['snack', 'Next time I bring snacks!'], ['best', 'Best room in the arcade!']
+    ['stay', 'I could stay here all day'], ['dreams', 'Sweet dreams!'], ['snack', 'Next time I bring snacks!'], ['best', 'Best cabin in the arcade!']
   ];
   function o(x, y, a, b, fill, more) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + a + '" ry="' + b + '" fill="' + fill + '"' + (more ? ' ' + more : '') + '/>'; }
   function r(x, y, w, h, fill, rx) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx || 0) + '" fill="' + fill + '"/>'; }
