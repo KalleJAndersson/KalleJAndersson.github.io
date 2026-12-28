@@ -1,4 +1,4 @@
-/* 🌙 The moonlit garden outside the player's room (room.html): what there is to choose there and how it is drawn.
+/* 🌙 The moonlit garden outside the player's room (cabin.html): what there is to choose there and how it is drawn.
  *
  * Kalle, 27 Dec 2026: a second place to decorate, with a pond, lanterns and a treehouse, where the creatures play at night.
  * The gate opens at OPEN creatures of the week. Until then the player can look over the hedge and see a bit of it.
@@ -151,7 +151,7 @@
     return out;
   }
   function backdrop(room, w, h, edge, mid) { return skyArt(room.g_sky, w, edge, mid) + g('translate(0 ' + edge + ')', groundArt(room.g_ground, w, h - edge, mid)) + g('translate(' + ((mid + 60) % 340 - 340) + ' ' + (edge - 300) + ')', lightsArt(room.g_lights, w + 700)); }
-  // What moves in the sky, by class (room.html): { cls, x, y, w, h, art }.
+  // What moves in the sky, by class (cabin.html): { cls, x, y, w, h, art }.
   function movers(room, w, edge, mid) {
     var out = [];
     if (room.g_sky === 'aurora') [['#5cf0b0', 40, 0], ['#5cb8f0', 90, 1], ['#c78bff', 10, 2]].forEach(function (a, i) {

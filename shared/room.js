@@ -1,4 +1,4 @@
-/* 🛋️ Your own room (room.html): what there is to decorate it with, what each thing takes, and how it is drawn.
+/* 🛋️ Your own room (cabin.html): what there is to decorate it with, what each thing takes, and how it is drawn.
  *
  * Kalle, 26 Dec 2026. The player's games stand along the wall as arcade machines, what is won hangs above them and the
  * creatures of the week walk on the floor. Everything else is chosen by the player, and most of it is won by playing.
@@ -19,7 +19,8 @@
   // The garden outside has its own file, which must be loaded first. Its slots begin with g_.
   var GARDEN = root.Garden || (typeof require === 'function' ? require('./garden.js') : null);
   var LOFT = root.Loft || (typeof require === 'function' ? require('./loft.js') : null); // and so has the floor upstairs
-  if (!GARDEN || !LOFT) return;
+  var WALL = root.TrophyWall || (typeof require === 'function' ? require('./trophywall.js') : null); // which trophy hangs where
+  if (!GARDEN || !LOFT || !WALL) return;
   var SPOTS = 5, MACHINES = 10, FOLDER = /^[A-Za-z0-9_-]{1,60}$/;
 
   // ---------- small helpers for the drawings ----------
@@ -291,7 +292,9 @@
       out[k[0]] = (Array.isArray(s[k[0]]) ? s[k[0]] : FIRST[k[0]]).slice(0, k[2]).map(function (id) { var ok = item(k[1], id) && !used[id]; used[id] = 1; return ok ? id : ''; });
       while (out[k[0]].length < k[2]) out[k[0]].push('');
     });
-    out.up = s.up === 1 ? 1 : 0; // has been upstairs
+    if (out.poster !== 'none') out.l_hangs = out.l_hangs.map(function (id) { return id === out.poster ? '' : id; }); // on one floor only
+    out.hung = WALL.clean(s.hung);
+    out.up = [1, 2, 3].indexOf(s.up) >= 0 ? s.up : 0; // the stairs, see loftOpen in cabin.html
     out.gate = s.gate === 1 ? 1 : 0;
     out.games = Array.isArray(s.games) ? folders(s.games) : null;
     out.tome = s.tome > 0 && s.tome < 100 ? Math.floor(s.tome) : 0; // pages in the strategy book when it was last read, 0: not found yet
@@ -324,9 +327,10 @@
   }
 
   // The room's part of a link to a friend; the trophies come from shared/shelflink.js. list: [{ folder, place }]
-  function pack(room, list) {
+  // badges: { folder: [badge, ...] } those won. Where the trophies hang is read by the page (WALL.unpack), which knows what was won.
+  function pack(room, list, badges) {
     return 'rm=' + SLOTS.map(function (k) { return room[k]; }).join('.') + '&sp=' + room.spots.join('.') + '&gm=' + list.map(function (m) { return m.folder + '.' + (m.place || 0); }).join('~') +
-      '&lf=' + LOFT.SLOTS.map(function (k) { return room[k]; }).join('.') + '&lt=' + room.l_spots.join('.') + '&lh=' + room.l_hangs.join('.') +
+      '&lf=' + LOFT.SLOTS.map(function (k) { return room[k]; }).join('.') + '&lt=' + room.l_spots.join('.') + '&lh=' + room.l_hangs.join('.') + WALL.pack(room.hung, badges) +
       (room.gate ? '&gd=' + GARDEN.SLOTS.map(function (k) { return room[k]; }).join('.') + '&gt=' + room.g_spots.join('.') : ''); // only a garden that has opened
   }
   // null when it is not a link to a room.

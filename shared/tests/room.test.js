@@ -183,6 +183,9 @@ test('upstairs: places of its own, sent in the link, and older rooms and links a
   assert.ok(/^[A-Za-z0-9&=.~%_-]+$/.test(R.pack(mine, [])), 'the Worker accepts the link');
   R.ITEMS.filter(function (i) { return i.slot === 'hang'; }).forEach(function (i) { assert.ok(!/undefined|NaN/.test(R.hang(i.id).svg + R.sample(i, 12)), i.id); });
   assert.ok(!/undefined|NaN/.test(R.porthole(mine, 12) + U.stairs(true) + U.stairs(false) + U.beams(900, 500, [200]) + U.month(1) + U.month(3) + U.sign(true)));
+  // A picture, a record and a badge hang on one floor only.
+  assert.deepStrictEqual(R.clean({ poster: 'train', l_hangs: ['clock', 'train', '', ''] }).l_hangs, ['clock', '', '', '']);
+  assert.strictEqual(U.OPEN, 25);
   // However much is won, nothing stands on something else and everything fits.
   [[0, 0, 0, 0], [40, 50, 60, 700]].forEach(function (n) {
     var b = U.plan({ cups: n[0], records: n[1], pets: n[2], badges: n[3] }, 700);
@@ -190,6 +193,35 @@ test('upstairs: places of its own, sent in the link, and older rooms and links a
     b.spots.forEach(function (x, i) { assert.ok(!i || x - b.spots[i - 1] >= 220, 'place ' + i); });
     assert.ok(b.cupCols * U.ROWS >= n[0] && b.recCols * 2 >= n[1] && b.petCols * 2 >= n[2] && b.boards * U.PINS >= n[3] && b.r1 <= b.w);
   });
+});
+
+test('trophies: each hangs in one place, the one the player chose', function () {
+  var W = require('../trophywall.js'), all = ['a.1', 'a.2', 'b.1', 'b.2', 'b.3'], h = W.clean(null);
+  var now = function (n, open) { return W.arrange('badges', all, h, n, open !== false); };
+  assert.deepStrictEqual(now(3), { down: ['a.1', 'a.2', 'b.1'], up: ['b.2', 'b.3'] });
+  assert.deepStrictEqual(now(3, false), { down: ['a.1', 'a.2', 'b.1'], up: [] });
+  assert.deepStrictEqual(now(7), { down: all.concat('', ''), up: [] });
+  h = W.put(h, 'badges', now(3), 'down', 1, '', true);
+  assert.deepStrictEqual([now(3), h.off], [{ down: ['a.1', '', 'b.1'], up: ['b.2', 'b.3'] }, ['a.2']], 'taken down, and nothing takes its place');
+  h = W.put(h, 'badges', now(3), 'up', 5, 'a.2', true);
+  assert.deepStrictEqual([now(3), h.off], [{ down: ['a.1', '', 'b.1'], up: ['b.2', 'b.3', '', '', '', 'a.2'] }, []], 'and hung up upstairs');
+  h = W.put(h, 'badges', now(3), 'down', 0, 'b.1', true);
+  assert.deepStrictEqual(now(3).down, ['b.1', '', 'a.1'], 'two on one floor change places');
+  var B = { a: ['1', '2'], b: ['1', '2', '3'] }, link = '#x=1' + W.pack(h, B);
+  assert.ok(/^#[A-Za-z0-9&=.~%_-]+$/.test(link), link);
+  assert.deepStrictEqual(W.unpack(link, B), h);
+  var shut = W.put(h, 'badges', now(3, false), 'down', 1, '', false);
+  assert.ok(shut.badges[1].indexOf('a.2') < 0 || shut.badges[0].indexOf('a.2') < 0, 'never in two places');
+  all.unshift('c.1'); assert.deepStrictEqual(now(3).down, ['b.1', 'c.1', 'a.1'], 'a new one takes the first free place');
+  h = W.reset(h, 'badges', all); assert.deepStrictEqual(h, W.clean(null));
+  var r = W.clean({ records: [['quilt', '', 'hanoi', 'quilt'], ['<b>']], cups: [['2026-12-21', 'm.2026-12'], ['l.2026-12.1']], off: ['scoops', '2026-12-14', 7] });
+  assert.deepStrictEqual(r.records, [['quilt', '', 'hanoi'], []]);
+  assert.deepStrictEqual(W.unpack(W.pack(r, {}), {}), W.clean({ records: r.records, cups: [['2026-12-21'], []], off: ['2026-12-14', 'scoops'] }), 'only weekly cups are in a link');
+  assert.deepStrictEqual(R.clean({ hung: r }).hung, r);
+  // A link with everything there is, all of it moved about, is one the Worker takes (6000 characters).
+  var book = require('../badgebook.js'), won = { vb: T.ARCADE.map(function (b) { return b.id; }) }; Object.keys(book).forEach(function (f) { won[f] = book[f].badges.map(function (b) { return b[0]; }); });
+  var ids = W.badgeIds(won), full = W.clean({ badges: [ids.slice(0, 48), ids.slice(48)] }), t = W.pack(full, won);
+  assert.ok(ids.length < 1290 && t.length < 2700, ids.length + ' badges take ' + t.length); assert.deepStrictEqual(W.unpack(t, won), full);
 });
 
 test('the guest book: ready-made greetings and stamps, and nothing the page does not know', function () {

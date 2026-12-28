@@ -1,12 +1,12 @@
-/* 🔒 The secret door in the player's room (room.html), and what is behind it.
+/* 🔒 The secret door in the player's room (cabin.html), and what is behind it.
  *
  * Kalle, 27 Dec 2026: locked for everyone, a look through the keyhole at 1000 Hall of Fame points, open at 5000. Behind it
  * is a neon hall with one golden machine and a game that exists nowhere else. The door never tells what is inside.
  *
  * GAME is the folder of that game. While it is empty the machine sleeps. The game asks SecretDoor.allowed() itself, so its
- * address alone lets nobody in, and goes back to room.html#hall.
+ * address alone lets nobody in, and goes back to cabin.html#hall.
  * How far the player has come is kept in "mb.room" as door: 0 locked, 1 may look, 2 unlocked, 3 has been opened. It never goes back.
- * No DOM here, so Node can test it. The drawings are ours, and what moves in them is a layer of its own in room.html. */
+ * No DOM here, so Node can test it. The drawings are ours, and what moves in them is a layer of its own in cabin.html. */
 (function (root) {
   'use strict';
   var PEEK = 1000, OPEN = 5000, GAME = 'afterhours';

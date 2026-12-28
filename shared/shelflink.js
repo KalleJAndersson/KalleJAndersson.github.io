@@ -11,7 +11,7 @@
  *   hand, so unpack only lets through what can be on a shelf.
  *   book: { folder: { save, at, badges: [[id, ...], ...] } }, shared/badgebook.js, with the arcade's own under 'vb'.
  *   A game's badges are sent as one number, a bit for each in the order of the book: add new badges last.
- * The link to a player's room (room.html) is the same with the room's own part after it (shared/room.js).
+ * The link to a player's room (cabin.html) is the same with the room's own part after it (shared/room.js).
  * No DOM here, so Node can test it. */
 (function (root) {
   'use strict';

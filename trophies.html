@@ -224,7 +224,7 @@
         <details id="more"><summary></summary><div class="grid" id="moreBadges"></div></details>
       </div>
     </div>
-    <a class="go" id="room" href="room.html">🛋️ Your room</a>
+    <a class="go" id="room" href="cabin.html">🏡 Your cabin</a>
     <a class="go" id="own" href="trophies.html" hidden>🏆 See your own shelf</a>
     <a class="go" href="https://peasant-s-bargain.github.io/arcade/">▶ To the arcade</a>
   </main>
@@ -668,7 +668,7 @@
     // Points for the pictures everyone uncovers together, one a week on the arcade page.
     function pictureSheet(n) {
       return { say: 'When everyone in the arcade uncovers the whole picture of the week, all who uncovered at least 10 pieces get 3 points. You have got ' + points(n) + '.',
-        parts: [['', [row({ art: icon('🖼️'), title: 'Posters', text: 'Hang them in your room', href: 'room.html' })], '']] };
+        parts: [['', [row({ art: icon('🖼️'), title: 'Posters', text: 'Hang them in your cabin', href: 'cabin.html' })], '']] };
     }
 
     // What the mailbox knows: cups won, and where the player is number one right now.

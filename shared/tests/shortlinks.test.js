@@ -47,7 +47,7 @@ async function test(name, fn) { await fn(); passed++; console.log('ok -', name);
   await test('everything that makes a long link shortens it', function () {
     var read = function (f) { return fs.readFileSync(path.join(__dirname, '../..', f), 'utf8'); };
     ['shared/winshare.js', 'shared/playkit.js', 'shared/leaderboard.js', 'loshu/js/ui.js'].forEach(function (f) { assert.ok(/\.shorten\(/.test(read(f)), f); });
-    ['room.html', 'trophies.html'].forEach(function (f) { assert.ok(/\.opening\) return;/.test(read(f)), f + ' waits for the long link'); });
+    ['cabin.html', 'trophies.html'].forEach(function (f) { assert.ok(/\.opening\) return;/.test(read(f)), f + ' waits for the long link'); });
   });
   console.log(passed + ' tests passed');
   process.exit(0);

@@ -1,4 +1,4 @@
-/* 📜 The Book of Points, the strategy book that is hidden in the player's own room (room.html): what every page says, and how it
+/* 📜 The Book of Points, the strategy book that is hidden in the player's own room (cabin.html): what every page says, and how it
  * is drawn. A mouse keeps it in its hole in the wall.
  *
  * Kalle, 27 Dec 2026: it tells how the points work and every way to get more of them, a little mysteriously, and
@@ -47,7 +47,7 @@
       lines: ['Every Monday a new secret picture hangs in the arcade, covered with tiles. All players uncover it together before Sunday is over.', 'Finish a round in any game to uncover a piece. The three games shown below the picture give 3 pieces a round.', 'In the few games that hardly ever end, five minutes of play uncover a piece. You can uncover 30 pieces a day.', 'If every tile falls in time, everyone who helped gets the picture as a poster for their room. Those who uncovered at least 10 pieces get points too.', 'If a single tile is left, there are no points and no poster. So bring your friends.', 'The rounds you play for it count on the leaderboards as usual.'],
       prizes: [['10 pieces of a finished picture', 3], ['An unfinished picture', 0]] },
     { id: 'own', title: 'The house of friends', verse: 'Crowns are won under your own roof. They weigh nothing outside.',
-      lines: ['Winning against your friends in your own arcade gives no extra points. The league there is for honour, and for a trophy in your room.', 'But every score you set there counts on the game\u2019s world leaderboard as usual, and that is where the points are.', 'Opening your own arcade gives a badge, once.'],
+      lines: ['Winning against your friends in your own arcade gives no extra points. The league there is for honour, and for a trophy in your cabin.', 'But every score you set there counts on the game\u2019s world leaderboard as usual, and that is where the points are.', 'Opening your own arcade gives a badge, once.'],
       prizes: [['Winning the league', 0], ['Opening your own arcade', 1]] },
     { id: 'party', title: 'The long table', verse: 'Come for the laughter. The purse stays empty.',
       lines: ['Party games played with your friends give no points, however many rounds you win.', 'Most of them can be played alone too. Then your score counts on the world leaderboard as usual.', 'King of the Hill and squad battles are no party games. They do give points, and have pages of their own.'],
@@ -56,7 +56,7 @@
       lines: ['Titles, world records and personal records give no points of their own.', 'But a new personal record can lift you on the leaderboard, and there the points are waiting.'] },
     { id: 'evening', title: 'The perfect evening', verse: 'Written in the margin, in someone else\u2019s hand:',
       lines: ['First the six lanterns.', 'Then a game I have never tried.', 'Then an old game where I was far down.', 'Then one round in the cup.', 'And last of all a badge that was nearly mine.'], list: true },
-    { id: 'door', title: 'The door', torn: true, verse: 'One door in this room can count. It counts your points, night after night, and when it has counted enough it will', lines: ['The rest of the page is torn out.'] }
+    { id: 'door', title: 'The door', torn: true, verse: 'One door in this cabin can count. It counts your points, night after night, and when it has counted enough it will', lines: ['The rest of the page is torn out.'] }
   ];
 
   function o(x, y, a, b, f) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + a + '" ry="' + (b || a) + '" ' + (f || '') + '/>'; }

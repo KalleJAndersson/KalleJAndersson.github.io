@@ -377,7 +377,7 @@
       } else {
         var won = us && b.winner === us, lost = us && b.winner && !won, last = b.extra && b.extra.game;
         var cup = won && got.wins.some(function (w) { return w.code === b.code; });
-        box = [el('div', 'result' + (won ? ' won' : ''), [el('div', 'pic', won ? '🏆' : b.winner ? (us ? '💪' : b[b.winner].badge) : '🤝'), el('h2', '', won ? 'You won!' : b.winner ? b[b.winner].name + ' won!' : 'A draw!'), cup ? el('p', '', ['Your trophy is in ', el('a', '', 'your room', { href: 'room.html' }), '.']) : null, us ? gave(b, won) : null]),
+        box = [el('div', 'result' + (won ? ' won' : ''), [el('div', 'pic', won ? '🏆' : b.winner ? (us ? '💪' : b[b.winner].badge) : '🤝'), el('h2', '', won ? 'You won!' : b.winner ? b[b.winner].name + ' won!' : 'A draw!'), cup ? el('p', '', ['Your trophy is in ', el('a', '', 'your cabin', { href: 'cabin.html' }), '.']) : null, us ? gave(b, won) : null]),
           face(b, function (k, s) { return el('small', '', names(s.players)); }), last ? el('p', 'say', 'Settled by ' + last.title) : null, board(b, (last ? [last] : []).concat(b.games), false)];
         if (us && !won && !foe.quiet && !q.short) box.splice(1, 0, el('div', 'btns', btn('Rematch', 'main big', function () { challenge(q, b.code); })));
       }

@@ -1,10 +1,11 @@
-/* 🪜 Upstairs in the player's room (room.html): more places for things, things to hang on the wall, and all the trophies.
+/* 🪜 Upstairs in the player's room (cabin.html): more places for things, things to hang on the wall, and all the trophies.
  *
  * Kalle, 28 Dec 2026: "make our room even bigger, or somehow make room for more decoration and trophies". The room itself is
  * a long walk on a phone already, so there is a second floor. The room below is as it was, also in links that were sent before.
  *
  * shared/room.js needs this file first, as it needs shared/garden.js: it adds ITEMS to its own list.
- * In "mb.room": the SLOTS below, l_spots: what stands in the PLACES, l_hangs: what hangs in the HOOKS, up: 1 when the player has been here.
+ * In "mb.room": the SLOTS below, l_spots: what stands in the PLACES, l_hangs: what hangs in the HOOKS, up: how far the player is (cabin.html).
+ * It opens at OPEN badges (Kalle, 28 Dec 2026): with fewer they all fit downstairs.
  * The things, walls, floors, rugs, lamps and views are those of the room. A NEW THING TO HANG: one line in ITEMS, with its
  * drawing in HANGS. No DOM here. The units are those of the room. */
 (function (root) {
@@ -39,7 +40,7 @@
     ['wreath', 'Christmas wreath', 'xmas', 1], ['fish', 'The big fish', 'badges', 15], ['cuckoo', 'Cuckoo clock', 'points', 90], ['moon', 'Moon lamp', 'points', 175], ['joystick', 'Golden joystick', 'points', 350], ['portal', 'Magic portal', 'points', 800], ['dragon', 'Dragon shield', 'points', 1500]
   ].map(function (a) { return ['hang'].concat(a); });
   // Each of them chooses among what the room has in the slot to the right.
-  var OF = { l_wall: 'wall', l_floor: 'floor', l_rug: 'rug', l_lights: 'lights', l_view: 'view' }, SLOTS = Object.keys(OF), PLACES = 9, HOOKS = 4;
+  var OF = { l_wall: 'wall', l_floor: 'floor', l_rug: 'rug', l_lights: 'lights', l_view: 'view' }, SLOTS = Object.keys(OF), PLACES = 9, HOOKS = 4, OPEN = 25;
   var FIRST = { l_wall: 'flowers', l_floor: 'wood', l_rug: 'sheep', l_lights: 'flags', l_view: 'space', l_spots: ['', '', '', 'fireplace', '', 'armchair', '', '', ''], l_hangs: ['', 'clock', 'map', ''] };
 
   // ---------- how wide it is: it grows with what the player has won ----------
@@ -57,6 +58,8 @@
   }
 
   // ---------- drawings ----------
+  // Hangs across the stairs until they open, 200 x 330.
+  function rope() { return r(14, 96, 172, 226, 'rgba(24,12,48,.42)') + each([22, 178], function (x) { return r(x - 6, 196, 12, 126, '#c98d14', 4) + o(x, 192, 12, 12, '#ffd65a') + r(x - 14, 314, 28, 10, '#a3700c', 5); }) + p('M22 214Q100 292 178 214', null, '#8a1238', 17) + p('M22 211Q100 288 178 211', null, '#e0245e', 9); }
   function svg(w, h, art) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + art + '</svg>'; }
   // The stairs, seen through an arch in the wall: 200 x 330. up: from the room, else from here down to it.
   function stairs(up) {
@@ -80,7 +83,7 @@
   // On the button in the room: stairs going up, or down.
   function sign(up) { return svg(48, 48, p(up ? 'M10 37h8v-8h8v-8h8v-8h6' : 'M10 13h8v8h8v8h8v8h6', null, '#fff', 5) + p(up ? 'M14 20v-9M9 15l5-5 5 5' : 'M35 10v9M30 15l5 5 5-5', null, '#fff36b', 4)); }
 
-  var api = { ITEMS: ITEMS, OF: OF, SLOTS: SLOTS, PLACES: PLACES, HOOKS: HOOKS, FIRST: FIRST, HANGS: HANGS, PINS: PINS, BOARD: BOARD, ROWS: ROWS, plan: plan, svg: svg, stairs: stairs, beams: beams, cupboard: cupboard, month: month, sign: sign };
+  var api = { ITEMS: ITEMS, OF: OF, SLOTS: SLOTS, PLACES: PLACES, HOOKS: HOOKS, FIRST: FIRST, HANGS: HANGS, PINS: PINS, BOARD: BOARD, ROWS: ROWS, plan: plan, svg: svg, OPEN: OPEN, stairs: stairs, rope: rope, beams: beams, cupboard: cupboard, month: month, sign: sign };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Loft = api;
 })(typeof self !== 'undefined' ? self : this);
