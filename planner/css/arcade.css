@@ -372,6 +372,35 @@ body.guest #game-body :is(.small, .by) { font-size: .95rem; }
   .game-lead { padding: 54px 20px 14px; }
 }
 
+/* Hold the hill: js/peak.js */
+.peak { margin-top: 18px; display: grid; gap: 14px; }
+.peak[hidden], .no-net .peak { display: none; }
+.peak-card { display: flex; align-items: center; gap: 18px; padding: 14px; border: 2px solid #3f9a3f; border-radius: 14px; background: #e6f7dc; color: #1f3d1a; box-shadow: var(--soft); }
+.peak-card.mine { border-color: #e0940a; background: #fff3cf; color: #3d2c06; }
+.peak-pic { position: relative; flex: 0 1 460px; min-width: 0; aspect-ratio: 360 / 230; border: 5px solid #fff; border-radius: 10px; background: #bfe8ff; box-shadow: 0 2px 8px rgba(20,40,60,.3); }
+.peak-pic svg { display: block; width: 100%; height: 100%; border-radius: 5px; }
+/* The holder stands on the step, a little above its number */
+.peak-who { position: absolute; width: 11%; aspect-ratio: 1; transform: translate(-50%, -118%); animation: peak-hop 2.4s ease-in-out infinite; }
+.peak-who .pet-pic, .peak-who i { display: grid; place-items: center; width: 100%; height: 100%; margin: 0; }
+.peak-who i { border: 3px solid #fff; border-radius: 50%; background: #5a3a9c; color: #fff; font: normal 1.35rem/1 var(--pixel); box-shadow: 0 2px 5px rgba(20,40,60,.4); }
+@keyframes peak-hop { 0%, 70%, 100% { margin-top: 0; } 85% { margin-top: -5px; } }
+.peak-side { flex: 1 1 300px; min-width: 0; }
+.peak h2 { margin: 0; font-size: 1.3rem; line-height: 1.2; color: inherit; }
+.peak p { margin: 0; }
+.peak .peak-news { margin-top: 8px; padding: 7px 11px; border-radius: 10px; background: #5a3a9c; color: #fff; font-weight: bold; line-height: 1.35; overflow-wrap: anywhere; }
+.peak-now { display: flex; align-items: center; gap: 12px; margin-top: 10px; line-height: 1.35; }
+.peak-now > div { min-width: 0; overflow-wrap: anywhere; }
+.peak-game { flex: 0 0 96px; overflow: hidden; border-radius: 9px; box-shadow: 0 1px 4px rgba(20,40,60,.35); }
+.peak-game .pic { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.peak-score b { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.peak-worth { font-weight: bold; }
+.peak-how { margin: 10px 0 12px; padding: 0; list-style: none; line-height: 1.35; }
+.peak-how li { display: flex; gap: 8px; margin-top: 6px; }
+.peak-how li span:first-child { flex: none; }
+.peak a.peak-play { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+@media (max-width: 700px) { .peak-card { flex-direction: column; align-items: stretch; gap: 12px; padding: 11px; } .peak-pic, .peak-side { flex: none; } .peak a.peak-play { display: flex; } }
+@media (prefers-reduced-motion: reduce) { .peak-who { animation: none; } }
+
 /* The picture everyone uncovers together: renderTogether() in js/app.js */
 .together { margin-top: 14px; padding: 14px; display: flex; align-items: center; gap: 16px; border: 2px solid #1f9d74; border-radius: 14px; background: #dcf7ea; color: #0f3d33; box-shadow: var(--soft); }
 .together[hidden], .no-net .together { display: none; }

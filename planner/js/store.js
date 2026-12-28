@@ -795,7 +795,7 @@
   // gameIds: only these games count (the games in the planner). Visitor ids are not returned.
   // cups: weekly cups won, left out when there are none.
   // Badges, medals and creatures (scores.awards { cid: { n, name } }), the first three of a weekly cup and podiums in King of the Hill (scores.hill.by) give points in the same way.
-  // So do the pictures everyone uncovers together (scores.together.by).
+  // So do the pictures everyone uncovers together (scores.together.by) and the arcade cat (scores.cat.by, worker/cat.js).
   // So do squad battles (scores.squads.by) and trophies from the monthly list (scores.monthly).
   // planner: with it (as for titles) every player also gets what is on their card: best, kinds (cardFacts), titles: the categories they
   // hold the title of, and card: { style, badges } when they have made one.
@@ -896,7 +896,7 @@
   // challenges and awards (points from finished challenges, and from badges, cups and King of the Hill, already in points), lastBest (when their
   // newest best score was set, '' without one) and seeded (one of the made-up starting players).
   function playerStats(scores, gameIds) {
-    return rankPlayers(scores, gameIds).map(function (p) { p.awards = p.from.badges + p.from.cups + p.from.hill + p.from.squads + p.from.monthly + p.from.pictures; p.key = playerKey(p.c); delete p.c; delete p.boards; delete p.from; return p; });
+    return rankPlayers(scores, gameIds).map(function (p) { p.awards = p.from.badges + p.from.cups + p.from.hill + p.from.squads + p.from.monthly + p.from.pictures + p.from.peak + p.from.cat; p.key = playerKey(p.c); delete p.c; delete p.boards; delete p.from; return p; });
   }
 
   // One player's own line in that ranking, for the banner: { points, games, place, most }. most: the most points they ever had.
@@ -916,7 +916,7 @@
   // the first score of a day (scores.dayStart). Same rule in worker/guest-mailbox.js (a test).
   function earned(scores, gameIds, cid, now) {
     var at = now || new Date(), me = rankPlayers(scores, gameIds, cupWeek(at)).filter(function (p) { return p.c === cid; })[0];
-    if (!me) return { today: 0, games: 0, challenges: 0, badges: 0, cups: 0, hill: 0, squads: 0, monthly: 0, pictures: 0 };
+    if (!me) return { today: 0, games: 0, challenges: 0, badges: 0, cups: 0, hill: 0, squads: 0, monthly: 0, pictures: 0, peak: 0, cat: 0 };
     var day = swedishDay(at), start = {};
     if (scores.dayStart && scores.dayStart.day === day) start = scores.dayStart.points;
     // No score yet today: only a cup that ended last night is new.
@@ -1020,7 +1020,7 @@
     var awards = (scores && scores.awards) || {}, cups = cupPoints(scores, week), more = {};
     function add(c, what, n, name) {
       if (!(n > 0)) return;
-      var m = more[c] = more[c] || { name: '', challenges: 0, badges: 0, cups: 0, hill: 0, squads: 0, monthly: 0, pictures: 0 };
+      var m = more[c] = more[c] || { name: '', challenges: 0, badges: 0, cups: 0, hill: 0, squads: 0, monthly: 0, pictures: 0, peak: 0, cat: 0 };
       m[what] = n; m.name = m.name || String(name || '');
     }
     Object.keys(bonus).forEach(function (c) { add(c, 'challenges', bonus[c].n, bonus[c].name); });
@@ -1034,12 +1034,16 @@
     Object.keys(months).forEach(function (c) { add(c, 'monthly', months[c].n, months[c].name); });
     var pictures = (scores && scores.together && scores.together.by) || {};
     Object.keys(pictures).forEach(function (c) { add(c, 'pictures', pictures[c].n, pictures[c].name); });
+    var peaks = (scores && scores.peak && scores.peak.by) || {}; // Hold the hill
+    Object.keys(peaks).forEach(function (c) { add(c, 'peak', peaks[c].n, peaks[c].name); });
+    var naps = (scores && scores.cat && scores.cat.by) || {};
+    Object.keys(naps).forEach(function (c) { add(c, 'cat', naps[c].n, naps[c].name); });
     Object.keys(more).forEach(function (c) {
       if (!by[c] && !hidden[c]) by[c] = { name: more[c].name, points: 0, games: 0, wins: 0, podiums: 0, won: [], boards: {} };
     });
     var out = Object.keys(by).map(function (c) {
-      var p = by[c], m = more[c] || { challenges: 0, badges: 0, cups: 0, hill: 0, squads: 0, monthly: 0, pictures: 0 };
-      return { c: c, name: p.name, points: p.points + m.challenges + m.badges + m.cups + m.hill + m.squads + m.monthly + m.pictures, from: { games: p.points, challenges: m.challenges, badges: m.badges, cups: m.cups, hill: m.hill, squads: m.squads, monthly: m.monthly, pictures: m.pictures }, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won, boards: p.boards,
+      var p = by[c], m = more[c] || { challenges: 0, badges: 0, cups: 0, hill: 0, squads: 0, monthly: 0, pictures: 0, peak: 0, cat: 0 };
+      return { c: c, name: p.name, points: p.points + m.challenges + m.badges + m.cups + m.hill + m.squads + m.monthly + m.pictures + m.peak + m.cat, from: { games: p.points, challenges: m.challenges, badges: m.badges, cups: m.cups, hill: m.hill, squads: m.squads, monthly: m.monthly, pictures: m.pictures, peak: m.peak, cat: m.cat }, games: p.games, wins: p.wins, podiums: p.podiums, won: p.won, boards: p.boards,
         challenges: m.challenges, lastBest: p.at || '', seeded: /^seed/.test(c) };
     }).sort(function (a, b) {
       return b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || a.name.localeCompare(b.name);
