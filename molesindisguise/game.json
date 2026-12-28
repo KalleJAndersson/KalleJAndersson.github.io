@@ -1,0 +1,12 @@
+{
+  "id": "moles-in-disguise",
+  "title": "Moles in Disguise",
+  "description": "It is the morning of the garden show, and the moles are after your prize vegetables. They dress up as the postman, the baker and even Grandma's cat. Bop the moles and leave the real neighbours alone. The disguises get better every morning, so look for claws, pink noses and stolen carrots.",
+  "categories": ["Skill / action", "Search & find", "Endless"],
+  "mobile": "yes",
+  "status": "Playable",
+  "shelves": ["daily", "battle", "cup", "quick"],
+  "board": "points",
+  "hill": {"secs": 75, "typical": [1500, 2000, 2900]},
+  "duel": true
+}

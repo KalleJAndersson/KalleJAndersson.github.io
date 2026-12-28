@@ -482,7 +482,10 @@
     'sneezerocket': points('sneezerocket'),
     'axequestions': points('axequestions'),
     'nopopintended': daily('nopopintended', points('nopopintended')),
-    'saycheese': daily('saycheese', points('saycheese'))
+    'saycheese': daily('saycheese', points('saycheese')),
+    'brassdismissed': daily('brassdismissed', points('brassdismissed')),
+    'molesindisguise': daily('molesindisguise', points('molesindisguise')),
+    'pizzalanded': daily('pizzalanded', points('pizzalanded'))
   };
 
   // The most stars there are in the other star games (a new level there: change it here too, tests/leaderboard.test.js checks).

@@ -1,0 +1,12 @@
+{
+  "id": "brass-dismissed",
+  "title": "Brass Dismissed",
+  "description": "A marching band comes down the theatre stairs, one step for every beat, and the baby elephant is asleep at the bottom. Throw sheet music on the beat to send the players home. Every player you send home takes an instrument out of the song, so the music gets quieter until you hear only the snoring.",
+  "categories": ["Skill / action", "Endless"],
+  "mobile": "yes",
+  "status": "Playable",
+  "shelves": ["daily", "battle", "cup", "quick"],
+  "board": "points",
+  "hill": {"secs": 75, "typical": [3500, 6000, 7400]},
+  "duel": true
+}

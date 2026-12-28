@@ -41,6 +41,13 @@
       ["house","🏰","The whole house is back",""],
       ["daily","📅","Five full moons",""],
       ["expert","🎓","An expert night",""] ] },
+    "brassdismissed": { title: "Brass Dismissed", save: "brassdismissed.v1", at: "badges", badges: [
+      ["quiet1","🤫","Send a whole band home",""],
+      ["run25","🎵","25 hits in a row",""],
+      ["bird3","🐤","Catch 3 canaries in a round",""],
+      ["clean4","😴","4 bands and the baby never woke",""],
+      ["perfect90","🎯","Play to band 6 with 8 of 10 throws perfect",""],
+      ["k100","👑","Score 100,000",""] ] },
     "bubblesqueak": { title: "Bubble & Squeak", save: "bubblesqueak.v1", at: "badges", badges: [
       ["chain3","💥","Make a chain of 3",""],
       ["mice25","🐭","Free 25 mice in a round",""],
@@ -202,6 +209,13 @@
       ["clean3","🫧","3 loads without a bump",""],
       ["x15","🚀","Reach ×15",""],
       ["k50","👑","Score 50,000",""] ] },
+    "molesindisguise": { title: "Moles in Disguise", save: "molesindisguise.v1", at: "badges", badges: [
+      ["moles10","🥕","Bop 10 moles in a round",""],
+      ["run20","🔨","20 right in a row",""],
+      ["boss","🎩","Send the Molefather home",""],
+      ["clean3","🏅","3 mornings without losing a vegetable",""],
+      ["kind","💐","Reach morning 8 and never bop a neighbour",""],
+      ["k30","👑","Score 30,000",""] ] },
     "nopopintended": { title: "No Pop Intended", save: "nopopintended.v1", at: "badges", badges: [
       ["slip10","🌼","Let 10 things slip through",""],
       ["clean1","✨","A place without a single tear",""],
@@ -249,6 +263,13 @@
       ["billy","🐐","Beat Billy the goat",""],
       ["s400","⭐","Score 400",""],
       ["s500","👑","Score 500",""] ] },
+    "pizzalanded": { title: "The Pizza Has Landed", save: "pizzalanded.v1", at: "badges", badges: [
+      ["first","🍕","Your first delivery",""],
+      ["feather5","🪶","5 feather-soft landings",""],
+      ["run4","🌿","4 perfect pizzas in a row",""],
+      ["hot6","🔥","Serve 6 piping hot pizzas",""],
+      ["n20","🛵","20 deliveries in a round",""],
+      ["k5","👑","Score 5,000",""] ] },
     "rice-chessboard": { title: "The Peasant's Bargain", save: "peasantsBargain.save.v1", at: "achievements", badges: [
       ["row1","🍚","One Bowl Short","Fill the first row."],
       ["row2","🧺","A Sack of Trouble","Fill two rows."],

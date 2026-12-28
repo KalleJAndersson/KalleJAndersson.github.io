@@ -1,0 +1,13 @@
+:root { --bg: #f7a26b; --edge: #b5362f; --accent: #ffcf4a; --accent2: #cf8420; --alt: #ff7a5c; --alt2: #b93f34; --cardink: #3a1f2a; }
+h1 { font-size: clamp(2.2rem, 11vw, 3.7rem); }
+h1 em { font-style: normal; color: #ffe27a; }
+.big.alt { color: #3a1220; }
+#hearts { gap: 2px; padding: 0 7px; }
+#hearts canvas { height: 25px; width: auto; }
+#mult { background: #ffcf4a; color: #5a1a18; min-width: 52px; }
+#mult.one { background: rgba(20,24,40,.42); color: #fff; }
+#mult.pop { animation: pop .3s ease-out; }
+@keyframes pop { 40% { transform: scale(1.22); } }
+#play .toast { top: 24%; }
+@media (max-width: 380px) { .hud > * { padding: 0 6px; } #hearts canvas { height: 21px; } }
+@media (prefers-reduced-motion: reduce) { #mult.pop { animation: none; } }
