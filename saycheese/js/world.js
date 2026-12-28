@@ -1,5 +1,5 @@
 /* Say Cheese, Eric!: the countries on the trip and their cheeses. Only words and looks, no rules.
- * Every fact here was looked up (28 Dec 2026): check any new one before it goes in.
+ * The facts were looked up on 28 Dec 2026 (except the spices in Kryddost and what Ädelost means): check any new one.
  *
  *   cheese: { id, name, shape, whole (grams on the board), tag (on the label), ask: [two ways to describe it], fact (Eric's), look }
  *   A clue must fit only one of the four cheeses in its country, and must not hold the name (rules.test.js checks the name).
@@ -25,7 +25,7 @@
       C('epoisses', 'Époisses', 'pillow', 700, 'Orange and very smelly', 'The smelliest one you have!', 'The orange one, washed in brandy', 'It is washed in brandy while it grows. It smells like feet and tastes like heaven!', '#ffdf9a', '#e8803a', ['wash']),
       C('maure', 'Sainte-Maure', 'log', 600, 'Goat log with a straw', 'The goat one with a straw through it', 'The grey log from the goat', 'The straw holds the log together. You don\'t drink through it. I tried!', '#fffdf3', '#a9a9a4', ['straw'])] },
     { id: 'ch', name: 'Switzerland', say: 'Chäs!', twist: 'holes', culture: 'The Swiss call the holes eyes. They come from bubbles of gas.', rule: 'Holes weigh nothing', cheeses: [
-      C('emmental', 'Emmentaler', 'block', 2400, 'The one with big holes', 'The one with the big holes', 'The one that looks back at me with big eyes', 'Bubbles of gas make the holes. A cheese without eyes is called blind!', '#ffe27a', '#dba53c', ['holes']),
+      C('emmental', 'Emmentaler', 'block', 2400, 'The one with big holes', 'The one with the big holes', 'The one that looks back at me with big eyes', 'A speck of hay in the milk starts a bubble of gas. That is how a hole is born!', '#ffe27a', '#dba53c', ['holes']),
       C('gruyere', 'Gruyère', 'wedge', 1900, 'Half of a good fondue', 'For a classic fondue, half and half', 'Nutty, almost no holes, great in onion soup', 'Half Gruyère, half Vacherin: that fondue is called moitié-moitié!', '#ffe9a6', '#a8703a', ['crack']),
       C('appenzell', 'Appenzeller', 'drum', 1700, 'Rubbed with secret herbs', 'The one with the secret recipe', 'Rubbed with herbs nobody will name', 'The herbs are a secret. I have asked eleven times!', '#ffe6a0', '#8a5a34', ['herbs']),
       C('tete', 'Tête de Moine', 'drum', 800, 'Shaved into flowers', 'The one you shave into little flowers', 'The one called the monk\'s head', 'It means monk\'s head. You shave it round and round, and roses fall off!', '#fff0bf', '#b5763f', ['rosette'])] },
