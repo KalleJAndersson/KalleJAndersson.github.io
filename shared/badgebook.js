@@ -290,7 +290,16 @@
       ["skim10","💦","Skim the river 10 times in one round",""],
       ["hippo","🦛","Bounce on a hippo",""],
       ["m750","🌍","See all five jungles",""],
-      ["k25","👑","Score 25,000",""] ] }
+      ["k25","👑","Score 25,000",""] ] },
+    "twistandpurl": { title: "Twist & Purl", save: "twistandpurl.v1", at: "badges", secret: "mb.granny", badges: [
+      ["first","🧶","Your first pattern",""],
+      ["neat","🪡","Ten patterns with three stars",""],
+      ["quick","⚡","Three stars in under ten seconds, from pattern 7 on",""],
+      ["awful","😤","Three stars with Grandma at her very worst",""],
+      ["moth","🦋","All the hats, moths and all",""],
+      ["dye","🎨","All the jumpers",""],
+      ["all","👵","Every pattern in Grandma’s book",""],
+      ["gold","👑","Three stars on all 36 patterns",""] ] }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = BOOK;
   else root.BadgeBook = BOOK;

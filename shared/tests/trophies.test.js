@@ -33,6 +33,17 @@ test('badges are read from each kind of save, won ones first', function () {
   assert.doesNotThrow(function () { T.badges(Book, reader({ 'burrow-v1': 'x', 'cattower.v1': 5 }), []); });
 });
 
+test('the badges of a hidden game count, and show, only for a player who knows it', function () {
+  var o = { 'twistandpurl.v1': { badges: ['first'] } }, see = function () { return T.badges(Book, reader(o), Object.keys(o)).some(function (g) { return g.folder === 'twistandpurl'; }); };
+  assert.ok(!see() && !T.awards(Book, reader(o), Object.keys(o)).length);
+  o['mb.granny'] = { met: '2026-12-28' };
+  assert.ok(see()); assert.deepStrictEqual(T.awards(Book, reader(o), Object.keys(o)), ['twistandpurl:first']);
+  // Sent to a friend as a link: their page does not name it.
+  var K = require('../shelflink.js'), book = Object.assign({ vb: { badges: T.ARCADE.map(function (b) { return [b.id]; }) } }, Book);
+  var s = K.unpack(K.pack(K.gather(T, reader(o), Object.keys(o), { name: 'Bo', day: '2026-12-28', book: Book, titles: [], count: 0 }), book), book), seen = K.store(s, book, String);
+  assert.ok(!T.badges(Book, reader(seen), Object.keys(seen)).some(function (g) { return g.folder === 'twistandpurl'; }));
+});
+
 test('what is counted across the games: days, the best day of each kind, and only once per game', function () {
   var S = require('../arcadestats.js'), s = null, at = function (d, h) { return new Date(2026, 11, d, h || 12); };
   var add = function (e) { s = S.count(s, e); };

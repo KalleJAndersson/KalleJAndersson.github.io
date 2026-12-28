@@ -18,7 +18,12 @@ const OWN = {
   'rice-chessboard': { file: 'js/game.js', list: 'ACHIEVEMENTS', save: 'peasantsBargain.save.v1', at: 'achievements' }
 };
 
+// Games in no public list whose badges still count (Kalle, 28 Dec 2026, about Grandma's knitting game). secret: the save that a player
+// has when they know the game. Shown to nobody else: badges() in shared/trophies.js and badge() in the arcade's js/card.js.
+const SECRET = { twistandpurl: { file: 'js/knit.js', title: 'Twist & Purl', secret: 'mb.granny' } };
+
 function title(folder) {
+  if (SECRET[folder]) return SECRET[folder].title;
   const m = /<title>([^<]+)<\/title>/.exec(fs.readFileSync(path.join(SITE, folder, 'index.html'), 'utf8'));
   return m[1].split(/\s[·|–—-]\s/)[0].trim().replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&');
 }
@@ -27,7 +32,7 @@ function title(folder) {
 function build() {
   const book = {};
   fs.readdirSync(SITE).sort().forEach(folder => {
-    const file = path.join(SITE, folder, 'js/game.js');
+    const file = path.join(SITE, folder, SECRET[folder] ? SECRET[folder].file : 'js/game.js');
     if (/^[_.]/.test(folder)) return;
     if (OWN[folder]) {
       const o = OWN[folder];
@@ -44,6 +49,7 @@ function build() {
     while (from >= 0 && (m = find.exec(part))) badges.push([m[1], m[2], m[3].replace(/\\(.)/g, '$1'), '']);
     if (badges.length !== (part.match(/\bid:/g) || []).length) throw new Error(folder + ': a badge is written in a way this tool does not read');
     if (badges.length) book[folder] = { title: title(folder), save: folder + '.v1', at: 'badges', badges };
+    if (book[folder] && SECRET[folder]) book[folder].secret = SECRET[folder].secret;
   });
   return book;
 }
@@ -55,7 +61,7 @@ function write() {
     '(function (root) {\n  var BOOK = {\n' +
     Object.keys(book).map(f => {
       const g = book[f];
-      return '    ' + JSON.stringify(f) + ': { title: ' + JSON.stringify(g.title) + ', save: ' + JSON.stringify(g.save) + ', at: ' + JSON.stringify(g.at) + ', badges: [\n' +
+      return '    ' + JSON.stringify(f) + ': { title: ' + JSON.stringify(g.title) + ', save: ' + JSON.stringify(g.save) + ', at: ' + JSON.stringify(g.at) + (g.secret ? ', secret: ' + JSON.stringify(g.secret) : '') + ', badges: [\n' +
         g.badges.map(b => '      ' + JSON.stringify(b)).join(',\n') + ' ] }';
     }).join(',\n') +
     '\n  };\n  if (typeof module !== \'undefined\' && module.exports) module.exports = BOOK;\n  else root.BadgeBook = BOOK;\n})(this);\n';
