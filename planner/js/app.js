@@ -719,7 +719,8 @@
     if (state.halls && state.halls.length) F.hallPost({ do: 'me' }).catch(function () { /* the boards tell the name too */ });
   }
 
-  // Tells the world boards about a new name: each game's last score is sent again with it.
+  // Tells the world boards about a new name, for each game with a score. `rename`: the mailbox takes only the name, since the scores
+  // may be from another player who was on this browser before.
   // What does not get through (offline, or the mailbox says slow down) goes on a later visit.
   var sendingName = false;
   function sendPlayerName() {
@@ -732,7 +733,7 @@
       if (!next) return null;
       return fetch(api + '/score', {
         method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ game: next.game, cid: cid, name: name, best: next.sent.best, today: next.sent.today, day: next.sent.day })
+        body: JSON.stringify({ game: next.game, cid: cid, name: name, best: next.sent.best, today: next.sent.today, day: next.sent.day, rename: true })
       }).then(function (res) {
         // 400 and 404: the mailbox will never take this one, so don't ask again.
         if (!res.ok && res.status !== 400 && res.status !== 404) return null;
