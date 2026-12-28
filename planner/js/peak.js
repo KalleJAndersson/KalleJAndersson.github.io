@@ -35,16 +35,15 @@ window.HoldTheHill = function (app) {
   function card(p, g, id) {
     var held = !!p.name, name = held ? app.playerName(p.name) : '', top = p.steps[p.steps.length - 1], full = p.steps.length;
     // Between two answers from the mailbox the clock goes on here.
-    var gone = held ? Math.max(0, Date.now() - Date.parse(p.at)) : 0, days = held ? Math.min(full - 1, Math.floor(gone / DAY)) : 0;
-    var got = days ? p.steps[days - 1] : 0, next = p.steps[days] - got, left = wait(DAY - gone % DAY), was = p.was;
+    var gone = held ? Math.max(0, Date.now() - Date.parse(p.at)) : 0, days = held ? Math.min(full, Math.floor(gone / DAY)) : 0;
+    var got = days ? p.steps[days - 1] : 0, next = days < full ? p.steps[days] - got : 0, left = wait(DAY - gone % DAY), was = p.was;
     var picture = el('div', { class: 'peak-pic', role: 'img', 'aria-label': held ? name + ' has held the hill for ' + app.plural(days, 'day', 'days') : 'An empty hill' });
     picture.innerHTML = hill(p.steps, days, held); // our own drawing, with nothing but numbers in it
     if (held) {
       var at = PATH[days];
       picture.appendChild(el('span', { class: 'peak-who', style: 'left:' + at[0] / 3.6 + '%;top:' + at[1] / 2.3 + '%' }, [app.petEl(p.pic) || el('i', { text: name.replace(/^The /, '').charAt(0) || '?' })]));
     }
-    var news = !was ? '' : was.mine && !p.mine ? (was.full ? 'You held it to the end and got ' + pts(was.points) + '!' : name + ' took it from you!' + (was.points ? ' You keep your ' + pts(was.points) + '.' : ''))
-      : !held && was.full ? app.playerName(was.name) + ' held it for ' + full + ' days and got ' + pts(was.points) + '.' : '';
+    var news = !was ? '' : was.mine && held && !p.mine ? name + ' took it from you!' + (was.points ? ' You keep your ' + pts(was.points) + '.' : '') : '';
     return el('div', { class: 'peak-card' + (p.mine ? ' mine' : '') }, [
       picture,
       el('div', { class: 'peak-side' }, [
@@ -55,13 +54,13 @@ window.HoldTheHill = function (app) {
           el('div', {}, [
             el('p', { class: 'peak-king' }, p.mine ? [el('b', { text: 'You hold the hill' }), ' in ' + g.title + '!'] : held ? [el('b', { text: name }), ' holds the hill in ' + g.title] : [el('b', { text: 'Nobody holds the hill' }), ' in ' + g.title]),
             el('p', { class: 'peak-score' }, held ? [p.mine ? 'Your score: ' : 'Score to beat: ', el('b', { text: p.score.toLocaleString('en') })] : ['Finish a round and it is yours!']),
-            held ? el('p', { class: 'peak-worth', text: (got ? pts(got) + ' so far. ' : '') + '+' + next + ' in ' + left }) : null
+            held ? el('p', { class: 'peak-worth', text: next ? (got ? pts(got) + ' so far. ' : '') + '+' + next + ' in ' + left : pts(got) + ', all there is to get!' }) : null
           ])
         ]),
         el('ul', { class: 'peak-how' }, [
-          ['👑', 'Beat the score and the hill is yours, until someone beats you.'],
+          ['👑', 'The best score on the leaderboard holds the hill, until someone beats it.'],
           ['⏳', 'The longer you hold it, the more it is worth: ' + pts(p.steps[0]) + ' after one day, ' + top + ' after ' + full + ' days.'],
-          ['🚩', 'You keep the points you got. After ' + full + ' days the hill is empty again, for anyone to take.']
+          ['🚩', 'You keep the points you got when someone takes it.']
         ].map(function (l) { return el('li', {}, [el('span', { 'aria-hidden': 'true', text: l[0] }), el('span', { text: l[1] })]); })),
         el('a', { class: 'btn primary play peak-play', href: app.safeUrl(g.url), target: '_blank', rel: 'noopener', 'aria-label': (p.mine ? 'Raise your score in ' : 'Take the hill in ') + g.title }, [app.playIc(), p.mine ? 'Raise your score' : 'Take the hill'])
       ])
