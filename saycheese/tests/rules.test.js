@@ -21,7 +21,7 @@ test('every country has four cheeses with two clues that never give the name awa
 });
 test('the same seed gives the same customers, however the round goes', () => {
   const a = R.newGame(42), b = R.newGame(42);
-  for (let i = 0; i < 30; i++) { const o = a.order; R.pick(a, o.pick); R.cut(a, R.best(o)); R.deliver(a); R.next(a); R.go(a); }
+  for (let i = 0; i < 30; i++) { const o = a.order; R.pick(a, o.pick); R.cut(a, R.best(o)); R.next(a); R.go(a); }
   b.n = 30; assert.deepStrictEqual(a.order, R.order(42, 30));
   assert.notDeepStrictEqual(R.order(42, 5).want + R.order(42, 5).cheese.id, R.order(43, 5).want + R.order(43, 5).cheese.id);
 });
@@ -49,17 +49,14 @@ test('the same cheese is never asked for twice in a row in a country', () => {
 const off = (g, d) => { const o = g.order; R.pick(g, o.pick); return R.cut(g, R.where(o.cut, (o.right ? 1 - o.want / o.whole : o.want / o.whole) + d)); };
 test('the score is precision and time, half each, and nothing else', () => {
   const g = R.newGame(5);
-  assert.strictEqual(off(g, 0).kind, 'perfect'); assert.strictEqual(g.phase, 'hand'); assert.strictEqual(g.score, 0); R.step(g, 2); assert.strictEqual(R.deliver(g).points, 1000); R.next(g);      // 2 seconds are free
-  R.step(g, 3); off(g, 0); R.step(g, 1.5); assert.strictEqual(R.deliver(g).speed, 400); R.next(g);              // 4.5 s: two seconds too many
-  const a = off(g, 0.03); assert(Math.abs(a.precision - 400) <= 15, a.precision); R.deliver(g); assert.strictEqual(a.speed, 500); assert.strictEqual(g.score, 1000 + 900 + a.points);
-});
-test('the clock runs while the piece waits to be handed over', () => {
-  const g = R.newGame(5); off(g, 0); for (let i = 0; i < 2000 && g.phase === 'hand'; i++) R.step(g, 0.05); assert.strictEqual(g.lives, 2); assert.strictEqual(g.score, 0); assert.strictEqual(R.deliver(g), null);
+  R.step(g, 2); let q = off(g, 0); assert.strictEqual(q.kind, 'perfect'); assert.strictEqual(q.points, 1000); assert.strictEqual(g.phase, 'result'); R.step(g, 5); assert.strictEqual(g.score, 1000); R.next(g);      // 2 seconds are free, and the clock stops at the cut
+  R.step(g, 3); R.pick(g, g.order.pick); R.step(g, 1.5); assert.strictEqual(off(g, 0).speed, 400); R.next(g);              // 4.5 s: two seconds too many
+  q = off(g, 0.03); assert(Math.abs(q.precision - 400) <= 15, q.precision); assert.strictEqual(q.speed, 500); assert.strictEqual(g.score, 1000 + 900 + q.points);
 });
 test('a wrong cheese costs two seconds, and a miss costs a life', () => {
-  const g = R.newGame(5); off(g, 0); R.deliver(g); assert.strictEqual(g.smile, 2); R.next(g);
+  const g = R.newGame(5); off(g, 0); assert.strictEqual(g.smile, 2); R.next(g);
   R.pick(g, (g.order.pick + 1) % 4); assert.strictEqual(g.smile, 1); assert.strictEqual(g.used, 2); assert.strictEqual(g.phase, 'pick'); assert.strictEqual(g.lives, 3);
-  off(g, 0); assert.strictEqual(R.deliver(g).speed, 500); R.next(g);
+  assert.strictEqual(off(g, 0).speed, 500); R.next(g);
   const p = g.score; assert.strictEqual(off(g, -0.12).kind, 'miss'); assert.strictEqual(g.phase, 'result'); assert.strictEqual(g.lives, 2); assert.strictEqual(g.score, p);
 });
 test('somebody at the bazaar changes their mind once', () => {
@@ -74,6 +71,6 @@ test('patience runs out, and three lost customers end the round once', () => {
 });
 test('a country without mistakes gives a golden stamp, and four great cuts a life back', () => {
   const g = R.newGame(12); g.lives = 1;
-  for (let i = 0; i < 4; i++) { R.pick(g, g.order.pick); R.cut(g, R.best(g.order)); R.deliver(g); R.next(g); }
+  for (let i = 0; i < 4; i++) { R.pick(g, g.order.pick); R.cut(g, R.best(g.order)); R.next(g); }
   assert.strictEqual(g.phase, 'travel'); assert(g.stamp.gold && g.stamp.life); assert.strictEqual(g.lives, 2); assert.strictEqual(g.smile, 5); R.go(g); assert.strictEqual(g.phase, 'pick');
 });
