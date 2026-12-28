@@ -6,7 +6,9 @@
  * the page numbers and the red dot at the mouse hole follow by themselves. Changed points are changed here too. The rules are
  * in the mailbox (vp worker/guest-mailbox.js) and js/store.js; a test fails when one of its kinds of points has no page.
  *
- * The verse may be a riddle, but the lines under it say plainly what to do. Never tell what is behind the secret door.
+ * The verse may be a riddle, but the lines under it say plainly what to do. Only the page "nap" is a riddle all through:
+ * Kalle, 28 Dec 2026: the points from the arcade cat are told nowhere else, and "not too obvious". Don't explain it.
+ * Never tell what is behind the secret door.
  * A page: { id, title, verse, lines, earns: the part of me.earned from GET /ranking, prizes: [[what, points]] }
  * No DOM here. */
 (function (root) {
@@ -49,6 +51,8 @@
     { id: 'veil', earns: 'pictures', title: 'The veiled picture', verse: 'Hundreds of tiles, and no hand can lift them all. Leave one behind, and everyone goes home with nothing.',
       lines: ['Every Monday a new secret picture hangs in the arcade, covered with tiles. All players uncover it together before Sunday is over.', 'Finish a round in any game to uncover a piece. The three games shown below the picture give 3 pieces a round.', 'In the few games that hardly ever end, five minutes of play uncover a piece. You can uncover 30 pieces a day.', 'If every tile falls in time, everyone who helped gets the picture as a poster for their room. Those who uncovered at least 10 pieces get points too.', 'If a single tile is left, there are no points and no poster. So bring your friends.', 'The rounds you play for it count on the leaderboards as usual.'],
       prizes: [['10 pieces of a finished picture', 3], ['An unfinished picture', 0]] },
+    { id: 'nap', earns: 'cat', title: 'The warm roof', verse: 'I own many roofs and pay for none. Each night I choose another. Who am I?',
+      lines: ['I give no reasons and I leave no note. But where I dream, the roof is warm.', 'Knock on that door and stay until the end. I will not lift my head, yet you will leave five richer.', 'Once between two midnights. Then I have already forgotten you.'] },
     { id: 'own', title: 'The house of friends', verse: 'Crowns are won under your own roof. They weigh nothing outside.',
       lines: ['Winning against your friends in your own arcade gives no extra points. The league there is for honour, and for a trophy in your cabin.', 'But every score you set there counts on the game\u2019s world leaderboard as usual, and that is where the points are.', 'Opening your own arcade gives a badge, once.'],
       prizes: [['Winning the league', 0], ['Opening your own arcade', 1]] },
@@ -81,6 +85,7 @@
     hill: p('M4 94Q50 90 80 40 110 90 156 94') + p('M66 34 62 12 73 21 80 8 87 21 98 12 94 34z', GOLD) + o(38, 78, 5) + p('M38 83v9') + o(122, 78, 5) + p('M122 83v9') + star(26, 32, 7) + star(136, 34, 6),
     peak: p('M6 94Q44 88 66 52 80 34 94 52 116 88 154 94z', PALE) + p('M80 42V4') + p('M80 5 112 13 80 23z', RED) + [[34, 86], [62, 80], [94, 74], [74, 58]].map(function (a) { return o(a[0], a[1], 5, 5, GOLD); }).join('') + star(28, 34, 7) + star(134, 44, 9) + star(48, 16, 5),
     squads: p('M44 94V8M116 94V8') + p('M44 10H78L68 26 78 42H44z', GOLD) + p('M116 10H82L92 26 82 42H116z', RED) + p('M62 92 98 58M98 92 62 58'),
+    nap: p('M8 94 80 40 152 94', PALE) + p('M34 94 80 60 126 94') + p('M112 64V38H126V74', RED) + p('M119 30q-7-6 0-12t0-12') + p('M30 10A20 20 0 1 0 48 40 17 17 0 0 1 30 10z', GOLD) + star(66, 16, 6) + star(94, 24, 4) + star(144, 40, 5) + star(14, 60, 5),
     own: p('M34 94V48H126V94z', PALE) + p('M24 50 80 12 136 50z', RED) + p('M70 94V68H90V94') + o(50, 68, 7, 7, GOLD) + o(110, 68, 7, 7, GOLD) + p('M68 42 66 28 74 34 80 25 86 34 94 28 92 42z', GOLD) + star(24, 22, 7) + star(138, 24, 6),
     party: p('M20 62H140V72H20zM36 72V94M124 72V94', PALE) + [44, 80, 116].map(function (x, i) { return p('M' + (x - 13) + ' 44 ' + x + ' ' + (10 + i % 2 * 4) + ' ' + (x + 13) + ' 44z', i % 2 ? GOLD : RED) + o(x, 8 + i % 2 * 4, 3, 3, GOLD); }).join('') + p('M38 62V52H50V62M74 62V52H86V62M110 62V52H122V62') + star(18, 30, 6) + star(143, 32, 7) + star(62, 22, 4) + star(98, 22, 4),
     veil: p('M24 6H136V94H24z', GOLD) + p('M33 15H127V85H33z', PALE) + p('M33 85 62 48 80 68 98 40 127 78V85z', RED) + o(106, 29, 6, 6, GOLD) + [[33, 15], [51, 15], [69, 15], [33, 32], [51, 32], [33, 49]].map(function (a) { return p('M' + a[0] + ' ' + a[1] + 'h18v17h-18z', 'fill="#5d8f78"'); }).join('') + '<g transform="rotate(18 146 66)">' + p('M138 58h16v15h-16z', 'fill="#5d8f78"') + '</g>' + star(12, 28, 6) + star(148, 30, 7),

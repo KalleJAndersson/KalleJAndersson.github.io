@@ -45,6 +45,8 @@
  *
  * It loads shared/offline.js, which keeps the game on the phone, and tells the planner which games are kept.
  *
+ * It loads shared/toarcade.js, the tab on the start screen that leads back to the arcade.
+ *
  * It also loads shared/moregames.js and tells it that the round is over, which shows the
  * 🎮 More games tab. Mailbox.finished(true) only counts: used when a score went up but
  * nobody knows if a round ended (the leaderboard's own check of the save).
@@ -397,7 +399,7 @@
     played(); // a round can't end without a start (also covers games that never got a tap)
     var done = !!ls('mb.open.' + GAME);
     ls('mb.open.' + GAME, '');
-    post('/play', { game: GAME, cid: cid(), kind: 'finished', done: done }).then(function (r) { pieces(r.together); }).catch(function () {});
+    post('/play', { game: GAME, cid: cid(), name: nameMe(), kind: 'finished', done: done }).then(function (r) { pieces(r.together); if (r.points > 0) showPoint(r.points, '🐾'); }).catch(function () {});
   }
 
   // World leaderboard: send a score, read a board.
@@ -545,6 +547,7 @@
   showDaily();
   if (GAME) sendDaily(); // one from before that didn't get through
   root.Mailbox = api;
+  if (GAME && add && !HILL) add('toarcade.js'); // the way back to the arcade, on the start screen
   if (GAME && add) add('awards.js'); // points for new badges
   if (GAME && add && !HILL) add('record.js'); // cheers when the player beats their own best
   if (GAME && add) add('roomsend.js'); // the player's room, for friends who visit

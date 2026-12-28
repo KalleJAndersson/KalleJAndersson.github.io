@@ -115,7 +115,7 @@
     clock += dt;
     if (screen === 'end') return;
     if (screen === 'title') { if ((botT -= dt) < 0) { botT = 0.4; R.bot(run); run.snow = Math.max(run.snow, 120); run.lives = 10; } if (run.wave > 7) begin(true); }
-    R.step(run, dt); take();
+    FairPlay.even(dt, function (p) { R.step(run, p); }); take();
     if (run.pour && (poured -= dt) < 0) { poured = 0.12; if (run.snow > 1 && run.pour.body < R.MEN[run.pour.kind].max) pack(run.pour, 0.01); }
     if (chosen && !(hold && hold.man) && (chosenT -= dt) < 0) chosen = null;
     shake = Math.max(0, shake - dt * 2.5);

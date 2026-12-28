@@ -32,7 +32,7 @@
   }
   window.addEventListener('resize', fit);
 
-  var run = null, holding = false, last = 0, pops = [], drops = [], seenHits = 0, seenGot = 0, doneAt = 0, camY = 0;
+  var run = null, holding = false, last = 0, pops = [], drops = [], seenHits = 0, seenGot = 0, doneAt = 0, camY = 0, drawn = 0;
 
   function start() {
     run = R.newRun(Math.floor(Math.random() * 1e9), room, save.ups);
@@ -112,10 +112,13 @@
   var FONT = 'ui-rounded, "Arial Rounded MT Bold", system-ui';
   function label(t, x, y, size, color) { ctx.font = '900 ' + size + 'px ' + FONT; ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.3; ctx.strokeStyle = '#2b2350'; ctx.strokeText(t, x, y); ctx.fillStyle = color || '#fff'; ctx.fillText(t, x, y); }
   function flag(x, h, color) { ctx.fillStyle = '#fff'; ctx.fillRect(x - 2.5, R.GROUND - h, 5, h); ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x + 2, R.GROUND - h); ctx.lineTo(x + 40, R.GROUND - h + 13); ctx.lineTo(x + 2, R.GROUND - h + 26); ctx.fill(); }
+  // A phone shows 250 ahead of the sneezer. A wide screen shows him further in, and what stands in the room
+  // fades in at the same distance, so nobody sees more of what is coming.
+  function clear(x) { return FairPlay.fade(x - run.x, 270, 60); }
   function draw(time) {
-    var camX = Math.max(0, run.x - 110);
+    var camX = Math.max(Math.min(0, 180 - W / 2), run.x - Math.max(110, W / 2 - 70));
     var wantY = Math.min(0, run.y - 240);
-    camY += (wantY - camY) * 0.15;
+    camY += (wantY - camY) * (1 - Math.pow(0.85, Math.min(3, (time - drawn) * 60))); drawn = time;
     ctx.save(); ctx.translate(0, DROP - camY);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     Art.wall(ctx, run.venue, camX * 0.5, W, camY - DROP, time);
@@ -140,17 +143,19 @@
     }
     Toons.draw(ctx, '🪑', R.START.x - 4, R.GROUND - 24, 54);
     run.objs.forEach(function (o) {
-      if (o.x < camX - 60 || o.x > camX + W + 60) return;
+      var see = clear(o.x); if (o.x < camX - 60 || o.x > camX + W + 60 || !see) return;
       var k = R.kindOf(run, o.effect);
-      ctx.fillStyle = 'rgba(30,15,40,.25)'; ctx.beginPath(); ctx.ellipse(o.x, R.GROUND + 3, k.r, 5, 0, 0, 7); ctx.fill();
-      ctx.globalAlpha = o.used ? 0.6 : 1;
+      ctx.globalAlpha = see; ctx.fillStyle = 'rgba(30,15,40,.25)'; ctx.beginPath(); ctx.ellipse(o.x, R.GROUND + 3, k.r, 5, 0, 0, 7); ctx.fill();
+      ctx.globalAlpha = o.used ? 0.6 : see;
       Toons.draw(ctx, k.icon, o.x, R.GROUND - k.h * 0.62 + 6, k.h * 1.25);
       ctx.globalAlpha = 1;
     });
     run.peppers.forEach(function (p) {
-      if (p.taken || p.x < camX - 40 || p.x > camX + W + 40) return;
+      if (p.taken || p.x < camX - 40 || p.x > camX + W + 40 || !clear(p.x)) return;
+      ctx.globalAlpha = clear(p.x);
       ctx.fillStyle = 'rgba(255,240,170,.55)'; ctx.beginPath(); ctx.arc(p.x, p.y, 24 + Math.sin(time * 6 + p.x) * 3, 0, 7); ctx.fill();
       Toons.draw(ctx, '🌶️', p.x, p.y + Math.sin(time * 3 + p.x) * 4, 36);
+      ctx.globalAlpha = 1;
     });
     drops.forEach(function (d) {
       if (d.germ) { ctx.globalAlpha = Math.max(0, 1 - d.age); Toons.draw(ctx, '🦠', d.x, d.y, 20); ctx.globalAlpha = 1; return; }

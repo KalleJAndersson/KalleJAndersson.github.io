@@ -71,7 +71,7 @@
   function step(dt) {
     clock += dt;
     if (freeze > 0) { freeze -= dt; return; }
-    if (screen === 'play') R.step(run, dt, stick.x, stick.y);
+    if (screen === 'play') FairPlay.even(dt, function (p) { R.step(run, p, stick.x, stick.y); });
     else if (screen === 'title') { var b = R.bot(run, 1.4); R.step(run, dt, b[0] * 0.55, b[1] * 0.55); if (run.over || run.stage > 0) begin(true); run.time = 60; }
     else return;
     roll(dt); take(screen === 'title');

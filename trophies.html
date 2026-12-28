@@ -27,10 +27,10 @@
     /* Someone else's shelf, from a link: only what is on it. */
     .friend .today, .friend .about { display: none; }
     .friend .points .total { grid-column: 1 / -1; }
-    .friend .from { cursor: default; }
-    .friend .from:hover { background: linear-gradient(#fff8e6, #ffe9b4); }
-    .friend .from:active { transform: none; margin: 0; border-bottom-width: 4px; }
-    .friend .from::after { content: none; }
+    :is(.friend .from, div.from) { cursor: default; }
+    :is(.friend .from, div.from):hover { background: linear-gradient(#fff8e6, #ffe9b4); }
+    :is(.friend .from, div.from):active { transform: none; margin: 0; border-bottom-width: 4px; }
+    :is(.friend .from, div.from)::after { content: none; }
     .tally { display: flex; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
     .tally li { padding: 3px 12px; border-radius: 999px; background: #9e0b52; font-weight: 700; font-variant-numeric: tabular-nums; }
     main { max-width: 860px; margin: 0 auto; padding: 16px 10px max(30px, env(safe-area-inset-bottom)); }
@@ -507,6 +507,7 @@
     }
 
     // The player's Hall of Fame points, how many came today and from what. me: from the mailbox.
+    // '???': the riddle in the strategy book (page "nap"). It is told nowhere else, so nothing opens here.
     function drawPoints(mine) {
       me = mine || me;
       var e = me && me.earned;
@@ -518,11 +519,11 @@
       // The most points they ever had: the total can go down (Kalle, 27 Dec 2026). An older mailbox doesn't tell.
       $('pMostBox').hidden = !me.most;
       $('pMost').textContent = me.most || '';
-      fill('pFrom', [['🎮', 'Games', e.games, gamesSheet], ['📅', 'Challenges', e.challenges, dailySheet], ['🏅', 'Badges', e.badges, badgeSheet], ['🏆', 'Cups', e.cups, cupSheet]].concat(e.hill ? [['👑', 'King of the Hill', e.hill, hillSheet]] : []).concat(e.monthly ? [['🌟', 'Monthly', e.monthly, monthSheet]] : []).concat(e.squads ? [['⚔️', 'Squads', e.squads, squadSheet]] : []).concat(e.pictures ? [['🖼️', 'Pictures', e.pictures, pictureSheet]] : []).concat(e.peak ? [['⛰️', 'Hold the hill', e.peak, peakSheet]] : []).map(function (x) {
-        var li = el('li'), b = el(friend ? 'div' : 'button', 'from'), text = el('span');
-        if (!friend) { b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); }
+      fill('pFrom', [['🎮', 'Games', e.games, gamesSheet], ['📅', 'Challenges', e.challenges, dailySheet], ['🏅', 'Badges', e.badges, badgeSheet], ['🏆', 'Cups', e.cups, cupSheet]].concat(e.hill ? [['👑', 'King of the Hill', e.hill, hillSheet]] : []).concat(e.monthly ? [['🌟', 'Monthly', e.monthly, monthSheet]] : []).concat(e.squads ? [['⚔️', 'Squads', e.squads, squadSheet]] : []).concat(e.pictures ? [['🖼️', 'Pictures', e.pictures, pictureSheet]] : []).concat(e.cat ? [['🐾', '???', e.cat]] : []).concat(e.peak ? [['⛰️', 'Hold the hill', e.peak, peakSheet]] : []).map(function (x) {
+        var li = el('li'), b = el(friend || !x[3] ? 'div' : 'button', 'from'), text = el('span');
+        if (x[3] && !friend) { b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); }
         b.appendChild(el('i', '', x[0])); text.appendChild(el('b', '', x[1])); text.appendChild(document.createTextNode(points(x[2]))); b.appendChild(text);
-        if (!friend) b.addEventListener('click', function () { openSheet(x[0] + ' ' + x[1], x[3](x[2])); });
+        if (x[3] && !friend) b.addEventListener('click', function () { openSheet(x[0] + ' ' + x[1], x[3](x[2])); });
         li.appendChild(b); return li;
       }));
     }
