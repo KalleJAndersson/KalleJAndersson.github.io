@@ -30,9 +30,9 @@
     for (i = 0; i < w / 17; i++) { x = x0 + r() * w; blade(c, x, y + 60, 90 + r() * 110 * tall, (r() - 0.5) * 70, 7 + r() * 5, ['#8fcf66', '#7cc256', '#9bd873'][i % 3]); }
   }
 
-  function kitchen(c, x0, x1, y) {
+  function kitchen(c, x0, x1, y, y0) {
     var i, j, w = x1 - x0;
-    for (i = Math.floor(x0 / 96) * 96; i < x1; i += 96) for (j = -20; j < y; j += 96) box(c, i + 3, j + 3, 90, 90, 9, (i / 96 + (j + 20) / 96) % 2 ? '#fff1d6' : '#ffe8c2');
+    for (i = Math.floor(x0 / 96) * 96; i < x1; i += 96) for (j = -20 - Math.ceil(-y0 / 192) * 192; j < y; j += 96) box(c, i + 3, j + 3, 90, 90, 9, (i / 96 + Math.abs(j + 20) / 96) % 2 ? '#fff1d6' : '#ffe8c2');
     // a window with the garden outside
     var a = x0 + w * 0.5 - 130; box(c, a, 40, 260, 180, 14, '#fff'); box(c, a + 12, 52, 236, 156, 8, '#9adcf5'); c.save(); c.beginPath(); c.rect(a + 12, 52, 236, 156); c.clip(); S.cloud(c, a + 80, 100, 0.7); c.translate(a, 0); S.hills(c, 260, 208, 176, 34, 130, '#8fce66', 3); c.restore(); box(c, a + 125, 46, 10, 166, 0, '#fff'); box(c, a - 14, 212, 288, 16, 6, '#fff'); box(c, a - 14, 224, 288, 5, 2, 'rgba(150,90,40,.25)');
     // giant jam jar and mug on the counter
@@ -40,20 +40,21 @@
     S.at(c, x0 + w * 0.9, y, 1.2, function () { oval(c, 0, 0, 62, 8, 'rgba(120,60,20,.2)'); path(c, 'M46 -84 Q92 -88 86 -50 Q80 -22 42 -28', null, '#3a94c4', 13); path(c, 'M-52 -108 L52 -108 L46 -8 Q44 0 34 0 L-34 0 Q-44 0 -46 -8Z', '#59b8e2'); path(c, 'M-40 -94 L-36 -20', null, 'rgba(255,255,255,.55)', 7); S.face(c, 4, -58, 1.5, 'smile', '#1f4d6b'); oval(c, 0, -108, 52, 9, '#fff'); });
   }
 
-  function backdrop(c, level, x0, x1, H, r) {
+  function backdrop(c, level, x0, x1, H, r, y0) {
     var P = PLACES[level.place], w = x1 - x0, low = Math.max(level.left.y, level.right.y), i;
-    c.fillStyle = lin(c, 0, low + 40, P.sky); c.fillRect(x0, 0, w, H);
-    if (level.place === 'kitchen') kitchen(c, x0, x1, Math.min(level.left.y, level.right.y) - 2);
+    c.fillStyle = lin(c, 0, low + 40, P.sky); c.fillRect(x0, y0, w, H - y0);
+    if (level.place === 'kitchen') kitchen(c, x0, x1, Math.min(level.left.y, level.right.y) - 2, y0);
     else {
       S.glow(c, x0 + w * 0.84, 110, 190, '255,240,170', 0.9); disc(c, x0 + w * 0.84, 110, 40, '#ffe27a');
       [[0.12, 90, 1.1], [0.42, 150, 0.7], [0.63, 80, 0.9]].forEach(function (a) { S.cloud(c, x0 + w * a[0], a[1], a[2], '#fff', '#d9edf5'); });
+      for (i = 0; i * 130 < -y0 - 40; i++) S.cloud(c, x0 + w * [0.7, 0.25, 0.55, 0.85][i % 4], -60 - i * 130, [0.8, 1.1, 0.7][i % 3], '#fff', '#d9edf5'); // held upright: more sky
       lawn(c, x0, x1, low - 20, r, level.place === 'sidewalk' ? 0.35 : 1);
       if (level.place === 'puddle') { mushroom(c, x0 + w * 0.07, low + 10, 1.15); mushroom(c, x0 + w * 0.155, low + 10, 0.65); mushroom(c, x0 + w * 0.94, low + 10, 0.95); }
       else if (level.place === 'garden') { daisy(c, x0 + w * 0.06, low - 190, 220, 1, '#fff'); daisy(c, x0 + w * 0.15, low - 110, 140, 0.7, '#ffb3d0'); daisy(c, x0 + w * 0.93, low - 170, 220, 0.9, '#c9a9f2'); }
       else { daisy(c, x0 + w * 0.05, low - 130, 140, 0.8, '#ffd23f', '#ffb52e'); daisy(c, x0 + w * 0.94, low - 110, 120, 0.7, '#ffd23f', '#ffb52e'); }
     }
     // a pale haze, so twigs and dots stand out
-    c.fillStyle = 'rgba(255,252,240,.34)'; c.fillRect(x0, 0, w, H);
+    c.fillStyle = 'rgba(255,252,240,.34)'; c.fillRect(x0, y0, w, H - y0);
     // the gap
     var L = level.left.x - 2, R = level.right.x + 2, t = Math.max(level.left.y, level.right.y);
     c.fillStyle = lin(c, t, H, P.deep); c.globalAlpha = 0.5; c.fillRect(L, t + 40, R - L, H); c.globalAlpha = 1;
@@ -85,15 +86,15 @@
     if (place !== 'kitchen') for (i = a + 20; i < b - 20; i += 38 + r() * 46) if (place !== 'sidewalk' || r() < 0.4) S.tuft(c, i, y + 3, 0.5 + r() * 0.3, place === 'sidewalk' ? '#7cb352' : P.lip);
   }
 
-  function pebble(c, poly) {
-    c.beginPath(); poly.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath();
+  function pebble(c, poly, H) {
+    c.beginPath(); poly.forEach(function (p, i) { var y = p[1] === 600 ? H : p[1]; if (i) c.lineTo(p[0], y); else c.moveTo(p[0], y); }); c.closePath();
     c.save(); c.fillStyle = lin(c, 414, 600, ['#d9d5cc', '#8b877e']); c.fill(); c.clip();
     oval(c, 466, 436, 20, 8, 'rgba(255,255,255,.6)', -0.35); [[500, 470, 7], [460, 500, 9], [492, 540, 8]].forEach(function (a) { oval(c, a[0], a[1], a[2], a[2] * 0.6, 'rgba(90,85,78,.4)'); });
     c.restore(); c.strokeStyle = '#6f6b63'; c.lineWidth = 3; c.stroke();
   }
-  function shelf(c, poly, place) {
+  function shelf(c, poly, place, y0) {
     var x = Math.min(poly[0][0], poly[1][0]), y = Math.min(poly[0][1], poly[2][1]), w = Math.abs(poly[1][0] - poly[0][0]), h = Math.abs(poly[2][1] - poly[0][1]);
-    if (place !== 'kitchen') box(c, x + w / 2 - 4, 0, 8, y + 4, 3, '#8a5a34');
+    if (place !== 'kitchen') box(c, x + w / 2 - 4, y0, 8, y + 4 - y0, 3, '#8a5a34');
     box(c, x, y, w, h, 7, place === 'kitchen' ? '#9fb0bf' : '#a96f3f'); box(c, x + 3, y + 3, w - 6, 6, 3, 'rgba(255,255,255,.45)');
     c.strokeStyle = place === 'kitchen' ? '#5f7181' : '#6d4322'; c.lineWidth = 2.5; box(c, x, y, w, h, 7); c.stroke();
   }
@@ -111,12 +112,14 @@
     path(c, 'M' + (x + 34) + ' ' + (y - 58) + ' l3 -8 3 8 8 3 -8 3 -3 8 -3 -8 -8 -3Z', '#ffd23f');
   }
 
-  function scene(c, level, x0, x1, H) {
+  // y0 and H are the top and bottom of what is painted, end where the nest and the sugar stand (all optional but H).
+  function scene(c, level, x0, x1, H, y0, end) {
+    y0 = y0 || 0; end = end || { nest: root.TT.nestX(level), goal: root.TT.goalX(level) };
     var r = S.rand(level.id.length * 977 + level.left.x), polys = root.TT.solidsOf(level);
-    backdrop(c, level, x0, x1, H, r);
-    if (level.id === 'stem') (level.anchors || []).forEach(function (a) { daisy(c, a.x, a.y - 22, 460, 0.95, a.x < 480 ? '#ff9ec1' : '#fff'); });
-    polys.forEach(function (poly, i) { if (i < 2) ledge(c, level.place, i, poly, x0, x1, H, r); else if (poly[0][1] < 300) shelf(c, poly, level.place); else pebble(c, poly); });
-    nest(c, root.TT.nestX(level), level.left.y); sugar(c, root.TT.goalX(level), level.right.y);
+    backdrop(c, level, x0, x1, H, r, y0);
+    if (level.id === 'stem') (level.anchors || []).forEach(function (a) { daisy(c, a.x, a.y - 22, Math.max(460, H - a.y + 22), 0.95, a.x < 480 ? '#ff9ec1' : '#fff'); });
+    polys.forEach(function (poly, i) { if (i < 2) ledge(c, level.place, i, poly, x0, x1, H, r); else if (poly[0][1] < 300) shelf(c, poly, level.place, y0); else pebble(c, poly, H); });
+    nest(c, end.nest, level.left.y); sugar(c, end.goal, level.right.y);
   }
   root.TrussArt = { scene: scene };
 })(window);
