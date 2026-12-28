@@ -11,6 +11,21 @@ var slowUntil = 0; // after one slow answer the rest of the page doesn't wait to
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 
+// "Your turn!" in a duel (js/push.js, worker/push.js in Peasant-s-Bargain/vp). A tap opens it.
+self.addEventListener('push', function (e) {
+  var m = {};
+  try { m = e.data.json(); } catch (err) { /* say something anyway: the browser demands it */ }
+  if (self.navigator.setAppBadge) self.navigator.setAppBadge().catch(function () {});
+  e.waitUntil(self.registration.showNotification(m.title || '🤺 Your turn!', {
+    body: m.body || 'A friend has played in your duel.', icon: '/planner/icons/vb-192.png', tag: 'duel-' + (m.duel || ''), renotify: true, data: { duel: /^[0-9A-Z]{8}$/.test(m.duel) ? m.duel : '' }
+  }));
+});
+self.addEventListener('notificationclick', function (e) {
+  var link = '/duel.html' + (e.notification.data.duel ? '#duel=' + e.notification.data.duel : '');
+  e.notification.close();
+  e.waitUntil(self.clients.openWindow(link));
+});
+
 self.addEventListener('fetch', function (e) {
   var req = e.request, url = req.url.split(/[?#]/)[0].replace(/\/index\.html$/, '/');
   if (req.method !== 'GET' || req.headers.has('range') || url.indexOf(self.location.origin + '/') !== 0) return;

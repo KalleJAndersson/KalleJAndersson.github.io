@@ -189,6 +189,24 @@
         el('span', done && b.them > b.us ? 'top' : '', d.foe ? clean(d.foe) : 'Friend'), el('span', done && b.them > b.us ? 'top' : '', side(b.them, b.ready ? 'Secret' : '–'))])]);
     }));
   }
+  // "Tell me when it's my turn": a notification on the phone (vp js/push.js, a copy in planner/js/). Only for who has a duel going.
+  var push = root.VBPush && root.VBPush({ api: M.url, cid: M.cid, sw: '/sw.js' }), pushOk = false, pushBusy = false;
+  function tellRow() {
+    if (!push || !(list || []).some(function (d) { return d.turn; })) return null;
+    var s = push.now();
+    if (s.can === 'home') return el('p', 'muted', '🔔 Want to know when it’s your turn? Add the arcade to your Home Screen and open the duels from there.');
+    if (!pushOk || s.can === 'no') return null;
+    if (s.can === 'blocked') return el('p', 'muted', '🔕 Notifications are blocked in your browser’s settings.');
+    return btn(pushBusy ? 'One moment…' : s.on ? '🔔 I’m told when it’s my turn' : '🔔 Tell me when it’s my turn', 'tell', function () {
+      if (pushBusy) return;
+      var was = s.on, done = was ? push.off() : push.on();
+      pushBusy = true; draw();
+      done.then(function (n) { pushBusy = false; draw(); if (n.on !== was) toast(n.on ? 'You get a notification when it’s your turn.' : 'No more notifications.'); },
+        function (e) { pushBusy = false; draw(); toast(e.name === 'AbortError' || e.name === 'NotAllowedError' ? 'This browser can’t get notifications.' : 'That didn’t work. Try again in a moment.'); });
+    });
+  }
+  if (push) push.state().then(function () { pushOk = true; draw(); }, function () { /* an older mailbox, or no internet: no button */ });
+
   function outcome(d) { return d.over === 'won' ? '🏆 You won the duel!' : d.over === 'lost' ? clean(d.foe) + ' won the duel' : d.over === 'draw' ? '🤝 A draw!' : d.over === 'late' ? 'The duel ran out of time' : d.youLeft ? 'You left the duel' : clean(d.foe) + ' left the duel'; }
   function days(d) { var n = Math.ceil((d.until - Date.now()) / 864e5); return n > 7 ? '' : n > 1 ? n + ' days left' : 'Last day!'; }
 
@@ -206,6 +224,7 @@
       else if (d.turn === 'you') box.push(el('p', 'say', last.ready ? foe + ' has played ' + title(last.folder) + '. Same board, your turn!' : 'You play ' + title(last.folder) + ' first.'), btn('Play', 'go big', function () { play(d); }));
       else if (!d.foe) box.push(el('p', 'say', 'Now send it to a friend. They get exactly the same board.'), btn('Send to a friend', 'main big', function () { share(d); }));
       else box.push(el('p', 'say', 'Waiting for ' + foe + ' to play.'), btn('Send a reminder', '', function () { share(d); }));
+      if (d.turn === 'foe') box.push(tellRow());
       if (!d.over && days(d)) box.push(el('p', 'muted', days(d)));
     }
     var foot = [back];
@@ -220,7 +239,7 @@
   function part(name, all) { return all.length ? el('section', 'panel', [el('h3', '', name), el('ul', 'duels', all.map(row))]) : null; }
   function home() {
     var mine = list.filter(function (d) { return d.turn === 'you' || d.fresh; }), theirs = list.filter(function (d) { return d.turn === 'foe'; }), done = list.filter(function (d) { return d.over && !d.fresh; }).slice(0, 10);
-    return [part('Your turn', mine), el('section', 'panel stack', [list.length ? null : el('p', 'say', 'Play a round and send it to a friend, who gets exactly the same board. Then it is their turn to send one back. First to three boards wins.'), btn('New duel', 'go big', function () { newDuel(); })]), part('Waiting for your friend', theirs), part('Finished', done)];
+    return [part('Your turn', mine), el('section', 'panel stack', [list.length ? null : el('p', 'say', 'Play a round and send it to a friend, who gets exactly the same board. Then it is their turn to send one back. First to three boards wins.'), btn('New duel', 'go big', function () { newDuel(); })]), part('Waiting for your friend', theirs), tellRow(), part('Finished', done)];
   }
   function inviteView(d) {
     var f = d.boards.length ? d.boards[0].folder : '', by = clean(d.by), name = nameField();
