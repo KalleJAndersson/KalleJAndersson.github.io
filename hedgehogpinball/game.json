@@ -3,5 +3,6 @@
   "title": "Hedgehog Pinball",
   "shelves": ["daily", "battle", "cup", "quick"],
   "board": "points",
-  "hill": {"secs": 75, "typical": [12000, 30000, 60000]}
+  "hill": {"secs": 75, "typical": [12000, 30000, 60000]},
+  "duel": true
 }

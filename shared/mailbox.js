@@ -67,7 +67,7 @@
   var GAME = (/\/([^\/]+)\/(index\.html)?$/.exec(loc.pathname) || [])[1] || '';
   var PLAYED_EVERY = 10 * 60e3, FINISHED_EVERY = 15e3;
 
-  // In the frame of a round in King of the Hill (hill.html): no tabs that lead away, and no word about squad battles.
+  // In the frame of a round in King of the Hill (hill.html) or a duel (duel.html): no tabs that lead away, and no word about squad battles.
   var HILL = !!GAME && /[?&]hill=/.test(loc.search);
   if (HILL) {
     doc.documentElement.setAttribute('data-moregames', 'off');
@@ -435,6 +435,9 @@
   // King of the Hill (hill.html). A match begins: { match, of, real, seat, start: 1 }. How it went: { match, place, of, real, seat, got: { folder: score },
   // told: { 1-3: the seat seen in that place } }. Answers { points, done, held }: points for the podium, and if a member has to look at it first.
   function hill(o) { return post('/hill', Object.assign({ cid: cid(), name: nameMe() }, o)); }
+  // Duels (duel.html): the player's own, one from an invitation, and a move: { do: 'create' | 'join' | 'pick' | 'score' | 'leave' | 'seen', ... }.
+  function duels() { return get('/duels?cid=' + encodeURIComponent(cid())); }
+  function duel(o) { return typeof o === 'string' ? get('/duel?code=' + encodeURIComponent(o) + '&cid=' + encodeURIComponent(cid())) : post('/duel', Object.assign({ cid: cid(), name: nameMe() }, o)); }
   // Hold the hill (Kalle, 28 Dec 2026): one player holds it until someone beats their score, and every day on it gives points. For games on
   // the shelf "peak" in their game.json, which call this with the score of every finished round. The arcade page shows who holds it.
   function peak(score) {
@@ -544,7 +547,7 @@
 
   // Presents for friends (cabin.html). Without o: what there is. o: { do: 'send' | 'open', ... }.
   function presents(o) { return o ? post('/presents', Object.assign({ cid: cid(), name: nameMe() }, o)) : get('/presents?cid=' + encodeURIComponent(cid())); }
-  var api = { presents: presents, shorten: shorten, longLink: longLink, opening: opening, url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, peak: peak, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  var api = { presents: presents, shorten: shorten, longLink: longLink, opening: opening, url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, duels: duels, duel: duel, peak: peak, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 
   welcome();
   showDaily();

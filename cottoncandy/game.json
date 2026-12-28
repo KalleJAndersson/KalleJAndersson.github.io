@@ -3,5 +3,6 @@
   "title": "Cotton Candy Toss",
   "shelves": ["daily", "battle", "cup", "quick", "kids"],
   "board": "own",
-  "hill": {"secs": 75, "typical": [500, 1500, 3000]}
+  "hill": {"secs": 75, "typical": [500, 1500, 3000]},
+  "duel": true
 }

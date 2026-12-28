@@ -486,7 +486,7 @@
       var answer = !guestApi() ? null : fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j || {}; }, function () { return {}; });
       // The player's own arcades come only from the mailbox, so they are taken however late it answers.
-      if (answer) answer.then(function (j) { if (j.cat !== undefined) { state.cat = j.cat; renderCat(view()); } if (j.together !== undefined) { state.together = j.together; renderTogether(view()); } if (j.peaks) { state.peaks = j.peaks; renderPeak(view()); } if (j.records || j.monthly) { state.records = j.records || null; state.monthly = j.monthly || null; renderRecords(view()); renderMonth(); renderBoard(); } F.takeHalls(j); F.takeSquads(j); takePrefs(j); F.render(view()); layout(); });
+      if (answer) answer.then(function (j) { if (j.cat !== undefined) { state.cat = j.cat; renderCat(view()); } if (j.together !== undefined) { state.together = j.together; renderTogether(view()); } if (j.peaks) { state.peaks = j.peaks; renderPeak(view()); } if (j.records || j.monthly) { state.records = j.records || null; state.monthly = j.monthly || null; renderRecords(view()); renderMonth(); renderBoard(); } F.takeHalls(j); F.takeSquads(j); F.takeDuels(j); takePrefs(j); F.render(view()); layout(); });
       var asked = !answer ? {} : Promise.race([
         answer,
         new Promise(function (done) { setTimeout(done, 4000, {}); })
@@ -494,7 +494,7 @@
       p = Promise.all([stats('scores'), stats('plays').catch(function () { return { data: null }; }), asked]).then(function (res) {
         state.plays = res[1].data || {};
         showHeld(S.heldScores(res[0].data).waiting.length);
-        return { players: S.playerRanking(res[0].data, ids(), undefined, view()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), others: S.othersPlaying(res[1].data, ids(), cid, Date.now()), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves, halls: res[2].halls, squads: res[2].squads, squadsOpen: res[2].squadsOpen, squadFrom: res[2].squadFrom, hallFrom: res[2].hallFrom, hallBadges: res[2].hallBadges };
+        return { players: S.playerRanking(res[0].data, ids(), undefined, view()), games: S.mostPlayed(res[1].data, ids()), today: S.playerOfDay(res[0].data, ids(), S.swedishDay()), me: mine(Object.assign(S.playerStanding(res[0].data, ids(), cid), { earned: S.earned(res[0].data, ids(), cid) })), others: S.othersPlaying(res[1].data, ids(), cid, Date.now()), challengePoints: !!res[2].challengePoints || !!(res[0].data && res[0].data.bonus), cup: res[2].cup || null, titles: S.titles(res[0].data, view(), cid), saves: !!res[2].saves, halls: res[2].halls, squads: res[2].squads, squadsOpen: res[2].squadsOpen, squadFrom: res[2].squadFrom, duels: res[2].duels, hallFrom: res[2].hallFrom, hallBadges: res[2].hallBadges };
       });
     } else if (state.guest && guestApi()) {
       p = fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
@@ -503,7 +503,7 @@
           if (!j || !Array.isArray(j.players)) return null;
           takePrefs(j);
           // An older mailbox sends no games: count every game from 3 so the list still shows.
-          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), others: Array.isArray(j.others) ? j.others : [], challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, squads: j.squads, squadsOpen: j.squadsOpen, squadFrom: j.squadFrom, hallFrom: j.hallFrom, hallBadges: j.hallBadges, records: j.records, monthly: j.monthly, together: j.together || null, peaks: j.peaks || null, cat: j.cat || null };
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), others: Array.isArray(j.others) ? j.others : [], challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, squads: j.squads, squadsOpen: j.squadsOpen, squadFrom: j.squadFrom, duels: j.duels, hallFrom: j.hallFrom, hallBadges: j.hallBadges, records: j.records, monthly: j.monthly, together: j.together || null, peaks: j.peaks || null, cat: j.cat || null };
         });
     } else {
       p = Promise.resolve(null);
@@ -538,6 +538,7 @@
       if (r.monthly) state.monthly = r.monthly;
       F.takeHalls(r);
       F.takeSquads(r);
+      F.takeDuels(r);
       notePassed(r.me);
       state.hallStatus = 'ready';
       try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints, cup: r.cup, together: state.together, peaks: state.peaks, cat: state.cat, titles: r.titles, saves: r.saves, halls: state.halls, hallBadges: state.hallBadges })); } catch (e) { /* private mode */ }
@@ -1384,7 +1385,7 @@
   // and the cat and "Surprise me" right after it sit under it.
   var BESIDE = { again: 0, daily: 1, creature: 0, start: 1 }; // 1: a row with big cards, only one of those fits beside the game
   function layout() {
-    var q = F.topSquad(), urgent = q && q.phase !== 'sent' && F.squadNews(q) && !$('own').hidden ? ['own'] : [];
+    var q = F.topSquad(), urgent = (q && q.phase !== 'sent' && F.squadNews(q) || F.duelsWaiting().length) && !$('own').hidden ? ['own'] : [];
     // The player's own rows are not made before the games are in.
     var parts = A.parts(A.rows()).filter(function (p) { return $(p.id); });
     var show = A.plan(A.saved(), { fresh: howFar() < STEP.own, urgent: urgent, rows: A.rows() }).filter($);

@@ -957,7 +957,7 @@
 
   function startRun() { film(beginRun); }
   function beginRun() {
-    S = JJ.newRun((Math.random() * 1e9) >>> 0);
+    S = JJ.newRun(window.BOARD_SEED || (Math.random() * 1e9) >>> 0);
     shelf = [];
     JJ.startJar(S);
     ['title', 'over', 'shop', 'map', 'lvl'].forEach(function (id) { $(id).classList.add('hidden'); });

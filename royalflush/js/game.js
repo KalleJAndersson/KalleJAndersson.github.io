@@ -31,7 +31,7 @@
   function warm() { var c = document.createElement('canvas').getContext('2d'); for (var i = 0; i < 52; i++) D.put(c, i, 0, 0, P.s); D.put(c, R.JOKER, 0, 0, P.s); D.put(c, R.DUCK, 0, 0, P.s); ['calm', 'worry', 'panic', 'glee'].forEach(function (m) { D.sit(c, m, 0, 0, P.ks, 0, true); D.sit(c, m, 0, 0, P.ks); }); }
 
   function start() {
-    mode = 'play'; g = R.newGame(Date.now() % 1e9); reset(); $('card').classList.remove('show'); $('hands').classList.remove('show'); K.show('play'); document.body.classList.remove('done');
+    mode = 'play'; g = R.newGame(window.BOARD_SEED || Date.now() % 1e9); reset(); $('card').classList.remove('show'); $('hands').classList.remove('show'); K.show('play'); document.body.classList.remove('done');
     for (var i = 0; i < 25; i++) drop[i] = 5.5 + (4 - ((i / 5) | 0)) * 0.5 + (i % 5) * 0.25; hud();
   }
   function reset() { path = []; kind = 0; drop = []; gone = []; words = []; puffs = []; water = g.water; shown = 0; busy = 0; over = 0; wrong = glad = shake = whirl = 0; idle = show = 0; tip = null; K.dropPics(); place(); warm(); dirty = true; now(); }

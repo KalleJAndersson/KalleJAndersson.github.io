@@ -3,5 +3,6 @@
   "title": "Sloth in a Hurry",
   "shelves": ["daily", "battle", "sudden", "cup", "quick"],
   "board": "points",
-  "hill": {"secs": 60, "typical": [500, 2200, 7000]}
+  "hill": {"secs": 60, "typical": [500, 2200, 7000]},
+  "duel": true
 }

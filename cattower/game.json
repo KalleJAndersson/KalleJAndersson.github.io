@@ -3,5 +3,6 @@
   "title": "Cat Tower",
   "shelves": ["daily", "battle", "cup", "quick"],
   "board": "points",
-  "hill": {"secs": 90, "typical": [500, 1800, 4500]}
+  "hill": {"secs": 90, "typical": [500, 1800, 4500]},
+  "duel": true
 }

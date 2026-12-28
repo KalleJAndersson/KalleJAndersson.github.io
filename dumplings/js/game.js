@@ -689,7 +689,7 @@
   var dailyKey = null;
   function newRun(seed, key) {
     dailyKey = typeof key === 'string' ? key : null;
-    S = DG.newRun(dailyKey ? seed : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
+    S = DG.newRun(dailyKey ? seed : window.BOARD_SEED || (Date.now() ^ (Math.random() * 1e9)) >>> 0);
     seen = {};
     startDay();
   }

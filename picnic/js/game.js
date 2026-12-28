@@ -76,7 +76,7 @@
       g = save.dailyRun && save.dailyRun.key === k && !save.dailyRun.game.over ? save.dailyRun.game : PP.newGame(PP.dailySeed(k), 'daily');
     } else {
       dayKey = '';
-      if (!(save.current && !save.current.over)) { save.current = PP.newGame((Math.random() * 2e9) | 0, 'classic'); save.games++; }
+      if (!(save.current && !save.current.over)) { save.current = PP.newGame(window.BOARD_SEED || (Math.random() * 2e9) | 0, 'classic'); save.games++; }
       g = save.current;
     }
     $('home').classList.add('hidden');

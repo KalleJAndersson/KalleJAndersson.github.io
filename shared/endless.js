@@ -64,7 +64,8 @@
       $('card').classList.remove('show'); $('dailyOut').textContent = ''; $('rankOut').textContent = ''; K.text($('score'), '0');
       K.show('play'); o.start(r); if (r.casual) passed = true;
     }
-    function play() { begin({ daily: null, seed: (Date.now() ^ Math.random() * 1e9) >>> 0 || 1 }); }
+    // BOARD_SEED: set by duel.html, so both players get the same board
+    function play() { begin({ daily: null, seed: root.BOARD_SEED || (Date.now() ^ Math.random() * 1e9) >>> 0 || 1 }); }
     var live = 0;
     // For squad battles (shared/battle.js): the score right now, null when no round is going on.
     root.RoundNow = function () { return round && !over && !round.casual ? Math.max(0, Math.round(live)) : null; };
