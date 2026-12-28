@@ -6,8 +6,11 @@
 //   - a ▶ Play link takes them along as #vp.<id>.<renamed>.<name> (added only on the click, so a
 //     copied link never carries them). The game keeps them if it does not know the player;
 //   - after the name come the settings (js/settings.js), for the sound and calm mode to be right from the start;
-//   - the game tells this page (postMessage to the tab that opened it) who the player is and which
-//     scores it has sent. A player the games already know keeps that name and id, here too.
+//   - games open in the same tab (Kalle, 28 Dec 2026: no pile of tabs after a game night), so the way back brings
+//     the news: every link from there to here ends in #vb=<who the player is, which scores were sent, ...>. A player
+//     the games already know keeps that name and id, here too. With the browser's own back button there is no such
+//     link; then this page asks for it by going through back.html on the games' address, which leads straight back.
+//   - a game that was opened in a tab of its own from an older copy of this page still tells it with postMessage.
 // The games' half is in shared/mailbox.js on the site. Saved under the same names as there:
 // "lb.name", "mb.cid", "lb.sent.<game>", "mb.last.<game>" (when it was last played, ms) and
 // "mb.daily.<game>" (days its daily was finished, newest first), "mb.week" (the week's finished dailies, for the
@@ -32,6 +35,21 @@
     'Twirly Unlikely Upbeat Velvet Whistly Wild Wise Witty Wonky Zany Zen Zesty Zippy Dancing Electric ' +
     'Friendly Humble Jubilant Laughing Peckish Radiant Bubbly Breezy Chilly Crafty Crispy Dapper Dashing').split(' ');
   function randomName() { return 'The ' + WORDS[Math.floor(Math.random() * WORDS.length)] + ' Player'; }
+
+  // The end of a link back from the games ("#vb=..."): { type: 'vb-player', ... }, or null.
+  function unpack(hash) {
+    var m = /^#vb=([A-Za-z0-9_-]+)$/.exec(hash || ''), o;
+    if (!m) return null;
+    try {
+      o = JSON.parse(decodeURIComponent(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')).replace(/[^]/g, function (c) { return '%' + ('0' + c.charCodeAt(0).toString(16)).slice(-2); })));
+    } catch (e) { return null; }
+    return o && typeof o === 'object' && o.type === 'vb-player' ? o : null;
+  }
+
+  // The favourites at the end of a link to the games, after the name: ".f<time>-<id>~<id>". The games keep them for progress.html.
+  function favTail(f) {
+    return f && f.at ? '.f' + f.at.toString(36) + '-' + f.ids.filter(function (id) { return /^[a-z0-9-]{1,60}$/.test(id); }).join('~') : '';
+  }
 
   // Two hex digits per letter (names stop at ÿ), so a game that reads its own # links sees nothing in it.
   function tag(p) {
@@ -120,7 +138,7 @@
     return { last: last, days: days };
   }
 
-  var api = { marks: marks, history: history, WORDS: WORDS, GAMES: GAMES, tag: tag, merge: merge, randomName: randomName };
+  var api = { unpack: unpack, favTail: favTail, marks: marks, history: history, WORDS: WORDS, GAMES: GAMES, tag: tag, merge: merge, randomName: randomName };
   if (typeof window === 'undefined') return api;
 
   // ---- Browser ----------------------------------------------------------------
@@ -144,9 +162,45 @@
     if (name) { set('lb.name', name); set('lb.renamed', ''); }
   }
 
+  // ---- Out to a game and back, in the same tab ----
+  var OUT = 'vb.out'; // sessionStorage: how far down the page was when the player left for a game
+  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } return null; }
+
+  function comeBack() {
+    if (!away) return;
+    var out = ss(OUT), back = /^#vb=/.test(location.hash), m;
+    if (back) {
+      m = unpack(location.hash);
+      window.history.replaceState(window.history.state, '', location.pathname + location.search);
+      if (m && String(document.referrer).indexOf(GAMES + '/') === 0) take(m, null);
+    } else if (out !== null && fetchNews()) return;
+    ss(OUT, null);
+    if (out > 0) scrollBack(Number(out));
+  }
+  // The browser's back button: the news is on the games' address. back.html there comes straight back with it. Only once
+  // for each time out. Not without internet, and not in the app on an iPhone, which would open a window for it.
+  function fetchNews() {
+    if (window.navigator.onLine === false || window.navigator.standalone || ss('vb.asked')) { ss('vb.asked', null); return false; }
+    ss('vb.asked', '1');
+    location.replace(GAMES + '/back.html');
+    return true;
+  }
+  // To where the player was, when the page has grown that long. A touch or a turn of the wheel ends it.
+  function scrollBack(y) {
+    var until = Date.now() + 4000, stop = function () { until = 0; };
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, stop, { once: true, passive: true }); });
+    (function go() {
+      if (Date.now() > until) return;
+      if (document.documentElement.scrollHeight - window.innerHeight >= y && Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+      setTimeout(go, 100);
+    })();
+  }
+
   // First visit: a name and an id. A guest who has rated games keeps the id they had.
   api.start = function () {
     welcome();
+    comeBack();
     if (!CID.test(get('mb.cid'))) {
       var g = {};
       try { g = JSON.parse(get('planner.guest')) || {}; } catch (e) { /* none */ }
@@ -163,42 +217,51 @@
 
   // Hands the player to the games and listens for what they say. changed(): the name or scores moved.
   api.connect = function (changed) {
-    if (!away) return;
     document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a.play, a.thumb-link, a.start-card, a.win-game, a.keep-link, a.shelf-link');
+      var a = e.target.closest && e.target.closest('a[href]');
       if (!a || a.origin !== GAMES) return;
+      a.target = '_self'; // never a new tab, wherever the link is. Who asks for one (Ctrl, the middle button) still gets it.
+      if (!away) return;
+      if (!(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) { ss(OUT, String(Math.round(window.scrollY))); ss('vb.asked', null); }
       var folder = S.folderOf({ url: a.origin + a.pathname });
       if (folder) { set('mb.last.' + folder, String(Date.now())); setTimeout(changed, 0); }
       if (a.hash || !api.name() || !CID.test(api.cid())) return;
-      var href = a.getAttribute('href'), rel = a.rel;
-      a.rel = 'opener'; // lets the game answer
-      a.href = href + tag({ cid: api.cid(), name: api.name(), renamed: !!get('lb.renamed') }) + (V ? V.tail(V.get()) : '');
-      setTimeout(function () { a.setAttribute('href', href); a.rel = rel; }, 0);
+      var href = a.getAttribute('href');
+      a.href = href + tag({ cid: api.cid(), name: api.name(), renamed: !!get('lb.renamed') }) + (V ? favTail(V.favs()) + V.tail(V.get()) : '');
+      setTimeout(function () { a.setAttribute('href', href); }, 0);
     }, true);
+    if (!away) return;
+    // Back to a page that the browser kept as it was.
+    window.addEventListener('pageshow', function (e) { if (e.persisted && ss(OUT) !== null && !fetchNews()) ss(OUT, null); });
     window.addEventListener('message', function (e) {
       var m = e.data;
       if (e.origin !== GAMES || !m || m.type !== 'vb-player') return;
-      var sent = {};
-      Object.keys(m.sent || {}).forEach(function (k) { sent[k] = get(k); });
-      var r = merge({ cid: api.cid(), name: api.name(), renamed: !!get('lb.renamed'), sent: sent }, m);
-      set('mb.cid', r.cid); set('lb.name', r.name); set('lb.renamed', r.renamed ? '1' : '');
-      Object.keys(r.sent).forEach(function (k) { set(k, r.sent[k]); });
-      var have = { 'mb.week': get('mb.week'), 'mb.care': get('mb.care'), 'planner.first': get('planner.first'), 'planner.stars': get('planner.stars'), 'planner.kinds': get('planner.kinds') };
-      Object.keys(m.last || {}).forEach(function (k) { have['mb.last.' + k] = get('mb.last.' + k); });
-      Object.keys(m.daily || {}).forEach(function (k) { have['mb.daily.' + k] = get('mb.daily.' + k); });
-      var news = marks(have, m);
-      Object.keys(news).forEach(function (k) { set(k, news[k]); });
-      // Which games this phone can play without internet (shared/offline.js).
-      if (Array.isArray(m.saved)) set('planner.saved', JSON.stringify(m.saved.filter(function (f) { return /^[A-Za-z0-9_-]{1,60}$/.test(f); }).slice(0, 300)));
-      // Settings and favourites (js/settings.js): the newest wins, on both sides.
-      if (V) {
-        if (m.favs && V.takeFavs(m.favs)) setTimeout(changed, 0);
-        if (m.settings) V.take(m.settings);
-        if (e.source && (V.get().at > ((m.settings || {}).at || 0) || V.favs().at > ((m.favs || {}).at || 0))) e.source.postMessage({ type: 'vb-settings', settings: V.get(), favs: V.favs() }, GAMES);
-      }
-      if (r.tell && e.source) e.source.postMessage({ type: 'vb-rename', name: r.tell }, GAMES);
+      take(m, e.source);
       changed();
     });
   };
+
+  // What the games say about the player. from: the window to answer, or null when it came with a link.
+  function take(m, from) {
+    var sent = {};
+    Object.keys(m.sent || {}).forEach(function (k) { sent[k] = get(k); });
+    var r = merge({ cid: api.cid(), name: api.name(), renamed: !!get('lb.renamed'), sent: sent }, m);
+    set('mb.cid', r.cid); set('lb.name', r.name); set('lb.renamed', r.renamed ? '1' : '');
+    Object.keys(r.sent).forEach(function (k) { set(k, r.sent[k]); });
+    var have = { 'mb.week': get('mb.week'), 'mb.care': get('mb.care'), 'planner.first': get('planner.first'), 'planner.stars': get('planner.stars'), 'planner.kinds': get('planner.kinds') };
+    Object.keys(m.last || {}).forEach(function (k) { have['mb.last.' + k] = get('mb.last.' + k); });
+    Object.keys(m.daily || {}).forEach(function (k) { have['mb.daily.' + k] = get('mb.daily.' + k); });
+    var news = marks(have, m);
+    Object.keys(news).forEach(function (k) { set(k, news[k]); });
+    // Which games this phone can play without internet (shared/offline.js).
+    if (Array.isArray(m.saved)) set('planner.saved', JSON.stringify(m.saved.filter(function (f) { return /^[A-Za-z0-9_-]{1,60}$/.test(f); }).slice(0, 300)));
+    // Settings and favourites (js/settings.js): the newest wins, on both sides.
+    if (V) {
+      if (m.favs) V.takeFavs(m.favs);
+      if (m.settings) V.take(m.settings);
+      if (from && (V.get().at > ((m.settings || {}).at || 0) || V.favs().at > ((m.favs || {}).at || 0))) from.postMessage({ type: 'vb-settings', settings: V.get(), favs: V.favs() }, GAMES);
+    }
+    if (r.tell && from) from.postMessage({ type: 'vb-rename', name: r.tell }, GAMES);
+  }
   return api;
 });

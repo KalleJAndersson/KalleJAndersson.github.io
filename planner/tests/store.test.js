@@ -330,6 +330,14 @@ test('a new name goes to every board that still has the old one', () => {
     'not: already renamed, no score, or a race score of the old kind');
 });
 
+test('player: the link back from a game, and the favourites on the way there', () => {
+  const P = require('../js/player.js'), pack = o => '#vb=' + Buffer.from(JSON.stringify(o)).toString('base64url');
+  const msg = { type: 'vb-player', name: 'Åsa ★', cid: 'visitor001', sent: {}, last: { quilt: 5 } };
+  assert.deepStrictEqual(P.unpack(pack(msg)), msg);
+  ['', '#vb=', '#vb=%%', '#vb=abc', pack(null), pack({ type: 'other' }), '#friend=ABCD1234'].forEach(h => assert.strictEqual(P.unpack(h), null, h));
+  assert.strictEqual(P.favTail({ at: 36, ids: ['quilt', 'no-pop', 'BAD one'] }), '.f10-quilt~no-pop');
+  assert.strictEqual(P.favTail({ at: 0, ids: [] }), '');
+});
 test('player: the link tag and what a game\'s answer changes', () => {
   const P = require('../js/player.js');
   assert.strictEqual(P.tag({ cid: 'visitor001', name: 'Åsa', renamed: true }), '#vp.visitor001.1.c57361');
