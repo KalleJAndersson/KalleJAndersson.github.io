@@ -400,7 +400,15 @@
     played(); // a round can't end without a start (also covers games that never got a tap)
     var done = !!ls('mb.open.' + GAME);
     ls('mb.open.' + GAME, '');
-    post('/play', { game: GAME, cid: cid(), name: nameMe(), kind: 'finished', done: done }).then(function (r) { pieces(r.together); if (r.points > 0) showPoint(r.points, '🐾'); }).catch(function () {});
+    post('/play', { game: GAME, cid: cid(), name: nameMe(), kind: 'finished', done: done }).then(function (r) { pieces(r.together); if (r.points > 0) showPoint(r.points, '🐾'); invited(r.invited); }).catch(function () {});
+  }
+
+  // Somebody who came with a friend's invitation has finished a round on one more day. w: { days, need }, from the mailbox.
+  function invited(w) {
+    if (!w || !(w.days > 0)) return;
+    var sv = swedish();
+    if (w.days >= w.need) pop(sv ? '🧺 Du vann en korg till stugan!' : '🧺 Basket won! It’s in your cabin', 5500);
+    else pop(sv ? '🧺 Välkomstkorg: dag ' + w.days + ' av ' + w.need : '🧺 Welcome basket: day ' + w.days + ' of ' + w.need, 3500);
   }
 
   // World leaderboard: send a score, read a board.
@@ -544,7 +552,9 @@
 
   // Presents for friends (cabin.html). Without o: what there is. o: { do: 'send' | 'open', ... }.
   function presents(o) { return o ? post('/presents', Object.assign({ cid: cid(), name: nameMe() }, o)) : get('/presents?cid=' + encodeURIComponent(cid())); }
-  var api = { presents: presents, shorten: shorten, longLink: longLink, opening: opening, url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, peak: peak, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  // The player's invitations and who came with them (cabin.html). seen: the player knows now. Answers what shared/invites.js reads.
+  function invites() { return post('/invites', { cid: cid(), name: nameMe(), do: 'seen' }); }
+  var api = { presents: presents, invites: invites, shorten: shorten, longLink: longLink, opening: opening, url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, peak: peak, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 
   welcome();
   showDaily();
