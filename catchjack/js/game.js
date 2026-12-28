@@ -396,7 +396,7 @@
     last = now;
     if (mode === 'title') {
       demoSteer();
-      R.tick(run, dt);
+      FairPlay.even(dt, function (p) { R.tick(run, p); });
       if (run.over || run.z > run.track.len - 40) { run = R.newRun(0); dress(run); }
     } else if (mode === 'count') {
       var before = Math.ceil(countdown);
@@ -406,7 +406,7 @@
       $('count').classList.add('show');
       if (countdown <= 0) { mode = 'ride'; $('count').classList.remove('show'); SND.go(); }
     } else if (mode === 'ride') {
-      R.tick(run, dt);
+      FairPlay.even(dt, function (p) { R.tick(run, p); });
       handleEvents();
       taunts(dt);
       hud();

@@ -28,7 +28,7 @@
   function picture(el, p) { var c = document.createElement('canvas'), old = el.querySelector('canvas'); c.width = p.width; c.height = p.height; c.getContext('2d').drawImage(p, 0, 0); if (old) old.remove(); el.insertBefore(c, el.firstChild); }
   function clear() { fx.clear(); crumbs = []; later = []; wrongs = {}; shake = flash = acc = scare = 0; hold = spot = null; cam = -1.7; pick('dig'); mole = { x: 4, y: -1, fx: 4, fy: -1, t: 1, look: '' }; }
   st.onfit = function () {
-    top = 92; low = 86; u = Math.floor(Math.min((st.w - 6) / R.W, (st.h - top - low) / 7.6, 78)); left = Math.round((st.w - u * R.W) / 2); K.dropPics(); cached = {};
+    top = 92; low = 86; u = Math.floor(Math.min((st.w - 6) / R.W, (st.h - top - low) / (st.h > 600 ? 9.5 : 7.6), 78)); left = Math.round((st.w - u * R.W) / 2); K.dropPics(); cached = {};
     if (kit) { hearts(true); picture($('lamp'), D.lantern(70)); picture($('claw'), D.claw(80)); picture($('blanket'), D.quilt(80)); }
     if (mode === 'title') st.still(function (c) { spot = D.cover(c, st.w, st.h); });
     var l = []; [0, 1].forEach(function (n) { [0, 1, 2, 3, 4, 5, 6, 7].forEach(function (i) { [0, 1].forEach(function (q) { l.push(function () { D.soil(n, i, q, u); }); }); }); }); EndlessKit.warm(l);

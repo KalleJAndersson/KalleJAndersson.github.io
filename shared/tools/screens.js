@@ -5,6 +5,7 @@
 //   node shared/tools/screens.js quilt hanoi     just these folders (a page works too: nightbus/party.html)
 //   --out=/tmp/screens   where the pictures and report.json go
 //   --only=small,tablet  just these screens
+//   --desktop            computer screens with a mouse instead: Steam Deck, laptop, full HD, ultrawide
 //   --text               with bigger text (the setting in the arcade)
 //   --steps=4            how many buttons to press after the title
 //
@@ -35,13 +36,17 @@ const TURNED = {  // for games with <html data-phone="landscape">
   unfolded: { w: 829, h: 610, sw: 829, sh: 690 },
   tablet: { w: 1180, h: 746, sw: 1180, sh: 820 }
 };
+const DESKTOP = {  // the whole window, as in an app from a store
+  deck: { w: 1280, h: 800 }, laptop: { w: 1366, h: 650 }, hd: { w: 1920, h: 1080 }, ultrawide: { w: 2560, h: 1080 }
+};
 const MIN_TAP = 32;
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const a = args.find(x => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : d; };
 const OUT = path.resolve(opt('out', '/tmp/screens'));
 const STEPS = +opt('steps', 4);
-const ONLY = opt('only', '') ? opt('only', '').split(',') : Object.keys(SCREENS);
+const DESK = args.includes('--desktop');
+const ONLY = opt('only', '') ? opt('only', '').split(',') : Object.keys(DESK ? DESKTOP : SCREENS);
 
 const TYPES = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -64,6 +69,7 @@ function serve() {
 // Runs in the page: everything that does not fit.
 function audit([MIN, W, H]) {
   // W and H are the real screen: innerWidth grows when a page is too wide for a phone.
+  const big = (window.BigScreen || {}).z || 1; W = Math.floor(W / big); H = Math.floor(H / big);   // shared/bigscreen.js
   const out = [];
   const name = el => {
     const c = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).join('.') : '';
@@ -99,7 +105,7 @@ function audit([MIN, W, H]) {
     return false;
   };
   const se = document.scrollingElement;
-  if (se.scrollWidth > W + 1) out.push('SIDEWAYS page is ' + se.scrollWidth + ' wide on ' + W);
+  if (se.scrollWidth / big > W + 1) out.push('SIDEWAYS page is ' + Math.round(se.scrollWidth / big) + ' wide on ' + W);
   const taps = [...document.querySelectorAll('button,a[href],input,select,[role=button],[onclick],summary')].filter(shown);
   for (const el of taps) {
     const r = el.getBoundingClientRect();
@@ -173,8 +179,8 @@ function pick(done) {
 
 async function run(browser, base, game, size, screen, isLand) {
   const ctx = await browser.newContext({
-    viewport: { width: screen.w, height: screen.h }, screen: { width: screen.sw, height: screen.sh },
-    isMobile: true, hasTouch: true, deviceScaleFactor: 1, serviceWorkers: 'block'
+    viewport: { width: screen.w, height: screen.h }, screen: { width: screen.sw || screen.w, height: screen.sh || screen.h },
+    isMobile: !DESK, hasTouch: !DESK, deviceScaleFactor: 1, serviceWorkers: 'block'
   });
   // A secret page only opens for a player whose door is open (shared/secretdoor.js).
   if (/<html[^>]* data-secret/.test(fs.readFileSync(path.join(SITE, /\.html$/.test(game) ? game : game + '/index.html'), 'utf8'))) await ctx.addInitScript(() => localStorage.setItem('mb.room', '{"door":3}'));
@@ -187,12 +193,12 @@ async function run(browser, base, game, size, screen, isLand) {
     await page.goto(base + game + (/\.html/.test(game) ? '' : '/'), { waitUntil: 'load', timeout: 30000 });
     await page.waitForTimeout(1100);
     for (let i = 0; i <= STEPS; i++) {
-      const found = await page.evaluate(audit, [MIN_TAP, screen.w, screen.h]);
+      const found = await page.evaluate(audit, [DESK ? 20 : MIN_TAP, screen.w, screen.h]);
       rows.push({ step: i ? done[i - 1] : 'title', found, shot: await page.screenshot({ type: 'jpeg', quality: 70 }) });
       const next = await page.evaluate(pick, done);
       if (!next || i === STEPS) break;
       done.push(next);
-      await page.tap('[data-screens-go]', { timeout: 2500 }).catch(() => page.evaluate(() => {
+      await page[DESK ? 'click' : 'tap']('[data-screens-go]', { timeout: 2500 }).catch(() => page.evaluate(() => {
         const e = document.querySelector('[data-screens-go]'); if (e) e.click();
       }));
       await page.waitForTimeout(1100);
@@ -230,7 +236,7 @@ async function sheet(browser, game, runs) {
     const land = /data-phone="landscape"/.test(fs.readFileSync(file, 'utf8'));
     byGame[game] = [];
     ONLY.forEach((size, i) => jobs.push(async () => {
-      byGame[game][i] = await run(browser, base, game, size, (land ? TURNED : SCREENS)[size]);
+      byGame[game][i] = await run(browser, base, game, size, (DESK ? DESKTOP : land ? TURNED : SCREENS)[size]);
       if (byGame[game].filter(Boolean).length === ONLY.length) await finish(game, byGame[game]);
     }));
   }

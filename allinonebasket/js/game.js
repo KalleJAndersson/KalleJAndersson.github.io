@@ -23,7 +23,7 @@
   });
   function clear() { fx.clear(); marks = []; fly = []; shake = acc = dance = 0; cam = 1; held = null; wob = wobv = 0; lastX = 4; }
   st.onfit = function () {
-    u = Math.floor(Math.max(30, Math.min(st.w / 9.3, st.h / 10.5, 76))); bx = Math.round((st.w - 9 * u) / 2); K.dropPics(); st.still(function (c) { c.fillStyle = '#c9a9ec'; c.fillRect(0, 0, st.w, st.h); }); if (kit) { hearts(true); $('pot').t = null; }
+    u = Math.floor(Math.max(30, Math.min(st.w / 9.3, st.h / (st.h > 600 ? 13.4 : 10.5), 76))); bx = Math.round((st.w - 9 * u) / 2); K.dropPics(); st.still(function (c) { c.fillStyle = '#c9a9ec'; c.fillRect(0, 0, st.w, st.h); }); if (kit) { hearts(true); $('pot').t = null; }
     var l = []; [0, 1, 2, 3].forEach(function (d) { [0, 1, 2].forEach(function (p) { l.push(function () { D.hen(d, p, u); }); }); }); R.CARS.forEach(function (k) { [0, 1, 2, 3].forEach(function (i) { l.push(function () { D.car(k.name, i, k.len, u); }); }); }); [0, 1, 2].forEach(function (i) { l.push(function () { D.train(i, u, 0); }); l.push(function () { D.train(i, u, 1); }); }); l.push(function () { D.fox(0, u); }); l.push(function () { D.stall(u); }); EndlessKit.warm(l);
   };
 
@@ -113,7 +113,7 @@
       A.put(c, D.nest(u), x, yy + u * 0.16, 1); var hop = Math.abs(Math.sin(time * 2.2 + +k)) * u * 0.04; A.put(c, D.egg(u * 0.78, t === 'gold'), x, yy - u * 0.08 - hop, 1); if (t === 'gold') { c.globalAlpha = 0.5 + 0.4 * Math.sin(time * 6); A.D(c, x + u * 0.22, yy - u * 0.32, u * 0.06, '#fff'); c.globalAlpha = 1; }
     }
     if (q.type === 'road') q.cars.forEach(function (o) {
-      var at = R.car(q, o, g.t), p = q.period, from = (-bx) / u - 3, to = (st.w - bx) / u + 3; for (var a = at + Math.ceil((from - at) / p) * p; a < to; a += p) put(c, D.car(o.name, o.look, o.len, u), X(a), yy - u * 0.14 + Math.sin(time * 17 + o.x) * 0.6, q.dir);
+      var at = R.car(q, o, g.t), p = q.period, from = (-bx) / u - 3, to = (st.w - bx) / u + 3; for (var a = at + Math.ceil((from - at) / p) * p; a < to; a += p) { c.globalAlpha = side(a, o.len / 2); if (c.globalAlpha) put(c, D.car(o.name, o.look, o.len, u), X(a), yy - u * 0.14 + Math.sin(time * 17 + o.x) * 0.6, q.dir); } c.globalAlpha = 1;
     });
     if (q.type === 'rail') {
       var tr = R.train(q, g.t), warn = tr < 0; [-0.5, 8.5].forEach(function (z) { A.put(c, D.signal(warn || tr < 0.6 ? 1 + Math.floor(time * 5) % 2 : 0, u * 0.85), X(z), yy - u * 0.3, 1); });
@@ -121,6 +121,8 @@
       if (tr >= 0 && tr < 3) { if (q.roar !== Math.floor(g.t) && tr < 0.1 && mode === 'play' && Math.abs(y - cam) < 9) { q.roar = Math.floor(g.t); K.sfx('train'); } var f = R.nose(q, g.t); for (i = 0; i < 4; i++) { x = f - q.dir * (2 + i * 4); if (X(x) > -u * 3 && X(x) < st.w + u * 3) put(c, D.train(q.look, u, i ? 1 : 0), X(x), yy - u * 0.14, q.dir); } }
     }
   }
+  // Cars drive in at the edge of the lanes, as on a phone: on a wide screen they fade in there.
+  function side(x, half) { return FairPlay.fade(Math.max(-x, x - 8) - half, 0.8, 1); }
   function put(c, pic, x, y, dir) { if (dir > 0) { A.put(c, pic, x, y, 1); return; } c.save(); c.translate(x, y); c.scale(-1, 1); A.put(c, pic, 0, 0, 1); c.restore(); }
   function hen(c, p) {
     if (g.down > 0 || (g.over && mode !== 'title')) return; if (g.safe > 0 && g.far > 0 && g.why && Math.floor(time * 10) % 2) return;

@@ -35,7 +35,9 @@
  *   Leaderboard.season({ level: 4, stars: 3, secs: 21 }) stars per level (secs may be left out)
  *   Leaderboard.season({ level: 4, points: 900 })        points per level, added up
  * Games whose score only ever grows need no call: `grow: true` in READERS counts what was added this month.
- * Save: "lb.month.<game>" = { m: '2026-12', best, stars: { level: [stars, secs] }, points: { level: points }, seen }. */
+ * Save: "lb.month.<game>" = { m: '2026-12', best, stars: { level: [stars, secs] }, points: { level: points }, seen,
+ * was: { m, score } the month before }. If that month's last round could not be sent, it goes when the game is next opened,
+ * until the mailbox writes the month down on the 2nd (Kalle, 28 Dec 2026). */
 (function (root) {
   'use strict';
 
@@ -212,7 +214,9 @@
   // ---------- this month's score (Leaderboard.season, see the top) ----------
   function monthOf(st, m) {
     if (st && st.m === m) return st;
-    return { m: m, best: 0, stars: {}, points: {}, seen: st ? st.seen : undefined };
+    var out = { m: m, best: 0, stars: {}, points: {}, seen: st ? st.seen : undefined };
+    if (st && st.m < m && seasonScore(st, st.m)) out.was = { m: st.m, score: seasonScore(st, st.m) };
+    return out;
   }
   function seasonRound(st, m, r) {
     st = monthOf(st, m);
@@ -234,6 +238,14 @@
   function seasonScore(st, m) {
     st = monthOf(st, m);
     return Math.max(st.best, sum(st.points), starScore(Object.keys(st.stars).map(function (k) { return { stars: st.stars[k][0], secs: st.stars[k][1] }; })));
+  }
+  // What the mailbox has not got from the month before `m`: { m, score, day: its last day } or null. sent: "lb.sent.<game>".
+  // The mailbox takes a day until 37 hours after its noon (okDay there), so until the night to the 2nd in Sweden.
+  function lateSeason(st, sent, m, nowMs) {
+    var was = st && st.m < m ? { m: st.m, score: seasonScore(st, st.m) } : st && st.was;
+    if (!was || !was.score || sent.settled === was.m || (sent.month === was.m && (sent.season || 0) >= was.score)) return null;
+    var noon = Date.UTC(+was.m.slice(0, 4), +was.m.slice(5, 7), 0, 12); // day 0 of the next month
+    return Math.abs(nowMs - noon) <= 37 * 36e5 ? { m: was.m, score: was.score, day: new Date(noon).toISOString().slice(0, 10) } : null;
   }
   function month() { return dayKey().slice(0, 7); }
   function keepSeason(game, change) {
@@ -544,7 +556,7 @@
     starScore: starScore, splitStars: splitStars, levelScore: levelScore,
     dayKey: dayKey, cleanName: cleanName, isRude: isRude, firstPlace: firstPlace, fresh: fresh, merge: merge, record: record, rename: rename,
     board: board, encode: encode, decode: decode, short: short, whole: whole, shown: shown, TOP: TOP, READERS: READERS, MAX_STARS: MAX_STARS, starsOf: starsOf, kindOf: kindOf,
-    seasonRound: seasonRound, seasonGrow: seasonGrow, seasonScore: seasonScore, raceStep: raceStep, raceSeconds: raceSeconds, clock: clock, RACE_BASE: RACE_BASE
+    seasonRound: seasonRound, seasonGrow: seasonGrow, seasonScore: seasonScore, lateSeason: lateSeason, raceStep: raceStep, raceSeconds: raceSeconds, clock: clock, RACE_BASE: RACE_BASE
   };
 
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
@@ -802,11 +814,11 @@
   function sendWorld(name, best, today, day, season) {
     var M = root.Mailbox;
     if (!M || !M.live() || world.busy || Date.now() < world.failUntil) return;
-    var sent = getSent();
-    var better = best > (sent.best || 0) || (today > 0 && (sent.day !== day || today > (sent.today || 0))) ||
+    var sent = getSent(), late = lateSeason(J('lb.month.' + GAME), sent, day.slice(0, 7), Date.now());
+    var better = late || best > (sent.best || 0) || (today > 0 && (sent.day !== day || today > (sent.today || 0))) ||
       season > (sent.month === day.slice(0, 7) ? sent.season || 0 : 0);
     if (!better && sent.name === name) return;
-    if (!best && !today) return;
+    if (!best && (!today || late)) return;
     // Idle games raise the score every few seconds. Sending each rise used up the
     // mailbox's limit per address, which then refused scores from every other game
     // on the same phone. So: at most one send a minute, plus one when the page is
@@ -815,9 +827,12 @@
     if (!hidden && Date.now() - world.sentAt < SEND_EVERY) return;
     world.sentAt = Date.now();
     world.busy = true;
-    var now = JSON.stringify({ name: name, best: best, today: today, day: day, month: day.slice(0, 7), season: season });
-    M.score(GAME, name, best, today, day, season).then(function (b) {
+    // The month before goes first, by itself. Today's score and this month's follow with the next send.
+    var now = JSON.stringify(late ? { name: name, best: best, today: sent.today, day: sent.day, month: sent.month, season: sent.season, settled: late.m } :
+      { name: name, best: best, today: today, day: day, month: day.slice(0, 7), season: season, settled: sent.settled });
+    M.score(GAME, name, best, late ? 0 : today, late ? late.day : day, late ? late.score : season).then(function (b) {
       try { localStorage.setItem(sentKey(), now); } catch (e) { /* private mode */ }
+      if (late) world.sentAt = 0;
       takeWorld(b, day);
       if (ov && scope === 'world') open();
     }, function (err) {

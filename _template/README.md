@@ -27,6 +27,7 @@ Then:
    Then run `node shared/tools/screens.js mygame`: it opens the game on a small, a normal and a
    large phone, a foldable and a tablet, lists what is cut off, covered or too small to tap, and
    saves a picture per game in /tmp/screens. Look at the picture too: it can't see inside a canvas.
+   Run it once more with `--desktop` for the computer version (Steam).
 3. `js/game.js`: screens, input, drawing. `css/style.css`: the look.
 4. `game.json`: the game's info file, **the only place where a game is listed** (fields below). Then
    `node shared/tools/games.js` fills every list in this repo and says what is wrong in words, and
@@ -66,6 +67,9 @@ shows the VB Arcade logo.
 | Phone helper (`html.phone/.portrait`, turn-your-phone card) | `js/phone.js` (own copy) | keep |
 | Folded start text ("How to play" toggle, glowing ▶) | `../js/quickstart.js` | keep |
 | ⚙️ Settings from the arcade: sound, vibration, calm mode. First in `<head>`. Shaking or flashing drawn on a canvas: skip it when `VBSettings.calm()`. A sound button is called `#muteBtn` (or has `data-sound`) | `../shared/settings.js` | keep |
+| 🖥 Big computer screens: the page is laid out as on a laptop and drawn larger. Use `innerWidth`, `clientX` and `getBoundingClientRect` as usual; right after settings.js | `../shared/bigscreen.js` | keep |
+| ⚖️ Fair play on every device: `FairPlay.fade` (a wide screen must not see what is coming earlier than a phone does) and `FairPlay.even` (the same physics on 60 and 144 Hz screens) | `../shared/fairplay.js` | keep |
+| 🎮 Keyboard in menus (Enter, arrows, Esc) and game controllers. Steered with the arrow keys? Put `data-pad="keys"` on `<html>` | `../shared/controls.js` | keep |
 | Slim scrollbar on computers (loaded by quickstart). If a screen scrolls by itself, keep it full width and make the column with padding, so the bar sits at the window edge | `../shared/scrollbar.css` | keep |
 | Daily run, streak with grace day, Share | `../shared/daily.js` | delete script line |
 | Picture guided start (spotlight + hand) | `../shared/guide.js` + `js/guide.js` | delete both script lines |

@@ -7,6 +7,9 @@
  *
  * Counting is done by shared/mailbox.js in the games: "mb.week" = { week, done: ['2026-12-25 scoops', ...] }
  * and "mb.pets" = [week, ...], the ones that were won.
+ * They are looked after in the cabin (cabin.html on the games' site): "mb.care" = { week: { n: hearts, fed: day, pet: day,
+ * hat: id, fav: 1 when its favourite food is found } }. Food and a cuddle give hearts once a day each, hearts make it grow and
+ * give it hats. A creature that waits only gets hungry: it never shrinks, leaves or loses hearts (children play).
  * All are blob monsters of our own: no cats, dogs or other real animals, and nothing from Kongregate's Kongpanions
  * (Kalle, 25 Dec 2026), so keep animal ears, antlers and the like off them.
  * No DOM. Change it only in Peasant-s-Bargain/vp, js/creatures.js: a workflow copies it to shared/ and planner/js/ on the games' site. */
@@ -40,6 +43,44 @@
     if (fresh) { pets = pets.concat(week); write('mb.pets', pets); }
     if (!log || log.week !== week || (log.done || []).length !== list.length) write('mb.week', { week: week, done: list });
     return { week: week, n: list.length, won: pets.indexOf(week) >= 0, fresh: fresh, pets: pets };
+  }
+
+  // ---------- looking after them ----------
+  var GROW = [[0, 0.74], [6, 0.86], [20, 1], [50, 1.12]]; // [hearts, size]
+  var HATS = [ // in the order they are won
+    { id: 'knit', name: 'Woolly hat', at: 3 }, { id: 'party', name: 'Party hat', at: 10 }, { id: 'straw', name: 'Straw hat', at: 15 }, { id: 'beret', name: 'Beret', at: 28 },
+    { id: 'chef', name: 'Chef\u2019s hat', at: 38 }, { id: 'top', name: 'Top hat', at: 60 }, { id: 'wizard', name: 'Wizard hat', at: 80 }, { id: 'crown', name: 'Crown', at: 100 }];
+  var FOODS = [{ id: 'berry', icon: '\ud83c\udf53', name: 'Strawberry' }, { id: 'carrot', icon: '\ud83e\udd55', name: 'Carrot' }, { id: 'cookie', icon: '\ud83c\udf6a', name: 'Cookie' }, { id: 'cheese', icon: '\ud83e\uddc0', name: 'Cheese' }];
+  function number(week) { return Math.round((Date.parse(week + 'T00:00:00Z') - FIRST) / 6048e5); }
+  function favourite(week) { var n = number(week); return pick(FOODS, n + Math.floor(n / 4), 3).id; }
+  // How one of them is doing, whatever was saved. all: "mb.care".
+  function careOf(all, week) {
+    var c = all && typeof all === 'object' && Object.prototype.hasOwnProperty.call(all, week) && all[week] || {}, n = Math.max(0, Math.floor(Number(c.n)) || 0);
+    var hat = HATS.filter(function (h) { return h.id === c.hat && h.at <= n; })[0];
+    return { n: n, fed: String(c.fed || ''), pet: String(c.pet || ''), hat: hat ? hat.id : '', fav: c.fav ? 1 : 0 };
+  }
+  function sizeOf(n) { return GROW.filter(function (g) { return g[0] <= n; }).pop()[1]; }
+  // What the next hearts lead to: { at, from, hat: id, or '' when it grows }, null when it has everything.
+  function nextOf(n) {
+    var all = GROW.map(function (g) { return { at: g[0], hat: '' }; }).concat(HATS.map(function (h) { return { at: h.at, hat: h.id }; })).sort(function (a, b) { return a.at - b.at; });
+    var next = all.filter(function (x) { return x.at > n; })[0];
+    return next ? { at: next.at, hat: next.hat, from: all.filter(function (x) { return x.at <= n; }).pop().at } : null;
+  }
+  // Feeds it (what: the id of a food) or cuddles it (what: 'pet'). Returns { all: the new "mb.care", hearts: won now, loved, grew,
+  // hat: a new one }, or null when it has eaten today already.
+  function tend(all, week, what, day) {
+    var c = careOf(all, week), was = c.n, out = {}, loved = what === favourite(week), won;
+    if (what === 'pet') { if (c.pet !== day) c.n += 1; c.pet = day; }
+    else {
+      if (c.fed === day) return null;
+      c.n += loved ? 2 : 1; c.fed = day; if (loved) c.fav = 1;
+    }
+    won = HATS.filter(function (h) { return h.at > was && h.at <= c.n; }).pop();
+    // A new hat goes right on, unless the player took the last one off.
+    if (won && (c.hat || was < HATS[0].at)) c.hat = won.id;
+    Object.keys(all && typeof all === 'object' ? all : {}).forEach(function (k) { out[k] = all[k]; });
+    out[week] = c;
+    return { all: out, hearts: c.n - was, loved: loved, grew: sizeOf(c.n) > sizeOf(was), hat: won ? won.id : '' };
   }
 
   // ---------- the drawing, 120 x 120 ----------
@@ -78,7 +119,22 @@
     function (c) { var s = ''; [-56, -28, 0, 28, 56].forEach(function (a) { s += el(60, -10, 7.5, 14, c[3], 'transform="rotate(' + a + ' 60 10)" stroke="' + c[1] + '" stroke-width="2.5"'); }); return s; }, // petals
     function (c) { return path('M34 10Q32 -8 43 -11Q46 -24 58 -19Q70 -28 76 -13Q88 -10 86 10Z', c[3], c[1], 2.5); },                                        // curls
     function (c) { return path('M36 10L34 -7L45 -2L51 -18L60 -5L70 -18L75 -2L87 -7L84 10Z', c[3], c[1], 2.5); }];                                         // spikes
+  var UNDER = [TOPS[0], TOPS[3], TOPS[4], TOPS[5]]; // no room for these under a hat
   function santa() { return path('M33 9Q40 -26 76 -22Q95 -18 93 0Q82 -9 78 -5Q86 4 87 10Z', '#e2333f', '#a81826', 2.5) + el(94, 3, 7, 7, '#fff', 'stroke="#d5dbe8" stroke-width="1.5"') + '<rect x="29" y="4" width="62" height="13" rx="6.5" fill="#fff" stroke="#d5dbe8" stroke-width="1.5"/>'; }
+
+  // Hats, drawn in front of the head. y = 0 at the top of the head.
+  var HAT_ART = {
+    knit: path('M37 9Q36 -17 60 -17Q84 -17 83 9Z', '#ff5d73', '#b42a45', 2.5) + path('M49 -14Q45 -4 46 6M60 -16V6M71 -14Q75 -4 74 6', null, '#ffb3bf', 3) + '<rect x="33" y="3" width="54" height="11" rx="5.5" fill="#fff" stroke="#d5b8c0" stroke-width="2"/>' + el(60, -20, 7.5, 7, '#fff', 'stroke="#d5b8c0" stroke-width="2"'),
+    party: path('M42 9L60 -29L78 9Q60 16 42 9Z', '#3fb8e8', '#1c6f9c', 2.5) + path('M51 -9Q60 -4 68 -11M46 2Q60 9 74 1', null, '#ffe066', 4) + el(60, -29, 6, 6, '#ff5da2', 'stroke="#b42a6a" stroke-width="2"'),
+    straw: el(60, 7, 40, 7.5, '#f6d37a', 'stroke="#b98a2c" stroke-width="2.5"') + path('M40 6Q40 -17 60 -17Q80 -17 80 6Q60 12 40 6Z', '#fbe19a', '#b98a2c', 2.5) + path('M40 1Q60 8 80 1', null, '#e0455e', 5),
+    beret: path('M60 -14Q61 -20 65 -21', null, '#5b2a86', 4) + path('M32 4Q30 -15 60 -15Q94 -14 93 1Q92 9 78 9H42Q33 10 32 4Z', '#8e4fc9', '#5b2a86', 2.5) + path('M42 8Q60 12 78 8', null, '#5b2a86', 4),
+    chef: path('M42 6Q28 0 34 -12Q40 -20 48 -16Q52 -28 62 -25Q72 -27 75 -16Q87 -18 88 -7Q88 2 78 6Z', '#fff', '#b9bfd0', 2.5) + path('M42 0H78V11Q60 15 42 11Z', '#fff', '#b9bfd0', 2.5),
+    top: path('M42 7L39 -25Q60 -31 81 -25L78 7Z', '#3a3350', '#1e1930', 2.5) + path('M41.5 0Q60 6 78.5 0L79 -7Q60 -1 41 -7Z', '#e0455e') + path('M29 7Q60 16 91 7Q92 2 86 2Q60 11 34 2Q28 2 29 7Z', '#3a3350', '#1e1930', 2.5),
+    wizard: path('M41 6Q54 -10 56 -33Q70 -30 79 6Z', '#4a5bd0', '#28327f', 2.5) + path('M61 -20l1.5 4 4 .2-3.2 2.5 1.2 4-3.5-2.3-3.5 2.3 1.2-4-3.2-2.5 4-.2ZM54 -4l1 2.6 2.7.1-2.1 1.7.7 2.7-2.3-1.5-2.3 1.5.7-2.7-2.1-1.7 2.7-.1Z', '#ffe066') + path('M28 7Q60 18 92 7Q92 1 85 2Q60 11 35 2Q28 1 28 7Z', '#5f70e6', '#28327f', 2.5),
+    crown: path('M38 9L34 -15L47 -5L60 -21L73 -5L86 -15L82 9Q60 15 38 9Z', '#ffcf3a', '#b87a08', 2.5) + el(60, 3, 4.5, 4.5, '#e0455e') + el(46, 2, 3.4, 3.4, '#3fb8e8') + el(74, 2, 3.4, 3.4, '#3fb8e8') + el(34, -16, 3.4, 3.4, '#fff3b8') + el(60, -22, 3.4, 3.4, '#fff3b8') + el(86, -16, 3.4, 3.4, '#fff3b8')
+  };
+  // Only the hat, to choose from.
+  function hatArt(id) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 -40 88 62" aria-hidden="true">' + (HAT_ART[id] || '') + '</svg>'; }
 
   function eye(x, y, r) { return el(x, y, r, r * 1.08, '#fff', 'stroke="' + INK + '" stroke-width="1.6"') + el(x, y + r * 0.1, r * 0.58, r * 0.64, INK) + el(x - r * 0.2, y - r * 0.2, r * 0.22, r * 0.22, '#fff'); }
   var EYES = [
@@ -114,27 +170,29 @@
   function pick(list, n, step) { return list[((n * step) % list.length + list.length) % list.length]; }
   // shadow: true draws only its shadow, for one that is not won yet.
   // asleep: with its eyes shut (the player's room at night).
-  function draw(week, shadow, asleep) {
-    var t = Date.parse(week + 'T00:00:00Z'), n = Math.round((t - FIRST) / 6048e5), month = new Date(t + 3 * 864e5).getUTCMonth() + 1;
+  // hat: one of HATS. It takes the place of what sits in the middle of the head; horns, feelers and hair stay.
+  function draw(week, shadow, asleep, hat) {
+    var t = Date.parse(week + 'T00:00:00Z'), n = Math.round((t - FIRST) / 6048e5), month = new Date(t + 3 * 864e5).getUTCMonth() + 1, cap = HAT_ART[hat] || '';
     var c = pick(COLORS, n, 3), b = pick(BODIES, n, 2), xmas = weekOf(week.slice(0, 4) + '-12-24') === week;
     var hand = { x: Math.min(111, 60 + b.w + 13), y: 72 }, mix = n + Math.floor(n / 5), id = 'cr' + (++drawn);
     var arms = path('M' + (60 - b.w + 5) + ' 82Q' + (60 - b.w - 9) + ' 84 ' + (60 - b.w - 10) + ' 94', null, c[1], 8) + path('M' + (60 + b.w - 5) + ' 84Q' + (hand.x - 2) + ' 86 ' + hand.x + ' ' + hand.y, null, c[1], 8);
     var feet = both(el(45, 109, 12, 6.5, c[1]));
-    var art = feet + arms + (xmas ? '' : at(b.top, pick(TOPS, n, 4)(c))) + path(b.d, c[0], c[1], 3) +
+    var art = feet + arms + (xmas || cap && UNDER.indexOf(pick(TOPS, n, 4)) >= 0 ? '' : at(b.top, pick(TOPS, n, 4)(c))) + path(b.d, c[0], c[1], 3) +
       '<clipPath id="' + id + '"><path d="' + b.d + '"/></clipPath><g clip-path="url(#' + id + ')">' + pick(COATS, n, 1)(c, b) + el(46, b.top + 9, 13, 5, '#fff', 'opacity=".28" transform="rotate(-18 46 ' + (b.top + 9) + ')"') + '</g>' +
       both(el(60 - Math.min(b.w - 5, 27), b.eye + 13, 5.5, 3.6, '#ff6f91', 'opacity=".5"')) + (asleep ? both(path('M40 ' + b.eye + 'q7 7 14 0', null, INK, 3.4)) : pick(EYES, mix, 1)(b.eye)) + pick(MOUTHS, n, 1)(b.eye + 15) +
-      extra(month, c, b, hand) + (xmas ? at(b.top - 6, santa()) : '');
+      extra(month, c, b, hand) + (cap ? at(b.top, cap) : xmas ? at(b.top - 6, santa()) : '');
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -8 128 126" aria-hidden="true"' + (shadow ? ' style="filter:brightness(0) opacity(.45)"' : '') + '>' + art + '</svg>';
   }
 
   var A = 'Bo Mu Fli Zu Pom Grum Ti Wob Sno Ke Lo'.split(' '), Z = 'bble ddo zzle mpo ffle nki gglo'.split(' ');
   function name(week) {
-    var n = Math.round((Date.parse(week + 'T00:00:00Z') - FIRST) / 6048e5);
+    var n = number(week);
     var a = pick(A, n, 3), z = pick(Z, n, 2);
     return /[aeiou]$/.test(a) ? a + z : a + { bble: 'ble', ddo: 'do', zzle: 'zle', mpo: 'po', ffle: 'fle', nki: 'ki', gglo: 'lo' }[z];
   }
 
-  var api = { NEED: NEED, weekOf: weekOf, done: done, collect: collect, draw: draw, name: name };
+  var api = { NEED: NEED, weekOf: weekOf, done: done, collect: collect, draw: draw, name: name,
+    HATS: HATS, FOODS: FOODS, favourite: favourite, careOf: careOf, sizeOf: sizeOf, nextOf: nextOf, tend: tend, hatArt: hatArt };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Creatures = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -209,7 +209,7 @@
     last = now;
     clock += dt;
     if (s && s.round && !still && (s.phase === 'play' || endTimer > 0)) {
-      FJ.step(s, dt);
+      FairPlay.even(dt, function (p) { FJ.step(s, p); });
       handleEvents();
       updateCamera(dt);
       if (endTimer > 0) { endTimer -= dt; if (endTimer <= 0 && !ShowMe.on) finishDay(); }

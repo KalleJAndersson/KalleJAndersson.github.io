@@ -89,7 +89,7 @@
   function frame(dt) {
     time += dt; shake = Math.max(0, shake - dt * 1.6); slide = Math.max(0, slide - dt * (3 + slide * 2)); if (poseT > 0) { poseT -= dt; if (poseT <= 0) pose = 'aim'; }
     if (mode === 'play') {
-      R.step(g, dt); events(); kit.score(g.score); button();
+      FairPlay.even(dt, function (p) { R.step(g, p); }); events(); kit.score(g.score); button();
       var deep = R.depth(g) >= R.ROWS - 1; danger += ((deep ? 1 : 0) - danger) * Math.min(1, dt * 5); if (deep && !g.warned) K.sfx('alarm'); g.warned = deep; if (deep && pose === 'aim') pose = 'eek'; else if (!deep && pose === 'eek') pose = 'aim';
       if (g.came > 3 && g.cheese && g.phase === 'ready' && deep && kit.once('cheese')) { kit.once('cheese', true); kit.toast('🧀 Try the cheese!'); }
     }

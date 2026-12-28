@@ -72,9 +72,9 @@
   function px(x) { return (x - cam.x) * S * cam.z; }
   function py(y) { return st.h * cam.base - (y - cam.y) * S * cam.z; }
   function aimCam(k) {
-    S = Math.max(st.w / 40, Math.min(st.w / 19.5, st.h / 24)); var gy = R.ground(run, m.x), high = m.y - gy, title = !playing;
+    S = Math.max(st.w / 40, Math.min(st.w / 19.5, st.h / 20)); var gy = R.ground(run, m.x), high = m.y - gy, title = !playing;
     var wide = Math.max(m.vx - 9, 0) * 0.017 + Math.max(0, high - 4) * 0.035, z = title ? 1 : Math.max(0.62, 1 - wide);
-    cam.z += (z - cam.z) * Math.min(1, k); cam.x = m.x - st.w * (st.w > 800 ? 0.3 : 0.25) / (S * cam.z);
+    cam.z += (z - cam.z) * Math.min(1, k); cam.x = m.x - st.w * Math.max(0.25, Math.min(0.55, 1 - 14.6 * S / st.w)) / (S * cam.z);      // a wide screen sees no further ahead than a phone
     cam.base = title ? 0.5 : 0.64; var y = gy * 0.55 + m.y * 0.45, top = m.y + 4.5 - st.h * (cam.base - 0.13) / (S * cam.z); cam.y += (Math.max(y, top) - cam.y) * Math.min(1, k * 1.6);
   }
 

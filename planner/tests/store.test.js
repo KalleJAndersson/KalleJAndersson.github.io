@@ -439,6 +439,8 @@ test('what the games tell about plays and dailies', () => {
   assert.deepStrictEqual(P.marks({}, { week: { week: '2026-12-21', done: ['2026-12-25 scoops', '<b>', 5] } }), { 'mb.week': '{"week":"2026-12-21","done":["2026-12-25 scoops"]}' });
   assert.deepStrictEqual(P.marks({}, { week: { week: 'x', done: [] } }), {});
   assert.deepStrictEqual(P.marks(have, {}), {}, 'an older game page says nothing');
+  assert.deepStrictEqual(P.marks({}, { care: { '2026-12-21': { n: 4, fed: '2026-12-28', pet: '2026-12-28', hat: 'knit' }, '2026-12-28': { n: 'x', fed: '<b>', hat: 7 }, bad: {} } }),
+    { 'mb.care': '{"2026-12-21":{"n":4,"fed":"2026-12-28","hat":"knit"},"2026-12-28":{"n":0,"fed":"","hat":""}}' });
   assert.deepStrictEqual(P.marks({ 'planner.first': '["b"]' }, { first: ['a', '<x>'], stars: { a: [3, 90], b: 'x' }, kinds: { a: 'star', b: 5 } }),
     { 'planner.first': '["a","b"]', 'planner.stars': '{"a":[3,90]}', 'planner.kinds': '{"a":"star"}' });
   assert.deepStrictEqual(P.history({

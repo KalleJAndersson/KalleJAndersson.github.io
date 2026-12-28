@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/arcade.css">
   <link rel="stylesheet" href="css/looks.css">
   <link rel="stylesheet" href="css/alive.css">
+  <link rel="stylesheet" href="css/greet.css">
   <link rel="stylesheet" href="css/mine.css">
   <!-- VB icons -->
   <link rel="icon" type="image/png" sizes="32x32" href="icons/vb-32.png?v=dark">
@@ -102,13 +103,13 @@
     <!-- The players this one chases: renderChase() in js/app.js. Off until it is switched on in "Arrange my arcade" -->
     <section class="chase" id="chase" aria-labelledby="chase-title" hidden></section>
 
-    <!-- Playing with friends, in one place that is closed until the player opens a part of it. renderOwn() in js/app.js -->
+    <!-- Playing with friends, in one place that is closed until the player opens a part of it. renderOwn() in js/friends.js -->
     <section class="own" id="own" aria-label="Play with friends" hidden>
       <div class="own-tabs" id="own-tabs"></div>
-      <!-- The player's own arcade: games of their choice and a league between friends. Filled by renderHalls() -->
+      <!-- The player's own arcade: games of their choice and a league between friends. Filled by renderHalls() in js/friends.js -->
       <p class="hall-news" id="hall-news" role="status" hidden></p>
       <section class="myhall" id="myhall" aria-label="Your own arcade" hidden></section>
-      <!-- Squad battles: the way to squads.html on the games' site, and what is going on. Filled by renderSquads() -->
+      <!-- Squad battles: the way to squads.html on the games' site, and what is going on. Filled by renderSquads() in js/friends.js -->
       <section class="squads" id="squads" aria-label="Squad battles" hidden></section>
       <!-- King of the Hill: the way to hill.html on the games' site -->
       <section class="squads kingpart" id="hill" aria-label="King of the Hill" hidden></section>
@@ -276,7 +277,7 @@
     <div id="card-body"></div>
   </dialog>
 
-  <!-- Your own arcade: picking its games, and an invitation to a friend's. Filled by openHallForm() and openInvite() in js/app.js -->
+  <!-- Your own arcade: picking its games, and an invitation to a friend's. Filled by openHallForm() and openInvite() in js/friends.js -->
   <dialog id="dlg-hall" class="dlg wide hall-dlg" aria-labelledby="hall-dlg-title">
     <button type="button" class="btn dlg-x" data-close aria-label="Close" title="Close">✕</button>
     <h2 id="hall-dlg-title"></h2>
@@ -334,12 +335,14 @@
   <script src="js/github.js"></script>
   <script src="js/player.js"></script>
   <script src="js/creatures.js"></script>
+  <script src="js/greet.js"></script>
   <script src="js/posters.js"></script>
   <script src="js/titles.js"></script>
   <script src="js/arrange.js"></script>
   <script src="js/card.js"></script>
   <script src="js/cardart.js"></script>
   <script src="js/chase.js"></script>
+  <script src="js/friends.js"></script>
   <script src="js/app.js"></script>
   <script src="js/alive.js"></script>
 </body>

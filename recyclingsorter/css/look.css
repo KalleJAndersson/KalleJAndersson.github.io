@@ -21,3 +21,8 @@ button.big, #title .dailyRun button { font-weight: 900; color: #4a2508 !importan
 #toast span { border: 0; border-radius: 99px; box-shadow: 0 4px 0 rgba(30,30,70,.3); padding: 8px 18px; } .portrait #toast span { border-radius: 20px; }
 html:not(.portrait) #title h1 { font-size: 72px; } html:not(.portrait) #title .dailyRun { margin: 4px 0; }
 html:not(.portrait) #titleArt { height: 82px; } html:not(.portrait) #title h1 { font-size: 60px; } html:not(.portrait) .lvl { min-height: 70px; padding: 5px 6px; } html:not(.portrait) #title { gap: 6px; }
+/* Computers and turned phones: the title, 21 shifts and the daily all fit in the 600 high stage. */
+html:not(.portrait) #title { justify-content: safe center; gap: 5px; padding-top: 8px; padding-bottom: 8px; } html:not(.portrait) #titleArt { height: 0; }
+html:not(.portrait) #title h1 { font-size: 50px; } html:not(.portrait) #title .tag { font-size: 15px; padding: 3px 14px; margin: 0; }
+html:not(.portrait) .lvl { min-height: 62px; padding: 3px 6px; gap: 0; } html:not(.portrait) #levels { gap: 6px; } html:not(.portrait) #title .dailyRun { margin: 0; } html:not(.portrait) #title .dailyRun button { padding: 6px 22px; }
+html:not(.portrait) #title > .row { position: absolute; top: 12px; right: 16px; }
