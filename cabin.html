@@ -240,40 +240,50 @@
     .parcel { width: 108px; height: 117px; }
     .parcel.mine { animation: parcel 4s ease-in-out infinite; }
     @keyframes parcel { 0%, 84%, 100% { transform: none; } 87%, 93% { transform: rotate(-4deg) translateY(-4px); } 90%, 96% { transform: rotate(4deg); } }
-    #gifts { width: min(480px, calc(100% - 20px)); max-height: 94dvh; padding: 0 14px 14px; border: 0; border-top: 14px solid #e2405a; border-radius: 12px 12px 20px 20px; background: #fffaf0; color: #2a2470; overflow: auto; overscroll-behavior: contain; }
-    #gifts::backdrop { background: rgba(20,10,45,.75); }
-    #gifts h2 { margin: 0 50px 10px 0; padding-top: 14px; font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; }
-    #gifts h3 { margin: 12px 0 5px; font-size: 16px; }
-    #gifts p { margin: 6px 0; }
-    #gifts svg { display: block; width: 100%; height: 100%; overflow: visible; }
-    #giftsX { position: sticky; z-index: 1; float: right; top: 8px; margin: 8px -4px 0 0; }
-    #gifts .row { display: flex; gap: 7px; margin: 0 -14px; padding: 4px 14px; overflow-x: auto; scrollbar-width: none; }
-    #gifts .row::-webkit-scrollbar { display: none; }
-    #gifts .row button { flex: none; min-width: 48px; min-height: 44px; padding: 6px 12px; border: 3px solid #e6d3b0; border-radius: 13px; background: #fff; color: inherit; font-size: 15px; font-weight: 700; line-height: 1.15; cursor: pointer; }
-    #gifts .row button[aria-pressed=true] { border-color: #ff53a6; background: #ffe6f2; }
-    #gifts .row .pic { width: 104px; padding: 6px 4px; font-size: 13px; }
-    #gifts .row .pic > span { display: block; height: 74px; margin-bottom: 4px; }
-    #gifts .row .paper { width: 70px; padding: 4px; } #gifts .row .paper > span { display: block; height: 62px; }
-    #gifts .row button:disabled { cursor: default; background: #f3ead6; } #gifts .row button:disabled > span { opacity: .4; }
-    #gifts .row small { display: block; font-weight: 600; font-size: 12px; color: #6a5530; }
-    #gifts .btn { width: 100%; max-width: none; margin-top: 12px; }
-    #gifts .btn.go { background: #3f8500; font-size: 18px; } #gifts .btn.go:disabled { background: #6f6a86; cursor: default; }
-    #gifts .waits { display: flex; flex-wrap: wrap; gap: 10px; }
-    #gifts .waits button { flex: none; width: 104px; padding: 0; border: 0; background: none; color: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; cursor: pointer; }
-    #gifts .waits span { display: block; height: 104px; margin-bottom: 5px; }
-    #gifts .road { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #ffeec4; }
-    #gifts .road b { flex: none; padding: 6px 10px; border-radius: 10px; background: #2b2358; color: #fff36b; font-size: 18px; white-space: nowrap; }
-    #gifts .had { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid #ecdcbc; }
-    #gifts .had > span { flex: none; width: 58px; height: 58px; } #gifts .had b, #gifts .had small { display: block; } #gifts .had small { font-size: 14px; color: #6a5530; overflow-wrap: anywhere; }
-    #gifts .big { position: relative; width: min(220px, 46dvh); height: min(238px, 50dvh); margin: 14px auto 6px; padding: 0; border: 0; background: none; display: block; color: inherit; }
-    #gifts button.big { cursor: pointer; animation: parcel 2.500s ease-in-out infinite; }
-    #gifts .big.open { animation: none; }
-    #gifts .big.open .lid { transform: translate(34px, -120px) rotate(38deg); opacity: 0; transition: transform .6s ease-out, opacity .6s ease-in; }
-    #gifts .big.pop { animation: pop .6s cubic-bezier(.3, 1.6, .6, 1); }
+    :is(#gifts, #asks) { width: min(480px, calc(100% - 20px)); max-height: 94dvh; padding: 0 14px 14px; border: 0; border-top: 14px solid #e2405a; border-radius: 12px 12px 20px 20px; background: #fffaf0; color: #2a2470; overflow: auto; overscroll-behavior: contain; }
+    :is(#gifts, #asks)::backdrop { background: rgba(20,10,45,.75); }
+    :is(#gifts, #asks) h2 { margin: 0 50px 10px 0; padding-top: 14px; font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; }
+    :is(#gifts, #asks) h3 { margin: 12px 0 5px; font-size: 16px; }
+    :is(#gifts, #asks) p { margin: 6px 0; }
+    :is(#gifts, #asks) svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    #giftsX, #asksX { position: sticky; z-index: 1; float: right; top: 8px; margin: 8px -4px 0 0; }
+    :is(#gifts, #asks) .row { display: flex; gap: 7px; margin: 0 -14px; padding: 4px 14px; overflow-x: auto; scrollbar-width: none; }
+    :is(#gifts, #asks) .row::-webkit-scrollbar { display: none; }
+    :is(#gifts, #asks) .row button { flex: none; min-width: 48px; min-height: 44px; padding: 6px 12px; border: 3px solid #e6d3b0; border-radius: 13px; background: #fff; color: inherit; font-size: 15px; font-weight: 700; line-height: 1.15; cursor: pointer; }
+    :is(#gifts, #asks) .row button[aria-pressed=true] { border-color: #ff53a6; background: #ffe6f2; }
+    :is(#gifts, #asks) .row .pic { width: 104px; padding: 6px 4px; font-size: 13px; }
+    :is(#gifts, #asks) .row .pic > span { display: block; height: 74px; margin-bottom: 4px; }
+    :is(#gifts, #asks) .row .paper { width: 70px; padding: 4px; } :is(#gifts, #asks) .row .paper > span { display: block; height: 62px; }
+    :is(#gifts, #asks) .row button:disabled { cursor: default; background: #f3ead6; } :is(#gifts, #asks) .row button:disabled > span { opacity: .4; }
+    :is(#gifts, #asks) .row small { display: block; font-weight: 600; font-size: 12px; color: #6a5530; }
+    :is(#gifts, #asks) .btn { width: 100%; max-width: none; margin-top: 12px; }
+    :is(#gifts, #asks) .btn.go { background: #3f8500; font-size: 18px; } :is(#gifts, #asks) .btn.go:disabled { background: #6f6a86; cursor: default; }
+    :is(#gifts, #asks) .waits { display: flex; flex-wrap: wrap; gap: 10px; }
+    :is(#gifts, #asks) .waits button { flex: none; width: 104px; padding: 0; border: 0; background: none; color: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; cursor: pointer; }
+    :is(#gifts, #asks) .waits span { display: block; height: 104px; margin-bottom: 5px; }
+    :is(#gifts, #asks) .road { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #ffeec4; }
+    :is(#gifts, #asks) .road b { flex: none; padding: 6px 10px; border-radius: 10px; background: #2b2358; color: #fff36b; font-size: 18px; white-space: nowrap; }
+    :is(#gifts, #asks) .had { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid #ecdcbc; }
+    :is(#gifts, #asks) .had > span { flex: none; width: 58px; height: 58px; } :is(#gifts, #asks) .had b, :is(#gifts, #asks) .had small { display: block; } :is(#gifts, #asks) .had small { font-size: 14px; color: #6a5530; overflow-wrap: anywhere; }
+    :is(#gifts, #asks) .big { position: relative; width: min(220px, 46dvh); height: min(238px, 50dvh); margin: 14px auto 6px; padding: 0; border: 0; background: none; display: block; color: inherit; }
+    :is(#gifts, #asks) button.big { cursor: pointer; animation: parcel 2.500s ease-in-out infinite; }
+    :is(#gifts, #asks) .big.open { animation: none; }
+    :is(#gifts, #asks) .big.open .lid { transform: translate(34px, -120px) rotate(38deg); opacity: 0; transition: transform .6s ease-out, opacity .6s ease-in; }
+    :is(#gifts, #asks) .big.pop { animation: pop .6s cubic-bezier(.3, 1.6, .6, 1); }
     @keyframes pop { from { transform: translateY(50px) scale(.2); opacity: 0; } }
-    #gifts .mid { text-align: center; text-wrap: balance; } #gifts .mid b { font-size: 20px; }
-    .calm #gifts * { animation: none !important; transition: none !important; }
-    @media (prefers-reduced-motion: reduce) { .parcel, #gifts * { animation: none !important; transition: none !important; } }
+    :is(#gifts, #asks) .mid { text-align: center; text-wrap: balance; } :is(#gifts, #asks) .mid b { font-size: 20px; }
+    .calm :is(#gifts, #asks) * { animation: none !important; transition: none !important; }
+    @media (prefers-reduced-motion: reduce) { .parcel, :is(#gifts, #asks) * { animation: none !important; transition: none !important; } }
+    /* Inviting friends (shared/invites.js): in the same kind of window */
+    #asks .prizes { clear: both; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 4px; padding: 0; list-style: none; }
+    #asks .prizes li { position: relative; padding: 8px 4px; border: 3px solid #e6d3b0; border-radius: 13px; background: #fff; font-size: 14px; font-weight: 700; line-height: 1.2; text-align: center; }
+    #asks .prizes li > span { display: block; height: 104px; margin-bottom: 6px; }
+    #asks .prizes small { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: #6a5530; }
+    #asks .prizes .got { border-color: #3f8500; }
+    #asks .prizes .got::after { content: '✓'; position: absolute; right: -5px; top: -7px; width: 26px; height: 26px; border-radius: 50%; background: #3f8500; color: #fff; font-size: 16px; line-height: 26px; }
+    #asks .both { display: flex; align-items: center; gap: 12px; } #asks .both > span:first-child { flex: none; width: 76px; height: 76px; }
+    #asks .pals { margin: 0; padding: 0; list-style: none; } #asks .pals li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; border-top: 1px solid #ecdcbc; font-weight: 700; overflow-wrap: anywhere; }
+    #asks .days { flex: none; letter-spacing: 3px; color: #3f8500; font-size: 18px; }
     /* The strategy book: dark leather, old paper and brown ink in every look, so nobody takes it for the guest book */
     .hole { width: 96px; height: 100px; padding: 22px 6px 0; border: 0; background: none; cursor: pointer; }
     .hole svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -479,6 +489,11 @@
     <h2 id="giftsTitle"></h2>
     <div id="giftsIn"></div>
   </dialog>
+  <dialog id="asks" aria-labelledby="asksTitle">
+    <button type="button" class="round" id="asksX" aria-label="Close">✕</button>
+    <h2 id="asksTitle">Invite a friend</h2>
+    <div id="asksIn"></div>
+  </dialog>
   <dialog id="tome" aria-label="The Book of Points">
     <div id="leaf"></div>
     <div id="tomeBar">
@@ -522,6 +537,7 @@
   <script src="shared/loft.js"></script>
   <script src="shared/trophywall.js"></script>
   <script src="shared/presents.js"></script>
+  <script src="shared/invites.js"></script>
   <script src="shared/room.js"></script>
   <script src="shared/guestbook.js"></script>
   <script src="shared/strategybook.js"></script>
@@ -533,7 +549,7 @@
   // mailbox says about it ({ name, places, titles, next }), else null.
   function openRoom(text, now) {
     'use strict';
-    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink, D = window.SecretDoor, G = window.Garden, U = window.Loft, H = window.TrophyWall, Q = window.Presents, B = window.GuestBook, S = window.StrategyBook;
+    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink, D = window.SecretDoor, G = window.Garden, U = window.Loft, H = window.TrophyWall, Q = window.Presents, I = window.Invites, B = window.GuestBook, S = window.StrategyBook;
     var BOOK = Object.assign({ vb: { badges: T.ARCADE.map(function (b) { return [b.id]; }) } }, window.BadgeBook);
     var arcade = null, live = null, boards = {}, titles = [], held = null, posters = [], count = 0, me = null, hallGames = [], facts = {};
     // A friend's room: everything comes from the link, and nothing is saved.
@@ -937,7 +953,7 @@
     }
     // ---------- presents between friends (shared/presents.js) ----------
     // gifts: what the mailbox says, the player's own also when they visit a friend, or null. wrap: what is being wrapped.
-    var gifts = null, wrap = {};
+    var gifts = null, asks = null, wrap = {};
     function waiting() { return gifts && !friend ? gifts.got.filter(function (x) { return !x.open; }) : []; }
     function host() { return friend && now && gifts ? gifts.friends.filter(function (f) { return f.who === now.who; })[0] : null; }
     function takeGifts(j) { gifts = Q.clean(j); if (!friend) { count_(); if (tab) picks(); } bookButtons(); draw(); }
@@ -1531,6 +1547,7 @@
       facts = Object.assign({}, f, { badges: badges.reduce(function (n, g) { return n + g.won; }, 0), points: points() || 0, titles: titles.filter(function (t) { return t.mine; }).length });
       posters.forEach(function (id) { facts['p_' + id] = 1; });
       if (gifts) Object.assign(facts, Q.facts(gifts.got));
+      if (asks) Object.assign(facts, I.facts(asks));
       var have = R.unlock(room, facts), won = have.filter(function (k) { return /^poster\./.test(k) && R.item('poster', k.slice(7)).need && room.have.indexOf(k) < 0; });
       // The first one hangs itself up, so the player sees that they got it.
       if (won.length && room.poster === 'none' && !room.have.some(function (k) { return won[0] !== k && /^poster\.(?!none)/.test(k); })) { room.poster = won[0].slice(7); onePicture(); }
@@ -1596,7 +1613,7 @@
       else {
         var kind = ROOM[tab], of = kind ? kind.of : U.OF[tab] || tab;
         if (kind) root.appendChild(pick(el('span', 'big', '✕'), 'Nothing', !room[kind.save][spot], function () { change(tab, ''); }));
-        R.ITEMS.filter(function (i) { return i.slot === of && !(of === 'hang' && i.id === room.poster); }).forEach(function (i) {
+        R.ITEMS.filter(function (i) { return i.slot === of && !(of === 'hang' && i.id === room.poster) && !(i.need && i.need[0] === 'welcomed' && !(asks && asks.from) && room.have.indexOf(i.key) < 0); }).forEach(function (i) {
           var has = room.have.indexOf(i.key) >= 0, on = kind ? room[kind.save][spot] === i.id : room[tab] === i.id, how = R.how(i, facts);
           // A picture that is still covered stays a secret.
           var secret = R.isPicture(i) && !has, name = secret ? 'Secret picture' : itemName(i);
@@ -1634,12 +1651,57 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tab && !$('card').open) openTab(''); });
 
     // ---------- a link for a friend ----------
-    $('invite').addEventListener('click', function () {
+    // An older mailbox, or no internet: only the cabin can be shown.
+    $('invite').addEventListener('click', function () { if (asks) drawAsks(); else showCabin(); });
+    function showCabin() {
       if (!window.WinShare) return;
       var s = LINK.gather(T, read, keys(), { name: M.nameMe(), day: today(), book: window.BadgeBook, me: me, titles: titles, count: count, held: held });
       window.WinShare.trophy({ art: R.picture(room, hour(), s.pets.slice().reverse().map(function (w) { return Z.draw(w, false, room.pets === 'nap', careNow(w).hat); })), big: 'My cabin', sub: 'at VB Arcade', ask: 'Come and visit!',
         link: location.origin + location.pathname + '#' + LINK.pack(s, BOOK) + '&' + R.pack(room, machines(), s.badges), text: 'Come and see my cabin at VB Arcade!' });
-    });
+    }
+    // Inviting somebody new to the arcade (shared/invites.js). asks: what the mailbox says, or null.
+    function askInvites() {
+      if (friend || early || !M.live()) return;
+      M.invites().then(function (j) { asks = I.clean(j); count_(); if (tab) picks(); if (asks && $('asks').open) drawAsks(); }, function () { /* no internet, or an older mailbox */ });
+    }
+    function drawAsks() {
+      var root = $('asksIn'), list = el('ul', 'prizes'), both = el('div', 'road both');
+      root.textContent = '';
+      if (asks.from && asks.from.days < asks.need) {
+        var w = el('div', 'road both'); w.appendChild(art('', I.draw(I.GIFT.id)));
+        w.appendChild(el('span', '', (asks.from.name ? L.rules.cleanName(asks.from.name) + ' invited you. ' : '') + 'Finish a round on ' + asks.need + ' different days and this is yours. Day ' + asks.from.days + ' of ' + asks.need + '.')); root.appendChild(w);
+      }
+      I.PRIZES.forEach(function (x) {
+        var li = el('li', asks.done >= x.n ? 'got' : ''); li.appendChild(art('', I.draw(x.id))); li.appendChild(document.createTextNode(x.name));
+        li.appendChild(el('small', '', x.n === 1 ? '1 friend' : x.n + ' friends')); list.appendChild(li);
+      });
+      root.appendChild(list);
+      root.appendChild(el('p', '', 'A friend counts when they are new here and have finished a round on ' + asks.need + ' different days.'));
+      both.appendChild(art('', I.draw(I.GIFT.id))); both.appendChild(el('span', '', 'Then your friend gets a welcome basket for their cabin too.')); root.appendChild(both);
+      if (asks.friends.length) {
+        var pals = el('ul', 'pals'); root.appendChild(el('h3', '', 'Your friends')); root.appendChild(pals);
+        asks.friends.forEach(function (f) {
+          var li = el('li', '', L.rules.cleanName(f.name)), d = el('span', 'days', '●●●●●●●●●'.slice(0, f.days) + '○○○○○○○○○'.slice(0, asks.need - f.days));
+          d.setAttribute('role', 'img'); d.setAttribute('aria-label', f.days + ' of ' + asks.need + ' days'); li.appendChild(d); pals.appendChild(li);
+        });
+      }
+      root.appendChild(go_('📣 Send the invitation', 'go', sendAsk));
+      var s = el('p', 'mid'); s.id = 'asksSay'; s.setAttribute('role', 'status'); root.appendChild(s);
+      root.appendChild(go_('🏡 Show my cabin', '', function () { $('asks').close(); showCabin(); }));
+      if (!$('asks').open) { $('asks').showModal(); $('asks').scrollTop = 0; }
+    }
+    function sendAsk() {
+      var link = I.link(asks), tell = function (t) { if ($('asksSay')) $('asksSay').textContent = t; };
+      var copy = function () { return navigator.clipboard.writeText(link).then(function () { tell('Link copied. Send it to your friend!'); }); };
+      Promise.resolve().then(function () {
+        return navigator.share && window.matchMedia('(pointer: coarse)').matches ? navigator.share({ title: 'VB Arcade', text: 'Come and play with me at VB Arcade!', url: link }) : copy();
+      }).catch(function (e) {
+        if (e && e.name === 'AbortError') return; // closed the share menu
+        return Promise.resolve().then(copy).catch(function () { tell(link); });
+      });
+    }
+    $('asksX').addEventListener('click', function () { $('asks').close(); });
+    $('asks').addEventListener('click', function (e) { if (e.target === this) this.close(); });
     // ---------- what the arcade and the mailbox know ----------
     function takeArcade(got) { if (!got || !Array.isArray(got.games)) return; arcade = got; live = got.games.map(window.MoreGames.folderOf); }
     function get(url) { return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
@@ -1700,6 +1762,7 @@
     ask();
     askBook();
     askGifts();
+    askInvites();
     if (early) go('garden');
     comeToFeed();
     requestAnimationFrame(step);
@@ -1708,7 +1771,7 @@
     // Back from the game in the hall.
     if (!friend && location.hash === '#hall') { history.replaceState(null, '', location.pathname + location.search); if (room.door > 1) inHall(); }
     // Back from a game: there may be something new.
-    if (!friend) document.addEventListener('visibilitychange', function () { if (!document.hidden) { count_(); draw(); ask(); askBook(); askGifts(); } });
+    if (!friend) document.addEventListener('visibilitychange', function () { if (!document.hidden) { count_(); draw(); ask(); askBook(); askGifts(); askInvites(); } });
   }
 
   // From the league list: cabin.html#visit=<arcade>.<tag>. The mailbox has the room as it is right now.
