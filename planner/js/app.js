@@ -1640,12 +1640,20 @@
       cover(Q.covered(t.goal, was, t.week).slice(0, t.n - was), 'gone') + cover(Q.covered(t.goal, t.n, t.week), '') + '</svg>';
     var bar = el('div', { class: 'tog-bar', 'aria-hidden': 'true' }, [el('span', {})]);
     bar.firstChild.style.width = 100 * t.n / t.goal + '%';
+    var prize = t.points ? plural(t.points, 'point', 'points') : ''; // an older mailbox gives none
     root.textContent = '';
     root.appendChild(picture);
     root.appendChild(el('div', { class: 'tog-side' }, [
       el('div', { class: 'tog-head' }, [el('h2', { id: 'together-title', text: t.done ? '🎉 ' + Q.NAMES[t.pic] : '🖼️ Uncover it together' }),
         el('span', { class: 'tog-ends', text: left > 1 ? left + ' days left' : left === 1 ? 'Ends tomorrow' : 'Last day!' })]),
-      el('p', { class: 'tog-say', text: t.done ? (t.mine ? 'We did it! The poster is in your room.' : 'We did it! Finish a round and you get the poster too.') : 'Every round you finish uncovers a piece.' }),
+      el('p', { class: 'tog-say', text: t.done ? 'We did it! ' + (t.mine ? (t.mine >= t.from ? 'You got ' + prize + ', and the poster is in your room.' : 'The poster is in your room.' + (prize ? ' Reach ' + t.from + ' pieces and you get ' + prize + ' too.' : ''))
+        : 'Finish a round and you get the poster too.' + (prize ? ' ' + t.from + ' pieces also give ' + prize + '.' : '')) : 'A secret picture hides under the tiles. Everyone in the arcade uncovers it together, before Sunday is over.' }),
+      // What to do and why (Kalle, 28 Dec 2026: tell a little more about what is happening and why to take part).
+      t.done ? null : el('ul', { class: 'tog-how' }, [
+        ['🎮', 'Finish a round in any game to uncover a piece. The games below give 3.'],
+        ['🎁', 'If we uncover it all, everyone who helped gets the picture as a poster for their room.' + (prize ? ' Uncover at least ' + t.from + ' pieces yourself and you get ' + prize + ' too.' : '')],
+        ['⏳', 'If any tiles are left when Sunday ends, nobody gets anything.']
+      ].map(function (l) { return el('li', {}, [el('span', { 'aria-hidden': 'true', text: l[0] }), el('span', { text: l[1] })]); })),
       bar,
       el('p', { class: 'tog-count' }, [el('b', { text: t.n + ' / ' + t.goal }), el('span', { text: 'You: ' + t.mine })]),
       t.done ? el('a', { class: 'btn primary shelf-link tog-room', href: P.GAMES + '/room.html', target: '_blank', rel: 'noopener', text: 'Your room' })

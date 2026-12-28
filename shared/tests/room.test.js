@@ -215,6 +215,8 @@ test('the strategy book has a page for every way to get points', function () {
   assert.deepStrictEqual(S.PAGES[ids.indexOf('cup')].prizes.map(function (p) { return p[1]; }), cup);
   // Kalle, 27 Dec 2026: the book says clearly what gives nothing.
   ['own', 'party'].forEach(function (id) { assert.strictEqual(S.PAGES[ids.indexOf(id)].prizes[0][1], 0); });
+  // Kalle, 28 Dec 2026: 3 points for 10 pieces, and nothing when the picture is not finished.
+  assert.deepStrictEqual(S.PAGES[ids.indexOf('veil')].prizes.map(function (p) { return p[1]; }), [3, 0]);
   assert.strictEqual(new Set(ids).size, ids.length);
   S.PAGES.forEach(function (p) { assert.ok(p.title && p.verse && p.lines.length && S.ART[p.id] && !/undefined|NaN/.test(S.art(p.id)), p.id); });
   assert.deepStrictEqual(S.table(S.PAGES[0]), [[5, 5], [20, 20], [100, 32], [1000, 48]]);
