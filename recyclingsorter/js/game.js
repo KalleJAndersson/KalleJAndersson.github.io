@@ -439,7 +439,7 @@
     if (!S || $('play').classList.contains('hidden')) return;
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!paused && !S.over) {
-      RS.step(S, dt);
+      FairPlay.even(dt, function (p) { if (!S.over) RS.step(S, p); });
       S.events.splice(0).forEach(function (e) {
         if (e.type === 'missed') {
           SFX.missed(); mistakes.missed = (mistakes.missed || 0) + 1;

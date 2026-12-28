@@ -53,7 +53,7 @@
   function step(dt) {
     clock += dt; wobble = Math.max(0, wobble - dt * 5);
     if (freeze > 0) { freeze -= dt; return; }
-    if (screen === 'play') R.step(run, dt, stick.x, stick.y);
+    if (screen === 'play') FairPlay.even(dt, function (p) { R.step(run, p, stick.x, stick.y); });
     else if (screen === 'title') { var b = R.bot(run, true); R.step(run, dt, b[0] * 0.5, b[1] * 0.35); run.hearts = 3; run.time = 100; if (run.belly) R.tap(run); if (run.zone > 0) begin(true); }
     else return;
     take();
