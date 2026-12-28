@@ -483,6 +483,8 @@
     'axequestions': points('axequestions'),
     'nopopintended': daily('nopopintended', points('nopopintended')),
     'saycheese': daily('saycheese', points('saycheese')),
+    'highdrama': daily('highdrama', points('highdrama')),
+    'sleepwalkinn': daily('sleepwalkinn', brain('sleepwalkinn', 30, 6)),
     'brassdismissed': daily('brassdismissed', points('brassdismissed')),
     'molesindisguise': daily('molesindisguise', points('molesindisguise')),
     'pizzalanded': daily('pizzalanded', points('pizzalanded'))

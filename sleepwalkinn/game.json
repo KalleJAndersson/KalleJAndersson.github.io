@@ -1,0 +1,13 @@
+{
+  "id": "sleepwalk-inn",
+  "title": "Sleepwalk Inn",
+  "description": "The guests of the hotel walk in their sleep, straight ahead, through holes in the floor and into lifts. Put out mattresses, ladders, ironing boards, folding screens, umbrellas and rugs so that each of them ends up in the bed with their own colour, without waking up. Props can be moved while they walk. Five wings with a new surprise in each, 30 nights and 6 expert nights, and a hotel of the day.",
+  "categories": ["Puzzle", "Strategy", "Cozy"],
+  "mobile": "yes",
+  "status": "Playable",
+  "shelves": ["daily", "battle", "quick", "brain"],
+  "board": "stars",
+  "levels": 30,
+  "extra": 6,
+  "battleLevels": [18, 30]
+}

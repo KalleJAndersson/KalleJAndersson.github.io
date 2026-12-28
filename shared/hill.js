@@ -63,6 +63,7 @@
     ['chillhill', 'Chill Hill', 75, [250, 600, 1100]],
     ['kernelpanic', 'Kernel Panic', 90, [120, 400, 850]],
     ['saycheese', 'Say Cheese, Eric!', 75, [2500, 5800, 9100]],
+    ['highdrama', 'High Drama', 75, [1500, 3200, 4200]],
     ['brassdismissed', 'Brass Dismissed', 75, [3500, 6000, 7400]],
     ['molesindisguise', 'Moles in Disguise', 75, [1500, 2000, 2900]],
     ['pizzalanded', 'The Pizza Has Landed', 75, [350, 700, 900]]

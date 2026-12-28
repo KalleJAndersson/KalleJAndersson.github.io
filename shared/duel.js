@@ -40,6 +40,7 @@
     ['shorething', 'Shore Thing'],
     ['squeakypeek', 'Squeaky Peek'],
     ['saycheese', 'Say Cheese, Eric!'],
+    ['highdrama', 'High Drama'],
     ['brassdismissed', 'Brass Dismissed'],
     ['molesindisguise', 'Moles in Disguise'],
     ['pizzalanded', 'The Pizza Has Landed']
