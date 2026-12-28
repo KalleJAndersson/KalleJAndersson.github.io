@@ -719,7 +719,8 @@
     if (state.halls && state.halls.length) F.hallPost({ do: 'me' }).catch(function () { /* the boards tell the name too */ });
   }
 
-  // Tells the world boards about a new name: each game's last score is sent again with it.
+  // Tells the world boards about a new name, for each game with a score. `rename`: the mailbox takes only the name, since the scores
+  // may be from another player who was on this browser before.
   // What does not get through (offline, or the mailbox says slow down) goes on a later visit.
   var sendingName = false;
   function sendPlayerName() {
@@ -732,7 +733,7 @@
       if (!next) return null;
       return fetch(api + '/score', {
         method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ game: next.game, cid: cid, name: name, best: next.sent.best, today: next.sent.today, day: next.sent.day })
+        body: JSON.stringify({ game: next.game, cid: cid, name: name, best: next.sent.best, today: next.sent.today, day: next.sent.day, rename: true })
       }).then(function (res) {
         // 400 and 404: the mailbox will never take this one, so don't ask again.
         if (!res.ok && res.status !== 400 && res.status !== 404) return null;
@@ -1388,12 +1389,12 @@
   // and "Surprise me" right after it sits under it.
   var BESIDE = { again: 0, daily: 1, creature: 0, start: 1 }; // 1: a row with big cards, only one of those fits beside the game
   function layout() {
-    var q = F.topSquad(), urgent = (q && q.phase !== 'sent' && F.squadNews(q) || F.duelsWaiting().length) && !$('own').hidden ? ['own'] : [];
+    var q = F.topSquad(), urgent = (q && q.phase !== 'sent' && F.squadNews(q) || F.duelsWaiting().some(function (x) { return x.over; })) && !$('own').hidden ? ['own'] : [];
     // The player's own rows are not made before the games are in.
     var parts = A.parts(A.rows()).filter(function (p) { return $(p.id); });
     var show = A.plan(A.saved(), { fresh: howFar() < STEP.own, urgent: urgent, rows: A.rows() }).filter($);
     parts.forEach(function (p) { $(p.id).classList.toggle('put-away', show.indexOf(p.id) < 0); });
-    var now = $('now'), main = [$('offbar')], side = [], col = [$('hero')], big = 0, near = false;
+    var now = $('now'), main = [$('offbar'), $('turn')], side = [], col = [$('hero')], big = 0, near = false;
     show.forEach(function (id) {
       var x = $(id);
       if (id === 'hero') { near = !x.hidden; main.push(now); return; }
@@ -2812,8 +2813,6 @@
   // A game played in another tab.
   ['online', 'offline'].forEach(function (ev) { window.addEventListener(ev, function () { if (state.user) render(); }); });
   window.addEventListener('online', retryPics);
-  // A tap on a notification while the page is open (sw.js): the duel that waits, on top.
-  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'vb-duel' && state.user) { F.noticed(); loadRanking(); } });
   // Keeps the arcade itself on the phone (sw.js), on the players' address only.
   if ('serviceWorker' in navigator && location.origin !== P.GAMES && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { /* works without it */ });
   window.addEventListener('storage', function (e) { 

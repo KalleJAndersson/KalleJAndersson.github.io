@@ -830,6 +830,7 @@
     if (!hidden && Date.now() - world.sentAt < SEND_EVERY) return;
     world.sentAt = Date.now();
     world.busy = true;
+    if (sent.name && sent.name !== name) { newName(sent, name, best, today, day, season, late); return; }
     // The month before goes first, by itself. Today's score and this month's follow with the next send.
     var now = JSON.stringify(late ? { name: name, best: best, today: sent.today, day: sent.day, month: sent.month, season: sent.season, settled: late.m } :
       { name: name, best: best, today: today, day: day, month: day.slice(0, 7), season: season, settled: sent.settled });
@@ -845,6 +846,21 @@
         try { localStorage.setItem(sentKey(), now); } catch (e) { /* private mode */ }
       }
     }).then(function () { world.busy = false; });
+  }
+
+  // The score that was sent last went under another name. Either the player has a new name, or another player's progress is on
+  // this browser now, and the game still has what the one before did (28 Dec 2026: 22 scores went to the wrong player). So only
+  // the name is sent, and the mailbox tells whether this player is on the board. If not, what is here counts as sent:
+  // it takes a better score to get on the board.
+  function newName(sent, name, best, today, day, season, late) {
+    root.Mailbox.score(GAME, name, sent.best || best || today, 0, day, 0, true).then(function (b) {
+      var mine = b.you && (b.you.best || b.you.today) || b.held;
+      if (mine) sent.name = name;
+      else sent = { name: name, best: Math.max(best, sent.best || 0), today: today, day: day, month: day.slice(0, 7), season: season, settled: late ? late.m : sent.settled };
+      try { localStorage.setItem(sentKey(), JSON.stringify(sent)); } catch (e) { /* private mode */ }
+      world.sentAt = 0; // a better score follows with the next look
+      takeWorld(b, day);
+    }, function (err) { world.failUntil = Date.now() + (err && err.status === 429 ? 120e3 : 60e3); }).then(function () { world.busy = false; });
   }
 
   // The score the world board last got from this phone.

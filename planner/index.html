@@ -71,6 +71,8 @@
        the player's own (js/arrange.js), so layout() in js/app.js moves them: here they are only gathered. -->
   <main id="planner" class="loading">
     <p class="offbar" id="offbar" role="status" hidden></p>
+    <!-- A friend waits for the player in a duel: renderTurn() in js/friends.js -->
+    <section class="turn" id="turn" aria-label="Your turn" hidden></section>
 
     <!-- The games with a heart, newest first: renderFavs() in js/app.js -->
     <section class="start favs" id="favs" aria-labelledby="favs-title" hidden>
@@ -365,7 +367,6 @@
   <script src="js/peak.js"></script>
   <script src="js/fives.js"></script>
   <script src="js/cat.js"></script>
-  <script src="js/push.js"></script>
   <script src="js/friends.js"></script>
   <script src="js/app.js"></script>
   <script src="js/alive.js"></script>

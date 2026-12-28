@@ -437,9 +437,10 @@
   // World leaderboard: send a score, read a board.
   // season: the best this month, for the friends' leagues.
   // The answer's `peak`: the score took the hill of this game ("Hold the hill" on the arcade page), or made it harder to take.
-  function score(game, name, best, today, day, season) {
+  // rename: only the name is new, the mailbox does not take the score.
+  function score(game, name, best, today, day, season, rename) {
     if (!live()) return Promise.reject(new Error('Scores are only sent from the real site.'));
-    return post('/score', { game: game, cid: cid(), name: name, best: best, today: today, day: day, season: season })
+    return post('/score', { game: game, cid: cid(), name: name, best: best, today: today, day: day, season: season, rename: rename })
       .then(function (b) {
         if (b && b.points > 0) showPoint(b.points, '🐾');
         if (b && b.peak && game === GAME) pop(b.peak === 'took' ? '⛰️ You took the hill!' : '⛰️ Your hill is harder to take now!', 4500);
