@@ -1,0 +1,12 @@
+{
+  "id": "say-cheese-eric",
+  "title": "Say Cheese, Eric!",
+  "description": "A cheese trip around the world with Eric, the blond cheese seller who never stops smiling. Customers describe a cheese: find the right one among four, then cut a piece that weighs exactly what they asked for. Good cuts make Eric's smile bigger, and the smile multiplies the points. After four customers he dives into a sea of cheese and comes up in the next of twelve countries, each with its own cheeses, true cheese facts and a twist: holes that weigh nothing, a ski slope, a rolling cheese, a dark cave. 48 cheeses to collect in the cheese book.",
+  "categories": ["Skill / action", "Maths", "Endless"],
+  "mobile": "yes",
+  "status": "Playable",
+  "shelves": ["daily", "battle", "cup", "quick", "brain"],
+  "board": "points",
+  "hill": {"secs": 75, "typical": [1500, 3500, 6000]},
+  "duel": true
+}
