@@ -68,6 +68,7 @@
     if (where === 'pet') return { pet: what, name: petName(what), from: 'Creature of the week' };
     if (where === 'vb') { b = (arcade || []).filter(function (x) { return x.id === what; })[0]; return b ? { icon: b.icon, name: b.name, from: 'VB Arcade' } : null; }
     var g = Object.prototype.hasOwnProperty.call(book || {}, where) ? book[where] : null;
+    if (g && g.secret) return null; // a game that players find themselves: a card must not give it away
     b = g && g.badges.filter(function (x) { return x[0] === what; })[0];
     return b ? { icon: b[1], name: b[2], from: g.title } : null;
   }
