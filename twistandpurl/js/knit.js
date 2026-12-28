@@ -1,4 +1,4 @@
-/* Twist & Purl: screens, taps and what moves (not called game.js, so tools/badgebook.js leaves its badges out of the public list). Rules in rules.js, pictures in draw.js, Grandma's words in lines.js.
+/* Twist & Purl: screens, taps and what moves (its badges give Hall of Fame points: SECRET in shared/tools/badgebook.js, add new ones last). Rules in rules.js, pictures in draw.js, Grandma's words in lines.js.
  * js/gate.js loads this only for players who have met Grandma in their cabin. */
 (function () {
   'use strict';
@@ -69,6 +69,8 @@
   $('undoBtn').addEventListener('click', function () { if (playable() && R.count(x)) { x = {}; changed(); K.sfx('off'); } });
   $('homeBtn').insertAdjacentHTML('afterend', '<a class="link" href="../cabin.html">🏡 My cabin</a>');
   document.querySelector('#title .under').insertAdjacentHTML('beforeend', '<a class="pill" id="cabinBtn" href="../cabin.html" aria-label="My cabin">🏡</a>');
+
+  document.querySelector('#title .under').insertAdjacentHTML('afterend', '<p id="why"><b>🧶 Help Grandma and win badges.</b> The rounds give no points.</p>');
 
   // ---------- taps ----------
   function playable() { return b && !held && !ended && !kit.busy(); }

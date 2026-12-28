@@ -119,12 +119,13 @@
   }
 
   // [{ folder, title, won, badges: [{ icon, name, how, won }] }], the arcade's own first,
-  // then the games with most badges won.
+  // then the games with most badges won. A game that is hidden (secret: the name of a save, see shared/tools/badgebook.js) is only
+  // there for a player who has that save, so not on a shelf or in a cabin seen through a link either.
   function badges(book, read, keys, more) {
     var group = function (folder, title, list) {
       return { folder: folder, title: title, badges: list, won: list.filter(function (b) { return b.won; }).length };
     };
-    var games = Object.keys(book).map(function (folder) {
+    var games = Object.keys(book).filter(function (f) { return !book[f].secret || !!read(book[f].secret); }).map(function (folder) {
       var g = book[folder], have = wonIn(read(g.save), g.at);
       return group(folder, g.title, g.badges.map(function (b) { return { id: b[0], icon: b[1], name: b[2], how: b[3], won: have.indexOf(b[0]) >= 0 }; }));
     }).sort(function (a, b) { return b.won - a.won || a.title.localeCompare(b.title); });

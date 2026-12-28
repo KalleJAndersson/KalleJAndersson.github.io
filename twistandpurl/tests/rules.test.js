@@ -52,7 +52,8 @@ test('it is in no list, and the gate asks whether she has been met', () => {
   assert.ok(/<html[^>]* data-secret/.test(fs.readFileSync(path.join(site, 'twistandpurl/index.html'), 'utf8')));
   assert.ok(!fs.existsSync(path.join(site, 'twistandpurl/game.json')));
   assert.ok(/Granny\.met\(\)/.test(fs.readFileSync(path.join(site, 'twistandpurl/js/gate.js'), 'utf8')));
-  ['shared/badgebook.js', 'shared/offline.json', 'shared/moregames.js', 'shared/leaderboard.js', 'shared/strategybook.js', 'games.html', 'planner/data/seed.json'].forEach(f => {
+  assert.strictEqual(require('../../shared/badgebook.js').twistandpurl.secret, 'mb.granny', 'its badges give points, but only show for those who have met her');
+  ['shared/offline.json', 'shared/moregames.js', 'shared/leaderboard.js', 'shared/strategybook.js', 'games.html', 'planner/data/seed.json'].forEach(f => {
     if (fs.existsSync(path.join(site, f))) assert.ok(!/twistandpurl|Twist & Purl/i.test(fs.readFileSync(path.join(site, f), 'utf8')), f);
   });
 });
