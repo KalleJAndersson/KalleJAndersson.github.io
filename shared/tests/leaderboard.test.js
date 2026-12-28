@@ -179,6 +179,20 @@ test('this month: rounds, stars and points per level, and scores that only grow,
   assert.strictEqual(L.seasonScore(d, '2027-01'), 50);
   assert.strictEqual(L.seasonScore(L.seasonGrow(d, '2027-01', 30), '2027-01'), 80, 'the save was started again');
 });
+test('the last round of a month that could not be sent goes with the next opening, until the 2nd', function () {
+  var jan = L.seasonRound(null, '2027-01', { score: 500 }), feb = L.seasonRound(JSON.parse(JSON.stringify(jan)), '2027-02', { score: 40 });
+  var at = Date.parse('2027-02-01T18:00:00Z'), late = { m: '2027-01', score: 500, day: '2027-01-31' };
+  assert.deepStrictEqual(L.lateSeason(jan, {}, '2027-02', at), late, 'nothing played in the new month yet');
+  assert.deepStrictEqual(L.lateSeason(feb, {}, '2027-02', at), late, 'a round in the new month does not hide it');
+  assert.deepStrictEqual(L.lateSeason(feb, { month: '2027-01', season: 300 }, '2027-02', at), late, 'only a lower score had been sent');
+  assert.strictEqual(L.lateSeason(feb, { month: '2027-01', season: 500 }, '2027-02', at), null, 'it was sent');
+  assert.strictEqual(L.lateSeason(feb, { month: '2027-02', season: 40, settled: '2027-01' }, '2027-02', at), null, 'it was sent late');
+  assert.strictEqual(L.lateSeason(feb, {}, '2027-02', Date.parse('2027-02-02T06:00:00Z')), null, 'the month is written down');
+  assert.strictEqual(L.lateSeason(jan, {}, '2027-01', at), null, 'the month is still on');
+  assert.strictEqual(L.lateSeason(null, {}, '2027-02', at), null);
+  assert.strictEqual(L.lateSeason(L.seasonGrow(L.seasonGrow(null, '2027-01', 9), '2027-02', 9), {}, '2027-02', at), null, 'nothing was won that month');
+  assert.strictEqual(L.lateSeason(L.seasonRound(null, '2026-12', { score: 5 }), {}, '2027-01', Date.parse('2027-01-01T10:00:00Z')).day, '2026-12-31');
+});
 
 test('every game with a board tells how each round went, for the friends\' leagues', function () {
   var fs = require('fs'), root = __dirname + '/../../', silent = Object.keys(L.READERS).filter(function (g) {
