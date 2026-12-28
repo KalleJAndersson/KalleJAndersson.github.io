@@ -1,5 +1,5 @@
 /* Mobile first, one thumb, one column. Desktop gets the same column, centred. */
-:root { --sky: linear-gradient(#c9efc2, #8fd0a0); --ink: #17443f; --soft: rgba(255,255,255,.55); --accent: #ffd447; --accent2: #b98f12; --card: #fffdf2; --cardink: #17443f }
+:root { --sky: linear-gradient(#c9efc2, #8fd0a0); --ink: #17443f; --soft: rgba(255,255,255,.55); --accent: #ffd447; --accent2: #b98f12; --card: #fffdf2; --cardink: #2b323e }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--sky); color: var(--ink); font: 17px/1.35 "Trebuchet MS", system-ui, -apple-system, "Segoe UI", sans-serif;

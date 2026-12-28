@@ -1,4 +1,4 @@
-/* Stepping Stones: all pictures. SVG strings for the frog, the stones and the fly, and the pond behind the page. */
+/* Stepping Stones: all pictures. SVG strings for the frog, the stones and the fly, and the Japanese ink painting behind the page. */
 (function (root) {
   'use strict';
   var S = root.Scenery;
@@ -30,8 +30,8 @@
   function stone(kind, n) {
     var k = KIND[kind], d = SHAPE[n % 3], id = 'st' + ++made;
     return '<svg class="rock" viewBox="0 0 100 104"><defs><radialGradient id="' + id + '" cx=".38" cy=".26" r=".85"><stop stop-color="' + k[0] + '"/><stop offset=".75" stop-color="' + k[1] + '"/><stop offset="1" stop-color="' + k[2] + '"/></radialGradient></defs>' +
-      '<ellipse class="ring" cx="50" cy="60" rx="54" ry="42" fill="none" stroke="#fff" stroke-width="2.4" opacity=".45"/>' +
-      '<ellipse cx="51" cy="66" rx="47" ry="36" fill="#0f5e74" opacity=".4"/><path d="' + d + '" fill="' + k[2] + '" transform="translate(0 11)"/><path d="' + d + '" fill="url(#' + id + ')"/>' +
+      '<ellipse class="ring" cx="50" cy="60" rx="54" ry="42" fill="none" stroke="#4f6470" stroke-width="2.4" opacity=".45"/>' +
+      '<ellipse cx="51" cy="66" rx="47" ry="36" fill="#33454f" opacity=".35"/><path d="' + d + '" fill="' + k[2] + '" transform="translate(0 11)"/><path d="' + d + '" fill="url(#' + id + ')"/>' +
       (kind === 'plus' ? '<path d="M7 52C6 34 14 18 28 11C24 22 26 26 18 32C22 40 12 44 7 52Z" fill="' + k[3] + '"/><path d="M8 42C10 28 18 18 27 12" stroke="#93c766" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="82" cy="66" r="2.4" fill="#a39c88"/><circle cx="76" cy="74" r="1.8" fill="#a39c88"/>'
         : kind === 'minus' ? '<path d="M70 12l-6 12 8 6-3 9M20 70l9-3 4 7" stroke="' + k[2] + '" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>'
           : '<path d="M80 18l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#fff"/><path d="M20 64l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fff"/>') +
@@ -39,80 +39,83 @@
   }
   var FLY = '<svg viewBox="0 0 40 34"><g class="wings" fill="#e8fbff" opacity=".9"><ellipse cx="11" cy="11" rx="10" ry="6" transform="rotate(28 11 11)"/><ellipse cx="29" cy="11" rx="10" ry="6" transform="rotate(-28 29 11)"/></g><ellipse cx="20" cy="20" rx="9" ry="10" fill="#4a4470"/><path d="M12 21h16M13 26h14" stroke="#ffd447" stroke-width="2.6"/><circle cx="15.5" cy="13" r="4.6" fill="#ff6b5e"/><circle cx="24.5" cy="13" r="4.6" fill="#ff6b5e"/><circle cx="14.5" cy="12" r="1.5" fill="#fff"/><circle cx="23.5" cy="12" r="1.5" fill="#fff"/></svg>';
 
-  // Title: the frog on a lily pad with three stones in front of it.
+  // Title: the frog on a flat rock with three stones in front of it.
   function hero() {
-    return '<div class="lily"><svg viewBox="0 0 220 60"><ellipse cx="110" cy="36" rx="100" ry="21" fill="#0f5e74" opacity=".35"/><path d="M110 28L206 18A98 22 0 1 1 176 10Z" fill="#3f9d40"/><path d="M110 24L206 14A98 21 0 1 1 176 7Z" fill="#6cc24a"/><path d="M110 24L20 18M110 24L50 40M110 24L112 45M110 24L170 38M110 24L82 5" stroke="#4fa843" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>' + frog('sit') + '</div>' +
+    return '<div class="lily"><svg viewBox="0 0 220 60"><ellipse cx="110" cy="44" rx="106" ry="15" fill="#33454f" opacity=".22"/><path d="M12 28Q10 52 54 55Q120 62 178 53Q212 48 208 27Z" fill="#4a4f5c"/><path d="M8 26Q16 8 70 8Q150 2 196 13Q216 20 208 30Q186 42 110 43Q24 44 8 26Z" fill="#8d95a3"/><path d="M8 26Q16 8 70 8Q92 6 104 7Q70 20 60 40Q22 38 8 26Z" fill="#7f9a58"/><path d="M16 23Q28 13 66 12" stroke="#a9c178" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M128 36q30 0 56-9M150 16l16 5" stroke="#6b7280" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' + frog('sit') + '</div>' +
       '<div class="row"><i>' + stone('plus', 0) + '<b>+3</b></i><i>' + stone('times', 1) + '<b>×2</b></i><i>' + stone('minus', 2) + '<b>−1</b></i></div>';
   }
 
   // ---------- the scene ----------
-  var P = S.path, water = { y: 0, h: 0 };
-  function lily(c, x, y, k, bloom) {
-    S.at(c, x, y, k, function () {
-      S.oval(c, 2, 5, 30, 12, 'rgba(10,80,95,.3)'); P(c, 'M0 0 L27 -7 A30 12 0 1 1 15 -10Z', '#57b14b'); P(c, 'M0 0 L-22 -4 M0 0 L-8 9 M0 0 L14 7', null, '#83d164', 1.6);
-      if (bloom) { [[-9, -7, -0.7], [9, -7, 0.7], [-5, -11, -0.3], [5, -11, 0.3], [0, -9, 0]].forEach(function (b) { S.oval(c, b[0] - 6, b[1], 4.5, 9, bloom, b[2]); }); S.disc(c, -6, -5, 3, '#ffd447'); }
-    });
+  // Ink and a little red on rice paper.
+  var P = S.path, water = { y: 0, h: 0 }, INK = '43,50,62';
+  function ink(a) { return 'rgba(' + INK + ',' + a + ')'; }
+  function paper(c, w, h) {
+    c.fillStyle = S.lin(c, 0, h, ['#f8efd9', '#f3e6c8', '#ecdab6']); c.fillRect(0, 0, w, h);
+    var r = S.rand(12); for (var i = 0; i < w * h / 2600; i++) { var x = r(0, w), y = r(0, h); P(c, 'M' + x + ' ' + y + ' q' + r(-9, 9) + ' ' + r(-4, 4) + ' ' + r(-16, 16) + ' ' + r(-6, 6), null, i % 2 ? 'rgba(160,125,70,.13)' : 'rgba(255,255,255,.4)', 1); }
   }
-  function reeds(c, x, y, k) {
-    S.at(c, x, y, k, function () {
-      P(c, 'M-14 0 Q-18 -40 -30 -66 M-4 0 Q-6 -50 -2 -92 M8 0 Q10 -40 22 -78 M16 0 Q24 -30 40 -46', null, '#3f8f45', 5);
-      P(c, 'M-10 0 Q-10 -30 -18 -52 M4 0 Q6 -40 10 -62', null, '#74bf52', 4);
-      S.box(c, -7, -108, 10, 28, 5, '#7a4a2a'); S.box(c, 19, -96, 10, 26, 5, '#8c5631'); P(c, 'M-2 -108 V-116 M24 -96 V-104', null, '#3f8f45', 2.4);
-    });
+  // A mountain in one wash of ink: dark along the ridge, gone in the mist below.
+  function mountain(c, x, y, wide, high, a, seed) {
+    var r = S.rand(seed), n = 9, i, g = c.createLinearGradient(0, y - high, 0, y); g.addColorStop(0, ink(a)); g.addColorStop(0.55, ink(a * 0.45)); g.addColorStop(1, ink(0));
+    c.fillStyle = g; c.beginPath(); c.moveTo(x - wide, y);
+    for (i = 1; i < n; i++) { var u = i / n * 2 - 1, top = y - high * Math.pow(1 - Math.abs(u), 1.25) * r(0.86, 1.1); c.lineTo(x + u * wide, top); }
+    c.lineTo(x + wide, y); c.closePath(); c.fill();
+    P(c, 'M' + (x - wide * 0.2) + ' ' + (y - high * 0.66) + ' L' + x + ' ' + (y - high * 0.98) + ' L' + (x + wide * 0.13) + ' ' + (y - high * 0.74), null, ink(a * 0.8), 2.4);
   }
-  function waterfill(c, w, y, h) {
-    c.fillStyle = S.lin(c, y, y + h, ['#2b9fb4', '#49c3cf', '#39aec2', '#2490a8']); c.fillRect(0, y, w, h);
-    var r = S.rand(5); c.lineCap = 'round';
-    for (var i = 0; i < w * h / 7000; i++) { var x = r(0, w), yy = y + r(14, h - 14), l = r(12, 34); P(c, 'M' + x + ' ' + yy + ' q' + l / 2 + ' ' + -5 + ' ' + l + ' 0', null, 'rgba(255,255,255,.2)', 2.4); }
+  function bamboo(c, x, y, high, k, a, seed) {
+    var r = S.rand(seed), lean = r(-0.05, 0.05), n = Math.ceil(high / (58 * k)), i;
+    c.save(); c.translate(x, y); c.rotate(lean);
+    for (i = 0; i < n; i++) {
+      var y0 = -i * 58 * k, w = 11 * k; S.box(c, -w / 2, y0 - 55 * k, w, 55 * k, 3 * k, 'rgba(86,112,82,' + a + ')'); S.box(c, -w / 2, y0 - 55 * k, w * 0.32, 55 * k, 2 * k, 'rgba(205,218,170,' + a * 0.6 + ')'); S.box(c, -w * 0.68, y0 - 58 * k, w * 1.36, 4 * k, 2 * k, 'rgba(43,58,50,' + a + ')');
+      if (i > 1) for (var j = 0; j < 4; j++) leaf(c, (j % 2 ? 5 : -5) * k, y0 - 56 * k, k * r(0.8, 1.3), (j % 2 ? 1 : -1) * r(0.5, 1.5) + (j % 2 ? 0 : Math.PI), a);
+    }
+    c.restore();
   }
-  function bank(c, w, y, dir) {   // a lip of earth and grass along the water; dir 1: land below
-    c.fillStyle = '#7d5330'; c.fillRect(0, dir > 0 ? y - 3 : y - 9, w, 12); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(0, dir > 0 ? y - 6 : y + 3, w, 3);
-    c.fillStyle = '#6fbf48'; for (var x = -10; x < w + 20; x += 22) S.oval(c, x, dir > 0 ? y + 9 : y - 9, 15, 7, '#6fbf48');
+  function leaf(c, x, y, k, rot, a) { c.save(); c.translate(x, y); c.rotate(rot); c.scale(k, k); P(c, 'M0 0 Q14 -9 40 0 Q14 6 0 0Z', 'rgba(52,78,58,' + a + ')'); c.restore(); }
+  function waterfill(c, w, y, h, k) {   // fish scale waves, one row over the other
+    k = k || 34; c.save(); c.beginPath(); c.rect(0, y, w, h); c.clip();
+    c.fillStyle = S.lin(c, y, y + h, ['#b9cbc9', '#a3bbbd', '#8faab0']); c.fillRect(0, y, w, h);
+    for (var row = 0, yy = y + k * 0.5; yy < y + h + k; yy += k * 0.5, row++) for (var x = row % 2 ? 0 : k; x < w + k; x += k * 2) {
+      c.fillStyle = row % 2 ? '#a9c0c0' : '#b1c6c4'; c.beginPath(); c.arc(x, yy + k * 0.5, k, 0, 6.2832); c.fill(); c.strokeStyle = 'rgba(70,96,108,.26)'; c.lineWidth = 1.5; [1, 0.7, 0.4].forEach(function (q) { c.beginPath(); c.arc(x, yy + k * 0.5, k * q, Math.PI, 6.2832); c.stroke(); });
+    }
+    c.restore();
   }
+  function shore(c, w, y, dir) {   // a wet brush stroke and pebbles along the water
+    var r = S.rand(dir > 0 ? 21 : 34), x; c.fillStyle = ink(0.75); c.beginPath(); c.moveTo(0, y - 3); for (x = 0; x <= w + 30; x += 30) c.lineTo(x, y - 2 + r(-2.4, 1)); for (x = w + 30; x >= 0; x -= 30) c.lineTo(x, y + 3 + r(-1, 3)); c.closePath(); c.fill();
+    for (x = 4; x < w; x += r(20, 46)) { var k = r(5, 11), q = y + dir * r(4, 9); S.oval(c, x, q + 2, k * 1.1, k * 0.66, ink(0.5)); S.oval(c, x, q, k, k * 0.6, ['#c9c4b5', '#a9adb1', '#e3dcc9'][(k * 7 | 0) % 3]); }
+  }
+  function raked(c, w, y0, y1) { c.strokeStyle = 'rgba(150,118,66,.26)'; c.lineWidth = 2; for (var y = y0; y < y1; y += 13) { c.beginPath(); c.moveTo(-10, y); for (var x = -10; x < w + 60; x += 60) c.quadraticCurveTo(x + 30, y + (Math.round((x + 10) / 60) % 2 ? 5 : -5), x + 60, y); c.stroke(); } }
   function still(c, w, h, scene) {
-    var r = S.rand(3), i, x;
+    var i; paper(c, w, h);
     if (scene === 'play') {
-      // Seen from above: meadow, and the river right across the window where the stones lie.
+      // Seen from above: raked sand, and the river right across the window where the stones lie.
       var el = document.getElementById('river'), b = el.getBoundingClientRect(), y = b.top + 60, d = b.height - 120;
       water = { y: y, h: d };
-      c.fillStyle = S.lin(c, 0, h, ['#7fce55', '#5db04a', '#3f9148']); c.fillRect(0, 0, w, h);
-      for (i = 0; i < w * h / 5200; i++) { x = r(0, w); var g = r(0, h); if (g > y - 26 && g < y + d + 12) continue; S.oval(c, x, g, r(18, 46), r(8, 18), r() < 0.5 ? 'rgba(255,255,220,.07)' : 'rgba(20,90,50,.09)'); }
-      for (i = 0; i < w * h / 9000; i++) { x = r(0, w); g = r(8, h); if (g > y - 16 && g < y + d + 34) continue; if (r() < 0.5) S.tuft(c, x, g, 0.7, '#4b9c42'); else S.flower(c, x, g, 0.55, ['#fff', '#ffd1e6', '#ffe27a', '#c9b4ff'][i % 4], i % 4 === 2 ? '#e58a2e' : '#ffc93a'); }
-      waterfill(c, w, y, d); bank(c, w, y, -1); bank(c, w, y + d, 1);
-      if (w > 560) for (i = 0; i < w / 130; i++) { x = i * 130 + r(0, 60); if (Math.abs(x - w / 2) < b.width / 2 + 24) continue; lily(c, x, y + r(40, Math.max(50, d - 30)), r(0.9, 1.4), i % 2 ? '#ffc4de' : null); }
-      for (x = 26; x < w; x += 170) if (Math.abs(x - w / 2) > b.width / 2 + 20) { reeds(c, x, y + 6, 0.7); reeds(c, x + 70, y + d + 16, 0.95); S.bush(c, x + 30, y + d + 90, 1.1); S.tree(c, x + 90, y - 14, 1); }
-      if (w < 560) { reeds(c, 10, y + d + 22, 0.55); reeds(c, w - 12, y + 4, 0.5); }
+      raked(c, w, 8, y - 14); raked(c, w, y + d + 22, h); waterfill(c, w, y, d); shore(c, w, y, -1); shore(c, w, y + d, 1);
+      if (w > 640) for (i = 0; i < 5; i++) { bamboo(c, 18 + i * (w / 2 - b.width / 2 - 40) / 5, h + 20, h * (0.5 + (i * 37 % 40) / 100), 1.1, 0.85 - i * 0.12, i + 3); bamboo(c, w - 18 - i * (w / 2 - b.width / 2 - 40) / 5, h + 20, h * (0.55 + (i * 53 % 40) / 100), 1.15, 0.85 - i * 0.12, i + 13); }
+      else { bamboo(c, 7, h + 10, h * 0.2, 0.8, 0.6, 4); bamboo(c, w - 8, h + 10, h * 0.26, 0.8, 0.6, 9); }
       return;
     }
-    // Title: the pond at sunrise.
-    var line = h * 0.34;
-    c.fillStyle = S.lin(c, 0, line + 30, ['#4fa9d8', '#9fdcd8', '#ffeec0']); c.fillRect(0, 0, w, h);
-    S.glow(c, w * 0.5, line - 10, Math.max(220, w * 0.42), '255,240,170', 0.8); S.disc(c, w * 0.5, line - 6, 42, '#fff6cf');
-    S.cloud(c, w * 0.16, h * 0.08, 0.9, 'rgba(255,255,255,.85)'); S.cloud(c, w * 0.86, h * 0.14, 0.7, 'rgba(255,255,255,.8)');
-    S.hills(c, w, h, line - 26, 60, 230, '#8ccdb0', 4); S.hills(c, w, h, line - 6, 40, 170, '#67b98a', 9);
-    var side = Math.max(0, w / 2 - 230);
-    for (x = -10; x < w + 40; x += 74) { if (Math.abs(x - w / 2) < Math.min(w * 0.22, 150)) continue; S.tree(c, x + r(-14, 14), line + 12, r(0.7, 1.15), '#a5dd72', '#5fb35a', '#3a8a50'); }
-    c.fillStyle = '#5fb548'; c.fillRect(0, line + 6, w, 16);
-    waterfill(c, w, line + 20, h - line); S.oval(c, w / 2, line + 60, Math.min(w * 0.4, 260), 26, 'rgba(255,246,200,.28)');
-    for (i = 0; i < 10; i++) { x = r(0, w); if (Math.abs(x - w / 2) < 200 && w > 560) x = i % 2 ? w * 0.08 * r(0.4, 2) : w - w * 0.08 * r(0.4, 2); lily(c, x, line + 70 + r(0, h - line - 100), r(0.8, 1.6), i % 3 === 0 ? '#ffc4de' : i % 3 === 1 ? '#fff' : null); }
-    reeds(c, 16, h + 6, w > 560 ? 1.8 : 1.1); reeds(c, w - 24, h + 8, w > 560 ? 2 : 1.15);
-    if (side > 160) { reeds(c, side * 0.5, line + 44, 0.9); reeds(c, w - side * 0.45, line + 50, 1); S.bush(c, w * 0.04, line + 22, 1.5); S.bush(c, w * 0.95, line + 22, 1.7); }
+    // Title: a red sun over mountains in the mist.
+    var line = h * 0.42, R = Math.min(w * 0.36, h * 0.2, 190);
+    S.disc(c, w * 0.5, line - R * 0.72, R, '#dd4a35'); S.disc(c, w * 0.5, line - R * 0.72, R * 0.95, '#e2553d');
+    for (i = 0; i < Math.max(2, w / 420); i++) mountain(c, w * (0.12 + i * 0.37), line + 24, 190, h * 0.25, 0.3, i + 5);
+    for (i = 0; i < Math.max(2, w / 360); i++) mountain(c, w * (0.92 - i * 0.3), line + 24, 160, h * 0.17, 0.5, i + 15);
+    [[0.3, -34, 170], [0.75, -16, 210], [0.1, -8, 150]].forEach(function (m) { S.oval(c, w * m[0], line + m[1], m[2], 11, 'rgba(250,243,224,.7)'); S.oval(c, w * m[0] + 60, line + m[1] + 9, m[2] * 0.7, 8, 'rgba(250,243,224,.8)'); });
+    waterfill(c, w, line + 18, h - line, 40); shore(c, w, line + 18, -1);
+    [[0.012, 1, 1.25], [0.07, 0.82, 1], [0.99, 1, 1.3], [0.93, 0.76, 1]].forEach(function (q, k) { bamboo(c, w * q[0], h + 20, h * q[1], q[2], w < 560 ? 0.6 : 0.95, k + 2); });
+    if (w > 700) [[0.13, 0.9, 1.1], [0.18, 0.6, 0.85], [0.87, 0.95, 1.1], [0.81, 0.58, 0.85]].forEach(function (q, k) { bamboo(c, w * q[0], h + 20, h * q[1], q[2], 0.6, k + 8); });
   }
-  var dragon = null;
+  function fish(k, color, spot) {
+    return S.pic('koi' + k, 90, 44, function (d) { S.oval(d, 3, 8, 30, 8, 'rgba(43,50,62,.18)'); P(d, 'M-22 0 Q-34 -12 -42 -11 Q-36 0 -42 11 Q-34 12 -22 0Z', color, null); P(d, 'M6 -8 Q-2 -19 -9 -17 L-4 -7Z M6 8 Q-2 19 -9 17 L-4 7Z', color); P(d, 'M-26 0 Q-6 -13 18 -10 Q34 -6 36 0 Q34 6 18 10 Q-6 13 -26 0Z', '#fffaf0'); P(d, 'M20 -10 Q34 -6 36 0 Q26 4 16 -1 Q12 -6 20 -10Z M-10 -8 Q4 -11 8 -4 Q4 6 -8 7 Q-16 0 -10 -8Z', spot); S.disc(d, 29, -4, 1.6, '#2b323e'); S.disc(d, 29, 4, 1.6, '#2b323e'); });
+  }
   function live(c, w, h, t, scene) {
-    dragon = dragon || S.pic('dragonfly', 60, 44, function (d) { [[-13, -8, 0.4], [13, -8, -0.4], [-11, 3, -0.3], [11, 3, 0.3]].forEach(function (q) { S.oval(d, q[0], q[1], 13, 4.6, 'rgba(230,250,255,.85)', q[2]); }); S.box(d, -2.6, -12, 5.2, 32, 2.6, '#e2467c'); S.disc(d, 0, -12, 5, '#b52f63'); });
-    // light on the water
-    var y0 = scene === 'play' ? water.y : h * 0.34 + 24, high = scene === 'play' ? water.h : h - y0;
-    for (var i = 0; i < 16; i++) {
-      var a = Math.sin(t * 1.3 + i * 2.1); if (a < 0) continue;
-      var x = (i * 149.3 + t * 9) % (w + 60) - 30, y = y0 + 14 + (i * 83.7) % Math.max(20, high - 28);
-      c.globalAlpha = a * 0.6; S.oval(c, x, y, 13 * a, 1.8, '#fff');
+    var y0 = scene === 'play' ? water.y + 16 : h * 0.42 + 60, high = scene === 'play' ? water.h - 32 : h - y0 - 20;
+    for (var i = 0; i < 3; i++) {      // carp under the surface
+      var dir = i % 2 ? -1 : 1, x = (t * (15 + i * 5) + i * 311) % (w + 160) - 80, y = y0 + high * [0.5, 0.16, 0.86][i] + Math.sin(t * 0.7 + i * 2) * 12;
+      c.globalAlpha = 0.72; S.put(c, fish(i, i === 1 ? '#f3b04a' : '#e2553d', i === 1 ? '#f3b04a' : '#e2553d'), dir > 0 ? x : w - x, y, [0.95, 0.75, 0.85][i], Math.sin(t * 3 + i) * 0.08, dir < 0);
     }
     c.globalAlpha = 1;
-    [0, 1].forEach(function (k) {
-      var u = t * (0.32 + k * 0.1) + k * 3, x = w / 2 + Math.cos(u) * w * 0.44, y = (scene === 'play' ? water.y + 20 : h * 0.24) + Math.sin(u * 2.3) * 40 + k * 60;
-      S.put(c, dragon, x, y + Math.sin(t * 9) * 2, k ? 0.65 : 0.85, Math.cos(u * 2.3) * 0.3 + 1.2 * (Math.sin(u) > 0 ? -1 : 1));
-    });
+    for (i = 0; i < 6; i++) { var u = t * 0.055 + i * 0.171, f = u % 1; leaf(c, (i * 0.19 + 0.05 + Math.floor(u) * 0.37) % 1 * w + Math.sin(t * 0.9 + i) * 26, f * (h + 60) - 30, 0.55, Math.sin(t * 1.3 + i * 2) * 0.9, 0.7); }
   }
   root.Art = { frog: frog, stone: stone, fly: FLY, hero: hero, scene: S.mount({ still: still, live: live, follow: true }) };
 })(window);
