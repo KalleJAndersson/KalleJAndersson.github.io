@@ -5,6 +5,7 @@
 // other pages on this site) goes straight through and is never kept.
 'use strict';
 var CACHE = 'vb-games-1', WAIT = 3000; // the same name as in shared/offline.js
+var backUntil = 0; // back.html, on the way from a game to the arcade: nothing on it is worth a wait
 var slowUntil = 0; // after one slow answer the rest of the page doesn't wait too
 
 self.addEventListener('install', function () { self.skipWaiting(); });
@@ -15,6 +16,7 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET' || req.headers.has('range') || url.indexOf(self.location.origin + '/') !== 0) return;
   // The list of games says which copies are up to date: only shared/offline.js may change the kept one.
   if (/\/shared\/offline\.json$/.test(url)) return;
+  if (req.mode === 'navigate') backUntil = /\/back\.html$/.test(url) ? Date.now() + 3000 : 0;
   e.respondWith(caches.open(CACHE).then(function (cache) {
     return cache.match(url).then(function (had) {
       if (!had) return fetch(req);
@@ -23,7 +25,7 @@ self.addEventListener('fetch', function (e) {
         return r;
       });
       e.waitUntil(net.catch(function () {}));
-      if (Date.now() < slowUntil) return had;
+      if (Date.now() < Math.max(slowUntil, backUntil)) return had;
       return Promise.race([
         net.then(function (r) { return r.status >= 500 ? had : r; }, function () { return had; }),
         new Promise(function (done) { setTimeout(function () { slowUntil = Date.now() + 20000; done(had); }, WAIT); })
