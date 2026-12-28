@@ -13,7 +13,7 @@ test('every thing can be drawn, has its own name and says how it is won', functi
     assert.ok(/^<svg /.test(s) && !/undefined|NaN/.test(s), i.key);
     if (!i.need) { assert.strictEqual(R.how(i, {}), ''); return; }
     assert.ok(R.NEED[i.need[0]] && i.need[1] > 0, i.key);
-    assert.ok(i.slot === 'poster' || ['points', 'badges', 'titles'].indexOf(i.need[0]) >= 0 || i.need[0] in facts, i.key + ' is counted by Trophies.facts');
+    assert.ok(R.isPicture(i) || ['points', 'badges', 'titles'].indexOf(i.need[0]) >= 0 || i.need[0] in facts, i.key + ' is counted by Trophies.facts');
   });
   R.SLOTS.forEach(function (s) { assert.ok(R.ITEMS.filter(function (i) { return i.slot === s && !i.need; }).length >= (s === 'poster' ? 1 : 2), s + ' has something to choose from the start'); });
   for (var h = 0; h < 24; h++) assert.ok(!/undefined|NaN/.test(R.picture(R.clean(null), h, [])));
@@ -168,6 +168,28 @@ test('the garden: opens at five creatures, travels in the link, and an old link 
   for (var n = 0; n <= 12; n++) assert.ok(!/undefined|NaN/.test(G.gate(n)));
   assert.ok(!/undefined|NaN/.test(G.house() + G.hedge() + G.ring(3)));
   assert.deepStrictEqual([G.wet(0, 130), G.wet(400, 130), G.wet(0, 30)], [true, false, false]);
+});
+
+test('upstairs: places of its own, sent in the link, and older rooms and links are as they were', function () {
+  var U = require('../loft.js'), first = R.clean(null), old = R.unpack('#rm=neon.wood.bulbs.round.town&sp=egg....&gm=').room;
+  U.SLOTS.forEach(function (k) { var i = R.item(U.OF[k], first[k]); assert.ok(i && !i.need, k + ' starts with something free'); assert.strictEqual(old[k], first[k]); });
+  first.l_spots.concat(first.l_hangs).filter(Boolean).forEach(function (id) { assert.ok(!(R.item('thing', id) || R.item('hang', id)).need, id); });
+  assert.deepStrictEqual([old.wall, old.spots], ['neon', ['egg', '', '', '', '']]);
+  var mine = R.clean({ l_wall: 'cabin', l_view: 'sea', l_spots: ['sofa', 'sofa', 'nope', '', '', '', '', '', 'egg', 'claw'], l_hangs: ['neon', 'train', 'neon', '__proto__', 'clock'], spots: ['sofa', '', '', '', ''], games: [] });
+  assert.deepStrictEqual(mine.l_spots, ['sofa', '', '', '', '', '', '', '', 'egg']);
+  assert.deepStrictEqual(mine.l_hangs, ['neon', 'train', '', '']);
+  assert.strictEqual(mine.spots[0], 'sofa', 'the same thing may stand on both floors');
+  assert.deepStrictEqual(R.unpack(R.pack(mine, [])).room, mine);
+  assert.ok(/^[A-Za-z0-9&=.~%_-]+$/.test(R.pack(mine, [])), 'the Worker accepts the link');
+  R.ITEMS.filter(function (i) { return i.slot === 'hang'; }).forEach(function (i) { assert.ok(!/undefined|NaN/.test(R.hang(i.id).svg + R.sample(i, 12)), i.id); });
+  assert.ok(!/undefined|NaN/.test(R.porthole(mine, 12) + U.stairs(true) + U.stairs(false) + U.beams(900, 500, [200]) + U.month(1) + U.month(3) + U.sign(true)));
+  // However much is won, nothing stands on something else and everything fits.
+  [[0, 0, 0, 0], [40, 50, 60, 700]].forEach(function (n) {
+    var b = U.plan({ cups: n[0], records: n[1], pets: n[2], badges: n[3] }, 700);
+    assert.strictEqual(b.spots.length, U.PLACES); assert.strictEqual(b.hooks.length, U.HOOKS);
+    b.spots.forEach(function (x, i) { assert.ok(!i || x - b.spots[i - 1] >= 220, 'place ' + i); });
+    assert.ok(b.cupCols * U.ROWS >= n[0] && b.recCols * 2 >= n[1] && b.petCols * 2 >= n[2] && b.boards * U.PINS >= n[3] && b.r1 <= b.w);
+  });
 });
 
 test('the guest book: ready-made greetings and stamps, and nothing the page does not know', function () {
