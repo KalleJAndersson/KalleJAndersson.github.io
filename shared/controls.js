@@ -6,7 +6,7 @@
  * A game that uses a key itself comes first: if it called preventDefault or its screen changed, nothing more happens.
  *
  * Controller (Steam Deck, Xbox, PlayStation...):
- *   menus           D-pad or left stick marks a button, A presses it, B goes back, Start is the main button or pause
+ *   menus           D-pad or left stick marks a button, A presses it, B goes back (from a start screen: to the arcade), Start is the main button or pause
  *   play            left stick moves a pointer and A presses and drags with it, as a finger would. The right stick scrolls.
  *   <html data-pad="keys">   for games steered with the arrow keys: the left stick is the arrow keys and A is Space;
  *                   there the right stick moves the pointer and R1 or R2 presses
@@ -114,7 +114,7 @@
   style();
 
   // ---------- controller ----------
-  var ID = 7701, at = null, dot = null, held = null, cap = null, was = [], keys = {}, last = 0, wait = 0, running = false, free = false;
+  var ID = 7701, at = null, dot = null, held = null, cap = null, was = null, keys = {}, last = 0, wait = 0, running = false, free = false;
   // The pointer of the controller is not a real one, so the page's own capture has to be done here.
   if (root.Element && Element.prototype.setPointerCapture) ['setPointerCapture', 'releasePointerCapture', 'hasPointerCapture'].forEach(function (n) {
     var old = Element.prototype[n];
@@ -149,6 +149,7 @@
     var g = pad(); if (!g) { running = false; up(); Object.keys(keys).forEach(function (k) { key(k, false); }); show(false); return; }
     root.requestAnimationFrame(tick);
     var dt = Math.min(0.05, (now - last) / 1000 || 0), b = [], i; last = now; for (i = 0; i < 17; i++) b[i] = !!(g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > 0.5));
+    if (!was) was = now < 1500 ? b : [];      // a button still held down from the arcade is not for the game
     function hit(n) { return b[n] && !was[n]; }
     var s = stick(g.axes[0] || 0, g.axes[1] || 0), r = stick(g.axes[2] || 0, g.axes[3] || 0), steer = html.getAttribute('data-pad') === 'keys';
     var x = (b[15] ? 1 : 0) - (b[14] ? 1 : 0), y = (b[13] ? 1 : 0) - (b[12] ? 1 : 0), any = b.some(Boolean) || s.x || s.y || r.y;
@@ -172,7 +173,10 @@
       if (free || hold || held) { show(true); if (p.x || p.y) drag(); if (tap) down(); if (!hold && held) up(); place(); }
       if (hit(9)) back();
     }
-    if (hit(1)) { key('Escape', true); key('Escape', false); }      // the keyboard part above presses the back button
+    if (hit(1)) {
+      var home = doc.querySelector('.ta-tab'), way = home && !home.hidden && buttons().some(function (q) { return q.el === home; });      // shared/toarcade.js: only on a start screen, and not under a dialog
+      if (way) home.click(); else { key('Escape', true); key('Escape', false); }      // the keyboard part above presses the back button
+    }
     was = b;
   }
   tick.at = 0; tick.menu = false;
