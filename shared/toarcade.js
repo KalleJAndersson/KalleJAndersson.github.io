@@ -17,8 +17,9 @@
     'bridges': '#screen-town,#splash', 'ferrytales': '!#play', 'labyrinth': '#screen-island,#splash', 'loshu': '!#play',
     'nopopintended': '#title', 'queensgarden': '!#screen-play', 'rewilding': '#mapScreen,#splash'
   };
-  // Games whose name is painted in the canvas, right where the tab would sit: how far down it starts instead.
-  var DOWN = { 'bubblesqueak': 84 };
+  // Games whose name is painted in the canvas, right where the tab would sit: how far down it starts instead (CSS).
+  // Bubble & Squeak: beside the "&" (the same sums as title() in its game.js, so BUBBLE and SQUEAK stay clear).
+  var DOWN = { 'bubblesqueak': ['90px', 'calc(max(76px, 12vh) + min(14.5vw, 84px) - 22px)'] };
   function rule(folder) { return Object.prototype.hasOwnProperty.call(PAGES, folder) ? PAGES[folder] : USUAL; }
 
   var api = { rule: rule, PAGES: PAGES, USUAL: USUAL, ARCADE: ARCADE };
@@ -26,7 +27,7 @@
 
   var doc = root.document;
   var GAME = (/\/([^\/]+)\/[^\/]*$/.exec(root.location.pathname) || [])[1] || '';
-  var RULE = rule(GAME), TOP = DOWN[GAME] || 12, tab = null, timers = [];
+  var RULE = rule(GAME), down = DOWN[GAME] || ['12px', '12px'], tab = null, timers = [];
 
   function shown(selector) {
     return [].some.call(doc.querySelectorAll(selector), function (e) {
@@ -39,9 +40,10 @@
 
   function make() {
     var css = doc.createElement('style');
-    css.textContent = '.ta-tab{position:fixed;z-index:8990;left:0;top:calc(' + TOP + 'px + env(safe-area-inset-top,0px));box-sizing:border-box;width:64px;height:44px;margin:0;padding:0 6px 0 8px;' +
+    css.textContent = '.ta-tab{position:fixed;z-index:8990;left:0;top:calc(' + down[1] + ' + env(safe-area-inset-top,0px));box-sizing:border-box;width:64px;height:44px;margin:0;padding:0 6px 0 8px;' +
       'display:flex;align-items:center;justify-content:space-between;border:2px solid #fff;border-left:none;border-radius:0 12px 12px 0;background:#ff53a6;box-shadow:0 2px 8px rgba(0,0,0,.35);' +
       'cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+      '@media (max-height:699px){.ta-tab{top:calc(' + down[0] + ' + env(safe-area-inset-top,0px))}}' +
       '.ta-tab[hidden]{display:none}' +
       '.ta-tab i{flex:none;width:10px;height:10px;margin-left:4px;box-sizing:content-box;border:solid #fff;border-width:0 0 4px 4px;transform:rotate(45deg)}' +
       '.ta-tab img{flex:none;display:block;width:30px;height:30px;margin:0;border-radius:7px}' +
