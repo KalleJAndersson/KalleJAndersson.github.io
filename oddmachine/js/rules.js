@@ -1,7 +1,8 @@
 /* The Odd Machine rules, no DOM.
  *
  * Each level is one hidden rule. Something goes in, something else comes out.
- * The player sees a few examples and then predicts RIGHT_TO_WIN results.
+ * The player feeds it a few things to find out (newRun with feeding), and then predicts
+ * RIGHT_TO_WIN results. The last question often goes backwards: what went in (askBack)?
  *
  * Things that go in:
  *   { k: 'thing', s: shape 0-2, c: colour 0-2, n: how many, b: big 0/1 }
@@ -177,22 +178,81 @@
         var e = entry(run, level.make(r));
         if (!run.all.some(function (o) { return same(o.x, e.x); })) run.all.push(e);
       }
-      // Keep the examples only if they pin the rule down for most new inputs.
-      for (var n = 0, good = 0; n < 60; n++) {
-        var t = entry(run, level.make(r));
-        // Later questions follow other inputs, so try the rule after any of them.
-        if (fair(level, run.all, t.x, level.order ? level.make(r) : t.p, t.turn)) good++;
-      }
-      if (good >= (level.order ? 45 : 15) && ask(run)) return run;
+      if (settled(run) && ask(run)) return run;
     }
   }
+  // Do the examples pin the rule down for most new inputs?
+  function settled(run) {
+    var level = run.level, r = run.rand;
+    for (var n = 0, good = 0; n < 60; n++) {
+      var t = entry(run, level.make(r));
+      // Later questions follow other inputs, so try the rule after any of them.
+      if (fair(level, run.all, t.x, level.order ? level.make(r) : t.p, t.turn)) good++;
+    }
+    return good >= (level.order ? 45 : 15);
+  }
+
+  // ---- Feeding ----
+  // One example is on the tape, and the player picks what else to try: run.menu has three things to
+  // choose from and run.left says how many bites are left. More bites come if those did not settle the rule.
+  function newFeed(i, seed) {
+    var run = newRun(i, seed);
+    run.spare = run.all.slice(1); run.all = run.all.slice(0, 1); run.q = null; run.options = [];
+    run.left = run.level.ex - 1; run.bites = 0; run.feeding = true;
+    menu(run);
+    return run;
+  }
+  function menu(run) {
+    var out = [], keys = run.all.map(function (e) { return run.level.seen(e.x, e.p, e.turn); });
+    function add(x) { if (!out.concat(run.all.map(function (e) { return e.x; })).some(function (o) { return same(o, x); })) out.push(x); }
+    // one that shows something new, when there is one
+    for (var n = 0; n < 60 && !out.length; n++) { var e = entry(run, run.level.make(run.rand)); if (keys.indexOf(run.level.seen(e.x, e.p, e.turn)) < 0) add(e.x); }
+    for (n = 0; n < 200 && out.length < 3; n++) add(run.level.make(run.rand));
+    run.menu = shuffle(out, run.rand);
+  }
+  // The machine eats run.menu[k]. Returns the new line on the tape. When run.feeding is false, run.q is ready.
+  function feed(run, k) {
+    if (!run.feeding || !run.menu[k]) return null;
+    var e = entry(run, run.menu[k]);
+    run.all.push(e); run.left--; run.bites++;
+    if (run.left <= 0) {
+      if (settled(run) && ask(run)) run.feeding = false;
+      else if (run.bites < run.level.ex + 1) run.left = 1;
+      else { // still open to doubt: the machine helps itself to things that do settle it
+        run.spare.forEach(function (o) { if (!run.all.some(function (a) { return same(a.x, o.x); })) run.all.push(entry(run, o.x)); });
+        run.feeding = false;
+        if (!ask(run)) { var other = newRun(LEVELS.concat(EXTRA).indexOf(run.level), Math.floor(run.rand() * 1e9)); run.all = other.all; run.q = other.q; run.options = other.options; }
+      }
+    }
+    if (run.feeding) menu(run); else run.menu = [];
+    return e;
+  }
+
+  // The other way round: the result is there, which of four things went in? Never where order matters.
+  function askBack(run) {
+    var level = run.level;
+    if (level.order || !run.q || run.q.x.k !== run.q.y.k) return false;
+    var x = run.q.x, y = run.q.y, out = [];
+    for (var n = 0; n < 500 && out.length < 24; n++) {
+      var o = level.make(run.rand), e = entry(run, o);
+      if (same(o, x) || same(e.y, y) || out.some(function (q) { return same(q, o); }) || !fair(level, run.all, o, e.p, e.turn)) continue;
+      out.push(o);
+    }
+    if (out.length < 3) return false;
+    function far(o) { return o.k === 'num' ? Math.abs(o.v - x.v) : o.k === 'row' ? o.a.filter(function (c, i) { return c !== x.a[i]; }).length : (o.s !== x.s) + (o.c !== x.c) + (o.n !== x.n) + (o.b !== x.b); }
+    out.sort(function (a, b) { return far(a) - far(b); });
+    run.back = true;
+    run.options = shuffle([x].concat(out.slice(0, 3)), run.rand);
+    return true;
+  }
+  function truth(run) { return run.back ? run.q.x : run.q.y; }
   // Pick the next question. False if no fair one turned up. If the part on
   // screen is too short to settle it, the whole tape counts.
   function ask(run) {
     for (var n = 0; n < 600; n++) {
       var x = run.level.make(run.rand), e = entry(run, x);
       if (!fair(run.level, n < 300 ? tape(run) : run.all, x, e.p, e.turn)) continue;
-      run.q = e;
+      run.q = e; run.back = false;
       run.options = options(run);
       return true;
     }
@@ -227,7 +287,7 @@
   // Answer with option i. The true result goes on the tape either way.
   function answer(run, i) {
     if (run.over) return false;
-    var ok = same(run.options[i], run.q.y);
+    var ok = same(run.options[i], truth(run));
     if (ok) run.right++; else run.misses++;
     run.all.push(run.q);
     run.over = run.right >= run.need || run.misses >= run.lives;
@@ -235,7 +295,7 @@
   }
   function stars(run) { return Math.max(0, MISSES - run.misses); }
 
-  var api = { LEVELS: LEVELS, EXTRA: EXTRA, RIGHT_TO_WIN: RIGHT_TO_WIN, MISSES: MISSES, TAPE: TAPE, same: same, tape: tape, newRun: newRun, ask: ask, answer: answer, stars: stars };
+  var api = { LEVELS: LEVELS, EXTRA: EXTRA, RIGHT_TO_WIN: RIGHT_TO_WIN, MISSES: MISSES, TAPE: TAPE, same: same, tape: tape, newRun: newRun, newFeed: newFeed, feed: feed, askBack: askBack, truth: truth, ask: ask, answer: answer, stars: stars };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Rules = api;
 })(this);

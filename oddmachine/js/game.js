@@ -31,7 +31,7 @@
 
   function start(i) {
     at = i;
-    run = R.newRun(i, Math.floor(Math.random() * 1e9));
+    run = R.newFeed(i, Math.floor(Math.random() * 1e9));
     if (bet) bet.start();
     draw();
     A.scene.redraw();
@@ -43,10 +43,14 @@
       return '<div class="entry' + (fresh && k === shown.length - 1 ? ' new' : '') + '"><i>' + (first + k + 1) + '</i>' + pic(e.x) + '<span class="arr">▸</span>' + pic(e.y) + '</div>';
     }).join('');
     $('machine').className = 'machine';
-    $('machine').innerHTML = MACHINE + '<div class="in">' + pic(run.q.x) + '</div><div class="out">?</div>';
-    $('ask').textContent = run.level.order && !run.right ? 'What comes out? The order matters' : 'What comes out? ' + (run.right + 1) + ' of ' + run.need;
+    $('bet').style.display = run.feeding ? 'none' : '';
+    if (run.feeding) return hungry();
+    if (run.right === run.need - 1 && at > 2 && !run.back) R.askBack(run);
+    $('machine').classList.toggle('back', !!run.back);
+    $('machine').innerHTML = MACHINE + '<div class="in">' + (run.back ? '?' : pic(run.q.x)) + '</div><div class="out">' + (run.back ? pic(run.q.y) : '?') + '</div>';
+    $('ask').textContent = run.back ? '↩ Backwards! What went in?' : run.level.order && !run.right ? 'What comes out? The order matters' : 'What comes out? ' + (run.right + 1) + ' of ' + run.need;
     $('tries').textContent = tries();
-    $('options').innerHTML = '';
+    $('options').innerHTML = ''; $('options').classList.remove('menu');
     run.options.forEach(function (o, i) {
       var b = document.createElement('button');
       b.innerHTML = pic(o);
@@ -56,20 +60,52 @@
     });
     A.scene.redraw();   // the tape may have pushed the machine down
   }
+  // Before the questions: the player chooses what to try the machine on.
+  var NOISES = ['Yum!', 'Munch!', 'Gulp!', 'Burp!', 'Slurp!', 'Mmm!'];
+  function hungry() {
+    $('machine').innerHTML = MACHINE + '<div class="in empty"></div><div class="out"></div>';
+    $('ask').textContent = 'Feed it! What do you want to try? ' + '●'.repeat(run.left);
+    $('tries').textContent = tries();
+    $('options').innerHTML = ''; $('options').classList.add('menu');
+    run.menu.forEach(function (o, i) {
+      var b = document.createElement('button');
+      b.innerHTML = pic(o); b.setAttribute('aria-label', 'Feed it number ' + (i + 1));
+      b.addEventListener('click', function () { eat(i); });
+      $('options').appendChild(b);
+    });
+    A.scene.redraw();
+  }
+  function eat(i) {
+    if (busy || !run.feeding) return;
+    busy = true;
+    var here = run, box = $('options').children, e = R.feed(run, i);
+    [].forEach.call(box, function (b, k) { b.disabled = true; if (k !== i) b.classList.add('gone'); });
+    box[i].classList.add('eaten');
+    $('machine').querySelector('.in').classList.remove('empty'); $('machine').querySelector('.in').innerHTML = pic(e.x);
+    void $('machine').offsetWidth; $('machine').classList.add('run');
+    if (navigator.vibrate) navigator.vibrate(12);
+    setTimeout(function () {
+      if (run !== here || !$('play').classList.contains('show')) return;
+      var out = $('machine').querySelector('.out'), says = document.createElement('div');
+      out.innerHTML = pic(e.y); out.classList.add('pop');
+      says.className = 'says'; says.textContent = NOISES[run.bites % NOISES.length]; $('machine').appendChild(says);
+      setTimeout(function () { if (run === here && $('play').classList.contains('show')) draw(true); }, 1000);
+    }, 750);
+  }
   function tries() { return shell.expert() ? run.misses ? '' : '❤️' : '⭐'.repeat(R.stars(run)); }
   function pick(i) {
-    if (busy || run.over) return;
+    if (busy || run.over || run.feeding) return;
     busy = true;
-    var here = run, truth = run.q.y, ok = R.answer(run, i), box = $('options').children;
+    var here = run, back = run.back, truth = R.truth(run), ok = R.answer(run, i), box = $('options').children;
     $('machine').classList.add('run');
     later(850, function () {
-      var out = $('machine').querySelector('.out');
+      var out = $('machine').querySelector(back ? '.in' : '.out');
       out.innerHTML = pic(truth);
       out.classList.add('pop');
       box[i].classList.add(ok ? 'right' : 'wrong');
       run.options.forEach(function (o, k) { if (R.same(o, truth)) box[k].classList.add('right'); });
       var sure = bet && bet.settle(ok);
-      $('ask').textContent = (ok ? 'Yes!' : 'Oh! It made this instead') + (sure && sure.pay ? '  💡 ' + (sure.pay > 0 ? '+' : '−') + Math.abs(sure.pay) : '');
+      $('ask').textContent = (ok ? 'Yes!' : back ? 'Oh! It ate this one' : 'Oh! It made this instead') + (sure && sure.pay ? '  💡 ' + (sure.pay > 0 ? '+' : '−') + Math.abs(sure.pay) : '');
       $('tries').textContent = tries();
       if (navigator.vibrate) navigator.vibrate(ok ? 15 : [20, 60, 20]);
       later(ok ? 900 : 1700, function () {
