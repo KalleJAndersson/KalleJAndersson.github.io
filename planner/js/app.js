@@ -41,6 +41,7 @@
     me: null,         // this player's own line in the ranking { cid, points, games, place }, null until known
     cat: null,        // { day, game }: where the arcade cat sleeps, as the mailbox tells it
     together: null,   // the week's picture that everyone uncovers together, as the mailbox tells it, null: none
+    peaks: null,      // who holds the hill in which game, as the mailbox tells it (js/peak.js), null: an older mailbox
     cup: null,        // the weekly cup as the mailbox tells it (GET /ranking), null: none or an older mailbox
     halls: null,      // the player's own arcades as the mailbox tells them (GET /ranking), null: an older mailbox without them
     hallBadges: null, // badges from closed arcades [{ title, from, to }], null: an older mailbox that can't close them
@@ -468,7 +469,7 @@
           state.today = saved.today || null;
           state.challengePoints = !!saved.challengePoints;
           state.me = saved.me || null;
-          state.cup = saved.cup || null; state.together = saved.together || null; state.cat = saved.cat || null; state.titles = saved.titles || null; state.saves = !!saved.saves;
+          state.cup = saved.cup || null; state.together = saved.together || null; state.peaks = saved.peaks || null; state.cat = saved.cat || null; state.titles = saved.titles || null; state.saves = !!saved.saves;
           state.halls = saved.halls || null; state.hallBadges = saved.hallBadges || null;
           renderHall();
         }
@@ -485,7 +486,7 @@
       var answer = !guestApi() ? null : fetch(guestApi() + '/ranking?cid=' + encodeURIComponent(cid), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j || {}; }, function () { return {}; });
       // The player's own arcades come only from the mailbox, so they are taken however late it answers.
-      if (answer) answer.then(function (j) { if (j.cat !== undefined) { state.cat = j.cat; renderCat(view()); } if (j.together !== undefined) { state.together = j.together; renderTogether(view()); } if (j.records || j.monthly) { state.records = j.records || null; state.monthly = j.monthly || null; renderRecords(view()); renderMonth(); renderBoard(); } F.takeHalls(j); F.takeSquads(j); takePrefs(j); F.render(view()); layout(); });
+      if (answer) answer.then(function (j) { if (j.cat !== undefined) { state.cat = j.cat; renderCat(view()); } if (j.together !== undefined) { state.together = j.together; renderTogether(view()); } if (j.peaks) { state.peaks = j.peaks; renderPeak(view()); } if (j.records || j.monthly) { state.records = j.records || null; state.monthly = j.monthly || null; renderRecords(view()); renderMonth(); renderBoard(); } F.takeHalls(j); F.takeSquads(j); takePrefs(j); F.render(view()); layout(); });
       var asked = !answer ? {} : Promise.race([
         answer,
         new Promise(function (done) { setTimeout(done, 4000, {}); })
@@ -502,7 +503,7 @@
           if (!j || !Array.isArray(j.players)) return null;
           takePrefs(j);
           // An older mailbox sends no games: count every game from 3 so the list still shows.
-          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), others: Array.isArray(j.others) ? j.others : [], challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, squads: j.squads, squadsOpen: j.squadsOpen, squadFrom: j.squadFrom, hallFrom: j.hallFrom, hallBadges: j.hallBadges, records: j.records, monthly: j.monthly, together: j.together || null, cat: j.cat || null };
+          return { players: j.players, games: Array.isArray(j.games) ? j.games : S.mostPlayed(null, ids()), today: j.today || null, me: mine(j.me), others: Array.isArray(j.others) ? j.others : [], challengePoints: !!j.challengePoints, cup: j.cup || null, titles: j.titles || null, saves: !!j.saves, halls: j.halls, squads: j.squads, squadsOpen: j.squadsOpen, squadFrom: j.squadFrom, hallFrom: j.hallFrom, hallBadges: j.hallBadges, records: j.records, monthly: j.monthly, together: j.together || null, peaks: j.peaks || null, cat: j.cat || null };
         });
     } else {
       p = Promise.resolve(null);
@@ -531,6 +532,7 @@
       state.ranking = r.players; state.played = r.games; state.today = r.today; state.me = r.me; state.others = r.others; state.challengePoints = r.challengePoints;
       state.cup = r.cup; state.titles = r.titles; state.saves = r.saves;
       if (r.together !== undefined) state.together = r.together;
+      if (r.peaks !== undefined) state.peaks = r.peaks;
       if (r.cat !== undefined) state.cat = r.cat;
       if (r.records) state.records = r.records;
       if (r.monthly) state.monthly = r.monthly;
@@ -538,7 +540,7 @@
       F.takeSquads(r);
       notePassed(r.me);
       state.hallStatus = 'ready';
-      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints, cup: r.cup, together: state.together, cat: state.cat, titles: r.titles, saves: r.saves, halls: state.halls, hallBadges: state.hallBadges })); } catch (e) { /* private mode */ }
+      try { localStorage.setItem(LS_HALL, JSON.stringify({ players: r.players, games: r.games, today: r.today, me: r.me, challengePoints: r.challengePoints, cup: r.cup, together: state.together, peaks: state.peaks, cat: state.cat, titles: r.titles, saves: r.saves, halls: state.halls, hallBadges: state.hallBadges })); } catch (e) { /* private mode */ }
       // Plays move the automatic game ranking too (render() does not draw the Hall of Fame).
       if (playsChanged) render(); else renderStart(view());
       renderHall();
@@ -1615,6 +1617,13 @@
     if (r.last) root.appendChild(el('p', { class: 'cup-last' }, ['Last week: ', el('b', { text: r.last.names.map(S.playerName).join(', ') }), ' 🏅 ' + games(r.last.n)]));
   }
 
+  // Hold the hill (Kalle, 28 Dec 2026): all of it is in js/peak.js.
+  var hills = null;
+  function renderPeak(d) {
+    hills = hills || window.HoldTheHill({ root: $('peak'), el: el, pic: pic, petEl: petEl, playIc: playIc, plural: plural, safeUrl: safeUrl, findGame: S.findGame, playerName: S.playerName, ready: function () { return reached(STEP.own); } });
+    hills.draw(state.peaks, d);
+  }
+
   // The arcade cat (Kalle, 28 Dec 2026), asleep on the game it tips about today. Nothing here tells that the game gives points.
   function renderCat(d) {
     var root = $('cat'), c = state.cat, g = c && c.day === S.swedishDay() ? S.findGame(here(d), c.game) : null;
@@ -1928,6 +1937,7 @@
     renderCup(d);
     renderMonth();
     renderRecords(d);
+    renderPeak(d);
     renderTogether(d);
     renderCat(d);
     renderTitles(d);

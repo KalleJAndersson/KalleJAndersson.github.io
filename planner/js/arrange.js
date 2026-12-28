@@ -25,6 +25,7 @@
     { id: 'creature', icon: '🐾', name: 'Creature of the week', off: true },
     { id: 'rivals', icon: '⚔️', name: 'Someone beat your score' },
     { id: 'chase', icon: '🎯', name: 'Pick a rival', off: true },
+    { id: 'peak', icon: '⛰️', name: 'Hold the hill' },
     { id: 'own', icon: '🤝', name: 'Play with friends' },
     { id: 'board', icon: '🏆', name: 'Hall of Fame' },
     { id: 'games', icon: '🎮', name: 'All games', fixed: true },
