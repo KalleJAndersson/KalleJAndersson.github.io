@@ -270,7 +270,7 @@ test('stars there are to win, and scores as the arcade writes them', function ()
     // b has a time with the same stars, c only one from when it had two
     'antbridge.times': '{"b":{"s":3,"t":41.5},"c":{"s":2,"t":9}}', 'daedalus.save.v1': '{"best":{"c1r1":{"stars":3,"moves":1}}}', 'labyrinth.times': '{"c1r1":{"s":3,"t":2}}' };
   global.localStorage = { getItem: function (k) { return store[k] || null; }, setItem: function () {} };
-  assert.deepStrictEqual([L.starsOf('quilt'), L.starsOf('trickle'), L.starsOf('antbridge'), L.starsOf('cattower'), L.starsOf('nope')], [[5, 258], [3, 108], [8, 48], null, null]);
+  assert.deepStrictEqual([L.starsOf('quilt'), L.starsOf('trickle'), L.starsOf('antbridge'), L.starsOf('cattower'), L.starsOf('nope')], [[5, 258], [3, 108], [8, 72], null, null]);
   assert.strictEqual(L.READERS.antbridge.best(), 8e6 + 999999 - 415 - 6000 - 6000);
   assert.strictEqual(L.READERS.antbridge.fmtBest(L.READERS.antbridge.best()), '8 ⭐ · ⏱ 20:42');
   assert.strictEqual(L.READERS.labyrinth.best(), 3e6 + 999999 - 20);

@@ -11,7 +11,7 @@
 
 .upright #levels { justify-content: flex-start; gap: 10px; padding: max(14px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
 .upright #levels h2 { font-size: 32px; }
-.upright #levelGrid { flex: 1; min-height: 0; width: 100%; max-width: 720px; overflow-y: auto; touch-action: pan-y; align-content: start;
+.upright #levelGrid { max-height: none; flex: 1; min-height: 0; width: 100%; max-width: 720px; overflow-y: auto; touch-action: pan-y; align-content: start;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); grid-auto-rows: max-content; gap: 14px 10px; padding: 2px 2px 8px; }
 .upright .job { min-width: 0; }
 .upright .job canvas { flex: none; height: auto; aspect-ratio: 280 / 152; }

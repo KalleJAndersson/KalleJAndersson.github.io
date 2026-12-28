@@ -88,8 +88,9 @@
 
   function pebble(c, poly, H) {
     c.beginPath(); poly.forEach(function (p, i) { var y = p[1] === 600 ? H : p[1]; if (i) c.lineTo(p[0], y); else c.moveTo(p[0], y); }); c.closePath();
-    c.save(); c.fillStyle = lin(c, 414, 600, ['#d9d5cc', '#8b877e']); c.fill(); c.clip();
-    oval(c, 466, 436, 20, 8, 'rgba(255,255,255,.6)', -0.35); [[500, 470, 7], [460, 500, 9], [492, 540, 8]].forEach(function (a) { oval(c, a[0], a[1], a[2], a[2] * 0.6, 'rgba(90,85,78,.4)'); });
+    var top = Math.min.apply(null, poly.map(function (p) { return p[1]; })), mid = (poly[0][0] + poly[poly.length - 1][0]) / 2;
+    c.save(); c.fillStyle = lin(c, top, top + 186, ['#d9d5cc', '#8b877e']); c.fill(); c.clip();
+    oval(c, mid - 14, top + 22, 20, 8, 'rgba(255,255,255,.6)', -0.35); [[20, 56, 7], [-20, 86, 9], [12, 126, 8]].forEach(function (a) { oval(c, mid + a[0], top + a[1], a[2], a[2] * 0.6, 'rgba(90,85,78,.4)'); });
     c.restore(); c.strokeStyle = '#6f6b63'; c.lineWidth = 3; c.stroke();
   }
   function shelf(c, poly, place, y0) {

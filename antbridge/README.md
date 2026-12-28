@@ -45,6 +45,9 @@ everything is in the link (`TT.parseChallenge`, `TT.challengeVerdict`, `TT.share
 
 1. The Crack 2. Puddle Jump 3. The Gutter 4. Pebble Stop 5. Silk Road 6. Crumb Delivery (ants carrying crumbs weigh
 2.2x) 7. Uphill Picnic 8. The Beetle (weighs 5 ants) 9. Downspout Drop 10. The Patio Canyon.
+11. The Beetle Parade 12. One Hook 13. Up the Watering Can 14. No Silk Today 15. Two Pebbles 16. The Garden Gorge
+17. Down the Garden Path 18. Over the Stone 19. Mind Your Head 20. The Swing
+21. Lonely Pebble 22. Beetle Rush Hour 23. The Long Way Up 24. Royal Wedding
 
 ## Files
 

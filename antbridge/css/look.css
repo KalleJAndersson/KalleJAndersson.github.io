@@ -17,6 +17,7 @@ button.icon { width: 42px; height: 42px; }
 
 #levels { background: rgba(58, 34, 14, .55); } #levels h2 { font-family: inherit; font-weight: 900; font-size: 40px; color: #fff; text-shadow: 0 3px 0 #8a4a1c, 0 5px 0 #63310f; }
 .job { border: 0; border-radius: 20px; background: #fffaf0; box-shadow: 0 5px 0 #b4814a; padding: 8px; } .job canvas { width: 100%; border-radius: 13px; } .job b { font-weight: 900; padding: 0 4px; } .job small, .job .st { padding: 0 4px; } .job.locked { opacity: .75; filter: grayscale(.8); }
+#levelGrid { max-height: 430px; overflow-y: auto; touch-action: pan-y; padding: 2px 6px 8px; }
 .pill { background: #fffaf0; font-weight: 900; }
 
 .lvl, #money { background: #fffaf0; border: 0; border-radius: 16px; padding: 5px 16px; box-shadow: 0 3px 0 rgba(110, 65, 25, .5); } .lvl b, #crumbs { font-weight: 900; }

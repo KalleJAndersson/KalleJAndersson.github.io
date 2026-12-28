@@ -355,7 +355,7 @@
   // points() and brain() lines are written by shared/tools/games.js from <folder>/game.json. Write a line by hand
   // only for a game that is read in another way, with "board": "own" in its game.json.
   var READERS = {
-    'antbridge':       starTimes('antbridge', 48, starsIn('antbridge.v1')),
+    'antbridge':       starTimes('antbridge', 72, starsIn('antbridge.v1')),
     'rice-chessboard':  race('rice-chessboard', { key: 'peasantsBargain.save.v1', fresh: 1, progress: function (s) { return s.claimed; }, done: function (s) { return s.finished || s.claimed >= 64; } }, FINISH),
     'cottoncandy':     daily('cottoncandy', { dailyIsBest: true, unit: ['points', 'poäng'], best: function () { return N('cc.best'); } }),
     'mazerunner':      { brain: true, unit: ['points', 'poäng'], best: function () { var s = J('mj.save'); return s ? s.best : 0; } },
