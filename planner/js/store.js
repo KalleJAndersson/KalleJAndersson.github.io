@@ -502,29 +502,40 @@
   }
 
   // The day's six daily challenges, the same for everyone, picked anew every day from the hidden
-  // shelf "daily". Finishing one gives a point in the Hall of Fame, so
+  // shelf "daily". A game that was there stays away for at least three days (Kalle, 29 Dec 2026): every game has
+  // its turn on one day in four, and the six are picked among those whose turn it is. So a new game on the
+  // shelf never brings another one back too early. Finishing one gives a point in the Hall of Fame, so
   // worker/guest-mailbox.js has the same rule (kept in step by a test). Returns ids.
-  var CHALLENGES = 6;
+  var CHALLENGES = 6, TURNS = 4, TURNS_FROM = '2026-12-30';
   function dailySix(d, day) {
-    var order = {};
-    return shelfGames(d, 'daily').filter(function (g) { return folderOf(g) && g.mobile !== 'no'; })
-      .map(function (g) { order[g.id] = hash('daily ' + day + ' ' + g.id); return g.id; })
-      .sort(function (a, b) { return order[a] - order[b]; }).slice(0, CHALLENGES);
+    return sixOf(shelfGames(d, 'daily').filter(function (g) { return folderOf(g) && g.mobile !== 'no'; })
+      .map(function (g) { return g.id; }), day);
+  }
+  function sixOf(ids, day) {
+    var order = {}, turn = Date.parse(day) / 864e5 % TURNS, away = [];
+    if (day >= TURNS_FROM) {
+      // The first days: what was there just before the turns began stays away too.
+      for (var n = 1; n < TURNS; n++) if (addDays(day, -n) < TURNS_FROM) away = away.concat(sixOf(ids, addDays(day, -n)));
+      ids = ids.filter(function (id) { return hash('turn ' + id) % TURNS === turn && away.indexOf(id) < 0; });
+    }
+    ids.forEach(function (id) { order[id] = hash('daily ' + day + ' ' + id); });
+    return ids.slice().sort(function (a, b) { return order[a] - order[b]; }).slice(0, CHALLENGES);
   }
 
-  // The row for one player. Dailies they finished yesterday or the day before come first, so a
-  // streak is never lost because its game was not picked, and one of the six finished today is
-  // always there. A daily outside the row gives no point, so it is not shown. days: { folder: ['2026-12-24', ...] } finished days. Returns [{ game, done }].
+  // The row for one player: the day's six, with a tick on the finished ones. A streak game is not put there again the
+  // next day (Kalle, 29 Dec 2026: no game two days in a row); its daily can still be played in the game itself.
+  // days: { folder: ['2026-12-24', ...] } finished days. Returns [{ game, done }].
   function challenges(d, day, days) {
     var finished = function (g, k) { return ((days || {})[folderOf(g)] || []).indexOf(k) >= 0; };
-    var y1 = addDays(day, -1), y2 = addDays(day, -2);
-    var pool = shelfGames(d, 'daily').filter(function (g) { return folderOf(g); });
-    var kept = pool.filter(function (g) { return finished(g, y1) || finished(g, y2); });
-    var fresh = dailySix(d, day).map(function (id) { return findGame(d, id); })
-      .filter(function (g) { return kept.indexOf(g) < 0; }).slice(0, Math.max(0, CHALLENGES - kept.length));
-    var also = dailySix(d, day).map(function (id) { return findGame(d, id); })
-      .filter(function (g) { return kept.indexOf(g) < 0 && fresh.indexOf(g) < 0 && finished(g, day); });
-    return kept.concat(fresh, also).map(function (g) { return { game: g, done: finished(g, day) }; });
+    var six = dailySix(d, day).map(function (id) { return findGame(d, id); }), kept = [];
+    // Until the turns begin, the row stays as the players have it today: streak games first.
+    if (day < TURNS_FROM) {
+      kept = shelfGames(d, 'daily').filter(function (g) { return folderOf(g) && (finished(g, addDays(day, -1)) || finished(g, addDays(day, -2))); });
+      six = six.filter(function (g) { return kept.indexOf(g) < 0; });
+      var room = Math.max(0, CHALLENGES - kept.length);
+      six = six.filter(function (g, i) { return i < room || finished(g, day); });
+    }
+    return kept.concat(six).map(function (g) { return { game: g, done: finished(g, day) }; });
   }
 
   // The choices beside "Played": the arcade's menu and the Games popup on the trophy shelf (Kalle, 25 Dec 2026).

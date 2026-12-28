@@ -415,7 +415,7 @@ test('own arcade: every game with a world board can be picked', () => {
   assert.deepStrictEqual(S.hallGames(d).map(g => g.id), ['a']);
 });
 
-test('daily challenges: six a day for everyone, streaks are always there', () => {
+test('daily challenges before the turns began: streaks are always there', () => {
   const ids = Array.from({ length: 20 }, (_, i) => 'g' + i);
   const d = S.normalize({ games: ids.map(id => ({ id, title: id, mobile: id === 'g3' ? 'no' : 'yes', url: 'https://kallejandersson.github.io/' + id + '/' })),
     shelves: [{ id: 'daily', games: ids.concat('gone') }] });
@@ -424,7 +424,6 @@ test('daily challenges: six a day for everyone, streaks are always there', () =>
   assert.strictEqual(plain.length, 6);
   assert.notDeepStrictEqual(plain, row('2026-12-25', {}), 'new ones the next day');
   assert.deepStrictEqual(plain, S.dailySix(d, '2026-12-24'));
-  for (let i = 0; i < 40; i++) assert.ok(!row(S.addDays('2026-12-24', i), {}).includes('g3'), 'desktop games are not picked');
   const other = ids.find(id => !plain.includes(id) && id !== 'g3');
   // A streak game leads, and finishing it moves nothing.
   const before = row('2026-12-24', { [other]: ['2026-12-23'] });
@@ -437,6 +436,33 @@ test('daily challenges: six a day for everyone, streaks are always there', () =>
   assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-24'] }), plain);
   assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-23'], [plain[5]]: ['2026-12-24'] }), before.concat(plain[5] + '+'));
   assert.deepStrictEqual(row('2026-12-24', { [other]: ['2026-12-20'] }), plain, 'an old day is no streak');
+});
+
+test('daily challenges: six a day, and a game stays away for at least three days', () => {
+  // Made-up games: the public copies of this page have this test but not the list. The real one: seed.test.js.
+  const names = Array.from({ length: 52 }, (_, i) => 'game-' + i);
+  const real = S.normalize({ games: names.map(id => ({ id, title: id, mobile: 'yes', url: 'https://kallejandersson.github.io/' + id + '/' })), shelves: [{ id: 'daily', games: names }] });
+  const six = i => S.dailySix(real, S.addDays('2026-12-30', i));
+  const seen = new Set();
+  for (let i = 0; i < 400; i++) {
+    const now = six(i);
+    assert.strictEqual(new Set(now).size, 6, 'six on day ' + i);
+    for (let n = 1; n <= 3; n++) assert.deepStrictEqual(now.filter(id => six(i - n).includes(id)), [], 'day ' + i + ' and ' + n + ' before');
+    now.forEach(id => seen.add(id));
+  }
+  assert.strictEqual(seen.size, S.shelfGames(real, 'daily').filter(g => g.mobile !== 'no').length, 'every game gets its day');
+  // A streak brings nothing back, and a finished one gets its tick.
+  const day = '2027-01-10', ids = S.dailySix(real, day), folder = id => new URL(S.findGame(real, id).url).pathname.split('/')[1];
+  const days = { [folder(S.dailySix(real, '2027-01-09')[0])]: ['2027-01-09'], [folder(ids[1])]: [day] };
+  assert.deepStrictEqual(S.challenges(real, day, days).map(c => [c.game.id, c.done]), ids.map((id, i) => [id, i === 1]));
+  // A new game on the shelf brings no other one back early, and desktop games are never picked.
+  const more = JSON.parse(JSON.stringify(real)), daily = more.shelves.find(s => s.id === 'daily');
+  for (let i = 0; i < 9; i++) { more.games.push(Object.assign({}, S.findGame(real, daily.games[0]), { id: 'new' + i, mobile: i ? 'yes' : 'no' })); daily.games.unshift('new' + i); }
+  for (let i = 3; i < 60; i++) {
+    const now = S.dailySix(more, S.addDays('2026-12-30', i));
+    assert.ok(!now.includes('new0'));
+    for (let n = 1; n <= 3; n++) assert.deepStrictEqual(now.filter(id => six(i - n).includes(id)), []);
+  }
 });
 
 test('what the games tell about plays and dailies', () => {
