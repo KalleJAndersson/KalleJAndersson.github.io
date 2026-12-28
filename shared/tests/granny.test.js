@@ -19,7 +19,7 @@ test('every line fits a speech bubble, and no name is left out', function () {
 });
 
 test('the 5 points of her cat are told upstairs in the cabin and nowhere else', function () {
-  W.LINES.cabin.cat.forEach(function (list) { list.forEach(function (l) { assert.match(l, /5 points/); assert.match(l, /to the end/); assert.match(l, /[Oo]nce a day/); }); });
+  W.LINES.cabin.cat.forEach(function (list) { list.forEach(function (l) { assert.match(l, /5 points/); assert.match(l, /[Ii]ncrease your score/); assert.match(l, /[Oo]nce a day/); }); });
   Object.keys(W.LINES).forEach(function (place) {
     Object.keys(W.LINES[place]).forEach(function (kind) {
       if (place + kind !== 'cabincat') assert.doesNotMatch(JSON.stringify(W.LINES[place][kind]), /point/i, place + '.' + kind);

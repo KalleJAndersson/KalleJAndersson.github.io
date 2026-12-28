@@ -438,7 +438,8 @@
   // season: the best this month, for the friends' leagues.
   function score(game, name, best, today, day, season) {
     if (!live()) return Promise.reject(new Error('Scores are only sent from the real site.'));
-    return post('/score', { game: game, cid: cid(), name: name, best: best, today: today, day: day, season: season });
+    return post('/score', { game: game, cid: cid(), name: name, best: best, today: today, day: day, season: season })
+      .then(function (b) { if (b && b.points > 0) showPoint(b.points, '🐾'); return b; });
   }
   function board(game, day) {
     return get('/scores?game=' + encodeURIComponent(game) + '&day=' + encodeURIComponent(day || '') + '&cid=' + encodeURIComponent(cid()));
