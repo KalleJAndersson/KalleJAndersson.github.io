@@ -27,8 +27,8 @@ Then:
    Then run `node shared/tools/screens.js mygame`: it opens the game on a small, a normal and a
    large phone, a foldable and a tablet, lists what is cut off, covered or too small to tap, and
    saves a picture per game in /tmp/screens. Look at the picture too: it can't see inside a canvas.
-3. `js/game.js`: screens, input, drawing. `css/style.css`: the look.
    Run it once more with `--desktop` for the computer version (Steam).
+3. `js/game.js`: screens, input, drawing. `css/style.css`: the look.
 4. `game.json`: the game's info file, **the only place where a game is listed** (fields below). Then
    `node shared/tools/games.js` fills every list in this repo and says what is wrong in words, and
    `node shared/tests/games.test.js` checks them. Commit the changed files. Never write a game into those lists by hand.
