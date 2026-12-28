@@ -1388,12 +1388,12 @@
   // and "Surprise me" right after it sits under it.
   var BESIDE = { again: 0, daily: 1, creature: 0, start: 1 }; // 1: a row with big cards, only one of those fits beside the game
   function layout() {
-    var q = F.topSquad(), urgent = (q && q.phase !== 'sent' && F.squadNews(q) || F.duelsWaiting().length) && !$('own').hidden ? ['own'] : [];
+    var q = F.topSquad(), urgent = (q && q.phase !== 'sent' && F.squadNews(q) || F.duelsWaiting().some(function (x) { return x.over; })) && !$('own').hidden ? ['own'] : [];
     // The player's own rows are not made before the games are in.
     var parts = A.parts(A.rows()).filter(function (p) { return $(p.id); });
     var show = A.plan(A.saved(), { fresh: howFar() < STEP.own, urgent: urgent, rows: A.rows() }).filter($);
     parts.forEach(function (p) { $(p.id).classList.toggle('put-away', show.indexOf(p.id) < 0); });
-    var now = $('now'), main = [$('offbar')], side = [], col = [$('hero')], big = 0, near = false;
+    var now = $('now'), main = [$('offbar'), $('turn')], side = [], col = [$('hero')], big = 0, near = false;
     show.forEach(function (id) {
       var x = $(id);
       if (id === 'hero') { near = !x.hidden; main.push(now); return; }
@@ -2812,8 +2812,6 @@
   // A game played in another tab.
   ['online', 'offline'].forEach(function (ev) { window.addEventListener(ev, function () { if (state.user) render(); }); });
   window.addEventListener('online', retryPics);
-  // A tap on a notification while the page is open (sw.js): the duel that waits, on top.
-  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'vb-duel' && state.user) { F.noticed(); loadRanking(); } });
   // Keeps the arcade itself on the phone (sw.js), on the players' address only.
   if ('serviceWorker' in navigator && location.origin !== P.GAMES && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { /* works without it */ });
   window.addEventListener('storage', function (e) { 
