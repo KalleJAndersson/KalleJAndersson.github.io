@@ -519,7 +519,7 @@
       // The most points they ever had: the total can go down (Kalle, 27 Dec 2026). An older mailbox doesn't tell.
       $('pMostBox').hidden = !me.most;
       $('pMost').textContent = me.most || '';
-      fill('pFrom', [['🎮', 'Games', e.games, gamesSheet], ['📅', 'Challenges', e.challenges, dailySheet], ['🏅', 'Badges', e.badges, badgeSheet], ['🏆', 'Cups', e.cups, cupSheet]].concat(e.hill ? [['👑', 'King of the Hill', e.hill, hillSheet]] : []).concat(e.monthly ? [['🌟', 'Monthly', e.monthly, monthSheet]] : []).concat(e.squads ? [['⚔️', 'Squads', e.squads, squadSheet]] : []).concat(e.pictures ? [['🖼️', 'Pictures', e.pictures, pictureSheet]] : []).concat(e.cat ? [['🐾', '???', e.cat]] : []).map(function (x) {
+      fill('pFrom', [['🎮', 'Games', e.games, gamesSheet], ['📅', 'Challenges', e.challenges, dailySheet], ['🏅', 'Badges', e.badges, badgeSheet], ['🏆', 'Cups', e.cups, cupSheet]].concat(e.hill ? [['👑', 'King of the Hill', e.hill, hillSheet]] : []).concat(e.monthly ? [['🌟', 'Monthly', e.monthly, monthSheet]] : []).concat(e.squads ? [['⚔️', 'Squads', e.squads, squadSheet]] : []).concat(e.pictures ? [['🖼️', 'Pictures', e.pictures, pictureSheet]] : []).concat(e.cat ? [['🐾', '???', e.cat]] : []).concat(e.peak ? [['⛰️', 'Hold the hill', e.peak, peakSheet]] : []).map(function (x) {
         var li = el('li'), b = el(friend || !x[3] ? 'div' : 'button', 'from'), text = el('span');
         if (x[3] && !friend) { b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); }
         b.appendChild(el('i', '', x[0])); text.appendChild(el('b', '', x[1])); text.appendChild(document.createTextNode(points(x[2]))); b.appendChild(text);
@@ -670,6 +670,12 @@
     function pictureSheet(n) {
       return { say: 'When everyone in the arcade uncovers the whole picture of the week, all who uncovered at least 10 pieces get 3 points. You have got ' + points(n) + '.',
         parts: [['', [row({ art: icon('🖼️'), title: 'Posters', text: 'Hang them in your cabin', href: 'cabin.html' })], '']] };
+    }
+
+    // Points for holding the hill in a game, on the arcade page.
+    function peakSheet(n) {
+      return { say: 'Beat the score of whoever holds the hill, and it is yours. Every day you hold it gives a point, and all 7 days give 10. You have got ' + points(n) + '.',
+        parts: [['', [row({ art: icon('⛰️'), title: 'Little Big Bang', text: 'Take the hill', href: 'littlebigbang/' })], '']] };
     }
 
     // What the mailbox knows: cups won, and where the player is number one right now.
