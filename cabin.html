@@ -136,6 +136,7 @@
     #tip { z-index: 4000; width: max-content; max-width: 330px; padding: 8px 16px; border-radius: 16px; background: #fffdf7; color: #2a2470; font-weight: 700; text-align: center; box-shadow: 0 5px 16px rgba(20,8,40,.45); pointer-events: none; transform-origin: 50% 100%; }
 
     /* The secret door, the look through its keyhole and the hall behind it (shared/secretdoor.js) */
+    .tally { display: flex; align-items: flex-end; padding: 0; border: 0; background: none; cursor: pointer; }
     .secret { width: 160px; height: 330px; perspective: 900px; }
     .secret .leaf { position: absolute; left: 18px; top: 18px; width: 124px; height: 312px; transform-origin: 0 50%; transition: transform .8s ease-in; }
     .secret.at3 .leaf { transform: rotateY(-24deg); }
@@ -563,13 +564,14 @@
   <script src="shared/strategybook.js"></script>
   <script src="shared/cozysound.js"></script>
   <script src="shared/secretdoor.js"></script>
+  <script src="shared/tally.js"></script>
   <script src="shared/roomsend.js"></script>
   <script>
   // text: a link to a friend's room, or '' for the player's own. now: when it is visited from the league list, what the
   // mailbox says about it ({ name, places, titles, next }), else null.
   function openRoom(text, now) {
     'use strict';
-    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink, D = window.SecretDoor, G = window.Garden, U = window.Loft, W = window.Granny, H = window.TrophyWall, Q = window.Presents, I = window.Invites, B = window.GuestBook, S = window.StrategyBook;
+    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink, D = window.SecretDoor, G = window.Garden, U = window.Loft, H = window.TrophyWall, W = window.Granny, Q = window.Presents, I = window.Invites, B = window.GuestBook, S = window.StrategyBook, Y = window.Tally;
     var BOOK = Object.assign({ vb: { badges: T.ARCADE.map(function (b) { return [b.id]; }) } }, window.BadgeBook);
     var arcade = null, live = null, boards = {}, titles = [], held = null, posters = [], count = 0, me = null, hallGames = [], facts = {};
     // A friend's room: everything comes from the link, and nothing is saved.
@@ -721,6 +723,7 @@
       if (!friend) drawHole(base);
       drawGate(base);
       drawSecret(base);
+      drawTally(base);
       drawStairs(stairsX(), base, true);
       drawPets(base);
       drawParcels(base);
@@ -842,6 +845,22 @@
       hangAll('titles', wallNow('titles').down, SIZE.titles, function (i) { return [box.mid + (room.poster === 'none' ? (i % 2 ? 1 : -1) * 222 : i % 2 ? -318 : -226), base - 306 + Math.floor(i / 2) * 104]; });
       // Portraits, on a wall of their own that is there when the player hangs one downstairs
       if (box.picCols) hangAll('pets', pad(wallNow('pets').down, tab === 't_pets' ? box.picCols * 2 : 0), SIZE.pets, function (i) { return [box.pics + 64 + Math.floor(i / 2) * 118, base - 362 + i % 2 * 124]; });
+    }
+
+    // ---------- the hours played ----------
+    // Scratched into the wall over the secret door and the stairs (shared/tally.js), only in the player's own cabin.
+    function drawTally(base) {
+      var secs = function () { return Number((read('mb.stats') || {}).secs) || 0; }, n = Y.hours(secs());
+      if (friend || !n) return;
+      var q = Y.plan(n), w = Math.max(q.w, 90, 44 / scale), h = Math.max(q.h, 70, 44 / scale), x = box.pad + 20, y = base - 338, b = el('button', 'tally');
+      var before = keys().some(function (k) { return /^mb\.first\./.test(k) && (read(k) || {}).at < Y.SINCE; });
+      var tell = function () { tip(Y.says(secs(), before), x + w / 2, y - h); };
+      b.type = 'button'; b.setAttribute('aria-label', Y.says(secs(), before)); b.innerHTML = Y.draw(n);
+      b.style.width = w + 'px'; b.style.height = h + 'px';
+      b.addEventListener('click', tell);
+      b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !drag) tell(); });
+      b.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') tip(''); });
+      put(b, x + w / 2, y, w, h, 2);
     }
 
     // ---------- the secret door ----------
