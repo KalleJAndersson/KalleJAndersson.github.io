@@ -43,11 +43,13 @@
     #left { left: 6px; } #right { right: 6px; }
     #hear { top: 10px; bottom: auto; right: 6px; }
     #mybook { top: 10px; bottom: auto; left: 6px; }
+    #gift { top: 66px; bottom: auto; left: 6px; }
+    #mybook[hidden] + #gift { top: 10px; }
     #stairs { top: 66px; bottom: auto; right: 6px; }
     #hear[hidden] + #stairs { top: 10px; }
     #stairs svg { width: 34px; height: 34px; }
     #stairs.new::after { content: ''; position: absolute; right: -1px; top: -1px; width: 13px; height: 13px; border-radius: 50%; background: #e0245e; border: 2px solid #fff; }
-    .deco :is(#mybook, #stairs) { display: none; }
+    .deco :is(#mybook, #gift, #stairs) { display: none; }
     .step { width: 200px; height: 330px; }
     .step .plate { position: absolute; left: 34px; right: 34px; top: 128px; padding: 6px 0; border: 4px solid #c98d14; border-radius: 12px; background: #2b2358; color: #fff; font: 800 25px/30px system-ui, sans-serif; text-align: center; box-shadow: 0 5px 8px rgba(20,8,40,.4); }
     #stairs i { position: absolute; right: -4px; bottom: -4px; font: normal 20px/22px system-ui, sans-serif; }
@@ -200,7 +202,7 @@
     #nextName { min-width: 0; max-height: 2.3em; overflow: hidden; overflow-wrap: anywhere; white-space: normal; line-height: 1.15; }
     #next .chev { flex: none; }
     .btn.main { background: #fff36b; color: #2a2470; border-bottom-color: #c98a00; }
-    :is(.btn, #mybook, .stand) .n { position: absolute; right: -3px; top: -6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #e0245e; color: #fff; font-size: 14px; line-height: 24px; }
+    :is(.btn, #mybook, #gift, .stand) .n { position: absolute; right: -3px; top: -6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #e0245e; color: #fff; font-size: 14px; line-height: 24px; }
 
     #deco { flex: none; display: flex; flex-direction: column; background: #fff8e6; padding-bottom: env(safe-area-inset-bottom); }
     .tabs { flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 8px 0; }
@@ -234,6 +236,44 @@
     /* The guest book: the stand in the room and its pages */
     .stand { width: 130px; height: 210px; }
     #world .stand .n { right: -8px; top: 0; min-width: 40px; height: 40px; border-radius: 20px; font-size: 24px; line-height: 40px; font-weight: 800; }
+    /* Presents: the parcels on the floor, and the window to wrap, send and unwrap (shared/presents.js) */
+    .parcel { width: 108px; height: 117px; }
+    .parcel.mine { animation: parcel 4s ease-in-out infinite; }
+    @keyframes parcel { 0%, 84%, 100% { transform: none; } 87%, 93% { transform: rotate(-4deg) translateY(-4px); } 90%, 96% { transform: rotate(4deg); } }
+    #gifts { width: min(480px, calc(100% - 20px)); max-height: 94dvh; padding: 0 14px 14px; border: 0; border-top: 14px solid #e2405a; border-radius: 12px 12px 20px 20px; background: #fffaf0; color: #2a2470; overflow: auto; overscroll-behavior: contain; }
+    #gifts::backdrop { background: rgba(20,10,45,.75); }
+    #gifts h2 { margin: 0 50px 10px 0; padding-top: 14px; font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; }
+    #gifts h3 { margin: 12px 0 5px; font-size: 16px; }
+    #gifts p { margin: 6px 0; }
+    #gifts svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    #giftsX { position: sticky; z-index: 1; float: right; top: 8px; margin: 8px -4px 0 0; }
+    #gifts .row { display: flex; gap: 7px; margin: 0 -14px; padding: 4px 14px; overflow-x: auto; scrollbar-width: none; }
+    #gifts .row::-webkit-scrollbar { display: none; }
+    #gifts .row button { flex: none; min-width: 48px; min-height: 44px; padding: 6px 12px; border: 3px solid #e6d3b0; border-radius: 13px; background: #fff; color: inherit; font-size: 15px; font-weight: 700; line-height: 1.15; cursor: pointer; }
+    #gifts .row button[aria-pressed=true] { border-color: #ff53a6; background: #ffe6f2; }
+    #gifts .row .pic { width: 104px; padding: 6px 4px; font-size: 13px; }
+    #gifts .row .pic > span { display: block; height: 74px; margin-bottom: 4px; }
+    #gifts .row .paper { width: 70px; padding: 4px; } #gifts .row .paper > span { display: block; height: 62px; }
+    #gifts .row button:disabled { cursor: default; background: #f3ead6; } #gifts .row button:disabled > span { opacity: .4; }
+    #gifts .row small { display: block; font-weight: 600; font-size: 12px; color: #6a5530; }
+    #gifts .btn { width: 100%; max-width: none; margin-top: 12px; }
+    #gifts .btn.go { background: #3f8500; font-size: 18px; } #gifts .btn.go:disabled { background: #6f6a86; cursor: default; }
+    #gifts .waits { display: flex; flex-wrap: wrap; gap: 10px; }
+    #gifts .waits button { flex: none; width: 104px; padding: 0; border: 0; background: none; color: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; cursor: pointer; }
+    #gifts .waits span { display: block; height: 104px; margin-bottom: 5px; }
+    #gifts .road { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #ffeec4; }
+    #gifts .road b { flex: none; padding: 6px 10px; border-radius: 10px; background: #2b2358; color: #fff36b; font-size: 18px; white-space: nowrap; }
+    #gifts .had { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid #ecdcbc; }
+    #gifts .had > span { flex: none; width: 58px; height: 58px; } #gifts .had b, #gifts .had small { display: block; } #gifts .had small { font-size: 14px; color: #6a5530; overflow-wrap: anywhere; }
+    #gifts .big { position: relative; width: min(220px, 46dvh); height: min(238px, 50dvh); margin: 14px auto 6px; padding: 0; border: 0; background: none; display: block; color: inherit; }
+    #gifts button.big { cursor: pointer; animation: parcel 2.500s ease-in-out infinite; }
+    #gifts .big.open { animation: none; }
+    #gifts .big.open .lid { transform: translate(34px, -120px) rotate(38deg); opacity: 0; transition: transform .6s ease-out, opacity .6s ease-in; }
+    #gifts .big.pop { animation: pop .6s cubic-bezier(.3, 1.6, .6, 1); }
+    @keyframes pop { from { transform: translateY(50px) scale(.2); opacity: 0; } }
+    #gifts .mid { text-align: center; text-wrap: balance; } #gifts .mid b { font-size: 20px; }
+    .calm #gifts * { animation: none !important; transition: none !important; }
+    @media (prefers-reduced-motion: reduce) { .parcel, #gifts * { animation: none !important; transition: none !important; } }
     /* The strategy book: dark leather, old paper and brown ink in every look, so nobody takes it for the guest book */
     .hole { width: 96px; height: 100px; padding: 22px 6px 0; border: 0; background: none; cursor: pointer; }
     .hole svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -342,6 +382,7 @@
     <button type="button" class="round side" id="hear" data-sound hidden></button>
     <button type="button" class="round side" id="stairs"></button>
     <button type="button" class="round side" id="mybook" hidden>📖<span class="n" id="mybookN" hidden></span></button>
+    <button type="button" class="round side" id="gift" hidden>🎁<span class="n" id="giftN" hidden></span></button>
     <button type="button" class="round side" id="left" aria-label="Look left"><span class="chev back"></span></button>
     <button type="button" class="round side" id="right" aria-label="Look right"><span class="chev"></span></button>
   </div>
@@ -350,6 +391,7 @@
     <button type="button" class="btn" id="invite">📣 Invite a friend</button>
     <button type="button" class="btn" id="back" hidden>🏡 To the cabin</button>
     <button type="button" class="btn main" id="book" hidden>📖 Guest book</button>
+    <button type="button" class="btn" id="give" hidden>🎁 Give a present</button>
     <a class="btn" id="next" hidden><span id="nextName"></span><span class="chev"></span></a>
     <a class="btn main" id="own" href="cabin.html" hidden>🏡 Your own cabin</a>
   </div>
@@ -376,6 +418,11 @@
       <p id="signSay" role="status"></p>
     </div>
     <div id="greets"></div>
+  </dialog>
+  <dialog id="gifts" aria-labelledby="giftsTitle">
+    <button type="button" class="round" id="giftsX" aria-label="Close">✕</button>
+    <h2 id="giftsTitle"></h2>
+    <div id="giftsIn"></div>
   </dialog>
   <dialog id="tome" aria-label="The Book of Points">
     <div id="leaf"></div>
@@ -419,6 +466,7 @@
   <script src="shared/garden.js"></script>
   <script src="shared/loft.js"></script>
   <script src="shared/trophywall.js"></script>
+  <script src="shared/presents.js"></script>
   <script src="shared/room.js"></script>
   <script src="shared/guestbook.js"></script>
   <script src="shared/strategybook.js"></script>
@@ -430,7 +478,7 @@
   // mailbox says about it ({ name, places, titles, next }), else null.
   function openRoom(text, now) {
     'use strict';
-    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink, D = window.SecretDoor, G = window.Garden, U = window.Loft, H = window.TrophyWall, B = window.GuestBook, S = window.StrategyBook;
+    var R = window.Room, T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles, V = window.VBSettings, LINK = window.ShelfLink, D = window.SecretDoor, G = window.Garden, U = window.Loft, H = window.TrophyWall, Q = window.Presents, B = window.GuestBook, S = window.StrategyBook;
     var BOOK = Object.assign({ vb: { badges: T.ARCADE.map(function (b) { return [b.id]; }) } }, window.BadgeBook);
     var arcade = null, live = null, boards = {}, titles = [], held = null, posters = [], count = 0, me = null, hallGames = [], facts = {};
     // A friend's room: everything comes from the link, and nothing is saved.
@@ -584,6 +632,7 @@
       drawSecret(base);
       drawStairs(stairsX(), base, true);
       drawPets(base);
+      drawParcels(base);
 
       view.scrollLeft = (box.mid + at) * scale - view.clientWidth / 2;
       sides();
@@ -785,6 +834,7 @@
       $('mybook').setAttribute('aria-label', 'Guest book' + (n ? ', ' + n + ' new' : ''));
       // With a book to write in, the way home moves up to make place for it.
       if (friend) { $('own').hidden = !!book || place === 'garden'; $('ownTop').hidden = !book; }
+      giftButtons();
     }
     function askBook() {
       if (friend || early || !M.live()) return;
@@ -830,6 +880,134 @@
       });
       return b;
     }
+    // ---------- presents between friends (shared/presents.js) ----------
+    // gifts: what the mailbox says, the player's own also when they visit a friend, or null. wrap: what is being wrapped.
+    var gifts = null, wrap = {};
+    function waiting() { return gifts && !friend ? gifts.got.filter(function (x) { return !x.open; }) : []; }
+    function host() { return friend && now && gifts ? gifts.friends.filter(function (f) { return f.who === now.who; })[0] : null; }
+    function takeGifts(j) { gifts = Q.clean(j); if (!friend) { count_(); if (tab) picks(); } bookButtons(); draw(); }
+    function askGifts() {
+      if (early || !M.live() || friend && !(now && now.sign)) return;
+      M.presents().then(function (j) { takeGifts(j); if ($('gifts').open && !wrap.busy) drawGifts(); }, function () { /* no internet, or an older mailbox */ });
+    }
+    function giftButtons() {
+      var n = gifts ? waiting().length + gifts.left : 0;
+      $('gift').hidden = !gifts || !!friend || place === 'garden';
+      $('giftN').hidden = !n; $('giftN').textContent = n;
+      $('gift').setAttribute('aria-label', 'Presents' + (n ? ', ' + n : ''));
+      $('give').hidden = !host() || !gifts.left || place !== 'room';
+    }
+    // The parcels stand in front, to the right of the rug: the player's own to unwrap, or those at a friend's.
+    function drawParcels(base) {
+      (friend ? (now && Array.isArray(now.parcels) && now.parcels) || [] : waiting()).slice(0, 8).forEach(function (x, i) {
+        var b = el('button', 'parcel' + (friend ? '' : ' mine')), at = box.mid + 330 + i % 4 * 116 + (i > 3 ? 40 : 0), y = base + (i > 3 ? 150 : 214); b.type = 'button';
+        b.innerHTML = Q.svg(120, 130, Q.parcel(x.paper)); b.style.animationDelay = -i * .7 + 's';
+        b.setAttribute('aria-label', 'A present' + (x.name ? ' from ' + x.name : ''));
+        b.addEventListener('click', function () { if (friend) tip(x.you ? 'Your present waits for ' + name() : 'A present! Only ' + name() + ' can unwrap it', at, y - 120); else unwrap(x); });
+        put(b, at, y, 108, 117, y);
+      });
+    }
+    function showGifts(title) { $('giftsTitle').textContent = title; $('giftsIn').textContent = ''; if (!$('gifts').open) $('gifts').showModal(); $('gifts').scrollTop = 0; return $('giftsIn'); }
+    function art(cls, html) { var s = el('span', cls); s.innerHTML = html; return s; }
+    function go_(text, cls, tap) { var b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; b.addEventListener('click', tap); return b; }
+    function drawGifts() {
+      if (!gifts) return;
+      var to = host(), at = $('gifts').open ? $('gifts').scrollTop : 0, slide = {};
+      $('giftsIn').querySelectorAll('.row').forEach(function (e) { slide[e.getAttribute('data-row')] = e.scrollLeft; });
+      var root = showGifts(to ? 'A present for ' + to.name : 'Presents');
+      var row = function (id, title, list, make) {
+        var e = el('div', 'row'); root.appendChild(el('h3', '', title)); e.setAttribute('data-row', id); e.setAttribute('role', 'group'); e.setAttribute('aria-label', title);
+        list.forEach(function (x) { var b = make(x); b.type = 'button'; e.appendChild(b); }); root.appendChild(e); e.scrollLeft = slide[id] || 0;
+      };
+      var choose = function (b, key, value) { b.setAttribute('aria-pressed', String(wrap[key] === value)); b.addEventListener('click', function () { wrap[key] = value; drawGifts(); }); return b; };
+      if (!friend && waiting().length) {
+        root.appendChild(el('h3', '', 'For you'));
+        var w = el('div', 'waits'); root.appendChild(w);
+        waiting().forEach(function (x) { var b = el('button'); b.type = 'button'; b.appendChild(art('', Q.svg(120, 130, Q.parcel(x.paper)))); b.appendChild(document.createTextNode('From ' + x.name)); b.addEventListener('click', function () { unwrap(x); }); w.appendChild(b); });
+      }
+      if (gifts.left && gifts.friends.length) {
+        if (!to) {
+          if (!gifts.friends.some(function (f) { return f.who === wrap.who; })) wrap.who = gifts.friends.length === 1 ? gifts.friends[0].who : '';
+          row('who', gifts.left === 1 ? 'You have a present to give! Who gets it?' : 'You have ' + gifts.left + ' presents to give! Who gets one?', gifts.friends, function (f) { return choose(el('button', '', f.name), 'who', f.who); });
+          to = gifts.friends.filter(function (f) { return f.who === wrap.who; })[0];
+        }
+        if (to) {
+          if (to.has.indexOf(wrap.thing) >= 0) wrap.thing = '';
+          row('thing', 'What is in it?', Object.keys(Q.NAMES), function (id) {
+            var b = choose(el('button', 'pic'), 'thing', id); b.appendChild(art('', Q.draw(id, 1.2))); b.appendChild(document.createTextNode(Q.NAMES[id]));
+            if (to.has.indexOf(id) >= 0) { b.disabled = true; b.appendChild(el('small', '', 'Has it')); }
+            return b;
+          });
+          row('paper', 'Which paper?', Q.PAPERS, function (a) { var b = choose(el('button', 'paper'), 'paper', a.id); b.setAttribute('aria-label', a.name); b.appendChild(art('', Q.svg(120, 130, Q.parcel(a.id)))); return b; });
+          row('say', 'What does the card say?', Q.SAYS, function (s) { return choose(el('button', '', s[1]), 'say', s[0]); });
+          var ready = wrap.thing && wrap.paper && wrap.say, b = go_(wrap.busy ? 'Sending…' : !wrap.thing ? 'Pick what is in it' : !wrap.paper ? 'Pick a paper' : !wrap.say ? 'Pick what the card says' : 'Send to ' + to.name, 'go', function () { send(to); });
+          b.disabled = !ready || !!wrap.busy; root.appendChild(b);
+          var s = el('p', 'mid', wrap.error || ''); s.setAttribute('role', 'status'); root.appendChild(s);
+        }
+      } else if (gifts.left) root.appendChild(el('p', '', 'You have ' + (gifts.left === 1 ? 'a present' : gifts.left + ' presents') + ' to give! Presents go to friends in the same arcade as you, when they have opened their cabin.'));
+      if (!friend && !gifts.left) {
+        var r = el('div', 'road'); r.appendChild(el('b', '', Math.min(gifts.today, gifts.need) + ' / ' + gifts.need));
+        r.appendChild(el('span', '', gifts.today < gifts.need ? 'Finish ' + gifts.need + ' daily challenges on the same day and win a present to give to a friend.' : 'You have given away the present you won today. Come back tomorrow for a new one!')); root.appendChild(r);
+      }
+      var had = friend ? [] : gifts.got.filter(function (x) { return x.open; });
+      if (had.length) root.appendChild(el('h3', '', 'From your friends'));
+      had.forEach(function (x) {
+        var e = el('div', 'had'), t = el('div'); e.appendChild(art('', Q.draw(x.thing))); t.appendChild(el('b', '', Q.NAMES[x.thing]));
+        t.appendChild(el('small', '', x.name + ' · ' + dayText(x.day) + (Q.text(x.say) ? ' · ' + Q.text(x.say) : ''))); e.appendChild(t); root.appendChild(e);
+      });
+      $('gifts').scrollTop = at;
+    }
+    function send(to) {
+      var paper = wrap.paper; wrap.busy = true; wrap.error = ''; drawGifts();
+      M.presents({ do: 'send', code: to.code, who: to.who, thing: wrap.thing, paper: paper, say: wrap.say }).then(function (j) {
+        wrap = {};
+        if (friend && now) now.parcels = [{ paper: paper, you: true }].concat(now.parcels || []);
+        takeGifts(j);
+        if (!$('gifts').open) return;
+        var root = showGifts('Sent!'), e = art('big pop', Q.svg(120, 130, Q.parcel(paper))), t = el('p', 'mid', 'Your present now stands in ' + whose(to.name) + ' cabin.');
+        root.appendChild(e); root.appendChild(t);
+        if (!friend) { var a = el('a', 'btn', '🏡 Visit ' + to.name); a.href = '#visit=' + to.code + '.' + to.who; root.appendChild(a); }
+        root.appendChild(go_('Done', 'go', function () { $('gifts').close(); if (friend) lookAt(box.mid + 330); }));
+      }, function (e) {
+        wrap.busy = false;
+        wrap.error = e.status === 429 ? 'Slow down a little and try again.' : e.status === 404 ? 'That cabin is closed right now.' : e.status === 409 ? to.name + ' has that one already. Pick another.' : 'That did not work. Check the internet and try again.';
+        if ($('gifts').open) { drawGifts(); $('gifts').scrollTop = 1e4; }
+        if (e.status === 409) askGifts();
+      });
+    }
+    // One tap takes the lid off. What is in it comes from the mailbox, so the lid waits for the answer.
+    function unwrap(x) {
+      var root = showGifts('From ' + x.name), b = el('button', 'big'), t = el('p', 'mid', 'Tap to unwrap'); b.type = 'button'; b.setAttribute('aria-label', 'Unwrap the present');
+      b.innerHTML = Q.svg(120, 130, Q.parcel(x.paper)); t.setAttribute('role', 'status'); root.appendChild(b); root.appendChild(t);
+      b.addEventListener('click', function () {
+        b.disabled = true; t.textContent = '…';
+        M.presents({ do: 'open', id: x.id }).then(function (j) {
+          takeGifts(j);
+          var is = gifts && gifts.got.filter(function (g) { return g.id === x.id && g.open; })[0];
+          if (!is) { t.textContent = 'This present has something new in it. Reload the page and look again.'; return; }
+          b.classList.add('open');
+          setTimeout(function () {
+            if (!$('gifts').open || !b.isConnected) return;
+            root.textContent = ''; root.appendChild(art('big pop', Q.draw(is.thing)));
+            var p = el('p', 'mid'); p.setAttribute('role', 'status'); p.appendChild(el('b', '', Q.NAMES[is.thing])); p.appendChild(el('br')); p.appendChild(document.createTextNode((Q.text(is.say) || 'A present for you') + ' ♥ ' + is.name)); root.appendChild(p);
+            root.appendChild(go_('Put it in the cabin', 'go', function () { putOut(is.thing); }));
+          }, still() ? 0 : 600);
+        }, function () { b.disabled = false; t.textContent = 'That did not work. Check the internet and try again.'; });
+      });
+    }
+    // In the first empty place; when all are taken the player chooses which.
+    function putOut(id) {
+      var free = room.spots.indexOf('');
+      $('gifts').close();
+      if (place !== 'room') go('room');
+      if (room.spots.indexOf(id) >= 0) { lookAt(box.spots[room.spots.indexOf(id)]); return; }
+      spot = free < 0 ? 2 : free; openTab('thing', true);
+      if (free >= 0) change('thing', id); else say('Every place is taken. Tap a place, then the ' + Q.NAMES[id].toLowerCase() + '.');
+    }
+    $('gift').addEventListener('click', drawGifts);
+    $('give').addEventListener('click', drawGifts);
+    $('giftsX').addEventListener('click', function () { $('gifts').close(); });
+    $('gifts').addEventListener('click', function (e) { if (e.target === this) this.close(); });
     // ---------- the strategy book ----------
     // Hidden in a mouse hole at the foot of the wall, only in the player's own room. What it says is in shared/strategybook.js.
     var leaf = 0, turning = null; // leaf 0: the front, 1: the contents, then the pages
@@ -1217,6 +1395,7 @@
       var badges = T.badges(window.BadgeBook, read, keys(), { cups: T.cups(read, count).length }), f = T.facts(read, keys(), { cups: T.cups(read, count).length });
       facts = Object.assign({}, f, { badges: badges.reduce(function (n, g) { return n + g.won; }, 0), points: points() || 0, titles: titles.filter(function (t) { return t.mine; }).length });
       posters.forEach(function (id) { facts['p_' + id] = 1; });
+      if (gifts) Object.assign(facts, Q.facts(gifts.got));
       var have = R.unlock(room, facts), won = have.filter(function (k) { return /^poster\./.test(k) && R.item('poster', k.slice(7)).need && room.have.indexOf(k) < 0; });
       // The first one hangs itself up, so the player sees that they got it.
       if (won.length && room.poster === 'none' && !room.have.some(function (k) { return won[0] !== k && /^poster\.(?!none)/.test(k); })) { room.poster = won[0].slice(7); onePicture(); }
@@ -1385,6 +1564,7 @@
     hear(false);
     ask();
     askBook();
+    askGifts();
     if (early) go('garden');
     requestAnimationFrame(step);
     if (window.ResizeObserver) { var size = ''; new ResizeObserver(function () { var s = view.clientWidth + 'x' + view.clientHeight; if (s !== size) { size = s; draw(); if (ROOM[tab]) lookAt(box[ROOM[tab].at][spot]); else if (/^t_/.test(tab)) lookAt(trophyX[trophyAt] || box.mid, true); } }).observe(view); }
@@ -1392,7 +1572,7 @@
     // Back from the game in the hall.
     if (!friend && location.hash === '#hall') { history.replaceState(null, '', location.pathname + location.search); if (room.door > 1) inHall(); }
     // Back from a game: there may be something new.
-    if (!friend) document.addEventListener('visibilitychange', function () { if (!document.hidden) { count_(); draw(); ask(); askBook(); } });
+    if (!friend) document.addEventListener('visibilitychange', function () { if (!document.hidden) { count_(); draw(); ask(); askBook(); askGifts(); } });
   }
 
   // From the league list: cabin.html#visit=<arcade>.<tag>. The mailbox has the room as it is right now.
