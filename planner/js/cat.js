@@ -1,7 +1,7 @@
-// The arcade cat (Kalle, 28 Dec 2026): it lives on the arcade page and sleeps on another game every day. That game is its tip.
+// The arcade cat (Kalle, 28 Dec 2026): it sleeps on another game every day, on its card in the list of all games.
 // The mailbox decides where it sleeps (worker/cat.js), the same for everybody. app.js asks for it with every ranking.
 // A tap on the cat wakes it for a moment. The page says nothing more about it: the rest is a riddle in the strategy book.
-// Styles: css/alive.css, .cat-spot.
+// Styles: css/alive.css, .cat-nap.
 (function (root, factory) {
   var api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -29,7 +29,6 @@
         '<g fill="#ff7f8f" opacity=".5"><circle cx="28" cy="64" r="4"/><circle cx="72" cy="64" r="4"/></g>' + line('M23 60 11 57M23 65 11 67M77 60 89 57M77 65 89 67', 1.500, '#fff3e4') + '</g>' +
       shape('M22 82q0-9 11-9h13q10 0 10 9z', CREAM) + shape('M50 82q0-8 9-8h11q9 0 9 8z', CREAM) + '</svg>';
   }
-  var Z = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">' + line('M5 4h10L5 16h10', 5, '#4b3aa8') + line('M5 4h10L5 16h10', 2.400, '#fff') + '</svg>';
   var HEART = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18Q-3 8 4 3q4-2 6 2 2-4 6-2 7 5-6 15z" fill="#ff5a8f" stroke="#fff" stroke-width="1.200"/></svg>';
 
   // The cat itself: a button that lies on whatever it is put in.
@@ -37,7 +36,7 @@
   function make(doc) {
     var b = doc.createElement('button'), timer;
     b.type = 'button'; b.className = 'cat'; b.setAttribute('aria-label', 'Pet the cat');
-    b.innerHTML = draw() + '<i class="z">' + Z + '</i><i class="z">' + Z + '</i><i class="love">' + HEART + '</i><i class="love">' + HEART + '</i><i class="love">' + HEART + '</i>';
+    b.innerHTML = draw() + '<i class="love">' + HEART + '</i><i class="love">' + HEART + '</i><i class="love">' + HEART + '</i>';
     b.addEventListener('click', function () {
       clearTimeout(timer);
       b.classList.add('awake');

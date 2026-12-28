@@ -1383,7 +1383,7 @@
   function reached(n) { return !!A.saved() || howFar() >= n; }
 
   // Puts the parts in the player's order (js/arrange.js). On a computer the rows that follow the big game sit beside it,
-  // and the cat and "Surprise me" right after it sit under it.
+  // and "Surprise me" right after it sits under it.
   var BESIDE = { again: 0, daily: 1, creature: 0, start: 1 }; // 1: a row with big cards, only one of those fits beside the game
   function layout() {
     var q = F.topSquad(), urgent = (q && q.phase !== 'sent' && F.squadNews(q) || F.duelsWaiting().length) && !$('own').hidden ? ['own'] : [];
@@ -1396,7 +1396,7 @@
       var x = $(id);
       if (id === 'hero') { near = !x.hidden; main.push(now); return; }
       if (near && !x.hidden) {
-        if ((id === 'surprise' || id === 'cat') && !side.length) { col.push(x); return; }
+        if (id === 'surprise' && !side.length) { col.push(x); return; }
         var size = x.classList.contains('own-row') ? 1 : BESIDE[id];
         if (size >= 0 && big + size < 2) { big += size; side.push(x); return; }
         near = false;
@@ -1637,17 +1637,17 @@
     hands.draw(state.fives);
   }
 
-  // The arcade cat (Kalle, 28 Dec 2026), asleep on the game it tips about today. Nothing here tells that the game gives points.
+  // The arcade cat (Kalle, 28 Dec 2026), asleep on a card in the list of all games. Players have to look for it ("5 points shouldn't be too
+  // easy to get"), so it has no place of its own on the page and nothing here tells that the game gives points.
   function renderCat(d) {
-    var root = $('cat'), c = state.cat, g = c && c.day === S.swedishDay() ? S.findGame(here(d), c.game) : null;
-    root.hidden = !g || !safeUrl(g.url) || !reached(STEP.own);
-    if (root.hidden) return;
-    var key = JSON.stringify([c.day, g.id, g.title, g.url]);
-    if (root.getAttribute('data-key') === key) return;
-    root.setAttribute('data-key', key);
-    root.textContent = '';
-    root.appendChild(startCard(g));
-    root.appendChild(window.ArcadeCat.make(document));
+    var c = state.cat, g = c && c.day === S.swedishDay() ? S.findGame(here(d), c.game) : null, old = $('grid').querySelector('.cat-nap');
+    var tile = g && Array.prototype.filter.call($('grid').children, function (x) { return x.getAttribute('data-game') === g.id; })[0];
+    if (old && tile && old.parentNode === tile) return;
+    if (old) old.remove();
+    var pic = tile && tile.querySelector('.tile-pic, .thumb-link');
+    if (!pic) return;
+    var stop = function (e) { e.stopPropagation(); }; // a member's card is a button itself
+    pic.insertAdjacentElement('afterend', el('div', { class: 'cat-nap', onclick: stop, onkeydown: stop }, [window.ArcadeCat.make(document)]));
   }
 
   // Everyone together (Kalle, 26 Dec 2026): each week a covered picture, and every finished round in any game uncovers a piece.
@@ -2019,7 +2019,7 @@
   function playerCard(g, place, why) {
     var play = safeUrl(g.url), gi = guestInfo(g.id);
     var open = function () { openGame(g.id); };
-    return el('article', { class: 'tile' }, [
+    return el('article', { class: 'tile', 'data-game': g.id }, [
       el(play ? 'a' : 'div', { class: 'tile-pic play', href: play, target: '_blank', rel: 'noopener', 'aria-label': 'Play ' + g.title }, [
         pic(g, { loading: 'lazy' }),
         place ? el('span', { class: 'rank', text: '#' + place }) : null,
@@ -2082,7 +2082,7 @@
       var play = safeUrl(g.url);
       var cc = S.commentCounts(g);
       grid.appendChild(el('div', {
-        class: 'card game-card' + (cc.todo ? ' has-todo' : ''), tabindex: '0', role: 'button', 'aria-label': 'Open ' + g.title,
+        class: 'card game-card' + (cc.todo ? ' has-todo' : ''), 'data-game': g.id, tabindex: '0', role: 'button', 'aria-label': 'Open ' + g.title,
         onclick: function () { openGame(g.id); },
         onkeydown: function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); openGame(g.id); } }
       }, [
@@ -2121,6 +2121,7 @@
         }, [playIc(), 'Play']) : null
       ]));
     });
+    renderCat(d);
     $('empty').hidden = games.length > 0;
     $('empty').textContent = f.played && !f.text && !f.category ? S.PLAYED.filter(function (p) { return p.key === f.played; })[0].none : 'No games match.';
     renderSecret(d);
