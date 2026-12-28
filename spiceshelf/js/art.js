@@ -83,5 +83,4 @@
     }
   });
   T.fill(document);
-  document.getElementById('helpGran').appendChild(Granny.face()); // Grandma from Grandma's Quilt: it is her shelf
 })();

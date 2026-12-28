@@ -47,5 +47,5 @@ test('a game can read that the player has met her, and which temper was picked',
 test('she speaks as the player chose in the quilt game, and never the same twice in a row', function () {
   G.temper(5); assert.ok(W.LINES.cabin.cat[1].length && /only say|say it once/.test(W.say('cabin', 'cat')));
   G.temper(1); var was = '';
-  for (var i = 0; i < 40; i++) { var l = W.say('spice', 'win').slice(-12); assert.notEqual(l, was); was = l; }
+  for (var i = 0; i < 40; i++) { var l = W.say('spice', 'win'); assert.notEqual(l, was); was = l; }
 });

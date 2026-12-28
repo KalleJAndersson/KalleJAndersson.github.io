@@ -373,12 +373,6 @@
     #gran { width: min(420px, calc(100% - 16px)); max-height: 96dvh; padding: 12px 14px 16px; border: 0; border-radius: 22px; background: #fffdf7; color: #2a2470; text-align: center; overflow: hidden auto; }
     #gran::backdrop { background: rgba(20,10,45,.75); }
     #gran h2 { outline: none; margin: 0 48px; font-size: 23px; line-height: 44px; }
-    #granSays .gy-card { max-width: none; min-height: 104px; } #granSays .gy-face { width: 96px; height: 96px; }
-    #granPick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; }
-    #granPick button { min-width: 0; padding: 5px 3px 4px; border: 3px solid transparent; border-radius: 14px; background: #e9defa; color: #2a2470; cursor: pointer; }
-    #granPick button.on { border-color: #ff2d95; background: #ffe1ef; }
-    #granPick svg { display: block; width: 100%; } #granPick b { display: block; font-size: 16px; line-height: 20px; }
-    #granName { margin: 10px 0 0; font-weight: 800; }
     #granKnit { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 12px; border-radius: 999px; background: #ff2d95; color: #fff; font-size: 19px; font-weight: 800; text-decoration: none; } #granKnit[hidden] { display: none; } #granWhy { margin: 8px 0 0; text-align: center; font-size: 15px; }
     #care h2 { outline: none; margin: 0 48px; font-size: 23px; line-height: 44px; }
     :is(#careX, #granX) { position: absolute; right: 10px; top: 10px; }
@@ -488,9 +482,7 @@
   <dialog id="gran" aria-labelledby="granTitle">
     <button type="button" class="round" id="granX" aria-label="Close">✕</button>
     <h2 id="granTitle" tabindex="-1" autofocus>Grandma</h2>
-    <div id="granSays" role="status"></div>
-    <div id="granPick" role="group" aria-label="How nice is Grandma?"></div>
-    <p id="granName"></p>
+    <div id="granBox"></div>
     <!-- her own game, only for those who have met her: twistandpurl/js/gate.js -->
     <a id="granKnit" href="twistandpurl/" hidden>🧶 Knit with Grandma</a>
     <p id="granWhy" hidden>The rounds give no points. You help Grandma and win badges.</p>
@@ -1306,17 +1298,8 @@
       if (!$('gran').open) $('gran').showModal();
     }
     function granTalk(line) {
-      var n = P.temper();
-      $('granSays').textContent = ''; $('granSays').appendChild(W.card(line, P.looks[n - 1].pick));
-      $('granName').textContent = '👆 Your grandma: ' + P.her().name;
+      $('granBox').textContent = ''; $('granBox').appendChild(W.chooser(line));
       $('granKnit').hidden = $('granWhy').hidden = !W.met();
-      $('granPick').textContent = '';
-      P.tempers.forEach(function (t, i) {
-        var b = el('button', i === n - 1 ? 'on' : ''); b.type = 'button'; b.innerHTML = P.face(P.looks[i].pick) + '<b>' + (i + 1) + '</b>';
-        b.setAttribute('aria-label', 'Grandma: ' + t.name); b.setAttribute('aria-pressed', i === n - 1);
-        b.addEventListener('click', function () { var line = W.pick(i + 1); granTalk(line); $('granPick').children[i].focus(); });
-        $('granPick').appendChild(b);
-      });
     }
     $('granX').addEventListener('click', function () { $('gran').close(); });
     $('gran').addEventListener('click', function (e) { if (e.target === this) this.close(); });

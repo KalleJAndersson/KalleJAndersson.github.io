@@ -9,6 +9,8 @@
  *   Granny.say(place, kind)   a line of hers from LINES, never the same twice in a row
  *   Granny.met()              true when the player has met her upstairs; Granny.met(day) notes it
  *   Granny.pick(n)            sets her temper, 1 to 5, and gives what she says about it
+ *   Granny.chooser(line, then)  the five grandmas to choose from, as in the quilt game, an element. line: what she says to
+ *                             begin with, in a card on top; null: only the faces. then(): after the player has picked
  *   Granny.card(text, mood)   her face with a speech bubble, an element to put in a page
  *   Granny.face(mood)         only her face, an element; mood: see Grandma.face
  *   Granny.chair()            Grandma knitting in the rocking chair, SVG, CHAIR.w x CHAIR.h, standing on the lower edge
@@ -37,6 +39,8 @@
         ['I ordered jam, {you}. This is a rumour of jam.', 'Did you count the fruit with your elbows, {you}?']]
     },
     spice: {
+      hello: [['Oh, {you}! Are you tidying my spices?', 'Take your time, {you}. The buns can wait.'],
+        ['What is it, {you}? The shelf is over there.', 'Less talking, {you}. More tidying.']],
       win: [['Now I can find the cinnamon again. Bless you, {you}!', 'So tidy, {you}! I’ll bake something at once.', 'Last week I put pepper in the buns. Never again!'],
         ['Tidy. I’ll have it messy again by supper, {you}.', 'You missed a crumb, {you}. In 1987.']]
     },
@@ -110,6 +114,7 @@
     '.gy-card{display:flex;align-items:center;gap:12px;width:100%;max-width:330px;margin:8px auto;text-align:left}.gy-face{flex:none;display:block;width:72px;height:72px}.gy-face svg{display:block;width:100%;height:100%}' +
     '.gy-says{position:relative;flex:1;min-width:0;margin:0;padding:9px 13px;border-radius:16px;background:#fff0d6;color:#4d2c45;font-size:1rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere;box-shadow:0 2px 6px rgba(60,20,40,.22)}' +
     '.gy-says::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:#fff0d6;border-left:0}' +
+    '.gy-choose .gy-card{max-width:none;min-height:104px}.gy-choose .gy-face{width:96px;height:96px}.gy-pick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}.gy-pick button{min-width:0;min-height:0;margin:0;padding:5px 3px 4px;border:3px solid transparent;border-radius:14px;background:#e9defa;color:#2a2470;font:inherit;cursor:pointer}.gy-pick button.on{border-color:#ff2d95;background:#ffe1ef}.gy-pick svg{display:block;width:100%}.gy-pick b{display:block;font-size:16px;font-weight:800;line-height:20px}.gy-choose .gy-name{margin:10px 0 0;font-weight:800}' +
     '.gy-rock{transform-origin:50% 100%;animation:gy-rock 3.2s ease-in-out infinite alternate}@keyframes gy-rock{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}' +
     '.gy-needle{transform-box:fill-box;transform-origin:20% 80%;animation:gy-knit .55s ease-in-out infinite alternate}.gy-needle.b{transform-origin:80% 80%;animation-delay:-.55s}@keyframes gy-knit{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}' +
     '@media (prefers-reduced-motion:reduce){.gm-eyes,.gy-rock,.gy-needle{animation:none}}';
@@ -120,6 +125,24 @@
     d.appendChild(face(mood)); d.appendChild(t);
     return d;
   }
+  function chooser(line, then) {
+    var doc = root.document, d = doc.createElement('div'), top = doc.createElement('div'), row = doc.createElement('div'), name = doc.createElement('p');
+    top.setAttribute('role', 'status'); row.className = 'gy-pick'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'How nice is Grandma?'); name.className = 'gy-name';
+    G.tempers.forEach(function (t, i) {
+      var b = doc.createElement('button');
+      b.type = 'button'; b.innerHTML = G.face(G.looks[i].pick) + '<b>' + (i + 1) + '</b>'; b.setAttribute('aria-label', 'Grandma: ' + t.name);
+      b.addEventListener('click', function () { var says = pick(i + 1); show(line === null ? null : says); if (then) then(); });
+      row.appendChild(b);
+    });
+    function show(text) {
+      var n = G.temper();
+      if (text !== null) { top.textContent = ''; top.appendChild(card(text, G.looks[n - 1].pick)); }
+      name.textContent = '👆 Your grandma: ' + G.her().name;
+      [].forEach.call(row.children, function (b, i) { b.classList.toggle('on', i === n - 1); b.setAttribute('aria-pressed', i === n - 1); });
+    }
+    d.className = 'gy-choose'; d.appendChild(top); d.appendChild(row); d.appendChild(name); show(line);
+    return d;
+  }
   function picture(art, w, h) {
     var i = new root.Image();
     i.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w * 2 + '" height="' + h * 2 + '" viewBox="0 0 ' + w + ' ' + h + '"><style>' + FACE + '</style>' + art + '</svg>');
@@ -127,7 +150,7 @@
   }
   if (root.document) { var st = root.document.createElement('style'); st.textContent = CSS; root.document.head.appendChild(st); }
 
-  var api = { LINES: LINES, PICK: PICK, pick: pick, met: met, CHAIR: CHAIR, say: say, look: G.look, chair: chair, wool: wool, face: face, card: card, picture: picture };
+  var api = { LINES: LINES, PICK: PICK, pick: pick, met: met, CHAIR: CHAIR, say: say, look: G.look, chair: chair, wool: wool, face: face, card: card, chooser: chooser, picture: picture };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Granny = api;
 })(typeof self !== 'undefined' ? self : this);
