@@ -252,7 +252,7 @@
     'use strict';
     if (window.Mailbox.opening) return; // a short link: shared/mailbox.js opens the page again with the long one
     var T = window.Trophies, M = window.Mailbox, L = window.Leaderboard, C = window.WeeklyCup, Z = window.Creatures, N = window.Titles;
-    var held = null, count = 0, live = null, arcade = null, boards = {}, titles = [], thisCup = null, kindsNow = [], badgesNow = []; // live: folders in the arcade now, null until they are known
+    var held = null, count = 0, live = null, arcade = null, boards = {}, titles = [], peaks = [], thisCup = null, kindsNow = [], badgesNow = []; // live: folders in the arcade now, null until they are known
     var CUP = '<svg viewBox="0 0 92 106" aria-hidden="true"><defs><linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#b87a08"/><stop offset=".28" stop-color="#ffe98f"/><stop offset=".5" stop-color="#f6c02c"/><stop offset=".8" stop-color="#d9930f"/><stop offset="1" stop-color="#8f5a00"/></linearGradient></defs>' +
       '<path d="M22 14H8c-4 22 6 36 24 38M70 14h14c4 22-6 36-24 38" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>' +
       '<path d="M18 6h56c0 34-8 54-28 54S18 40 18 6z" fill="url(#gold)"/><ellipse cx="46" cy="7" rx="28" ry="5" fill="#8f5a00"/><ellipse cx="46" cy="6" rx="28" ry="4.5" fill="#ffe98f"/><ellipse cx="46" cy="7" rx="24" ry="3" fill="#a86c05"/>' +
@@ -674,8 +674,11 @@
 
     // Points for holding the hill in a game, on the arcade page.
     function peakSheet(n) {
-      return { say: 'Beat the score of whoever holds the hill, and it is yours. Every day you hold it gives a point, and all 7 days give 10. You have got ' + points(n) + '.',
-        parts: [['', [row({ art: icon('⛰️'), title: 'Little Big Bang', text: 'Take the hill', href: 'littlebigbang/' })], '']] };
+      return { say: 'One game a week has the hill, and the best score on its leaderboard holds it. Every day you hold it gives a point, and all 7 days give 10. You have got ' + points(n) + '.',
+        parts: [['', peaks.map(function (p) {
+          var g = arcade && arcade.games.filter(function (x) { return x.id === p.id; })[0];
+          return g && row({ art: pic(window.MoreGames.folderOf(g), icon('⛰️')), title: g.title, text: p.mine ? 'You hold the hill' : 'Take the hill', href: g.url });
+        }).filter(Boolean), '']] };
     }
 
     // What the mailbox knows: cups won, and where the player is number one right now.
@@ -693,6 +696,7 @@
           var mine = (ranking.me && ranking.me.boards) || {};
           Object.keys(mine).forEach(function (id) { if (by[id] && by[id].folder) boards[by[id].folder] = mine[id]; });
           titles = ranking.titles || [];
+          peaks = ranking.peaks || [];
           count = (ranking.me && ranking.me.cups) || 0;
           if (ranking.me && ranking.me.hall) write('mb.hall', 1); // the badge for opening an own arcade
           if (Array.isArray(ranking.hallBadges)) write('mb.halls', ranking.hallBadges);

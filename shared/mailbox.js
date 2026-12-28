@@ -436,10 +436,15 @@
 
   // World leaderboard: send a score, read a board.
   // season: the best this month, for the friends' leagues.
+  // The answer's `peak`: the score took the hill of this game ("Hold the hill" on the arcade page), or made it harder to take.
   function score(game, name, best, today, day, season) {
     if (!live()) return Promise.reject(new Error('Scores are only sent from the real site.'));
     return post('/score', { game: game, cid: cid(), name: name, best: best, today: today, day: day, season: season })
-      .then(function (b) { if (b && b.points > 0) showPoint(b.points, '🐾'); return b; });
+      .then(function (b) {
+        if (b && b.points > 0) showPoint(b.points, '🐾');
+        if (b && b.peak && game === GAME) pop(b.peak === 'took' ? '⛰️ You took the hill!' : '⛰️ Your hill is harder to take now!', 4500);
+        return b;
+      });
   }
   function board(game, day) {
     return get('/scores?game=' + encodeURIComponent(game) + '&day=' + encodeURIComponent(day || '') + '&cid=' + encodeURIComponent(cid()));
@@ -470,15 +475,6 @@
   // Duels (duel.html): the player's own, one from an invitation, and a move: { do: 'create' | 'join' | 'pick' | 'score' | 'leave' | 'seen', ... }.
   function duels() { return get('/duels?cid=' + encodeURIComponent(cid())); }
   function duel(o) { return typeof o === 'string' ? get('/duel?code=' + encodeURIComponent(o) + '&cid=' + encodeURIComponent(cid())) : post('/duel', Object.assign({ cid: cid(), name: nameMe() }, o)); }
-  // Hold the hill (Kalle, 28 Dec 2026): one player holds it until someone beats their score, and every day on it gives points. For games on
-  // the shelf "peak" in their game.json, which call this with the score of every finished round. The arcade page shows who holds it.
-  function peak(score) {
-    if (HILL || !(score > 0) || !live()) return;
-    post('/peak', { game: GAME, cid: cid(), name: nameMe(), score: score }).then(function (r) {
-      if (r.took) pop('⛰️ You took the hill!', 4500);
-      else if (r.raised) pop('⛰️ Your hill is harder to take now!', 3000);
-    }).catch(function () { /* no internet, or an older mailbox */ });
-  }
   function save(body) { return post('/save', body, true); }
   function load(code) { return post('/load', { code: code }); }
 
@@ -581,7 +577,7 @@
   function presents(o) { return o ? post('/presents', Object.assign({ cid: cid(), name: nameMe() }, o)) : get('/presents?cid=' + encodeURIComponent(cid())); }
   // The player's invitations and who came with them (cabin.html). seen: the player knows now. Answers what shared/invites.js reads.
   function invites() { return post('/invites', { cid: cid(), name: nameMe(), do: 'seen' }); }
-  var api = { wayBack: wayBack, presents: presents, invites: invites, shorten: shorten, longLink: longLink, opening: opening, url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, duels: duels, duel: duel, peak: peak, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
+  var api = { wayBack: wayBack, presents: presents, invites: invites, shorten: shorten, longLink: longLink, opening: opening, url: URL_, game: GAME, cid: cid, live: live, device: device, time: time, played: played, pop: pop, finished: finished, dailyDone: dailyDone, dailyMarks: dailyMarks, score: score, board: board, solve: solve, cup: cup, cupScore: cupScore, awards: awards, room: room, book: book, squads: squads, squad: squad, battle: battle, battleRound: battleRound, hill: hill, duels: duels, duel: duel, showPoint: showPoint, pet: pet, save: save, load: load, nameMe: nameMe, isGiven: isGiven, WORDS: WORDS };
 
   welcome();
   showDaily();
