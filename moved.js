@@ -48,6 +48,16 @@
   if (!known()) { location.replace(NEW + to); return; }
 
   function ready(f) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); }
+  // How many still come here, for knowing when these pages can be closed: only a number, once a day, without saying who
+  // (worker/visits.js in vp). "vb.went": the button here has been pressed.
+  (function () {
+    try {
+      var today = new Date().toDateString();
+      if (navigator.webdriver || location.protocol !== 'https:' || localStorage.getItem('vb.told') === today) return;
+      localStorage.setItem('vb.told', today);
+      fetch('https://api.grannysarcade.com/visit', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ old: localStorage.getItem('vb.went') ? 'again' : 'still' }) }).catch(function () {});
+    } catch (e) { /* not counted */ }
+  })();
   ready(function () {
     var $ = function (id) { return document.getElementById(id); }, ios = navigator.standalone === true, all = {};
     $('along').hidden = $('go').hidden = false;
@@ -55,6 +65,7 @@
     $('ios').hidden = !ios; // an icon on an iPhone has a storage of its own
     $('go').addEventListener('click', function () {
       $('go').disabled = true;
+      try { localStorage.setItem('vb.went', '1'); } catch (e) { /* full: counted as not moved */ }
       all[side] = gather();
       leave(OTHER[side], ios ? '/progress.html' : to, all).catch(function () {
         $('go').disabled = false;
