@@ -31,17 +31,20 @@
       return z === 'gzip' ? through(b, new DecompressionStream('gzip')) : b;
     }).then(function (b) { return JSON.parse(new TextDecoder().decode(b)); });
   }
-  function leave(url, target, all) {
-    return pack(all).then(function (p) { location.replace(url + '#to=' + encodeURIComponent(target) + '&' + p); });
+  function leave(url, target, all, ask) {
+    return pack(all).then(function (p) { location.replace(url + '#to=' + encodeURIComponent(target) + (ask ? '&ask=1' : '') + '&' + p); });
   }
 
   // On the way through from the other old address: add what is saved here and go on.
   if (/\/moved\.html$/.test(location.pathname) && q.get('p')) {
     history.replaceState(null, '', location.pathname);
-    if (document.referrer.indexOf(new URL(OTHER[side]).origin + '/') !== 0) { location.replace(NEW + '/'); return; }
+    // Some browsers and add-ons don't tell where somebody comes from (a player in Opera lost everything here, 29 Dec 2026).
+    // Then the new home asks the player first. From any other page nothing is taken.
+    var from = document.referrer, sure = from.indexOf(new URL(OTHER[side]).origin + '/') === 0 && !q.get('ask');
+    if (!sure && from && from.indexOf(new URL(OTHER[side]).origin + '/') !== 0) { location.replace(NEW + '/'); return; }
     ready(function () {
-      unpack(q.get('z'), q.get('p')).then(function (all) { all[side] = gather(); return leave(NEW + '/arrive.html', q.get('to') || '/', all); })
-        .catch(function () { location.replace(NEW + (q.get('to') || '/')); });
+      unpack(q.get('z'), q.get('p')).then(function (all) { all[side] = gather(); return leave(NEW + '/arrive.html', q.get('to') || '/', all, !sure); })
+        .catch(function () { q.set('ask', '1'); location.replace(NEW + '/arrive.html#' + q.toString()); }); // it says what is wrong
     });
     return;
   }
