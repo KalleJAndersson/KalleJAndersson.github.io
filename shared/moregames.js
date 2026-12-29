@@ -13,13 +13,13 @@
 (function (root) {
   'use strict';
 
-  var ARCADE = 'https://peasant-s-bargain.github.io/arcade/';
+  var ARCADE = 'https://grannysarcade.com/';
   var LIST = ARCADE + 'data/seed.json';
-  var SITE = 'https://kallejandersson.github.io/';
+  var SITE = 'https://grannysarcade.com/';
 
   // ---------- rules (no DOM) ----------
   function folderOf(g) {
-    var m = /^https:\/\/kallejandersson\.github\.io\/([A-Za-z0-9_-]+)\/(?:index\.html)?$/.exec((g && g.url) || '');
+    var m = /^https:\/\/grannysarcade\.com\/([A-Za-z0-9_-]+)\/(?:index\.html)?$/.exec((g && g.url) || '');
     return m ? m[1] : '';
   }
   // The n games most like the one in `folder`: same shelves in planner.json ("Party",

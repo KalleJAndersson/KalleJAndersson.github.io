@@ -1,170 +1,37 @@
 <!DOCTYPE html>
-<html lang="en" data-phone="landscape">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <script src="../shared/settings.js"></script>
-  <script src="../shared/bigscreen.js"></script>
-  <script src="../shared/controls.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Fossil Hunt</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="../shared/chunky.css">
-  <link rel="stylesheet" href="css/look.css">
-  <!-- VB icons (planner/tools/icons.js) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/fossiljakt.png?v=a70be6a5">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/fossiljakt.png?v=a70be6a5">
-  <meta name="apple-mobile-web-app-title" content="Fossil Hunt">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="VB Arcade">
-  <meta property="og:title" content="Fossil Hunt">
-  <meta property="og:url" content="https://kallejandersson.github.io/fossiljakt/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/fossiljakt.jpg?v=a70be6a5">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <!-- /VB icons -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1a3f">
+  <title>We have moved · Granny’s Arcade</title>
+  <link rel="canonical" href="https://grannysarcade.com/fossiljakt/">
+  <style>
+    html { background: linear-gradient(#35204a, #221733 60%, #100f18) fixed #2b1a3f; min-height: 100%; }
+    body { margin: 0; color: #ffece4; font: 18px/1.5 system-ui, -apple-system, sans-serif; text-align: center; }
+    main { max-width: 440px; margin: 0 auto; padding: max(12vh, 40px) 22px 40px; }
+    h1 { margin: 0 0 6px; font-size: 34px; line-height: 1.15; color: #fff36b; }
+    p { margin: 10px 0; }
+    b { color: #fff; }
+    .go { display: block; margin: 26px 0 14px; padding: 18px 24px; border: 0; border-radius: 16px; background: #ff53a6; color: #fff; font: 700 21px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+    .go:focus-visible { outline: 4px solid #fff36b; outline-offset: 3px; }
+    .go[disabled] { opacity: .6; }
+    .small { font-size: 15px; color: #d9c3d6; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="/shared/progress.js"></script>
+  <script src="/moved.js" data-side="games"></script>
 </head>
 <body>
-  <div id="stage">
-    <canvas id="view" width="960" height="600"></canvas>
-
-    <!-- detector walk -->
-    <div id="exploreHud" class="hud hidden">
-      <div class="bar top">
-        <div class="place"><span id="placeName"></span><small id="leftText"></small></div>
-        <div id="meter">
-          <div id="leds"></div>
-          <div id="meterText"></div>
-        </div>
-        <div class="btns">
-          <button id="mapBtn" data-t="map"></button>
-          <button id="bookBtn" data-t="book"></button>
-          <button class="muteBtn icon" title="M">♪</button>
-        </div>
-      </div>
-      <div class="bar bottom">
-        <div id="exploreHint" class="hint" data-t="exploreHint"></div>
-        <button id="digBtn" class="big" data-t="digHere"></button>
-      </div>
-    </div>
-
-    <!-- excavation -->
-    <div id="digHud" class="hud hidden">
-      <div id="digTitle"></div>
-      <div id="toolPanel">
-        <button class="tool" data-tool="spade">
-          <svg viewBox="0 0 40 40"><path d="M20 3v17" stroke="#6b4a2b" stroke-width="4" stroke-linecap="round"/><path d="M14 3h12" stroke="#6b4a2b" stroke-width="4" stroke-linecap="round"/><path d="M11 20h18v6c0 6-4 11-9 12-5-1-9-6-9-12z" fill="#9aa3ad" stroke="#4d5560" stroke-width="2"/></svg>
-          <span><b data-t="spade"></b><small data-t="spadeInfo"></small></span><kbd>1</kbd>
-        </button>
-        <button class="tool" data-tool="scraper">
-          <svg viewBox="0 0 40 40"><path d="M20 3v14" stroke="#8a5a32" stroke-width="5" stroke-linecap="round"/><path d="M12 17h16l-8 20z" fill="#c4ccd4" stroke="#4d5560" stroke-width="2" stroke-linejoin="round"/></svg>
-          <span><b data-t="scraper"></b><small data-t="scraperInfo"></small></span><kbd>2</kbd>
-        </button>
-        <button class="tool" data-tool="brush">
-          <svg viewBox="0 0 40 40"><path d="M20 3v16" stroke="#b5733d" stroke-width="5" stroke-linecap="round"/><rect x="15" y="18" width="10" height="5" fill="#b8b8b8" stroke="#666" stroke-width="1.5"/><path d="M14 23h12l2 14H12z" fill="#e7cf95" stroke="#9b7d45" stroke-width="1.5"/><path d="M16 26v10M20 26v10M24 26v10" stroke="#b59a5e" stroke-width="1"/></svg>
-          <span><b data-t="brush"></b><small data-t="brushInfo"></small></span><kbd>3</kbd>
-        </button>
-        <div class="gauge">
-          <label data-t="uncovered"></label>
-          <div class="track"><div id="progFill"></div></div>
-        </div>
-        <div class="gauge">
-          <label data-t="condition"></label>
-          <div class="track"><div id="condFill"></div></div>
-          <div id="condStars"></div>
-        </div>
-        <p id="digTip" class="hint"></p>
-        <div class="row">
-          <button id="leaveBtn" data-t="leave"></button>
-          <button class="muteBtn icon" title="M">♪</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="toast" class="hidden"></div>
-
-    <!-- title -->
-    <div id="title" class="screen">
-      <h1>Fossil <em>Hunt</em></h1>
-      <p class="tag" data-t="tagline"></p>
-      <div class="col">
-        <button id="startBtn" class="big" data-t="start"></button>
-        <button id="titleBookBtn" data-t="book"></button>
-      </div>
-      <div class="row small">
-        <button class="muteBtn icon" title="M">♪</button>
-      </div>
-      <p class="how" data-t="how"></p>
-    </div>
-
-    <!-- world map -->
-    <div id="map" class="screen hidden">
-      <h2 data-t="whereTo"></h2>
-      <div id="places"></div>
-      <div class="row">
-        <button id="mapBookBtn" data-t="book"></button>
-        <button id="mapHomeBtn" data-t="home"></button>
-      </div>
-    </div>
-
-    <!-- collection book -->
-    <div id="book" class="screen hidden">
-      <div class="paper">
-        <h2 data-t="bookTitle"></h2>
-        <p id="bookCount" class="small"></p>
-        <div id="bookGrid"></div>
-        <div id="bookDetail" class="hidden"></div>
-        <button id="bookClose" data-t="close"></button>
-      </div>
-    </div>
-
-    <!-- a fossil is free -->
-    <div id="found" class="screen hidden">
-      <div class="paper">
-        <p id="foundBadge" class="badge"></p>
-        <canvas id="foundArt" width="480" height="330"></canvas>
-        <h2 id="foundName"></h2>
-        <div id="foundStars" class="stars"></div>
-        <p id="foundFact"></p>
-        <button id="foundBtn" class="big"></button>
-      </div>
-    </div>
-  </div>
-
-  <script src="js/phone.js"></script>
-  <script src="js/rules.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="../shared/scenery.js"></script>
-  <script src="../shared/toons.js"></script>
-  <script src="js/art.js"></script>
-  <script src="js/game.js"></script>
-  <!-- Your own room: starts empty, play unlocks furniture, you choose where it goes -->
-  <script src="js/nook.js"></script>
-  <script>
-    Nook.mount({
-      key: 'fossiljakt.save.v1.room',
-      title: { en: "My museum" },
-      progress: function () { var s = Nook.readSave('fossiljakt.save.v1'); return s && s.col ? Object.keys(s.col).length : 0; },
-      pos: {"left": "12px", "bottom": "12px"},
-      items: [
-      { id: 'bone', icon: '🦴', at: 0 },
-      { id: 'rock', icon: '🪨', at: 1 },
-      { id: 'shell', icon: '🐚', at: 2 },
-      { id: 'torch', icon: '🔦', at: 3 },
-      { id: 'book', icon: '📖', at: 4 },
-      { id: 'sauropod', icon: '🦕', at: 5 },
-      { id: 'trex', icon: '🦖', at: 6 },
-      { id: 'plant', icon: '🪴', at: 8 },
-      { id: 'statue', icon: '🗿', at: 10 },
-      { id: 'mammoth', icon: '🦣', at: 12 },
-      { id: 'egg', icon: '🥚', at: 14 },
-      { id: 'vase', icon: '🏺', at: 16 }
-      ]
-    });
-  </script>
-<script src="../shared/leaderboard.js" defer></script>
-<script src="../js/quickstart.js" defer></script>
-<script src="../shared/mailbox.js" defer></script>
+  <main id="moved">
+    <h1>We have moved!</h1>
+    <p>Granny’s Arcade has a new home:<br><b>grannysarcade.com</b></p>
+    <p id="along" hidden>Your stars, streaks, scores and cabin come along.</p>
+    <button class="go" id="go" type="button" hidden>Take me there</button>
+    <p class="small" id="icon" hidden>After that, add the new page to your home screen and take away this icon.</p>
+    <p class="small" id="ios" hidden>The new page shows you how to get a code. Type it in when you open the new icon, and everything is there too.</p>
+    <p class="small" id="oops" hidden></p>
+    <noscript><a class="go" href="https://grannysarcade.com/fossiljakt/">Take me there</a></noscript>
+  </main>
 </body>
 </html>

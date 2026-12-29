@@ -13,7 +13,7 @@
 (function (root) {
   'use strict';
   var doc = root.document;
-  var ARCADE = 'https://peasant-s-bargain.github.io/arcade/';
+  var ARCADE = 'https://grannysarcade.com/';
   var W = 1080, H = 1350;
   var me = doc.currentScript, HERE = me && me.src ? me.src.replace(/winshare\.js.*$/, '') : '/shared/';
   var GAME = (/\/([^\/]+)\/(index\.html)?$/.exec(root.location.pathname) || [])[1] || '';
@@ -79,7 +79,7 @@
         c.save(); c.translate((i * 397) % W, (i * 263 + 60) % 1130); c.rotate(i); c.fillStyle = paint[i % 5]; c.globalAlpha = 0.85;
         c.fillRect(-9, -5, 18, 10); c.restore();
       }
-      line(c, '★ VB ARCADE', 74, 56, '#fff36b', '#7a0f4b', 'VBSilk, monospace');
+      line(c, '★ GRANNY’S ARCADE', 74, 56, '#fff36b', '#7a0f4b', 'VBSilk, monospace');
 
       if (got[0]) { // the game's own picture, like a photo on a table
         c.save(); c.translate(W / 2, 445); c.rotate(-0.025);

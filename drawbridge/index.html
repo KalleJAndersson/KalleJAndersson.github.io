@@ -1,112 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <script src="../shared/settings.js"></script>
-  <script src="../shared/bigscreen.js"></script>
-  <script src="../shared/controls.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#3f7f4a">
-  <title>Drawbridge Rush</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="../shared/chunky.css">
-  <link rel="stylesheet" href="css/look.css">
-  <!-- VB icons (planner/tools/icons.js) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/drawbridge.png?v=593aa111">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/drawbridge.png?v=593aa111">
-  <meta name="apple-mobile-web-app-title" content="Drawbridge Rush">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="VB Arcade">
-  <meta property="og:title" content="Drawbridge Rush">
-  <meta property="og:url" content="https://kallejandersson.github.io/drawbridge/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/drawbridge.jpg?v=593aa111">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <!-- /VB icons -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1a3f">
+  <title>We have moved · Granny’s Arcade</title>
+  <link rel="canonical" href="https://grannysarcade.com/drawbridge/">
+  <style>
+    html { background: linear-gradient(#35204a, #221733 60%, #100f18) fixed #2b1a3f; min-height: 100%; }
+    body { margin: 0; color: #ffece4; font: 18px/1.5 system-ui, -apple-system, sans-serif; text-align: center; }
+    main { max-width: 440px; margin: 0 auto; padding: max(12vh, 40px) 22px 40px; }
+    h1 { margin: 0 0 6px; font-size: 34px; line-height: 1.15; color: #fff36b; }
+    p { margin: 10px 0; }
+    b { color: #fff; }
+    .go { display: block; margin: 26px 0 14px; padding: 18px 24px; border: 0; border-radius: 16px; background: #ff53a6; color: #fff; font: 700 21px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+    .go:focus-visible { outline: 4px solid #fff36b; outline-offset: 3px; }
+    .go[disabled] { opacity: .6; }
+    .small { font-size: 15px; color: #d9c3d6; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="/shared/progress.js"></script>
+  <script src="/moved.js" data-side="games"></script>
 </head>
 <body>
-  <canvas id="cv"></canvas>
-
-  <section id="home" class="screen">
-    <h1 class="ck">Drawbridge <em>Rush</em></h1>
-    <div class="strip" aria-label="How to play in three pictures">
-      <div class="pic"><span class="em">⛵</span><span class="arrow">👆</span><b>Up</b></div>
-      <div class="pic"><span class="em">🚂</span><span class="arrow">👆</span><b>Down</b></div>
-      <div class="pic lockpic"><span class="em">🔒</span><span class="arrow">👆</span><b>Click!</b></div>
-    </div>
-    <button class="card play" id="playBtn">
-      <span class="big" id="playBig">▶ Play</span>
-      <span class="sub" id="playSub"></span>
-    </button>
-    <button class="card daily" id="dailyBtn" data-daily>
-      <span class="big" id="dailyBig">📅 Today's shift</span>
-      <span class="sub" id="dailySub"></span>
-      <span class="streak" id="streakLine"></span>
-    </button>
-    <div id="levels"></div>
-    <div class="row small">
-      <button id="badgesBtn" class="ghost">🏅 Badges <span id="badgeCount"></span></button>
-      <button id="soundHome" class="ghost">🔊</button>
-    </div>
-    <details class="how">
-      <summary>How to play</summary>
-      <ul>
-        <li><b>Tap a bridge</b> to lift it for ships ⛵, tap again to lower it for trains 🚂.</li>
-        <li>When it comes down, tap once more while the ring is <b>green</b>: a Perfect lock 🔒. Fold bridges 🪗 only lock when you tap.</li>
-        <li>Trains only cross a <b>locked</b> bridge. Ships need it <b>all the way up</b>. Canoes and ducks slip under.</li>
-        <li>Nobody likes waiting. Three grumbles 😠 and the shift is over.</li>
-        <li>Golden express trains 🚄 are fast and impatient but pay big. The last 20 seconds are <b>Rush hour</b> ⏰: everything pays double.</li>
-        <li>Further down the river: fog 🌫️, sinking bridges 🫧, long freight trains 🚃, sailing races ⛵ and gusts of wind 💨 that slow every bridge.</li>
-        <li>Smooth crossings in a row build a combo. Everyone gets the same <b>shift each day</b>; finish it to keep your 🔥 streak.</li>
-      </ul>
-    </details>
-  </section>
-
-  <div id="hud" class="hidden">
-    <button class="icon" id="homeBtn" title="Home">⌂</button>
-    <div class="mid">
-      <div class="top"><span id="score">0</span><span id="combo"></span></div>
-      <div class="bar"><div id="timeFill"></div><span class="end">🏁</span></div>
-    </div>
-    <div id="hearts"></div>
-    <button class="icon" id="soundBtn" title="Sound">🔊</button>
-  </div>
-  <div id="gust" class="hidden">💨</div>
-  <div id="banner" class="hidden"></div>
-
-  <div id="endCard" class="overlay hidden">
-    <div class="panel">
-      <div id="endStars" class="stars"></div>
-      <h2 id="endTitle"></h2>
-      <p id="endScore" class="endscore"></p>
-      <p id="endText" class="small"></p>
-      <div id="endBadges"></div>
-      <p id="endDaily" class="small"></p>
-      <div class="row">
-        <button id="nextBtn">Next ▶</button>
-        <button id="againBtn">↻ Again</button>
-        <button id="shareBtn">📤 Share</button>
-        <button id="endHomeBtn" class="ghost">⌂</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="badgeCard" class="overlay hidden">
-    <div class="panel">
-      <h2>Badges</h2>
-      <div id="badgeGrid"></div>
-      <div class="row"><button id="badgeClose">OK</button></div>
-    </div>
-  </div>
-
-  <script src="../shared/daily.js"></script>
-  <script src="js/rules.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/game.js"></script>
-<script src="../shared/leaderboard.js" defer data-lb-y="13%"></script>
-<script src="../js/quickstart.js" defer></script>
-<script src="../shared/mailbox.js" defer></script>
+  <main id="moved">
+    <h1>We have moved!</h1>
+    <p>Granny’s Arcade has a new home:<br><b>grannysarcade.com</b></p>
+    <p id="along" hidden>Your stars, streaks, scores and cabin come along.</p>
+    <button class="go" id="go" type="button" hidden>Take me there</button>
+    <p class="small" id="icon" hidden>After that, add the new page to your home screen and take away this icon.</p>
+    <p class="small" id="ios" hidden>The new page shows you how to get a code. Type it in when you open the new icon, and everything is there too.</p>
+    <p class="small" id="oops" hidden></p>
+    <noscript><a class="go" href="https://grannysarcade.com/drawbridge/">Take me there</a></noscript>
+  </main>
 </body>
 </html>

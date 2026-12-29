@@ -8,7 +8,7 @@
 (function (root) {
   'use strict';
 
-  var ARCADE = 'https://peasant-s-bargain.github.io/arcade/';
+  var ARCADE = 'https://grannysarcade.com/';
   var USUAL = '#title,#home,#splash,#screen-title';
   // folder: what is on screen when the tab shows. "!#play" = whenever that is NOT on screen. "" = always: the game
   // opens straight into play and saves by itself.

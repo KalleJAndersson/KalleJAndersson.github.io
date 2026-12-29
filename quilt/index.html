@@ -1,93 +1,37 @@
 <!DOCTYPE html>
-<html lang="en" data-phone="portrait">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <script src="../shared/settings.js"></script>
-  <script src="../shared/bigscreen.js"></script>
-  <script src="../shared/controls.js"></script>
-  <script src="../shared/battlemode.js"></script>
-  <title>Grandma’s Quilt · find the missing patch</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#6b3f55">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="../shared/scenery.css">
-  <link rel="stylesheet" href="css/look.css">
-  <!-- VB icons (planner/tools/icons.js) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/quilt.png?v=0d89f842">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/quilt.png?v=0d89f842">
-  <meta name="apple-mobile-web-app-title" content="Grandma’s Quilt">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="VB Arcade">
-  <meta property="og:title" content="Grandma’s Quilt">
-  <meta property="og:url" content="https://kallejandersson.github.io/quilt/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/quilt.jpg?v=0d89f842">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <!-- /VB icons -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1a3f">
+  <title>We have moved · Granny’s Arcade</title>
+  <link rel="canonical" href="https://grannysarcade.com/quilt/">
+  <style>
+    html { background: linear-gradient(#35204a, #221733 60%, #100f18) fixed #2b1a3f; min-height: 100%; }
+    body { margin: 0; color: #ffece4; font: 18px/1.5 system-ui, -apple-system, sans-serif; text-align: center; }
+    main { max-width: 440px; margin: 0 auto; padding: max(12vh, 40px) 22px 40px; }
+    h1 { margin: 0 0 6px; font-size: 34px; line-height: 1.15; color: #fff36b; }
+    p { margin: 10px 0; }
+    b { color: #fff; }
+    .go { display: block; margin: 26px 0 14px; padding: 18px 24px; border: 0; border-radius: 16px; background: #ff53a6; color: #fff; font: 700 21px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+    .go:focus-visible { outline: 4px solid #fff36b; outline-offset: 3px; }
+    .go[disabled] { opacity: .6; }
+    .small { font-size: 15px; color: #d9c3d6; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="/shared/progress.js"></script>
+  <script src="/moved.js" data-side="games"></script>
 </head>
 <body>
-  <section id="title" class="screen show">
-    <div class="hello">
-      <div class="granFace" id="titleGran"></div>
-      <p class="speech" id="titleSays" data-qs-keep></p>
-    </div>
-    <div class="art" id="titleArt" role="group" aria-label="How nice is Grandma?"></div>
-    <p id="temper" aria-live="polite" data-qs-keep></p>
-    <h1>Grandma’s Quilt</h1>
-    <button id="playBtn" class="big">▶ Play</button>
-    <button id="expertBtn" type="button"></button>
-    <div id="tallyBox" data-qs-keep><b id="tally"></b><span id="tallyNote"></span></div>
-    <div id="levels" class="levels" aria-label="Levels"></div>
-  </section>
-
-  <section id="play" class="screen">
-    <div class="hud">
-      <button id="backBtn" aria-label="Home">🏠</button>
-      <span id="lvl"></span>
-      <span id="hearts" aria-label="Hearts left"></span>
-    </div>
-    <div id="gran">
-      <div class="granFace" id="granFace"></div>
-      <div class="speech"><p id="granSays" aria-live="polite"></p><b id="ask"></b></div>
-    </div>
-    <div id="frame"><div id="quilt"></div></div>
-    <div id="tray" class="tray"></div>
-    <div id="card" class="panel">
-      <div id="cardPic"></div>
-      <p id="cardText"></p>
-      <button id="cardBtn" class="big">▶ Go</button>
-    </div>
-    <div id="result" class="panel">
-      <div class="granFace" id="resGran"></div>
-      <h2 id="resTitle"></h2>
-      <div id="resStars"></div>
-      <p id="resQuip"></p>
-      <p id="resTime"></p>
-      <div id="resSmart"></div>
-      <button id="nextBtn" class="big">▶ Next</button>
-      <div class="resRow">
-        <button id="retryBtn" class="big alt">↻ Again</button>
-        <button id="homeBtn" class="big alt" aria-label="Home">🏠</button>
-      </div>
-    </div>
-  </section>
-
-  <script src="js/phone.js"></script>
-  <script src="js/rules.js"></script>
-  <script src="../shared/smart.js"></script>
-  <script src="../shared/chapters.js"></script>
-  <script src="js/shell.js"></script>
-  <script src="js/lines.js"></script>
-  <script src="js/grandma.js"></script>
-  <script src="../shared/scenery.js"></script>
-  <script src="js/art.js"></script>
-  <script src="js/game.js"></script>
-  <script src="../js/quickstart.js" defer></script>
-  <script src="../shared/mailbox.js" defer></script>
-  <script src="../shared/leaderboard.js" defer></script>
+  <main id="moved">
+    <h1>We have moved!</h1>
+    <p>Granny’s Arcade has a new home:<br><b>grannysarcade.com</b></p>
+    <p id="along" hidden>Your stars, streaks, scores and cabin come along.</p>
+    <button class="go" id="go" type="button" hidden>Take me there</button>
+    <p class="small" id="icon" hidden>After that, add the new page to your home screen and take away this icon.</p>
+    <p class="small" id="ios" hidden>The new page shows you how to get a code. Type it in when you open the new icon, and everything is there too.</p>
+    <p class="small" id="oops" hidden></p>
+    <noscript><a class="go" href="https://grannysarcade.com/quilt/">Take me there</a></noscript>
+  </main>
 </body>
 </html>

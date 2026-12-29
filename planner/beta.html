@@ -1,94 +1,37 @@
 <!DOCTYPE html>
-<html lang="en" data-looks>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Beta test · VB Arcade</title>
-  <link rel="stylesheet" href="css/planner.css">
-  <link rel="stylesheet" href="css/trends.css">
-  <link rel="stylesheet" href="css/beta.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap">
-  <link rel="stylesheet" href="css/retro.css">
-  <link rel="stylesheet" href="css/looks.css">
-  <script src="js/settings.js"></script>
-  <script src="js/look.js"></script>
-  <!-- VB icons -->
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/vb-32.png?v=dark">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/vb-192.png?v=dark">
-  <link rel="apple-touch-icon" href="icons/vb-180.png?v=dark">
-  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2b1a3f">
-  <meta name="apple-mobile-web-app-title" content="VB Arcade">
-  <!-- /VB icons -->
+  <title>We have moved · Granny’s Arcade</title>
+  <link rel="canonical" href="https://grannysarcade.com/">
+  <style>
+    html { background: linear-gradient(#35204a, #221733 60%, #100f18) fixed #2b1a3f; min-height: 100%; }
+    body { margin: 0; color: #ffece4; font: 18px/1.5 system-ui, -apple-system, sans-serif; text-align: center; }
+    main { max-width: 440px; margin: 0 auto; padding: max(12vh, 40px) 22px 40px; }
+    h1 { margin: 0 0 6px; font-size: 34px; line-height: 1.15; color: #fff36b; }
+    p { margin: 10px 0; }
+    b { color: #fff; }
+    .go { display: block; margin: 26px 0 14px; padding: 18px 24px; border: 0; border-radius: 16px; background: #ff53a6; color: #fff; font: 700 21px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+    .go:focus-visible { outline: 4px solid #fff36b; outline-offset: 3px; }
+    .go[disabled] { opacity: .6; }
+    .small { font-size: 15px; color: #d9c3d6; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="/shared/progress.js"></script>
+  <script src="/moved.js" data-side="games"></script>
 </head>
 <body>
-  <header class="topbar">
-    <h1><a class="home" href="./">VB Arcade</a> · Beta test</h1>
-    <a class="btn ghost" href="./">← Back to VB Arcade</a>
-  </header>
-
-  <!-- Shown until the signed-in member's data has loaded. The beta plan lives in
-       the private repository, so guests never receive it. -->
-  <main class="trends" id="gate">
-    <section class="card gate-card">
-      <h2 id="gate-title">Loading…</h2>
-      <p id="gate-text" class="muted"></p>
-      <p><a class="btn primary" href="./#signin" id="gate-link" hidden>Sign in on the planner</a></p>
-    </section>
+  <main id="moved">
+    <h1>We have moved!</h1>
+    <p>Granny’s Arcade has a new home:<br><b>grannysarcade.com</b></p>
+    <p id="along" hidden>Your stars, streaks, scores and cabin come along.</p>
+    <button class="go" id="go" type="button" hidden>Take me there</button>
+    <p class="small" id="icon" hidden>After that, add the new page to your home screen and take away this icon.</p>
+    <p class="small" id="ios" hidden>The new page shows you how to get a code. Type it in when you open the new icon, and everything is there too.</p>
+    <p class="small" id="oops" hidden></p>
+    <noscript><a class="go" href="https://grannysarcade.com/">Take me there</a></noscript>
   </main>
-
-  <div id="content" hidden>
-    <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
-      <a role="tab" href="#overview" data-tab="overview">🏠 Overview</a>
-      <a role="tab" href="#games" data-tab="games">📱 The games</a>
-      <a role="tab" href="#questions" data-tab="questions">📝 Questions</a>
-      <a role="tab" href="#valuable" data-tab="valuable">💎 Most valuable</a>
-      <a role="tab" href="#run" data-tab="run">🚀 Run it</a>
-    </nav>
-
-    <main class="trends">
-      <section class="pane" id="pane-overview" role="tabpanel">
-        <h2>🧪 Beta test on Google Play</h2>
-        <p class="lead" id="intro"></p>
-        <div class="summary" id="sum-overview"></div>
-        <div class="timeline" id="timeline"></div>
-        <h3 class="sub">Google Play rules to plan for</h3>
-        <div class="mech-grid" id="play-rules"></div>
-        <p class="muted small" id="updated"></p>
-      </section>
-
-      <section class="pane" id="pane-games" role="tabpanel" hidden>
-        <h2>📱 The games for the first beta</h2>
-        <div class="summary" id="sum-games"></div>
-        <div class="beta-games" id="game-list"></div>
-        <h3 class="sub">Waiting for a later wave</h3>
-        <ul class="later" id="later-list"></ul>
-      </section>
-
-      <section class="pane" id="pane-questions" role="tabpanel" hidden>
-        <h2>📝 The questionnaire</h2>
-        <div class="summary" id="sum-questions"></div>
-        <div id="stage-list"></div>
-      </section>
-
-      <section class="pane" id="pane-valuable" role="tabpanel" hidden>
-        <h2>💎 The most valuable input</h2>
-        <div class="summary" id="sum-valuable"></div>
-        <h3 class="sub">Measure without asking</h3>
-        <div class="mech-grid" id="measure-list"></div>
-      </section>
-
-      <section class="pane" id="pane-run" role="tabpanel" hidden>
-        <h2>🚀 How to run the test</h2>
-        <ol class="steps run" id="run-list"></ol>
-      </section>
-    </main>
-  </div>
-
-  <script src="js/github.js"></script>
-  <script src="js/beta.js"></script>
 </body>
 </html>

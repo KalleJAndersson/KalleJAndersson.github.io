@@ -1,7 +1,0 @@
-{
-  "id": "milky-wash",
-  "title": "Milky Wash",
-  "shelves": ["daily", "battle", "cup", "quick"],
-  "board": "points",
-  "hill": {"secs": 75, "typical": [4000, 12000, 30000]}
-}

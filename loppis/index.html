@@ -1,124 +1,37 @@
 <!DOCTYPE html>
-<html lang="en" data-phone="portrait">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <script src="../shared/settings.js"></script>
-  <script src="../shared/bigscreen.js"></script>
-  <script src="../shared/controls.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#7a4b33">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="description" content="Word puzzle: sort sixteen flea market finds into four crates. 36 levels, and new crates every day.">
-  <title>Flea Market Crates</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="../shared/chunky.css">
-  <link rel="stylesheet" href="css/look.css">
-  <!-- VB icons (planner/tools/icons.js) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/loppis.png?v=9edca202">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/loppis.png?v=9edca202">
-  <meta name="apple-mobile-web-app-title" content="Flea Market Crates">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="VB Arcade">
-  <meta property="og:title" content="Flea Market Crates">
-  <meta property="og:url" content="https://kallejandersson.github.io/loppis/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/loppis.jpg?v=9edca202">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <!-- /VB icons -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1a3f">
+  <title>We have moved · Granny’s Arcade</title>
+  <link rel="canonical" href="https://grannysarcade.com/loppis/">
+  <style>
+    html { background: linear-gradient(#35204a, #221733 60%, #100f18) fixed #2b1a3f; min-height: 100%; }
+    body { margin: 0; color: #ffece4; font: 18px/1.5 system-ui, -apple-system, sans-serif; text-align: center; }
+    main { max-width: 440px; margin: 0 auto; padding: max(12vh, 40px) 22px 40px; }
+    h1 { margin: 0 0 6px; font-size: 34px; line-height: 1.15; color: #fff36b; }
+    p { margin: 10px 0; }
+    b { color: #fff; }
+    .go { display: block; margin: 26px 0 14px; padding: 18px 24px; border: 0; border-radius: 16px; background: #ff53a6; color: #fff; font: 700 21px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+    .go:focus-visible { outline: 4px solid #fff36b; outline-offset: 3px; }
+    .go[disabled] { opacity: .6; }
+    .small { font-size: 15px; color: #d9c3d6; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="/shared/progress.js"></script>
+  <script src="/moved.js" data-side="games"></script>
 </head>
 <body>
-  <section id="title" class="screen show"><div class="app">
-    <h1 class="ck">Flea Market <em>Crates</em></h1>
-    <div class="hero" aria-hidden="true">
-      <div class="crate lv0">🍎🍐🍒🍌</div><div class="crate lv1">🔨🪚🔧🪛</div>
-      <div class="crate lv2">🎻🥁🎺🎷</div><div class="crate lv3">❓❓❓❓</div>
-    </div>
-    <button id="playBtn" class="btn main big">▶ Play</button>
-    <div class="actions">
-      <button id="dailyBtn" data-daily class="btn ghost"></button>
-      <button id="btn-stats" class="btn ghost" aria-label="Daily streak and statistics">🔥 <span id="streak">0</span></button>
-    </div>
-    <button id="expertBtn" type="button"></button>
-    <p id="titleStars" data-qs-keep></p>
-    <p id="tallyNote" data-qs-keep></p>
-    <div id="levels" class="levels" aria-label="Levels"></div>
-  </div></section>
-
-  <section id="play" class="screen"><div class="app">
-    <header class="top">
-      <button class="icon" id="backBtn" aria-label="All levels">☰</button>
-      <div class="title"><h2 id="lvl"></h2><div class="sub" id="sub"></div></div>
-      <button class="icon" id="btn-help" aria-label="How to play">?</button>
-    </header>
-
-    <p class="lead" id="lead">Pack sixteen finds into four crates. Each crate has a secret theme.</p>
-    <div id="crates"></div>
-    <div id="table" class="table"></div>
-
-    <div class="coins" id="coins"></div>
-    <div class="actions" id="actions">
-      <button class="btn ghost" id="btn-shuffle">Shuffle</button>
-      <button class="btn ghost" id="btn-clear">Clear</button>
-      <button class="btn main" id="btn-pack" disabled>Pack crate</button>
-    </div>
-
-    <div class="result card" id="result">
-      <h2 id="resTitle"></h2>
-      <div class="level-only">
-        <p id="resText"></p>
-        <p id="resTime"></p>
-        <div id="resSmart"></div>
-        <button id="nextBtn" class="btn main wide">▶ Next</button>
-        <button id="retryBtn" class="link">↻ Play again</button>
-      </div>
-      <div class="day-only">
-        <div id="res-time"></div>
-        <pre id="res-share"></pre>
-        <button class="btn main wide" id="btn-share">Share result</button>
-        <div class="statrow" id="res-stats"></div>
-        <p class="next">Next daily crates in <b id="countdown">--:--:--</b></p>
-        <button class="btn ghost wide" id="btn-levels">▶ Play the levels</button>
-      </div>
-    </div>
-  </div></section>
-
-  <div class="toast hidden" id="toast"></div>
-
-  <div class="modal hidden" id="help">
-    <div class="card">
-      <h2>How to play</h2>
-      <p>Sixteen flea market finds lie on the table. They belong together in fours: find the theme of each crate.</p>
-      <p>Tap four words, then <b>Pack crate</b>. A wrong crate costs a coin. If the seller says <i>"Almost!"</i>, only one word is wrong.</p>
-      <p>Some words fit more than one crate. The themes go from easy 🍊 to tricky 🍒, which is often wordplay like <b>Snow___</b>.</p>
-      <button class="btn main wide" data-close>Let's go</button>
-    </div>
-  </div>
-
-  <div class="modal hidden" id="stats">
-    <div class="card">
-      <h2>Your daily crates</h2>
-      <div class="statrow" id="stats-row"></div>
-      <h3>Mistakes per day won</h3>
-      <div id="dist"></div>
-      <button class="btn main wide" data-close>Close</button>
-    </div>
-  </div>
-
-  <script src="js/puzzles.js"></script>
-  <script src="js/rules.js"></script>
-  <script src="js/phone.js"></script>
-  <script src="../shared/dayclock.js"></script>
-  <script src="../shared/smart.js"></script>
-  <script src="../shared/scenery.js"></script>
-  <script src="../shared/toons.js"></script>
-  <script src="js/art.js"></script>
-  <script src="js/shell.js"></script>
-  <script src="js/ui.js"></script>
-<script src="../shared/leaderboard.js" defer data-lb-y="68%"></script>
-<script src="../js/quickstart.js" defer></script>
-<script src="../shared/mailbox.js" defer></script>
+  <main id="moved">
+    <h1>We have moved!</h1>
+    <p>Granny’s Arcade has a new home:<br><b>grannysarcade.com</b></p>
+    <p id="along" hidden>Your stars, streaks, scores and cabin come along.</p>
+    <button class="go" id="go" type="button" hidden>Take me there</button>
+    <p class="small" id="icon" hidden>After that, add the new page to your home screen and take away this icon.</p>
+    <p class="small" id="ios" hidden>The new page shows you how to get a code. Type it in when you open the new icon, and everything is there too.</p>
+    <p class="small" id="oops" hidden></p>
+    <noscript><a class="go" href="https://grannysarcade.com/loppis/">Take me there</a></noscript>
+  </main>
 </body>
 </html>

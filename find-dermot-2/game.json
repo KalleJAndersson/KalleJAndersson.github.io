@@ -1,9 +1,0 @@
-{
-  "id": "find-dermot-2",
-  "title": "Find Dermo: Hide & Seek Party",
-  "shelves": ["battle", "party"],
-  "solo": true,
-  "board": "points",
-  "hill": {"secs": 90, "typical": [1200, 3200, 5500], "start": "#btn-solo"},
-  "most": 7800
-}

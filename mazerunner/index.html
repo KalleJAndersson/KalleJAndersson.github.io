@@ -1,141 +1,37 @@
 <!DOCTYPE html>
-<html lang="en" data-pad="keys">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <script src="../shared/settings.js"></script>
-  <script src="../shared/bigscreen.js"></script>
-  <script src="../shared/controls.js"></script>
-  <script src="../shared/battlemode.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#07060b">
-  <title>Mind the Maze</title>
-  <link rel="stylesheet" href="css/style.css">
-  <!-- VB icons (planner/tools/icons.js) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/mazerunner.png?v=00c7f5fb">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/mazerunner.png?v=00c7f5fb">
-  <meta name="apple-mobile-web-app-title" content="Mind the Maze">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="VB Arcade">
-  <meta property="og:title" content="Mind the Maze">
-  <meta property="og:url" content="https://kallejandersson.github.io/mazerunner/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/mazerunner.jpg?v=00c7f5fb">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <!-- /VB icons -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1a3f">
+  <title>We have moved · Granny’s Arcade</title>
+  <link rel="canonical" href="https://grannysarcade.com/mazerunner/">
+  <style>
+    html { background: linear-gradient(#35204a, #221733 60%, #100f18) fixed #2b1a3f; min-height: 100%; }
+    body { margin: 0; color: #ffece4; font: 18px/1.5 system-ui, -apple-system, sans-serif; text-align: center; }
+    main { max-width: 440px; margin: 0 auto; padding: max(12vh, 40px) 22px 40px; }
+    h1 { margin: 0 0 6px; font-size: 34px; line-height: 1.15; color: #fff36b; }
+    p { margin: 10px 0; }
+    b { color: #fff; }
+    .go { display: block; margin: 26px 0 14px; padding: 18px 24px; border: 0; border-radius: 16px; background: #ff53a6; color: #fff; font: 700 21px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+    .go:focus-visible { outline: 4px solid #fff36b; outline-offset: 3px; }
+    .go[disabled] { opacity: .6; }
+    .small { font-size: 15px; color: #d9c3d6; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="/shared/progress.js"></script>
+  <script src="/moved.js" data-side="games"></script>
 </head>
 <body>
-  <div id="stage">
-    <canvas id="view" width="960" height="640"></canvas>
-
-    <!-- HUD -->
-    <div id="hud" class="hidden">
-      <div id="topbar">
-        <div class="stat"><span class="k">Level</span><span id="hLevel">1</span></div>
-        <div class="stat wide"><span class="k">Theme</span><span id="hTheme">Hedge Garden</span></div>
-        <div id="memo">
-          <div id="memoFill"></div>
-          <div id="memoText">Memory bonus</div>
-        </div>
-        <div class="stat"><span class="k">Score</span><span id="hScore">0</span></div>
-        <div class="stat"><span class="k">Lives</span><span id="hLives">♥♥♥</span></div>
-        <button id="muteBtn" class="icon" title="Sound (M)">♪</button>
-      </div>
-
-      <!-- phase 1a: looking at the maze -->
-      <div id="viewBar" class="bar hidden">
-        <div id="legend"></div>
-        <div class="hint" id="viewHint">Memorize the way out. The sooner you hide the maze, the more points.</div>
-        <button id="hideBtn" class="big">Got it! <small>(Enter)</small></button>
-      </div>
-
-      <!-- phase 1b: planning from memory -->
-      <div id="planBar" class="bar hidden">
-        <div id="legBar" class="hidden"></div>
-        <div id="planChips"></div>
-        <div id="moveBtns"></div>
-        <div class="row">
-          <button id="undoBtn" title="Backspace">Undo</button>
-          <button id="clearBtn">Clear</button>
-          <button id="peekBtn" title="Peek again (P)">👀 Peek</button>
-          <span class="spacer"></span>
-          <button id="runBtn" class="big go" title="Enter">Run! <small>(Enter)</small></button>
-        </div>
-      </div>
-
-      <!-- phase 2: the run -->
-      <div id="runBar" class="bar slim hidden">
-        <div id="legRun" class="hidden"></div>
-        <div id="runChips"></div>
-      </div>
-      <div id="flash"></div>
-      <div id="baton"></div>
-    </div>
-
-    <!-- title -->
-    <div id="title" class="screen">
-      <h1>MIND THE <span>MAZE</span></h1>
-      <p class="tag">Look. Remember. Run. Don't take a wrong turn.</p>
-      <div class="col">
-        <button id="startBtn" class="big">Start running</button>
-        <button id="partyBtn">🎉 Party relay</button>
-        <button id="levelsBtn">Choose level</button>
-        <button id="howBtn">How to play</button>
-        <button id="expertBtn"></button>
-      </div>
-      <div id="levelGrid" class="hidden"></div>
-      <p class="small" id="bestLine"></p>
-    </div>
-
-    <!-- party relay setup: one device, a team of runners -->
-    <div id="party" class="screen hidden">
-      <h2>🎉 Party relay</h2>
-      <p class="tag">👀 Look together &nbsp;·&nbsp; 🧠 each runner plans a leg &nbsp;·&nbsp; 🏃 run it as a relay</p>
-      <div id="runners"></div>
-      <div class="row">
-        <button id="addRunner">+ Runner</button>
-        <button id="removeRunner">− Runner</button>
-      </div>
-      <div class="col">
-        <button id="partyGo" class="big go">Start the relay</button>
-        <button id="partyBack">Back</button>
-      </div>
-      <p class="small" id="partyBest"></p>
-    </div>
-
-    <!-- how to play -->
-    <div id="how" class="screen hidden">
-      <h2>How to play</h2>
-      <ol>
-        <li><b>Look.</b> You see the maze from above. Your runner starts at the bottom, facing up.</li>
-        <li><b>Remember.</b> Hide the maze as soon as you know the way out. The faster, the bigger your memory bonus.</li>
-        <li><b>Plan.</b> From memory, enter your moves in order. You only plan a turn where there is <b>more than one way to go</b>.
-          Left and right are from the <b>runner's</b> point of view.
-          <div id="howTurns"></div></li>
-        <li><b>Run.</b> Your runner follows the plan in first person. One wrong move and something is waiting for you.</li>
-      </ol>
-      <p>Later levels add obstacles. Each one on the way needs its own move in the plan:</p>
-      <div id="howObs"></div>
-      <p class="small">Keys: ← → ↑ turns, Space jump, ↓ duck, C climb, W wait, Backspace undo, Enter go, P peek, M mute.</p>
-      <button id="howBack" class="big">Back</button>
-    </div>
-
-    <!-- level intro / results / game over share this card -->
-    <div id="card" class="screen hidden">
-      <div id="cardBody"></div>
-      <div class="col" id="cardBtns"></div>
-    </div>
-  </div>
-
-  <script src="js/phone.js"></script>
-  <script src="js/rules.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/render.js"></script>
-  <script src="../shared/smart.js"></script>
-  <script src="js/game.js"></script>
-<script src="../shared/leaderboard.js" defer></script>
-<script src="../js/quickstart.js" defer></script>
-<script src="../shared/mailbox.js" defer></script>
+  <main id="moved">
+    <h1>We have moved!</h1>
+    <p>Granny’s Arcade has a new home:<br><b>grannysarcade.com</b></p>
+    <p id="along" hidden>Your stars, streaks, scores and cabin come along.</p>
+    <button class="go" id="go" type="button" hidden>Take me there</button>
+    <p class="small" id="icon" hidden>After that, add the new page to your home screen and take away this icon.</p>
+    <p class="small" id="ios" hidden>The new page shows you how to get a code. Type it in when you open the new icon, and everything is there too.</p>
+    <p class="small" id="oops" hidden></p>
+    <noscript><a class="go" href="https://grannysarcade.com/mazerunner/">Take me there</a></noscript>
+  </main>
 </body>
 </html>

@@ -1,7 +1,0 @@
-{
-  "id": "sneeze-rocket",
-  "title": "Germ Rocket",
-  "shelves": ["battle", "quick"],
-  "board": "points",
-  "hill": {"secs": 60, "typical": [90, 170, 290]}
-}

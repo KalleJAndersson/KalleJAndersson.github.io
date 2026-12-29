@@ -1,119 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <script src="../shared/settings.js"></script>
-  <script src="../shared/bigscreen.js"></script>
-  <script src="../shared/controls.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#1d3433">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <title>The River Turtle</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/look.css">
-  <!-- VB icons (planner/tools/icons.js) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/loshu.png?v=a1e30bb8">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/loshu.png?v=a1e30bb8">
-  <meta name="apple-mobile-web-app-title" content="The River Turtle">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="VB Arcade">
-  <meta property="og:title" content="The River Turtle">
-  <meta property="og:url" content="https://kallejandersson.github.io/loshu/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/loshu.jpg?v=a1e30bb8">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <!-- /VB icons -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1a3f">
+  <title>We have moved · Granny’s Arcade</title>
+  <link rel="canonical" href="https://grannysarcade.com/loshu/">
+  <style>
+    html { background: linear-gradient(#35204a, #221733 60%, #100f18) fixed #2b1a3f; min-height: 100%; }
+    body { margin: 0; color: #ffece4; font: 18px/1.5 system-ui, -apple-system, sans-serif; text-align: center; }
+    main { max-width: 440px; margin: 0 auto; padding: max(12vh, 40px) 22px 40px; }
+    h1 { margin: 0 0 6px; font-size: 34px; line-height: 1.15; color: #fff36b; }
+    p { margin: 10px 0; }
+    b { color: #fff; }
+    .go { display: block; margin: 26px 0 14px; padding: 18px 24px; border: 0; border-radius: 16px; background: #ff53a6; color: #fff; font: 700 21px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+    .go:focus-visible { outline: 4px solid #fff36b; outline-offset: 3px; }
+    .go[disabled] { opacity: .6; }
+    .small { font-size: 15px; color: #d9c3d6; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="/shared/progress.js"></script>
+  <script src="/moved.js" data-side="games"></script>
 </head>
 <body>
-  <div id="app" class="app">
-    <header class="top">
-      <h1>The River Turtle</h1>
-      <div class="chips">
-        <span class="chip" title="Tea"><span class="ico">🍵</span><b id="v-tea">0</b></span>
-        <span class="chip" title="Lotus blossoms, one for every star"><span class="ico">🪷</span><b id="v-lotus">0</b></span>
-        <span class="chip chip-btn" id="chip-streak" role="button" tabindex="0" title="Daily streak and its perks"><span class="ico">🔥</span><b id="v-streak">0</b></span>
-      </div>
-    </header>
-
-    <div class="scene-wrap">
-      <canvas id="scene" aria-label="The river valley"></canvas>
-      <div id="bubble" class="bubble hidden"></div>
-      <div id="flood-label" class="flood-label"></div>
-    </div>
-
-    <button id="btn-basket" class="basket">
-      <span class="basket-ico">🧺</span>
-      <span class="basket-text"><b id="v-basket">0</b> tea in the basket <small id="v-rate"></small></span>
-      <span class="basket-go">Collect</span>
-    </button>
-
-    <main class="content">
-      <section id="tab-shells" class="tab-page"></section>
-      <section id="tab-village" class="tab-page hidden"></section>
-      <section id="tab-daily" class="tab-page hidden"></section>
-      <section id="tab-legend" class="tab-page hidden"></section>
-    </main>
-
-    <nav class="bottom-nav">
-      <button class="nav active" data-tab="shells"><span>🐢</span>Shells</button>
-      <button class="nav" data-tab="village"><span>🏮</span>Village<i id="dot-village" class="dot hidden"></i></button>
-      <button class="nav" data-tab="daily" data-daily="way"><span>🏁</span>Race<i id="dot-daily" class="dot hidden"></i></button>
-      <button class="nav" data-tab="legend"><span>📜</span>Legend</button>
-    </nav>
-  </div>
-
-  <!-- the puzzle screen -->
-  <section id="play" class="play hidden" aria-label="Shell puzzle">
-    <div class="play-top">
-      <button id="btn-back" class="icon-btn" aria-label="Back to the valley">‹</button>
-      <div class="play-title">
-        <div id="play-name" class="play-name"></div>
-        <div id="play-target" class="play-target"></div>
-      </div>
-      <div id="play-moves" class="play-moves"></div>
-    </div>
-    <div id="play-tip" class="play-tip hidden"></div>
-    <div class="board-wrap"><div id="board" class="board"></div></div>
-    <div id="tray" class="tray"></div>
-    <div class="play-actions">
-      <button id="btn-undo" class="act">↶<span>Undo</span></button>
-      <button id="btn-clear" class="act">⟲<span>Clear</span></button>
-      <button id="btn-hint" class="act">✦<span id="hint-label">Hint</span></button>
-    </div>
-  </section>
-
-  <section id="splash" class="splash hidden">
-    <h1>The River <em>Turtle</em></h1>
-    <button id="btn-splash" class="splash-go">▶ Help the turtle</button>
-  </section>
-
-  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <h2 id="modal-title"></h2>
-      <div id="modal-body"></div>
-      <div id="modal-buttons" class="modal-buttons"></div>
-    </div>
-  </div>
-
-  <div id="toasts" class="toasts" aria-live="polite"></div>
-
-  <script src="js/rules.js"></script>
-  <script src="js/levels.js"></script>
-  <script src="js/story.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/board-config.js"></script>
-  <script src="js/board.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/scene.js"></script>
-  <script src="../shared/smart.js"></script>
-  <script src="../shared/scenery.js"></script>
-  <script src="js/art.js"></script>
-  <script src="js/ui.js"></script>
-<script src="../shared/leaderboard.js" defer></script>
-<script src="../js/quickstart.js" defer></script>
-<script src="../shared/mailbox.js" defer></script>
+  <main id="moved">
+    <h1>We have moved!</h1>
+    <p>Granny’s Arcade has a new home:<br><b>grannysarcade.com</b></p>
+    <p id="along" hidden>Your stars, streaks, scores and cabin come along.</p>
+    <button class="go" id="go" type="button" hidden>Take me there</button>
+    <p class="small" id="icon" hidden>After that, add the new page to your home screen and take away this icon.</p>
+    <p class="small" id="ios" hidden>The new page shows you how to get a code. Type it in when you open the new icon, and everything is there too.</p>
+    <p class="small" id="oops" hidden></p>
+    <noscript><a class="go" href="https://grannysarcade.com/loshu/">Take me there</a></noscript>
+  </main>
 </body>
 </html>

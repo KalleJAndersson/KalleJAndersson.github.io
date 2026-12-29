@@ -1,8 +1,0 @@
-{
-  "id": "to-dye-for",
-  "title": "To Dye For",
-  "shelves": ["battle", "quick", "party"],
-  "solo": true,
-  "board": "points",
-  "hill": {"secs": 90, "typical": [250, 550, 1000]}
-}

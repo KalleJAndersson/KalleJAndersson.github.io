@@ -1,8 +1,0 @@
-{
-  "id": "shore-thing",
-  "title": "Shore Thing",
-  "shelves": ["daily", "battle", "cup", "quick", "brain"],
-  "board": "points",
-  "hill": {"secs": 75, "typical": [800, 2800, 7000]},
-  "duel": true
-}

@@ -1,97 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <script src="../shared/settings.js"></script>
-  <script src="../shared/bigscreen.js"></script>
-  <script src="../shared/controls.js"></script>
-  <script src="../shared/battlemode.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#bfe3a6">
-  <title>Picnic Pack</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="../shared/scenery.css">
-  <link rel="stylesheet" href="css/look.css">
-  <!-- VB icons (planner/tools/icons.js) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/picnic.png?v=949797b6">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/picnic.png?v=949797b6">
-  <meta name="apple-mobile-web-app-title" content="Picnic Pack">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="VB Arcade">
-  <meta property="og:title" content="Picnic Pack">
-  <meta property="og:url" content="https://kallejandersson.github.io/picnic/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/picnic.jpg?v=949797b6">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <!-- /VB icons -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1a3f">
+  <title>We have moved · Granny’s Arcade</title>
+  <link rel="canonical" href="https://grannysarcade.com/picnic/">
+  <style>
+    html { background: linear-gradient(#35204a, #221733 60%, #100f18) fixed #2b1a3f; min-height: 100%; }
+    body { margin: 0; color: #ffece4; font: 18px/1.5 system-ui, -apple-system, sans-serif; text-align: center; }
+    main { max-width: 440px; margin: 0 auto; padding: max(12vh, 40px) 22px 40px; }
+    h1 { margin: 0 0 6px; font-size: 34px; line-height: 1.15; color: #fff36b; }
+    p { margin: 10px 0; }
+    b { color: #fff; }
+    .go { display: block; margin: 26px 0 14px; padding: 18px 24px; border: 0; border-radius: 16px; background: #ff53a6; color: #fff; font: 700 21px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+    .go:focus-visible { outline: 4px solid #fff36b; outline-offset: 3px; }
+    .go[disabled] { opacity: .6; }
+    .small { font-size: 15px; color: #d9c3d6; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="/shared/progress.js"></script>
+  <script src="/moved.js" data-side="games"></script>
 </head>
 <body>
-  <div id="app">
-    <section id="home" class="screen">
-      <h1>Picnic <em>Pack</em></h1>
-      <p class="tag">Lay out the treats. Fill a row or column and it gets packed away, before the ants get to it.</p>
-      <button class="card daily" id="dailyBtn" data-daily>
-        <span class="ic" data-toon="🍓" data-size="60"></span>
-        <span class="big">Today's picnic</span>
-        <span class="sub" id="dailySub"></span>
-        <span class="streak" id="streakLine"></span>
-      </button>
-      <button class="card" id="classicBtn">
-        <span class="ic" data-toon="🧺" data-size="60"></span>
-        <span class="big">Lazy afternoon</span>
-        <span class="sub" id="classicSub">Endless picnic. Play until the blanket is full.</span>
-      </button>
-      <details class="how">
-        <summary>How to play</summary>
-        <ul>
-          <li><b>Drag</b> a treat from the basket onto the blanket. Treats don't turn.</li>
-          <li>A <b>full row or column</b> is packed away and scores. Several at once score much more.</li>
-          <li><b>Ants</b> climb onto your treats and count down. Pack that treat away in time and they tumble off for points. At 0 they dig an <b>anthill</b> that blocks its row and column until you pack a line right beside it.</li>
-          <li>Clear on several drops in a row for a <b>combo</b>. Empty the whole blanket for +300.</li>
-          <li>When none of the three treats fits, the picnic is over.</li>
-          <li>Everyone gets the same <b>daily picnic</b>. Reach <span id="targetTxt"></span> points to keep your 🔥 streak going.</li>
-        </ul>
-      </details>
-    </section>
-
-    <section id="play" class="screen hidden">
-      <header class="hud">
-        <button class="icon" id="homeBtn" title="Home">⌂</button>
-        <div class="scorebox"><small id="modeTxt"></small><b id="scoreTxt">0</b></div>
-        <div class="goalbox"><small id="goalLbl">Best</small><b id="goalTxt">0</b></div>
-        <button class="icon" id="soundBtn" title="Sound">♪</button>
-      </header>
-      <div id="goalBar"><div id="goalFill"></div></div>
-      <div id="boardWrap"><div id="board"></div><div id="toast"></div></div>
-      <div id="tray"></div>
-    </section>
-
-    <div id="endCard" class="overlay hidden">
-      <div class="panel">
-        <h2 id="endTitle"></h2>
-        <p id="endStars" class="stars"></p>
-        <p id="endScore" class="endscore"></p>
-        <p id="endText"></p>
-        <div id="endCompare"></div>
-        <pre id="shareBox" class="hidden"></pre>
-        <div class="row">
-          <button id="shareBtn" class="hidden">Share result</button>
-          <button id="againBtn">Play again</button>
-          <button id="endHomeBtn" class="ghost">Home</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div id="ghost"></div>
-  <script src="js/rules.js"></script>
-  <script src="../shared/scenery.js"></script>
-  <script src="../shared/toons.js"></script>
-  <script src="js/art.js"></script>
-  <script src="js/game.js"></script>
-<script src="../shared/leaderboard.js" defer data-lb-y="68%"></script>
-<script src="../js/quickstart.js" defer></script>
-<script src="../shared/mailbox.js" defer></script>
+  <main id="moved">
+    <h1>We have moved!</h1>
+    <p>Granny’s Arcade has a new home:<br><b>grannysarcade.com</b></p>
+    <p id="along" hidden>Your stars, streaks, scores and cabin come along.</p>
+    <button class="go" id="go" type="button" hidden>Take me there</button>
+    <p class="small" id="icon" hidden>After that, add the new page to your home screen and take away this icon.</p>
+    <p class="small" id="ios" hidden>The new page shows you how to get a code. Type it in when you open the new icon, and everything is there too.</p>
+    <p class="small" id="oops" hidden></p>
+    <noscript><a class="go" href="https://grannysarcade.com/picnic/">Take me there</a></noscript>
+  </main>
 </body>
 </html>
