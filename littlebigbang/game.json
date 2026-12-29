@@ -1,8 +1,0 @@
-{
-  "id": "little-big-bang",
-  "title": "Little Big Bang",
-  "shelves": ["battle", "quick"],
-  "board": "points",
-  "hill": {"secs": 75, "typical": [1500, 4500, 10000]},
-  "duel": true
-}

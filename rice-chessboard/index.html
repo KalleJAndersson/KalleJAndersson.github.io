@@ -1,154 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <script src="../shared/settings.js"></script>
-  <script src="../shared/bigscreen.js"></script>
-  <script src="../shared/controls.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Peasant's Bargain</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="../shared/splash.css">
-  <link rel="stylesheet" href="css/look.css">
-  <!-- VB icons (planner/tools/icons.js) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/rice-chessboard.png?v=fdbf8d63">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/rice-chessboard.png?v=fdbf8d63">
-  <meta name="apple-mobile-web-app-title" content="The Peasant's Bargain">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="VB Arcade">
-  <meta property="og:title" content="The Peasant's Bargain">
-  <meta property="og:url" content="https://kallejandersson.github.io/rice-chessboard/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/rice-chessboard.jpg?v=fdbf8d63">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <!-- /VB icons -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1a3f">
+  <title>We have moved · Granny’s Arcade</title>
+  <link rel="canonical" href="https://grannysarcade.com/rice-chessboard/">
+  <style>
+    html { background: linear-gradient(#35204a, #221733 60%, #100f18) fixed #2b1a3f; min-height: 100%; }
+    body { margin: 0; color: #ffece4; font: 18px/1.5 system-ui, -apple-system, sans-serif; text-align: center; }
+    main { max-width: 440px; margin: 0 auto; padding: max(12vh, 40px) 22px 40px; }
+    h1 { margin: 0 0 6px; font-size: 34px; line-height: 1.15; color: #fff36b; }
+    p { margin: 10px 0; }
+    b { color: #fff; }
+    .go { display: block; margin: 26px 0 14px; padding: 18px 24px; border: 0; border-radius: 16px; background: #ff53a6; color: #fff; font: 700 21px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+    .go:focus-visible { outline: 4px solid #fff36b; outline-offset: 3px; }
+    .go[disabled] { opacity: .6; }
+    .small { font-size: 15px; color: #d9c3d6; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="/shared/progress.js"></script>
+  <script src="/moved.js" data-side="games"></script>
 </head>
 <body>
-  <header class="top">
-    <h1>The Peasant's Bargain</h1>
-    <p class="tagline">One grain on the first square. Double on every square after.</p>
-    <div class="top-buttons">
-      <span id="legacy" class="legacy hidden"></span>
-      <button id="btn-trophies" class="small" title="Achievements">🏆 0</button>
-      <button id="btn-menu" class="small">Menu</button>
-    </div>
-  </header>
-
-  <main class="layout">
-    <section class="board-col">
-      <div class="court">
-        <div class="portrait king" title="The king">🤴</div>
-        <div class="bubble" id="king-line">…</div>
-        <div class="portrait peasant" title="You, the clever peasant">🧑‍🌾</div>
-      </div>
-      <div class="home" id="home" title="Your home grows with the bargain"></div>
-      <div class="boosts" id="boosts"></div>
-
-      <div class="board-wrap" id="board-wrap">
-        <div id="board" class="board" aria-label="Chessboard"></div>
-      </div>
-
-      <div class="claim-box">
-        <button id="btn-claim" class="big">Claim square 1</button>
-        <div id="claim-info" class="claim-info"></div>
-        <div id="square-size" class="square-size"></div>
-        <label id="auto-wrap" class="auto hidden"><input type="checkbox" id="auto-claim"> Treasurer pays automatically</label>
-      </div>
-    </section>
-
-    <section class="side-col">
-      <div class="stats">
-        <div class="stat">
-          <span class="label">🍚 Your rice</span>
-          <span class="value" id="v-grain">0</span>
-          <span class="sub" id="v-grain-sub"></span>
-        </div>
-        <div class="stat">
-          <span class="label">👑 Royal favor</span>
-          <span class="value" id="v-favor">0</span>
-          <span class="sub" id="v-favor-sub"></span>
-        </div>
-        <div class="stat">
-          <span class="label">🏛️ Royal granary</span>
-          <span class="value" id="v-granary">0</span>
-          <span class="sub" id="v-granary-sub"></span>
-        </div>
-      </div>
-
-      <button id="btn-bow" class="bow">🙇 Bow to the king</button>
-
-      <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="court">Court</button>
-        <button class="tab" data-tab="fields">Fields</button>
-        <button class="tab hidden" data-tab="kingdom" id="tab-kingdom">Kingdom</button>
-        <button class="tab hidden" data-tab="patrons" id="tab-patrons">Patrons <span id="req-count" class="req-count"></span></button>
-        <span class="buy-mult">
-          Buy <button class="mult active" data-mult="1">×1</button><button class="mult" data-mult="10">×10</button><button class="mult" data-mult="max">Max</button>
-        </span>
-      </div>
-      <div class="tab-hint" id="tab-hint"></div>
-      <div id="shop" class="shop"></div>
-    </section>
+  <main id="moved">
+    <h1>We have moved!</h1>
+    <p>Granny’s Arcade has a new home:<br><b>grannysarcade.com</b></p>
+    <p id="along" hidden>Your stars, streaks, scores and cabin come along.</p>
+    <button class="go" id="go" type="button" hidden>Take me there</button>
+    <p class="small" id="icon" hidden>After that, add the new page to your home screen and take away this icon.</p>
+    <p class="small" id="ios" hidden>The new page shows you how to get a code. Type it in when you open the new icon, and everything is there too.</p>
+    <p class="small" id="oops" hidden></p>
+    <noscript><a class="go" href="https://grannysarcade.com/rice-chessboard/">Take me there</a></noscript>
   </main>
-
-  <section class="chronicle">
-    <h2>Chronicle</h2>
-    <ol id="log" class="log"></ol>
-  </section>
-
-  <section id="splash" class="splash hidden">
-    <h1>The Peasant's <em>Bargain</em></h1>
-    <button id="btn-splash" class="splash-go">▶ Take the bet</button>
-  </section>
-
-  <div id="toast" class="toast hidden"></div>
-  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <h2 id="modal-title"></h2>
-      <div id="modal-body"></div>
-      <div id="modal-buttons" class="modal-buttons"></div>
-    </div>
-  </div>
-
-  <script src="js/game.js"></script>
-  <script src="js/story.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="../shared/scenery.js"></script>
-  <script src="../shared/toons.js"></script>
-  <script src="js/art.js"></script>
-  <script src="js/ui.js"></script>
-  <!-- Guided start: a hand and picture cards show the first minutes -->
-  <script src="../shared/guide.js"></script>
-  <script src="js/guide.js"></script>
-  <!-- Your own room: starts empty, play unlocks furniture, you choose where it goes -->
-  <script src="js/nook.js"></script>
-  <script>
-    Nook.mount({
-      key: 'peasantsBargain.save.v1.room',
-      title: { en: "My hut", sv: "Min hydda" },
-      progress: function () { var s = Nook.readSave('peasantsBargain.save.v1'); return s && s.claimed; },
-      lang: function () { return 'en'; },
-      pos: {"left": "10px", "top": "96px"},
-      items: [
-      { id: 'mat', icon: '🪵', at: 0 },
-      { id: 'tea', icon: '🍵', at: 1 },
-      { id: 'bed', icon: '🛏️', at: 3 },
-      { id: 'rice', icon: '🍚', at: 5 },
-      { id: 'basket', icon: '🧺', at: 8 },
-      { id: 'lantern', icon: '🏮', at: 12 },
-      { id: 'hen', icon: '🐓', at: 16 },
-      { id: 'plant', icon: '🪴', at: 20 },
-      { id: 'bamboo', icon: '🎋', at: 26 },
-      { id: 'scroll', icon: '📜', at: 32 },
-      { id: 'goat', icon: '🐐', at: 40 },
-      { id: 'crown', icon: '👑', at: 50 }
-      ]
-    });
-  </script>
-<script src="../shared/leaderboard.js" defer></script>
-<script src="../js/quickstart.js" defer></script>
-<script src="../shared/mailbox.js" defer></script>
 </body>
 </html>

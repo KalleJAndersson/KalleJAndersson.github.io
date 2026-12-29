@@ -1,101 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <script src="../shared/settings.js"></script>
-  <script src="../shared/bigscreen.js"></script>
-  <script src="../shared/controls.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#5b3518">
-  <title>Fleece to Fortune</title>
-  <link rel="stylesheet" href="css/style.css">
-  <!-- VB icons (planner/tools/icons.js) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/sheepfarmer.png?v=746d5f2c">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/sheepfarmer.png?v=746d5f2c">
-  <meta name="apple-mobile-web-app-title" content="Fleece to Fortune">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="VB Arcade">
-  <meta property="og:title" content="Fleece to Fortune">
-  <meta property="og:url" content="https://kallejandersson.github.io/sheepfarmer/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/sheepfarmer.jpg?v=746d5f2c">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <!-- /VB icons -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1a3f">
+  <title>We have moved · Granny’s Arcade</title>
+  <link rel="canonical" href="https://grannysarcade.com/sheepfarmer/">
+  <style>
+    html { background: linear-gradient(#35204a, #221733 60%, #100f18) fixed #2b1a3f; min-height: 100%; }
+    body { margin: 0; color: #ffece4; font: 18px/1.5 system-ui, -apple-system, sans-serif; text-align: center; }
+    main { max-width: 440px; margin: 0 auto; padding: max(12vh, 40px) 22px 40px; }
+    h1 { margin: 0 0 6px; font-size: 34px; line-height: 1.15; color: #fff36b; }
+    p { margin: 10px 0; }
+    b { color: #fff; }
+    .go { display: block; margin: 26px 0 14px; padding: 18px 24px; border: 0; border-radius: 16px; background: #ff53a6; color: #fff; font: 700 21px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+    .go:focus-visible { outline: 4px solid #fff36b; outline-offset: 3px; }
+    .go[disabled] { opacity: .6; }
+    .small { font-size: 15px; color: #d9c3d6; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="/shared/progress.js"></script>
+  <script src="/moved.js" data-side="games"></script>
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <h1>🐑 Fleece to Fortune</h1>
-      <div class="rank"><span id="title">Poor shepherd</span><span id="next-title" class="muted"></span></div>
-      <div class="rank-bar"><div id="rank-fill"></div></div>
-    </div>
-    <div class="wallet">
-      <div id="money" class="money">$0</div>
-      <div id="income" class="muted">$0 / s</div>
-    </div>
-    <div class="menu">
-      <span id="shares" class="shares hidden"></span>
-      <button id="btn-menu" class="small">Menu</button>
-    </div>
-  </header>
-
-  <div id="trend" class="trend hidden"></div>
-
-  <main class="layout">
-    <section class="col farm">
-      <h2>The farm</h2>
-      <div class="scene">
-        <canvas id="pasture" width="520" height="340" aria-label="Pasture. Click to shear."></canvas>
-        <button id="btn-house" aria-label="My farmhouse" title="My farmhouse"><span>🏠</span><i></i></button>
-      </div>
-      <button id="btn-shear" class="big">✂️ Shear <span id="shear-amt"></span></button>
-      <p class="hint">Click the pasture or press <kbd>Space</kbd> to shear.</p>
-      <div class="row-info">
-        <span>🐑 <b id="sheep">1</b> / <span id="cap">5</span> sheep</span>
-        <span class="muted">Fleece <span id="fleece">0</span></span>
-      </div>
-      <div class="buy-sheep">
-        <button data-sheep="1" class="buy">Buy 1 sheep<br><small id="sheep-cost-1"></small></button>
-        <button data-sheep="10" class="buy">Buy 10<br><small id="sheep-cost-10"></small></button>
-        <button data-sheep="max" class="buy">Buy max<br><small id="sheep-cost-max"></small></button>
-      </div>
-      <h3>Land</h3>
-      <div id="land" class="list"></div>
-    </section>
-
-    <section class="col chain">
-      <h2>From wool to wardrobe</h2>
-      <div id="goods"></div>
-    </section>
-
-    <section class="col shop">
-      <h2>Upgrades</h2>
-      <div id="upgrades" class="list"></div>
-      <div id="owned-upgrades" class="owned"></div>
-      <div id="ipo" class="ipo hidden">
-        <h3>📈 Go public</h3>
-        <p>Sell your company on the stock market and start over with one sheep. Each share you keep makes everything sell for 5% more.</p>
-        <button id="btn-ipo" class="big gold">IPO for <span id="ipo-shares">0</span> shares</button>
-      </div>
-      <h3>News</h3>
-      <ul id="log" class="log"></ul>
-    </section>
+  <main id="moved">
+    <h1>We have moved!</h1>
+    <p>Granny’s Arcade has a new home:<br><b>grannysarcade.com</b></p>
+    <p id="along" hidden>Your stars, streaks, scores and cabin come along.</p>
+    <button class="go" id="go" type="button" hidden>Take me there</button>
+    <p class="small" id="icon" hidden>After that, add the new page to your home screen and take away this icon.</p>
+    <p class="small" id="ios" hidden>The new page shows you how to get a code. Type it in when you open the new icon, and everything is there too.</p>
+    <p class="small" id="oops" hidden></p>
+    <noscript><a class="go" href="https://grannysarcade.com/sheepfarmer/">Take me there</a></noscript>
   </main>
-
-  <div id="overlay" class="overlay hidden">
-    <div class="panel" id="panel"></div>
-  </div>
-
-  <script src="js/rules.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/pasture.js"></script>
-  <!-- Your own farmhouse: play unlocks furniture, you choose where it goes -->
-  <script src="js/farmhouse.js"></script>
-  <script src="js/ui.js"></script>
-<script src="../shared/leaderboard.js" defer></script>
-<script src="../js/quickstart.js" defer></script>
-<script src="../shared/mailbox.js" defer></script>
 </body>
 </html>

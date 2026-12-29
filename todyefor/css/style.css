@@ -1,9 +1,0 @@
-:root { --bg: #b9572e; --edge: #8f2a5a; --accent: #ffcf4a; --accent2: #c9861a; --alt: #6f78e8; --alt2: #3a3f9f; }
-/* a sunny dye yard: light cards, and every letter of the name in its own dye */
-#title h1 { text-shadow: 3px 0 0 #fffaf0, -3px 0 0 #fffaf0, 0 3px 0 #fffaf0, 0 -3px 0 #fffaf0, 2px 2px 0 #fffaf0, -2px 2px 0 #fffaf0, 2px -2px 0 #fffaf0, -2px -2px 0 #fffaf0, 0 7px 0 #7a3a1c, 0 13px 16px rgba(80,25,5,.4); }
-h1 i { font-style: normal; color: #d8322f; } h1 i:nth-of-type(3n+2) { color: #3a4fd0; } h1 i:nth-of-type(3n) { color: #1f8f56; } h1 i:nth-of-type(4n) { color: #8a3ab8; } h1 i:nth-of-type(7n) { color: #e0801a; }
-#title .pics div { background: #fffaf0; color: #5a2a14; box-shadow: 0 4px 0 rgba(122,58,28,.45); font-weight: 800; }
-#title .best, #title .keys { color: #5a2a14; text-shadow: none; } #title .keys kbd { background: #fffaf0; }
-#title #partyBtn { color: #fff; }
-.hud > * { background: rgba(84,32,14,.86); } #mine span { background: rgba(84,32,14,.86); } #stick { background: rgba(84,32,14,.72); border-color: #ffe3b8; }
-#lobby .big.alt { color: #fff; }

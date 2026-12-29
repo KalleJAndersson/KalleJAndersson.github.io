@@ -70,7 +70,7 @@
   }
   // The facts that open them in the cabin.
   function facts(i) { return { invited: i.done, welcomed: i.from && i.from.days >= i.need ? 1 : 0 }; }
-  function link(i) { return 'https://peasant-s-bargain.github.io/arcade/#friend=' + i.code; }
+  function link(i) { return 'https://grannysarcade.com/#friend=' + i.code; }
 
   var api = { THINGS: THINGS, ITEMS: ITEMS, PRIZES: PRIZES, GIFT: GIFT, draw: draw, clean: clean, facts: facts, link: link };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

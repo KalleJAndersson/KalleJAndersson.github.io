@@ -9,7 +9,7 @@ var backUntil = 0; // back.html, on the way from a game to the arcade: nothing o
 var slowUntil = 0; // after one slow answer the rest of the page doesn't wait too
 
 self.addEventListener('install', function () { self.skipWaiting(); });
-self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
+self.addEventListener('activate', function (e) { e.waitUntil(caches.delete(CACHE).then(function () { return self.clients.claim(); })); /* once: the arcade's games moved */ });
 
 self.addEventListener('fetch', function (e) {
   var req = e.request, url = req.url.split(/[?#]/)[0].replace(/\/index\.html$/, '/');

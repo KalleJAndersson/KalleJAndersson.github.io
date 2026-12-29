@@ -1,9 +1,0 @@
-{
-  "id": "stepping-stones",
-  "title": "Stepping Stones",
-  "shelves": ["battle", "quick", "brain"],
-  "board": "stars",
-  "levels": 30,
-  "extra": 6,
-  "battleLevels": [17, 30]
-}

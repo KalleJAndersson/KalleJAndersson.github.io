@@ -1,7 +1,0 @@
-{
-  "id": "pop-post",
-  "title": "Pop Post",
-  "shelves": ["daily", "battle", "cup", "quick"],
-  "board": "own",
-  "hill": {"secs": 75, "typical": [350, 900, 1700]}
-}

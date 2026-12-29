@@ -1,74 +1,37 @@
 <!DOCTYPE html>
-<html lang="en" data-looks>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <script src="shared/settings.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Privacy · VB Arcade</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="planner/icons/vb-32.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2b1a3f">
+  <title>We have moved · Granny’s Arcade</title>
+  <link rel="canonical" href="https://grannysarcade.com/privacy.html">
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: #8fd3ff linear-gradient(#5db8f5, #d6f1ff); color: #2a2470; font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-    header { background: #ff53a6; color: #fff; padding: max(14px, env(safe-area-inset-top)) 16px 14px; border-bottom: 4px solid #9e0b52; text-align: center; }
-    h1 { margin: 0; font-size: 24px; }
-    main { max-width: 640px; margin: 0 auto; padding: 16px 14px 40px; display: grid; gap: 14px; }
-    section { background: #fff; border: 3px solid #2a2470; border-radius: 16px; padding: 16px; }
-    h2 { margin: 0 0 8px; font-size: 19px; }
-    p { margin: 0 0 10px; }
-    ul { margin: 0; padding-left: 20px; }
-    li { margin: 0 0 8px; }
-    p:last-child, li:last-child { margin-bottom: 0; }
-    a { color: inherit; }
-    .small { font-size: 14px; }
-    .go { display: block; padding: 13px; border-radius: 99px; background: #c2136b; color: #fff; font-weight: 700; font-size: 18px; text-align: center; text-decoration: none; }
+    html { background: linear-gradient(#35204a, #221733 60%, #100f18) fixed #2b1a3f; min-height: 100%; }
+    body { margin: 0; color: #ffece4; font: 18px/1.5 system-ui, -apple-system, sans-serif; text-align: center; }
+    main { max-width: 440px; margin: 0 auto; padding: max(12vh, 40px) 22px 40px; }
+    h1 { margin: 0 0 6px; font-size: 34px; line-height: 1.15; color: #fff36b; }
+    p { margin: 10px 0; }
+    b { color: #fff; }
+    .go { display: block; margin: 26px 0 14px; padding: 18px 24px; border: 0; border-radius: 16px; background: #ff53a6; color: #fff; font: 700 21px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+    .go:focus-visible { outline: 4px solid #fff36b; outline-offset: 3px; }
+    .go[disabled] { opacity: .6; }
+    .small { font-size: 15px; color: #d9c3d6; }
+    [hidden] { display: none !important; }
   </style>
-  <link rel="stylesheet" href="shared/looks.css">
+  <script src="/shared/progress.js"></script>
+  <script src="/moved.js" data-side="games"></script>
 </head>
 <body>
-  <!-- What is said here has to be true: change it when something new is saved about players (worker/ and meet/ in Peasant-s-Bargain/vp). -->
-  <header><h1>Privacy</h1></header>
-  <main>
-    <section>
-      <h2>In short</h2>
-      <ul>
-        <li>No account, no ads, and no tracking across other sites.</li>
-        <li>You are a made-up player name and a random number. Don't use your full name as your player name.</li>
-        <li>Your name and scores can be seen by everyone who plays.</li>
-      </ul>
-    </section>
-    <section>
-      <h2>What we save</h2>
-      <ul>
-        <li><b>On your own device:</b> your progress, settings and random number. It is gone if you clear the browser's data.</li>
-        <li><b>In our database:</b> your player name, random number, scores, badges, titles and picture. Also the ratings and comments you write, and your cabin, arcade, squads, duels, greetings, high fives, presents and invitations (who invited whom) if you use them.</li>
-        <li><b>How the games are played:</b> which games are played and for how long, on a phone or a computer, and on which days a player was here. We use it to make the games better.</li>
-        <li><b>Your progress for a new unit,</b> only if you ask for a code. Anyone who has the code can open it.</li>
-      </ul>
-    </section>
-    <section>
-      <h2>Playing with friends</h2>
-      <p>In party games and King of the Hill the phones connect straight to each other. The name you type is shown to the others. As with any such connection, the other phones get your internet address. On some networks the game's messages go through a relay server.</p>
-      <p>Photos in Photo Peek Party go only between the phones in the party. We never get them.</p>
-    </section>
-    <section>
-      <h2>Who else is involved</h2>
-      <p>The pages come from GitHub. The database is run by Cloudflare, with a backup at GitHub. Both see your internet address when your device asks for something, as every website does, and may process data outside the EU. We use the address for a few minutes to stop spam and don't save it with your player. Cloudflare keeps technical logs, with internet addresses, for up to a week.</p>
-      <p>Party games use Google and PeerJS to help the phones find a way to each other.</p>
-    </section>
-    <section>
-      <h2>Children</h2>
-      <p>The games can be played without telling us anything about yourself. Players can't send each other private messages. Comments on games are public, so never write your name, school, address or phone number in one.</p>
-    </section>
-    <section>
-      <h2>See, change or remove</h2>
-      <p>Change your name under Settings in the arcade. Scores and names stay as long as the arcade does. Backups are kept for longer than the data itself.</p>
-      <p>You can ask to see what is saved about your player, or to have it removed.</p>
-    </section>
-    <p class="small">Last changed 28 December 2026</p>
-    <a class="go" href="https://peasant-s-bargain.github.io/arcade/">To the arcade</a>
+  <main id="moved">
+    <h1>We have moved!</h1>
+    <p>Granny’s Arcade has a new home:<br><b>grannysarcade.com</b></p>
+    <p id="along" hidden>Your stars, streaks, scores and cabin come along.</p>
+    <button class="go" id="go" type="button" hidden>Take me there</button>
+    <p class="small" id="icon" hidden>After that, add the new page to your home screen and take away this icon.</p>
+    <p class="small" id="ios" hidden>The new page shows you how to get a code. Type it in when you open the new icon, and everything is there too.</p>
+    <p class="small" id="oops" hidden></p>
+    <noscript><a class="go" href="https://grannysarcade.com/privacy.html">Take me there</a></noscript>
   </main>
-<!-- Game controllers, copied from the arcade -->
-<script src="planner/js/pad.js" defer></script>
 </body>
 </html>

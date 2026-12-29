@@ -1,7 +1,0 @@
-{
-  "id": "hedgelight",
-  "title": "Hedgelight",
-  "shelves": ["daily", "battle", "quick"],
-  "board": "own",
-  "hill": {"secs": 75, "typical": [750, 1200, 1700], "start": "#freeBtn"}
-}

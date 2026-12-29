@@ -1,7 +1,0 @@
-{
-  "id": "moo-meets-quack",
-  "title": "Moo Meets Quack",
-  "shelves": ["battle", "quick"],
-  "board": "points",
-  "hill": {"secs": 90, "typical": [120, 350, 750]}
-}

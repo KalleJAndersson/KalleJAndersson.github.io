@@ -1,131 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <script src="../shared/settings.js"></script>
-  <script src="../shared/bigscreen.js"></script>
-  <script src="../shared/controls.js"></script>
-  <script src="../shared/battlemode.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Cotton Candy Toss</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/look.css">
-  <!-- VB icons (planner/tools/icons.js) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/planner/icons/vb-32.png">
-  <link rel="icon" type="image/png" sizes="180x180" href="/planner/thumbs/icons/cottoncandy.png?v=c188c36f">
-  <link rel="apple-touch-icon" href="/planner/thumbs/icons/cottoncandy.png?v=c188c36f">
-  <meta name="apple-mobile-web-app-title" content="Cotton Candy Toss">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="VB Arcade">
-  <meta property="og:title" content="Cotton Candy Toss">
-  <meta property="og:url" content="https://kallejandersson.github.io/cottoncandy/">
-  <meta property="og:image" content="https://kallejandersson.github.io/planner/thumbs/cards/cottoncandy.jpg?v=c188c36f">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <!-- /VB icons -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1a3f">
+  <title>We have moved · Granny’s Arcade</title>
+  <link rel="canonical" href="https://grannysarcade.com/cottoncandy/">
+  <style>
+    html { background: linear-gradient(#35204a, #221733 60%, #100f18) fixed #2b1a3f; min-height: 100%; }
+    body { margin: 0; color: #ffece4; font: 18px/1.5 system-ui, -apple-system, sans-serif; text-align: center; }
+    main { max-width: 440px; margin: 0 auto; padding: max(12vh, 40px) 22px 40px; }
+    h1 { margin: 0 0 6px; font-size: 34px; line-height: 1.15; color: #fff36b; }
+    p { margin: 10px 0; }
+    b { color: #fff; }
+    .go { display: block; margin: 26px 0 14px; padding: 18px 24px; border: 0; border-radius: 16px; background: #ff53a6; color: #fff; font: 700 21px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+    .go:focus-visible { outline: 4px solid #fff36b; outline-offset: 3px; }
+    .go[disabled] { opacity: .6; }
+    .small { font-size: 15px; color: #d9c3d6; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="/shared/progress.js"></script>
+  <script src="/moved.js" data-side="games"></script>
 </head>
 <body>
-  <div id="stage">
-    <canvas id="view" width="960" height="640"></canvas>
-
-    <!-- in-game HUD -->
-    <div id="hud" class="hidden">
-      <div id="topbar">
-        <div class="stat"><span class="k">Round</span><span id="hRound">1</span></div>
-        <div id="quota">
-          <div id="quotaFill"></div>
-          <div id="quotaText">0 / 850</div>
-        </div>
-        <div class="stat"><span class="k">Throws</span><span id="hThrows">3</span></div>
-        <div class="stat coin"><span class="k">Coins</span><span id="hCoins">0</span></div>
-        <button id="muteBtn" class="icon" title="Sound (M)">♪</button>
-      </div>
-      <div id="boss" class="hidden"></div>
-      <div id="holeInfo"></div>
-      <div id="perkList"></div>
-      <div id="readout"></div>
-      <div id="bottombar">
-        <div id="powerSlots"></div>
-        <div id="spin">
-          <button id="rotL" class="icon" title="Rotate (Q or mouse wheel)">⟲</button>
-          <button id="rotR" class="icon" title="Rotate (E or mouse wheel)">⟳</button>
-        </div>
-        <button id="throwBtn" title="Throw (Space)">Throw!</button>
-      </div>
-    </div>
-
-    <!-- title screen -->
-    <div id="title" class="screen">
-      <h1>Cotton<br>Candy <em>Toss</em></h1>
-      <p class="tag">Pluck it. Fit it. Toss it.</p>
-      <ul class="how">
-        <li><b class="desk">Click</b><b class="tap">Tap</b> the fluff to pluck bits off. Hold and drag to pluck faster.</li>
-        <li><b>Drag the stick</b> in the middle to move the candy. <span class="desk"><b>Scroll</b> or <b>Q / E</b></span><span class="tap">The <b>⟲ ⟳</b> buttons</span> to turn it.</li>
-        <li>Squeeze it through the bin hole. Every throw gets a new hole shape.</li>
-        <li>Fluff that goes in scores. The snugger the fit, the bigger the multiplier. Bits that stick out too far mean <b>SPLAT</b>.</li>
-        <li>The candy melts while you think. Reach the quota in 3 throws, then spend your coins at the stall.</li>
-        <li><b>Candy Path</b>: 60 levels on a map, 3 throws each, up to ⭐⭐⭐. <b>Fair run</b>: 22 rounds with a candy stall between them.</li>
-      </ul>
-      <div class="row startRow">
-        <button id="pathBtn" class="big">🗺️ Candy Path <span id="pathTag" class="btnTag"></span></button>
-        <button id="startBtn" class="big alt">🎪 Fair run</button>
-      </div>
-      <p id="bestLine" class="small"></p>
-    </div>
-
-    <!-- round summary + shop -->
-    <div id="shop" class="screen hidden">
-      <h2 id="shopTitle">Round cleared!</h2>
-      <div id="payout"></div>
-      <div id="wonBanner" class="hidden">You beat the Sugar Fair! Every round from here is endless mode.</div>
-      <h3>The candy stall <span class="coinTag">Coins: <b id="sCoins">0</b></span></h3>
-      <div id="shopItems"></div>
-      <div id="owned"></div>
-      <div class="row">
-        <button id="rerollBtn">Reroll (2)</button>
-        <div id="nextInfo"></div>
-        <button id="nextBtn" class="big">Next round</button>
-      </div>
-    </div>
-
-    <!-- Candy Path map: 60 levels on a winding path, scrolls sideways -->
-    <div id="map" class="screen hidden">
-      <div class="mapTop"><button id="mapBack" class="icon" title="Back">⌂</button><h2>Candy Path</h2><span id="mapStars" class="mapStars"></span></div>
-      <div id="mapScroll"><div id="mapPath"></div></div>
-    </div>
-
-    <!-- Candy Path level result -->
-    <div id="pathEnd" class="screen hidden">
-      <h2 id="peTitle">Level cleared!</h2>
-      <div id="peStars" class="peStars"></div>
-      <p id="peText"></p>
-      <div class="row">
-        <button id="peMap" class="big alt">🗺️ Map</button>
-        <button id="peRetry" class="big alt">↻ Retry</button>
-        <button id="peNext" class="big">Next ▶</button>
-      </div>
-    </div>
-
-    <!-- game over -->
-    <div id="over" class="screen hidden">
-      <h2>Out of throws</h2>
-      <p id="overText"></p>
-      <button id="againBtn" class="big">Spin again</button>
-    </div>
-  </div>
-
-  <script src="js/phone.js"></script>
-  <script src="js/rules.js"></script>
-  <script src="js/path.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="../shared/daily.js"></script>
-  <script src="../shared/scenery.js"></script>
-  <script src="../shared/showme.js"></script>
-  <script src="js/art.js"></script>
-  <script src="js/game.js"></script>
-<script src="../shared/leaderboard.js" defer></script>
-<script src="../js/quickstart.js" defer></script>
-<script src="../shared/mailbox.js" defer></script>
+  <main id="moved">
+    <h1>We have moved!</h1>
+    <p>Granny’s Arcade has a new home:<br><b>grannysarcade.com</b></p>
+    <p id="along" hidden>Your stars, streaks, scores and cabin come along.</p>
+    <button class="go" id="go" type="button" hidden>Take me there</button>
+    <p class="small" id="icon" hidden>After that, add the new page to your home screen and take away this icon.</p>
+    <p class="small" id="ios" hidden>The new page shows you how to get a code. Type it in when you open the new icon, and everything is there too.</p>
+    <p class="small" id="oops" hidden></p>
+    <noscript><a class="go" href="https://grannysarcade.com/cottoncandy/">Take me there</a></noscript>
+  </main>
 </body>
 </html>
