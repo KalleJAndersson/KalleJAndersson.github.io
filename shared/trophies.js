@@ -129,7 +129,7 @@
       var g = book[folder], have = wonIn(read(g.save), g.at);
       return group(folder, g.title, g.badges.map(function (b) { return { id: b[0], icon: b[1], name: b[2], how: b[3], won: have.indexOf(b[0]) >= 0 }; }));
     }).sort(function (a, b) { return b.won - a.won || a.title.localeCompare(b.title); });
-    return [group('', 'VB Arcade', arcade(read, keys, more))].concat(games);
+    return [group('', 'Granny’s Arcade', arcade(read, keys, more))].concat(games);
   }
 
   // Everything won that gives points in the Hall of Fame, as the mailbox writes it: '<game folder>:<badge>', 'vb:<badge>'

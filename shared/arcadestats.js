@@ -1,4 +1,4 @@
-/* 📊 What the player does across all games, for the VB Arcade badges on the trophy shelf (shared/trophies.js):
+/* 📊 What the player does across all games, for the Granny’s Arcade badges on the trophy shelf (shared/trophies.js):
  * time played, different games in one day, own best scores beaten in one day and more.
  *
  * shared/mailbox.js loads it in every game, so a new game needs nothing. Time counts while the game is on screen
